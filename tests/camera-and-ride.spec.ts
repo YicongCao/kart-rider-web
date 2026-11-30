@@ -1,0 +1,189 @@
+import { expect, test } from "playwright/test";
+import { ChaseCamera } from "../src/game/chase-camera";
+import { KartVehicle, type VehicleState } from "../src/game/vehicle";
+import { loadTrack } from "./support/drift-course";
+
+function cameraPitchRad(pose: ReturnType<ChaseCamera["step"]>) {
+  const horiz = Math.hypot(pose.targetX - pose.positionX, pose.targetZ - pose.positionZ);
+  return Math.atan2(pose.targetY - pose.positionY, horiz);
+}
+
+test("uneven grounded seams keep suspension pitch and chase sightline smooth", () => {
+  // Piecewise-planar uneven road with slope kinks and a 5 cm non-airborne step.
+  const roadHeight = (z: number) => {
+    if (z < 10) return 0;
+    if (z < 18) return (z - 10) * 0.06;
+    if (z < 26) return 0.48 - (z - 18) * 0.04;
+    if (z < 36) return 0.16 + 0.05; // abrupt 5 cm step on a flat deck
+    return 0.21;
+  };
+  const routeGradeAt = (z: number) => {
+    const behind = roadHeight(z - 6);
+    const ahead = roadHeight(z + 6);
+    return { grade: (ahead - behind) / 12, forwardX: 0, forwardZ: 1 };
+  };
+
+  const kart = new KartVehicle({
+    speed: 35,
+    groundHeightAt: (_x, z) => roadHeight(z),
+  });
+  const camera = new ChaseCamera();
+  camera.reset(kart.state.yaw, kart.state.y, 0);
+
+  let previousPitch = kart.state.suspension!.pitch;
+  let previousCameraPitch = cameraPitchRad(
+    camera.step(0, kart.state, routeGradeAt(kart.state.z), null, true),
+  );
+  let maxChassisPitchStep = 0;
+  let maxCameraPitchStep = 0;
+  let maxChassisPitch = 0;
+
+  // Step at 60 Hz display cadence while vehicle integrates at 2 ms substeps.
+  const frameDt = 1 / 60;
+  for (let frame = 0; frame < 90; frame++) {
+    const state = kart.step(frameDt, { throttle: 1 });
+    const ride = state.suspension!;
+    expect(ride.grounded).toBe(true);
+
+    const chassisStep = Math.abs(ride.pitch - previousPitch);
+    maxChassisPitchStep = Math.max(maxChassisPitchStep, chassisStep);
+    maxChassisPitch = Math.max(maxChassisPitch, Math.abs(ride.pitch));
+    previousPitch = ride.pitch;
+
+    const pose = camera.step(frameDt, state, routeGradeAt(state.z));
+    const camPitch = cameraPitchRad(pose);
+    maxCameraPitchStep = Math.max(maxCameraPitchStep, Math.abs(camPitch - previousCameraPitch));
+    previousCameraPitch = camPitch;
+  }
+
+  // Sightline stays free of frame-to-frame pitch jolts (< 0.45 deg/frame).
+  expect(maxCameraPitchStep).toBeLessThan(0.45 * Math.PI / 180);
+  // Chassis tracks the real slope smoothly without sharp seam snaps or overshoot.
+  expect(maxChassisPitchStep).toBeLessThan(1.5 * Math.PI / 180);
+  expect(maxChassisPitch).toBeLessThan(0.08);
+});
+
+test("airborne transitions and concave floor clearance smooth camera pitch without clipping", () => {
+  const baseState: VehicleState = new KartVehicle({ speed: 30 }).state;
+  const camera = new ChaseCamera();
+  const uphill = { grade: 0.25, forwardX: 0, forwardZ: 1 };
+
+  const groundedState: VehicleState = {
+    ...baseState,
+    suspension: {
+      grounded: true,
+      frontContact: 1,
+      rearContact: 1,
+      verticalSpeed: 7.5,
+      surfaceHeight: 0,
+      pitch: 0.24,
+      roll: 0,
+      heave: 0,
+      travel: [0, 0, 0, 0],
+    },
+  };
+  const initialPose = camera.step(0, groundedState, uphill, null, true);
+  const initialPitch = cameraPitchRad(initialPose);
+
+  // Losing ground contact must not snap grade to 0 on the transition frame.
+  const airborneState: VehicleState = {
+    ...groundedState,
+    suspension: { ...groundedState.suspension!, grounded: false, frontContact: 0, rearContact: 0 },
+  };
+  const firstAirPose = camera.step(1 / 60, airborneState, uphill);
+  expect(Math.abs(cameraPitchRad(firstAirPose) - initialPitch)).toBeLessThan(0.5 * Math.PI / 180);
+
+  // Over ~1 second airborne, grade decays smoothly toward level.
+  let settledAirPose = firstAirPose;
+  for (let i = 0; i < 60; i++) {
+    settledAirPose = camera.step(1 / 60, airborneState, uphill);
+  }
+  expect(Math.abs(settledAirPose.grade)).toBeLessThan(0.04);
+
+  // A sudden raised floor behind the kart lifts the camera safely without clipping.
+  const flat = { grade: 0, forwardX: 0, forwardZ: 1 };
+  camera.reset(0, 0, 0);
+  const beforeDip = camera.step(0, groundedState, flat, () => 0, true);
+  const raisedFloor = 3.2;
+  const firstLift = camera.step(1 / 60, groundedState, flat, () => raisedFloor);
+  expect(firstLift.positionY).toBeGreaterThanOrEqual(raisedFloor + 0.22 - 1e-6);
+  // Look target lifts gently with the camera so sightline does not plunge downward.
+  expect(firstLift.targetY).toBeGreaterThan(beforeDip.targetY);
+});
+
+test("Route.sampleGrade stays smooth on drivable roads and stops before warp/cliff drops", async () => {
+  for (const trackId of ["village", "desert", "forest", "ice"] as const) {
+    const { route } = await loadTrack(trackId);
+    const count = route.points.length;
+    const isDiscontinuous = (index: number) => {
+      const seg = ((index % count) + count) % count;
+      if (seg === route.warpIndex) return true;
+      const a = route.points[seg].p;
+      const b = route.pointAt(seg + 1).p;
+      return Math.abs(b[1] - a[1]) > 0.85 * Math.hypot(b[0] - a[0], b[2] - a[2]);
+    };
+
+    let maxRawDelta = 0;
+    let maxWindowDelta = 0;
+    let previousRaw: number | null = null;
+    let previousWindow: number | null = null;
+    let previousDiscontinuous = true;
+
+    for (let i = 0; i < count; i++) {
+      const point = route.points[i];
+      const sample = route.query(point.p[0], point.p[2], i, point.p[1]);
+      const windowed = route.sampleGrade(sample);
+      expect(Number.isFinite(windowed.grade)).toBe(true);
+      expect(Math.abs(windowed.grade)).toBeLessThanOrEqual(0.6);
+      expect(Math.hypot(windowed.forwardX, windowed.forwardZ)).toBeCloseTo(1, 5);
+
+      const rawFlat = sample.forward[0] ** 2 + sample.forward[2] ** 2;
+      const rawGrade = Math.max(-0.6, Math.min(0.6, sample.forward[1] / Math.max(0.25, rawFlat)));
+      const discontinuous = isDiscontinuous(i) || isDiscontinuous(i - 1);
+
+      if (!discontinuous && !previousDiscontinuous && previousRaw !== null && previousWindow !== null) {
+        maxRawDelta = Math.max(maxRawDelta, Math.abs(rawGrade - previousRaw));
+        maxWindowDelta = Math.max(maxWindowDelta, Math.abs(windowed.grade - previousWindow));
+      }
+      previousRaw = rawGrade;
+      previousWindow = windowed.grade;
+      previousDiscontinuous = discontinuous;
+    }
+
+    expect(maxWindowDelta).toBeLessThan(0.12);
+    expect(maxWindowDelta).toBeLessThan(maxRawDelta * 0.5);
+  }
+});
+
+test("drift chase camera frames left and right drifts symmetrically with apex lead", () => {
+  const runDrift = (direction: -1 | 1) => {
+    const kart = new KartVehicle({ speed: 40 });
+    const camera = new ChaseCamera();
+    camera.reset(0, 0, 0);
+    const flat = { grade: 0, forwardX: 0, forwardZ: 1 };
+    let pose = camera.step(0, kart.state, flat, null, true);
+    for (let frame = 0; frame < 40; frame++) {
+      const state = kart.step(1 / 60, { throttle: 1, steer: direction, drift: true });
+      pose = camera.step(1 / 60, state, flat);
+    }
+    return { state: kart.state, pose };
+  };
+
+  const right = runDrift(1);
+  const left = runDrift(-1);
+
+  expect(right.state.drifting).toBe(true);
+  expect(left.pose.yaw).toBeCloseTo(-right.pose.yaw, 5);
+  expect(left.pose.positionX).toBeCloseTo(-right.pose.positionX, 5);
+  expect(left.pose.targetX).toBeCloseTo(-right.pose.targetX, 5);
+  expect(left.pose.positionZ).toBeCloseTo(right.pose.positionZ, 5);
+  expect(left.pose.targetZ).toBeCloseTo(right.pose.targetZ, 5);
+
+  // Camera looks slightly inside the travel direction toward the corner apex.
+  const travelYaw = right.state.yaw + Math.atan2(right.state.lateralSpeed, right.state.speed);
+  const lookYaw = Math.atan2(
+    right.pose.targetX - right.state.x,
+    right.pose.targetZ - right.state.z,
+  );
+  expect(lookYaw).toBeGreaterThan(travelYaw);
+});

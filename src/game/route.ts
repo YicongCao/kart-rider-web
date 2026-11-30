@@ -179,6 +179,72 @@ export class Route {
     return this.points[wrapIndex(index, this.points.length)].s;
   }
 
+  /**
+   * Average road grade and horizontal direction over a spatial window around
+   * the current sample, stopping before any warp or non-drivable cliff drop.
+   * This filters discrete polyline slope kinks without pitching into cliffs
+   * before reaching the lip or lagging behind sustained hills.
+   */
+  sampleGrade(sample: RouteSample, halfWindow = 6) {
+    const count = this.points.length;
+    const isDiscontinuous = (segment: number) => {
+      if (segment === this.warpIndex) return true;
+      const from = this.points[segment].p;
+      const to = this.pointAt(segment + 1).p;
+      return Math.abs(to[1] - from[1]) > 0.85 * Math.hypot(to[0] - from[0], to[2] - from[2]);
+    };
+    const walk = (direction: -1 | 1): Vec3 => {
+      let curX = sample.x;
+      let curY = sample.y;
+      let curZ = sample.z;
+      let remaining = halfWindow;
+      let segment = sample.index;
+      if (isDiscontinuous(segment)) {
+        return [curX, curY, curZ];
+      }
+      for (let step = 0; step < count && remaining > 1e-6; step++) {
+        const target = direction === -1 ? this.points[segment].p : this.pointAt(segment + 1).p;
+        const dx = target[0] - curX;
+        const dy = target[1] - curY;
+        const dz = target[2] - curZ;
+        const length = Math.hypot(dx, dy, dz);
+        if (length >= remaining && length > 1e-6) {
+          const ratio = remaining / length;
+          return [curX + dx * ratio, curY + dy * ratio, curZ + dz * ratio];
+        }
+        remaining -= length;
+        curX = target[0];
+        curY = target[1];
+        curZ = target[2];
+        const nextSegment = wrapIndex(segment + direction, count);
+        if (isDiscontinuous(nextSegment)) break;
+        segment = nextSegment;
+      }
+      return [curX, curY, curZ];
+    };
+
+    const behind = walk(-1);
+    const ahead = walk(1);
+    const dx = ahead[0] - behind[0];
+    const dy = ahead[1] - behind[1];
+    const dz = ahead[2] - behind[2];
+    const horiz = Math.hypot(dx, dz);
+    if (horiz < 0.25) {
+      const [fx, fy, fz] = sample.forward;
+      const flat = Math.hypot(fx, fz);
+      return {
+        grade: Math.max(-0.6, Math.min(0.6, fy / Math.max(0.25, flat * flat))),
+        forwardX: flat > 1e-6 ? fx / flat : 0,
+        forwardZ: flat > 1e-6 ? fz / flat : 1,
+      };
+    }
+    return {
+      grade: Math.max(-0.6, Math.min(0.6, dy / horiz)),
+      forwardX: dx / horiz,
+      forwardZ: dz / horiz,
+    };
+  }
+
   startYaw() {
     const forward = this.points[0].f;
     return Math.atan2(forward[0], forward[2]);

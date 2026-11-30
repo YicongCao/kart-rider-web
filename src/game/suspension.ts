@@ -5,6 +5,7 @@ const GRAVITY = -ORIGINAL_WORLD_GRAVITY;
 const CONTACT_TOLERANCE = 0.018;
 const CREST_CLEARANCE = 0.08;
 const ROAD_SPEED_FILTER_TIME = 0.04;
+const SLOPE_FILTER_TIME = 0.035;
 const LANDING_REACH = 0.16;
 // Minimum relative speed at which a crest clears ordinary wheel travel.
 const MIN_CREST_LAUNCH_SPEED = 2.5;
@@ -168,7 +169,8 @@ export class KartSuspension {
         ? this.roadClimbSpeed === null ? roadSpeed :
           this.roadClimbSpeed + (roadSpeed - this.roadClimbSpeed) * (1 - Math.exp(-dt / ROAD_SPEED_FILTER_TIME))
         : null;
-      if (!this.grounded) {
+      const wasGrounded = this.grounded;
+      if (!wasGrounded) {
         const impactSpeed = landing
           ? Math.min(0, projectedVelocity - (slope ?? 0) * speed - (bank ?? 0) * lateral)
           : projectedVelocity;
@@ -180,8 +182,13 @@ export class KartSuspension {
       this.grounded = true;
       this.launchOffset = 0;
       this.rideHeight = support;
-      this.groundSlope = slope ?? this.groundSlope;
-      this.groundBank = bank ?? this.groundBank;
+      // Filter discrete polygon seam kinks while continuously grounded, but
+      // align immediately on touchdown or initial placement.
+      const slopeAlpha = wasGrounded && previousSurface !== null
+        ? 1 - Math.exp(-dt / SLOPE_FILTER_TIME)
+        : 1;
+      if (slope !== null) this.groundSlope += (slope - this.groundSlope) * slopeAlpha;
+      if (bank !== null) this.groundBank += (bank - this.groundBank) * slopeAlpha;
       const touches = (height: number | null, right: number, forward: number) =>
         Number(height !== null && height >= support + this.groundSlope * forward + this.groundBank * right - 0.23);
       this.frontContact = (touches(frontRight, FRONT_HALF_TRACK, FRONT_AXLE) +
@@ -189,8 +196,8 @@ export class KartSuspension {
       this.rearContact = (touches(rearRight, REAR_HALF_TRACK, REAR_AXLE) +
         touches(rearLeft, -REAR_HALF_TRACK, REAR_AXLE)) / 2;
       this.verticalSpeed = this.groundSlope * speed + this.groundBank * lateral;
-      this.pitch.step(Math.atan(this.groundSlope), 24, 0.69, dt);
-      this.roll.step(Math.atan(this.groundBank), 26, 0.72, dt);
+      this.pitch.step(Math.atan(this.groundSlope), 18, 0.92, dt);
+      this.roll.step(Math.atan(this.groundBank), 20, 0.9, dt);
       y = support;
     } else {
       this.pendingFlight = null;

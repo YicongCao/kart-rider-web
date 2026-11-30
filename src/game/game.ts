@@ -1,6 +1,7 @@
 import { MathUtils, Vector3 } from "three";
 import type { RacePhase, TrackInfo, TrackRecord, Vec3 } from "../types";
 import { AudioManager } from "./audio";
+import { ChaseCamera, type RouteGradeSample } from "./chase-camera";
 import { InputController } from "./input";
 import { KartView } from "./kart-view";
 import { RaceWorld } from "./world";
@@ -77,6 +78,7 @@ export class Game {
   private selectedTrackId = "";
   private currentTrack: TrackInfo | null = null;
   private routeForward: [number, number, number] = [0, 0, 1];
+  private routeGrade: RouteGradeSample = { grade: 0, forwardX: 0, forwardZ: 1 };
   private lastFrame = 0;
   private animationFrame = 0;
   private raceGeneration = 0;
@@ -98,8 +100,7 @@ export class Game {
   private kartLoaded = false;
   private gridElapsed = 0;
   private countdownBeat = 0;
-  private cameraYaw = 0;
-  private cameraRideHeight = 0;
+  private chaseCamera = new ChaseCamera();
   private cameraTarget = new Vector3();
   private finishAt = 0;
   private debug = false;
@@ -371,8 +372,8 @@ export class Game {
     this.updateMinimap(this.vehicle.state);
     this.gridElapsed = 0;
     this.countdownBeat = 0;
-    this.cameraYaw = yaw;
-    this.cameraRideHeight = startHeight;
+    this.routeGrade = route.sampleGrade(sample);
+    this.chaseCamera.reset(yaw, startHeight, this.routeGrade.grade);
     this.phase = "countdown";
     this.hud.hideCountdown();
     this.updateGridCamera(this.vehicle.state, 0);
@@ -416,8 +417,9 @@ export class Game {
       state = this.vehicle.state;
       this.routeHint = route.warpIndex + 1;
       this.lastGroundedRouteIndex = this.routeHint;
-      this.cameraYaw = warp.yaw;
-      this.cameraRideHeight = state.y;
+      const warpSample = route.query(state.x, state.z, this.routeHint, state.y);
+      this.routeGrade = route.sampleGrade(warpSample);
+      this.chaseCamera.reset(warp.yaw, state.y, this.routeGrade.grade);
       this.kartView.resetTrail();
     }
     this.lastRacePosition = [state.x, state.y, state.z];
@@ -435,6 +437,7 @@ export class Game {
       return;
     }
     this.routeForward = sample.forward;
+    this.routeGrade = route.sampleGrade(sample);
     this.kartView.update(state, delta, sample, this.input.snapshot().steer,
       this.world.collision?.groundHeight.bind(this.world.collision));
     this.updateChaseCamera(delta, state);
@@ -557,19 +560,21 @@ export class Game {
   }
 
   private updateChaseCamera(delta: number, state: VehicleState, snap = false) {
-    const speed = groundSpeed(state);
-    const slip = Math.atan2(state.lateralSpeed, Math.max(state.speed, 1));
-    const travelYaw = state.yaw + MathUtils.clamp(slip, -0.9, 0.9) * MathUtils.smoothstep(state.speed, 1, 6);
-    const yawError = normalizeAngle(travelYaw - this.cameraYaw);
-    this.cameraYaw = normalizeAngle(this.cameraYaw + yawError * (1 - Math.exp(-5.5 * delta)));
-    const distance = 6.6 + Math.min(0.65, speed * 0.013);
-    const height = 2.8 + Math.min(0.3, speed * 0.005);
-    const mini = state.boostKind === "drift";
-    const boostFov = mini ? 4 * MathUtils.smoothstep(state.boostRemaining, 0, 0.12) : state.boosting ? 4 : 0;
-    const targetFov = 60 + Math.min(6, speed * 0.12) + boostFov;
-    const fov = snap ? targetFov : MathUtils.damp(this.world.camera.fov, targetFov, mini ? 9 : 3, delta);
-    this.cameraRideHeight = snap ? state.y : MathUtils.damp(this.cameraRideHeight, state.y, 12, delta);
-    this.placeCamera(state, this.cameraYaw, distance, height, this.cameraYaw, 5.4, fov, 0.55, 0, this.cameraRideHeight);
+    const pose = this.chaseCamera.step(
+      delta,
+      state,
+      this.routeGrade,
+      this.world.collision ? (x, y, z) => this.world.collision!.groundHeight(x, y, z) : null,
+      snap,
+    );
+    const camera = this.world.camera;
+    camera.position.set(pose.positionX, pose.positionY, pose.positionZ);
+    this.cameraTarget.set(pose.targetX, pose.targetY, pose.targetZ);
+    camera.lookAt(this.cameraTarget);
+    if (Math.abs(camera.fov - pose.fov) > 0.001) {
+      camera.fov = pose.fov;
+      camera.updateProjectionMatrix();
+    }
   }
 
   private placeCamera(
@@ -731,8 +736,8 @@ export class Game {
     this.vehicle.resetPose(sample.x, height, sample.z, yaw);
     this.lastRacePosition = [sample.x, height, sample.z];
     this.offCourseSeconds = 0;
-    this.cameraYaw = yaw;
-    this.cameraRideHeight = height;
+    this.routeGrade = route.sampleGrade(sample);
+    this.chaseCamera.reset(yaw, height, this.routeGrade.grade);
     this.previousProgress = sample.s;
     this.routeHint = sample.index;
     this.lastGroundedRouteIndex = sample.index;
