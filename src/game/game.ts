@@ -368,7 +368,7 @@ export class Game {
     this.offCourseSeconds = 0;
     this.progressInitialized = true;
     this.lapArmed = false;
-    this.kartView.update(this.vehicle.state, 0.016, sample);
+    this.kartView.update(this.vehicle.state, 0.016, sample, 0, undefined, true);
     this.updateMinimap(this.vehicle.state);
     this.gridElapsed = 0;
     this.countdownBeat = 0;
@@ -381,7 +381,7 @@ export class Game {
 
   private updateGrid(delta: number) {
     if (!this.vehicle) return;
-    this.kartView.updateExhaust(this.vehicle.state, delta);
+    this.kartView.updateGrid(this.vehicle.state, delta, this.input.snapshot().steer);
     this.gridElapsed += delta;
     const remaining = GRID_INTRO_SECONDS + 3 - this.gridElapsed;
     this.updateGridCamera(this.vehicle.state, Math.min(1, this.gridElapsed / GRID_INTRO_SECONDS));
@@ -535,10 +535,11 @@ export class Game {
       this.updateChaseCamera(0, state, true);
       return;
     }
-    // Descend straight down the nose centreline into a steady head-on close-up,
-    // without sideways sway, then cut cleanly to the countdown chase view.
+    // P3563 time trial frames 08–11 descend from above the nose, pass to
+    // one side, hold a head-on close-up, then cut to the countdown chase view.
     const descent = MathUtils.smoothstep(progress, 0, 0.62);
     const push = MathUtils.smootherstep(progress, 0.24, 0.78);
+    const arc = Math.sin(Math.PI * Math.min(progress / 0.78, 1));
     const aspect = this.world.camera.aspect;
     const fov = MathUtils.lerp(43, 37.5, push);
     const framing = Math.max(1, 0.68 / aspect);
@@ -547,14 +548,14 @@ export class Game {
     );
     this.placeCamera(
       state,
-      state.yaw + Math.PI,
+      state.yaw + Math.PI - 0.32 * arc,
       MathUtils.lerp(6.5, 4.4, push),
       MathUtils.lerp(7.1, 1.65, descent),
       state.yaw,
       0,
       portraitFov,
       MathUtils.lerp(0.85, 0.73, descent),
-      0,
+      0.66 * arc * MathUtils.smoothstep(aspect, 0.6, 1.4),
     );
   }
 

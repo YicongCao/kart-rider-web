@@ -54,14 +54,12 @@ async function inspectGrid(page: Page, legacyControl = false) {
       });
       const ray = new Raycaster(), hits: Record<string, number> = {};
       const ahead: number[] = [];
-      const sideways: number[] = [];
       const state = game.vehicle.state;
       const colors: number[][][] = [];
       for (let i=0; i<=36; i++) {
         game.updateGrid(i === 0 ? 0 : 0.1);
         world.render();
         ahead.push((camera.position.x-state.x)*Math.sin(state.yaw)+(camera.position.z-state.z)*Math.cos(state.yaw));
-        sideways.push((camera.position.x-state.x)*Math.cos(state.yaw)-(camera.position.z-state.z)*Math.sin(state.yaw));
         if (i === 36) break;
         for (const p of patch) {
           const ndc = p.clone().project(camera);
@@ -81,7 +79,7 @@ async function inspectGrid(page: Page, legacyControl = false) {
           }));
         }
       }
-      return { ahead, sideways, colors, hits, samples: patch.length * 36, fov: camera.fov, grips, eye: eye.toArray() };
+      return { ahead, colors, hits, samples: patch.length * 36, fov: camera.fov, grips, eye: eye.toArray() };
     } finally {
       if (legacy) mount.add(rider);
       game.lastFrame = performance.now();
@@ -113,12 +111,33 @@ test("grid keeps both grips by the wheel and the entire lower eye patch unobstru
         expect(result.hits, `${width} ${entry}: frontmost mesh across eye patch`).toEqual({face:result.samples});
         expect(Math.max(...result.grips.map(g=>g.distance))).toBeLessThan(.10);
         expect(Math.min(...result.ahead.slice(0,-1))).toBeGreaterThan(4);
-        expect(Math.max(...result.sideways.slice(0,-1).map(Math.abs))).toBeLessThan(0.01);
         expect(result.ahead.at(-1)).toBeLessThan(-5.5);
         expect(result.fov).toBe(60);
         for (const [left,skin,right] of result.colors) {
           expect(Math.max(...left,...right)).toBeLessThan(110);
           expect(skin[0]).toBeGreaterThan(180); expect(skin[0]-skin[2]).toBeGreaterThan(50);
+        }
+        if (entry === "first") {
+          await page.keyboard.down("ArrowLeft");
+          await page.waitForFunction(() => {
+            const { kartView } = (window as any).__kartDebug;
+            return (window as any).kartGame.snapshot().phase === "countdown" &&
+              kartView.activeRiderAction?.getClip().name === "f41" &&
+              kartView.visualSteer < -0.5;
+          });
+          const leftWheelAngle = await page.evaluate(() => (window as any).__kartDebug.kartView.wheels[0].mesh.matrix.elements[1]);
+          await page.keyboard.up("ArrowLeft");
+          await page.keyboard.down("ArrowRight");
+          await page.waitForFunction(() => {
+            const { kartView } = (window as any).__kartDebug;
+            return (window as any).kartGame.snapshot().phase === "countdown" &&
+              kartView.activeRiderAction?.getClip().name === "f42" &&
+              kartView.visualSteer > 0.5;
+          });
+          const rightWheelAngle = await page.evaluate(() => (window as any).__kartDebug.kartView.wheels[0].mesh.matrix.elements[1]);
+          expect(leftWheelAngle * rightWheelAngle).toBeLessThan(0);
+          await page.keyboard.up("ArrowRight");
+          await page.waitForFunction(() => (window as any).__kartDebug.kartView.activeRiderAction?.getClip().name === "f40");
         }
         await page.waitForFunction(()=>(window as any).kartGame.snapshot().phase === "racing");
         await page.keyboard.down("ArrowUp"); await page.keyboard.down("ArrowRight");

@@ -70,6 +70,7 @@ export class KartView {
   private wheels: Array<{ mount: Object3D; restHeight: number; mesh: Mesh } | null> = [];
   private baseMatrices = new Map<Mesh, Matrix4>();
   private wheelSpin = 0;
+  private visualSteer = 0;
   private loaded = false;
   private loadPromise: Promise<void> | null = null;
   private shadow: Mesh | null = null;
@@ -180,7 +181,7 @@ export class KartView {
   }
 
   update(state: VehicleState, dt: number, sample: RouteSample, steer = 0,
-    groundHeight?: (x: number, y: number, z: number) => number | null) {
+    groundHeight?: (x: number, y: number, z: number) => number | null, snap = false) {
     if (!this.loaded) {
       return;
     }
@@ -196,7 +197,7 @@ export class KartView {
 
     const targetRoll = suspension?.grounded === false ? 0 :
       Math.max(-0.11, Math.min(0.11, -state.lateralSpeed * 0.009));
-    this.roll += (targetRoll - this.roll) * (1 - Math.exp(-8 * dt));
+    this.roll = snap ? targetRoll : this.roll + (targetRoll - this.roll) * (1 - Math.exp(-8 * dt));
     this.model.rotation.x = -(suspension?.pitch ?? 0);
     this.model.rotation.z = this.roll + (suspension?.roll ?? 0);
     if (this.shadow) {
@@ -211,23 +212,47 @@ export class KartView {
       }
     }
 
-    this.updateRider(state, steer, dt);
+    this.updateRider(state, steer, dt, snap);
     const rollSpeed = Math.max(Math.abs(state.speed), state.drifting ? state.planarSpeed : 0);
     this.wheelSpin = (this.wheelSpin + rollSpeed * dt * 3.2) % (Math.PI * 2);
-    const steerRotation = new Matrix4().makeRotationZ(-steer * 0.62);
+    this.updateSteeringParts(state, steer, dt, snap);
+
+    this.updateExhaust(state, dt);
+    this.updateTrail(state, groundHeight);
+  }
+
+  /** Allow pre-start left/right steering pose, handle, and front wheel articulation on the grid. */
+  updateGrid(state: VehicleState, dt: number, steer = 0) {
+    if (!this.loaded) {
+      return;
+    }
+    const atNeutralPose =
+      steer === 0 &&
+      this.activeRiderAction?.getClip().name === RIDER_CLIPS.forward &&
+      this.activeRiderAction.weight >= 0.999;
+    if (!atNeutralPose) {
+      this.updateRider(state, steer, dt, false);
+    }
+    this.updateSteeringParts(state, steer, dt, false);
+    this.updateExhaust(state, dt);
+  }
+
+  private updateSteeringParts(state: VehicleState, steer: number, dt: number, snap: boolean) {
+    this.visualSteer = snap
+      ? steer
+      : this.visualSteer + (steer - this.visualSteer) * (1 - Math.exp(-20 * dt));
+    const steerRotation = new Matrix4().makeRotationZ(-this.visualSteer * 0.62);
     const spinRotation = new Matrix4().makeRotationX(this.wheelSpin);
     if (this.handle) {
       this.applyPartRotation(this.handle, steerRotation);
     }
+    const suspension = state.suspension;
     this.wheels.forEach((wheel, index) => {
       if (!wheel) return;
       const rotation = index < 2 ? steerRotation.clone().multiply(spinRotation) : spinRotation;
       wheel.mount.position.z = wheel.restHeight + (suspension?.travel[index] ?? 0);
       this.applyPartRotation(wheel.mesh, rotation);
     });
-
-    this.updateExhaust(state, dt);
-    this.updateTrail(state, groundHeight);
   }
 
   updateExhaust(state: VehicleState, dt: number) {
@@ -249,7 +274,7 @@ export class KartView {
     if (!visible) this.exhaust?.reset();
   }
 
-  private updateRider(state: VehicleState, steer: number, dt: number) {
+  private updateRider(state: VehicleState, steer: number, dt: number, snap = false) {
     let clip = RIDER_CLIPS.forward;
     const reversing =
       !state.drifting &&
@@ -264,12 +289,12 @@ export class KartView {
     const next = this.riderActions.get(clip) ?? this.riderActions.get(RIDER_CLIPS.forward);
     if (!next || !this.mixer) return;
 
-    if (next !== this.activeRiderAction || state.time === 0) {
+    if (next !== this.activeRiderAction || snap) {
       next.reset().play();
       this.activeRiderAction = next;
     }
     // Blend from the current weights so rapid steering changes can interrupt a pose smoothly.
-    const blend = state.time === 0 ? 1 : 1 - Math.exp(-18 * dt);
+    const blend = snap ? 1 : 1 - Math.exp(-18 * dt);
     for (const action of this.riderActions.values()) {
       const target = action === next ? 1 : 0;
       if (action.weight === target) continue;
