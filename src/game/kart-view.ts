@@ -212,7 +212,8 @@ export class KartView {
     }
 
     this.updateRider(state, steer, dt);
-    this.wheelSpin = (this.wheelSpin + Math.abs(state.speed) * dt * 3.2) % (Math.PI * 2);
+    const rollSpeed = Math.max(Math.abs(state.speed), state.drifting ? state.planarSpeed : 0);
+    this.wheelSpin = (this.wheelSpin + rollSpeed * dt * 3.2) % (Math.PI * 2);
     const steerRotation = new Matrix4().makeRotationZ(-steer * 0.62);
     const spinRotation = new Matrix4().makeRotationX(this.wheelSpin);
     if (this.handle) {
@@ -250,7 +251,11 @@ export class KartView {
 
   private updateRider(state: VehicleState, steer: number, dt: number) {
     let clip = RIDER_CLIPS.forward;
-    if (state.speed < -0.5) {
+    const reversing =
+      !state.drifting &&
+      state.speed < -0.5 &&
+      Math.abs(state.speed) > Math.abs(state.lateralSpeed);
+    if (reversing) {
       const keepLeft = steer === 0 && this.activeRiderAction?.getClip().name === RIDER_CLIPS.lookBackLeft;
       clip = steer < 0 || keepLeft ? RIDER_CLIPS.lookBackLeft : RIDER_CLIPS.lookBackRight;
     } else if (!state.drifting && steer !== 0) {
@@ -395,7 +400,7 @@ export class KartView {
   }
 
   private updateTrail(state: VehicleState, groundHeight?: (x: number, y: number, z: number) => number | null) {
-    if (!state.drifting || state.suspension?.grounded === false || Math.abs(state.speed) < 4) {
+    if (!state.drifting || state.suspension?.grounded === false || state.planarSpeed < 4) {
       this.trailStarted = false;
       return;
     }

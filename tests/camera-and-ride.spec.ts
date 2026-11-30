@@ -187,3 +187,52 @@ test("drift chase camera frames left and right drifts symmetrically with apex le
   );
   expect(lookYaw).toBeGreaterThan(travelYaw);
 });
+
+test("deep U-turn drifts keep chase camera yaw monotonic without whiplash and reversing stays behind", () => {
+  const kart = new KartVehicle({ speed: 45 });
+  const camera = new ChaseCamera();
+  camera.reset(0, 0, 0);
+  const flat = { grade: 0, forwardX: 0, forwardZ: 1 };
+  let previousYaw = camera.step(0, kart.state, flat, null, true).yaw;
+  let minStepDeg = Infinity;
+  let maxStepDeg = -Infinity;
+  let reachedDeepSlip = false;
+
+  const dt = 1 / 60;
+  for (let frame = 0; frame < 96; frame++) {
+    const t = frame * dt;
+    const state = kart.step(dt, {
+      throttle: 1,
+      steer: t < 0.7 ? 1 : t < 1.3 ? -1 : 0,
+      drift: t < 0.7,
+    });
+    if (Math.abs(Math.atan2(state.lateralSpeed, state.speed)) > 80 * Math.PI / 180) {
+      reachedDeepSlip = true;
+    }
+    const pose = camera.step(dt, state, flat);
+    let delta = pose.yaw - previousYaw;
+    while (delta > Math.PI) delta -= Math.PI * 2;
+    while (delta < -Math.PI) delta += Math.PI * 2;
+    const deltaDeg = delta * 180 / Math.PI;
+    minStepDeg = Math.min(minStepDeg, deltaDeg);
+    maxStepDeg = Math.max(maxStepDeg, deltaDeg);
+    previousYaw = pose.yaw;
+  }
+
+  expect(reachedDeepSlip).toBe(true);
+  // Camera rotates monotonically into the right U-turn without whipping or reversing.
+  expect(minStepDeg).toBeGreaterThan(-0.1);
+  expect(maxStepDeg).toBeLessThan(3.5);
+
+  // Genuine straight reverse keeps the camera behind the kart rather than flipping 180°.
+  const reverseKart = new KartVehicle({ speed: -10 });
+  const reverseCam = new ChaseCamera();
+  reverseCam.reset(0, 0, 0);
+  let reversePose = reverseCam.step(0, reverseKart.state, flat, null, true);
+  for (let frame = 0; frame < 30; frame++) {
+    const state = reverseKart.step(dt, {});
+    reversePose = reverseCam.step(dt, state, flat);
+  }
+  expect(reverseKart.state.speed).toBeLessThan(-3);
+  expect(Math.abs(reversePose.yaw)).toBeLessThan(0.05);
+});

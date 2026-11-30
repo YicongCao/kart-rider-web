@@ -101,21 +101,29 @@ export class ChaseCamera {
   ): ChaseCameraPose {
     const speed = Math.hypot(state.speed, state.lateralSpeed);
     const grounded = state.suspension?.grounded !== false;
-    const slip = Math.atan2(state.lateralSpeed, Math.max(state.speed, 1));
-    const speedBlend = smoothstep(state.speed, 1, 6);
-    const slipWeight = state.drifting ? 0.85 : 1;
-    const travelYaw = state.yaw + clamp(slip, -0.9, 0.9) * slipWeight * speedBlend;
+    // Track actual travel direction from planar speed rather than forward speed
+    // so 80°–100° hairpin drifts do not collapse speedBlend and whip the camera.
+    const rawSlip = speed > 0.25 ? Math.atan2(state.lateralSpeed, state.speed) : 0;
+    const motionBlend = smoothstep(speed, 1, 6);
+    // Keep camera behind the kart only when genuinely reversing (|slip| near PI).
+    const reverseFade = 1 - smoothstep(Math.abs(rawSlip), 1.9, 2.5);
+    const slipBlend = motionBlend * reverseFade;
+    const effectiveSlip = clamp(rawSlip, -1.75, 1.75);
+    const noseLead = state.drifting
+      ? clamp(-effectiveSlip, -1.4, 1.4) * 0.12 * slipBlend
+      : 0;
+    const travelYaw = state.yaw + effectiveSlip * slipBlend + noseLead;
 
     if (snap) {
       this.yaw = normalizeAngle(travelYaw);
     } else {
-      const yawRate = state.drifting ? 5.0 : 7.0;
+      const yawRate = state.drifting ? 5.5 : 7.0;
       const yawError = normalizeAngle(travelYaw - this.yaw);
       this.yaw = normalizeAngle(this.yaw + yawError * (1 - Math.exp(-yawRate * delta)));
     }
 
     const targetLookShift = state.drifting
-      ? clamp(-slip, -0.8, 0.8) * 0.45 * speedBlend
+      ? clamp(-effectiveSlip, -1.0, 1.0) * 0.4 * slipBlend
       : 0;
     this.lookShift = snap ? targetLookShift : damp(this.lookShift, targetLookShift, 5.5, delta);
 

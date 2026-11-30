@@ -535,11 +535,10 @@ export class Game {
       this.updateChaseCamera(0, state, true);
       return;
     }
-    // P3563 time trial frames 08–11 descend from above the nose, pass to
-    // one side, hold a head-on close-up, then cut to the countdown chase view.
+    // Descend straight down the nose centreline into a steady head-on close-up,
+    // without sideways sway, then cut cleanly to the countdown chase view.
     const descent = MathUtils.smoothstep(progress, 0, 0.62);
     const push = MathUtils.smootherstep(progress, 0.24, 0.78);
-    const arc = Math.sin(Math.PI * Math.min(progress / 0.78, 1));
     const aspect = this.world.camera.aspect;
     const fov = MathUtils.lerp(43, 37.5, push);
     const framing = Math.max(1, 0.68 / aspect);
@@ -548,14 +547,14 @@ export class Game {
     );
     this.placeCamera(
       state,
-      state.yaw + Math.PI - 0.32 * arc,
+      state.yaw + Math.PI,
       MathUtils.lerp(6.5, 4.4, push),
       MathUtils.lerp(7.1, 1.65, descent),
       state.yaw,
       0,
       portraitFov,
       MathUtils.lerp(0.85, 0.73, descent),
-      0.66 * arc * MathUtils.smoothstep(aspect, 0.6, 1.4),
+      0,
     );
   }
 

@@ -1002,11 +1002,14 @@ export class KartVehicle {
     // Ordinary traction follows the road tangent recovered at B53610.
     const traction = crossVec3(axes.right, normal);
     const spinCatch = !!this.driftExitSteering?.stabilize;
+    const spinCatchSlip = spinCatch ? Math.atan2(this.lateralVelocity, this.forwardSpeed) : 0;
     const courseX = this.velocityX / Math.max(speed, 1);
     const courseZ = this.velocityZ / Math.max(speed, 1);
     const catchDrive = throttle * rearContact * spec.forwardAccel * accelerationMultiplier;
-    const catchTurn = spinCatch ? steerTarget * frontContact * contactGrip *
-      spec.frontGripFactor * 9.8 * spec.mass : 0;
+    const catchTurn = spinCatch
+      ? steerTarget * frontContact * contactGrip *
+        spec.frontGripFactor * 9.8 * spec.mass * 0.35 * Math.min(1, Math.abs(spinCatchSlip) / 0.4)
+      : 0;
     const linearForce = {
       x:
         (spinCatch ? courseX * catchDrive + courseZ * catchTurn :
@@ -1064,11 +1067,10 @@ export class KartVehicle {
         drag.torque.z,
     };
     const inverseInertia = inverseInertiaDiagonal(spec.mass);
-    if (this.driftExitSteering?.stabilize && inverseInertia > 0) {
-      const slip = Math.atan2(this.lateralVelocity, this.forwardSpeed);
-      const targetRate = clamp(slip / 0.15, -5, 5);
+    if (spinCatch && inverseInertia > 0) {
+      const targetRate = clamp(spinCatchSlip / 0.18, -4.2, 4.2);
       const authority = frontContact * contactGrip;
-      torque.y += clamp((targetRate - this.yawRate) / 0.08, -80, 80) * authority / inverseInertia;
+      torque.y += clamp((targetRate - this.yawRate) / 0.1, -45, 45) * authority / inverseInertia;
     }
     this.angularVelocity = integrateAngularVelocity(
       this.angularVelocity,
