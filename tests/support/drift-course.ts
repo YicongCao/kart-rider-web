@@ -749,6 +749,7 @@ export async function runCornerDrift(
     yaw: startPose.yaw,
     speed: initialSpeed,
     route: buildRouteSampler(route),
+    sweepGround: collision.sweepGround.bind(collision),
     wallContactAt: collision.queryWall.bind(collision),
     groundHeightAt: (x, z, _progress, height, ceiling) =>
       collision.groundHeight(x, height, z, ceiling),

@@ -11,7 +11,7 @@
  * which is the same convention.
  */
 
-import type { TrackWallContact } from "./track-collision";
+import type { TrackCollision, TrackWallContact } from "./track-collision";
 import { KartSuspension, WHEEL_OFFSETS } from "./suspension";
 import {
   computeOriginalSupportForces,
@@ -445,6 +445,8 @@ export interface VehicleOptions {
   groundHeightAt?: ((
     x: number, z: number, progress: number, previousHeight: number, ceiling: number,
   ) => number | null) | null;
+  /** Top-side road intersection along an airborne physics step. */
+  sweepGround?: TrackCollision["sweepGround"];
   /** Deepest overlapping track wall, sampled at the kart's footprint centre. */
   wallContactAt?: ((
     x: number, y: number, z: number, yaw: number, halfWidth: number, halfLength: number,
@@ -520,6 +522,7 @@ export class KartVehicle {
   private routeValue: RouteSampler | null;
   private surfaceSampler: SurfaceSampler | null;
   private readonly probeGround: ((x: number, z: number, height: number, ceiling: number) => number | null) | null;
+  private readonly sweepGround: VehicleOptions["sweepGround"];
   private readonly suspension: KartSuspension | null;
   private readonly wallContactAt: NonNullable<VehicleOptions["wallContactAt"]> | null;
   private halfWidthSampler: RoadHalfWidthSampler | null;
@@ -580,6 +583,7 @@ export class KartVehicle {
     this.probeGround = groundHeightAt
       ? (x, z, height, ceiling) => groundHeightAt(x, z, this.routeProgress, height, ceiling)
       : null;
+    this.sweepGround = options.sweepGround;
     this.suspension = this.probeGround ? new KartSuspension() : null;
     this.wallContactAt = options.wallContactAt ?? null;
     this.halfWidthSampler =
@@ -1079,6 +1083,8 @@ export class KartVehicle {
       this.angularVelocity,
       partialStep,
     );
+    const previousX = this.x;
+    const previousZ = this.z;
     this.x = pose.position.x;
     this.supportDisplacement = pose.position.y;
     if (grounded) {
@@ -1134,7 +1140,7 @@ export class KartVehicle {
       this.updateGaugeInventory();
     }
 
-    this.updateRoute(steerTarget);
+    this.updateRoute(steerTarget, previousX, previousZ);
     // KartSuspension supplies the ballistic height and speed during flight.
     if (this.suspension && !this.suspension.grounded) {
       this.supportDisplacement = 0;
@@ -1300,7 +1306,7 @@ export class KartVehicle {
     this.pendingGauge = 0;
   }
 
-  private updateRoute(steer: number): void {
+  private updateRoute(steer: number, previousX: number, previousZ: number): void {
     if (this.wallContactAt) {
       const { vehicleHalfWidth, vehicleHalfLength, collisionCenterForward } = this.configuration;
       const offsetX = Math.sin(this.yawValue) * collisionCenterForward;
@@ -1313,6 +1319,23 @@ export class KartVehicle {
         if (!contact || !(contact.depth > 0)) break;
         this.resolveWallContact(contact, steer);
       }
+    }
+
+    // Stop at the first top-side contact. Keep planar momentum for the next
+    // substep, and measure route progress at the corrected position.
+    const { suspension, probeGround, sweepGround } = this;
+    let sweptFlight = false;
+    if (suspension && probeGround && sweepGround && !suspension.grounded) {
+      sweptFlight = true;
+      this.y = suspension.step(this.x, this.y, this.z, this.yawValue,
+        this.forwardSpeed, this.lateralVelocity, probeGround, FIXED_STEP_SECONDS, (nextY) => {
+          const hit = sweepGround(previousX, this.y, previousZ, this.x, nextY, this.z);
+          if (hit) {
+            this.x = hit.x;
+            this.z = hit.z;
+          }
+          return hit;
+        });
     }
 
     if (this.routeValue !== null) {
@@ -1364,9 +1387,11 @@ export class KartVehicle {
         }
       }
     }
-    if (this.suspension && this.probeGround) {
-      this.y = this.suspension.step(this.x, this.y, this.z, this.yawValue,
-        this.forwardSpeed, this.lateralVelocity, this.probeGround, FIXED_STEP_SECONDS);
+    if (suspension && probeGround) {
+      if (!sweptFlight) {
+        this.y = suspension.step(this.x, this.y, this.z, this.yawValue,
+          this.forwardSpeed, this.lateralVelocity, probeGround, FIXED_STEP_SECONDS);
+      }
     } else if (this.routeSample && this.followRouteHeightValue) {
       this.y = this.routeSample.y;
     }

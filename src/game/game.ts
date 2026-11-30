@@ -9,6 +9,7 @@ import {
   KartVehicle,
   type VehicleState,
 } from "./vehicle";
+import { automaticRecoveryIndex, courseRecoveryDelay } from "./course-recovery";
 import { trackSurface } from "./track-surface";
 import { Menu } from "../ui/menu";
 import { GRID_SIGNALS, Hud, type RaceResult } from "../ui/hud";
@@ -86,6 +87,7 @@ export class Game {
   private routeHint = -1;
   private lastRacePosition: Vec3 = [0, 0, 0];
   private offCourseSeconds = 0;
+  private lastGroundedRouteIndex = 0;
   private progressInitialized = false;
   private lapArmed = false;
   private bestLap = Number.POSITIVE_INFINITY;
@@ -336,6 +338,7 @@ export class Game {
       speed: 0,
       startAtSeconds: 0,
       route: localSampler,
+      sweepGround: collision.sweepGround.bind(collision),
       wallContactAt: collision.queryWall.bind(collision),
       groundHeightAt: (x, z, _progress, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
       surfaceAt,
@@ -359,6 +362,7 @@ export class Game {
     const sample = route.query(start.p[0], start.p[2]);
     this.previousProgress = 0;
     this.routeHint = 0;
+    this.lastGroundedRouteIndex = 0;
     this.lastRacePosition = [start.p[0], startHeight, start.p[2]];
     this.offCourseSeconds = 0;
     this.progressInitialized = true;
@@ -411,6 +415,7 @@ export class Game {
       this.vehicle.resetPose(...warp.to, warp.yaw, groundSpeed(state));
       state = this.vehicle.state;
       this.routeHint = route.warpIndex + 1;
+      this.lastGroundedRouteIndex = this.routeHint;
       this.cameraYaw = warp.yaw;
       this.cameraRideHeight = state.y;
       this.kartView.resetTrail();
@@ -418,14 +423,15 @@ export class Game {
     this.lastRacePosition = [state.x, state.y, state.z];
     const sample = route.query(state.x, state.z, this.routeHint, state.y);
     this.routeHint = sample.index;
-    // Allow jumps and mesh seams. Recover only after staying beyond the course
-    // with no drivable surface under the kart.
-    const outside = Math.hypot(state.x - sample.x, state.z - sample.z) > route.halfWidth + 2;
-    const beyondRoad = outside || state.y < sample.y - 5;
-    this.offCourseSeconds = beyondRoad && state.suspension?.surfaceHeight === null
-      ? this.offCourseSeconds + delta : 0;
-    if (this.offCourseSeconds > 1) {
-      this.resetVehicle();
+    const delay = courseRecoveryDelay(route, sample, state);
+    this.offCourseSeconds = Number.isFinite(delay) ? this.offCourseSeconds + delta : 0;
+    if (state.suspension?.grounded && delay === Infinity &&
+        Math.hypot(state.x - sample.x, state.z - sample.z) <= route.halfWidth + 2 &&
+        Math.abs(state.y - sample.y) < 5) {
+      this.lastGroundedRouteIndex = sample.index;
+    }
+    if (this.offCourseSeconds > delay) {
+      this.resetVehicle(true);
       return;
     }
     this.routeForward = sample.forward;
@@ -693,7 +699,7 @@ export class Game {
     }
   }
 
-  private resetVehicle() {
+  private resetVehicle(automatic = false) {
     if (!this.vehicle || this.phase !== "racing") {
       return;
     }
@@ -703,6 +709,11 @@ export class Game {
     }
     const state = this.vehicle.state;
     let sample = route.query(state.x, state.z, this.routeHint, state.y);
+    if (automatic) {
+      const index = automaticRecoveryIndex(route, collision, this.lastGroundedRouteIndex);
+      const point = route.points[index];
+      sample = route.query(point.p[0], point.p[2], index, point.p[1]);
+    }
     let resetHeight = collision.groundHeight(sample.x, sample.y, sample.z);
     if (resetHeight === null) {
       for (let offset = 0; offset < route.points.length; offset++) {
@@ -724,6 +735,7 @@ export class Game {
     this.cameraRideHeight = height;
     this.previousProgress = sample.s;
     this.routeHint = sample.index;
+    this.lastGroundedRouteIndex = sample.index;
     this.lapArmed =
       sample.s > route.length * 0.2 && sample.s < route.length * 0.8;
     this.kartView.resetTrail();

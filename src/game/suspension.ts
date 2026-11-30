@@ -1,19 +1,21 @@
-// P3563 reports a 58.8 m/s^2 ground-support gravity, but the recovered
-// records do not include a jump. Keep the existing Web ballistic gravity for
-// airborne motion so the evidence-backed contact model does not silently
-// change the established ramp and ravine trajectories.
-const GRAVITY = 9.81;
+import type { GroundHit } from "./track-collision";
+import { ORIGINAL_WORLD_GRAVITY } from "./original-kinematics";
+
+const GRAVITY = -ORIGINAL_WORLD_GRAVITY;
 const CONTACT_TOLERANCE = 0.018;
 const CREST_CLEARANCE = 0.08;
 const ROAD_SPEED_FILTER_TIME = 0.04;
 const LANDING_REACH = 0.16;
-const MIN_CREST_LAUNCH_SPEED = Math.sqrt(2 * GRAVITY * 2 * LANDING_REACH);
+// Minimum relative speed at which a crest clears ordinary wheel travel.
+const MIN_CREST_LAUNCH_SPEED = 2.5;
 const MAX_STEP_UP = 0.65;
 const FRONT_AXLE = 0.435;
 const REAR_AXLE = -0.497;
 const FRONT_HALF_TRACK = 0.460;
 const REAR_HALF_TRACK = 0.434;
 const GAP_PROBE_DISTANCE = 18;
+// Allows the measured 38 m/s ice-ravine approach to reach its opposite lip.
+const MAX_GAP_APEX = 1.25;
 export const WHEEL_OFFSETS = [
   [FRONT_HALF_TRACK, FRONT_AXLE],
   [-FRONT_HALF_TRACK, FRONT_AXLE],
@@ -22,6 +24,8 @@ export const WHEEL_OFFSETS = [
 ] as const;
 
 type GroundProbe = (x: number, z: number, height: number, ceiling: number) => number | null;
+
+type SweepLanding = (projectedY: number) => GroundHit | null;
 
 class Spring {
   value = 0;
@@ -95,13 +99,25 @@ export class KartSuspension {
     });
   }
 
-  step(x: number, y: number, z: number, yaw: number, speed: number, lateral: number, probe: GroundProbe, dt: number) {
+  step(x: number, y: number, z: number, yaw: number, speed: number, lateral: number, probe: GroundProbe, dt: number, sweepLanding?: SweepLanding) {
     const sin = Math.sin(yaw);
     const cos = Math.cos(yaw);
     let projectedVelocity = this.verticalSpeed - GRAVITY * dt;
     const projectedY = y + projectedVelocity * dt;
+    const landing = this.grounded ? null : sweepLanding?.(projectedY);
+    if (landing) {
+      x = landing.x;
+      z = landing.z;
+    }
     const ceiling = this.grounded ? y + MAX_STEP_UP : Math.max(y, projectedY) + LANDING_REACH;
     const sample = (sampleX: number, sampleZ: number) => {
+      // Probe each wheel at its height on the struck plane. At a steep
+      // downhill landing the rear axle can be above the centre's ceiling.
+      if (landing) {
+        const floor = landing.y + (sampleX - x) * landing.slopeX + (sampleZ - z) * landing.slopeZ;
+        const height = probe(sampleX, sampleZ, floor, floor + LANDING_REACH);
+        return height !== null && Math.abs(height - floor) <= LANDING_REACH ? height : null;
+      }
       const height = probe(sampleX, sampleZ, y, ceiling);
       return height !== null && height <= ceiling ? height : null;
     };
@@ -112,19 +128,23 @@ export class KartSuspension {
     const [frontRight, frontLeft, rearRight, rearLeft] = this.wheelHeights;
     const front = frontRight !== null && frontLeft !== null ? (frontRight + frontLeft) / 2 : frontRight ?? frontLeft;
     const rear = rearRight !== null && rearLeft !== null ? (rearRight + rearLeft) / 2 : rearRight ?? rearLeft;
-    const slope = front !== null && rear !== null ? (front - rear) / (FRONT_AXLE - REAR_AXLE) : null;
+    const slope = front !== null && rear !== null ? (front - rear) / (FRONT_AXLE - REAR_AXLE)
+      : landing ? sin * landing.slopeX + cos * landing.slopeZ : null;
     const frontBank = frontRight !== null && frontLeft !== null ? (frontRight - frontLeft) / (2 * FRONT_HALF_TRACK) : null;
     const rearBank = rearRight !== null && rearLeft !== null ? (rearRight - rearLeft) / (2 * REAR_HALF_TRACK) : null;
-    const bank = frontBank !== null && rearBank !== null ? (frontBank + rearBank) / 2 : frontBank ?? rearBank;
+    const bank = frontBank !== null && rearBank !== null ? (frontBank + rearBank) / 2 : frontBank ?? rearBank ??
+      (landing ? cos * landing.slopeX - sin * landing.slopeZ : null);
     const wheelPlane = front !== null && rear !== null && slope !== null ? front - slope * FRONT_AXLE : null;
-    const support = (wheelPlane !== null && center !== null
+    const support = landing?.y ?? (wheelPlane !== null && center !== null
       ? Math.max(center - 0.09, Math.min(center + 0.09, wheelPlane)) : wheelPlane ?? center) ??
       (front !== null ? front - this.groundSlope * FRONT_AXLE :
         rear !== null ? rear - this.groundSlope * REAR_AXLE : null);
     const previousSurface = this.surfaceHeight;
     this.surfaceHeight = center ?? support;
     const roadStep = previousSurface !== null && center !== null ? center - previousSurface : 0;
-    const incomingClimb = this.pendingFlight?.velocity ?? Math.min(this.roadClimbSpeed ?? this.verticalSpeed, this.verticalSpeed);
+    // A front axle that has crossed the lip already sees the downhill slope.
+    // Carry the approach velocity through the loss of support.
+    const incomingClimb = this.pendingFlight?.velocity ?? this.roadClimbSpeed ?? this.verticalSpeed;
     const crestVelocity = incomingClimb - GRAVITY * dt;
     const crestSeparation = (this.pendingFlight?.separation ?? 0) + crestVelocity * dt - roadStep;
     const separationSpeed = crestVelocity - roadStep / dt;
@@ -135,8 +155,11 @@ export class KartSuspension {
         (Math.hypot(speed, lateral) >= 20 && separationSpeed >= MIN_CREST_LAUNCH_SPEED &&
           this.hasContinuousDescent(x, center!, z, sin, cos, speed, lateral, roadStep / dt, probe)));
 
-    if (!crestTakeoff && support !== null && support >= projectedY - CONTACT_TOLERANCE &&
-      (this.grounded || (projectedVelocity <= 0 && support <= y + LANDING_REACH))) {
+    // An uphill deck can meet a kart that is still climbing. A sweep accepts
+    // that top-side crossing without catching the underside of an overpass.
+    const closeContact = support !== null && support >= projectedY - CONTACT_TOLERANCE &&
+      (this.grounded || (projectedVelocity <= 0 && support <= y + (sweepLanding ? 0 : LANDING_REACH)));
+    if (support !== null && !crestTakeoff && (landing || closeContact)) {
       this.pendingFlight = overCrest
         ? { separation: crestSeparation, velocity: crestVelocity }
         : null;
@@ -146,7 +169,10 @@ export class KartSuspension {
           this.roadClimbSpeed + (roadSpeed - this.roadClimbSpeed) * (1 - Math.exp(-dt / ROAD_SPEED_FILTER_TIME))
         : null;
       if (!this.grounded) {
-        this.heave.velocity += Math.max(-5, projectedVelocity * 0.32);
+        const impactSpeed = landing
+          ? Math.min(0, projectedVelocity - (slope ?? 0) * speed - (bank ?? 0) * lateral)
+          : projectedVelocity;
+        this.heave.velocity += Math.max(-5, impactSpeed * 0.32);
       } else {
         const heightChange = support - y - this.verticalSpeed * dt;
         this.heave.value -= Math.max(-0.12, Math.min(0.12, heightChange));
@@ -169,9 +195,9 @@ export class KartSuspension {
     } else {
       this.pendingFlight = null;
       this.roadClimbSpeed = null;
-      if (crestTakeoff) projectedVelocity = crestVelocity;
+      if (overCrest) projectedVelocity = crestVelocity;
       if (this.grounded) {
-        if (!crestTakeoff && speed >= 20) {
+        if (speed >= 20) {
           const launchSpeed = this.gapLaunchSpeed(x, y, z, sin, cos, speed, lateral, probe);
           projectedVelocity = Math.max(projectedVelocity, launchSpeed);
         }
@@ -185,7 +211,7 @@ export class KartSuspension {
       const airPitch = Math.max(-0.48, Math.min(0.48, Math.atan2(this.verticalSpeed, Math.max(5, Math.abs(speed)))));
       this.pitch.step(airPitch + this.launchOffset, 12, 0.9, dt);
       this.roll.step(0, 7, 0.9, dt);
-      y = crestTakeoff && support !== null ? support + crestSeparation : y + projectedVelocity * dt;
+      y += projectedVelocity * dt;
     }
     this.heave.step(0, 26, 0.65, dt);
     this.heave.value = Math.max(-0.16, Math.min(0.16, this.heave.value));
@@ -226,7 +252,8 @@ export class KartSuspension {
       if (distance - gapStart < 3) break;
       const flightTime = distance / planarSpeed * 1.08;
       const velocity = Math.max(0.3, (landing - y + 0.28) / flightTime + GRAVITY * flightTime / 2);
-      return velocity <= 3.6 ? velocity : -Infinity;
+      // Bound gap assistance by apex height above the lip.
+      return velocity ** 2 / (2 * GRAVITY) <= MAX_GAP_APEX ? velocity : -Infinity;
     }
     return -Infinity;
   }

@@ -205,6 +205,7 @@ async function runGripLap(track: string, options: GripLapOptions = {}) {
     yaw: route.startYaw(),
     speed: 0,
     route: sampler,
+    sweepGround: collision.sweepGround.bind(collision),
     wallContactAt: collision.queryWall.bind(collision),
     groundHeightAt: (x, z, _progress, height, ceiling) =>
       collision.groundHeight(x, height, z, ceiling),

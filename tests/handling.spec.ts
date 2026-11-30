@@ -4,6 +4,7 @@ import { MeshBasicMaterial } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { Route } from "../src/game/route";
 import { KartSuspension } from "../src/game/suspension";
+import { ORIGINAL_WORLD_GRAVITY } from "../src/game/original-kinematics";
 import { TrackCollision } from "../src/game/track-collision";
 import { KartVehicle, type VehicleInput, type VehicleOptions } from "../src/game/vehicle";
 import type { RouteData, Vec3 } from "../src/types";
@@ -121,6 +122,8 @@ test("a ramp launches the kart and landing compresses and settles the suspension
   let touchdownHeave = 0;
   let reboundHeave = 0;
   let lastAirborneSpeed = 0;
+  let airHeave = 0, airHeaveRate = 0;
+  let ballisticApex = 0;
   let launchYaw = 0;
   const dt = 0.002;
   for (let step = 0; step < 1000; step++) {
@@ -130,10 +133,13 @@ test("a ramp launches the kart and landing compresses and settles the suspension
       if (!sawLift) {
         sawLift = true;
         launchYaw = state.yaw;
+        ballisticApex = state.y + ride.verticalSpeed ** 2 / (-2 * ORIGINAL_WORLD_GRAVITY);
         expect(ride.verticalSpeed).toBeGreaterThan(2);
         expect(ride.pitch).toBeGreaterThan(0.1);
       }
       lastAirborneSpeed = ride.verticalSpeed;
+      airHeaveRate = (ride.heave - airHeave) / dt;
+      airHeave = ride.heave;
       peak = Math.max(peak, state.y);
       expect(state.yaw).toBeCloseTo(launchYaw, 6);
       expect(state.gauge).toBe(0);
@@ -142,10 +148,12 @@ test("a ramp launches the kart and landing compresses and settles the suspension
       if (!landed) {
         // This synthetic jump exercises the Web visual spring. On contact it
         // takes 32% of impact speed before its first damped integration step.
-        const impactSpeed = lastAirborneSpeed - 9.81 * dt;
+        const impactSpeed = lastAirborneSpeed + ORIGINAL_WORLD_GRAVITY * dt;
         expect(impactSpeed).toBeLessThan(0);
         touchdownHeave = ride.heave;
-        expect(touchdownHeave).toBeCloseTo(0.32 * impactSpeed * (1 - 2 * 0.65 * 26 * dt) * dt, 5);
+        const springRate = airHeaveRate + 0.32 * impactSpeed;
+        const acceleration = -(26 ** 2) * airHeave - 2 * 0.65 * 26 * springRate;
+        expect(touchdownHeave).toBeCloseTo(airHeave + (springRate + acceleration * dt) * dt, 5);
         landed = true;
       }
       minimumHeave = Math.min(minimumHeave, ride.heave);
@@ -153,7 +161,8 @@ test("a ramp launches the kart and landing compresses and settles the suspension
       expect(state.y).toBeCloseTo(0, 4);
     }
   }
-  expect(peak).toBeGreaterThan(1.25);
+  // Semi-implicit Euler at 2 ms lands within a centimetre of the analytic apex.
+  expect(Math.abs(peak - ballisticApex)).toBeLessThan(0.01);
   expect(landed).toBe(true);
   expect(minimumHeave).toBeLessThan(touchdownHeave);
   expect(reboundHeave).toBeGreaterThan(0);
@@ -179,7 +188,9 @@ test("a continuous crest launches at speed and stays grounded during a slow cros
       (_x, z) => crestHeight(z), 0.002);
     expect(slow.grounded).toBe(true);
   }
-  const fast = createKart(20);
+  // Curvature here is about 0.093/m. At 30 m/s the road falls away faster
+  // than world gravity can keep the tires on it.
+  const fast = createKart(30);
   let flightSteps = 0;
   let peakClearance = 0;
   let touchedDown = false;
@@ -242,6 +253,13 @@ async function loadCollision(track: string) {
   return new TrackCollision(await loader.parseAsync(scene, ""), track);
 }
 
+test("the forest riverbed sharing the road material cannot catch a falling kart", async () => {
+  const collision = await loadCollision("forest");
+  expect(collision.groundHeight(218, 49.18, -903)).toBeNull();
+  const road = loadRoute("forest").query(218, -903);
+  expect(collision.groundHeight(road.x, road.y, road.z)).not.toBeNull();
+});
+
 test("the village straight stays open to its rail and its bridge has two drivable decks", async () => {
   const collision = await loadCollision("village");
   for (const side of [-1, 1]) {
@@ -262,6 +280,7 @@ test("the village shallow crest separates from its downhill deck only at racing 
       speed: racing ? 27 : 10, yaw: -1.5657503433,
       position: { x: racing ? 363.3644 : 354.0903, y: racing ? 68.593 : 69.2214, z: racing ? -338.3881 : -338.335 },
       groundHeightAt: (x, z, _s, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
+      sweepGround: collision.sweepGround.bind(collision),
       wallContactAt: collision.queryWall.bind(collision),
     });
     let lastGrounded = true, flights = 0, landings = 0, maxClearance = 0;
@@ -314,6 +333,7 @@ test("the ice ravine is crossed in the air at racing speeds", async () => {
       position: { x: 602.88, y: 382.45, z: -1260.01 },
       yaw: 1.496,
       groundHeightAt: (x, z, _progress, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
+      sweepGround: collision.sweepGround.bind(collision),
       wallContactAt: collision.queryWall.bind(collision),
     });
     let airborneSteps = 0;

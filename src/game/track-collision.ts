@@ -29,6 +29,25 @@ const cellAt = (coordinate: number) => Math.floor(coordinate / CELL_SIZE);
 // bridge, roadway, fence and handrail surfaces from material-batched glTFs.
 const tracks: Record<string, Record<string, number[][]>> = roadRanges;
 
+function containsXZ(a: Vector3, b: Vector3, c: Vector3, x: number, z: number) {
+  const ab = (b.x - a.x) * (z - a.z) - (b.z - a.z) * (x - a.x);
+  const bc = (c.x - b.x) * (z - b.z) - (c.z - b.z) * (x - b.x);
+  const ca = (a.x - c.x) * (z - c.z) - (a.z - c.z) * (x - c.x);
+  return Math.min(ab, bc, ca) >= -1e-7 || Math.max(ab, bc, ca) <= 1e-7;
+}
+
+function planeHeight(a: Vector3, normal: Vector3, x: number, z: number) {
+  return a.y - (normal.x * (x - a.x) + normal.z * (z - a.z)) / normal.y;
+}
+
+export interface GroundHit {
+  x: number;
+  y: number;
+  z: number;
+  slopeX: number;
+  slopeZ: number;
+}
+
 export class TrackCollision {
   private readonly columns = new Map<number, Map<number, Cell>>();
   private readonly localTriangle = new Triangle();
@@ -46,7 +65,10 @@ export class TrackCollision {
       const ranges = rangesByMesh[meshId] ?? [];
       // Some course tiles are separate scene nodes (e.g. the landing on
       // ice). Their undersides and front skirts are scenery below the road.
-      const extraGround = /road/i.test(mesh.material.name);
+      // Forest mesh 36 is the two-triangle riverbed underneath F_water. It
+      // shares F_road00 with the track, but has no authored Road range.
+      const riverbed = trackId === "forest" && meshId === 36;
+      const extraGround = /road/i.test(mesh.material.name) && !riverbed;
       if (!ranges.length && !extraGround) return;
       const positions = mesh.geometry.getAttribute("position");
       const indices = mesh.geometry.index;
@@ -99,11 +121,8 @@ export class TrackCollision {
     let nearest = 4;
     for (const { triangle: { a, b, c }, normal, minY, maxY } of cell.ground) {
       if (minY > Math.min(y + nearest, ceiling) || maxY < y - nearest) continue;
-      const ab = (b.x - a.x) * (z - a.z) - (b.z - a.z) * (x - a.x);
-      const bc = (c.x - b.x) * (z - b.z) - (c.z - b.z) * (x - b.x);
-      const ca = (a.x - c.x) * (z - c.z) - (a.z - c.z) * (x - c.x);
-      if (Math.min(ab, bc, ca) < -1e-7 && Math.max(ab, bc, ca) > 1e-7) continue;
-      const surfaceY = a.y - (normal.x * (x - a.x) + normal.z * (z - a.z)) / normal.y;
+      if (!containsXZ(a, b, c, x, z)) continue;
+      const surfaceY = planeHeight(a, normal, x, z);
       const delta = Math.abs(surfaceY - y);
       if (surfaceY <= ceiling && delta < nearest) {
         height = surfaceY;
@@ -111,6 +130,42 @@ export class TrackCollision {
       }
     }
     return height;
+  }
+
+  /** First drivable triangle crossed from its top side during one physics step. */
+  sweepGround(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): GroundHit | null {
+    const id = ++this.queryId;
+    let earliest = Infinity;
+    let hitFace: Face | null = null;
+    for (let cx = cellAt(Math.min(x0, x1)); cx <= cellAt(Math.max(x0, x1)); cx++) {
+      const column = this.columns.get(cx);
+      if (!column) continue;
+      for (let cz = cellAt(Math.min(z0, z1)); cz <= cellAt(Math.max(z0, z1)); cz++) {
+        const cell = column.get(cz);
+        if (!cell) continue;
+        for (const face of cell.ground) {
+          if (face.lastQuery === id) continue;
+          face.lastQuery = id;
+          if (face.maxY < Math.min(y0, y1) || face.minY > Math.max(y0, y1)) continue;
+          const { a, b, c } = face.triangle;
+          const from = y0 - planeHeight(a, face.normal, x0, z0);
+          const to = y1 - planeHeight(a, face.normal, x1, z1);
+          if (from < -1e-7 || to > 0 || from <= to) continue;
+          const t = Math.max(0, from / (from - to));
+          if (t < earliest && containsXZ(a, b, c, x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)) {
+            earliest = t;
+            hitFace = face;
+          }
+        }
+      }
+    }
+    return !hitFace ? null : {
+      x: x0 + (x1 - x0) * earliest,
+      y: y0 + (y1 - y0) * earliest,
+      z: z0 + (z1 - z0) * earliest,
+      slopeX: -hitFace.normal.x / hitFace.normal.y,
+      slopeZ: -hitFace.normal.z / hitFace.normal.y,
+    };
   }
 
   queryWall(

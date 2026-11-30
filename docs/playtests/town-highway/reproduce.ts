@@ -19,6 +19,7 @@ function createKart(x: number, routeY: number, z: number, yaw: number, speed: nu
   if (y === null) throw new Error("Starting position has no road deck");
   return new KartVehicle({
     position: { x, y, z }, yaw, speed,
+    sweepGround: collision.sweepGround.bind(collision),
     wallContactAt: collision.queryWall.bind(collision),
     groundHeightAt: (px, pz, _s, h, ceiling) => collision.groundHeight(px, h, pz, ceiling),
     surfaceAt: () => trackSurface("village"),
