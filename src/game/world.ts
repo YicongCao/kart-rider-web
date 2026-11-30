@@ -7,7 +7,7 @@ import {
   DoubleSide,
   Fog,
   Group,
-  LinearFilter,
+  type Material,
   Mesh,
   MeshBasicMaterial,
   NormalBlending,
@@ -29,6 +29,7 @@ import type { RouteData, TrackInfo } from "../types";
 import { Route } from "./route";
 import { TrackCollision } from "./track-collision";
 import { localRaceAsset } from "./local-race-assets";
+import { prepareTrackMaterial } from "./track-materials";
 
 interface WeatherCue {
   color: string;
@@ -250,7 +251,7 @@ export class RaceWorld {
   private async prepareTrack(gltf: GLTF, trackId: string) {
     this.currentTrackScene = gltf.scene;
     const anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-    const ads = new Set<MeshBasicMaterial>();
+    const trackMaterials = new Set<Material>();
 
     gltf.scene.traverse((object) => {
       if (!(object instanceof Mesh)) {
@@ -259,39 +260,14 @@ export class RaceWorld {
       object.castShadow = false;
       object.receiveShadow = false;
       const materials = Array.isArray(object.material) ? object.material : [object.material];
-      for (const material of materials) {
-        if (!(material instanceof MeshBasicMaterial)) {
-          continue;
-        }
-        const materialName = String(material.name ?? "");
-        if (material.map) {
-          material.map.colorSpace = SRGBColorSpace;
-          material.map.anisotropy = anisotropy;
-          material.map.minFilter = LinearFilter;
-          material.map.needsUpdate = true;
-        }
-        material.fog = true;
-        material.toneMapped = false;
-        if (materialName.startsWith("ad_") && !material.map) {
-          ads.add(material);
-        }
-      }
+      for (const material of materials) trackMaterials.add(material);
     });
 
     const loader = new TextureLoader();
-    await Promise.all([...ads].map(async (material, index) => {
-      const path = await localRaceAsset(`tracks/${trackId}/ads/${material.name}.png`);
-      const texture = path ? await loader.loadAsync(path).catch(() => null) : null;
-      material.map = texture ?? this.createAdTexture(index);
-      if (texture) {
-        texture.center.set(0.5, 0.5);
-        texture.rotation = Math.PI;
-      }
-      material.map.colorSpace = SRGBColorSpace;
-      material.map.anisotropy = anisotropy;
-      material.color.set("#ffffff");
-      material.needsUpdate = true;
-    }));
+    await Promise.all([...trackMaterials].map((material) => prepareTrackMaterial(material, anisotropy, async (name) => {
+      const path = await localRaceAsset(`tracks/${trackId}/ads/${name}.png`);
+      return path ? loader.loadAsync(path).catch(() => null) : null;
+    })));
     this.trackRoot.add(gltf.scene);
   }
 
@@ -395,57 +371,6 @@ export class RaceWorld {
     }
     const attribute = this.weather.geometry.getAttribute("position");
     attribute.needsUpdate = true;
-  }
-
-  private createAdTexture(index: number) {
-    const canvas = document.createElement("canvas");
-    canvas.width = 512;
-    canvas.height = 256;
-    const context = canvas.getContext("2d");
-    if (context) {
-      context.translate(canvas.width, 0);
-      context.scale(-1, 1);
-      const palettes = [
-        ["#0b4b88", "#28b7ec", "#ffcc3f"],
-        ["#d24a24", "#f6b23d", "#1f3457"],
-        ["#10253d", "#40d2c4", "#ffe066"],
-        ["#6d1d2b", "#f26a45", "#ffd166"],
-      ];
-      const palette = palettes[index % palettes.length];
-      const gradient = context.createLinearGradient(0, 0, 512, 256);
-      gradient.addColorStop(0, palette[0]);
-      gradient.addColorStop(1, palette[1]);
-      context.fillStyle = gradient;
-      context.fillRect(0, 0, 512, 256);
-
-      context.save();
-      context.translate(256, 128);
-      context.rotate(-0.16);
-      context.fillStyle = "rgba(255,255,255,.15)";
-      for (let x = -440; x < 440; x += 62) {
-        context.fillRect(x, -190, 28, 380);
-      }
-      context.restore();
-
-      context.fillStyle = "#ffffff";
-      context.font = "900 72px sans-serif";
-      context.textAlign = "center";
-      context.textBaseline = "middle";
-      context.shadowColor = "rgba(0,0,0,.35)";
-      context.shadowBlur = 12;
-      context.fillText("KART RIDER", 256, 116);
-      context.fillStyle = palette[2];
-      context.fillRect(98, 173, 316, 13);
-      context.font = "700 25px sans-serif";
-      context.fillStyle = "rgba(255,255,255,.8)";
-      context.fillText("1.0", 256, 207);
-    }
-    const texture = new CanvasTexture(canvas);
-    texture.colorSpace = SRGBColorSpace;
-    // Track ad meshes mirror U and invert V relative to authored textures.
-    texture.center.set(0.5, 0.5);
-    texture.rotation = Math.PI;
-    return texture;
   }
 
   private createParticleTexture() {

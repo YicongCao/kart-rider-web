@@ -3,6 +3,7 @@ import { expect, test } from "playwright/test";
 import { MeshBasicMaterial } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { Route } from "../src/game/route";
+import { KartSuspension } from "../src/game/suspension";
 import { TrackCollision } from "../src/game/track-collision";
 import { KartVehicle, type VehicleInput, type VehicleOptions } from "../src/game/vehicle";
 import type { RouteData, Vec3 } from "../src/types";
@@ -157,6 +158,48 @@ test("a ramp launches the kart and landing compresses and settles the suspension
   expect(minimumHeave).toBeLessThan(touchdownHeave);
   expect(reboundHeave).toBeGreaterThan(0);
   expect(kart.state.suspension!.heave).toBeCloseTo(0, 3);
+});
+
+test("a continuous crest launches at speed and stays grounded during a slow crossing", () => {
+  const crestHeight = (z: number) => {
+    const approach = 0.28 * Math.min(z, 3);
+    const crest = Math.max(0, Math.min(z - 3, 6));
+    return approach + 0.28 * crest - (0.28 / 6) * crest ** 2 -
+      0.28 * Math.max(0, Math.min(z - 9, 3));
+  };
+  const createKart = (speed: number) => new KartVehicle({
+    speed,
+    groundHeightAt: (_x, z) => crestHeight(z),
+  });
+  const slow = new KartSuspension();
+  let slowHeight = crestHeight(0);
+  slow.reset(slowHeight);
+  for (let step = 1; step <= 1_550; step++) {
+    slowHeight = slow.step(0, slowHeight, step * 4 * 0.002, 0, 4, 0,
+      (_x, z) => crestHeight(z), 0.002);
+    expect(slow.grounded).toBe(true);
+  }
+  const fast = createKart(20);
+  let flightSteps = 0;
+  let peakClearance = 0;
+  let touchedDown = false;
+  for (let step = 0; step < 2_000; step++) {
+    if (touchedDown) break;
+    const state = fast.step(0.002, {});
+    const suspension = state.suspension!;
+    expect(suspension.surfaceHeight).not.toBeNull();
+    if (!suspension.grounded) {
+      flightSteps++;
+      expect(suspension.frontContact + suspension.rearContact).toBe(0);
+      peakClearance = Math.max(peakClearance, state.y - crestHeight(state.z));
+    } else if (flightSteps > 0) {
+      expect(suspension.heave).toBeLessThan(0);
+      touchedDown = true;
+    }
+  }
+  expect(flightSteps).toBeGreaterThan(50);
+  expect(peakClearance).toBeGreaterThan(0.2);
+  expect(touchedDown).toBe(true);
 });
 
 test("a one-sided bump articulates the wheels and resets clear the suspension impulse", () => {

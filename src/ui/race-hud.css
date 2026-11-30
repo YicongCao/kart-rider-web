@@ -103,14 +103,15 @@
   width: 100%;
   height: 235em;
   overflow: hidden;
-  background: #1419244d;
 }
+.race-map-window mask { mask-type: luminance; }
 .race-map-road { position: absolute; inset: 0; mask-image: linear-gradient(black, #000a 50%, #0003 70%, transparent); }
 .race-map-road svg {
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
+  filter: drop-shadow(0 0 1px #172031);
   transform-origin: 50% 45%;
   transform: perspective(135em) rotateX(51deg) scaleY(2.4);
 }

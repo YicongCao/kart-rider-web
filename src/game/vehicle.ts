@@ -25,11 +25,14 @@ import {
 import {
   computeOriginalLateralResponse,
   createOriginalDriftState,
+  DRIFT_EXIT_HANDOFF_SECONDS,
   originalLateralMode,
   setOriginalDriftInput,
+  stepDriftExitSteering,
   stepOriginalDriftLinger,
   stepOriginalDriftTrigger,
   updateOriginalDriftSlip,
+  type DriftExitSteering,
   type OriginalLateralMode,
 } from "./lateral-physics";
 import {
@@ -490,7 +493,7 @@ export class KartVehicle {
   );
   private driftPhaseValue: DriftPhase;
   private driftState = createOriginalDriftState();
-  private driftDirection: number;
+  private driftExitSteering: DriftExitSteering | null;
   private driftGaugeElapsed: number;
   private driftStartSeconds: number;
   private committedGauge: number;
@@ -544,7 +547,7 @@ export class KartVehicle {
     this.planarSpeedValue = Math.abs(initialSpeed);
     this.yawRate = 0;
     this.driftPhaseValue = "none";
-    this.driftDirection = 0;
+    this.driftExitSteering = null;
     this.driftGaugeElapsed = 0;
     this.driftStartSeconds = -Infinity;
     this.committedGauge = clamp(
@@ -632,7 +635,7 @@ export class KartVehicle {
     this.previousSteerAngle = finiteOr(options.previousSteerAngleRad, 0);
     this.driftState = createOriginalDriftState();
     this.driftPhaseValue = "none";
-    this.driftDirection = 0;
+    this.driftExitSteering = null;
     this.accumulatorSeconds = 0;
     this.resetSuspension();
     this.supportSpeed = snapshot.velocity.y;
@@ -875,13 +878,18 @@ export class KartVehicle {
     const driftReleaseEdge = !driftHeld && this.previousDriftHeld;
 
     if (driftReleaseEdge) {
+      if (grounded && this.driftState.inputActive) {
+        this.driftExitSteering = {
+          acceptUntil: this.elapsedSeconds + DRIFT_EXIT_HANDOFF_SECONDS,
+          direction: 0,
+        };
+      }
       setOriginalDriftInput(this.driftState, false, this.forwardSpeed);
     }
     if (grounded) {
       if (driftPressEdge) {
         setOriginalDriftInput(this.driftState, true, this.forwardSpeed);
         if (this.driftState.triggerActive) {
-          this.driftDirection = Math.sign(steerTarget) || (this.forwardSpeed >= 0 ? 1 : -1);
           this.driftStartSeconds = this.elapsedSeconds;
           this.driftGaugeElapsed = 0;
         }
@@ -908,6 +916,10 @@ export class KartVehicle {
       this.driftGaugeElapsed = 0;
     }
 
+    this.driftExitSteering = driftHeld ? null : stepDriftExitSteering(
+      this.driftExitSteering, this.elapsedSeconds, lateralMode,
+      this.forwardSpeed, this.lateralVelocity, steerTarget,
+    );
     const lateral = computeOriginalLateralResponse(
       {
         mass: spec.mass,
@@ -930,6 +942,7 @@ export class KartVehicle {
         forwardInput: throttle,
         previousSteerAngleRad: this.previousSteerAngle,
         driftInputActive: this.driftState.inputActive,
+        driftRecovery: this.driftState.lingerTimer > 0 || !!this.driftExitSteering?.direction,
         mode: lateralMode,
       },
     );
@@ -1228,7 +1241,7 @@ export class KartVehicle {
 
   private finishDrift(): void {
     this.driftPhaseValue = "none";
-    this.driftDirection = 0;
+    this.driftExitSteering = null;
     this.driftState = createOriginalDriftState();
     this.driftGaugeElapsed = 0;
     this.driftStartSeconds = -Infinity;

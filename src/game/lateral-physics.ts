@@ -19,6 +19,25 @@ export const ORIGINAL_TIRE_GRAVITY = 9.8;
 
 export type OriginalLateralMode = "grip" | "drift" | "trigger";
 
+export const DRIFT_EXIT_HANDOFF_SECONDS = 0.1;
+
+export interface DriftExitSteering {
+  acceptUntil: number;
+  direction: number;
+}
+
+export function stepDriftExitSteering(
+  exit: DriftExitSteering | null, now: number, mode: OriginalLateralMode,
+  forward: number, lateral: number, steer: number,
+): DriftExitSteering | null {
+  if (!exit || mode === "grip") return null;
+  const correction = forward > 0 && steer * lateral > 0 ? Math.sign(steer) : 0;
+  if (exit.direction !== 0) return correction === exit.direction ? exit : null;
+  if (now > exit.acceptUntil) return null;
+  if (correction !== 0) exit.direction = correction;
+  return exit;
+}
+
 export interface OriginalLateralConfig {
   mass: number;
   maxSteerDegrees: number;
@@ -52,6 +71,7 @@ export interface OriginalLateralInput {
   reverseSteering?: boolean;
   /** AF4: manual drift input is still held. */
   driftInputActive?: boolean;
+  driftRecovery?: boolean;
   mode: OriginalLateralMode;
 }
 
@@ -162,15 +182,17 @@ export function computeOriginalLateralResponse(
   const denominator = speed <= ORIGINAL_LOW_SPEED
     ? ORIGINAL_LOW_SPEED
     : speed;
-  const heldDriftAngle =
+  const unwindingSlide = input.driftRecovery && input.forwardVelocity > 0 &&
+    maximumSteer * input.lateralVelocity > 0;
+  const driftAngle =
     speed > ORIGINAL_LOW_SPEED &&
     input.mode === "drift" &&
-    input.driftInputActive &&
+    (input.driftInputActive || unwindingSlide) &&
     config.heldDriftSteer !== "filtered"
       ? maximumSteer
       : steerAngle;
   const steerForSlip = speed >= ORIGINAL_STEER_ACTIVE_SPEED
-    ? travelDirection * heldDriftAngle
+    ? travelDirection * driftAngle
     : 0;
   const frontSlip =
     steerForSlip -

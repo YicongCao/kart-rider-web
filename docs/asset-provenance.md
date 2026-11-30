@@ -33,7 +33,7 @@ The conversion scripts used for these files live outside this web project in the
 | --- | --- |
 | 道具栏 | 使用 P3563 `item.rho` 的 72×72 备用槽和 92×92 当前槽相框；集满一管集气后立即在空槽显示原版 N₂O 道具卡，槽位上限为两个。 |
 | 小地图 | 全图和局部地图均使用已导出的原版 PNG，车标按赛道 `ToMinimap` 数据定位。可提供本地授权箭头图。 |
-| 广告牌 | 保留 glTF 材质自带的贴图。缺贴图的 `ad_*` 优先加载本地授权贴图，缺省使用运行时生成的 Canvas 纹理。 |
+| 广告牌与缺失材质 | 保留 glTF 自带贴图。缺贴图的 `ad_*` 从本地授权素材目录加载。缺失的广告面和导出器生成的灰色占位面不绘制。 |
 | 赛道粒子、车底阴影和轮胎拖痕 | 优先加载本地授权贴图，缺省由 Web 运行时生成。喷气、加速气浪、尾气贴图与加速模糊遮罩的来源见上表。 |
 | 撞击与完赛反馈 | 已导出的红色碰撞码表图层用于短时碰撞反馈。正向碰撞速度达到 10 m/s 时播放 `crash.ogg`，其余碰撞播放 `collide.ogg`。可提供本地授权的完赛音效。 |
 | 暂停、声音、全屏和底栏导航 | Web 控件使用 SVG 图标。码表、集气条、道具槽、计时钟、每圈成绩和起跑倒计时使用上表列出的资源。 |
@@ -46,7 +46,7 @@ The conversion scripts used for these files live outside this web project in the
 ["item-slot.png", "minimap-arrow.png", "kart-shadow.png", "skidmark.png", "finish.ogg", "tracks/village/ads/ad_start.png", "tracks/village/particle.png"]
 ```
 
-箭头 PNG 以朝上为初始方向。阴影、拖痕和粒子 PNG 使用透明背景。广告文件名对应 glTF 材质名。未列出的文件使用缺省素材，完赛不播放单独音效。
+箭头 PNG 以朝上为初始方向。阴影、拖痕和粒子 PNG 使用透明背景。广告文件名对应 glTF 材质名。未列出的广告面保持透明。其他未列出的文件使用缺省素材，完赛不播放单独音效。
 
 ## Font
 

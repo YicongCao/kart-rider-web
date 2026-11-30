@@ -4,7 +4,10 @@
 // change the established ramp and ravine trajectories.
 const GRAVITY = 9.81;
 const CONTACT_TOLERANCE = 0.018;
+const CREST_CLEARANCE = 0.08;
+const ROAD_SPEED_FILTER_TIME = 0.04;
 const LANDING_REACH = 0.16;
+const MIN_CREST_LAUNCH_SPEED = Math.sqrt(2 * GRAVITY * 2 * LANDING_REACH);
 const MAX_STEP_UP = 0.65;
 const FRONT_AXLE = 0.435;
 const REAR_AXLE = -0.497;
@@ -49,6 +52,8 @@ export class KartSuspension {
   private rideHeight = 0;
   private groundSlope = 0;
   private groundBank = 0;
+  private roadClimbSpeed = 0;
+  private pendingFlight: { separation: number; velocity: number } | null = null;
 
   reset(surfaceHeight: number | null = null) {
     this.grounded = true;
@@ -61,6 +66,8 @@ export class KartSuspension {
     this.rideHeight = 0;
     this.groundSlope = 0;
     this.groundBank = 0;
+    this.roadClimbSpeed = 0;
+    this.pendingFlight = null;
     this.pitch.reset();
     this.roll.reset();
     this.heave.reset();
@@ -114,10 +121,25 @@ export class KartSuspension {
       ? Math.max(center - 0.09, Math.min(center + 0.09, wheelPlane)) : wheelPlane ?? center) ??
       (front !== null ? front - this.groundSlope * FRONT_AXLE :
         rear !== null ? rear - this.groundSlope * REAR_AXLE : null);
+    const previousSurface = this.surfaceHeight;
     this.surfaceHeight = center ?? support;
+    const roadStep = previousSurface !== null && center !== null ? center - previousSurface : 0;
+    const incomingClimb = this.pendingFlight?.velocity ?? Math.min(this.roadClimbSpeed, this.verticalSpeed);
+    const crestVelocity = incomingClimb - GRAVITY * dt;
+    const crestSeparation = (this.pendingFlight?.separation ?? 0) + crestVelocity * dt - roadStep;
+    const overCrest = this.grounded && center !== null && previousSurface !== null &&
+      front !== null && rear !== null && crestVelocity > 0 && crestSeparation > 0;
+    const crestTakeoff = overCrest && crestSeparation > CREST_CLEARANCE &&
+      crestVelocity >= MIN_CREST_LAUNCH_SPEED;
 
-    if (support !== null && support >= projectedY - CONTACT_TOLERANCE &&
+    if (!crestTakeoff && support !== null && support >= projectedY - CONTACT_TOLERANCE &&
       (this.grounded || (projectedVelocity <= 0 && support <= y + LANDING_REACH))) {
+      this.pendingFlight = overCrest
+        ? { separation: crestSeparation, velocity: crestVelocity }
+        : null;
+      this.roadClimbSpeed = this.grounded && previousSurface !== null && center !== null
+        ? this.roadClimbSpeed + (roadStep / dt - this.roadClimbSpeed) * (1 - Math.exp(-dt / ROAD_SPEED_FILTER_TIME))
+        : 0;
       if (!this.grounded) {
         this.heave.velocity += Math.max(-5, projectedVelocity * 0.32);
       } else {
@@ -140,8 +162,11 @@ export class KartSuspension {
       this.roll.step(Math.atan(this.groundBank), 26, 0.72, dt);
       y = support;
     } else {
+      this.pendingFlight = null;
+      this.roadClimbSpeed = 0;
+      if (crestTakeoff) projectedVelocity = crestVelocity;
       if (this.grounded) {
-        if (speed >= 20) {
+        if (!crestTakeoff && speed >= 20) {
           const launchSpeed = this.gapLaunchSpeed(x, y, z, sin, cos, speed, lateral, probe);
           projectedVelocity = Math.max(projectedVelocity, launchSpeed);
         }
@@ -155,7 +180,7 @@ export class KartSuspension {
       const airPitch = Math.max(-0.48, Math.min(0.48, Math.atan2(this.verticalSpeed, Math.max(5, Math.abs(speed)))));
       this.pitch.step(airPitch + this.launchOffset, 12, 0.9, dt);
       this.roll.step(0, 7, 0.9, dt);
-      y += projectedVelocity * dt;
+      y = crestTakeoff && support !== null ? support + crestSeparation : y + projectedVelocity * dt;
     }
     this.heave.step(0, 26, 0.65, dt);
     this.heave.value = Math.max(-0.16, Math.min(0.16, this.heave.value));
