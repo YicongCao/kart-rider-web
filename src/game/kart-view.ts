@@ -6,6 +6,7 @@ import {
   CanvasTexture,
   Group,
   LinearFilter,
+  LoadingManager,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
@@ -17,7 +18,6 @@ import {
   TextureLoader,
   Vector3,
 } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { KartExhaust } from "./exhaust";
 import { localRaceAsset } from "./local-race-assets";
@@ -110,11 +110,16 @@ export class KartView {
       return this.loadPromise;
     }
     this.loadPromise = this.loadInternal(onProgress);
-    return this.loadPromise;
+    try {
+      await this.loadPromise;
+    } finally {
+      this.loadPromise = null;
+    }
   }
 
   private async loadInternal(onProgress?: (progress: number) => void) {
-    const manager = new GLTFLoader().manager;
+    const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
+    const manager = new LoadingManager();
     manager.onProgress = (_url, loaded, total) => {
       onProgress?.(total > 0 ? loaded / total : 0);
     };

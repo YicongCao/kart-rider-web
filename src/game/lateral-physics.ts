@@ -19,22 +19,31 @@ export const ORIGINAL_TIRE_GRAVITY = 9.8;
 
 export type OriginalLateralMode = "grip" | "drift" | "trigger";
 
-export const DRIFT_EXIT_HANDOFF_SECONDS = 0.1;
+export const DRIFT_EXIT_HANDOFF_SECONDS = 0.4;
+const QUICK_HANDOFF_SECONDS = 0.1;
 
 export interface DriftExitSteering {
   acceptUntil: number;
   direction: number;
+  stabilize?: boolean;
 }
 
 export function stepDriftExitSteering(
   exit: DriftExitSteering | null, now: number, mode: OriginalLateralMode,
   forward: number, lateral: number, steer: number,
 ): DriftExitSteering | null {
-  if (!exit || mode === "grip") return null;
-  const correction = forward > 0 && steer * lateral > 0 ? Math.sign(steer) : 0;
+  if (!exit || (mode === "grip" && (!exit.stabilize || Math.abs(lateral) <= 0.25 * forward))) return null;
+  const correction = steer * lateral > 0 ? Math.sign(steer) : 0;
   if (exit.direction !== 0) return correction === exit.direction ? exit : null;
   if (now > exit.acceptUntil) return null;
-  if (correction !== 0) exit.direction = correction;
+  if (correction !== 0) {
+    exit.direction = correction;
+    const elapsed = now - (exit.acceptUntil - DRIFT_EXIT_HANDOFF_SECONDS);
+    if (elapsed > QUICK_HANDOFF_SECONDS) {
+      if (forward >= Math.hypot(forward, lateral) * 0.25) return null;
+      exit.stabilize = true;
+    }
+  }
   return exit;
 }
 

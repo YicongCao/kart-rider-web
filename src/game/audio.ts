@@ -27,7 +27,9 @@ export class AudioManager {
     engine: 0,
     drift: 0,
   };
-  private driftWasAudible = false;
+  private voices = new Map<SoundName, HTMLAudioElement[]>();
+  private loopsStarting = new WeakSet<HTMLAudioElement>();
+  private raceCuesPrepared = false;
 
   constructor() {
     this.engine.preservesPitch = false;
@@ -36,9 +38,6 @@ export class AudioManager {
     this.drift.volume = 0;
     this.menuMusic.volume = 0;
     this.raceMusic.volume = 0;
-    void localRaceAsset("finish.ogg").then((url) => {
-      if (url) this.sounds.set("finish", url);
-    });
   }
 
   async unlock() {
@@ -70,12 +69,20 @@ export class AudioManager {
     this.target.race = 0;
     this.target.engine = 0;
     this.target.drift = 0;
-    void this.safePlay(this.menuMusic);
+    if (this.menuMusic.paused) void this.safePlay(this.menuMusic);
   }
 
   playRace(musicUrl: string) {
     this.target.menu = 0;
     this.target.race = 0.26;
+    if (!this.raceCuesPrepared) {
+      this.raceCuesPrepared = true;
+      void localRaceAsset("finish.ogg").then(url => { if (url) this.sounds.set("finish", url); });
+      const cue = this.sounds.get("countdown")!;
+      void fetch(cue).then(async response => {
+        if (response.ok) this.sounds.set("countdown", URL.createObjectURL(await response.blob()));
+      }).catch(() => undefined);
+    }
     this.menuMusic.pause();
     this.menuMusic.currentTime = 0;
     if (this.raceMusic.dataset.source !== musicUrl) {
@@ -115,18 +122,16 @@ export class AudioManager {
     );
     this.drift.volume = this.lerpVolume(this.drift.volume, this.target.drift, safeDelta, 7);
 
-    if (this.target.engine > 0 && this.unlocked) {
-      void this.safePlay(this.engine);
-    }
-    if (this.target.drift > 0 && this.unlocked) {
-      void this.safePlay(this.drift);
-    } else if (this.target.drift === 0 && this.drift.volume < 0.004) {
-      this.drift.pause();
-    }
+    this.updateLoop(this.engine, this.target.engine);
+    this.updateLoop(this.drift, this.target.drift);
+  }
 
-    const audible = this.target.drift > 0;
-    if (audible !== this.driftWasAudible) {
-      this.driftWasAudible = audible;
+  private updateLoop(audio: HTMLAudioElement, targetVolume: number) {
+    if (targetVolume > 0 && this.unlocked && audio.paused && !this.loopsStarting.has(audio)) {
+      this.loopsStarting.add(audio);
+      void this.safePlay(audio).finally(() => this.loopsStarting.delete(audio));
+    } else if (targetVolume === 0 && audio.volume < 0.004 && !audio.paused) {
+      audio.pause();
     }
   }
 
@@ -135,15 +140,23 @@ export class AudioManager {
     if (!source || !this.unlocked) {
       return;
     }
-    const audio = new Audio(source);
+    const voices = this.voices.get(name) ?? [];
+    let audio = voices.find(voice => voice.ended || voice.paused);
+    if (!audio) {
+      audio = new Audio(source);
+      voices.push(audio);
+      this.voices.set(name, voices);
+    }
+    if (audio.currentTime !== 0) audio.currentTime = 0;
     audio.volume = this.muted ? 0 : 0.58;
     void this.safePlay(audio);
   }
 
   private createLoop(source: string, volume: number) {
-    const audio = source ? new Audio(source) : new Audio();
+    const audio = new Audio();
+    audio.preload = "none";
+    if (source) audio.src = source;
     audio.loop = true;
-    audio.preload = "auto";
     audio.volume = volume;
     return audio;
   }

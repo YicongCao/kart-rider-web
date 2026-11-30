@@ -255,6 +255,38 @@ test("the village straight stays open to its rail and its bridge has two drivabl
   }
 });
 
+test("the village shallow crest separates from its downhill deck only at racing speed", async () => {
+  const collision = await loadCollision("village");
+  for (const racing of [false, true]) {
+    const kart = new KartVehicle({
+      speed: racing ? 27 : 10, yaw: -1.5657503433,
+      position: { x: racing ? 363.3644 : 354.0903, y: racing ? 68.593 : 69.2214, z: racing ? -338.3881 : -338.335 },
+      groundHeightAt: (x, z, _s, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
+      wallContactAt: collision.queryWall.bind(collision),
+    });
+    let lastGrounded = true, flights = 0, landings = 0, maxClearance = 0;
+    for (let step = 0; step < 1800 && kart.state.x > 260; step++) {
+      const state = kart.step(0.002, { throttle: Number(racing) });
+      const ride = state.suspension!;
+      expect(ride.surfaceHeight).not.toBeNull();
+      if (!ride.grounded) {
+        expect(ride.frontContact + ride.rearContact).toBe(0);
+        if (lastGrounded) {
+          expect(state.x).toBeCloseTo(345, -1);
+          flights++;
+        }
+        maxClearance = Math.max(maxClearance, state.y - ride.surfaceHeight!);
+      } else if (!lastGrounded) landings++;
+      lastGrounded = ride.grounded;
+    }
+    expect(kart.state.x).toBeLessThan(341); // both actually crossed the crest
+    expect(kart.state.collisionCount).toBe(0);
+    expect(flights).toBe(Number(racing));
+    expect(landings).toBe(flights); // includes stable runout past touchdown
+    if (racing) expect(maxClearance).toBeGreaterThan(0.5);
+  }
+});
+
 test("the ice landing and wooden bridge entrance clear the front bumper", async () => {
   const collision = await loadCollision("ice");
   const route = loadRoute("ice");

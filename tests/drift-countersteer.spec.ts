@@ -31,13 +31,36 @@ test("only corrective steering borrows drift lock during linger", () => {
 });
 
 test("the release handoff expires and cannot reacquire a released countersteer key", () => {
-  const handoff = () => ({ acceptUntil: 1.1, direction: 0 });
-  expect(stepDriftExitSteering(handoff(), 1.11, "drift", 30, -8, -1)).toBeNull();
+  const handoff = () => ({ acceptUntil: 1.4, direction: 0 });
+  expect(stepDriftExitSteering(handoff(), 1.41, "drift", 30, -8, -1)).toBeNull();
+  expect(stepDriftExitSteering(handoff(), 1.25, "drift", 30, -8, -1)).toBeNull();
   let exit = stepDriftExitSteering(handoff(), 1.06, "drift", 30, -8, -1);
   expect(exit?.direction).toBe(-1);
   expect(stepDriftExitSteering(exit, 1.5, "drift", 30, -8, -1)).toBe(exit);
   exit = stepDriftExitSteering(exit, 1.51, "drift", 30, -8, 0);
   expect(stepDriftExitSteering(exit, 1.52, "drift", 30, -8, -1)).toBeNull();
+});
+
+test("delayed opposite lock catches a broadside kart and recovers forward travel", () => {
+  for (const direction of [-1, 1]) for (const [held, gap] of [[0.5, 0.18], [0.5, 0.25], [0.68, 0.25]]) {
+    const kart = new KartVehicle({ speed: 43 });
+    const drive = (seconds: number, steer: number, drift: boolean) => {
+      for (let frame = 0; frame < Math.round(seconds / 0.002); frame++) {
+        kart.step(0.002, { throttle: 1, steer, drift });
+      }
+    };
+    drive(held, direction, true);
+    drive(gap, direction, false);
+    const before = kart.state;
+    expect(before.speed).toBeLessThan(0.25 * before.planarSpeed);
+    drive(0.44, -direction, false);
+    const after = kart.state;
+    expect(after.driftPhase).toBe("none");
+    expect(after.yawRate * direction).toBeLessThan(0);
+    expect((before.yaw - after.yaw) * direction).toBeGreaterThan(0.5);
+    expect(Math.abs(Math.atan2(after.lateralSpeed, after.speed))).toBeLessThan(Math.PI / 4);
+    expect(after.speed).toBeGreaterThan(0.8 * before.planarSpeed);
+  }
 });
 
 for (const direction of [-1, 1]) for (const [heldTicks, gapTicks, counterTicks] of [

@@ -149,12 +149,13 @@ export class InputController {
     this.sampledSince = -Infinity;
   }
 
-  private recordChange() {
+  private recordChange(eventTime = performance.now()) {
     const keys = this.snapshot();
     const previous = this.changes.at(-1)?.keys ?? this.sampled;
     if (keys.throttle === previous.throttle && keys.brake === previous.brake &&
         keys.steer === previous.steer && keys.drift === previous.drift && keys.boost === previous.boost) return;
-    this.changes.push({ at: performance.now(), keys });
+    const now = performance.now();
+    this.changes.push({ at: eventTime > 0 && eventTime <= now ? eventTime : now, keys });
   }
 
   releaseAll = () => {
@@ -197,7 +198,7 @@ export class InputController {
       } else if (event.code === "KeyD" || event.code === "ArrowRight") {
         this.steering.press(event.code, 1);
       }
-      this.recordChange();
+      this.recordChange(event.timeStamp);
     }
 
     if (event.repeat) {
@@ -217,7 +218,7 @@ export class InputController {
   private onKeyUp = (event: KeyboardEvent) => {
     if (this.pressed.delete(event.code)) {
       this.steering.release(event.code);
-      this.recordChange();
+      this.recordChange(event.timeStamp);
     }
   };
 

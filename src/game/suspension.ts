@@ -52,7 +52,7 @@ export class KartSuspension {
   private rideHeight = 0;
   private groundSlope = 0;
   private groundBank = 0;
-  private roadClimbSpeed = 0;
+  private roadClimbSpeed: number | null = null;
   private pendingFlight: { separation: number; velocity: number } | null = null;
 
   reset(surfaceHeight: number | null = null) {
@@ -66,7 +66,7 @@ export class KartSuspension {
     this.rideHeight = 0;
     this.groundSlope = 0;
     this.groundBank = 0;
-    this.roadClimbSpeed = 0;
+    this.roadClimbSpeed = null;
     this.pendingFlight = null;
     this.pitch.reset();
     this.roll.reset();
@@ -124,22 +124,27 @@ export class KartSuspension {
     const previousSurface = this.surfaceHeight;
     this.surfaceHeight = center ?? support;
     const roadStep = previousSurface !== null && center !== null ? center - previousSurface : 0;
-    const incomingClimb = this.pendingFlight?.velocity ?? Math.min(this.roadClimbSpeed, this.verticalSpeed);
+    const incomingClimb = this.pendingFlight?.velocity ?? Math.min(this.roadClimbSpeed ?? this.verticalSpeed, this.verticalSpeed);
     const crestVelocity = incomingClimb - GRAVITY * dt;
     const crestSeparation = (this.pendingFlight?.separation ?? 0) + crestVelocity * dt - roadStep;
+    const separationSpeed = crestVelocity - roadStep / dt;
     const overCrest = this.grounded && center !== null && previousSurface !== null &&
-      front !== null && rear !== null && crestVelocity > 0 && crestSeparation > 0;
+      front !== null && rear !== null && this.roadClimbSpeed !== null && crestSeparation > 0;
     const crestTakeoff = overCrest && crestSeparation > CREST_CLEARANCE &&
-      crestVelocity >= MIN_CREST_LAUNCH_SPEED;
+      (crestVelocity >= MIN_CREST_LAUNCH_SPEED ||
+        (Math.hypot(speed, lateral) >= 20 && separationSpeed >= MIN_CREST_LAUNCH_SPEED &&
+          this.hasContinuousDescent(x, center!, z, sin, cos, speed, lateral, roadStep / dt, probe)));
 
     if (!crestTakeoff && support !== null && support >= projectedY - CONTACT_TOLERANCE &&
       (this.grounded || (projectedVelocity <= 0 && support <= y + LANDING_REACH))) {
       this.pendingFlight = overCrest
         ? { separation: crestSeparation, velocity: crestVelocity }
         : null;
+      const roadSpeed = roadStep / dt;
       this.roadClimbSpeed = this.grounded && previousSurface !== null && center !== null
-        ? this.roadClimbSpeed + (roadStep / dt - this.roadClimbSpeed) * (1 - Math.exp(-dt / ROAD_SPEED_FILTER_TIME))
-        : 0;
+        ? this.roadClimbSpeed === null ? roadSpeed :
+          this.roadClimbSpeed + (roadSpeed - this.roadClimbSpeed) * (1 - Math.exp(-dt / ROAD_SPEED_FILTER_TIME))
+        : null;
       if (!this.grounded) {
         this.heave.velocity += Math.max(-5, projectedVelocity * 0.32);
       } else {
@@ -163,7 +168,7 @@ export class KartSuspension {
       y = support;
     } else {
       this.pendingFlight = null;
-      this.roadClimbSpeed = 0;
+      this.roadClimbSpeed = null;
       if (crestTakeoff) projectedVelocity = crestVelocity;
       if (this.grounded) {
         if (!crestTakeoff && speed >= 20) {
@@ -185,6 +190,20 @@ export class KartSuspension {
     this.heave.step(0, 26, 0.65, dt);
     this.heave.value = Math.max(-0.16, Math.min(0.16, this.heave.value));
     return y;
+  }
+
+  private hasContinuousDescent(x: number, y: number, z: number, sin: number, cos: number,
+    speed: number, lateral: number, deckSpeed: number, probe: GroundProbe) {
+    const planar = Math.hypot(speed, lateral);
+    const wheelbase = FRONT_AXLE - REAR_AXLE;
+    for (const distance of [wheelbase, 2 * wheelbase]) {
+      const travelTime = distance / planar;
+      const expected = y + deckSpeed * travelTime;
+      const height = probe(x + (sin * speed + cos * lateral) * travelTime,
+        z + (cos * speed - sin * lateral) * travelTime, expected, expected + LANDING_REACH);
+      if (height === null || Math.abs(height - expected) > LANDING_REACH) return false;
+    }
+    return true;
   }
 
   private gapLaunchSpeed(

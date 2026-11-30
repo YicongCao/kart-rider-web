@@ -1,6 +1,8 @@
 @font-face {
   font-family: "KartRiderUI";
-  src: url("/assets/fonts/SourceHanSansCN-Bold.otf") format("opentype");
+  src: local("Source Han Sans CN Bold"), local("PingFangSC-Semibold"),
+    local("Microsoft YaHei Bold"), local("Noto Sans CJK SC Bold"),
+    url("/assets/fonts/SourceHanSansCN-Bold.otf") format("opentype");
   font-display: swap;
 }
 

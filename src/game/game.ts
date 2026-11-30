@@ -127,7 +127,6 @@ export class Game {
       onToggleMute: () => this.toggleMute(),
       onFullscreen: () => void this.toggleFullscreen(),
     });
-    this.input.bindTouch(this.hud.touchRoot ?? gameUiRoot);
     window.addEventListener("pointerdown", this.unlockAudio, { once: true });
     document.addEventListener("visibilitychange", () => {
       this.lastFrame = performance.now();
@@ -160,18 +159,6 @@ export class Game {
     this.selectedTrackId = this.menu.getSelectedId();
     this.hud.hide();
     this.exposeDebugApi();
-
-    // Preload the small kart/character payload while the player is choosing.
-    window.setTimeout(() => {
-      void this.kartView
-        .load()
-        .then(() => {
-          this.kartLoaded = true;
-        })
-        .catch(() => {
-          this.kartLoaded = false;
-        });
-    }, 350);
   }
 
   private frame = (now: number) => {
@@ -239,6 +226,10 @@ export class Game {
     this.world.update(0);
     this.world.render();
     this.menu.hide();
+    if (!this.hud.touchRoot) {
+      this.hud.mount();
+      this.input.bindTouch(this.hud.touchRoot ?? this.gameUiRoot);
+    }
     this.hud.hide();
     void this.audio.unlock();
     this.audio.stopRace();

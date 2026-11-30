@@ -65,7 +65,10 @@ export class Hud {
   constructor(root: HTMLElement, actions: HudActions) {
     this.root = root;
     this.actions = actions;
-    this.mount();
+  }
+
+  mount() {
+    this.mountMarkup();
     void localRaceAsset("minimap-arrow.png").then((url) => {
       const image = this.query<SVGImageElement>("[data-map-arrow-art]");
       if (!image || !url) return;
@@ -78,12 +81,12 @@ export class Hud {
     return this.root.querySelector<HTMLElement>(".touch-controls");
   }
 
-  private mount() {
+  private mountMarkup() {
     this.root.innerHTML = `
       <section class="hud race-hud is-hidden" aria-label="比赛信息">
         <div class="race-slots" aria-label="氮气道具栏">
-          <span class="race-slot race-slot-reserve" data-item-slot="1" role="img" aria-label="空道具栏"><img data-slot-art="1" src="/assets/ui/race/item6.png" alt="" hidden></span>
-          <span class="race-slot race-slot-current" data-item-slot="0" role="img" aria-label="空道具栏"><img data-slot-art="0" src="/assets/ui/race/item6.png" alt="" hidden></span>
+          <span class="race-slot race-slot-reserve" data-item-slot="1" role="img" aria-label="空道具栏"><img data-slot-art="1" alt="" hidden></span>
+          <span class="race-slot race-slot-current" data-item-slot="0" role="img" aria-label="空道具栏"><img data-slot-art="0" alt="" hidden></span>
         </div>
         <div class="race-item-tip" data-item-tip hidden><b aria-hidden="true">!</b><span>漂移集气，充满后按 Ctrl 加速</span><small>漂移集气，充满后点按氮气</small></div>
         <div class="race-standing" aria-label="当前排名，第 1 名，共 1 人">
@@ -200,7 +203,7 @@ export class Hud {
           <div class="result-time race-art-time" data-result-time></div>
           <div class="record-badge is-hidden" data-record-badge>新纪录</div>
           <div class="result-stats">
-            <div><img src="/assets/ui/race/laptime_lap.png" width="80" height="22" alt="全场最佳"><strong data-result-best-lap class="race-art-time"></strong></div>
+            <div><img loading="lazy" src="/assets/ui/race/laptime_lap.png" width="80" height="22" alt="全场最佳"><strong data-result-best-lap class="race-art-time"></strong></div>
             <div><span>上次最佳</span><strong data-result-previous>--:--.---</strong></div>
           </div>
           <div class="lap-list" data-result-laps></div>
@@ -265,7 +268,20 @@ export class Hud {
   }
 
   setTime(milliseconds: number, racing = true) {
-    setArtTime(this.query("[data-race-time]"), raceClock(milliseconds));
+    const clock = this.query("[data-race-time]");
+    const text = raceClock(milliseconds);
+    if (clock && clock.dataset.value !== text) {
+      if (clock.children.length !== text.length) {
+        setArtTime(clock, text);
+      } else {
+        for (let index = 0; index < text.length; index++) {
+          if (text[index] !== clock.dataset.value?.[index]) {
+            (clock.children[index] as HTMLElement).dataset.glyph = text[index];
+          }
+        }
+        clock.dataset.value = text;
+      }
+    }
     this.query("[data-item-tip]")?.toggleAttribute("hidden", !(racing && milliseconds > 0 && milliseconds < 8000));
   }
 
@@ -324,7 +340,10 @@ export class Hud {
       const full = index < itemCount;
       slot?.classList.toggle("is-ready", full);
       slot?.setAttribute("aria-label", full ? "氮气已就绪" : "空道具栏");
-      if (art) art.hidden = !full;
+      if (art) {
+        if (full && !art.hasAttribute("src")) art.src = "/assets/ui/race/item6.png";
+        art.hidden = !full;
+      }
     }
   }
 

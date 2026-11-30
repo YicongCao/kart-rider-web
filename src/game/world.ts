@@ -7,6 +7,7 @@ import {
   DoubleSide,
   Fog,
   Group,
+  LoadingManager,
   type Material,
   Mesh,
   MeshBasicMaterial,
@@ -23,7 +24,6 @@ import {
   WebGLRenderTarget,
 } from "three";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { RouteData, TrackInfo } from "../types";
 import { Route } from "./route";
@@ -111,7 +111,7 @@ export class RaceWorld {
   private boostBlur = new ShaderMaterial({
     uniforms: {
       frame: { value: this.boostFrame.texture },
-      mask: { value: new TextureLoader().load("/assets/effects/boost-blur-mask.png") },
+      mask: { value: null as Texture | null },
       strength: { value: 0 },
     },
     depthTest: false,
@@ -174,7 +174,9 @@ export class RaceWorld {
     this.scene.fog = new Fog(track.fogColor, 280, track.id === "ice" ? 1600 : 2100);
 
     let reported = 0;
-    const manager = new GLTFLoader().manager;
+    const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
+    const manager = new LoadingManager();
+    this.boostBlur.uniforms.mask.value ??= new TextureLoader(manager).load("/assets/effects/boost-blur-mask.png");
     manager.onProgress = (url, loaded, total) => {
       const raw = total > 0 ? loaded / total : 0;
       reported = Math.max(reported, raw * 0.88);
@@ -242,7 +244,7 @@ export class RaceWorld {
     this.unloadTrack();
     this.particleTexture?.dispose();
     this.boostFrame.dispose();
-    this.boostBlur.uniforms.mask.value.dispose();
+    this.boostBlur.uniforms.mask.value?.dispose();
     this.boostBlur.dispose();
     this.boostScreen.dispose();
     this.renderer.dispose();
