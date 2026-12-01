@@ -1,0 +1,29 @@
+{
+  "card": "tracks/china_I06/card.png",
+  "thumb": "tracks/china_I06/thumb.png",
+  "minimap": "tracks/china_I06/minimap.png",
+  "music": "tracks/china_I06/music.ogg",
+  "scene": "tracks/china_I06/track.gltf",
+  "sky": "tracks/china_I06/sky.gltf",
+  "id": "china_I06",
+  "theme": "龙行华夏",
+  "name": "龙行华夏 龙之无尽路",
+  "difficulty": 2,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 20.0,
+  "minimapProjection": {
+    "centerX": 312.75347900390625,
+    "centerY": 350.6304931640625,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/china_I06/route.json",
+  "length": 2069.89,
+  "start": [
+    208.6665,
+    81.1999,
+    -61.1097
+  ],
+  "startYaw": -1.56959
+}

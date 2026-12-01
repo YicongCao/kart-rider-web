@@ -1,0 +1,21 @@
+{
+  "card": "tracks/china_R07/card.png",
+  "thumb": "tracks/china_R07/thumb.png",
+  "minimap": "tracks/china_R07/minimap.png",
+  "music": "tracks/china_R07/music.ogg",
+  "scene": "tracks/china_R07/track.gltf",
+  "sky": "tracks/china_R07/sky.gltf",
+  "id": "china_R07",
+  "theme": "龙行华夏",
+  "name": "龙行华夏 日光城",
+  "difficulty": 2,
+  "accent": "#f4c59b",
+  "skyColor": "#f4c59b",
+  "fogColor": "#f4c59b",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 760.0,
+    "centerY": 1022.4996337890625,
+    "scale": 0.1991967409849167
+  }
+}

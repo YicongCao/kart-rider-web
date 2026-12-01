@@ -1,0 +1,21 @@
+{
+  "card": "tracks/mechanic_K01/card.png",
+  "thumb": "tracks/mechanic_K01/thumb.png",
+  "minimap": "tracks/mechanic_K01/minimap.png",
+  "music": "tracks/mechanic_K01/music.ogg",
+  "scene": "tracks/mechanic_K01/track.gltf",
+  "sky": "tracks/mechanic_K01/sky.gltf",
+  "id": "mechanic_K01",
+  "theme": "机械",
+  "name": "机械 开始反击",
+  "difficulty": 1,
+  "accent": "#b1a14e",
+  "skyColor": "#b1a14e",
+  "fogColor": "#b1a14e",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 906.0083618164062,
+    "centerY": 813.08154296875,
+    "scale": 0.13599427044391632
+  }
+}

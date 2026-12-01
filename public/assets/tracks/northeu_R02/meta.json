@@ -1,0 +1,29 @@
+{
+  "card": "tracks/northeu_R02/card.png",
+  "thumb": "tracks/northeu_R02/thumb.png",
+  "minimap": "tracks/northeu_R02/minimap.png",
+  "music": "tracks/northeu_R02/music.ogg",
+  "scene": "tracks/northeu_R02/track.gltf",
+  "sky": "tracks/northeu_R02/sky.gltf",
+  "id": "northeu_R02",
+  "theme": "太空",
+  "name": "太空 军用机场",
+  "difficulty": 3,
+  "accent": "#abedda",
+  "skyColor": "#abedda",
+  "fogColor": "#abedda",
+  "halfWidth": 18.2,
+  "minimapProjection": {
+    "centerX": 820.3754272460938,
+    "centerY": 1094.470458984375,
+    "scale": 0.22387701272964478
+  },
+  "route": "tracks/northeu_R02/route.json",
+  "length": 4041.73,
+  "start": [
+    1108.6573,
+    170.4486,
+    -1000.5404
+  ],
+  "startYaw": -1.57113
+}

@@ -1,0 +1,29 @@
+{
+  "card": "tracks/moonhill_I05/card.png",
+  "thumb": "tracks/moonhill_I05/thumb.png",
+  "minimap": "tracks/moonhill_I05/minimap.png",
+  "music": "tracks/moonhill_I05/music.ogg",
+  "scene": "tracks/moonhill_I05/track.gltf",
+  "sky": "tracks/moonhill_I05/sky.gltf",
+  "id": "moonhill_I05",
+  "theme": "月光之城",
+  "name": "月光之城 逃脱地铁",
+  "difficulty": 2,
+  "accent": "#142071",
+  "skyColor": "#142071",
+  "fogColor": "#142071",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 491.5312805175781,
+    "centerY": 645.114013671875,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/moonhill_I05/route.json",
+  "length": 1891.59,
+  "start": [
+    540.2213,
+    38.058,
+    -692.1281
+  ],
+  "startYaw": 1.5698
+}

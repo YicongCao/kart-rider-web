@@ -1,0 +1,29 @@
+{
+  "card": "tracks/brodi_I01/card.png",
+  "thumb": "tracks/brodi_I01/thumb.png",
+  "minimap": "tracks/brodi_I01/minimap.png",
+  "music": "tracks/brodi_I01/music.ogg",
+  "scene": "tracks/brodi_I01/track.gltf",
+  "sky": "tracks/brodi_I01/sky.gltf",
+  "id": "brodi_I01",
+  "theme": "布罗迪",
+  "name": "未来工厂 能量生产线",
+  "difficulty": 2,
+  "accent": "#01c9e1",
+  "skyColor": "#01c9e1",
+  "fogColor": "#01c9e1",
+  "halfWidth": 26.0,
+  "minimapProjection": {
+    "centerX": 381.8682556152344,
+    "centerY": 453.2707214355469,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/brodi_I01/route.json",
+  "length": 1744.97,
+  "start": [
+    308.1876,
+    22.907,
+    -404.961
+  ],
+  "startYaw": 2.259
+}

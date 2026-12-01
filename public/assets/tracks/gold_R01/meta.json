@@ -1,0 +1,29 @@
+{
+  "card": "tracks/gold_R01/card.png",
+  "thumb": "tracks/gold_R01/thumb.png",
+  "minimap": "tracks/gold_R01/minimap.png",
+  "music": "tracks/gold_R01/music.ogg",
+  "scene": "tracks/gold_R01/track.gltf",
+  "sky": "tracks/gold_R01/sky.gltf",
+  "id": "gold_R01",
+  "theme": "黄金文明",
+  "name": "黄金文明 黄金坐标",
+  "difficulty": 4,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 25.1,
+  "minimapProjection": {
+    "centerX": 451.1411437988281,
+    "centerY": 382.7154846191406,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/gold_R01/route.json",
+  "length": 3581.04,
+  "start": [
+    497.0792,
+    108.7655,
+    -276.8776
+  ],
+  "startYaw": 1.57084
+}

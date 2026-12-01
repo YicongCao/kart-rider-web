@@ -1,0 +1,29 @@
+{
+  "card": "tracks/wkc_R01/card.png",
+  "thumb": "tracks/wkc_R01/thumb.png",
+  "minimap": "tracks/wkc_R01/minimap.png",
+  "music": "tracks/wkc_R01/music.ogg",
+  "scene": "tracks/wkc_R01/track.gltf",
+  "sky": "tracks/wkc_R01/sky.gltf",
+  "id": "wkc_R01",
+  "theme": "WKC",
+  "name": "WKC 狮城狂飙",
+  "difficulty": 2,
+  "accent": "#142071",
+  "skyColor": "#142071",
+  "fogColor": "#142071",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 561.34521484375,
+    "centerY": 568.8126220703125,
+    "scale": 0.258316308259964
+  },
+  "route": "tracks/wkc_R01/route.json",
+  "length": 4565.74,
+  "start": [
+    967.0,
+    15.2887,
+    -677.238
+  ],
+  "startYaw": 3.14159
+}

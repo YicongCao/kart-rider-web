@@ -1,0 +1,29 @@
+{
+  "card": "tracks/forest_I01/card.png",
+  "thumb": "tracks/forest_I01/thumb.png",
+  "minimap": "tracks/forest_I01/minimap.png",
+  "music": "tracks/forest_I01/music.ogg",
+  "scene": "tracks/forest_I01/track.gltf",
+  "sky": "tracks/forest_I01/sky.gltf",
+  "id": "forest_I01",
+  "theme": "森林",
+  "name": "森林 木桶",
+  "difficulty": 1,
+  "accent": "#68a84d",
+  "skyColor": "#86c4dd",
+  "fogColor": "#7c9c62",
+  "halfWidth": 18.5,
+  "minimapProjection": {
+    "centerX": 468.61212158203125,
+    "centerY": 408.32427978515625,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/forest_I01/route.json",
+  "length": 2046.92,
+  "start": [
+    758.6121,
+    27.076,
+    -481.4426
+  ],
+  "startYaw": 3.14159
+}

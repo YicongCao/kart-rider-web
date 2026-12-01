@@ -1,0 +1,29 @@
+{
+  "card": "tracks/china_I05/card.png",
+  "thumb": "tracks/china_I05/thumb.png",
+  "minimap": "tracks/china_I05/minimap.png",
+  "music": "tracks/china_I05/music.ogg",
+  "scene": "tracks/china_I05/track.gltf",
+  "sky": "tracks/china_I05/sky.gltf",
+  "id": "china_I05",
+  "theme": "龙行华夏",
+  "name": "龙行华夏 龙之冰灯祭",
+  "difficulty": 3,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 889.17333984375,
+    "centerY": 865.244384765625,
+    "scale": 0.24213165044784546
+  },
+  "route": "tracks/china_I05/route.json",
+  "length": 2816.97,
+  "start": [
+    467.6636,
+    43.6769,
+    -821.9911
+  ],
+  "startYaw": 3.14159
+}

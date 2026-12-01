@@ -1,0 +1,29 @@
+{
+  "card": "tracks/castle_I03/card.png",
+  "thumb": "tracks/castle_I03/thumb.png",
+  "minimap": "tracks/castle_I03/minimap.png",
+  "music": "tracks/castle_I03/music.ogg",
+  "scene": "tracks/castle_I03/track.gltf",
+  "sky": "tracks/castle_I03/sky.gltf",
+  "id": "castle_I03",
+  "theme": "城堡",
+  "name": "大城堡 梦幻浴池",
+  "difficulty": 2,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 591.2632446289062,
+    "centerY": 248.94259643554688,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/castle_I03/route.json",
+  "length": 1839.36,
+  "start": [
+    769.6455,
+    89.6686,
+    -363.416
+  ],
+  "startYaw": 1.5673
+}

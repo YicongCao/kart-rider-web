@@ -1,0 +1,29 @@
+{
+  "card": "tracks/ice_I05/card.png",
+  "thumb": "tracks/ice_I05/thumb.png",
+  "minimap": "tracks/ice_I05/minimap.png",
+  "music": "tracks/ice_I05/music.ogg",
+  "scene": "tracks/ice_I05/track.gltf",
+  "sky": "tracks/ice_I05/sky.gltf",
+  "id": "ice_I05",
+  "theme": "冰山",
+  "name": "冰河 极速",
+  "difficulty": 2,
+  "accent": "#58b7dc",
+  "skyColor": "#9fd6f2",
+  "fogColor": "#d8edf4",
+  "halfWidth": 13.5,
+  "minimapProjection": {
+    "centerX": 320.0679931640625,
+    "centerY": 518.7805786132812,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/ice_I05/route.json",
+  "length": 2086.03,
+  "start": [
+    240.0,
+    47.0,
+    -491.306
+  ],
+  "startYaw": 3.14159
+}

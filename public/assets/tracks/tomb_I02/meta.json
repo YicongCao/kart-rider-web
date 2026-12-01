@@ -1,0 +1,29 @@
+{
+  "card": "tracks/tomb_I02/card.png",
+  "thumb": "tracks/tomb_I02/thumb.png",
+  "minimap": "tracks/tomb_I02/minimap.png",
+  "music": "tracks/tomb_I02/music.ogg",
+  "scene": "tracks/tomb_I02/track.gltf",
+  "sky": "tracks/tomb_I02/sky.gltf",
+  "id": "tomb_I02",
+  "theme": "墓地",
+  "name": "墓地 恐怖之路",
+  "difficulty": 2,
+  "accent": "#0326a6",
+  "skyColor": "#0326a6",
+  "fogColor": "#0326a6",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 417.9218444824219,
+    "centerY": 510.1354675292969,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/tomb_I02/route.json",
+  "length": 2095.73,
+  "start": [
+    166.004,
+    84.131,
+    -336.0488
+  ],
+  "startYaw": 0.00133
+}

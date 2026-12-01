@@ -1,0 +1,29 @@
+{
+  "card": "tracks/moonhill_I03/card.png",
+  "thumb": "tracks/moonhill_I03/thumb.png",
+  "minimap": "tracks/moonhill_I03/minimap.png",
+  "music": "tracks/moonhill_I03/music.ogg",
+  "scene": "tracks/moonhill_I03/track.gltf",
+  "sky": "tracks/moonhill_I03/sky.gltf",
+  "id": "moonhill_I03",
+  "theme": "月光之城",
+  "name": "月光之城 狂飙隧道",
+  "difficulty": 2,
+  "accent": "#142071",
+  "skyColor": "#142071",
+  "fogColor": "#142071",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 669.67333984375,
+    "centerY": 505.91925048828125,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/moonhill_I03/route.json",
+  "length": 2223.52,
+  "start": [
+    844.885,
+    47.9129,
+    -558.8394
+  ],
+  "startYaw": 0.0
+}

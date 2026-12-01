@@ -1,0 +1,29 @@
+{
+  "card": "tracks/mine_I05/card.png",
+  "thumb": "tracks/mine_I05/thumb.png",
+  "minimap": "tracks/mine_I05/minimap.png",
+  "music": "tracks/mine_I05/music.ogg",
+  "scene": "tracks/mine_I05/track.gltf",
+  "sky": "tracks/mine_I05/sky.gltf",
+  "id": "mine_I05",
+  "theme": "矿山",
+  "name": "矿山 狂奔的矿车",
+  "difficulty": 2,
+  "accent": "#978a6a",
+  "skyColor": "#978a6a",
+  "fogColor": "#978a6a",
+  "halfWidth": 18.0,
+  "minimapProjection": {
+    "centerX": 1102.3232421875,
+    "centerY": 362.6658020019531,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/mine_I05/route.json",
+  "length": 1888.05,
+  "start": [
+    1405.3465,
+    80.4436,
+    -549.6852
+  ],
+  "startYaw": 0.47098
+}

@@ -1,7 +1,7 @@
 // node scripts/audit-tracks.mjs [path/to/assets] — audit the catalog actually used by the game.
 import assert from 'node:assert/strict';
-import { closeSync, fstatSync, openSync, readFileSync, readSync, realpathSync, statSync } from 'node:fs';
-import { basename, dirname, join, resolve, sep } from 'node:path';
+import { closeSync, existsSync, fstatSync, openSync, readFileSync, readSync, realpathSync, statSync } from 'node:fs';
+import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = realpathSync(process.argv[2] ?? fileURLToPath(new URL('../public/assets', import.meta.url)));
@@ -35,14 +35,15 @@ function ref(array, index, label) {
   assert(natural(index) && array?.[index] !== undefined, `Invalid ${label}: ${index}`);
   return array[index];
 }
-function gltf(path, bin) {
+function gltf(path, bin, requireRoad = false) {
   const g = json(path);
   assert.equal(g.asset?.version, '2.0', `Not glTF 2: ${path}`);
   assert(g.buffers?.some(b => b.uri === bin), `Missing ${bin} reference`);
-  for (const b of g.buffers) {
-    const file = local(dirname(path), b.uri);
-    assert.equal(statSync(file).size, b.byteLength, `${b.uri}: byteLength mismatch`);
-  }
+  const buffers = g.buffers.map(b => {
+    const data = readFileSync(local(dirname(path), b.uri));
+    assert.equal(data.length, b.byteLength, `${b.uri}: byteLength mismatch`);
+    return data;
+  });
   for (const [i,v] of g.bufferViews.entries()) {
     const b = ref(g.buffers, v.buffer, `buffer of view ${i}`);
     const off = v.byteOffset ?? 0;
@@ -59,29 +60,58 @@ function gltf(path, bin) {
   assert(g.meshes?.length && g.textures?.length && g.images?.length, `No meshes or textures in ${path}`);
   for (const image of g.images) png(local(dirname(path), image.uri));
   for (const texture of g.textures) ref(g.images, texture.source, 'texture source');
-  let textured = false;
+  let textured = false, hasExtent = false, roadRanges = 0;
   for (const mesh of g.meshes) {
     assert(mesh.primitives?.length, 'Empty mesh');
     for (const p of mesh.primitives) {
       const pos = ref(g.accessors,p.attributes?.POSITION,'POSITION');
       assert(pos.type === 'VEC3' && pos.count >= 3, 'Empty geometry');
       for (const id of Object.values(p.attributes)) assert.equal(ref(g.accessors,id,'attribute').count, pos.count, 'Mismatched vertex count');
-      if (p.indices !== undefined) assert(ref(g.accessors,p.indices,'indices').count >= 3, 'Empty index list');
+      assert.equal(pos.componentType,5126,'Expected float positions');
+      const v = g.bufferViews[pos.bufferView], data = buffers[v.buffer];
+      const offset = (v.byteOffset ?? 0) + (pos.byteOffset ?? 0);
+      for (let k=0; k<3; k++) {
+        const first = data.readFloatLE(offset + k*4);
+        for (let i=0; i<pos.count; i++) {
+          const val = data.readFloatLE(offset + i*(v.byteStride ?? 12) + k*4);
+          assert(Number.isFinite(val), 'Non-finite vertex');
+          if (val !== first) hasExtent = true;
+        }
+      }
+      const count = p.indices === undefined ? pos.count : ref(g.accessors,p.indices,'indices').count;
+      assert(count >= 3, 'Empty index list');
+      if (mesh.extras?.roadRanges !== undefined) {
+        assert((p.mode ?? 4) === 4 && p.indices !== undefined && g.accessors[p.indices].type === 'SCALAR', 'Road ranges require indexed triangles');
+        assert(Array.isArray(mesh.extras.roadRanges), 'Invalid roadRanges');
+        let end = 0;
+        for (const range of mesh.extras.roadRanges) {
+          assert(Array.isArray(range) && range.length === 2 && range.every(n => natural(n) && n % 3 === 0), 'Invalid road triangle range');
+          const [start,length] = range;
+          assert(start >= end && length > 0 && start+length <= count, 'Overlapping/out-of-bounds road triangle range');
+          end = start+length;
+          roadRanges++;
+        }
+      }
       if (p.material !== undefined) {
         const tex = ref(g.materials,p.material,'material').pbrMetallicRoughness?.baseColorTexture;
         if (tex) { ref(g.textures,tex.index,'base color texture'); textured = true; }
       }
     }
   }
-  assert(textured, `No textured mesh: ${path}`);
-  return `${g.meshes.length} meshes/${g.textures.length} textures`;
+  assert(!requireRoad || roadRanges > 0, 'Missing source Road* triangle ranges');
+  assert(hasExtent && textured, `No nonzero textured geometry in ${path}`);
+  return `${g.meshes.length} meshes/${g.textures.length} textures/${roadRanges} road ranges`;
+}
+function projection(t) {
+  const { centerX,centerY,scale } = t.minimapProjection ?? {};
+  assert(Number.isFinite(centerX) && Number.isFinite(centerY) && positive(scale), 'Invalid minimap projection');
+  return {centerX,centerY,scale};
 }
 function route(t,r) {
   assert(vec3(t.start) && Number.isFinite(t.startYaw), 'Invalid starting grid');
   assert(positive(t.length) && positive(t.halfWidth) && positive(r.length) && positive(r.halfWidth), 'Invalid length/width');
   assert(Math.abs(t.length - r.length) <= 0.05, 'Catalog/route length mismatch');
-  const { centerX,centerY,scale } = t.minimapProjection ?? {};
-  assert(Number.isFinite(centerX) && Number.isFinite(centerY) && positive(scale), 'Invalid minimap projection');
+  const { centerX,centerY,scale } = projection(t);
   assert(r.points?.length >= 3 && r.points[0].s === 0, 'Incomplete route');
   let grid = Infinity, measured = 0, warps = 0;
   for (const [i,p] of r.points.entries()) {
@@ -102,18 +132,37 @@ function route(t,r) {
   assert(Math.abs(measured-r.length) <= Math.max(1,.01*r.length), `Closed route measures ${measured.toFixed(1)}, declared ${r.length}`);
   return `${r.points.length} points, grid offset ${grid.toFixed(2)}`;
 }
-function audit(t) {
-  const files = Object.fromEntries(['scene','sky','card','thumb','minimap','music','route'].map(k => [k,local(root,t[k])]));
-  for (const [key,name] of Object.entries({scene:'track.gltf',sky:'sky.gltf',route:'route.json'})) assert.equal(basename(files[key]),name);
-  for (const key of ['card','thumb','minimap']) png(files[key]);
-  const track = gltf(files.scene,'track.bin'), sky = gltf(files.sky,'sky.bin');
-  const line = route(t,json(files.route));
-  const meta = json(local(dirname(files.scene),'meta.json'));
+function audit(t, playable) {
+  const dir = `tracks/${t.id}/`;
+  assert(t.name && t.theme, 'Missing name/theme');
+  const names = {scene:'track.gltf',sky:'sky.gltf',card:'card.png',thumb:'thumb.png',minimap:'minimap.png',music:'music.ogg'};
+  for (const [key,name] of Object.entries(names)) {
+    assert.equal(t[key],dir+name, `${key}: wrong asset directory`);
+    const file = local(root,t[key]);
+    if (name.endsWith('.png')) png(file);
+    if (key === 'music') {
+      const fd = openSync(file,'r');
+      try {
+        const sig = Buffer.alloc(4);
+        assert(readSync(fd,sig) === 4 && sig.toString() === 'OggS', 'Invalid Ogg stream');
+      } finally { closeSync(fd); }
+    }
+  }
+  const track = gltf(local(root,t.scene),'track.bin',!legacy.has(t.id)), sky = gltf(local(root,t.sky),'sky.bin');
+  const geometry = `track ${track}, sky ${sky}`;
+  projection(t);
+  if (!playable) {
+    assert(!t.route && !existsSync(join(root,dir,'route.json')), 'Unexpected route for visual-only track');
+    return geometry;
+  }
+  assert.equal(t.route,dir+'route.json');
+  const line = route(t,json(local(root,t.route)));
+  const meta = json(local(root,dir+'meta.json'));
   if (legacy.has(t.id)) {
     assert.equal(meta.id,t.id);
     assert.deepEqual(meta.minimapProjection,t.minimapProjection,'Legacy meta/catalog projection mismatch');
   } else assert.deepEqual(meta,t,'Track meta/catalog mismatch');
-  return `track ${track}, sky ${sky}, ${line}`;
+  return `${geometry}, ${line}`;
 }
 const tracks = json(join(root,'tracks.json'));
 assert(Array.isArray(tracks) && tracks.length, 'Empty catalog');
@@ -123,9 +172,28 @@ for (const t of tracks) {
   try {
     assert(t.id && !ids.has(t.id), `Missing or duplicate id ${t.id}`);
     ids.add(t.id);
-    console.log(`PASS ${t.id}: ${audit(t)}`);
+    console.log(`PASS race ${t.id}: ${audit(t,true)}`);
     passed++;
   } catch (e) { console.error(`FAIL ${t.id}: ${e.message}`); }
 }
-console.log(`${passed}/${tracks.length} tracks passed`);
-if (passed !== tracks.length) process.exitCode = 1;
+const manifestPath = resolve(root,'../../docs/track-export/manifest.json');
+let visual = 0, visualPassed = 0, missing = 0;
+if (existsSync(manifestPath)) {
+  for (const [id,entry] of Object.entries(json(manifestPath).tracks)) {
+    if (entry.assets !== 'exported') {
+      console.error(`FAIL manifest ${id}: assets not reported as exported`);
+      missing++;
+      continue;
+    }
+    if (ids.has(id)) continue;
+    visual++;
+    try {
+      const t = json(local(root,`tracks/${id}/meta.json`));
+      assert.equal(t.id,id,'Wrong visual-only meta id');
+      console.log(`PASS visual ${id}: ${audit(t,false)}`);
+      visualPassed++;
+    } catch (e) { console.error(`FAIL visual ${id}: ${e.message}`); }
+  }
+}
+console.log(`Race ${passed}/${tracks.length}, visual-only ${visualPassed}/${visual}, missing manifest assets ${missing}`);
+if (passed !== tracks.length || visualPassed !== visual || missing) process.exitCode = 1;

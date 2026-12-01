@@ -5,25 +5,25 @@
   "music": "tracks/jurassic_R01/music.ogg",
   "scene": "tracks/jurassic_R01/track.gltf",
   "sky": "tracks/jurassic_R01/sky.gltf",
-  "route": "tracks/jurassic_R01/route.json",
   "id": "jurassic_R01",
   "theme": "侏罗纪",
   "name": "侏罗纪 恐龙岛大冒险",
   "difficulty": 4,
-  "accent": "#54a7e8",
-  "skyColor": "#8fc4e8",
-  "fogColor": "#b9d9b6",
-  "halfWidth": 24.0,
+  "accent": "#c66428",
+  "skyColor": "#c66428",
+  "fogColor": "#c66428",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 601.0156860351562,
+    "centerY": 704.2494506835938,
+    "scale": 0.21586088836193085
+  },
+  "route": "tracks/jurassic_R01/route.json",
   "length": 4250.07,
   "start": [
     784.2005,
     44.8748,
     -237.0776
   ],
-  "startYaw": -1.57088,
-  "minimapProjection": {
-    "centerX": 601.0156860351562,
-    "centerY": 704.2494506835938,
-    "scale": 0.21586088836193085
-  }
+  "startYaw": -1.57088
 }

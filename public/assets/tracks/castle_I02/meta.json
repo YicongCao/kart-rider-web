@@ -1,0 +1,29 @@
+{
+  "card": "tracks/castle_I02/card.png",
+  "thumb": "tracks/castle_I02/thumb.png",
+  "minimap": "tracks/castle_I02/minimap.png",
+  "music": "tracks/castle_I02/music.ogg",
+  "scene": "tracks/castle_I02/track.gltf",
+  "sky": "tracks/castle_I02/sky.gltf",
+  "id": "castle_I02",
+  "theme": "城堡",
+  "name": "大城堡 路易的玩具屋",
+  "difficulty": 3,
+  "accent": "#abedda",
+  "skyColor": "#abedda",
+  "fogColor": "#abedda",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 620.3927001953125,
+    "centerY": 798.5286865234375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/castle_I02/route.json",
+  "length": 2071.78,
+  "start": [
+    833.8912,
+    30.5688,
+    -791.2505
+  ],
+  "startYaw": -3.14155
+}

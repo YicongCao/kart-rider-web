@@ -1,0 +1,29 @@
+{
+  "card": "tracks/nymph_I01/card.png",
+  "thumb": "tracks/nymph_I01/thumb.png",
+  "minimap": "tracks/nymph_I01/minimap.png",
+  "music": "tracks/nymph_I01/music.ogg",
+  "scene": "tracks/nymph_I01/track.gltf",
+  "sky": "tracks/nymph_I01/sky.gltf",
+  "id": "nymph_I01",
+  "theme": "精灵",
+  "name": "精灵 精灵之都",
+  "difficulty": 2,
+  "accent": "#0326a6",
+  "skyColor": "#0326a6",
+  "fogColor": "#0326a6",
+  "halfWidth": 20.0,
+  "minimapProjection": {
+    "centerX": 720.4351806640625,
+    "centerY": 373.978271484375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/nymph_I01/route.json",
+  "length": 1964.2,
+  "start": [
+    902.3101,
+    53.9999,
+    -223.854
+  ],
+  "startYaw": 1.57222
+}

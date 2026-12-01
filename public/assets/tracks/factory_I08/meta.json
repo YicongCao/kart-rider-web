@@ -1,0 +1,29 @@
+{
+  "card": "tracks/factory_I08/card.png",
+  "thumb": "tracks/factory_I08/thumb.png",
+  "minimap": "tracks/factory_I08/minimap.png",
+  "music": "tracks/factory_I08/music.ogg",
+  "scene": "tracks/factory_I08/track.gltf",
+  "sky": "tracks/factory_I08/sky.gltf",
+  "id": "factory_I08",
+  "theme": "工厂",
+  "name": "[奔跑车手]工厂 神秘之门",
+  "difficulty": 3,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 509.4514465332031,
+    "centerY": 252.25027465820312,
+    "scale": 0.2404293268918991
+  },
+  "route": "tracks/factory_I08/route.json",
+  "length": 2084.88,
+  "start": [
+    343.1522,
+    63.7424,
+    -370.4939
+  ],
+  "startYaw": -1.57263
+}

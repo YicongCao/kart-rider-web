@@ -1,0 +1,29 @@
+{
+  "card": "tracks/castle_I04/card.png",
+  "thumb": "tracks/castle_I04/thumb.png",
+  "minimap": "tracks/castle_I04/minimap.png",
+  "music": "tracks/castle_I04/music.ogg",
+  "scene": "tracks/castle_I04/track.gltf",
+  "sky": "tracks/castle_I04/sky.gltf",
+  "id": "castle_I04",
+  "theme": "城堡",
+  "name": "大城堡 隐秘房间",
+  "difficulty": 2,
+  "accent": "#abedda",
+  "skyColor": "#abedda",
+  "fogColor": "#abedda",
+  "halfWidth": 20.0,
+  "minimapProjection": {
+    "centerX": 450.981689453125,
+    "centerY": 634.7832641601562,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/castle_I04/route.json",
+  "length": 2063.35,
+  "start": [
+    291.767,
+    126.1843,
+    -620.5809
+  ],
+  "startYaw": 3.14059
+}

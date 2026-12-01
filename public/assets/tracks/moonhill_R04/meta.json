@@ -1,0 +1,21 @@
+{
+  "card": "tracks/moonhill_R04/card.png",
+  "thumb": "tracks/moonhill_R04/thumb.png",
+  "minimap": "tracks/moonhill_R04/minimap.png",
+  "music": "tracks/moonhill_R04/music.ogg",
+  "scene": "tracks/moonhill_R04/track.gltf",
+  "sky": "tracks/moonhill_R04/sky.gltf",
+  "id": "moonhill_R04",
+  "theme": "月光之城",
+  "name": "月光之城 市厅广场",
+  "difficulty": 3,
+  "accent": "#142071",
+  "skyColor": "#142071",
+  "fogColor": "#142071",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 743.252685546875,
+    "centerY": 399.9757080078125,
+    "scale": 0.30000001192092896
+  }
+}

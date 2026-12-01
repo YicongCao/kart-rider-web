@@ -1,0 +1,29 @@
+{
+  "card": "tracks/nymph_R02/card.png",
+  "thumb": "tracks/nymph_R02/thumb.png",
+  "minimap": "tracks/nymph_R02/minimap.png",
+  "music": "tracks/nymph_R02/music.ogg",
+  "scene": "tracks/nymph_R02/track.gltf",
+  "sky": "tracks/nymph_R02/sky.gltf",
+  "id": "nymph_R02",
+  "theme": "精灵",
+  "name": "精灵 木桶惊险跳跃",
+  "difficulty": 2,
+  "accent": "#0326a6",
+  "skyColor": "#0326a6",
+  "fogColor": "#0326a6",
+  "halfWidth": 14.0,
+  "minimapProjection": {
+    "centerX": 177.3056640625,
+    "centerY": 347.99517822265625,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/nymph_R02/route.json",
+  "length": 2065.01,
+  "start": [
+    195.9986,
+    72.887,
+    -514.1163
+  ],
+  "startYaw": 4e-05
+}

@@ -1,0 +1,29 @@
+{
+  "card": "tracks/nymph_I02/card.png",
+  "thumb": "tracks/nymph_I02/thumb.png",
+  "minimap": "tracks/nymph_I02/minimap.png",
+  "music": "tracks/nymph_I02/music.ogg",
+  "scene": "tracks/nymph_I02/track.gltf",
+  "sky": "tracks/nymph_I02/sky.gltf",
+  "id": "nymph_I02",
+  "theme": "精灵",
+  "name": "精灵 木桶捷径",
+  "difficulty": 2,
+  "accent": "#0326a6",
+  "skyColor": "#0326a6",
+  "fogColor": "#0326a6",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 543.3301391601562,
+    "centerY": 1215.458740234375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/nymph_I02/route.json",
+  "length": 1924.27,
+  "start": [
+    485.0733,
+    43.9959,
+    -972.499
+  ],
+  "startYaw": -3.12473
+}

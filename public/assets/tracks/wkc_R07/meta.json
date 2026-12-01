@@ -1,0 +1,29 @@
+{
+  "card": "tracks/wkc_R07/card.png",
+  "thumb": "tracks/wkc_R07/thumb.png",
+  "minimap": "tracks/wkc_R07/minimap.png",
+  "music": "tracks/wkc_R07/music.ogg",
+  "scene": "tracks/wkc_R07/track.gltf",
+  "sky": "tracks/wkc_R07/sky.gltf",
+  "id": "wkc_R07",
+  "theme": "WKC",
+  "name": "WKC 铃鹿赛道",
+  "difficulty": 3,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 494.1044616699219,
+    "centerY": 598.5283203125,
+    "scale": 0.27830877900123596
+  },
+  "route": "tracks/wkc_R07/route.json",
+  "length": 2850.8,
+  "start": [
+    844.6097,
+    9.6634,
+    -613.1568
+  ],
+  "startYaw": 0.57618
+}

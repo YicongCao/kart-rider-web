@@ -1,0 +1,29 @@
+{
+  "card": "tracks/factory_R01/card.png",
+  "thumb": "tracks/factory_R01/thumb.png",
+  "minimap": "tracks/factory_R01/minimap.png",
+  "music": "tracks/factory_R01/music.ogg",
+  "scene": "tracks/factory_R01/track.gltf",
+  "sky": "tracks/factory_R01/sky.gltf",
+  "id": "factory_R01",
+  "theme": "工厂",
+  "name": "工厂 未完成的第五区",
+  "difficulty": 5,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 18.0,
+  "minimapProjection": {
+    "centerX": 749.75341796875,
+    "centerY": 701.4379272460938,
+    "scale": 0.19625556468963623
+  },
+  "route": "tracks/factory_R01/route.json",
+  "length": 5730.28,
+  "start": [
+    647.7086,
+    96.7446,
+    -912.8367
+  ],
+  "startYaw": -1.57059
+}

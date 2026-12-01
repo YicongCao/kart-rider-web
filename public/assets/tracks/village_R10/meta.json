@@ -1,0 +1,29 @@
+{
+  "card": "tracks/village_R10/card.png",
+  "thumb": "tracks/village_R10/thumb.png",
+  "minimap": "tracks/village_R10/minimap.png",
+  "music": "tracks/village_R10/music.ogg",
+  "scene": "tracks/village_R10/track.gltf",
+  "sky": "tracks/village_R10/sky.gltf",
+  "id": "village_R10",
+  "theme": "城镇",
+  "name": "城镇 破碎手指",
+  "difficulty": 3,
+  "accent": "#54a7e8",
+  "skyColor": "#8fc4e8",
+  "fogColor": "#b9d9b6",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 259.28570556640625,
+    "centerY": 356.45465087890625,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/village_R10/route.json",
+  "length": 2032.73,
+  "start": [
+    119.2628,
+    8.578,
+    -335.8323
+  ],
+  "startYaw": 3.14159
+}

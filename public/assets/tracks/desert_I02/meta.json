@@ -1,0 +1,21 @@
+{
+  "card": "tracks/desert_I02/card.png",
+  "thumb": "tracks/desert_I02/thumb.png",
+  "minimap": "tracks/desert_I02/minimap.png",
+  "music": "tracks/desert_I02/music.ogg",
+  "scene": "tracks/desert_I02/track.gltf",
+  "sky": "tracks/desert_I02/sky.gltf",
+  "id": "desert_I02",
+  "theme": "沙漠",
+  "name": "沙漠 金字塔",
+  "difficulty": 2,
+  "accent": "#d69242",
+  "skyColor": "#f0bd7d",
+  "fogColor": "#d9b37e",
+  "halfWidth": 17.5,
+  "minimapProjection": {
+    "centerX": 390.97705078125,
+    "centerY": 595.9359130859375,
+    "scale": 0.30000001192092896
+  }
+}

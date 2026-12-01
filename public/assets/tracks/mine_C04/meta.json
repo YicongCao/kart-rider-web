@@ -1,0 +1,29 @@
+{
+  "card": "tracks/mine_C04/card.png",
+  "thumb": "tracks/mine_C04/thumb.png",
+  "minimap": "tracks/mine_C04/minimap.png",
+  "music": "tracks/mine_C04/music.ogg",
+  "scene": "tracks/mine_C04/track.gltf",
+  "sky": "tracks/mine_C04/sky.gltf",
+  "id": "mine_C04",
+  "theme": "矿山",
+  "name": "矿山 斜坡捷径（道具）",
+  "difficulty": 4,
+  "accent": "#64a9d8",
+  "skyColor": "#64a9d8",
+  "fogColor": "#64a9d8",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 1447.4283447265625,
+    "centerY": 1415.8590087890625,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/mine_C04/route.json",
+  "length": 2269.79,
+  "start": [
+    1616.34,
+    153.3686,
+    -1678.6876
+  ],
+  "startYaw": -3.02421
+}

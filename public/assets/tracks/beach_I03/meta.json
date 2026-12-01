@@ -1,0 +1,29 @@
+{
+  "card": "tracks/beach_I03/card.png",
+  "thumb": "tracks/beach_I03/thumb.png",
+  "minimap": "tracks/beach_I03/minimap.png",
+  "music": "tracks/beach_I03/music.ogg",
+  "scene": "tracks/beach_I03/track.gltf",
+  "sky": "tracks/beach_I03/sky.gltf",
+  "id": "beach_I03",
+  "theme": "滨海",
+  "name": "滨海大道 夏日度假",
+  "difficulty": 2,
+  "accent": "#8be9f8",
+  "skyColor": "#8be9f8",
+  "fogColor": "#8be9f8",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 1025.17431640625,
+    "centerY": 883.9788208007812,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/beach_I03/route.json",
+  "length": 2061.46,
+  "start": [
+    1340.0004,
+    35.0,
+    -960.0
+  ],
+  "startYaw": 3.14159
+}

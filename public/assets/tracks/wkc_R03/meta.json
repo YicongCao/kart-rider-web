@@ -1,0 +1,29 @@
+{
+  "card": "tracks/wkc_R03/card.png",
+  "thumb": "tracks/wkc_R03/thumb.png",
+  "minimap": "tracks/wkc_R03/minimap.png",
+  "music": "tracks/wkc_R03/music.ogg",
+  "scene": "tracks/wkc_R03/track.gltf",
+  "sky": "tracks/wkc_R03/sky.gltf",
+  "id": "wkc_R03",
+  "theme": "WKC",
+  "name": "WKC 申城环道",
+  "difficulty": 3,
+  "accent": "#ffffff",
+  "skyColor": "#ffffff",
+  "fogColor": "#ffffff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 619.112548828125,
+    "centerY": 617.30810546875,
+    "scale": 0.29513731598854065
+  },
+  "route": "tracks/wkc_R03/route.json",
+  "length": 3573.06,
+  "start": [
+    515.1324,
+    0.0,
+    -691.3074
+  ],
+  "startYaw": 2.8246
+}

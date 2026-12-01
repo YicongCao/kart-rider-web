@@ -5,9 +5,7 @@ Format notes reverse-engineered by the KartLibrary / RhoUnpacker project and
 kartemu's format write-up. This script intentionally has no service dependency.
 """
 
-import argparse
 import struct
-import sys
 import zlib
 from pathlib import Path
 
@@ -184,8 +182,11 @@ class RhoArchive:
     def entries(self):
         folder_key = (self.key + 0x2593A9F1) & M32
         queue = [(0xFFFFFFFF, "")]
+        visited = set()
         while queue:
             data_index, prefix = queue.pop()
+            if data_index in visited: raise ValueError("repeated RHO folder block")
+            visited.add(data_index)
             data = self.read_block(data_index, folder_key)
             r = Reader(data)
             for _ in range(r.i32()):
@@ -207,37 +208,3 @@ class RhoArchive:
                     "size": size,
                     "property": prop,
                 }
-
-    def extract(self, out_dir, only=None):
-        out_dir = Path(out_dir)
-        count = 0
-        for ent in self.entries():
-            if only and not only(ent["path"]):
-                continue
-            data = self.read_entry(ent["index"], ent["key"], ent["size"])
-            dest = out_dir / ent["path"]
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(data)
-            count += 1
-        return count
-
-
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("rho")
-    parser.add_argument("out")
-    parser.add_argument("--list", action="store_true")
-    parser.add_argument("--only", default=None, help="only extract paths containing this substring")
-    args = parser.parse_args()
-    archive = RhoArchive(args.rho)
-    if args.list:
-        for ent in archive.entries():
-            print(f'{ent["size"]:>10}  {ent["path"]}')
-        return
-    test = (lambda p: args.only.lower() in p.lower()) if args.only else None
-    n = archive.extract(args.out, test)
-    print(f"extracted {n} files -> {args.out}")
-
-
-if __name__ == "__main__":
-    main()

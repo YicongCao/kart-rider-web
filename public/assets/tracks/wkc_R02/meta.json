@@ -1,0 +1,21 @@
+{
+  "card": "tracks/wkc_R02/card.png",
+  "thumb": "tracks/wkc_R02/thumb.png",
+  "minimap": "tracks/wkc_R02/minimap.png",
+  "music": "tracks/wkc_R02/music.ogg",
+  "scene": "tracks/wkc_R02/track.gltf",
+  "sky": "tracks/wkc_R02/sky.gltf",
+  "id": "wkc_R02",
+  "theme": "WKC",
+  "name": "WKC 沙场拉力",
+  "difficulty": 4,
+  "accent": "#fab432",
+  "skyColor": "#fab432",
+  "fogColor": "#fab432",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 1240.80322265625,
+    "centerY": 879.5241088867188,
+    "scale": 0.1620912253856659
+  }
+}

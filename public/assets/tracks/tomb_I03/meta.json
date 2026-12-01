@@ -1,0 +1,29 @@
+{
+  "card": "tracks/tomb_I03/card.png",
+  "thumb": "tracks/tomb_I03/thumb.png",
+  "minimap": "tracks/tomb_I03/minimap.png",
+  "music": "tracks/tomb_I03/music.ogg",
+  "scene": "tracks/tomb_I03/track.gltf",
+  "sky": "tracks/tomb_I03/sky.gltf",
+  "id": "tomb_I03",
+  "theme": "墓地",
+  "name": "墓地 神秘修道院",
+  "difficulty": 2,
+  "accent": "#0326a6",
+  "skyColor": "#0326a6",
+  "fogColor": "#0326a6",
+  "halfWidth": 18.0,
+  "minimapProjection": {
+    "centerX": 329.43377685546875,
+    "centerY": 617.3145141601562,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/tomb_I03/route.json",
+  "length": 2096.75,
+  "start": [
+    176.9874,
+    50.1984,
+    -357.8083
+  ],
+  "startYaw": -0.03607
+}

@@ -1,0 +1,21 @@
+{
+  "card": "tracks/factory_I02/card.png",
+  "thumb": "tracks/factory_I02/thumb.png",
+  "minimap": "tracks/factory_I02/minimap.png",
+  "music": "tracks/factory_I02/music.ogg",
+  "scene": "tracks/factory_I02/track.gltf",
+  "sky": "tracks/factory_I02/sky.gltf",
+  "id": "factory_I02",
+  "theme": "工厂",
+  "name": "工厂 巨型齿轮",
+  "difficulty": 3,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 20.0,
+  "minimapProjection": {
+    "centerX": 596.6275634765625,
+    "centerY": 578.707275390625,
+    "scale": 0.22636255621910095
+  }
+}

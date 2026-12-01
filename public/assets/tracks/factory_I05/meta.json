@@ -1,0 +1,29 @@
+{
+  "card": "tracks/factory_I05/card.png",
+  "thumb": "tracks/factory_I05/thumb.png",
+  "minimap": "tracks/factory_I05/minimap.png",
+  "music": "tracks/factory_I05/music.ogg",
+  "scene": "tracks/factory_I05/track.gltf",
+  "sky": "tracks/factory_I05/sky.gltf",
+  "id": "factory_I05",
+  "theme": "工厂",
+  "name": "工厂 加速器车间",
+  "difficulty": 2,
+  "accent": "#afefff",
+  "skyColor": "#afefff",
+  "fogColor": "#afefff",
+  "halfWidth": 18.1,
+  "minimapProjection": {
+    "centerX": 522.3424072265625,
+    "centerY": 320.1422119140625,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/factory_I05/route.json",
+  "length": 2187.61,
+  "start": [
+    412.7772,
+    14.0,
+    -94.5132
+  ],
+  "startYaw": -1.57138
+}

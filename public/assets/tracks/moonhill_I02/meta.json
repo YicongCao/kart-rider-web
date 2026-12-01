@@ -1,0 +1,29 @@
+{
+  "card": "tracks/moonhill_I02/card.png",
+  "thumb": "tracks/moonhill_I02/thumb.png",
+  "minimap": "tracks/moonhill_I02/minimap.png",
+  "music": "tracks/moonhill_I02/music.ogg",
+  "scene": "tracks/moonhill_I02/track.gltf",
+  "sky": "tracks/moonhill_I02/sky.gltf",
+  "id": "moonhill_I02",
+  "theme": "月光之城",
+  "name": "月光之城 都市风情",
+  "difficulty": 2,
+  "accent": "#142071",
+  "skyColor": "#142071",
+  "fogColor": "#142071",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 365.4051818847656,
+    "centerY": 446.6969909667969,
+    "scale": 0.28042107820510864
+  },
+  "route": "tracks/moonhill_I02/route.json",
+  "length": 1920.15,
+  "start": [
+    427.5042,
+    47.8987,
+    -382.9817
+  ],
+  "startYaw": -2.74874
+}

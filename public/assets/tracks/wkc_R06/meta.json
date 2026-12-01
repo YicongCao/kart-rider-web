@@ -1,0 +1,29 @@
+{
+  "card": "tracks/wkc_R06/card.png",
+  "thumb": "tracks/wkc_R06/thumb.png",
+  "minimap": "tracks/wkc_R06/minimap.png",
+  "music": "tracks/wkc_R06/music.ogg",
+  "scene": "tracks/wkc_R06/track.gltf",
+  "sky": "tracks/wkc_R06/sky.gltf",
+  "id": "wkc_R06",
+  "theme": "WKC",
+  "name": "WKC 力宝环道",
+  "difficulty": 4,
+  "accent": "#5f7887",
+  "skyColor": "#5f7887",
+  "fogColor": "#5f7887",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 379.9234313964844,
+    "centerY": 971.8626098632812,
+    "scale": 0.18547643721103668
+  },
+  "route": "tracks/wkc_R06/route.json",
+  "length": 4420.04,
+  "start": [
+    181.6208,
+    15.0,
+    -1293.6459
+  ],
+  "startYaw": -3.13947
+}

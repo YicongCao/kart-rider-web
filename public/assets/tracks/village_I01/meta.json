@@ -1,0 +1,29 @@
+{
+  "card": "tracks/village_I01/card.png",
+  "thumb": "tracks/village_I01/thumb.png",
+  "minimap": "tracks/village_I01/minimap.png",
+  "music": "tracks/village_I01/music.ogg",
+  "scene": "tracks/village_I01/track.gltf",
+  "sky": "tracks/village_I01/sky.gltf",
+  "id": "village_I01",
+  "theme": "城镇",
+  "name": "城镇 钟楼",
+  "difficulty": 2,
+  "accent": "#54a7e8",
+  "skyColor": "#8fc4e8",
+  "fogColor": "#b9d9b6",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 326.08392333984375,
+    "centerY": 484.8663635253906,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/village_I01/route.json",
+  "length": 2141.31,
+  "start": [
+    311.9213,
+    13.293,
+    -152.807
+  ],
+  "startYaw": -1.5708
+}

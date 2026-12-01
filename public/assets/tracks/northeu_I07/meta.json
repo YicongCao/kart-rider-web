@@ -1,0 +1,29 @@
+{
+  "card": "tracks/northeu_I07/card.png",
+  "thumb": "tracks/northeu_I07/thumb.png",
+  "minimap": "tracks/northeu_I07/minimap.png",
+  "music": "tracks/northeu_I07/music.ogg",
+  "scene": "tracks/northeu_I07/track.gltf",
+  "sky": "tracks/northeu_I07/sky.gltf",
+  "id": "northeu_I07",
+  "theme": "太空",
+  "name": "太空 基地",
+  "difficulty": 1,
+  "accent": "#9ceafc",
+  "skyColor": "#9ceafc",
+  "fogColor": "#9ceafc",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 699.9525146484375,
+    "centerY": 810.1482543945312,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/northeu_I07/route.json",
+  "length": 1782.73,
+  "start": [
+    545.0334,
+    197.6354,
+    -678.641
+  ],
+  "startYaw": -1.56909
+}

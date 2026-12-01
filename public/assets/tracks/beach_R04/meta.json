@@ -1,0 +1,21 @@
+{
+  "card": "tracks/beach_R04/card.png",
+  "thumb": "tracks/beach_R04/thumb.png",
+  "minimap": "tracks/beach_R04/minimap.png",
+  "music": "tracks/beach_R04/music.ogg",
+  "scene": "tracks/beach_R04/track.gltf",
+  "sky": "tracks/beach_R04/sky.gltf",
+  "id": "beach_R04",
+  "theme": "滨海",
+  "name": "滨海大道 赛道9",
+  "difficulty": 2,
+  "accent": "#7dffff",
+  "skyColor": "#7dffff",
+  "fogColor": "#7dffff",
+  "halfWidth": 16.0,
+  "minimapProjection": {
+    "centerX": 347.08209228515625,
+    "centerY": 569.5601806640625,
+    "scale": 0.30000001192092896
+  }
+}

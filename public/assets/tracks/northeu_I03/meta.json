@@ -1,0 +1,29 @@
+{
+  "card": "tracks/northeu_I03/card.png",
+  "thumb": "tracks/northeu_I03/thumb.png",
+  "minimap": "tracks/northeu_I03/minimap.png",
+  "music": "tracks/northeu_I03/music.ogg",
+  "scene": "tracks/northeu_I03/track.gltf",
+  "sky": "tracks/northeu_I03/sky.gltf",
+  "id": "northeu_I03",
+  "theme": "太空",
+  "name": "太空 回旋走廊",
+  "difficulty": 2,
+  "accent": "#9ceafc",
+  "skyColor": "#9ceafc",
+  "fogColor": "#9ceafc",
+  "halfWidth": 26.0,
+  "minimapProjection": {
+    "centerX": 772.3187255859375,
+    "centerY": 652.3588256835938,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/northeu_I03/route.json",
+  "length": 1511.53,
+  "start": [
+    848.7389,
+    155.7542,
+    -542.7989
+  ],
+  "startYaw": 3.14134
+}

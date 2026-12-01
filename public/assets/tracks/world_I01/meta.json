@@ -1,0 +1,29 @@
+{
+  "card": "tracks/world_I01/card.png",
+  "thumb": "tracks/world_I01/thumb.png",
+  "minimap": "tracks/world_I01/minimap.png",
+  "music": "tracks/world_I01/music.ogg",
+  "scene": "tracks/world_I01/track.gltf",
+  "sky": "tracks/world_I01/sky.gltf",
+  "id": "world_I01",
+  "theme": "世界",
+  "name": "环游世界 巴黎风情",
+  "difficulty": 2,
+  "accent": "#ffe0b8",
+  "skyColor": "#ffe0b8",
+  "fogColor": "#ffe0b8",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 915.454345703125,
+    "centerY": 710.9668579101562,
+    "scale": 0.2174481600522995
+  },
+  "route": "tracks/world_I01/route.json",
+  "length": 3480.45,
+  "start": [
+    958.4873,
+    13.1152,
+    -215.9991
+  ],
+  "startYaw": 1.56705
+}

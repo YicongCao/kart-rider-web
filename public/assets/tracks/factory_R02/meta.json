@@ -1,0 +1,29 @@
+{
+  "card": "tracks/factory_R02/card.png",
+  "thumb": "tracks/factory_R02/thumb.png",
+  "minimap": "tracks/factory_R02/minimap.png",
+  "music": "tracks/factory_R02/music.ogg",
+  "scene": "tracks/factory_R02/track.gltf",
+  "sky": "tracks/factory_R02/sky.gltf",
+  "id": "factory_R02",
+  "theme": "工厂",
+  "name": "工厂 陷阱车间",
+  "difficulty": 3,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 18.0,
+  "minimapProjection": {
+    "centerX": 521.2836303710938,
+    "centerY": 473.05108642578125,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/factory_R02/route.json",
+  "length": 2505.8,
+  "start": [
+    335.8314,
+    102.829,
+    -503.1847
+  ],
+  "startYaw": -1.57051
+}

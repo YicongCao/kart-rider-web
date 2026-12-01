@@ -1,0 +1,29 @@
+{
+  "card": "tracks/village_I06/card.png",
+  "thumb": "tracks/village_I06/thumb.png",
+  "minimap": "tracks/village_I06/minimap.png",
+  "music": "tracks/village_I06/music.ogg",
+  "scene": "tracks/village_I06/track.gltf",
+  "sky": "tracks/village_I06/sky.gltf",
+  "id": "village_I06",
+  "theme": "城镇",
+  "name": "城镇 喷泉广场",
+  "difficulty": 3,
+  "accent": "#54a7e8",
+  "skyColor": "#8fc4e8",
+  "fogColor": "#b9d9b6",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 304.8296203613281,
+    "centerY": 551.8919677734375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/village_I06/route.json",
+  "length": 2083.87,
+  "start": [
+    364.1411,
+    268.809,
+    -384.8788
+  ],
+  "startYaw": 3.14159
+}

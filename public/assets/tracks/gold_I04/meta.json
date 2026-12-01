@@ -1,0 +1,29 @@
+{
+  "card": "tracks/gold_I04/card.png",
+  "thumb": "tracks/gold_I04/thumb.png",
+  "minimap": "tracks/gold_I04/minimap.png",
+  "music": "tracks/gold_I04/music.ogg",
+  "scene": "tracks/gold_I04/track.gltf",
+  "sky": "tracks/gold_I04/sky.gltf",
+  "id": "gold_I04",
+  "theme": "黄金文明",
+  "name": "黄金文明 黄金熔炉",
+  "difficulty": 2,
+  "accent": "#ffffff",
+  "skyColor": "#ffffff",
+  "fogColor": "#ffffff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 542.6251220703125,
+    "centerY": 897.463623046875,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/gold_I04/route.json",
+  "length": 2150.25,
+  "start": [
+    414.973,
+    403.8069,
+    -652.8953
+  ],
+  "startYaw": 3.14159
+}

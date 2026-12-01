@@ -1,0 +1,29 @@
+{
+  "card": "tracks/moonhill_I04/card.png",
+  "thumb": "tracks/moonhill_I04/thumb.png",
+  "minimap": "tracks/moonhill_I04/minimap.png",
+  "music": "tracks/moonhill_I04/music.ogg",
+  "scene": "tracks/moonhill_I04/track.gltf",
+  "sky": "tracks/moonhill_I04/sky.gltf",
+  "id": "moonhill_I04",
+  "theme": "月光之城",
+  "name": "月光之城 小镇铁路",
+  "difficulty": 2,
+  "accent": "#142071",
+  "skyColor": "#142071",
+  "fogColor": "#142071",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 473.1467590332031,
+    "centerY": 419.114990234375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/moonhill_I04/route.json",
+  "length": 2084.26,
+  "start": [
+    206.0888,
+    47.9041,
+    -369.7118
+  ],
+  "startYaw": -0.73933
+}

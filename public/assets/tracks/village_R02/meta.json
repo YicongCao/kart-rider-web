@@ -1,0 +1,29 @@
+{
+  "card": "tracks/village_R02/card.png",
+  "thumb": "tracks/village_R02/thumb.png",
+  "minimap": "tracks/village_R02/minimap.png",
+  "music": "tracks/village_R02/music.ogg",
+  "scene": "tracks/village_R02/track.gltf",
+  "sky": "tracks/village_R02/sky.gltf",
+  "id": "village_R02",
+  "theme": "城镇",
+  "name": "城镇 手指2",
+  "difficulty": 4,
+  "accent": "#54a7e8",
+  "skyColor": "#8fc4e8",
+  "fogColor": "#b9d9b6",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 382.3142395019531,
+    "centerY": 499.2418518066406,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/village_R02/route.json",
+  "length": 3973.05,
+  "start": [
+    522.2712,
+    8.578,
+    -636.8984
+  ],
+  "startYaw": -8e-05
+}

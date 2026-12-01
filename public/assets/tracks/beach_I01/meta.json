@@ -1,0 +1,29 @@
+{
+  "card": "tracks/beach_I01/card.png",
+  "thumb": "tracks/beach_I01/thumb.png",
+  "minimap": "tracks/beach_I01/minimap.png",
+  "music": "tracks/beach_I01/music.ogg",
+  "scene": "tracks/beach_I01/track.gltf",
+  "sky": "tracks/beach_I01/sky.gltf",
+  "id": "beach_I01",
+  "theme": "滨海",
+  "name": "滨海大道 水上机场",
+  "difficulty": 2,
+  "accent": "#5cfff9",
+  "skyColor": "#5cfff9",
+  "fogColor": "#5cfff9",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 1159.4534912109375,
+    "centerY": 704.8388671875,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/beach_I01/route.json",
+  "length": 3085.46,
+  "start": [
+    1139.4559,
+    341.602,
+    -980.2367
+  ],
+  "startYaw": 1.56863
+}

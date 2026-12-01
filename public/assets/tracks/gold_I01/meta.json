@@ -1,0 +1,29 @@
+{
+  "card": "tracks/gold_I01/card.png",
+  "thumb": "tracks/gold_I01/thumb.png",
+  "minimap": "tracks/gold_I01/minimap.png",
+  "music": "tracks/gold_I01/music.ogg",
+  "scene": "tracks/gold_I01/track.gltf",
+  "sky": "tracks/gold_I01/sky.gltf",
+  "id": "gold_I01",
+  "theme": "黄金文明",
+  "name": "黄金文明 古老神殿",
+  "difficulty": 2,
+  "accent": "#afe088",
+  "skyColor": "#afe088",
+  "fogColor": "#afe088",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 428.47576904296875,
+    "centerY": 512.9642333984375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/gold_I01/route.json",
+  "length": 1884.47,
+  "start": [
+    205.7388,
+    108.765,
+    -655.0089
+  ],
+  "startYaw": 3.14072
+}

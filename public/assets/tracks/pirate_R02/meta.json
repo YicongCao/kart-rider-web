@@ -1,0 +1,29 @@
+{
+  "card": "tracks/pirate_R02/card.png",
+  "thumb": "tracks/pirate_R02/thumb.png",
+  "minimap": "tracks/pirate_R02/minimap.png",
+  "music": "tracks/pirate_R02/music.ogg",
+  "scene": "tracks/pirate_R02/track.gltf",
+  "sky": "tracks/pirate_R02/sky.gltf",
+  "id": "pirate_R02",
+  "theme": "海盗",
+  "name": "海盗 宝藏迷宫",
+  "difficulty": 5,
+  "accent": "#ffffff",
+  "skyColor": "#ffffff",
+  "fogColor": "#ffffff",
+  "halfWidth": 19.0,
+  "minimapProjection": {
+    "centerX": 661.4545288085938,
+    "centerY": 1073.068359375,
+    "scale": 0.22438515722751617
+  },
+  "route": "tracks/pirate_R02/route.json",
+  "length": 4431.53,
+  "start": [
+    692.244,
+    47.011,
+    -732.7409
+  ],
+  "startYaw": 1.65094
+}

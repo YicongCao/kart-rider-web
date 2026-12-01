@@ -1,0 +1,29 @@
+{
+  "card": "tracks/ice_I06/card.png",
+  "thumb": "tracks/ice_I06/thumb.png",
+  "minimap": "tracks/ice_I06/minimap.png",
+  "music": "tracks/ice_I06/music.ogg",
+  "scene": "tracks/ice_I06/track.gltf",
+  "sky": "tracks/ice_I06/sky.gltf",
+  "id": "ice_I06",
+  "theme": "冰山",
+  "name": "冰河 雪球险道",
+  "difficulty": 2,
+  "accent": "#58b7dc",
+  "skyColor": "#9fd6f2",
+  "fogColor": "#d8edf4",
+  "halfWidth": 13.5,
+  "minimapProjection": {
+    "centerX": 574.5570068359375,
+    "centerY": 426.28753662109375,
+    "scale": 0.2632547914981842
+  },
+  "route": "tracks/ice_I06/route.json",
+  "length": 2387.55,
+  "start": [
+    814.8876,
+    20.0,
+    -266.5813
+  ],
+  "startYaw": -1.59611
+}

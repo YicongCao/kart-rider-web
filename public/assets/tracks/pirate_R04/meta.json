@@ -1,0 +1,21 @@
+{
+  "card": "tracks/pirate_R04/card.png",
+  "thumb": "tracks/pirate_R04/thumb.png",
+  "minimap": "tracks/pirate_R04/minimap.png",
+  "music": "tracks/pirate_R04/music.ogg",
+  "scene": "tracks/pirate_R04/track.gltf",
+  "sky": "tracks/pirate_R04/sky.gltf",
+  "id": "pirate_R04",
+  "theme": "海盗",
+  "name": "海盗 鲨鱼岛",
+  "difficulty": 4,
+  "accent": "#00cffc",
+  "skyColor": "#00cffc",
+  "fogColor": "#00cffc",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 1139.968017578125,
+    "centerY": 1067.54150390625,
+    "scale": 0.18791604042053223
+  }
+}

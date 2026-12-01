@@ -1,0 +1,29 @@
+{
+  "card": "tracks/gold_I06/card.png",
+  "thumb": "tracks/gold_I06/thumb.png",
+  "minimap": "tracks/gold_I06/minimap.png",
+  "music": "tracks/gold_I06/music.ogg",
+  "scene": "tracks/gold_I06/track.gltf",
+  "sky": "tracks/gold_I06/sky.gltf",
+  "id": "gold_I06",
+  "theme": "黄金文明",
+  "name": "黄金文明 阿兹特克",
+  "difficulty": 2,
+  "accent": "#afe088",
+  "skyColor": "#afe088",
+  "fogColor": "#afe088",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 388.0267333984375,
+    "centerY": 347.1394348144531,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/gold_I06/route.json",
+  "length": 2115.5,
+  "start": [
+    344.117,
+    78.1618,
+    -136.0046
+  ],
+  "startYaw": 1.57097
+}

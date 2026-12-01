@@ -1,0 +1,29 @@
+{
+  "card": "tracks/china_I10/card.png",
+  "thumb": "tracks/china_I10/thumb.png",
+  "minimap": "tracks/china_I10/minimap.png",
+  "music": "tracks/china_I10/music.ogg",
+  "scene": "tracks/china_I10/track.gltf",
+  "sky": "tracks/china_I10/sky.gltf",
+  "id": "china_I10",
+  "theme": "龙行华夏",
+  "name": "龙行华夏 灯光璀璨之都",
+  "difficulty": 2,
+  "accent": "#052346",
+  "skyColor": "#052346",
+  "fogColor": "#052346",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 447.4288024902344,
+    "centerY": 566.9358520507812,
+    "scale": 0.2324487715959549
+  },
+  "route": "tracks/china_I10/route.json",
+  "length": 3019.62,
+  "start": [
+    525.7155,
+    116.0,
+    -553.3542
+  ],
+  "startYaw": -0.00067
+}

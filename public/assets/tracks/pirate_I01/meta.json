@@ -1,0 +1,29 @@
+{
+  "card": "tracks/pirate_I01/card.png",
+  "thumb": "tracks/pirate_I01/thumb.png",
+  "minimap": "tracks/pirate_I01/minimap.png",
+  "music": "tracks/pirate_I01/music.ogg",
+  "scene": "tracks/pirate_I01/track.gltf",
+  "sky": "tracks/pirate_I01/sky.gltf",
+  "id": "pirate_I01",
+  "theme": "海盗",
+  "name": "海盗 藏宝营地",
+  "difficulty": 2,
+  "accent": "#ffffff",
+  "skyColor": "#ffffff",
+  "fogColor": "#ffffff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 464.7324523925781,
+    "centerY": 495.26788330078125,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/pirate_I01/route.json",
+  "length": 2267.27,
+  "start": [
+    137.0873,
+    94.3114,
+    -381.3916
+  ],
+  "startYaw": 0.03965
+}

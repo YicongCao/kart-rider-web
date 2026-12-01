@@ -1,0 +1,29 @@
+{
+  "card": "tracks/pirate_R03/card.png",
+  "thumb": "tracks/pirate_R03/thumb.png",
+  "minimap": "tracks/pirate_R03/minimap.png",
+  "music": "tracks/pirate_R03/music.ogg",
+  "scene": "tracks/pirate_R03/track.gltf",
+  "sky": "tracks/pirate_R03/sky.gltf",
+  "id": "pirate_R03",
+  "theme": "海盗",
+  "name": "海盗 峭壁瞭望塔",
+  "difficulty": 4,
+  "accent": "#ffffff",
+  "skyColor": "#ffffff",
+  "fogColor": "#ffffff",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 798.476806640625,
+    "centerY": 639.0615234375,
+    "scale": 0.21828626096248627
+  },
+  "route": "tracks/pirate_R03/route.json",
+  "length": 4240.34,
+  "start": [
+    568.4913,
+    96.2591,
+    -728.7476
+  ],
+  "startYaw": 0.07133
+}

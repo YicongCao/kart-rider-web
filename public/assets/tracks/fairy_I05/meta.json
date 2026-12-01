@@ -1,0 +1,29 @@
+{
+  "card": "tracks/fairy_I05/card.png",
+  "thumb": "tracks/fairy_I05/thumb.png",
+  "minimap": "tracks/fairy_I05/minimap.png",
+  "music": "tracks/fairy_I05/music.ogg",
+  "scene": "tracks/fairy_I05/track.gltf",
+  "sky": "tracks/fairy_I05/sky.gltf",
+  "id": "fairy_I05",
+  "theme": "童话",
+  "name": "童话世界 刺藤怪物",
+  "difficulty": 2,
+  "accent": "#abedda",
+  "skyColor": "#abedda",
+  "fogColor": "#abedda",
+  "halfWidth": 18.0,
+  "minimapProjection": {
+    "centerX": 812.1396484375,
+    "centerY": 964.3348388671875,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/fairy_I05/route.json",
+  "length": 2122.09,
+  "start": [
+    802.5804,
+    75.1681,
+    -1032.1584
+  ],
+  "startYaw": 1.57142
+}

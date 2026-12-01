@@ -1,0 +1,29 @@
+{
+  "card": "tracks/village_I12/card.png",
+  "thumb": "tracks/village_I12/thumb.png",
+  "minimap": "tracks/village_I12/minimap.png",
+  "music": "tracks/village_I12/music.ogg",
+  "scene": "tracks/village_I12/track.gltf",
+  "sky": "tracks/village_I12/sky.gltf",
+  "id": "village_I12",
+  "theme": "城镇",
+  "name": "[奔跑车手]城镇 运河",
+  "difficulty": 2,
+  "accent": "#54a7e8",
+  "skyColor": "#8fc4e8",
+  "fogColor": "#b9d9b6",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 447.5544128417969,
+    "centerY": 311.0816345214844,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/village_I12/route.json",
+  "length": 1667.01,
+  "start": [
+    394.8353,
+    15.8463,
+    -481.0595
+  ],
+  "startYaw": 1.57076
+}

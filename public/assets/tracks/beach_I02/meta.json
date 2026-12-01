@@ -1,0 +1,29 @@
+{
+  "card": "tracks/beach_I02/card.png",
+  "thumb": "tracks/beach_I02/thumb.png",
+  "minimap": "tracks/beach_I02/minimap.png",
+  "music": "tracks/beach_I02/music.ogg",
+  "scene": "tracks/beach_I02/track.gltf",
+  "sky": "tracks/beach_I02/sky.gltf",
+  "id": "beach_I02",
+  "theme": "滨海",
+  "name": "滨海大道 游轮",
+  "difficulty": 2,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 764.6971435546875,
+    "centerY": 888.689453125,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/beach_I02/route.json",
+  "length": 2378.5,
+  "start": [
+    728.6543,
+    56.869,
+    -639.9359
+  ],
+  "startYaw": -1.56984
+}

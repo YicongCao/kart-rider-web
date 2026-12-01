@@ -1,0 +1,29 @@
+{
+  "card": "tracks/nemo_I02/card.png",
+  "thumb": "tracks/nemo_I02/thumb.png",
+  "minimap": "tracks/nemo_I02/minimap.png",
+  "music": "tracks/nemo_I02/music.ogg",
+  "scene": "tracks/nemo_I02/track.gltf",
+  "sky": "tracks/nemo_I02/sky.gltf",
+  "id": "nemo_I02",
+  "theme": "积木",
+  "name": "像素世界 麦迪娅隐匿所",
+  "difficulty": 2,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 436.7364196777344,
+    "centerY": 595.3265380859375,
+    "scale": 0.29352709650993347
+  },
+  "route": "tracks/nemo_I02/route.json",
+  "length": 2038.69,
+  "start": [
+    242.9176,
+    75.0,
+    -394.5438
+  ],
+  "startYaw": 0.717
+}

@@ -532,6 +532,8 @@
   display: flex;
   flex: 0 0 15%;
   flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: #24354c;
   padding: 0.35em 0;
 }

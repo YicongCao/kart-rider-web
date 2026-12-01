@@ -1,6 +1,5 @@
 """Read a GF3044 Data directory without modifying the installation."""
 import hashlib
-import json
 import re
 import struct
 from pathlib import Path
@@ -55,7 +54,8 @@ def track_table(path):
 
     def string():
         nonlocal pos
-        end = pos + 4 + 2 * word()
+        length = word()
+        end = pos + 2 * length
         if end > len(data):
             raise ValueError('truncated BML string')
         val = data[pos:end].decode('utf-16le')
@@ -88,13 +88,17 @@ def catalog(data, cache):
     return named, sorted(set(files) - named.keys())
 
 
-def prepare(data, cache):
+def prepare(data, cache, selected=None):
     from concurrent.futures import ProcessPoolExecutor
     from itertools import repeat
     named, excluded = catalog(data, cache)
     themes = sorted({i.split('_')[0] for i in named})
-    packs = ['track_' + i for i in named if i not in LEGACY]
-    packs += ['theme_common'] + ['theme_' + t for t in themes] + ['sound_bgm_' + t for t in themes]
+    selected = named if selected is None else selected
+    folders = {row.get('folder', i) for i, row in selected.items()}
+    packs = ['track_' + i for i in sorted(set(selected) | folders) if i not in LEGACY]
+    # Fallback texture lookup must be identical in subset and full exports.
+    packs += ['theme_common'] + ['theme_' + t for t in themes]
+    packs += ['sound_bgm_' + t for t in sorted({i.split('_')[0] for i in selected})]
     with ProcessPoolExecutor(max_workers=4) as pool:
         for _ in pool.map(unpack, repeat(data), repeat(cache), packs):
             pass

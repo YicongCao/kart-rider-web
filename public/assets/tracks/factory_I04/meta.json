@@ -1,0 +1,29 @@
+{
+  "card": "tracks/factory_I04/card.png",
+  "thumb": "tracks/factory_I04/thumb.png",
+  "minimap": "tracks/factory_I04/minimap.png",
+  "music": "tracks/factory_I04/music.ogg",
+  "scene": "tracks/factory_I04/track.gltf",
+  "sky": "tracks/factory_I04/sky.gltf",
+  "id": "factory_I04",
+  "theme": "工厂",
+  "name": "工厂 神秘之门",
+  "difficulty": 1,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 509.45147705078125,
+    "centerY": 252.25027465820312,
+    "scale": 0.24042931199073792
+  },
+  "route": "tracks/factory_I04/route.json",
+  "length": 2084.88,
+  "start": [
+    343.1522,
+    63.7424,
+    -370.4939
+  ],
+  "startYaw": -1.57263
+}

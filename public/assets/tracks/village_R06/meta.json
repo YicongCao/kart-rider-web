@@ -1,0 +1,29 @@
+{
+  "card": "tracks/village_R06/card.png",
+  "thumb": "tracks/village_R06/thumb.png",
+  "minimap": "tracks/village_R06/minimap.png",
+  "music": "tracks/village_R06/music.ogg",
+  "scene": "tracks/village_R06/track.gltf",
+  "sky": "tracks/village_R06/sky.gltf",
+  "id": "village_R06",
+  "theme": "城镇",
+  "name": "城镇 高速公路2",
+  "difficulty": 2,
+  "accent": "#54a7e8",
+  "skyColor": "#8fc4e8",
+  "fogColor": "#b9d9b6",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 631.4988403320312,
+    "centerY": 744.7252807617188,
+    "scale": 0.1448521763086319
+  },
+  "route": "tracks/village_R06/route.json",
+  "length": 3654.26,
+  "start": [
+    499.7101,
+    46.8498,
+    -1137.7358
+  ],
+  "startYaw": 2.81683
+}

@@ -1,0 +1,29 @@
+{
+  "card": "tracks/tomb_I05/card.png",
+  "thumb": "tracks/tomb_I05/thumb.png",
+  "minimap": "tracks/tomb_I05/minimap.png",
+  "music": "tracks/tomb_I05/music.ogg",
+  "scene": "tracks/tomb_I05/track.gltf",
+  "sky": "tracks/tomb_I05/sky.gltf",
+  "id": "tomb_I05",
+  "theme": "墓地",
+  "name": "墓地 蝙蝠城堡",
+  "difficulty": 2,
+  "accent": "#0326a6",
+  "skyColor": "#0326a6",
+  "fogColor": "#0326a6",
+  "halfWidth": 20.0,
+  "minimapProjection": {
+    "centerX": 574.6820678710938,
+    "centerY": 546.2515869140625,
+    "scale": 0.21437907218933105
+  },
+  "route": "tracks/tomb_I05/route.json",
+  "length": 3831.93,
+  "start": [
+    877.9153,
+    208.1553,
+    -651.7868
+  ],
+  "startYaw": 1.57084
+}

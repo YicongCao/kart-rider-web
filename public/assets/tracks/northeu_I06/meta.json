@@ -1,0 +1,29 @@
+{
+  "card": "tracks/northeu_I06/card.png",
+  "thumb": "tracks/northeu_I06/thumb.png",
+  "minimap": "tracks/northeu_I06/minimap.png",
+  "music": "tracks/northeu_I06/music.ogg",
+  "scene": "tracks/northeu_I06/track.gltf",
+  "sky": "tracks/northeu_I06/sky.gltf",
+  "id": "northeu_I06",
+  "theme": "太空",
+  "name": "太空 喷射滑坡",
+  "difficulty": 2,
+  "accent": "#9ceafc",
+  "skyColor": "#9ceafc",
+  "fogColor": "#9ceafc",
+  "halfWidth": 25.0,
+  "minimapProjection": {
+    "centerX": 797.2208251953125,
+    "centerY": 645.1253662109375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/northeu_I06/route.json",
+  "length": 2275.0,
+  "start": [
+    823.7309,
+    185.9706,
+    -1021.185
+  ],
+  "startYaw": 1.56976
+}

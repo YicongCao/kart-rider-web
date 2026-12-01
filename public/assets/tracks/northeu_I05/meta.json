@@ -1,0 +1,29 @@
+{
+  "card": "tracks/northeu_I05/card.png",
+  "thumb": "tracks/northeu_I05/thumb.png",
+  "minimap": "tracks/northeu_I05/minimap.png",
+  "music": "tracks/northeu_I05/music.ogg",
+  "scene": "tracks/northeu_I05/track.gltf",
+  "sky": "tracks/northeu_I05/sky.gltf",
+  "id": "northeu_I05",
+  "theme": "太空",
+  "name": "太空 极限跳跃",
+  "difficulty": 2,
+  "accent": "#9ceafc",
+  "skyColor": "#9ceafc",
+  "fogColor": "#9ceafc",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 546.2005615234375,
+    "centerY": 671.1597900390625,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/northeu_I05/route.json",
+  "length": 1816.84,
+  "start": [
+    349.9501,
+    200.1387,
+    -591.5224
+  ],
+  "startYaw": -8e-05
+}

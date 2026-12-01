@@ -1,0 +1,29 @@
+{
+  "card": "tracks/factory_I03/card.png",
+  "thumb": "tracks/factory_I03/thumb.png",
+  "minimap": "tracks/factory_I03/minimap.png",
+  "music": "tracks/factory_I03/music.ogg",
+  "scene": "tracks/factory_I03/track.gltf",
+  "sky": "tracks/factory_I03/sky.gltf",
+  "id": "factory_I03",
+  "theme": "工厂",
+  "name": "工厂 探险之路",
+  "difficulty": 3,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 23.5,
+  "minimapProjection": {
+    "centerX": 645.8370361328125,
+    "centerY": 365.6440124511719,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/factory_I03/route.json",
+  "length": 2481.57,
+  "start": [
+    485.3654,
+    88.419,
+    -671.1641
+  ],
+  "startYaw": 1.57122
+}

@@ -1,0 +1,21 @@
+{
+  "card": "tracks/world_R06/card.png",
+  "thumb": "tracks/world_R06/thumb.png",
+  "minimap": "tracks/world_R06/minimap.png",
+  "music": "tracks/world_R06/music.ogg",
+  "scene": "tracks/world_R06/track.gltf",
+  "sky": "tracks/world_R06/sky.gltf",
+  "id": "world_R06",
+  "theme": "世界",
+  "name": "环游世界 意大利比萨斜塔",
+  "difficulty": 3,
+  "accent": "#3f92aa",
+  "skyColor": "#3f92aa",
+  "fogColor": "#3f92aa",
+  "halfWidth": 14.8,
+  "minimapProjection": {
+    "centerX": 557.9041748046875,
+    "centerY": 429.8300476074219,
+    "scale": 0.30000001192092896
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "card": "tracks/pirate_I02/card.png",
+  "thumb": "tracks/pirate_I02/thumb.png",
+  "minimap": "tracks/pirate_I02/minimap.png",
+  "music": "tracks/pirate_I02/music.ogg",
+  "scene": "tracks/pirate_I02/track.gltf",
+  "sky": "tracks/pirate_I02/sky.gltf",
+  "id": "pirate_I02",
+  "theme": "海盗",
+  "name": "海盗 惊魂走廊",
+  "difficulty": 2,
+  "accent": "#ffffff",
+  "skyColor": "#ffffff",
+  "fogColor": "#ffffff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 682.457275390625,
+    "centerY": 434.5559997558594,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/pirate_I02/route.json",
+  "length": 2347.09,
+  "start": [
+    356.3233,
+    97.6949,
+    -358.6944
+  ],
+  "startYaw": 3.13976
+}

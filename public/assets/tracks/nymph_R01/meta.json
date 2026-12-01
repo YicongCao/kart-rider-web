@@ -1,0 +1,29 @@
+{
+  "card": "tracks/nymph_R01/card.png",
+  "thumb": "tracks/nymph_R01/thumb.png",
+  "minimap": "tracks/nymph_R01/minimap.png",
+  "music": "tracks/nymph_R01/music.ogg",
+  "scene": "tracks/nymph_R01/track.gltf",
+  "sky": "tracks/nymph_R01/sky.gltf",
+  "id": "nymph_R01",
+  "theme": "精灵",
+  "name": "精灵 海底神殿",
+  "difficulty": 3,
+  "accent": "#0326a6",
+  "skyColor": "#0326a6",
+  "fogColor": "#0326a6",
+  "halfWidth": 25.8,
+  "minimapProjection": {
+    "centerX": 858.1774291992188,
+    "centerY": 878.0653076171875,
+    "scale": 0.20865103602409363
+  },
+  "route": "tracks/nymph_R01/route.json",
+  "length": 6721.67,
+  "start": [
+    643.8329,
+    321.1729,
+    -1302.1398
+  ],
+  "startYaw": 1.57234
+}

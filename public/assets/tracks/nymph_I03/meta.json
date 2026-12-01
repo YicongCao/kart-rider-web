@@ -1,0 +1,29 @@
+{
+  "card": "tracks/nymph_I03/card.png",
+  "thumb": "tracks/nymph_I03/thumb.png",
+  "minimap": "tracks/nymph_I03/minimap.png",
+  "music": "tracks/nymph_I03/music.ogg",
+  "scene": "tracks/nymph_I03/track.gltf",
+  "sky": "tracks/nymph_I03/sky.gltf",
+  "id": "nymph_I03",
+  "theme": "精灵",
+  "name": "精灵 月光庭院",
+  "difficulty": 2,
+  "accent": "#0326a6",
+  "skyColor": "#0326a6",
+  "fogColor": "#0326a6",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 406.01068115234375,
+    "centerY": 391.34332275390625,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/nymph_I03/route.json",
+  "length": 2059.52,
+  "start": [
+    180.2446,
+    45.0,
+    -328.6163
+  ],
+  "startYaw": 3.14155
+}

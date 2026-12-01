@@ -1,0 +1,21 @@
+{
+  "card": "tracks/fairy_I01/card.png",
+  "thumb": "tracks/fairy_I01/thumb.png",
+  "minimap": "tracks/fairy_I01/minimap.png",
+  "music": "tracks/fairy_I01/music.ogg",
+  "scene": "tracks/fairy_I01/track.gltf",
+  "sky": "tracks/fairy_I01/sky.gltf",
+  "id": "fairy_I01",
+  "theme": "童话",
+  "name": "童话世界 皮蛋和豆树",
+  "difficulty": 2,
+  "accent": "#6df1e6",
+  "skyColor": "#6df1e6",
+  "fogColor": "#6df1e6",
+  "halfWidth": 18.0,
+  "minimapProjection": {
+    "centerX": 849.0567016601562,
+    "centerY": 572.0664672851562,
+    "scale": 0.22829701006412506
+  }
+}

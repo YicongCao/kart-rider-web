@@ -1,0 +1,29 @@
+{
+  "card": "tracks/tomb_I06/card.png",
+  "thumb": "tracks/tomb_I06/thumb.png",
+  "minimap": "tracks/tomb_I06/minimap.png",
+  "music": "tracks/tomb_I06/music.ogg",
+  "scene": "tracks/tomb_I06/track.gltf",
+  "sky": "tracks/tomb_I06/sky.gltf",
+  "id": "tomb_I06",
+  "theme": "墓地",
+  "name": "墓地 骷髅祭坛",
+  "difficulty": 2,
+  "accent": "#0326a6",
+  "skyColor": "#0326a6",
+  "fogColor": "#0326a6",
+  "halfWidth": 20.0,
+  "minimapProjection": {
+    "centerX": 838.8587646484375,
+    "centerY": 639.6839599609375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/tomb_I06/route.json",
+  "length": 1965.49,
+  "start": [
+    598.9827,
+    230.0,
+    -669.4915
+  ],
+  "startYaw": -3.14155
+}

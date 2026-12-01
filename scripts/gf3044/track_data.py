@@ -13,6 +13,10 @@ def metadata(root):
                     'frames': [{k: world(v) for k, v in f.items()} for f in rec['frames']]})
         elif obj['kind'] == 'TrackObject' and obj['name'] == 'track' and obj['property']:
             for node in obj['property']['value']['children']:
+                if node['name'] == 'fog':
+                    attrs = {a['name']: a['value'] for a in node['attributes']}
+                    if all(k in attrs for k in 'rgb'):
+                        meta['fogColor'] = '#' + ''.join(f'{int(attrs[k]):02x}' for k in 'rgb')
                 if node['name'] == 'course':
                     meta['course'] = node  # retain authored branch and nested alternative courses
         elif obj['kind'] == 'ToMinimap':

@@ -1,0 +1,21 @@
+{
+  "card": "tracks/northeu_I01/card.png",
+  "thumb": "tracks/northeu_I01/thumb.png",
+  "minimap": "tracks/northeu_I01/minimap.png",
+  "music": "tracks/northeu_I01/music.ogg",
+  "scene": "tracks/northeu_I01/track.gltf",
+  "sky": "tracks/northeu_I01/sky.gltf",
+  "id": "northeu_I01",
+  "theme": "太空",
+  "name": "太空 高速轨道",
+  "difficulty": 2,
+  "accent": "#f2fdff",
+  "skyColor": "#f2fdff",
+  "fogColor": "#f2fdff",
+  "halfWidth": 25.5,
+  "minimapProjection": {
+    "centerX": 751.8142700195312,
+    "centerY": 791.37744140625,
+    "scale": 0.30000001192092896
+  }
+}

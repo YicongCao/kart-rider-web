@@ -1,0 +1,29 @@
+{
+  "card": "tracks/sword_R02/card.png",
+  "thumb": "tracks/sword_R02/thumb.png",
+  "minimap": "tracks/sword_R02/minimap.png",
+  "music": "tracks/sword_R02/music.ogg",
+  "scene": "tracks/sword_R02/track.gltf",
+  "sky": "tracks/sword_R02/sky.gltf",
+  "id": "sword_R02",
+  "theme": "刀剑",
+  "name": "刀剑 野外修炼馆",
+  "difficulty": 2,
+  "accent": "#ffffff",
+  "skyColor": "#ffffff",
+  "fogColor": "#ffffff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 700.0,
+    "centerY": 625.0,
+    "scale": 0.2610526382923126
+  },
+  "route": "tracks/sword_R02/route.json",
+  "length": 3537.17,
+  "start": [
+    290.0,
+    32.9999,
+    -590.0
+  ],
+  "startYaw": 0.0
+}

@@ -1,0 +1,29 @@
+{
+  "card": "tracks/castle_I05/card.png",
+  "thumb": "tracks/castle_I05/thumb.png",
+  "minimap": "tracks/castle_I05/minimap.png",
+  "music": "tracks/castle_I05/music.ogg",
+  "scene": "tracks/castle_I05/track.gltf",
+  "sky": "tracks/castle_I05/sky.gltf",
+  "id": "castle_I05",
+  "theme": "城堡",
+  "name": "大城堡 路易的书房",
+  "difficulty": 3,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 588.5062255859375,
+    "centerY": 340.4849853515625,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/castle_I05/route.json",
+  "length": 2014.63,
+  "start": [
+    509.7549,
+    65.974,
+    -535.0
+  ],
+  "startYaw": -1.5708
+}

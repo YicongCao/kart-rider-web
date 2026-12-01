@@ -1,0 +1,29 @@
+{
+  "card": "tracks/world_I02/card.png",
+  "thumb": "tracks/world_I02/thumb.png",
+  "minimap": "tracks/world_I02/minimap.png",
+  "music": "tracks/world_I02/music.ogg",
+  "scene": "tracks/world_I02/track.gltf",
+  "sky": "tracks/world_I02/sky.gltf",
+  "id": "world_I02",
+  "theme": "世界",
+  "name": "环游世界 伦敦夜色",
+  "difficulty": 2,
+  "accent": "#142071",
+  "skyColor": "#142071",
+  "fogColor": "#142071",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 407.9636535644531,
+    "centerY": 499.23583984375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/world_I02/route.json",
+  "length": 1959.53,
+  "start": [
+    137.0,
+    30.0101,
+    -495.9541
+  ],
+  "startYaw": 0.0
+}

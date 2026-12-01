@@ -1,0 +1,21 @@
+{
+  "card": "tracks/beach_R01/card.png",
+  "thumb": "tracks/beach_R01/thumb.png",
+  "minimap": "tracks/beach_R01/minimap.png",
+  "music": "tracks/beach_R01/music.ogg",
+  "scene": "tracks/beach_R01/track.gltf",
+  "sky": "tracks/beach_R01/sky.gltf",
+  "id": "beach_R01",
+  "theme": "滨海",
+  "name": "滨海大道 风景",
+  "difficulty": 2,
+  "accent": "#8be9f8",
+  "skyColor": "#8be9f8",
+  "fogColor": "#8be9f8",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 752.69873046875,
+    "centerY": 618.7307739257812,
+    "scale": 0.17739665508270264
+  }
+}

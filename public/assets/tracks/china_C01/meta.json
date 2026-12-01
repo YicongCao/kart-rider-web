@@ -1,0 +1,29 @@
+{
+  "card": "tracks/china_C01/card.png",
+  "thumb": "tracks/china_C01/thumb.png",
+  "minimap": "tracks/china_C01/minimap.png",
+  "music": "tracks/china_C01/music.ogg",
+  "scene": "tracks/china_C01/track.gltf",
+  "sky": "tracks/china_C01/sky.gltf",
+  "id": "china_C01",
+  "theme": "龙行华夏",
+  "name": "龙行华夏 龙之遗迹（道具）",
+  "difficulty": 4,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 910.6017456054688,
+    "centerY": 803.107666015625,
+    "scale": 0.2286231815814972
+  },
+  "route": "tracks/china_C01/route.json",
+  "length": 3707.23,
+  "start": [
+    1230.0758,
+    35.5233,
+    -713.4744
+  ],
+  "startYaw": -0.20105
+}

@@ -1,6 +1,7 @@
 // Start Vite with npm run dev -- --port 5179 --strictPort, then run
 // node scripts/verify-tracks.mjs [--sample | --ids=village,ice] [--jobs=2] [--url=...] [--screenshots=/tmp/kart]
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -16,8 +17,25 @@ assert(Number.isInteger(jobs) && jobs >= 1 && jobs <= 4, '--jobs must be 1 to 4'
 assert(!(values.sample && values.ids), 'Choose either --ids or --sample');
 const response = await fetch(new URL('/assets/tracks.json', values.url));
 assert(response.ok, `Catalog HTTP ${response.status}`);
-const catalog = await response.json();
-assert(catalog.length, 'Empty catalog');
+const raw = await response.text();
+const courses = JSON.parse(raw);
+assert(courses.length, 'Empty catalog');
+const manifestResponse = await fetch(new URL('/docs/track-export/manifest.json', values.url));
+const visual = new Set();
+if (manifestResponse.ok && manifestResponse.headers.get('content-type')?.includes('json')) {
+  const manifest = await manifestResponse.json();
+  for (const [id, entry] of Object.entries(manifest.tracks)) {
+    if (entry.assets === 'exported' && !courses.some(t => t.id === id)) visual.add(id);
+  }
+}
+const catalog = [...courses, ...await Promise.all([...visual].map(async id => {
+  const res = await fetch(new URL(`/assets/tracks/${id}/meta.json`,values.url));
+  assert(res.ok, `Visual metadata HTTP ${res.status}: ${id}`);
+  const t = await res.json();
+  assert.equal(t.id,id);
+  return t;
+}))];
+console.log(`Catalog SHA256 ${createHash('sha256').update(raw).digest('hex')}, ${courses.length} race + ${visual.size} visual-only`);
 let tracks = catalog;
 if (values.ids) {
   tracks = values.ids.split(',').map(id => {
@@ -26,15 +44,53 @@ if (values.ids) {
     return track;
   });
 } else if (values.sample) {
+  const required = ['beach_R01', 'factory_R01', 'jurassic_R01'];
   const themes = new Set();
   tracks = catalog.filter(track => {
     const first = !themes.has(track.theme);
     themes.add(track.theme);
-    return first || /^(beach|factory|jurassic)[-_]?r01$/i.test(track.id);
+    return first || required.includes(track.id);
   });
+  for (const id of required) {
+    if (!tracks.some(track => track.id === id)) {
+      console.error(`MISSING required sample ${id}`);
+      process.exitCode = 1;
+    }
+  }
 }
 if (values.screenshots) await mkdir(values.screenshots, { recursive: true });
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome', args: ['--ignore-gpu-blocklist'] });
+
+// This probe is only for a named scene without a supported race route. Do not call
+// startTrack or invent a grid: decode it with the same GLTFLoader as the real game.
+async function loadVisual(t) {
+  const { GLTFLoader } = await import('/node_modules/three/examples/jsm/loaders/GLTFLoader.js');
+  const loader = new GLTFLoader();
+  const path = key => '/assets/'+t[key];
+  const decodeScene = async key => {
+    const { scene } = await loader.loadAsync(path(key));
+    let meshes = 0, textures = 0;
+    scene.traverse(o => {
+      if (!o.isMesh) return;
+      if (o.geometry.attributes.position.count > 0) meshes++;
+      for (const material of [o.material].flat()) {
+        if (material.map?.image?.width > 0) textures++;
+      }
+    });
+    if (!meshes || !textures) throw Error(`Empty decoded ${key}`);
+    return `${key} ${meshes} meshes/${textures} textured materials`;
+  };
+  const audio = new Audio();
+  const music = new Promise((resolve,reject) => {
+    audio.onloadedmetadata = () => Number.isFinite(audio.duration) && audio.duration > 0 ? resolve(audio.duration) : reject(Error('Invalid music duration'));
+    audio.onerror = () => reject(Error('Music decode failed'));
+    audio.preload = 'metadata';
+    audio.src = path('music');
+  });
+  const [scene,sky,seconds] = await Promise.all([decodeScene('scene'), decodeScene('sky'), music,
+    ...['thumb','card','minimap'].map(async key => { const img = new Image(); img.src = path(key); await img.decode(); })]);
+  return `${scene}, ${sky}, music ${Math.round(seconds)}s`;
+}
 
 async function verify(track) {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
@@ -59,6 +115,15 @@ async function verify(track) {
   const action = name => page.locator(`[data-menu-action="${name}"]`).first();
   try {
     await page.goto(values.url);
+    if (visual.has(track.id)) {
+      await page.locator('.p-lobby').waitFor();
+      let timer;
+      const result = await Promise.race([page.evaluate(loadVisual,track), new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Error('Visual asset decode timed out')), 60000);
+      })]).finally(() => clearTimeout(timer));
+      assert(!issues.size,[...issues].join('\n'));
+      return `visual-only (not a race): ${result}, ${loaded.size} assets`;
+    }
     await action('tracks').click();
     await page.getByRole('navigation', { name: '赛道主题' }).getByRole('button', { name: track.theme, exact: true }).click();
     const search = page.getByRole('searchbox');
@@ -95,18 +160,25 @@ async function verify(track) {
   }
 }
 
-let passed = 0;
-try {
-  for (const track of tracks) {
+let racePassed = 0, visualPassed = 0;
+const remaining = tracks.values();
+async function worker() {
+  for (const track of remaining) {
     try {
       console.log(`PASS ${track.id} (${track.theme}) ${await verify(track)}`);
-      passed++;
+      if (visual.has(track.id)) visualPassed++; else racePassed++;
     } catch (error) {
       console.error(`FAIL ${track.id} (${track.theme}) ${error.message}`);
     }
   }
+}
+try {
+  await Promise.all(Array.from({ length: jobs }, worker));
 } finally {
   await browser.close();
 }
-console.log(`${passed}/${tracks.length} passed, ${new Set(tracks.map(track => track.theme)).size} themes`);
-if (passed !== tracks.length) process.exitCode = 1;
+const visualCount = tracks.filter(t => visual.has(t.id)).length;
+console.log(`Race ${racePassed}/${tracks.length - visualCount}, visual-only ${visualPassed}/${visualCount}, ${new Set(tracks.map(t => t.theme)).size} themes`);
+if (racePassed + visualPassed !== tracks.length) process.exitCode = 1;
+const endCatalog = await fetch(new URL('/assets/tracks.json',values.url));
+assert(endCatalog.ok && (await endCatalog.text()) === raw, 'Catalog changed during verification; rerun on a stable checkout');

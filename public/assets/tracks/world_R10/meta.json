@@ -1,0 +1,29 @@
+{
+  "card": "tracks/world_R10/card.png",
+  "thumb": "tracks/world_R10/thumb.png",
+  "minimap": "tracks/world_R10/minimap.png",
+  "music": "tracks/world_R10/music.ogg",
+  "scene": "tracks/world_R10/track.gltf",
+  "sky": "tracks/world_R10/sky.gltf",
+  "id": "world_R10",
+  "theme": "世界",
+  "name": "环游世界 迪拜富人区",
+  "difficulty": 3,
+  "accent": "#2057b3",
+  "skyColor": "#2057b3",
+  "fogColor": "#2057b3",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 580.0,
+    "centerY": 565.270263671875,
+    "scale": 0.23846153914928436
+  },
+  "route": "tracks/world_R10/route.json",
+  "length": 4204.88,
+  "start": [
+    904.6122,
+    65.0,
+    -458.6437
+  ],
+  "startYaw": -2.4966
+}

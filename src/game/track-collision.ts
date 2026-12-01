@@ -58,6 +58,9 @@ export class TrackCollision {
     const rangesByMesh = tracks[trackId];
     // New exports keep source Road* index ranges alongside the mesh they describe.
     // Existing courses keep their accepted external range tables.
+    if (!rangesByMesh && !gltf.parser.json.meshes.some((m: { extras?: { roadRanges?: number[][] } }) => m.extras?.roadRanges?.length)) {
+      throw new Error(`赛道缺少碰撞网格 ${trackId}`);
+    }
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse((mesh) => {
       if (!(mesh instanceof Mesh)) return;

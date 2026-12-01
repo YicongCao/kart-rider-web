@@ -1,0 +1,29 @@
+{
+  "card": "tracks/desert_I09/card.png",
+  "thumb": "tracks/desert_I09/thumb.png",
+  "minimap": "tracks/desert_I09/minimap.png",
+  "music": "tracks/desert_I09/music.ogg",
+  "scene": "tracks/desert_I09/track.gltf",
+  "sky": "tracks/desert_I09/sky.gltf",
+  "id": "desert_I09",
+  "theme": "沙漠",
+  "name": "[奔跑车手]沙漠 绿洲",
+  "difficulty": 2,
+  "accent": "#d69242",
+  "skyColor": "#f0bd7d",
+  "fogColor": "#d9b37e",
+  "halfWidth": 17.5,
+  "minimapProjection": {
+    "centerX": 740.43505859375,
+    "centerY": 429.9998779296875,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/desert_I09/route.json",
+  "length": 1929.9,
+  "start": [
+    715.0795,
+    53.592,
+    -200.0
+  ],
+  "startYaw": -1.5708
+}

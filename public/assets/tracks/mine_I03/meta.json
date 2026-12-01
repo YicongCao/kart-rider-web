@@ -1,0 +1,29 @@
+{
+  "card": "tracks/mine_I03/card.png",
+  "thumb": "tracks/mine_I03/thumb.png",
+  "minimap": "tracks/mine_I03/minimap.png",
+  "music": "tracks/mine_I03/music.ogg",
+  "scene": "tracks/mine_I03/track.gltf",
+  "sky": "tracks/mine_I03/sky.gltf",
+  "id": "mine_I03",
+  "theme": "矿山",
+  "name": "矿山 瀑布",
+  "difficulty": 2,
+  "accent": "#978a6a",
+  "skyColor": "#978a6a",
+  "fogColor": "#978a6a",
+  "halfWidth": 22.0,
+  "minimapProjection": {
+    "centerX": 547.88330078125,
+    "centerY": 586.087890625,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/mine_I03/route.json",
+  "length": 2207.68,
+  "start": [
+    332.6161,
+    45.0,
+    -538.6684
+  ],
+  "startYaw": 3.13227
+}

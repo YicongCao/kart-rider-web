@@ -1,0 +1,29 @@
+{
+  "card": "tracks/sword_I01/card.png",
+  "thumb": "tracks/sword_I01/thumb.png",
+  "minimap": "tracks/sword_I01/minimap.png",
+  "music": "tracks/sword_I01/music.ogg",
+  "scene": "tracks/sword_I01/track.gltf",
+  "sky": "tracks/sword_I01/sky.gltf",
+  "id": "sword_I01",
+  "theme": "刀剑",
+  "name": "刀剑 月下门",
+  "difficulty": 1,
+  "accent": "#ffffff",
+  "skyColor": "#ffffff",
+  "fogColor": "#ffffff",
+  "halfWidth": 26.0,
+  "minimapProjection": {
+    "centerX": 369.99981689453125,
+    "centerY": 455.01068115234375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/sword_I01/route.json",
+  "length": 1760.13,
+  "start": [
+    205.0001,
+    76.0,
+    -650.0
+  ],
+  "startYaw": 3.14159
+}

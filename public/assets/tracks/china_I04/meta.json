@@ -1,0 +1,29 @@
+{
+  "card": "tracks/china_I04/card.png",
+  "thumb": "tracks/china_I04/thumb.png",
+  "minimap": "tracks/china_I04/minimap.png",
+  "music": "tracks/china_I04/music.ogg",
+  "scene": "tracks/china_I04/track.gltf",
+  "sky": "tracks/china_I04/sky.gltf",
+  "id": "china_I04",
+  "theme": "龙行华夏",
+  "name": "龙行华夏 龙之竞技场",
+  "difficulty": 2,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 399.7916564941406,
+    "centerY": 267.3343505859375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/china_I04/route.json",
+  "length": 1842.38,
+  "start": [
+    569.7443,
+    20.0,
+    -260.5228
+  ],
+  "startYaw": -1.57038
+}

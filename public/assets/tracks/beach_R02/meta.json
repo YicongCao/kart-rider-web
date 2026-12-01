@@ -1,0 +1,21 @@
+{
+  "card": "tracks/beach_R02/card.png",
+  "thumb": "tracks/beach_R02/thumb.png",
+  "minimap": "tracks/beach_R02/minimap.png",
+  "music": "tracks/beach_R02/music.ogg",
+  "scene": "tracks/beach_R02/track.gltf",
+  "sky": "tracks/beach_R02/sky.gltf",
+  "id": "beach_R02",
+  "theme": "滨海",
+  "name": "滨海大道 火车",
+  "difficulty": 2,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 452.32342529296875,
+    "centerY": 605.779296875,
+    "scale": 0.30000001192092896
+  }
+}

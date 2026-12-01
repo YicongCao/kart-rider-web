@@ -1,0 +1,29 @@
+{
+  "card": "tracks/factory_R03/card.png",
+  "thumb": "tracks/factory_R03/thumb.png",
+  "minimap": "tracks/factory_R03/minimap.png",
+  "music": "tracks/factory_R03/music.ogg",
+  "scene": "tracks/factory_R03/track.gltf",
+  "sky": "tracks/factory_R03/sky.gltf",
+  "id": "factory_R03",
+  "theme": "工厂",
+  "name": "工厂 改装车间",
+  "difficulty": 4,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 663.2125244140625,
+    "centerY": 666.600341796875,
+    "scale": 0.25854480266571045
+  },
+  "route": "tracks/factory_R03/route.json",
+  "length": 4154.61,
+  "start": [
+    706.1039,
+    102.6298,
+    -748.9613
+  ],
+  "startYaw": 3.14159
+}

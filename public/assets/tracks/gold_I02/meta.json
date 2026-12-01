@@ -1,0 +1,29 @@
+{
+  "card": "tracks/gold_I02/card.png",
+  "thumb": "tracks/gold_I02/thumb.png",
+  "minimap": "tracks/gold_I02/minimap.png",
+  "music": "tracks/gold_I02/music.ogg",
+  "scene": "tracks/gold_I02/track.gltf",
+  "sky": "tracks/gold_I02/sky.gltf",
+  "id": "gold_I02",
+  "theme": "黄金文明",
+  "name": "黄金文明 恐怖斜坡",
+  "difficulty": 2,
+  "accent": "#ffffff",
+  "skyColor": "#ffffff",
+  "fogColor": "#ffffff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 409.251953125,
+    "centerY": 736.39306640625,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/gold_I02/route.json",
+  "length": 1895.97,
+  "start": [
+    265.0629,
+    423.2523,
+    -640.0943
+  ],
+  "startYaw": 3.14159
+}

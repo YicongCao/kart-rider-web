@@ -1,0 +1,29 @@
+{
+  "card": "tracks/village_R09/card.png",
+  "thumb": "tracks/village_R09/thumb.png",
+  "minimap": "tracks/village_R09/minimap.png",
+  "music": "tracks/village_R09/music.ogg",
+  "scene": "tracks/village_R09/track.gltf",
+  "sky": "tracks/village_R09/sky.gltf",
+  "id": "village_R09",
+  "theme": "城镇",
+  "name": "城镇 灵岩环道",
+  "difficulty": 2,
+  "accent": "#54a7e8",
+  "skyColor": "#8fc4e8",
+  "fogColor": "#b9d9b6",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 510.8235168457031,
+    "centerY": 965.1630249023438,
+    "scale": 0.19724610447883606
+  },
+  "route": "tracks/village_R09/route.json",
+  "length": 4123.57,
+  "start": [
+    821.457,
+    15.0,
+    -1277.0822
+  ],
+  "startYaw": 3.14097
+}

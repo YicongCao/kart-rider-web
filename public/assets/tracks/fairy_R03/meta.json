@@ -1,0 +1,29 @@
+{
+  "card": "tracks/fairy_R03/card.png",
+  "thumb": "tracks/fairy_R03/thumb.png",
+  "minimap": "tracks/fairy_R03/minimap.png",
+  "music": "tracks/fairy_R03/music.ogg",
+  "scene": "tracks/fairy_R03/track.gltf",
+  "sky": "tracks/fairy_R03/sky.gltf",
+  "id": "fairy_R03",
+  "theme": "童话",
+  "name": "童话世界 魔女城",
+  "difficulty": 3,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 18.4,
+  "minimapProjection": {
+    "centerX": 430.6664123535156,
+    "centerY": 783.3712158203125,
+    "scale": 0.24274124205112457
+  },
+  "route": "tracks/fairy_R03/route.json",
+  "length": 4306.87,
+  "start": [
+    751.8311,
+    131.4351,
+    -974.3693
+  ],
+  "startYaw": 0.0
+}

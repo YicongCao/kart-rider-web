@@ -1,0 +1,29 @@
+{
+  "card": "tracks/desert_I04/card.png",
+  "thumb": "tracks/desert_I04/thumb.png",
+  "minimap": "tracks/desert_I04/minimap.png",
+  "music": "tracks/desert_I04/music.ogg",
+  "scene": "tracks/desert_I04/track.gltf",
+  "sky": "tracks/desert_I04/sky.gltf",
+  "id": "desert_I04",
+  "theme": "沙漠",
+  "name": "沙漠 市场",
+  "difficulty": 1,
+  "accent": "#d69242",
+  "skyColor": "#f0bd7d",
+  "fogColor": "#d9b37e",
+  "halfWidth": 17.5,
+  "minimapProjection": {
+    "centerX": 515.0,
+    "centerY": 430.0809631347656,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/desert_I04/route.json",
+  "length": 1876.43,
+  "start": [
+    750.0,
+    50.0,
+    -296.9001
+  ],
+  "startYaw": 3.14159
+}

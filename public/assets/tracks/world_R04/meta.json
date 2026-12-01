@@ -1,0 +1,29 @@
+{
+  "card": "tracks/world_R04/card.png",
+  "thumb": "tracks/world_R04/thumb.png",
+  "minimap": "tracks/world_R04/minimap.png",
+  "music": "tracks/world_R04/music.ogg",
+  "scene": "tracks/world_R04/track.gltf",
+  "sky": "tracks/world_R04/sky.gltf",
+  "id": "world_R04",
+  "theme": "世界",
+  "name": "环游世界 环球赛道",
+  "difficulty": 2,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 26.0,
+  "minimapProjection": {
+    "centerX": 900.0,
+    "centerY": 750.0,
+    "scale": 0.2610526382923126
+  },
+  "route": "tracks/world_R04/route.json",
+  "length": 2631.26,
+  "start": [
+    1090.0,
+    50.0,
+    -1018.9999
+  ],
+  "startYaw": -1.5708
+}

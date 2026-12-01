@@ -1,0 +1,29 @@
+{
+  "card": "tracks/steam_R02/card.png",
+  "thumb": "tracks/steam_R02/thumb.png",
+  "minimap": "tracks/steam_R02/minimap.png",
+  "music": "tracks/steam_R02/music.ogg",
+  "scene": "tracks/steam_R02/track.gltf",
+  "sky": "tracks/steam_R02/sky.gltf",
+  "id": "steam_R02",
+  "theme": "蒸汽",
+  "name": "1920 惊险飞机场",
+  "difficulty": 3,
+  "accent": "#cfb99e",
+  "skyColor": "#cfb99e",
+  "fogColor": "#cfb99e",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 621.1444091796875,
+    "centerY": 626.9562377929688,
+    "scale": 0.20909078419208527
+  },
+  "route": "tracks/steam_R02/route.json",
+  "length": 5558.32,
+  "start": [
+    1150.0,
+    50.025,
+    -776.4714
+  ],
+  "startYaw": 0.0
+}

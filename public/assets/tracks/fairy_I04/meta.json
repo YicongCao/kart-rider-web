@@ -1,0 +1,29 @@
+{
+  "card": "tracks/fairy_I04/card.png",
+  "thumb": "tracks/fairy_I04/thumb.png",
+  "minimap": "tracks/fairy_I04/minimap.png",
+  "music": "tracks/fairy_I04/music.ogg",
+  "scene": "tracks/fairy_I04/track.gltf",
+  "sky": "tracks/fairy_I04/sky.gltf",
+  "id": "fairy_I04",
+  "theme": "童话",
+  "name": "童话世界 绿野迷踪",
+  "difficulty": 3,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 18.0,
+  "minimapProjection": {
+    "centerX": 340.48638916015625,
+    "centerY": 535.844970703125,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/fairy_I04/route.json",
+  "length": 1959.82,
+  "start": [
+    410.2089,
+    121.3536,
+    -416.0743
+  ],
+  "startYaw": 0.0
+}

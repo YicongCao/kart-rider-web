@@ -301,7 +301,7 @@ export class Menu {
       (
         track,
       ) => `<button class="p-tile" type="button" data-track-id="${escape(track.id)}" aria-pressed="${this.draftId === track.id}">
-      <img src="/assets/${track.card}" alt="">
+      <img src="/assets/${escape(track.thumb)}" width="222" height="130" loading="lazy" decoding="async" alt="">
       <strong>${trackName(track)}</strong>
     </button>`,
     );
@@ -310,7 +310,7 @@ export class Menu {
       </h2>
       <div class="p-search">
         <span>搜索全部赛道</span>
-        <input data-search type="search" aria-label="搜索赛道" placeholder="输入赛道名称">
+        <input data-search type="search" aria-label="搜索赛道" placeholder="输入赛道名称或编号">
       </div>
       <div class="p-browser">
         <nav aria-label="赛道主题">${categories.join("")}</nav>
@@ -332,23 +332,18 @@ export class Menu {
   }
 
   private filterTracks() {
-    const query =
-      this.root
-        .querySelector<HTMLInputElement>("[data-search]")
-        ?.value.replace(/\s/g, "") ?? "";
-    const visible = this.tracks.filter(
-      (track) =>
-        (!this.theme || track.theme === this.theme) &&
-        track.name.replace(/\s/g, "").includes(query),
-    );
-    if (!visible.some((track) => track.id === this.draftId))
-      this.draftId = visible[0]?.id ?? "";
+    const normalize = (value: string) => value.replace(/\s/g, "").toLowerCase();
+    const query = normalize(this.root.querySelector<HTMLInputElement>("[data-search]")?.value ?? "");
+    const visibleIds = new Set(this.tracks
+      .filter((track) => (!this.theme || track.theme === this.theme) &&
+        (normalize(track.name).includes(query) || normalize(track.id).includes(query)))
+      .map((track) => track.id));
+    if (!visibleIds.has(this.draftId))
+      this.draftId = visibleIds.values().next().value ?? "";
     for (const button of this.root.querySelectorAll<HTMLButtonElement>(
       "[data-track-id]",
     )) {
-      button.hidden = !visible.some(
-        (track) => track.id === button.dataset.trackId,
-      );
+      button.hidden = !visibleIds.has(button.dataset.trackId!);
       button.setAttribute(
         "aria-pressed",
         String(button.dataset.trackId === this.draftId),
@@ -361,7 +356,7 @@ export class Menu {
       );
     }
     this.root.querySelector<HTMLElement>("[data-no-matches]")!.hidden =
-      visible.length > 0;
+      visibleIds.size > 0;
     this.root.querySelector<HTMLButtonElement>(
       "[data-menu-action=apply]",
     )!.disabled = !this.draftId;

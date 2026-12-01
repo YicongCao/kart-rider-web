@@ -1,0 +1,29 @@
+{
+  "card": "tracks/tomb_R01/card.png",
+  "thumb": "tracks/tomb_R01/thumb.png",
+  "minimap": "tracks/tomb_R01/minimap.png",
+  "music": "tracks/tomb_R01/music.ogg",
+  "scene": "tracks/tomb_R01/track.gltf",
+  "sky": "tracks/tomb_R01/sky.gltf",
+  "id": "tomb_R01",
+  "theme": "墓地",
+  "name": "墓地 骷髅手指",
+  "difficulty": 3,
+  "accent": "#0c035c",
+  "skyColor": "#0c035c",
+  "fogColor": "#0c035c",
+  "halfWidth": 18.0,
+  "minimapProjection": {
+    "centerX": 461.5592041015625,
+    "centerY": 326.845458984375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/tomb_R01/route.json",
+  "length": 2134.61,
+  "start": [
+    289.9997,
+    81.1133,
+    -349.8958
+  ],
+  "startYaw": 3.14159
+}

@@ -1,0 +1,29 @@
+{
+  "card": "tracks/tomb_R02/card.png",
+  "thumb": "tracks/tomb_R02/thumb.png",
+  "minimap": "tracks/tomb_R02/minimap.png",
+  "music": "tracks/tomb_R02/music.ogg",
+  "scene": "tracks/tomb_R02/track.gltf",
+  "sky": "tracks/tomb_R02/sky.gltf",
+  "id": "tomb_R02",
+  "theme": "墓地",
+  "name": "墓地 幽暗峡谷",
+  "difficulty": 5,
+  "accent": "#0c035c",
+  "skyColor": "#0c035c",
+  "fogColor": "#0c035c",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 385.33740234375,
+    "centerY": 550.37646484375,
+    "scale": 0.2664531171321869
+  },
+  "route": "tracks/tomb_R02/route.json",
+  "length": 4020.84,
+  "start": [
+    588.8042,
+    115.2731,
+    -418.517
+  ],
+  "startYaw": -3.13655
+}

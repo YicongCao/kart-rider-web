@@ -1,0 +1,29 @@
+{
+  "card": "tracks/desert_R02/card.png",
+  "thumb": "tracks/desert_R02/thumb.png",
+  "minimap": "tracks/desert_R02/minimap.png",
+  "music": "tracks/desert_R02/music.ogg",
+  "scene": "tracks/desert_R02/track.gltf",
+  "sky": "tracks/desert_R02/sky.gltf",
+  "id": "desert_R02",
+  "theme": "沙漠",
+  "name": "沙漠 古老水渠",
+  "difficulty": 4,
+  "accent": "#d69242",
+  "skyColor": "#f0bd7d",
+  "fogColor": "#d9b37e",
+  "halfWidth": 17.5,
+  "minimapProjection": {
+    "centerX": 560.2811279296875,
+    "centerY": 867.1986083984375,
+    "scale": 0.16869057714939117
+  },
+  "route": "tracks/desert_R02/route.json",
+  "length": 3679.25,
+  "start": [
+    755.0689,
+    43.7895,
+    -1053.5942
+  ],
+  "startYaw": -0.00329
+}

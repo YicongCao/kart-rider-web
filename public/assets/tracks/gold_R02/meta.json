@@ -1,0 +1,29 @@
+{
+  "card": "tracks/gold_R02/card.png",
+  "thumb": "tracks/gold_R02/thumb.png",
+  "minimap": "tracks/gold_R02/minimap.png",
+  "music": "tracks/gold_R02/music.ogg",
+  "scene": "tracks/gold_R02/track.gltf",
+  "sky": "tracks/gold_R02/sky.gltf",
+  "id": "gold_R02",
+  "theme": "黄金文明",
+  "name": "黄金文明 秘密机关的威胁",
+  "difficulty": 4,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 1293.7530517578125,
+    "centerY": 833.9743041992188,
+    "scale": 0.2607865333557129
+  },
+  "route": "tracks/gold_R02/route.json",
+  "length": 4321.99,
+  "start": [
+    1429.4934,
+    110.5774,
+    -797.3905
+  ],
+  "startYaw": 3.14159
+}

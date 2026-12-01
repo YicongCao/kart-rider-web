@@ -1,0 +1,29 @@
+{
+  "card": "tracks/village_R04/card.png",
+  "thumb": "tracks/village_R04/thumb.png",
+  "minimap": "tracks/village_R04/minimap.png",
+  "music": "tracks/village_R04/music.ogg",
+  "scene": "tracks/village_R04/track.gltf",
+  "sky": "tracks/village_R04/sky.gltf",
+  "id": "village_R04",
+  "theme": "城镇",
+  "name": "城镇 万里长城赛道",
+  "difficulty": 4,
+  "accent": "#54a7e8",
+  "skyColor": "#8fc4e8",
+  "fogColor": "#b9d9b6",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 579.9559326171875,
+    "centerY": 567.8463134765625,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/village_R04/route.json",
+  "length": 3894.55,
+  "start": [
+    274.1748,
+    31.6749,
+    -411.0373
+  ],
+  "startYaw": -3.13713
+}

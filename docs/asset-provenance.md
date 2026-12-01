@@ -25,7 +25,33 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 | `public/assets/audio/booster.ogg`, `boosterDrift.ogg` | P3563 `sound_fx_kart.rho/engine_common/` | Cotton C1 uses the common bank for boost sounds. The archive supplies identical audio for `boosterStart.ogg` and `booster.ogg`, and a separate cue for drift boosts |
 | `public/assets/audio/` | KartRider 1.0 sound archive | Ogg Vorbis |
 
-The conversion scripts used for these files live outside this web project in the parent workspace. Track route files are resampled centerlines derived from the original track road data. The race displays the four exported `minimap.png` files and positions the marker using the `ToMinimap` calibration from each track.
+## GF3044 赛道
+
+GF3044 的 307 个赛道包中，221 个能在 `track_common.rho/trackLocale@cn.bml` 匹配到中文名称。原四图沿用既有资产和公共 ID；其余 217 图使用客户端 ID。`track@zz.bml` 指定 `village_R07` 实际读取 `track_village_A07.rho` 的场景，标题、卡图和成绩 ID 仍为 R07。另 86 个无名变体只列在 [manifest.json](track-export/manifest.json) 的 `excludedUnnamed`，不另设入口。
+
+| Web 文件 | 原始数据及处理 |
+| --- | --- |
+| `tracks/<id>/{track,sky}.{gltf,bin}` | 对象图 `track.1s`、`skydome.1s` 严格解析至文件末尾，按源材质合批。活动景物保留内嵌子树并烘焙静态姿态，不模拟事件动画。不可渲染的非有限顶点或变换按网格名记录；退化法线变换使用伪逆。 |
+| `tracks/textures/<SHA256>.png` | 优先本图、`texTheme`、本主题与公共纹理；共用的外部图像按内容寻址。无对应文件的广告及其他原材质名记录在清单 `render.*.missingTextures`，不生成无效 URI。 |
+| `mesh.extras.roadRanges` | 原场景 `Road*` 节点的三角形索引区间。`castle_I01`、`nemo_I01`、`wkc_R05` 将路面和护栏拆在匿名 Object/Plane/Box 节点，按三张图各自的原材质匹配，由 `scene.py` 给出规则；不更改旧四图碰撞表。 |
+| `card.png`、`thumb.png`、`minimap.png` | 赛道包的 `xt_trackCard.png`、`xt_trackThumb.png`、`xt_minimap.png`；有 `single/xt_minimap.png` 时使用单人版本。车标采用每图 `ToMinimap` 投影。 |
+| `music.ogg` | 原 `sound_bgm_<theme>.rho` 中的主题音轨，实际文件名列在 `musicSource`，不声称每张图都有独立曲目。 |
+| `meta.json`、`route.json` | 中文名取自 GF3044 本地化表。圈赛优先按 `track.course` 的路段、分支和方向连接 `ToRoad` 帧，变换至 `(x,z,-y)` 世界坐标，并将起跑位投影到主路。冻结索引只放行已验证的 ToRoad 闭环及有静态路面佐证的弯接。`ai_path.py` 可独立解码 KAP 驾驶实录供复核，不把多圈实录或旁侧车道自动接回主线；逐图保留 `route` 判定记录。赛道外观优先复用原四主题预设，其他主题使用原图雾色（缺失时用蓝灰色）；半宽取检查门横向半宽的中位数并限制在 9–28，缺少有效帧时用 16。这是 Web 驾驶宽度估计，不是逐米测绘的护栏距离。 |
+
+清单刻意区分 `assets: exported` 与可进入计时赛的 `status: exported`。仅资产地图不造闭环，`meta.json` 不声明不存在的路线。`separate_finish` 表示原配置有独立终点（也可能仅最后一圈使用）；`unsupported_course_gap` 表示有指定路段，但无法验证所有接缝；`invalid_course` 记录缺少的路段或重名检查门。竞技场和 Boss 不按圈赛处理。
+
+### 本地重建
+
+使用已获授权的本地 GF3044 `Data`，Python 3.10+、NumPy、Pillow。外部缓存目录需要足够空间，不能是客户端目录或仓库的 `public/`。不需要改变当前工作目录来查找贴图。
+
+```sh
+python3 -m venv /tmp/gf3044-venv
+/tmp/gf3044-venv/bin/pip install numpy pillow
+/tmp/gf3044-venv/bin/python -I scripts/gf3044/export_tracks.py --data /path/to/Data --cache /path/to/export-cache
+node scripts/audit-tracks.mjs
+```
+
+可用 `--ids factory_R01 jurassic_R01` 增量处理单图，`--prepare-only` 只解包，`--scenes-only` 只准备场景缓存。源码、主题贴图库或解析规则变化时重新验证缓存。已变更的源包需使用新的缓存目录。原四图不重导。
 
 ## 比赛画面素材审查
 

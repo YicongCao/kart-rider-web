@@ -1,0 +1,29 @@
+{
+  "card": "tracks/castle_R01/card.png",
+  "thumb": "tracks/castle_R01/thumb.png",
+  "minimap": "tracks/castle_R01/minimap.png",
+  "music": "tracks/castle_R01/music.ogg",
+  "scene": "tracks/castle_R01/track.gltf",
+  "sky": "tracks/castle_R01/sky.gltf",
+  "id": "castle_R01",
+  "theme": "城堡",
+  "name": "大城堡 秘密地下室",
+  "difficulty": 4,
+  "accent": "#abedda",
+  "skyColor": "#abedda",
+  "fogColor": "#abedda",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 696.2871704101562,
+    "centerY": 945.92529296875,
+    "scale": 0.24654798209667206
+  },
+  "route": "tracks/castle_R01/route.json",
+  "length": 4523.97,
+  "start": [
+    486.7167,
+    138.935,
+    -802.2081
+  ],
+  "startYaw": 3.14155
+}

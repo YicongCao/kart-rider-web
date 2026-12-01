@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # explicitly trusted siblings, including when invoked with python -I
-from sources import LEGACY, catalog, prepare, unpack
+from sources import LEGACY, catalog, prepare
 
 ASSETS = HERE.parents[1] / 'public/assets'
 THEMES = dict(beach='滨海', brodi='布罗迪', castle='城堡', china='龙行华夏', desert='沙漠', factory='工厂', fairy='童话', forest='森林', gold='黄金文明', ice='冰山', jurassic='侏罗纪', mechanic='机械', mine='矿山', moonhill='月光之城', nemo='积木', northeu='太空', nymph='精灵', park='游乐场', pirate='海盗', steam='蒸汽', sword='刀剑', tomb='墓地', village='城镇', wkc='WKC', world='世界')
@@ -51,7 +51,7 @@ def scene_job(item, cache, signature):
         if (dst/'signature').is_file() and (dst/'signature').read_text()==token and all((dst/f).is_file() for f in expected):
             return i, None
         texbase=cache/'unpacked'
-        prefs=[src/'texture',texbase/('theme_'+row.get('texTheme',theme))/'texture',texbase/('theme_'+theme)/'texture',texbase/'theme_common/texture']
+        prefs=[src/'texture',src,texbase/('theme_'+row.get('texTheme',theme))/'texture',texbase/('theme_'+theme)/'texture',texbase/'theme_common/texture']
         roots=list(dict.fromkeys(prefs+sorted(texbase.glob('theme_*/texture'))))
         dst.mkdir(parents=True,exist_ok=True)
         with TemporaryDirectory(dir=dst.parent) as tmp:
@@ -74,27 +74,79 @@ def install(src,dst):
     tmp.replace(dst)
 
 
+def course_style(meta, theme, legacy):
+    # The accepted four theme presets are UI/gameplay conventions, not measurements.
+    preset=next((t for t in legacy if t['id']==theme),None)
+    if preset:
+        return {k:preset[k] for k in ('accent','skyColor','fogColor','halfWidth')}, 'legacy-theme'
+    widths=[]
+    for road in meta['roads']:
+        if not road.get('gates') or not road.get('frames'):continue
+        frame=road['frames'][0]; f=frame['forward']; span=math.hypot(f[0],f[2])
+        if span<.01:continue
+        # Horizontal extent of the authored checkpoint perpendicular to its direction.
+        xs=[(p[0]*f[2]-p[2]*f[0])/span for p in road['positions']]
+        if xs:
+            w=(max(xs)-min(xs))/2
+            if 4 <= w <= 100:widths.append(w)
+    from statistics import median
+    half=round(max(9.,min(28.,median(widths))),1) if widths else 16.
+    # A track's native fog colour is also the clear colour behind its original skydome.
+    color=meta.get('fogColor','#9ab4c5')
+    return dict(accent=color,skyColor=color,fogColor=color,halfWidth=half), ('checkpoint-median-clamped' if widths else 'default-16')
+
+
+def route_reason(choice, row):
+    status = choice['status']
+    if status == 'ok': return '闭环已通过路线选择与接缝检查。'
+    if status.startswith('unsupported_mode:'):
+        return f"track@zz.bml: gameType={row.get('gameType')}, laps={row.get('laps')}；非当前计时圈赛。"
+    if status == 'separate_finish':
+        ends = [f"{s['name']}: end={s['end']}, final={s['final']}" for s in choice['course'] if s.get('final') and s['final']!=s['end']]
+        return f"原 course 声明独立终点（laps={row.get('laps','未指定')}）：" + '；'.join(ends)
+    if status == 'unsupported_course_gap':
+        ends = [f"{j['fromRecord']}→{j['toRecord']}: {j['gap']} m" for j in choice['unsupportedJoins']]
+        return '未取得足够路面证据的 ToRoad 记录接缝：' + '；'.join(ends)
+    if status == 'invalid_course':
+        return f"{choice.get('reason',status)}: {json.dumps(choice.get('section',{}), ensure_ascii=False, sort_keys=True)}"
+    return status
+
+
 def publish_one(i, row, cache, assets, report):
     from route import build_route
     theme=i.split('_')[0]; out=assets/'tracks'/i; raw=cache/'scenes'/i; un=cache/'unpacked'; card=un/('track_'+i)
     meta=load(raw/'track_meta.json'); report['render']=load(raw/'render.json')
-    mm=meta['minimap']; cfg=load(assets/'tracks.json'); style=next((t for t in cfg[:4] if t['id']==theme),cfg[0]); half=style['halfWidth']
-    if row.get('gameType')=='flag':raise ValueError('track@zz.bml: flag arena (laps=0); no authored lap for time trial')
-    route, choice=build_route(meta,half); report['route']=choice
-    if not route: raise ValueError('route: '+choice['status'])
-    if not mm or not all(math.isfinite(mm[k]) for k in ('centerX','centerY','scale')) or mm['scale']<=0: raise ValueError('no valid ToMinimap projection')
-    paths=dict(card='card.png',thumb='thumb.png',minimap='minimap.png',music='music.ogg',scene='track.gltf',sky='sky.gltf',route='route.json')
-    p=route['points'][0]; entry={**{k:f'tracks/{i}/{v}' for k,v in paths.items()},'id':i,'theme':THEMES[theme],'name':row['name'],'difficulty':int(row.get('difficulty',2)),
-        **{k:style[k] for k in ('accent','skyColor','fogColor')},'halfWidth':half,'length':route['length'],'start':p['p'],'startYaw':round(math.atan2(p['f'][0],p['f'][2]),5),
+    mm=meta['minimap']; style,report['styleSource']=course_style(meta,theme,load(assets/'tracks.json')[:4]); half=style['halfWidth']
+    paths=dict(card='card.png',thumb='thumb.png',minimap='minimap.png',music='music.ogg',scene='track.gltf',sky='sky.gltf')
+    if not mm or not all(math.isfinite(mm[k]) for k in ('centerX','centerY','scale')) or mm['scale']<=0:
+        raise ValueError('no valid ToMinimap projection')
+    entry={**{k:f'tracks/{i}/{v}' for k,v in paths.items()},'id':i,'theme':THEMES[theme],'name':row['name'],'difficulty':int(row.get('difficulty',2)),
+        **{k:style[k] for k in ('accent','skyColor','fogColor')},'halfWidth':half,
         'minimapProjection':{k:mm[k] for k in ('centerX','centerY','scale')}}
     music=sorted((un/('sound_bgm_'+theme)).glob('*.ogg'),key=lambda p:(not p.name.lower().startswith(theme),p.name))
     report['musicSource']=music[0].name
-    files={f:raw/f for f in ('track.gltf','sky.gltf','track.bin','sky.bin')};files.update({'card.png':card/'xt_trackCard.png','thumb.png':card/'xt_trackThumb.png','minimap.png':card/'xt_minimap.png','music.ogg':music[0]})
+    files={f:raw/f for f in ('track.gltf','sky.gltf','track.bin','sky.bin')};files.update({'card.png':card/'xt_trackCard.png','thumb.png':card/'xt_trackThumb.png','minimap.png':(card/'single/xt_minimap.png' if (card/'single/xt_minimap.png').is_file() else card/'xt_minimap.png'),'music.ogg':music[0]})
     if not all(src.is_file() for src in files.values()): raise ValueError('missing source image/audio')
     for f in ('track.gltf','sky.gltf'):
         for image in load(raw/f)['images']:
             name=Path(image['uri']).name; install(cache/'textures'/name,assets/'tracks/textures'/name)
     for f,src in files.items(): install(src,out/f)
+    report['assets']='exported'
+    if row.get('gameType') in ('flag','bossGame'):
+        route={}; choice={'status': 'unsupported_mode:'+row['gameType']}
+    else:
+        # The race catalog uses authored ToRoad only, with optional static-surface joins.
+        # KAP bridge candidates are a separate investigation, not automatically promoted.
+        route,choice=build_route(meta,half,scene_gltf=raw/'track.gltf')
+    choice['explanation'] = route_reason(choice, row)
+    report['route']=choice
+    if not route:
+        dump(out/'meta.json',entry,True)
+        # This directory may have had a candidate from an earlier route algorithm.
+        # Remove only the generated route, never original client data.
+        (out/'route.json').unlink(missing_ok=True)
+        return None
+    p=route['points'][0];entry.update(route=f'tracks/{i}/route.json',length=route['length'],start=p['p'],startYaw=round(math.atan2(p['f'][0],p['f'][2]),5))
     dump(out/'meta.json',entry,True);dump(out/'route.json',route)
     return entry
 
@@ -104,11 +156,11 @@ def main():
     parser.add_argument('--data',type=Path,required=True); parser.add_argument('--cache',type=Path,required=True)
     parser.add_argument('--jobs',type=int,default=4);parser.add_argument('--ids',nargs='+');parser.add_argument('--prepare-only',action='store_true');parser.add_argument('--scenes-only',action='store_true');parser.add_argument('--assets',type=Path,default=ASSETS)
     args=parser.parse_args();data,cache,assets=(p.resolve() for p in (args.data,args.cache,args.assets))
+    if cache == data or cache.is_relative_to(data) or cache.is_relative_to(assets):
+        parser.error('--cache must be outside --data and --assets')
     named,excluded=catalog(data,cache); selected={i:x for i,x in named.items() if i not in LEGACY and (not args.ids or i in args.ids)}
     if args.ids and set(args.ids)!=selected.keys():parser.error('unknown or legacy ID')
-    prepare(data,cache)
-    for row in selected.values():
-        if 'folder' in row:unpack(data,cache,'track_'+row['folder'])
+    prepare(data,cache,selected)
     if args.prepare_only:return
     errors={};sig=scene_signature(cache)
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
@@ -127,7 +179,11 @@ def main():
         report={'name':row['name'],'source':row.get('folder',i),'gameType':row.get('gameType')};reports[i]=report
         try:
             if i in errors:raise ValueError(errors[i])
-            entry=publish_one(i,row,cache,assets,report);result[i]=entry;report['status']='exported'
+            entry=publish_one(i,row,cache,assets,report)
+            if entry:
+                result[i]=entry;report['status']='exported'
+            else:
+                report.update(status='assets_only',reason=report['route']['explanation'])
         except (ValueError,IndexError,FileNotFoundError,KeyError) as e:
             report.update(status='failed',reason=str(e));errors[i]=str(e)
         print(i, report['status'], report.get('reason',''),flush=True)

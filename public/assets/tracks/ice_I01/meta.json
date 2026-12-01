@@ -1,0 +1,21 @@
+{
+  "card": "tracks/ice_I01/card.png",
+  "thumb": "tracks/ice_I01/thumb.png",
+  "minimap": "tracks/ice_I01/minimap.png",
+  "music": "tracks/ice_I01/music.ogg",
+  "scene": "tracks/ice_I01/track.gltf",
+  "sky": "tracks/ice_I01/sky.gltf",
+  "id": "ice_I01",
+  "theme": "冰山",
+  "name": "冰河 冰峰裂谷",
+  "difficulty": 4,
+  "accent": "#58b7dc",
+  "skyColor": "#9fd6f2",
+  "fogColor": "#d8edf4",
+  "halfWidth": 13.5,
+  "minimapProjection": {
+    "centerX": 562.5880737304688,
+    "centerY": 751.542236328125,
+    "scale": 0.30000001192092896
+  }
+}

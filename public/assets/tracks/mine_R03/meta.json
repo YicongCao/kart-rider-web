@@ -1,0 +1,29 @@
+{
+  "card": "tracks/mine_R03/card.png",
+  "thumb": "tracks/mine_R03/thumb.png",
+  "minimap": "tracks/mine_R03/minimap.png",
+  "music": "tracks/mine_R03/music.ogg",
+  "scene": "tracks/mine_R03/track.gltf",
+  "sky": "tracks/mine_R03/sky.gltf",
+  "id": "mine_R03",
+  "theme": "矿山",
+  "name": "矿山 冶炼厂",
+  "difficulty": 5,
+  "accent": "#978a6a",
+  "skyColor": "#978a6a",
+  "fogColor": "#978a6a",
+  "halfWidth": 18.0,
+  "minimapProjection": {
+    "centerX": 671.225341796875,
+    "centerY": 582.729248046875,
+    "scale": 0.19827058911323547
+  },
+  "route": "tracks/mine_R03/route.json",
+  "length": 4865.74,
+  "start": [
+    819.712,
+    140.6583,
+    -521.2158
+  ],
+  "startYaw": -1.51582
+}

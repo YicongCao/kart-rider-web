@@ -1,0 +1,29 @@
+{
+  "card": "tracks/pirate_I04/card.png",
+  "thumb": "tracks/pirate_I04/thumb.png",
+  "minimap": "tracks/pirate_I04/minimap.png",
+  "music": "tracks/pirate_I04/music.ogg",
+  "scene": "tracks/pirate_I04/track.gltf",
+  "sky": "tracks/pirate_I04/sky.gltf",
+  "id": "pirate_I04",
+  "theme": "海盗",
+  "name": "海盗 暴风山寨",
+  "difficulty": 2,
+  "accent": "#afefff",
+  "skyColor": "#afefff",
+  "fogColor": "#afefff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 875.6967163085938,
+    "centerY": 662.8165283203125,
+    "scale": 0.2349422127008438
+  },
+  "route": "tracks/pirate_I04/route.json",
+  "length": 2486.65,
+  "start": [
+    615.2526,
+    67.4471,
+    -400.1258
+  ],
+  "startYaw": -1.5673
+}

@@ -1,0 +1,29 @@
+{
+  "card": "tracks/northeu_I09/card.png",
+  "thumb": "tracks/northeu_I09/thumb.png",
+  "minimap": "tracks/northeu_I09/minimap.png",
+  "music": "tracks/northeu_I09/music.ogg",
+  "scene": "tracks/northeu_I09/track.gltf",
+  "sky": "tracks/northeu_I09/sky.gltf",
+  "id": "northeu_I09",
+  "theme": "太空",
+  "name": "太空 窒息隧道",
+  "difficulty": 2,
+  "accent": "#9ceafc",
+  "skyColor": "#9ceafc",
+  "fogColor": "#9ceafc",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 808.4761962890625,
+    "centerY": 795.4749755859375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/northeu_I09/route.json",
+  "length": 1870.51,
+  "start": [
+    826.6185,
+    195.174,
+    -870.6245
+  ],
+  "startYaw": -1.57084
+}

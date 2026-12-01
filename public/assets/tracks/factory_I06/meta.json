@@ -1,0 +1,29 @@
+{
+  "card": "tracks/factory_I06/card.png",
+  "thumb": "tracks/factory_I06/thumb.png",
+  "minimap": "tracks/factory_I06/minimap.png",
+  "music": "tracks/factory_I06/music.ogg",
+  "scene": "tracks/factory_I06/track.gltf",
+  "sky": "tracks/factory_I06/sky.gltf",
+  "id": "factory_I06",
+  "theme": "工厂",
+  "name": "工厂 可疑的蒸汽装置",
+  "difficulty": 2,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 394.185302734375,
+    "centerY": 540.6372680664062,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/factory_I06/route.json",
+  "length": 1880.75,
+  "start": [
+    257.1765,
+    63.7424,
+    -691.2898
+  ],
+  "startYaw": -3.14134
+}

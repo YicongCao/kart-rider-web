@@ -1,0 +1,29 @@
+{
+  "card": "tracks/china_I03/card.png",
+  "thumb": "tracks/china_I03/thumb.png",
+  "minimap": "tracks/china_I03/minimap.png",
+  "music": "tracks/china_I03/music.ogg",
+  "scene": "tracks/china_I03/track.gltf",
+  "sky": "tracks/china_I03/sky.gltf",
+  "id": "china_I03",
+  "theme": "龙行华夏",
+  "name": "龙行华夏 奥林匹克公园",
+  "difficulty": 2,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 548.6632080078125,
+    "centerY": 463.5203857421875,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/china_I03/route.json",
+  "length": 1792.45,
+  "start": [
+    841.2237,
+    43.6769,
+    -362.717
+  ],
+  "startYaw": -3.12207
+}

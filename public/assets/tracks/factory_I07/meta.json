@@ -1,0 +1,29 @@
+{
+  "card": "tracks/factory_I07/card.png",
+  "thumb": "tracks/factory_I07/thumb.png",
+  "minimap": "tracks/factory_I07/minimap.png",
+  "music": "tracks/factory_I07/music.ogg",
+  "scene": "tracks/factory_I07/track.gltf",
+  "sky": "tracks/factory_I07/sky.gltf",
+  "id": "factory_I07",
+  "theme": "工厂",
+  "name": "工厂  危险储藏室",
+  "difficulty": 4,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 554.79833984375,
+    "centerY": 526.1902465820312,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/factory_I07/route.json",
+  "length": 3050.37,
+  "start": [
+    238.3082,
+    96.7437,
+    -647.7869
+  ],
+  "startYaw": -3.1413
+}

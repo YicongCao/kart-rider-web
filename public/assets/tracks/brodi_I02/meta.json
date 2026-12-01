@@ -1,0 +1,29 @@
+{
+  "card": "tracks/brodi_I02/card.png",
+  "thumb": "tracks/brodi_I02/thumb.png",
+  "minimap": "tracks/brodi_I02/minimap.png",
+  "music": "tracks/brodi_I02/music.ogg",
+  "scene": "tracks/brodi_I02/track.gltf",
+  "sky": "tracks/brodi_I02/sky.gltf",
+  "id": "brodi_I02",
+  "theme": "布罗迪",
+  "name": "未来工厂 能量之源泉",
+  "difficulty": 1,
+  "accent": "#01c9e1",
+  "skyColor": "#01c9e1",
+  "fogColor": "#01c9e1",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 529.9461669921875,
+    "centerY": 337.91094970703125,
+    "scale": 0.25220218300819397
+  },
+  "route": "tracks/brodi_I02/route.json",
+  "length": 2431.66,
+  "start": [
+    427.5992,
+    63.8768,
+    -471.912
+  ],
+  "startYaw": 1.5708
+}

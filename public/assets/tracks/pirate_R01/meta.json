@@ -1,0 +1,29 @@
+{
+  "card": "tracks/pirate_R01/card.png",
+  "thumb": "tracks/pirate_R01/thumb.png",
+  "minimap": "tracks/pirate_R01/minimap.png",
+  "music": "tracks/pirate_R01/music.ogg",
+  "scene": "tracks/pirate_R01/track.gltf",
+  "sky": "tracks/pirate_R01/sky.gltf",
+  "id": "pirate_R01",
+  "theme": "海盗",
+  "name": "海盗 绝壁海湾",
+  "difficulty": 4,
+  "accent": "#ffffff",
+  "skyColor": "#ffffff",
+  "fogColor": "#ffffff",
+  "halfWidth": 18.0,
+  "minimapProjection": {
+    "centerX": 530.2125244140625,
+    "centerY": 701.4554443359375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/pirate_R01/route.json",
+  "length": 4155.04,
+  "start": [
+    532.3712,
+    95.8499,
+    -350.8013
+  ],
+  "startYaw": -1.57076
+}

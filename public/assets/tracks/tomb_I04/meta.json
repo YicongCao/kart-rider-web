@@ -1,0 +1,29 @@
+{
+  "card": "tracks/tomb_I04/card.png",
+  "thumb": "tracks/tomb_I04/thumb.png",
+  "minimap": "tracks/tomb_I04/minimap.png",
+  "music": "tracks/tomb_I04/music.ogg",
+  "scene": "tracks/tomb_I04/track.gltf",
+  "sky": "tracks/tomb_I04/sky.gltf",
+  "id": "tomb_I04",
+  "theme": "墓地",
+  "name": "墓地 幽灵鬼域",
+  "difficulty": 1,
+  "accent": "#0326a6",
+  "skyColor": "#0326a6",
+  "fogColor": "#0326a6",
+  "halfWidth": 18.0,
+  "minimapProjection": {
+    "centerX": 383.43487548828125,
+    "centerY": 426.73052978515625,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/tomb_I04/route.json",
+  "length": 1869.57,
+  "start": [
+    346.2823,
+    80.0,
+    -120.7905
+  ],
+  "startYaw": -1.57084
+}

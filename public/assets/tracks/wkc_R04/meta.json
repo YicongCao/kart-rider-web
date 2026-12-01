@@ -1,0 +1,29 @@
+{
+  "card": "tracks/wkc_R04/card.png",
+  "thumb": "tracks/wkc_R04/thumb.png",
+  "minimap": "tracks/wkc_R04/minimap.png",
+  "music": "tracks/wkc_R04/music.ogg",
+  "scene": "tracks/wkc_R04/track.gltf",
+  "sky": "tracks/wkc_R04/sky.gltf",
+  "id": "wkc_R04",
+  "theme": "WKC",
+  "name": "WKC 灵岩环道",
+  "difficulty": 2,
+  "accent": "#ffffff",
+  "skyColor": "#ffffff",
+  "fogColor": "#ffffff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 511.1307678222656,
+    "centerY": 965.1598510742188,
+    "scale": 0.19724395871162415
+  },
+  "route": "tracks/wkc_R04/route.json",
+  "length": 4124.06,
+  "start": [
+    821.4715,
+    14.9973,
+    -1270.4561
+  ],
+  "startYaw": 3.13992
+}

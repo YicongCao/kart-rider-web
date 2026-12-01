@@ -1,0 +1,21 @@
+{
+  "card": "tracks/world_R02/card.png",
+  "thumb": "tracks/world_R02/thumb.png",
+  "minimap": "tracks/world_R02/minimap.png",
+  "music": "tracks/world_R02/music.ogg",
+  "scene": "tracks/world_R02/track.gltf",
+  "sky": "tracks/world_R02/sky.gltf",
+  "id": "world_R02",
+  "theme": "世界",
+  "name": "环游世界 里约滑坡",
+  "difficulty": 2,
+  "accent": "#abedda",
+  "skyColor": "#abedda",
+  "fogColor": "#abedda",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 960.3375244140625,
+    "centerY": 958.3576049804688,
+    "scale": 0.14965464174747467
+  }
+}

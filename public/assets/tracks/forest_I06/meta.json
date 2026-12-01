@@ -1,0 +1,29 @@
+{
+  "card": "tracks/forest_I06/card.png",
+  "thumb": "tracks/forest_I06/thumb.png",
+  "minimap": "tracks/forest_I06/minimap.png",
+  "music": "tracks/forest_I06/music.ogg",
+  "scene": "tracks/forest_I06/track.gltf",
+  "sky": "tracks/forest_I06/sky.gltf",
+  "id": "forest_I06",
+  "theme": "森林",
+  "name": "森林 游击场",
+  "difficulty": 3,
+  "accent": "#68a84d",
+  "skyColor": "#86c4dd",
+  "fogColor": "#7c9c62",
+  "halfWidth": 18.5,
+  "minimapProjection": {
+    "centerX": 559.2472534179688,
+    "centerY": 549.9965209960938,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/forest_I06/route.json",
+  "length": 2195.86,
+  "start": [
+    269.6303,
+    140.2026,
+    -614.6833
+  ],
+  "startYaw": 1.57164
+}

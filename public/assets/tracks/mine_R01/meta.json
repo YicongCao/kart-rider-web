@@ -1,0 +1,21 @@
+{
+  "card": "tracks/mine_R01/card.png",
+  "thumb": "tracks/mine_R01/thumb.png",
+  "minimap": "tracks/mine_R01/minimap.png",
+  "music": "tracks/mine_R01/music.ogg",
+  "scene": "tracks/mine_R01/track.gltf",
+  "sky": "tracks/mine_R01/sky.gltf",
+  "id": "mine_R01",
+  "theme": "矿山",
+  "name": "矿山 曲折滑坡",
+  "difficulty": 5,
+  "accent": "#978a6a",
+  "skyColor": "#978a6a",
+  "fogColor": "#978a6a",
+  "halfWidth": 18.0,
+  "minimapProjection": {
+    "centerX": 1000.875,
+    "centerY": 1213.7960205078125,
+    "scale": 0.1819080114364624
+  }
+}

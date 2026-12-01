@@ -1,0 +1,21 @@
+{
+  "card": "tracks/nemo_R01/card.png",
+  "thumb": "tracks/nemo_R01/thumb.png",
+  "minimap": "tracks/nemo_R01/minimap.png",
+  "music": "tracks/nemo_R01/music.ogg",
+  "scene": "tracks/nemo_R01/track.gltf",
+  "sky": "tracks/nemo_R01/sky.gltf",
+  "id": "nemo_R01",
+  "theme": "积木",
+  "name": "像素世界 圣诞秘密空间",
+  "difficulty": 4,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 600.7703857421875,
+    "centerY": 975.2620239257812,
+    "scale": 0.16571734845638275
+  }
+}

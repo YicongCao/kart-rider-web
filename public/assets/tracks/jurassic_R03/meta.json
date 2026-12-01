@@ -1,0 +1,29 @@
+{
+  "card": "tracks/jurassic_R03/card.png",
+  "thumb": "tracks/jurassic_R03/thumb.png",
+  "minimap": "tracks/jurassic_R03/minimap.png",
+  "music": "tracks/jurassic_R03/music.ogg",
+  "scene": "tracks/jurassic_R03/track.gltf",
+  "sky": "tracks/jurassic_R03/sky.gltf",
+  "id": "jurassic_R03",
+  "theme": "侏罗纪",
+  "name": "侏罗纪 恐龙决斗场",
+  "difficulty": 3,
+  "accent": "#c66428",
+  "skyColor": "#c66428",
+  "fogColor": "#c66428",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 652.955078125,
+    "centerY": 686.0010986328125,
+    "scale": 0.23051632940769196
+  },
+  "route": "tracks/jurassic_R03/route.json",
+  "length": 4336.54,
+  "start": [
+    920.0,
+    50.0,
+    -618.9
+  ],
+  "startYaw": -1.5708
+}

@@ -1,0 +1,29 @@
+{
+  "card": "tracks/forest_I04/card.png",
+  "thumb": "tracks/forest_I04/thumb.png",
+  "minimap": "tracks/forest_I04/minimap.png",
+  "music": "tracks/forest_I04/music.ogg",
+  "scene": "tracks/forest_I04/track.gltf",
+  "sky": "tracks/forest_I04/sky.gltf",
+  "id": "forest_I04",
+  "theme": "森林",
+  "name": "森林 奇石",
+  "difficulty": 2,
+  "accent": "#68a84d",
+  "skyColor": "#86c4dd",
+  "fogColor": "#7c9c62",
+  "halfWidth": 18.5,
+  "minimapProjection": {
+    "centerX": 514.481201171875,
+    "centerY": 469.89874267578125,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/forest_I04/route.json",
+  "length": 1762.95,
+  "start": [
+    559.0536,
+    23.4432,
+    -215.0506
+  ],
+  "startYaw": -1.56851
+}

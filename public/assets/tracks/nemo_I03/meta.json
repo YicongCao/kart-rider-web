@@ -1,0 +1,29 @@
+{
+  "card": "tracks/nemo_I03/card.png",
+  "thumb": "tracks/nemo_I03/thumb.png",
+  "minimap": "tracks/nemo_I03/minimap.png",
+  "music": "tracks/nemo_I03/music.ogg",
+  "scene": "tracks/nemo_I03/track.gltf",
+  "sky": "tracks/nemo_I03/sky.gltf",
+  "id": "nemo_I03",
+  "theme": "积木",
+  "name": "像素世界 咕咕鸟巢",
+  "difficulty": 2,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 546.0875244140625,
+    "centerY": 459.3824768066406,
+    "scale": 0.2720809578895569
+  },
+  "route": "tracks/nemo_I03/route.json",
+  "length": 3662.56,
+  "start": [
+    684.3788,
+    254.0,
+    -182.5
+  ],
+  "startYaw": -1.5708
+}

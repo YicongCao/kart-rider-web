@@ -62,14 +62,14 @@ The game expects converted assets under `public/assets/`. They are not downloade
 
 Touch controls are shown on narrow screens.
 
-## Tracks
+## 赛道
 
-- 城镇高速公路
-- 森林发夹
-- 沙漠旋转工地
-- 冰山滑雪场
+赛道选择按中文名、编号或主题筛选。城镇高速公路、森林发夹、沙漠旋转工地、冰山滑雪场保留原编号和成绩。GF3044 另外 217 张有中文名的地图均已导出场景、天空、卡图、缩略图、小地图和主题音乐。其中 180 张具备可验证的闭环路线及碰撞范围，可从菜单进入计时赛；其余 37 张仅交付资产。
 
-The race uses each track's exported minimap and its projection data to place the driver marker.
+`public/assets/tracks.json` 只列入可在当前计时赛中使用的闭环。独立终点、夺旗、Boss 模式以及尚不能从原始数据验证闭环的地图仅保留资产，不出现在选图菜单，也不生成虚假的 `route.json`。逐图状态、未入选原因和 86 个无中文名的包见[导出清单](docs/track-export/manifest.json)。
+
+- 静态审计：`node scripts/audit-tracks.mjs`。
+- 导出命令、路线依据与贴图来源见[素材溯源](docs/asset-provenance.md#gf3044-赛道)。
 
 ## Asset Notice
 

@@ -1,0 +1,29 @@
+{
+  "card": "tracks/pirate_I05/card.png",
+  "thumb": "tracks/pirate_I05/thumb.png",
+  "minimap": "tracks/pirate_I05/minimap.png",
+  "music": "tracks/pirate_I05/music.ogg",
+  "scene": "tracks/pirate_I05/track.gltf",
+  "sky": "tracks/pirate_I05/sky.gltf",
+  "id": "pirate_I05",
+  "theme": "海盗",
+  "name": "海盗 海盗船争夺战",
+  "difficulty": 2,
+  "accent": "#ffffff",
+  "skyColor": "#ffffff",
+  "fogColor": "#ffffff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 942.34765625,
+    "centerY": 519.644775390625,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/pirate_I05/route.json",
+  "length": 2259.5,
+  "start": [
+    663.8224,
+    130.944,
+    -535.7033
+  ],
+  "startYaw": -0.00496
+}

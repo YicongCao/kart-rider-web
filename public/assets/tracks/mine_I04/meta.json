@@ -1,0 +1,29 @@
+{
+  "card": "tracks/mine_I04/card.png",
+  "thumb": "tracks/mine_I04/thumb.png",
+  "minimap": "tracks/mine_I04/minimap.png",
+  "music": "tracks/mine_I04/music.ogg",
+  "scene": "tracks/mine_I04/track.gltf",
+  "sky": "tracks/mine_I04/sky.gltf",
+  "id": "mine_I04",
+  "theme": "矿山",
+  "name": "矿山 熔岩小径",
+  "difficulty": 2,
+  "accent": "#978a6a",
+  "skyColor": "#978a6a",
+  "fogColor": "#978a6a",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 335.66033935546875,
+    "centerY": 552.7215576171875,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/mine_I04/route.json",
+  "length": 1880.94,
+  "start": [
+    189.825,
+    66.237,
+    -630.0587
+  ],
+  "startYaw": 3.14159
+}

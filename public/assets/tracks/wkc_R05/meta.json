@@ -1,0 +1,29 @@
+{
+  "card": "tracks/wkc_R05/card.png",
+  "thumb": "tracks/wkc_R05/thumb.png",
+  "minimap": "tracks/wkc_R05/minimap.png",
+  "music": "tracks/wkc_R05/music.ogg",
+  "scene": "tracks/wkc_R05/track.gltf",
+  "sky": "tracks/wkc_R05/sky.gltf",
+  "id": "wkc_R05",
+  "theme": "WKC",
+  "name": "WKC 英特拉格斯",
+  "difficulty": 4,
+  "accent": "#142071",
+  "skyColor": "#142071",
+  "fogColor": "#142071",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 555.3546752929688,
+    "centerY": 610.0271606445312,
+    "scale": 0.2275233417749405
+  },
+  "route": "tracks/wkc_R05/route.json",
+  "length": 4097.33,
+  "start": [
+    716.4974,
+    27.9108,
+    -270.7078
+  ],
+  "startYaw": 1.57105
+}

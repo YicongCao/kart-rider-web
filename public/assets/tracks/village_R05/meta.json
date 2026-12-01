@@ -1,0 +1,29 @@
+{
+  "card": "tracks/village_R05/card.png",
+  "thumb": "tracks/village_R05/thumb.png",
+  "minimap": "tracks/village_R05/minimap.png",
+  "music": "tracks/village_R05/music.ogg",
+  "scene": "tracks/village_R05/track.gltf",
+  "sky": "tracks/village_R05/sky.gltf",
+  "id": "village_R05",
+  "theme": "城镇",
+  "name": "城镇 极限竞技场",
+  "difficulty": 3,
+  "accent": "#54a7e8",
+  "skyColor": "#8fc4e8",
+  "fogColor": "#b9d9b6",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 601.635986328125,
+    "centerY": 561.5123901367188,
+    "scale": 0.28484317660331726
+  },
+  "route": "tracks/village_R05/route.json",
+  "length": 3723.43,
+  "start": [
+    589.6437,
+    27.3183,
+    -729.7825
+  ],
+  "startYaw": 3.14159
+}

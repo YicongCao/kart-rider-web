@@ -1,0 +1,29 @@
+{
+  "card": "tracks/jurassic_R04/card.png",
+  "thumb": "tracks/jurassic_R04/thumb.png",
+  "minimap": "tracks/jurassic_R04/minimap.png",
+  "music": "tracks/jurassic_R04/music.ogg",
+  "scene": "tracks/jurassic_R04/track.gltf",
+  "sky": "tracks/jurassic_R04/sky.gltf",
+  "id": "jurassic_R04",
+  "theme": "侏罗纪",
+  "name": "侏罗纪 恐龙坟墓",
+  "difficulty": 2,
+  "accent": "#c66428",
+  "skyColor": "#c66428",
+  "fogColor": "#c66428",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 967.5516967773438,
+    "centerY": 681.5184326171875,
+    "scale": 0.23540137708187103
+  },
+  "route": "tracks/jurassic_R04/route.json",
+  "length": 4961.82,
+  "start": [
+    1139.1599,
+    113.6474,
+    -539.9204
+  ],
+  "startYaw": -1.56923
+}

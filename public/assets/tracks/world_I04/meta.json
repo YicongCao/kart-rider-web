@@ -1,0 +1,29 @@
+{
+  "card": "tracks/world_I04/card.png",
+  "thumb": "tracks/world_I04/thumb.png",
+  "minimap": "tracks/world_I04/minimap.png",
+  "music": "tracks/world_I04/music.ogg",
+  "scene": "tracks/world_I04/track.gltf",
+  "sky": "tracks/world_I04/sky.gltf",
+  "id": "world_I04",
+  "theme": "世界",
+  "name": "[奔跑车手]环游世界 希腊假日",
+  "difficulty": 3,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 20.0,
+  "minimapProjection": {
+    "centerX": 460.4945373535156,
+    "centerY": 552.5,
+    "scale": 0.226484015583992
+  },
+  "route": "tracks/world_I04/route.json",
+  "length": 3020.2,
+  "start": [
+    349.9999,
+    49.9996,
+    -75.0
+  ],
+  "startYaw": 1.5708
+}

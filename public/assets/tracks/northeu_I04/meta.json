@@ -1,0 +1,29 @@
+{
+  "card": "tracks/northeu_I04/card.png",
+  "thumb": "tracks/northeu_I04/thumb.png",
+  "minimap": "tracks/northeu_I04/minimap.png",
+  "music": "tracks/northeu_I04/music.ogg",
+  "scene": "tracks/northeu_I04/track.gltf",
+  "sky": "tracks/northeu_I04/sky.gltf",
+  "id": "northeu_I04",
+  "theme": "太空",
+  "name": "太空 宇宙船舱",
+  "difficulty": 2,
+  "accent": "#9ceafc",
+  "skyColor": "#9ceafc",
+  "fogColor": "#9ceafc",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 820.166259765625,
+    "centerY": 758.5914916992188,
+    "scale": 0.27836692333221436
+  },
+  "route": "tracks/northeu_I04/route.json",
+  "length": 2005.71,
+  "start": [
+    513.4693,
+    334.6915,
+    -704.4381
+  ],
+  "startYaw": 1.56976
+}

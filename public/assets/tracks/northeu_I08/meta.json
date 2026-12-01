@@ -1,0 +1,29 @@
+{
+  "card": "tracks/northeu_I08/card.png",
+  "thumb": "tracks/northeu_I08/thumb.png",
+  "minimap": "tracks/northeu_I08/minimap.png",
+  "music": "tracks/northeu_I08/music.ogg",
+  "scene": "tracks/northeu_I08/track.gltf",
+  "sky": "tracks/northeu_I08/sky.gltf",
+  "id": "northeu_I08",
+  "theme": "太空",
+  "name": "太空 跳跃峡谷",
+  "difficulty": 1,
+  "accent": "#9ceafc",
+  "skyColor": "#9ceafc",
+  "fogColor": "#9ceafc",
+  "halfWidth": 26.0,
+  "minimapProjection": {
+    "centerX": 1009.8997802734375,
+    "centerY": 956.2905883789062,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/northeu_I08/route.json",
+  "length": 1933.62,
+  "start": [
+    1206.6924,
+    188.9564,
+    -871.9196
+  ],
+  "startYaw": 3.14142
+}

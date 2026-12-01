@@ -1,0 +1,29 @@
+{
+  "card": "tracks/village_R08/card.png",
+  "thumb": "tracks/village_R08/thumb.png",
+  "minimap": "tracks/village_R08/minimap.png",
+  "music": "tracks/village_R08/music.ogg",
+  "scene": "tracks/village_R08/track.gltf",
+  "sky": "tracks/village_R08/sky.gltf",
+  "id": "village_R08",
+  "theme": "城镇",
+  "name": "城镇 申城环道",
+  "difficulty": 3,
+  "accent": "#54a7e8",
+  "skyColor": "#8fc4e8",
+  "fogColor": "#b9d9b6",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 619.112548828125,
+    "centerY": 617.30810546875,
+    "scale": 0.29513731598854065
+  },
+  "route": "tracks/village_R08/route.json",
+  "length": 3573.06,
+  "start": [
+    515.1324,
+    0.0,
+    -691.3074
+  ],
+  "startYaw": 2.82043
+}

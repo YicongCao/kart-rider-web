@@ -1,0 +1,29 @@
+{
+  "card": "tracks/nemo_I01/card.png",
+  "thumb": "tracks/nemo_I01/thumb.png",
+  "minimap": "tracks/nemo_I01/minimap.png",
+  "music": "tracks/nemo_I01/music.ogg",
+  "scene": "tracks/nemo_I01/track.gltf",
+  "sky": "tracks/nemo_I01/sky.gltf",
+  "id": "nemo_I01",
+  "theme": "积木",
+  "name": "像素世界 像素村镇",
+  "difficulty": 2,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 498.99969482421875,
+    "centerY": 461.25,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/nemo_I01/route.json",
+  "length": 2398.86,
+  "start": [
+    525.0,
+    130.0,
+    -590.0
+  ],
+  "startYaw": -1.5708
+}

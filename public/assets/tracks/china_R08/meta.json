@@ -1,0 +1,29 @@
+{
+  "card": "tracks/china_R08/card.png",
+  "thumb": "tracks/china_R08/thumb.png",
+  "minimap": "tracks/china_R08/minimap.png",
+  "music": "tracks/china_R08/music.ogg",
+  "scene": "tracks/china_R08/track.gltf",
+  "sky": "tracks/china_R08/sky.gltf",
+  "id": "china_R08",
+  "theme": "龙行华夏",
+  "name": "龙行华夏 龙之西湖",
+  "difficulty": 3,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 763.90673828125,
+    "centerY": 907.4845581054688,
+    "scale": 0.1743248701095581
+  },
+  "route": "tracks/china_R08/route.json",
+  "length": 4482.36,
+  "start": [
+    889.7357,
+    43.679,
+    -420.0555
+  ],
+  "startYaw": 1.5708
+}

@@ -1,0 +1,21 @@
+{
+  "card": "tracks/sword_F01/card.png",
+  "thumb": "tracks/sword_F01/thumb.png",
+  "minimap": "tracks/sword_F01/minimap.png",
+  "music": "tracks/sword_F01/music.ogg",
+  "scene": "tracks/sword_F01/track.gltf",
+  "sky": "tracks/sword_F01/sky.gltf",
+  "id": "sword_F01",
+  "theme": "刀剑",
+  "name": "刀剑比武场",
+  "difficulty": 1,
+  "accent": "#ffffff",
+  "skyColor": "#ffffff",
+  "fogColor": "#ffffff",
+  "halfWidth": 9.6,
+  "minimapProjection": {
+    "centerX": 480.0,
+    "centerY": 380.0001220703125,
+    "scale": 0.28703704476356506
+  }
+}

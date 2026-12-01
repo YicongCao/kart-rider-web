@@ -1,0 +1,29 @@
+{
+  "card": "tracks/gold_I05/card.png",
+  "thumb": "tracks/gold_I05/thumb.png",
+  "minimap": "tracks/gold_I05/minimap.png",
+  "music": "tracks/gold_I05/music.ogg",
+  "scene": "tracks/gold_I05/track.gltf",
+  "sky": "tracks/gold_I05/sky.gltf",
+  "id": "gold_I05",
+  "theme": "黄金文明",
+  "name": "黄金文明 神秘的黄金神鹰",
+  "difficulty": 2,
+  "accent": "#afe088",
+  "skyColor": "#afe088",
+  "fogColor": "#afe088",
+  "halfWidth": 18.0,
+  "minimapProjection": {
+    "centerX": 432.3329772949219,
+    "centerY": 615.8173828125,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/gold_I05/route.json",
+  "length": 1804.09,
+  "start": [
+    608.0647,
+    133.4455,
+    -411.9192
+  ],
+  "startYaw": -3.1363
+}

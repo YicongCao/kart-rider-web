@@ -1,0 +1,29 @@
+{
+  "card": "tracks/nemo_R03/card.png",
+  "thumb": "tracks/nemo_R03/thumb.png",
+  "minimap": "tracks/nemo_R03/minimap.png",
+  "music": "tracks/nemo_R03/music.ogg",
+  "scene": "tracks/nemo_R03/track.gltf",
+  "sky": "tracks/nemo_R03/sky.gltf",
+  "id": "nemo_R03",
+  "theme": "积木",
+  "name": "像素世界 钢铁熔炉",
+  "difficulty": 3,
+  "accent": "#c9f7fa",
+  "skyColor": "#c9f7fa",
+  "fogColor": "#c9f7fa",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 845.0,
+    "centerY": 627.5,
+    "scale": 0.1837037056684494
+  },
+  "route": "tracks/nemo_R03/route.json",
+  "length": 5656.07,
+  "start": [
+    1317.5002,
+    349.9999,
+    -650.0
+  ],
+  "startYaw": 3.14159
+}

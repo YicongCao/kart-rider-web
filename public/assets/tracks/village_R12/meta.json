@@ -1,0 +1,29 @@
+{
+  "card": "tracks/village_R12/card.png",
+  "thumb": "tracks/village_R12/thumb.png",
+  "minimap": "tracks/village_R12/minimap.png",
+  "music": "tracks/village_R12/music.ogg",
+  "scene": "tracks/village_R12/track.gltf",
+  "sky": "tracks/village_R12/sky.gltf",
+  "id": "village_R12",
+  "theme": "城镇",
+  "name": "城镇 南山",
+  "difficulty": 2,
+  "accent": "#54a7e8",
+  "skyColor": "#8fc4e8",
+  "fogColor": "#b9d9b6",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 740.2407836914062,
+    "centerY": 725.18603515625,
+    "scale": 0.17263968288898468
+  },
+  "route": "tracks/village_R12/route.json",
+  "length": 4142.5,
+  "start": [
+    275.0361,
+    34.9997,
+    -542.0437
+  ],
+  "startYaw": 3.14159
+}

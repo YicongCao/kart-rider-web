@@ -1,0 +1,29 @@
+{
+  "card": "tracks/village_I05/card.png",
+  "thumb": "tracks/village_I05/thumb.png",
+  "minimap": "tracks/village_I05/minimap.png",
+  "music": "tracks/village_I05/music.ogg",
+  "scene": "tracks/village_I05/track.gltf",
+  "sky": "tracks/village_I05/sky.gltf",
+  "id": "village_I05",
+  "theme": "城镇",
+  "name": "城镇 水路",
+  "difficulty": 2,
+  "accent": "#54a7e8",
+  "skyColor": "#8fc4e8",
+  "fogColor": "#b9d9b6",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 816.4298095703125,
+    "centerY": 404.9577941894531,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/village_I05/route.json",
+  "length": 2005.86,
+  "start": [
+    482.9518,
+    26.9152,
+    -467.4062
+  ],
+  "startYaw": 3.14155
+}

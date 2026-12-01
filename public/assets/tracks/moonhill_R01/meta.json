@@ -1,0 +1,29 @@
+{
+  "card": "tracks/moonhill_R01/card.png",
+  "thumb": "tracks/moonhill_R01/thumb.png",
+  "minimap": "tracks/moonhill_R01/minimap.png",
+  "music": "tracks/moonhill_R01/music.ogg",
+  "scene": "tracks/moonhill_R01/track.gltf",
+  "sky": "tracks/moonhill_R01/sky.gltf",
+  "id": "moonhill_R01",
+  "theme": "月光之城",
+  "name": "月光之城 浮空要塞",
+  "difficulty": 3,
+  "accent": "#142071",
+  "skyColor": "#142071",
+  "fogColor": "#142071",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 450.44171142578125,
+    "centerY": 943.751220703125,
+    "scale": 0.2209721952676773
+  },
+  "route": "tracks/moonhill_R01/route.json",
+  "length": 3372.44,
+  "start": [
+    518.0471,
+    41.7834,
+    -861.2679
+  ],
+  "startYaw": 3.13788
+}

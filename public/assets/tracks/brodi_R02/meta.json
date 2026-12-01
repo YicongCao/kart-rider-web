@@ -1,0 +1,29 @@
+{
+  "card": "tracks/brodi_R02/card.png",
+  "thumb": "tracks/brodi_R02/thumb.png",
+  "minimap": "tracks/brodi_R02/minimap.png",
+  "music": "tracks/brodi_R02/music.ogg",
+  "scene": "tracks/brodi_R02/track.gltf",
+  "sky": "tracks/brodi_R02/sky.gltf",
+  "id": "brodi_R02",
+  "theme": "布罗迪",
+  "name": "未来工厂 危险工厂",
+  "difficulty": 3,
+  "accent": "#01c9e1",
+  "skyColor": "#01c9e1",
+  "fogColor": "#01c9e1",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 499.2017822265625,
+    "centerY": 509.85302734375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/brodi_R02/route.json",
+  "length": 1808.75,
+  "start": [
+    545.9861,
+    10.7434,
+    -606.9775
+  ],
+  "startYaw": 4e-05
+}

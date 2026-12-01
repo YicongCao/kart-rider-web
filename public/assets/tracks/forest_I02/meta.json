@@ -1,0 +1,29 @@
+{
+  "card": "tracks/forest_I02/card.png",
+  "thumb": "tracks/forest_I02/thumb.png",
+  "minimap": "tracks/forest_I02/minimap.png",
+  "music": "tracks/forest_I02/music.ogg",
+  "scene": "tracks/forest_I02/track.gltf",
+  "sky": "tracks/forest_I02/sky.gltf",
+  "id": "forest_I02",
+  "theme": "森林",
+  "name": "森林 蘑菇洞穴",
+  "difficulty": 2,
+  "accent": "#68a84d",
+  "skyColor": "#86c4dd",
+  "fogColor": "#7c9c62",
+  "halfWidth": 18.5,
+  "minimapProjection": {
+    "centerX": 481.4030456542969,
+    "centerY": 618.028076171875,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/forest_I02/route.json",
+  "length": 2688.79,
+  "start": [
+    224.0629,
+    31.909,
+    -548.7245
+  ],
+  "startYaw": 3.14155
+}

@@ -1,0 +1,21 @@
+{
+  "card": "tracks/sword_I02/card.png",
+  "thumb": "tracks/sword_I02/thumb.png",
+  "minimap": "tracks/sword_I02/minimap.png",
+  "music": "tracks/sword_I02/music.ogg",
+  "scene": "tracks/sword_I02/track.gltf",
+  "sky": "tracks/sword_I02/sky.gltf",
+  "id": "sword_I02",
+  "theme": "刀剑",
+  "name": "刀剑 龙之路",
+  "difficulty": 3,
+  "accent": "#ffffff",
+  "skyColor": "#ffffff",
+  "fogColor": "#ffffff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 755.0,
+    "centerY": 624.9996337890625,
+    "scale": 0.18646617233753204
+  }
+}

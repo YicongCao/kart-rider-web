@@ -1,0 +1,29 @@
+{
+  "card": "tracks/castle_I01/card.png",
+  "thumb": "tracks/castle_I01/thumb.png",
+  "minimap": "tracks/castle_I01/minimap.png",
+  "music": "tracks/castle_I01/music.ogg",
+  "scene": "tracks/castle_I01/track.gltf",
+  "sky": "tracks/castle_I01/sky.gltf",
+  "id": "castle_I01",
+  "theme": "城堡",
+  "name": "大城堡 泡沫厨房",
+  "difficulty": 2,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 666.6324462890625,
+    "centerY": 647.8028564453125,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/castle_I01/route.json",
+  "length": 1695.01,
+  "start": [
+    666.0612,
+    89.6522,
+    -568.8751
+  ],
+  "startYaw": 1.5708
+}

@@ -1,0 +1,29 @@
+{
+  "card": "tracks/fairy_I03/card.png",
+  "thumb": "tracks/fairy_I03/thumb.png",
+  "minimap": "tracks/fairy_I03/minimap.png",
+  "music": "tracks/fairy_I03/music.ogg",
+  "scene": "tracks/fairy_I03/track.gltf",
+  "sky": "tracks/fairy_I03/sky.gltf",
+  "id": "fairy_I03",
+  "theme": "童话",
+  "name": "童话世界 旋转木马",
+  "difficulty": 2,
+  "accent": "#abedda",
+  "skyColor": "#abedda",
+  "fogColor": "#abedda",
+  "halfWidth": 18.0,
+  "minimapProjection": {
+    "centerX": 625.4639892578125,
+    "centerY": 332.3652038574219,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/fairy_I03/route.json",
+  "length": 1801.46,
+  "start": [
+    582.6692,
+    129.906,
+    -536.7337
+  ],
+  "startYaw": -1.57192
+}

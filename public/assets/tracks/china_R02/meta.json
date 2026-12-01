@@ -1,0 +1,29 @@
+{
+  "card": "tracks/china_R02/card.png",
+  "thumb": "tracks/china_R02/thumb.png",
+  "minimap": "tracks/china_R02/minimap.png",
+  "music": "tracks/china_R02/music.ogg",
+  "scene": "tracks/china_R02/track.gltf",
+  "sky": "tracks/china_R02/sky.gltf",
+  "id": "china_R02",
+  "theme": "龙行华夏",
+  "name": "龙行华夏 街头狂飙",
+  "difficulty": 4,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 759.262451171875,
+    "centerY": 481.14056396484375,
+    "scale": 0.19790469110012054
+  },
+  "route": "tracks/china_R02/route.json",
+  "length": 4847.13,
+  "start": [
+    281.4235,
+    43.6769,
+    -431.0988
+  ],
+  "startYaw": -3.13734
+}

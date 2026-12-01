@@ -1,0 +1,29 @@
+{
+  "card": "tracks/mine_S03/card.png",
+  "thumb": "tracks/mine_S03/thumb.png",
+  "minimap": "tracks/mine_S03/minimap.png",
+  "music": "tracks/mine_S03/music.ogg",
+  "scene": "tracks/mine_S03/track.gltf",
+  "sky": "tracks/mine_S03/sky.gltf",
+  "id": "mine_S03",
+  "theme": "矿山",
+  "name": "矿山 宝石开采场",
+  "difficulty": 2,
+  "accent": "#978a6a",
+  "skyColor": "#978a6a",
+  "fogColor": "#978a6a",
+  "halfWidth": 18.0,
+  "minimapProjection": {
+    "centerX": 400.28094482421875,
+    "centerY": 594.8365478515625,
+    "scale": 0.27871254086494446
+  },
+  "route": "tracks/mine_S03/route.json",
+  "length": 2484.91,
+  "start": [
+    190.0,
+    65.0,
+    -487.8477
+  ],
+  "startYaw": 3.14159
+}

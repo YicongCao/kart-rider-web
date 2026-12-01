@@ -1,0 +1,29 @@
+{
+  "card": "tracks/pirate_I03/card.png",
+  "thumb": "tracks/pirate_I03/thumb.png",
+  "minimap": "tracks/pirate_I03/minimap.png",
+  "music": "tracks/pirate_I03/music.ogg",
+  "scene": "tracks/pirate_I03/track.gltf",
+  "sky": "tracks/pirate_I03/sky.gltf",
+  "id": "pirate_I03",
+  "theme": "海盗",
+  "name": "海盗 眩晕码头",
+  "difficulty": 3,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 20.8,
+  "minimapProjection": {
+    "centerX": 508.37603759765625,
+    "centerY": 581.8943481445312,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/pirate_I03/route.json",
+  "length": 2257.86,
+  "start": [
+    459.7483,
+    108.7655,
+    -290.006
+  ],
+  "startYaw": -3.12439
+}

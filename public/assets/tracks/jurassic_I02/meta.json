@@ -1,0 +1,29 @@
+{
+  "card": "tracks/jurassic_I02/card.png",
+  "thumb": "tracks/jurassic_I02/thumb.png",
+  "minimap": "tracks/jurassic_I02/minimap.png",
+  "music": "tracks/jurassic_I02/music.ogg",
+  "scene": "tracks/jurassic_I02/track.gltf",
+  "sky": "tracks/jurassic_I02/sky.gltf",
+  "id": "jurassic_I02",
+  "theme": "侏罗纪",
+  "name": "侏罗纪 险峻的火山",
+  "difficulty": 3,
+  "accent": "#c66428",
+  "skyColor": "#c66428",
+  "fogColor": "#c66428",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 245.5922393798828,
+    "centerY": 379.4219970703125,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/jurassic_I02/route.json",
+  "length": 2101.93,
+  "start": [
+    87.001,
+    155.3382,
+    -409.6453
+  ],
+  "startYaw": 3.14101
+}

@@ -1,0 +1,29 @@
+{
+  "card": "tracks/desert_R04/card.png",
+  "thumb": "tracks/desert_R04/thumb.png",
+  "minimap": "tracks/desert_R04/minimap.png",
+  "music": "tracks/desert_R04/music.ogg",
+  "scene": "tracks/desert_R04/track.gltf",
+  "sky": "tracks/desert_R04/sky.gltf",
+  "id": "desert_R04",
+  "theme": "沙漠",
+  "name": "沙漠 恐龙遗迹",
+  "difficulty": 3,
+  "accent": "#d69242",
+  "skyColor": "#f0bd7d",
+  "fogColor": "#d9b37e",
+  "halfWidth": 17.5,
+  "minimapProjection": {
+    "centerX": 540.2117919921875,
+    "centerY": 487.3137512207031,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/desert_R04/route.json",
+  "length": 3795.76,
+  "start": [
+    536.8455,
+    117.7478,
+    -576.9519
+  ],
+  "startYaw": 3.14088
+}

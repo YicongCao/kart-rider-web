@@ -1,0 +1,29 @@
+{
+  "card": "tracks/village_I07/card.png",
+  "thumb": "tracks/village_I07/thumb.png",
+  "minimap": "tracks/village_I07/minimap.png",
+  "music": "tracks/village_I07/music.ogg",
+  "scene": "tracks/village_I07/track.gltf",
+  "sky": "tracks/village_I07/sky.gltf",
+  "id": "village_I07",
+  "theme": "城镇",
+  "name": "城镇 水坝上的对决",
+  "difficulty": 2,
+  "accent": "#54a7e8",
+  "skyColor": "#8fc4e8",
+  "fogColor": "#b9d9b6",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 655.8271484375,
+    "centerY": 509.19866943359375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/village_I07/route.json",
+  "length": 2532.27,
+  "start": [
+    700.8199,
+    25.3129,
+    -198.578
+  ],
+  "startYaw": -1.57076
+}

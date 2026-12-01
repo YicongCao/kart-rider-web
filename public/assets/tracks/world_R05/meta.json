@@ -1,0 +1,29 @@
+{
+  "card": "tracks/world_R05/card.png",
+  "thumb": "tracks/world_R05/thumb.png",
+  "minimap": "tracks/world_R05/minimap.png",
+  "music": "tracks/world_R05/music.ogg",
+  "scene": "tracks/world_R05/track.gltf",
+  "sky": "tracks/world_R05/sky.gltf",
+  "id": "world_R05",
+  "theme": "世界",
+  "name": "环游世界 巴黎铁塔",
+  "difficulty": 3,
+  "accent": "#ffe0b8",
+  "skyColor": "#ffe0b8",
+  "fogColor": "#ffe0b8",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 923.0371704101562,
+    "centerY": 774.2789916992188,
+    "scale": 0.14786025881767273
+  },
+  "route": "tracks/world_R05/route.json",
+  "length": 6446.07,
+  "start": [
+    449.1834,
+    778.9796,
+    -169.4191
+  ],
+  "startYaw": 3.12759
+}

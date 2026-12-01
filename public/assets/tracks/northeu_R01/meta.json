@@ -1,0 +1,21 @@
+{
+  "card": "tracks/northeu_R01/card.png",
+  "thumb": "tracks/northeu_R01/thumb.png",
+  "minimap": "tracks/northeu_R01/minimap.png",
+  "music": "tracks/northeu_R01/music.ogg",
+  "scene": "tracks/northeu_R01/track.gltf",
+  "sky": "tracks/northeu_R01/sky.gltf",
+  "id": "northeu_R01",
+  "theme": "太空",
+  "name": "太空 蜿蜒跑道",
+  "difficulty": 5,
+  "accent": "#f2fdff",
+  "skyColor": "#f2fdff",
+  "fogColor": "#f2fdff",
+  "halfWidth": 20.0,
+  "minimapProjection": {
+    "centerX": 823.0466918945312,
+    "centerY": 913.0429077148438,
+    "scale": 0.13309437036514282
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "card": "tracks/steam_I01/card.png",
+  "thumb": "tracks/steam_I01/thumb.png",
+  "minimap": "tracks/steam_I01/minimap.png",
+  "music": "tracks/steam_I01/music.ogg",
+  "scene": "tracks/steam_I01/track.gltf",
+  "sky": "tracks/steam_I01/sky.gltf",
+  "id": "steam_I01",
+  "theme": "蒸汽",
+  "name": "1920 奇怪的蒸汽工厂",
+  "difficulty": 2,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 706.339599609375,
+    "centerY": 629.009521484375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/steam_I01/route.json",
+  "length": 3207.72,
+  "start": [
+    369.6084,
+    85.0,
+    -574.856
+  ],
+  "startYaw": -3.14155
+}

@@ -1,0 +1,29 @@
+{
+  "card": "tracks/mine_I02/card.png",
+  "thumb": "tracks/mine_I02/thumb.png",
+  "minimap": "tracks/mine_I02/minimap.png",
+  "music": "tracks/mine_I02/music.ogg",
+  "scene": "tracks/mine_I02/track.gltf",
+  "sky": "tracks/mine_I02/sky.gltf",
+  "id": "mine_I02",
+  "theme": "矿山",
+  "name": "矿山 岩浆洞穴",
+  "difficulty": 3,
+  "accent": "#e3650e",
+  "skyColor": "#e3650e",
+  "fogColor": "#e3650e",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 537.7312622070312,
+    "centerY": 615.589599609375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/mine_I02/route.json",
+  "length": 1800.22,
+  "start": [
+    501.3581,
+    59.9998,
+    -352.842
+  ],
+  "startYaw": -1.56526
+}

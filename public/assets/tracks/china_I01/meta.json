@@ -1,0 +1,29 @@
+{
+  "card": "tracks/china_I01/card.png",
+  "thumb": "tracks/china_I01/thumb.png",
+  "minimap": "tracks/china_I01/minimap.png",
+  "music": "tracks/china_I01/music.ogg",
+  "scene": "tracks/china_I01/track.gltf",
+  "sky": "tracks/china_I01/sky.gltf",
+  "id": "china_I01",
+  "theme": "龙行华夏",
+  "name": "龙行华夏 龙之宫殿",
+  "difficulty": 2,
+  "accent": "#dcdcd2",
+  "skyColor": "#dcdcd2",
+  "fogColor": "#dcdcd2",
+  "halfWidth": 27.0,
+  "minimapProjection": {
+    "centerX": 558.6517333984375,
+    "centerY": 902.25390625,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/china_I01/route.json",
+  "length": 2088.2,
+  "start": [
+    309.6056,
+    43.6769,
+    -638.8006
+  ],
+  "startYaw": -3.1413
+}

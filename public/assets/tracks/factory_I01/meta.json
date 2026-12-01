@@ -1,0 +1,29 @@
+{
+  "card": "tracks/factory_I01/card.png",
+  "thumb": "tracks/factory_I01/thumb.png",
+  "minimap": "tracks/factory_I01/minimap.png",
+  "music": "tracks/factory_I01/music.ogg",
+  "scene": "tracks/factory_I01/track.gltf",
+  "sky": "tracks/factory_I01/sky.gltf",
+  "id": "factory_I01",
+  "theme": "工厂",
+  "name": "工厂 机械战场",
+  "difficulty": 3,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 515.6943969726562,
+    "centerY": 545.6502685546875,
+    "scale": 0.25870707631111145
+  },
+  "route": "tracks/factory_I01/route.json",
+  "length": 2973.02,
+  "start": [
+    395.2043,
+    41.0728,
+    -410.5328
+  ],
+  "startYaw": -1.57005
+}

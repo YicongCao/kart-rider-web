@@ -1,0 +1,29 @@
+{
+  "card": "tracks/moonhill_R02/card.png",
+  "thumb": "tracks/moonhill_R02/thumb.png",
+  "minimap": "tracks/moonhill_R02/minimap.png",
+  "music": "tracks/moonhill_R02/music.ogg",
+  "scene": "tracks/moonhill_R02/track.gltf",
+  "sky": "tracks/moonhill_R02/sky.gltf",
+  "id": "moonhill_R02",
+  "theme": "月光之城",
+  "name": "月光之城 秘密通道",
+  "difficulty": 5,
+  "accent": "#142071",
+  "skyColor": "#142071",
+  "fogColor": "#142071",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 917.658447265625,
+    "centerY": 846.1332397460938,
+    "scale": 0.22849327325820923
+  },
+  "route": "tracks/moonhill_R02/route.json",
+  "length": 4181.88,
+  "start": [
+    1139.9774,
+    37.4913,
+    -867.6135
+  ],
+  "startYaw": 3.14159
+}

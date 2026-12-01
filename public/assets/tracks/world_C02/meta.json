@@ -1,0 +1,21 @@
+{
+  "card": "tracks/world_C02/card.png",
+  "thumb": "tracks/world_C02/thumb.png",
+  "minimap": "tracks/world_C02/minimap.png",
+  "music": "tracks/world_C02/music.ogg",
+  "scene": "tracks/world_C02/track.gltf",
+  "sky": "tracks/world_C02/sky.gltf",
+  "id": "world_C02",
+  "theme": "世界",
+  "name": "环游世界 里约滑坡（道具）",
+  "difficulty": 2,
+  "accent": "#abedda",
+  "skyColor": "#abedda",
+  "fogColor": "#abedda",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 960.3375244140625,
+    "centerY": 958.3576049804688,
+    "scale": 0.14965464174747467
+  }
+}

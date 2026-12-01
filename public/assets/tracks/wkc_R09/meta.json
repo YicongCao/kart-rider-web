@@ -1,0 +1,29 @@
+{
+  "card": "tracks/wkc_R09/card.png",
+  "thumb": "tracks/wkc_R09/thumb.png",
+  "minimap": "tracks/wkc_R09/minimap.png",
+  "music": "tracks/wkc_R09/music.ogg",
+  "scene": "tracks/wkc_R09/track.gltf",
+  "sky": "tracks/wkc_R09/sky.gltf",
+  "id": "wkc_R09",
+  "theme": "WKC",
+  "name": "WKC 阿尔伯特公园",
+  "difficulty": 2,
+  "accent": "#ffffff",
+  "skyColor": "#ffffff",
+  "fogColor": "#ffffff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 740.0508422851562,
+    "centerY": 465.34979248046875,
+    "scale": 0.1791759431362152
+  },
+  "route": "tracks/wkc_R09/route.json",
+  "length": 3520.96,
+  "start": [
+    869.7951,
+    -0.0004,
+    -187.3931
+  ],
+  "startYaw": -1.57251
+}

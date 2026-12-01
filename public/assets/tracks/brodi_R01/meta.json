@@ -1,0 +1,29 @@
+{
+  "card": "tracks/brodi_R01/card.png",
+  "thumb": "tracks/brodi_R01/thumb.png",
+  "minimap": "tracks/brodi_R01/minimap.png",
+  "music": "tracks/brodi_R01/music.ogg",
+  "scene": "tracks/brodi_R01/track.gltf",
+  "sky": "tracks/brodi_R01/sky.gltf",
+  "id": "brodi_R01",
+  "theme": "布罗迪",
+  "name": "未来工厂 神秘研究所",
+  "difficulty": 3,
+  "accent": "#01c9e1",
+  "skyColor": "#01c9e1",
+  "fogColor": "#01c9e1",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 742.008056640625,
+    "centerY": 458.3580017089844,
+    "scale": 0.19748994708061218
+  },
+  "route": "tracks/brodi_R01/route.json",
+  "length": 5347.38,
+  "start": [
+    1347.7954,
+    64.261,
+    -451.6746
+  ],
+  "startYaw": -0.36689
+}

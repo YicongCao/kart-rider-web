@@ -1,0 +1,29 @@
+{
+  "card": "tracks/moonhill_I01/card.png",
+  "thumb": "tracks/moonhill_I01/thumb.png",
+  "minimap": "tracks/moonhill_I01/minimap.png",
+  "music": "tracks/moonhill_I01/music.ogg",
+  "scene": "tracks/moonhill_I01/track.gltf",
+  "sky": "tracks/moonhill_I01/sky.gltf",
+  "id": "moonhill_I01",
+  "theme": "月光之城",
+  "name": "月光之城 直角夜道",
+  "difficulty": 2,
+  "accent": "#142071",
+  "skyColor": "#142071",
+  "fogColor": "#142071",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 345.19415283203125,
+    "centerY": 762.265869140625,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/moonhill_I01/route.json",
+  "length": 2044.47,
+  "start": [
+    346.3598,
+    100.73,
+    -535.3769
+  ],
+  "startYaw": -1.63469
+}

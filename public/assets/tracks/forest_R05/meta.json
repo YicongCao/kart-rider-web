@@ -1,0 +1,29 @@
+{
+  "card": "tracks/forest_R05/card.png",
+  "thumb": "tracks/forest_R05/thumb.png",
+  "minimap": "tracks/forest_R05/minimap.png",
+  "music": "tracks/forest_R05/music.ogg",
+  "scene": "tracks/forest_R05/track.gltf",
+  "sky": "tracks/forest_R05/sky.gltf",
+  "id": "forest_R05",
+  "theme": "森林",
+  "name": "森林 九曲木桥",
+  "difficulty": 4,
+  "accent": "#68a84d",
+  "skyColor": "#86c4dd",
+  "fogColor": "#7c9c62",
+  "halfWidth": 18.5,
+  "minimapProjection": {
+    "centerX": 655.4312744140625,
+    "centerY": 564.8239135742188,
+    "scale": 0.23909924924373627
+  },
+  "route": "tracks/forest_R05/route.json",
+  "length": 4671.09,
+  "start": [
+    414.5616,
+    53.9118,
+    -569.219
+  ],
+  "startYaw": 3.13859
+}

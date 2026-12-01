@@ -1,0 +1,29 @@
+{
+  "card": "tracks/china_I02/card.png",
+  "thumb": "tracks/china_I02/thumb.png",
+  "minimap": "tracks/china_I02/minimap.png",
+  "music": "tracks/china_I02/music.ogg",
+  "scene": "tracks/china_I02/track.gltf",
+  "sky": "tracks/china_I02/sky.gltf",
+  "id": "china_I02",
+  "theme": "龙行华夏",
+  "name": "龙行华夏 龙之都市",
+  "difficulty": 2,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 22.0,
+  "minimapProjection": {
+    "centerX": 608.6358032226562,
+    "centerY": 269.4324951171875,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/china_I02/route.json",
+  "length": 2230.45,
+  "start": [
+    429.0501,
+    62.1759,
+    -347.0963
+  ],
+  "startYaw": -0.20082
+}

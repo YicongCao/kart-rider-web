@@ -1,0 +1,29 @@
+{
+  "card": "tracks/china_R01/card.png",
+  "thumb": "tracks/china_R01/thumb.png",
+  "minimap": "tracks/china_R01/minimap.png",
+  "music": "tracks/china_R01/music.ogg",
+  "scene": "tracks/china_R01/track.gltf",
+  "sky": "tracks/china_R01/sky.gltf",
+  "id": "china_R01",
+  "theme": "龙行华夏",
+  "name": "龙行华夏 龙之遗迹",
+  "difficulty": 4,
+  "accent": "#dcdcd2",
+  "skyColor": "#dcdcd2",
+  "fogColor": "#dcdcd2",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 910.6017456054688,
+    "centerY": 803.107666015625,
+    "scale": 0.2286231815814972
+  },
+  "route": "tracks/china_R01/route.json",
+  "length": 3707.23,
+  "start": [
+    1230.0758,
+    35.5233,
+    -713.4744
+  ],
+  "startYaw": -0.20101
+}

@@ -1,0 +1,21 @@
+{
+  "card": "tracks/mine_S02/card.png",
+  "thumb": "tracks/mine_S02/thumb.png",
+  "minimap": "tracks/mine_S02/minimap.png",
+  "music": "tracks/mine_S02/music.ogg",
+  "scene": "tracks/mine_S02/track.gltf",
+  "sky": "tracks/mine_S02/sky.gltf",
+  "id": "mine_S02",
+  "theme": "矿山",
+  "name": "神之国度 穆斯贝尔海姆",
+  "difficulty": 2,
+  "accent": "#978a6a",
+  "skyColor": "#978a6a",
+  "fogColor": "#978a6a",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 335.66033935546875,
+    "centerY": 552.7215576171875,
+    "scale": 0.30000001192092896
+  }
+}

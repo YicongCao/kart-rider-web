@@ -1,0 +1,29 @@
+{
+  "card": "tracks/china_R10/card.png",
+  "thumb": "tracks/china_R10/thumb.png",
+  "minimap": "tracks/china_R10/minimap.png",
+  "music": "tracks/china_R10/music.ogg",
+  "scene": "tracks/china_R10/track.gltf",
+  "sky": "tracks/china_R10/sky.gltf",
+  "id": "china_R10",
+  "theme": "龙行华夏",
+  "name": "龙行华夏 山明水秀之都",
+  "difficulty": 2,
+  "accent": "#e1e0e4",
+  "skyColor": "#e1e0e4",
+  "fogColor": "#e1e0e4",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 539.1688232421875,
+    "centerY": 665.4722900390625,
+    "scale": 0.23214377462863922
+  },
+  "route": "tracks/china_R10/route.json",
+  "length": 2970.15,
+  "start": [
+    515.3149,
+    44.0,
+    -178.7306
+  ],
+  "startYaw": 1.5708
+}

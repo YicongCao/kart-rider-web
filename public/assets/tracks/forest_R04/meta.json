@@ -1,0 +1,21 @@
+{
+  "card": "tracks/forest_R04/card.png",
+  "thumb": "tracks/forest_R04/thumb.png",
+  "minimap": "tracks/forest_R04/minimap.png",
+  "music": "tracks/forest_R04/music.ogg",
+  "scene": "tracks/forest_R04/track.gltf",
+  "sky": "tracks/forest_R04/sky.gltf",
+  "id": "forest_R04",
+  "theme": "森林",
+  "name": "森林 崎岖下山道",
+  "difficulty": 5,
+  "accent": "#68a84d",
+  "skyColor": "#86c4dd",
+  "fogColor": "#7c9c62",
+  "halfWidth": 18.5,
+  "minimapProjection": {
+    "centerX": 731.9479370117188,
+    "centerY": 1081.935546875,
+    "scale": 0.14381951093673706
+  }
+}

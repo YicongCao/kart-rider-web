@@ -1,0 +1,29 @@
+{
+  "card": "tracks/northeu_I02/card.png",
+  "thumb": "tracks/northeu_I02/thumb.png",
+  "minimap": "tracks/northeu_I02/minimap.png",
+  "music": "tracks/northeu_I02/music.ogg",
+  "scene": "tracks/northeu_I02/track.gltf",
+  "sky": "tracks/northeu_I02/sky.gltf",
+  "id": "northeu_I02",
+  "theme": "太空",
+  "name": "太空 危险捷径",
+  "difficulty": 2,
+  "accent": "#9ceafc",
+  "skyColor": "#9ceafc",
+  "fogColor": "#9ceafc",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 657.801025390625,
+    "centerY": 502.32958984375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/northeu_I02/route.json",
+  "length": 2132.16,
+  "start": [
+    559.0953,
+    40.0,
+    -497.359
+  ],
+  "startYaw": -1.58009
+}

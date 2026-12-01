@@ -1,0 +1,29 @@
+{
+  "card": "tracks/fairy_R02/card.png",
+  "thumb": "tracks/fairy_R02/thumb.png",
+  "minimap": "tracks/fairy_R02/minimap.png",
+  "music": "tracks/fairy_R02/music.ogg",
+  "scene": "tracks/fairy_R02/track.gltf",
+  "sky": "tracks/fairy_R02/sky.gltf",
+  "id": "fairy_R02",
+  "theme": "童话",
+  "name": "童话世界 沉睡的森林巨人",
+  "difficulty": 3,
+  "accent": "#abedda",
+  "skyColor": "#abedda",
+  "fogColor": "#abedda",
+  "halfWidth": 18.0,
+  "minimapProjection": {
+    "centerX": 736.590087890625,
+    "centerY": 769.7997436523438,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/fairy_R02/route.json",
+  "length": 3764.15,
+  "start": [
+    561.6964,
+    220.0,
+    -809.1577
+  ],
+  "startYaw": 3.14159
+}

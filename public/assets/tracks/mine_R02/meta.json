@@ -1,0 +1,29 @@
+{
+  "card": "tracks/mine_R02/card.png",
+  "thumb": "tracks/mine_R02/thumb.png",
+  "minimap": "tracks/mine_R02/minimap.png",
+  "music": "tracks/mine_R02/music.ogg",
+  "scene": "tracks/mine_R02/track.gltf",
+  "sky": "tracks/mine_R02/sky.gltf",
+  "id": "mine_R02",
+  "theme": "矿山",
+  "name": "矿山 盘旋电车轨道",
+  "difficulty": 3,
+  "accent": "#978a6a",
+  "skyColor": "#978a6a",
+  "fogColor": "#978a6a",
+  "halfWidth": 18.0,
+  "minimapProjection": {
+    "centerX": 1005.2510375976562,
+    "centerY": 774.9776611328125,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/mine_R02/route.json",
+  "length": 2212.9,
+  "start": [
+    866.7711,
+    78.1186,
+    -581.4129
+  ],
+  "startYaw": -1.57401
+}

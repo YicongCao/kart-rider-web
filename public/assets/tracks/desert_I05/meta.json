@@ -1,0 +1,29 @@
+{
+  "card": "tracks/desert_I05/card.png",
+  "thumb": "tracks/desert_I05/thumb.png",
+  "minimap": "tracks/desert_I05/minimap.png",
+  "music": "tracks/desert_I05/music.ogg",
+  "scene": "tracks/desert_I05/track.gltf",
+  "sky": "tracks/desert_I05/sky.gltf",
+  "id": "desert_I05",
+  "theme": "沙漠",
+  "name": "沙漠 水库",
+  "difficulty": 3,
+  "accent": "#d69242",
+  "skyColor": "#f0bd7d",
+  "fogColor": "#d9b37e",
+  "halfWidth": 17.5,
+  "minimapProjection": {
+    "centerX": 448.9651184082031,
+    "centerY": 649.9679565429688,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/desert_I05/route.json",
+  "length": 2283.74,
+  "start": [
+    738.9822,
+    47.0,
+    -693.4663
+  ],
+  "startYaw": 4e-05
+}

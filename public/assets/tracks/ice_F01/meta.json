@@ -1,0 +1,21 @@
+{
+  "card": "tracks/ice_F01/card.png",
+  "thumb": "tracks/ice_F01/thumb.png",
+  "minimap": "tracks/ice_F01/minimap.png",
+  "music": "tracks/ice_F01/music.ogg",
+  "scene": "tracks/ice_F01/track.gltf",
+  "sky": "tracks/ice_F01/sky.gltf",
+  "id": "ice_F01",
+  "theme": "冰山",
+  "name": "冰面竞技场",
+  "difficulty": 1,
+  "accent": "#58b7dc",
+  "skyColor": "#9fd6f2",
+  "fogColor": "#d8edf4",
+  "halfWidth": 13.5,
+  "minimapProjection": {
+    "centerX": 581.863037109375,
+    "centerY": 1036.8052978515625,
+    "scale": 0.16735579073429108
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "card": "tracks/world_R03/card.png",
+  "thumb": "tracks/world_R03/thumb.png",
+  "minimap": "tracks/world_R03/minimap.png",
+  "music": "tracks/world_R03/music.ogg",
+  "scene": "tracks/world_R03/track.gltf",
+  "sky": "tracks/world_R03/sky.gltf",
+  "id": "world_R03",
+  "theme": "世界",
+  "name": "环游世界 意大利之旅",
+  "difficulty": 3,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 640.46533203125,
+    "centerY": 613.192138671875,
+    "scale": 0.2440779060125351
+  },
+  "route": "tracks/world_R03/route.json",
+  "length": 3811.48,
+  "start": [
+    208.8709,
+    41.1371,
+    -533.851
+  ],
+  "startYaw": 3.14159
+}

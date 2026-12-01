@@ -1,0 +1,29 @@
+{
+  "card": "tracks/china_I07/card.png",
+  "thumb": "tracks/china_I07/thumb.png",
+  "minimap": "tracks/china_I07/minimap.png",
+  "music": "tracks/china_I07/music.ogg",
+  "scene": "tracks/china_I07/track.gltf",
+  "sky": "tracks/china_I07/sky.gltf",
+  "id": "china_I07",
+  "theme": "龙行华夏",
+  "name": "龙行华夏 东方明珠之夜",
+  "difficulty": 2,
+  "accent": "#191e46",
+  "skyColor": "#191e46",
+  "fogColor": "#191e46",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 607.9676513671875,
+    "centerY": 269.45635986328125,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/china_I07/route.json",
+  "length": 2244.15,
+  "start": [
+    369.8298,
+    69.5427,
+    -264.1172
+  ],
+  "startYaw": -0.18619
+}

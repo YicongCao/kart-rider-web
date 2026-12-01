@@ -1,0 +1,29 @@
+{
+  "card": "tracks/world_I05/card.png",
+  "thumb": "tracks/world_I05/thumb.png",
+  "minimap": "tracks/world_I05/minimap.png",
+  "music": "tracks/world_I05/music.ogg",
+  "scene": "tracks/world_I05/track.gltf",
+  "sky": "tracks/world_I05/sky.gltf",
+  "id": "world_I05",
+  "theme": "世界",
+  "name": "环游世界 巴西体育场",
+  "difficulty": 2,
+  "accent": "#abedda",
+  "skyColor": "#abedda",
+  "fogColor": "#abedda",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 635.0,
+    "centerY": 509.8052978515625,
+    "scale": 0.2505050599575043
+  },
+  "route": "tracks/world_I05/route.json",
+  "length": 3086.5,
+  "start": [
+    1040.0,
+    100.0,
+    -660.0
+  ],
+  "startYaw": 0.0
+}

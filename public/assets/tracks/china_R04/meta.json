@@ -1,0 +1,29 @@
+{
+  "card": "tracks/china_R04/card.png",
+  "thumb": "tracks/china_R04/thumb.png",
+  "minimap": "tracks/china_R04/minimap.png",
+  "music": "tracks/china_R04/music.ogg",
+  "scene": "tracks/china_R04/track.gltf",
+  "sky": "tracks/china_R04/sky.gltf",
+  "id": "china_R04",
+  "theme": "龙行华夏",
+  "name": "龙行华夏 龙之运河",
+  "difficulty": 2,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 601.7042846679688,
+    "centerY": 535.352294921875,
+    "scale": 0.22851532697677612
+  },
+  "route": "tracks/china_R04/route.json",
+  "length": 4620.33,
+  "start": [
+    1101.2807,
+    43.6769,
+    -373.6486
+  ],
+  "startYaw": -3.13126
+}

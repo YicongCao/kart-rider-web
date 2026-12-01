@@ -116,32 +116,5223 @@
     "length": 5040.72
   },
   {
+    "card": "tracks/beach_I01/card.png",
+    "thumb": "tracks/beach_I01/thumb.png",
+    "minimap": "tracks/beach_I01/minimap.png",
+    "music": "tracks/beach_I01/music.ogg",
+    "scene": "tracks/beach_I01/track.gltf",
+    "sky": "tracks/beach_I01/sky.gltf",
+    "id": "beach_I01",
+    "theme": "滨海",
+    "name": "滨海大道 水上机场",
+    "difficulty": 2,
+    "accent": "#5cfff9",
+    "skyColor": "#5cfff9",
+    "fogColor": "#5cfff9",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 1159.4534912109375,
+      "centerY": 704.8388671875,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/beach_I01/route.json",
+    "length": 3085.46,
+    "start": [
+      1139.4559,
+      341.602,
+      -980.2367
+    ],
+    "startYaw": 1.56863
+  },
+  {
+    "card": "tracks/beach_I02/card.png",
+    "thumb": "tracks/beach_I02/thumb.png",
+    "minimap": "tracks/beach_I02/minimap.png",
+    "music": "tracks/beach_I02/music.ogg",
+    "scene": "tracks/beach_I02/track.gltf",
+    "sky": "tracks/beach_I02/sky.gltf",
+    "id": "beach_I02",
+    "theme": "滨海",
+    "name": "滨海大道 游轮",
+    "difficulty": 2,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 764.6971435546875,
+      "centerY": 888.689453125,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/beach_I02/route.json",
+    "length": 2378.5,
+    "start": [
+      728.6543,
+      56.869,
+      -639.9359
+    ],
+    "startYaw": -1.56984
+  },
+  {
+    "card": "tracks/beach_I03/card.png",
+    "thumb": "tracks/beach_I03/thumb.png",
+    "minimap": "tracks/beach_I03/minimap.png",
+    "music": "tracks/beach_I03/music.ogg",
+    "scene": "tracks/beach_I03/track.gltf",
+    "sky": "tracks/beach_I03/sky.gltf",
+    "id": "beach_I03",
+    "theme": "滨海",
+    "name": "滨海大道 夏日度假",
+    "difficulty": 2,
+    "accent": "#8be9f8",
+    "skyColor": "#8be9f8",
+    "fogColor": "#8be9f8",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 1025.17431640625,
+      "centerY": 883.9788208007812,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/beach_I03/route.json",
+    "length": 2061.46,
+    "start": [
+      1340.0004,
+      35.0,
+      -960.0
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/beach_R03/card.png",
+    "thumb": "tracks/beach_R03/thumb.png",
+    "minimap": "tracks/beach_R03/minimap.png",
+    "music": "tracks/beach_R03/music.ogg",
+    "scene": "tracks/beach_R03/track.gltf",
+    "sky": "tracks/beach_R03/sky.gltf",
+    "id": "beach_R03",
+    "theme": "滨海",
+    "name": "滨海大道 古老火车站",
+    "difficulty": 2,
+    "accent": "#9dfbfe",
+    "skyColor": "#9dfbfe",
+    "fogColor": "#9dfbfe",
+    "halfWidth": 18.0,
+    "minimapProjection": {
+      "centerX": 456.41241455078125,
+      "centerY": 472.7351379394531,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/beach_R03/route.json",
+    "length": 2346.31,
+    "start": [
+      199.9996,
+      70.0134,
+      -349.4582
+    ],
+    "startYaw": 3.14147
+  },
+  {
+    "card": "tracks/brodi_I01/card.png",
+    "thumb": "tracks/brodi_I01/thumb.png",
+    "minimap": "tracks/brodi_I01/minimap.png",
+    "music": "tracks/brodi_I01/music.ogg",
+    "scene": "tracks/brodi_I01/track.gltf",
+    "sky": "tracks/brodi_I01/sky.gltf",
+    "id": "brodi_I01",
+    "theme": "布罗迪",
+    "name": "未来工厂 能量生产线",
+    "difficulty": 2,
+    "accent": "#01c9e1",
+    "skyColor": "#01c9e1",
+    "fogColor": "#01c9e1",
+    "halfWidth": 26.0,
+    "minimapProjection": {
+      "centerX": 381.8682556152344,
+      "centerY": 453.2707214355469,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/brodi_I01/route.json",
+    "length": 1744.97,
+    "start": [
+      308.1876,
+      22.907,
+      -404.961
+    ],
+    "startYaw": 2.259
+  },
+  {
+    "card": "tracks/brodi_I02/card.png",
+    "thumb": "tracks/brodi_I02/thumb.png",
+    "minimap": "tracks/brodi_I02/minimap.png",
+    "music": "tracks/brodi_I02/music.ogg",
+    "scene": "tracks/brodi_I02/track.gltf",
+    "sky": "tracks/brodi_I02/sky.gltf",
+    "id": "brodi_I02",
+    "theme": "布罗迪",
+    "name": "未来工厂 能量之源泉",
+    "difficulty": 1,
+    "accent": "#01c9e1",
+    "skyColor": "#01c9e1",
+    "fogColor": "#01c9e1",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 529.9461669921875,
+      "centerY": 337.91094970703125,
+      "scale": 0.25220218300819397
+    },
+    "route": "tracks/brodi_I02/route.json",
+    "length": 2431.66,
+    "start": [
+      427.5992,
+      63.8768,
+      -471.912
+    ],
+    "startYaw": 1.5708
+  },
+  {
+    "card": "tracks/brodi_R01/card.png",
+    "thumb": "tracks/brodi_R01/thumb.png",
+    "minimap": "tracks/brodi_R01/minimap.png",
+    "music": "tracks/brodi_R01/music.ogg",
+    "scene": "tracks/brodi_R01/track.gltf",
+    "sky": "tracks/brodi_R01/sky.gltf",
+    "id": "brodi_R01",
+    "theme": "布罗迪",
+    "name": "未来工厂 神秘研究所",
+    "difficulty": 3,
+    "accent": "#01c9e1",
+    "skyColor": "#01c9e1",
+    "fogColor": "#01c9e1",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 742.008056640625,
+      "centerY": 458.3580017089844,
+      "scale": 0.19748994708061218
+    },
+    "route": "tracks/brodi_R01/route.json",
+    "length": 5347.38,
+    "start": [
+      1347.7954,
+      64.261,
+      -451.6746
+    ],
+    "startYaw": -0.36689
+  },
+  {
+    "card": "tracks/brodi_R02/card.png",
+    "thumb": "tracks/brodi_R02/thumb.png",
+    "minimap": "tracks/brodi_R02/minimap.png",
+    "music": "tracks/brodi_R02/music.ogg",
+    "scene": "tracks/brodi_R02/track.gltf",
+    "sky": "tracks/brodi_R02/sky.gltf",
+    "id": "brodi_R02",
+    "theme": "布罗迪",
+    "name": "未来工厂 危险工厂",
+    "difficulty": 3,
+    "accent": "#01c9e1",
+    "skyColor": "#01c9e1",
+    "fogColor": "#01c9e1",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 499.2017822265625,
+      "centerY": 509.85302734375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/brodi_R02/route.json",
+    "length": 1808.75,
+    "start": [
+      545.9861,
+      10.7434,
+      -606.9775
+    ],
+    "startYaw": 4e-05
+  },
+  {
+    "card": "tracks/castle_I01/card.png",
+    "thumb": "tracks/castle_I01/thumb.png",
+    "minimap": "tracks/castle_I01/minimap.png",
+    "music": "tracks/castle_I01/music.ogg",
+    "scene": "tracks/castle_I01/track.gltf",
+    "sky": "tracks/castle_I01/sky.gltf",
+    "id": "castle_I01",
+    "theme": "城堡",
+    "name": "大城堡 泡沫厨房",
+    "difficulty": 2,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 666.6324462890625,
+      "centerY": 647.8028564453125,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/castle_I01/route.json",
+    "length": 1695.01,
+    "start": [
+      666.0612,
+      89.6522,
+      -568.8751
+    ],
+    "startYaw": 1.5708
+  },
+  {
+    "card": "tracks/castle_I02/card.png",
+    "thumb": "tracks/castle_I02/thumb.png",
+    "minimap": "tracks/castle_I02/minimap.png",
+    "music": "tracks/castle_I02/music.ogg",
+    "scene": "tracks/castle_I02/track.gltf",
+    "sky": "tracks/castle_I02/sky.gltf",
+    "id": "castle_I02",
+    "theme": "城堡",
+    "name": "大城堡 路易的玩具屋",
+    "difficulty": 3,
+    "accent": "#abedda",
+    "skyColor": "#abedda",
+    "fogColor": "#abedda",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 620.3927001953125,
+      "centerY": 798.5286865234375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/castle_I02/route.json",
+    "length": 2071.78,
+    "start": [
+      833.8912,
+      30.5688,
+      -791.2505
+    ],
+    "startYaw": -3.14155
+  },
+  {
+    "card": "tracks/castle_I03/card.png",
+    "thumb": "tracks/castle_I03/thumb.png",
+    "minimap": "tracks/castle_I03/minimap.png",
+    "music": "tracks/castle_I03/music.ogg",
+    "scene": "tracks/castle_I03/track.gltf",
+    "sky": "tracks/castle_I03/sky.gltf",
+    "id": "castle_I03",
+    "theme": "城堡",
+    "name": "大城堡 梦幻浴池",
+    "difficulty": 2,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 591.2632446289062,
+      "centerY": 248.94259643554688,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/castle_I03/route.json",
+    "length": 1839.36,
+    "start": [
+      769.6455,
+      89.6686,
+      -363.416
+    ],
+    "startYaw": 1.5673
+  },
+  {
+    "card": "tracks/castle_I04/card.png",
+    "thumb": "tracks/castle_I04/thumb.png",
+    "minimap": "tracks/castle_I04/minimap.png",
+    "music": "tracks/castle_I04/music.ogg",
+    "scene": "tracks/castle_I04/track.gltf",
+    "sky": "tracks/castle_I04/sky.gltf",
+    "id": "castle_I04",
+    "theme": "城堡",
+    "name": "大城堡 隐秘房间",
+    "difficulty": 2,
+    "accent": "#abedda",
+    "skyColor": "#abedda",
+    "fogColor": "#abedda",
+    "halfWidth": 20.0,
+    "minimapProjection": {
+      "centerX": 450.981689453125,
+      "centerY": 634.7832641601562,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/castle_I04/route.json",
+    "length": 2063.35,
+    "start": [
+      291.767,
+      126.1843,
+      -620.5809
+    ],
+    "startYaw": 3.14059
+  },
+  {
+    "card": "tracks/castle_I05/card.png",
+    "thumb": "tracks/castle_I05/thumb.png",
+    "minimap": "tracks/castle_I05/minimap.png",
+    "music": "tracks/castle_I05/music.ogg",
+    "scene": "tracks/castle_I05/track.gltf",
+    "sky": "tracks/castle_I05/sky.gltf",
+    "id": "castle_I05",
+    "theme": "城堡",
+    "name": "大城堡 路易的书房",
+    "difficulty": 3,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 588.5062255859375,
+      "centerY": 340.4849853515625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/castle_I05/route.json",
+    "length": 2014.63,
+    "start": [
+      509.7549,
+      65.974,
+      -535.0
+    ],
+    "startYaw": -1.5708
+  },
+  {
+    "card": "tracks/castle_R01/card.png",
+    "thumb": "tracks/castle_R01/thumb.png",
+    "minimap": "tracks/castle_R01/minimap.png",
+    "music": "tracks/castle_R01/music.ogg",
+    "scene": "tracks/castle_R01/track.gltf",
+    "sky": "tracks/castle_R01/sky.gltf",
+    "id": "castle_R01",
+    "theme": "城堡",
+    "name": "大城堡 秘密地下室",
+    "difficulty": 4,
+    "accent": "#abedda",
+    "skyColor": "#abedda",
+    "fogColor": "#abedda",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 696.2871704101562,
+      "centerY": 945.92529296875,
+      "scale": 0.24654798209667206
+    },
+    "route": "tracks/castle_R01/route.json",
+    "length": 4523.97,
+    "start": [
+      486.7167,
+      138.935,
+      -802.2081
+    ],
+    "startYaw": 3.14155
+  },
+  {
+    "card": "tracks/china_C01/card.png",
+    "thumb": "tracks/china_C01/thumb.png",
+    "minimap": "tracks/china_C01/minimap.png",
+    "music": "tracks/china_C01/music.ogg",
+    "scene": "tracks/china_C01/track.gltf",
+    "sky": "tracks/china_C01/sky.gltf",
+    "id": "china_C01",
+    "theme": "龙行华夏",
+    "name": "龙行华夏 龙之遗迹（道具）",
+    "difficulty": 4,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 910.6017456054688,
+      "centerY": 803.107666015625,
+      "scale": 0.2286231815814972
+    },
+    "route": "tracks/china_C01/route.json",
+    "length": 3707.23,
+    "start": [
+      1230.0758,
+      35.5233,
+      -713.4744
+    ],
+    "startYaw": -0.20105
+  },
+  {
+    "card": "tracks/china_I01/card.png",
+    "thumb": "tracks/china_I01/thumb.png",
+    "minimap": "tracks/china_I01/minimap.png",
+    "music": "tracks/china_I01/music.ogg",
+    "scene": "tracks/china_I01/track.gltf",
+    "sky": "tracks/china_I01/sky.gltf",
+    "id": "china_I01",
+    "theme": "龙行华夏",
+    "name": "龙行华夏 龙之宫殿",
+    "difficulty": 2,
+    "accent": "#dcdcd2",
+    "skyColor": "#dcdcd2",
+    "fogColor": "#dcdcd2",
+    "halfWidth": 27.0,
+    "minimapProjection": {
+      "centerX": 558.6517333984375,
+      "centerY": 902.25390625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/china_I01/route.json",
+    "length": 2088.2,
+    "start": [
+      309.6056,
+      43.6769,
+      -638.8006
+    ],
+    "startYaw": -3.1413
+  },
+  {
+    "card": "tracks/china_I02/card.png",
+    "thumb": "tracks/china_I02/thumb.png",
+    "minimap": "tracks/china_I02/minimap.png",
+    "music": "tracks/china_I02/music.ogg",
+    "scene": "tracks/china_I02/track.gltf",
+    "sky": "tracks/china_I02/sky.gltf",
+    "id": "china_I02",
+    "theme": "龙行华夏",
+    "name": "龙行华夏 龙之都市",
+    "difficulty": 2,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 22.0,
+    "minimapProjection": {
+      "centerX": 608.6358032226562,
+      "centerY": 269.4324951171875,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/china_I02/route.json",
+    "length": 2230.45,
+    "start": [
+      429.0501,
+      62.1759,
+      -347.0963
+    ],
+    "startYaw": -0.20082
+  },
+  {
+    "card": "tracks/china_I03/card.png",
+    "thumb": "tracks/china_I03/thumb.png",
+    "minimap": "tracks/china_I03/minimap.png",
+    "music": "tracks/china_I03/music.ogg",
+    "scene": "tracks/china_I03/track.gltf",
+    "sky": "tracks/china_I03/sky.gltf",
+    "id": "china_I03",
+    "theme": "龙行华夏",
+    "name": "龙行华夏 奥林匹克公园",
+    "difficulty": 2,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 548.6632080078125,
+      "centerY": 463.5203857421875,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/china_I03/route.json",
+    "length": 1792.45,
+    "start": [
+      841.2237,
+      43.6769,
+      -362.717
+    ],
+    "startYaw": -3.12207
+  },
+  {
+    "card": "tracks/china_I04/card.png",
+    "thumb": "tracks/china_I04/thumb.png",
+    "minimap": "tracks/china_I04/minimap.png",
+    "music": "tracks/china_I04/music.ogg",
+    "scene": "tracks/china_I04/track.gltf",
+    "sky": "tracks/china_I04/sky.gltf",
+    "id": "china_I04",
+    "theme": "龙行华夏",
+    "name": "龙行华夏 龙之竞技场",
+    "difficulty": 2,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 399.7916564941406,
+      "centerY": 267.3343505859375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/china_I04/route.json",
+    "length": 1842.38,
+    "start": [
+      569.7443,
+      20.0,
+      -260.5228
+    ],
+    "startYaw": -1.57038
+  },
+  {
+    "card": "tracks/china_I05/card.png",
+    "thumb": "tracks/china_I05/thumb.png",
+    "minimap": "tracks/china_I05/minimap.png",
+    "music": "tracks/china_I05/music.ogg",
+    "scene": "tracks/china_I05/track.gltf",
+    "sky": "tracks/china_I05/sky.gltf",
+    "id": "china_I05",
+    "theme": "龙行华夏",
+    "name": "龙行华夏 龙之冰灯祭",
+    "difficulty": 3,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 889.17333984375,
+      "centerY": 865.244384765625,
+      "scale": 0.24213165044784546
+    },
+    "route": "tracks/china_I05/route.json",
+    "length": 2816.97,
+    "start": [
+      467.6636,
+      43.6769,
+      -821.9911
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/china_I06/card.png",
+    "thumb": "tracks/china_I06/thumb.png",
+    "minimap": "tracks/china_I06/minimap.png",
+    "music": "tracks/china_I06/music.ogg",
+    "scene": "tracks/china_I06/track.gltf",
+    "sky": "tracks/china_I06/sky.gltf",
+    "id": "china_I06",
+    "theme": "龙行华夏",
+    "name": "龙行华夏 龙之无尽路",
+    "difficulty": 2,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 20.0,
+    "minimapProjection": {
+      "centerX": 312.75347900390625,
+      "centerY": 350.6304931640625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/china_I06/route.json",
+    "length": 2069.89,
+    "start": [
+      208.6665,
+      81.1999,
+      -61.1097
+    ],
+    "startYaw": -1.56959
+  },
+  {
+    "card": "tracks/china_I07/card.png",
+    "thumb": "tracks/china_I07/thumb.png",
+    "minimap": "tracks/china_I07/minimap.png",
+    "music": "tracks/china_I07/music.ogg",
+    "scene": "tracks/china_I07/track.gltf",
+    "sky": "tracks/china_I07/sky.gltf",
+    "id": "china_I07",
+    "theme": "龙行华夏",
+    "name": "龙行华夏 东方明珠之夜",
+    "difficulty": 2,
+    "accent": "#191e46",
+    "skyColor": "#191e46",
+    "fogColor": "#191e46",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 607.9676513671875,
+      "centerY": 269.45635986328125,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/china_I07/route.json",
+    "length": 2244.15,
+    "start": [
+      369.8298,
+      69.5427,
+      -264.1172
+    ],
+    "startYaw": -0.18619
+  },
+  {
+    "card": "tracks/china_I08/card.png",
+    "thumb": "tracks/china_I08/thumb.png",
+    "minimap": "tracks/china_I08/minimap.png",
+    "music": "tracks/china_I08/music.ogg",
+    "scene": "tracks/china_I08/track.gltf",
+    "sky": "tracks/china_I08/sky.gltf",
+    "id": "china_I08",
+    "theme": "龙行华夏",
+    "name": "[奔跑车手]龙行华夏 东方明珠",
+    "difficulty": 2,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 22.0,
+    "minimapProjection": {
+      "centerX": 608.6358032226562,
+      "centerY": 269.4324951171875,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/china_I08/route.json",
+    "length": 2230.45,
+    "start": [
+      429.0501,
+      62.1759,
+      -347.0963
+    ],
+    "startYaw": -0.20082
+  },
+  {
+    "card": "tracks/china_I10/card.png",
+    "thumb": "tracks/china_I10/thumb.png",
+    "minimap": "tracks/china_I10/minimap.png",
+    "music": "tracks/china_I10/music.ogg",
+    "scene": "tracks/china_I10/track.gltf",
+    "sky": "tracks/china_I10/sky.gltf",
+    "id": "china_I10",
+    "theme": "龙行华夏",
+    "name": "龙行华夏 灯光璀璨之都",
+    "difficulty": 2,
+    "accent": "#052346",
+    "skyColor": "#052346",
+    "fogColor": "#052346",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 447.4288024902344,
+      "centerY": 566.9358520507812,
+      "scale": 0.2324487715959549
+    },
+    "route": "tracks/china_I10/route.json",
+    "length": 3019.62,
+    "start": [
+      525.7155,
+      116.0,
+      -553.3542
+    ],
+    "startYaw": -0.00067
+  },
+  {
+    "card": "tracks/china_R01/card.png",
+    "thumb": "tracks/china_R01/thumb.png",
+    "minimap": "tracks/china_R01/minimap.png",
+    "music": "tracks/china_R01/music.ogg",
+    "scene": "tracks/china_R01/track.gltf",
+    "sky": "tracks/china_R01/sky.gltf",
+    "id": "china_R01",
+    "theme": "龙行华夏",
+    "name": "龙行华夏 龙之遗迹",
+    "difficulty": 4,
+    "accent": "#dcdcd2",
+    "skyColor": "#dcdcd2",
+    "fogColor": "#dcdcd2",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 910.6017456054688,
+      "centerY": 803.107666015625,
+      "scale": 0.2286231815814972
+    },
+    "route": "tracks/china_R01/route.json",
+    "length": 3707.23,
+    "start": [
+      1230.0758,
+      35.5233,
+      -713.4744
+    ],
+    "startYaw": -0.20101
+  },
+  {
+    "card": "tracks/china_R02/card.png",
+    "thumb": "tracks/china_R02/thumb.png",
+    "minimap": "tracks/china_R02/minimap.png",
+    "music": "tracks/china_R02/music.ogg",
+    "scene": "tracks/china_R02/track.gltf",
+    "sky": "tracks/china_R02/sky.gltf",
+    "id": "china_R02",
+    "theme": "龙行华夏",
+    "name": "龙行华夏 街头狂飙",
+    "difficulty": 4,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 759.262451171875,
+      "centerY": 481.14056396484375,
+      "scale": 0.19790469110012054
+    },
+    "route": "tracks/china_R02/route.json",
+    "length": 4847.13,
+    "start": [
+      281.4235,
+      43.6769,
+      -431.0988
+    ],
+    "startYaw": -3.13734
+  },
+  {
+    "card": "tracks/china_R03/card.png",
+    "thumb": "tracks/china_R03/thumb.png",
+    "minimap": "tracks/china_R03/minimap.png",
+    "music": "tracks/china_R03/music.ogg",
+    "scene": "tracks/china_R03/track.gltf",
+    "sky": "tracks/china_R03/sky.gltf",
+    "id": "china_R03",
+    "theme": "龙行华夏",
+    "name": "龙行华夏 龙之遗迹2",
+    "difficulty": 3,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 910.601806640625,
+      "centerY": 861.2351684570312,
+      "scale": 0.228623166680336
+    },
+    "route": "tracks/china_R03/route.json",
+    "length": 3364.54,
+    "start": [
+      1222.4591,
+      45.797,
+      -714.9015
+    ],
+    "startYaw": -0.05362
+  },
+  {
+    "card": "tracks/china_R04/card.png",
+    "thumb": "tracks/china_R04/thumb.png",
+    "minimap": "tracks/china_R04/minimap.png",
+    "music": "tracks/china_R04/music.ogg",
+    "scene": "tracks/china_R04/track.gltf",
+    "sky": "tracks/china_R04/sky.gltf",
+    "id": "china_R04",
+    "theme": "龙行华夏",
+    "name": "龙行华夏 龙之运河",
+    "difficulty": 2,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 601.7042846679688,
+      "centerY": 535.352294921875,
+      "scale": 0.22851532697677612
+    },
+    "route": "tracks/china_R04/route.json",
+    "length": 4620.33,
+    "start": [
+      1101.2807,
+      43.6769,
+      -373.6486
+    ],
+    "startYaw": -3.13126
+  },
+  {
+    "card": "tracks/china_R08/card.png",
+    "thumb": "tracks/china_R08/thumb.png",
+    "minimap": "tracks/china_R08/minimap.png",
+    "music": "tracks/china_R08/music.ogg",
+    "scene": "tracks/china_R08/track.gltf",
+    "sky": "tracks/china_R08/sky.gltf",
+    "id": "china_R08",
+    "theme": "龙行华夏",
+    "name": "龙行华夏 龙之西湖",
+    "difficulty": 3,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 763.90673828125,
+      "centerY": 907.4845581054688,
+      "scale": 0.1743248701095581
+    },
+    "route": "tracks/china_R08/route.json",
+    "length": 4482.36,
+    "start": [
+      889.7357,
+      43.679,
+      -420.0555
+    ],
+    "startYaw": 1.5708
+  },
+  {
+    "card": "tracks/china_R10/card.png",
+    "thumb": "tracks/china_R10/thumb.png",
+    "minimap": "tracks/china_R10/minimap.png",
+    "music": "tracks/china_R10/music.ogg",
+    "scene": "tracks/china_R10/track.gltf",
+    "sky": "tracks/china_R10/sky.gltf",
+    "id": "china_R10",
+    "theme": "龙行华夏",
+    "name": "龙行华夏 山明水秀之都",
+    "difficulty": 2,
+    "accent": "#e1e0e4",
+    "skyColor": "#e1e0e4",
+    "fogColor": "#e1e0e4",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 539.1688232421875,
+      "centerY": 665.4722900390625,
+      "scale": 0.23214377462863922
+    },
+    "route": "tracks/china_R10/route.json",
+    "length": 2970.15,
+    "start": [
+      515.3149,
+      44.0,
+      -178.7306
+    ],
+    "startYaw": 1.5708
+  },
+  {
+    "card": "tracks/desert_I01/card.png",
+    "thumb": "tracks/desert_I01/thumb.png",
+    "minimap": "tracks/desert_I01/minimap.png",
+    "music": "tracks/desert_I01/music.ogg",
+    "scene": "tracks/desert_I01/track.gltf",
+    "sky": "tracks/desert_I01/sky.gltf",
+    "id": "desert_I01",
+    "theme": "沙漠",
+    "name": "沙漠 地狱沙丘",
+    "difficulty": 2,
+    "accent": "#d69242",
+    "skyColor": "#f0bd7d",
+    "fogColor": "#d9b37e",
+    "halfWidth": 17.5,
+    "minimapProjection": {
+      "centerX": 529.7672119140625,
+      "centerY": 598.14794921875,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/desert_I01/route.json",
+    "length": 1752.95,
+    "start": [
+      535.2986,
+      30.1989,
+      -637.5511
+    ],
+    "startYaw": -3.14142
+  },
+  {
+    "card": "tracks/desert_I03/card.png",
+    "thumb": "tracks/desert_I03/thumb.png",
+    "minimap": "tracks/desert_I03/minimap.png",
+    "music": "tracks/desert_I03/music.ogg",
+    "scene": "tracks/desert_I03/track.gltf",
+    "sky": "tracks/desert_I03/sky.gltf",
+    "id": "desert_I03",
+    "theme": "沙漠",
+    "name": "沙漠 绿洲",
+    "difficulty": 1,
+    "accent": "#d69242",
+    "skyColor": "#f0bd7d",
+    "fogColor": "#d9b37e",
+    "halfWidth": 17.5,
+    "minimapProjection": {
+      "centerX": 740.43505859375,
+      "centerY": 429.9998779296875,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/desert_I03/route.json",
+    "length": 1929.9,
+    "start": [
+      715.0795,
+      53.592,
+      -200.0
+    ],
+    "startYaw": -1.5708
+  },
+  {
+    "card": "tracks/desert_I04/card.png",
+    "thumb": "tracks/desert_I04/thumb.png",
+    "minimap": "tracks/desert_I04/minimap.png",
+    "music": "tracks/desert_I04/music.ogg",
+    "scene": "tracks/desert_I04/track.gltf",
+    "sky": "tracks/desert_I04/sky.gltf",
+    "id": "desert_I04",
+    "theme": "沙漠",
+    "name": "沙漠 市场",
+    "difficulty": 1,
+    "accent": "#d69242",
+    "skyColor": "#f0bd7d",
+    "fogColor": "#d9b37e",
+    "halfWidth": 17.5,
+    "minimapProjection": {
+      "centerX": 515.0,
+      "centerY": 430.0809631347656,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/desert_I04/route.json",
+    "length": 1876.43,
+    "start": [
+      750.0,
+      50.0,
+      -296.9001
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/desert_I05/card.png",
+    "thumb": "tracks/desert_I05/thumb.png",
+    "minimap": "tracks/desert_I05/minimap.png",
+    "music": "tracks/desert_I05/music.ogg",
+    "scene": "tracks/desert_I05/track.gltf",
+    "sky": "tracks/desert_I05/sky.gltf",
+    "id": "desert_I05",
+    "theme": "沙漠",
+    "name": "沙漠 水库",
+    "difficulty": 3,
+    "accent": "#d69242",
+    "skyColor": "#f0bd7d",
+    "fogColor": "#d9b37e",
+    "halfWidth": 17.5,
+    "minimapProjection": {
+      "centerX": 448.9651184082031,
+      "centerY": 649.9679565429688,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/desert_I05/route.json",
+    "length": 2283.74,
+    "start": [
+      738.9822,
+      47.0,
+      -693.4663
+    ],
+    "startYaw": 4e-05
+  },
+  {
+    "card": "tracks/desert_I06/card.png",
+    "thumb": "tracks/desert_I06/thumb.png",
+    "minimap": "tracks/desert_I06/minimap.png",
+    "music": "tracks/desert_I06/music.ogg",
+    "scene": "tracks/desert_I06/track.gltf",
+    "sky": "tracks/desert_I06/sky.gltf",
+    "id": "desert_I06",
+    "theme": "沙漠",
+    "name": "沙漠 狮身人面像的秘密",
+    "difficulty": 2,
+    "accent": "#d69242",
+    "skyColor": "#f0bd7d",
+    "fogColor": "#d9b37e",
+    "halfWidth": 17.5,
+    "minimapProjection": {
+      "centerX": 568.8527221679688,
+      "centerY": 693.840576171875,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/desert_I06/route.json",
+    "length": 2117.1,
+    "start": [
+      507.9321,
+      144.2049,
+      -472.3322
+    ],
+    "startYaw": -1.5708
+  },
+  {
+    "card": "tracks/desert_I07/card.png",
+    "thumb": "tracks/desert_I07/thumb.png",
+    "minimap": "tracks/desert_I07/minimap.png",
+    "music": "tracks/desert_I07/music.ogg",
+    "scene": "tracks/desert_I07/track.gltf",
+    "sky": "tracks/desert_I07/sky.gltf",
+    "id": "desert_I07",
+    "theme": "沙漠",
+    "name": "沙漠 秘密水渠",
+    "difficulty": 2,
+    "accent": "#d69242",
+    "skyColor": "#f0bd7d",
+    "fogColor": "#d9b37e",
+    "halfWidth": 17.5,
+    "minimapProjection": {
+      "centerX": 472.9096374511719,
+      "centerY": 397.8508605957031,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/desert_I07/route.json",
+    "length": 2052.16,
+    "start": [
+      412.0426,
+      52.4399,
+      -633.741
+    ],
+    "startYaw": 1.56093
+  },
+  {
+    "card": "tracks/desert_I08/card.png",
+    "thumb": "tracks/desert_I08/thumb.png",
+    "minimap": "tracks/desert_I08/minimap.png",
+    "music": "tracks/desert_I08/music.ogg",
+    "scene": "tracks/desert_I08/track.gltf",
+    "sky": "tracks/desert_I08/sky.gltf",
+    "id": "desert_I08",
+    "theme": "沙漠",
+    "name": "沙漠 战场II",
+    "difficulty": 2,
+    "accent": "#d69242",
+    "skyColor": "#f0bd7d",
+    "fogColor": "#d9b37e",
+    "halfWidth": 17.5,
+    "minimapProjection": {
+      "centerX": 413.8299560546875,
+      "centerY": 441.020751953125,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/desert_I08/route.json",
+    "length": 2124.62,
+    "start": [
+      386.2318,
+      42.884,
+      -695.0
+    ],
+    "startYaw": 1.5708
+  },
+  {
+    "card": "tracks/desert_I09/card.png",
+    "thumb": "tracks/desert_I09/thumb.png",
+    "minimap": "tracks/desert_I09/minimap.png",
+    "music": "tracks/desert_I09/music.ogg",
+    "scene": "tracks/desert_I09/track.gltf",
+    "sky": "tracks/desert_I09/sky.gltf",
+    "id": "desert_I09",
+    "theme": "沙漠",
+    "name": "[奔跑车手]沙漠 绿洲",
+    "difficulty": 2,
+    "accent": "#d69242",
+    "skyColor": "#f0bd7d",
+    "fogColor": "#d9b37e",
+    "halfWidth": 17.5,
+    "minimapProjection": {
+      "centerX": 740.43505859375,
+      "centerY": 429.9998779296875,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/desert_I09/route.json",
+    "length": 1929.9,
+    "start": [
+      715.0795,
+      53.592,
+      -200.0
+    ],
+    "startYaw": -1.5708
+  },
+  {
+    "card": "tracks/desert_R02/card.png",
+    "thumb": "tracks/desert_R02/thumb.png",
+    "minimap": "tracks/desert_R02/minimap.png",
+    "music": "tracks/desert_R02/music.ogg",
+    "scene": "tracks/desert_R02/track.gltf",
+    "sky": "tracks/desert_R02/sky.gltf",
+    "id": "desert_R02",
+    "theme": "沙漠",
+    "name": "沙漠 古老水渠",
+    "difficulty": 4,
+    "accent": "#d69242",
+    "skyColor": "#f0bd7d",
+    "fogColor": "#d9b37e",
+    "halfWidth": 17.5,
+    "minimapProjection": {
+      "centerX": 560.2811279296875,
+      "centerY": 867.1986083984375,
+      "scale": 0.16869057714939117
+    },
+    "route": "tracks/desert_R02/route.json",
+    "length": 3679.25,
+    "start": [
+      755.0689,
+      43.7895,
+      -1053.5942
+    ],
+    "startYaw": -0.00329
+  },
+  {
+    "card": "tracks/desert_R04/card.png",
+    "thumb": "tracks/desert_R04/thumb.png",
+    "minimap": "tracks/desert_R04/minimap.png",
+    "music": "tracks/desert_R04/music.ogg",
+    "scene": "tracks/desert_R04/track.gltf",
+    "sky": "tracks/desert_R04/sky.gltf",
+    "id": "desert_R04",
+    "theme": "沙漠",
+    "name": "沙漠 恐龙遗迹",
+    "difficulty": 3,
+    "accent": "#d69242",
+    "skyColor": "#f0bd7d",
+    "fogColor": "#d9b37e",
+    "halfWidth": 17.5,
+    "minimapProjection": {
+      "centerX": 540.2117919921875,
+      "centerY": 487.3137512207031,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/desert_R04/route.json",
+    "length": 3795.76,
+    "start": [
+      536.8455,
+      117.7478,
+      -576.9519
+    ],
+    "startYaw": 3.14088
+  },
+  {
+    "card": "tracks/factory_I01/card.png",
+    "thumb": "tracks/factory_I01/thumb.png",
+    "minimap": "tracks/factory_I01/minimap.png",
+    "music": "tracks/factory_I01/music.ogg",
+    "scene": "tracks/factory_I01/track.gltf",
+    "sky": "tracks/factory_I01/sky.gltf",
+    "id": "factory_I01",
+    "theme": "工厂",
+    "name": "工厂 机械战场",
+    "difficulty": 3,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 515.6943969726562,
+      "centerY": 545.6502685546875,
+      "scale": 0.25870707631111145
+    },
+    "route": "tracks/factory_I01/route.json",
+    "length": 2973.02,
+    "start": [
+      395.2043,
+      41.0728,
+      -410.5328
+    ],
+    "startYaw": -1.57005
+  },
+  {
+    "card": "tracks/factory_I03/card.png",
+    "thumb": "tracks/factory_I03/thumb.png",
+    "minimap": "tracks/factory_I03/minimap.png",
+    "music": "tracks/factory_I03/music.ogg",
+    "scene": "tracks/factory_I03/track.gltf",
+    "sky": "tracks/factory_I03/sky.gltf",
+    "id": "factory_I03",
+    "theme": "工厂",
+    "name": "工厂 探险之路",
+    "difficulty": 3,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 23.5,
+    "minimapProjection": {
+      "centerX": 645.8370361328125,
+      "centerY": 365.6440124511719,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/factory_I03/route.json",
+    "length": 2481.57,
+    "start": [
+      485.3654,
+      88.419,
+      -671.1641
+    ],
+    "startYaw": 1.57122
+  },
+  {
+    "card": "tracks/factory_I04/card.png",
+    "thumb": "tracks/factory_I04/thumb.png",
+    "minimap": "tracks/factory_I04/minimap.png",
+    "music": "tracks/factory_I04/music.ogg",
+    "scene": "tracks/factory_I04/track.gltf",
+    "sky": "tracks/factory_I04/sky.gltf",
+    "id": "factory_I04",
+    "theme": "工厂",
+    "name": "工厂 神秘之门",
+    "difficulty": 1,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 509.45147705078125,
+      "centerY": 252.25027465820312,
+      "scale": 0.24042931199073792
+    },
+    "route": "tracks/factory_I04/route.json",
+    "length": 2084.88,
+    "start": [
+      343.1522,
+      63.7424,
+      -370.4939
+    ],
+    "startYaw": -1.57263
+  },
+  {
+    "card": "tracks/factory_I05/card.png",
+    "thumb": "tracks/factory_I05/thumb.png",
+    "minimap": "tracks/factory_I05/minimap.png",
+    "music": "tracks/factory_I05/music.ogg",
+    "scene": "tracks/factory_I05/track.gltf",
+    "sky": "tracks/factory_I05/sky.gltf",
+    "id": "factory_I05",
+    "theme": "工厂",
+    "name": "工厂 加速器车间",
+    "difficulty": 2,
+    "accent": "#afefff",
+    "skyColor": "#afefff",
+    "fogColor": "#afefff",
+    "halfWidth": 18.1,
+    "minimapProjection": {
+      "centerX": 522.3424072265625,
+      "centerY": 320.1422119140625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/factory_I05/route.json",
+    "length": 2187.61,
+    "start": [
+      412.7772,
+      14.0,
+      -94.5132
+    ],
+    "startYaw": -1.57138
+  },
+  {
+    "card": "tracks/factory_I06/card.png",
+    "thumb": "tracks/factory_I06/thumb.png",
+    "minimap": "tracks/factory_I06/minimap.png",
+    "music": "tracks/factory_I06/music.ogg",
+    "scene": "tracks/factory_I06/track.gltf",
+    "sky": "tracks/factory_I06/sky.gltf",
+    "id": "factory_I06",
+    "theme": "工厂",
+    "name": "工厂 可疑的蒸汽装置",
+    "difficulty": 2,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 394.185302734375,
+      "centerY": 540.6372680664062,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/factory_I06/route.json",
+    "length": 1880.75,
+    "start": [
+      257.1765,
+      63.7424,
+      -691.2898
+    ],
+    "startYaw": -3.14134
+  },
+  {
+    "card": "tracks/factory_I07/card.png",
+    "thumb": "tracks/factory_I07/thumb.png",
+    "minimap": "tracks/factory_I07/minimap.png",
+    "music": "tracks/factory_I07/music.ogg",
+    "scene": "tracks/factory_I07/track.gltf",
+    "sky": "tracks/factory_I07/sky.gltf",
+    "id": "factory_I07",
+    "theme": "工厂",
+    "name": "工厂  危险储藏室",
+    "difficulty": 4,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 554.79833984375,
+      "centerY": 526.1902465820312,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/factory_I07/route.json",
+    "length": 3050.37,
+    "start": [
+      238.3082,
+      96.7437,
+      -647.7869
+    ],
+    "startYaw": -3.1413
+  },
+  {
+    "card": "tracks/factory_I08/card.png",
+    "thumb": "tracks/factory_I08/thumb.png",
+    "minimap": "tracks/factory_I08/minimap.png",
+    "music": "tracks/factory_I08/music.ogg",
+    "scene": "tracks/factory_I08/track.gltf",
+    "sky": "tracks/factory_I08/sky.gltf",
+    "id": "factory_I08",
+    "theme": "工厂",
+    "name": "[奔跑车手]工厂 神秘之门",
+    "difficulty": 3,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 509.4514465332031,
+      "centerY": 252.25027465820312,
+      "scale": 0.2404293268918991
+    },
+    "route": "tracks/factory_I08/route.json",
+    "length": 2084.88,
+    "start": [
+      343.1522,
+      63.7424,
+      -370.4939
+    ],
+    "startYaw": -1.57263
+  },
+  {
+    "card": "tracks/factory_R01/card.png",
+    "thumb": "tracks/factory_R01/thumb.png",
+    "minimap": "tracks/factory_R01/minimap.png",
+    "music": "tracks/factory_R01/music.ogg",
+    "scene": "tracks/factory_R01/track.gltf",
+    "sky": "tracks/factory_R01/sky.gltf",
+    "id": "factory_R01",
+    "theme": "工厂",
+    "name": "工厂 未完成的第五区",
+    "difficulty": 5,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 18.0,
+    "minimapProjection": {
+      "centerX": 749.75341796875,
+      "centerY": 701.4379272460938,
+      "scale": 0.19625556468963623
+    },
+    "route": "tracks/factory_R01/route.json",
+    "length": 5730.28,
+    "start": [
+      647.7086,
+      96.7446,
+      -912.8367
+    ],
+    "startYaw": -1.57059
+  },
+  {
+    "card": "tracks/factory_R02/card.png",
+    "thumb": "tracks/factory_R02/thumb.png",
+    "minimap": "tracks/factory_R02/minimap.png",
+    "music": "tracks/factory_R02/music.ogg",
+    "scene": "tracks/factory_R02/track.gltf",
+    "sky": "tracks/factory_R02/sky.gltf",
+    "id": "factory_R02",
+    "theme": "工厂",
+    "name": "工厂 陷阱车间",
+    "difficulty": 3,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 18.0,
+    "minimapProjection": {
+      "centerX": 521.2836303710938,
+      "centerY": 473.05108642578125,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/factory_R02/route.json",
+    "length": 2505.8,
+    "start": [
+      335.8314,
+      102.829,
+      -503.1847
+    ],
+    "startYaw": -1.57051
+  },
+  {
+    "card": "tracks/factory_R03/card.png",
+    "thumb": "tracks/factory_R03/thumb.png",
+    "minimap": "tracks/factory_R03/minimap.png",
+    "music": "tracks/factory_R03/music.ogg",
+    "scene": "tracks/factory_R03/track.gltf",
+    "sky": "tracks/factory_R03/sky.gltf",
+    "id": "factory_R03",
+    "theme": "工厂",
+    "name": "工厂 改装车间",
+    "difficulty": 4,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 663.2125244140625,
+      "centerY": 666.600341796875,
+      "scale": 0.25854480266571045
+    },
+    "route": "tracks/factory_R03/route.json",
+    "length": 4154.61,
+    "start": [
+      706.1039,
+      102.6298,
+      -748.9613
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/fairy_I02/card.png",
+    "thumb": "tracks/fairy_I02/thumb.png",
+    "minimap": "tracks/fairy_I02/minimap.png",
+    "music": "tracks/fairy_I02/music.ogg",
+    "scene": "tracks/fairy_I02/track.gltf",
+    "sky": "tracks/fairy_I02/sky.gltf",
+    "id": "fairy_I02",
+    "theme": "童话",
+    "name": "童话世界 青蛙之家",
+    "difficulty": 2,
+    "accent": "#abedda",
+    "skyColor": "#abedda",
+    "fogColor": "#abedda",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 764.7984619140625,
+      "centerY": 674.489990234375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/fairy_I02/route.json",
+    "length": 2189.49,
+    "start": [
+      576.9938,
+      122.4843,
+      -569.0467
+    ],
+    "startYaw": -2.82834
+  },
+  {
+    "card": "tracks/fairy_I03/card.png",
+    "thumb": "tracks/fairy_I03/thumb.png",
+    "minimap": "tracks/fairy_I03/minimap.png",
+    "music": "tracks/fairy_I03/music.ogg",
+    "scene": "tracks/fairy_I03/track.gltf",
+    "sky": "tracks/fairy_I03/sky.gltf",
+    "id": "fairy_I03",
+    "theme": "童话",
+    "name": "童话世界 旋转木马",
+    "difficulty": 2,
+    "accent": "#abedda",
+    "skyColor": "#abedda",
+    "fogColor": "#abedda",
+    "halfWidth": 18.0,
+    "minimapProjection": {
+      "centerX": 625.4639892578125,
+      "centerY": 332.3652038574219,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/fairy_I03/route.json",
+    "length": 1801.46,
+    "start": [
+      582.6692,
+      129.906,
+      -536.7337
+    ],
+    "startYaw": -1.57192
+  },
+  {
+    "card": "tracks/fairy_I04/card.png",
+    "thumb": "tracks/fairy_I04/thumb.png",
+    "minimap": "tracks/fairy_I04/minimap.png",
+    "music": "tracks/fairy_I04/music.ogg",
+    "scene": "tracks/fairy_I04/track.gltf",
+    "sky": "tracks/fairy_I04/sky.gltf",
+    "id": "fairy_I04",
+    "theme": "童话",
+    "name": "童话世界 绿野迷踪",
+    "difficulty": 3,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 18.0,
+    "minimapProjection": {
+      "centerX": 340.48638916015625,
+      "centerY": 535.844970703125,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/fairy_I04/route.json",
+    "length": 1959.82,
+    "start": [
+      410.2089,
+      121.3536,
+      -416.0743
+    ],
+    "startYaw": 0.0
+  },
+  {
+    "card": "tracks/fairy_I05/card.png",
+    "thumb": "tracks/fairy_I05/thumb.png",
+    "minimap": "tracks/fairy_I05/minimap.png",
+    "music": "tracks/fairy_I05/music.ogg",
+    "scene": "tracks/fairy_I05/track.gltf",
+    "sky": "tracks/fairy_I05/sky.gltf",
+    "id": "fairy_I05",
+    "theme": "童话",
+    "name": "童话世界 刺藤怪物",
+    "difficulty": 2,
+    "accent": "#abedda",
+    "skyColor": "#abedda",
+    "fogColor": "#abedda",
+    "halfWidth": 18.0,
+    "minimapProjection": {
+      "centerX": 812.1396484375,
+      "centerY": 964.3348388671875,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/fairy_I05/route.json",
+    "length": 2122.09,
+    "start": [
+      802.5804,
+      75.1681,
+      -1032.1584
+    ],
+    "startYaw": 1.57142
+  },
+  {
+    "card": "tracks/fairy_R02/card.png",
+    "thumb": "tracks/fairy_R02/thumb.png",
+    "minimap": "tracks/fairy_R02/minimap.png",
+    "music": "tracks/fairy_R02/music.ogg",
+    "scene": "tracks/fairy_R02/track.gltf",
+    "sky": "tracks/fairy_R02/sky.gltf",
+    "id": "fairy_R02",
+    "theme": "童话",
+    "name": "童话世界 沉睡的森林巨人",
+    "difficulty": 3,
+    "accent": "#abedda",
+    "skyColor": "#abedda",
+    "fogColor": "#abedda",
+    "halfWidth": 18.0,
+    "minimapProjection": {
+      "centerX": 736.590087890625,
+      "centerY": 769.7997436523438,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/fairy_R02/route.json",
+    "length": 3764.15,
+    "start": [
+      561.6964,
+      220.0,
+      -809.1577
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/fairy_R03/card.png",
+    "thumb": "tracks/fairy_R03/thumb.png",
+    "minimap": "tracks/fairy_R03/minimap.png",
+    "music": "tracks/fairy_R03/music.ogg",
+    "scene": "tracks/fairy_R03/track.gltf",
+    "sky": "tracks/fairy_R03/sky.gltf",
+    "id": "fairy_R03",
+    "theme": "童话",
+    "name": "童话世界 魔女城",
+    "difficulty": 3,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 18.4,
+    "minimapProjection": {
+      "centerX": 430.6664123535156,
+      "centerY": 783.3712158203125,
+      "scale": 0.24274124205112457
+    },
+    "route": "tracks/fairy_R03/route.json",
+    "length": 4306.87,
+    "start": [
+      751.8311,
+      131.4351,
+      -974.3693
+    ],
+    "startYaw": 0.0
+  },
+  {
+    "card": "tracks/forest_I01/card.png",
+    "thumb": "tracks/forest_I01/thumb.png",
+    "minimap": "tracks/forest_I01/minimap.png",
+    "music": "tracks/forest_I01/music.ogg",
+    "scene": "tracks/forest_I01/track.gltf",
+    "sky": "tracks/forest_I01/sky.gltf",
+    "id": "forest_I01",
+    "theme": "森林",
+    "name": "森林 木桶",
+    "difficulty": 1,
+    "accent": "#68a84d",
+    "skyColor": "#86c4dd",
+    "fogColor": "#7c9c62",
+    "halfWidth": 18.5,
+    "minimapProjection": {
+      "centerX": 468.61212158203125,
+      "centerY": 408.32427978515625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/forest_I01/route.json",
+    "length": 2046.92,
+    "start": [
+      758.6121,
+      27.076,
+      -481.4426
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/forest_I02/card.png",
+    "thumb": "tracks/forest_I02/thumb.png",
+    "minimap": "tracks/forest_I02/minimap.png",
+    "music": "tracks/forest_I02/music.ogg",
+    "scene": "tracks/forest_I02/track.gltf",
+    "sky": "tracks/forest_I02/sky.gltf",
+    "id": "forest_I02",
+    "theme": "森林",
+    "name": "森林 蘑菇洞穴",
+    "difficulty": 2,
+    "accent": "#68a84d",
+    "skyColor": "#86c4dd",
+    "fogColor": "#7c9c62",
+    "halfWidth": 18.5,
+    "minimapProjection": {
+      "centerX": 481.4030456542969,
+      "centerY": 618.028076171875,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/forest_I02/route.json",
+    "length": 2688.79,
+    "start": [
+      224.0629,
+      31.909,
+      -548.7245
+    ],
+    "startYaw": 3.14155
+  },
+  {
+    "card": "tracks/forest_I03/card.png",
+    "thumb": "tracks/forest_I03/thumb.png",
+    "minimap": "tracks/forest_I03/minimap.png",
+    "music": "tracks/forest_I03/music.ogg",
+    "scene": "tracks/forest_I03/track.gltf",
+    "sky": "tracks/forest_I03/sky.gltf",
+    "id": "forest_I03",
+    "theme": "森林",
+    "name": "森林 山谷",
+    "difficulty": 1,
+    "accent": "#68a84d",
+    "skyColor": "#86c4dd",
+    "fogColor": "#7c9c62",
+    "halfWidth": 18.5,
+    "minimapProjection": {
+      "centerX": 295.179443359375,
+      "centerY": 680.0098876953125,
+      "scale": 0.24799509346485138
+    },
+    "route": "tracks/forest_I03/route.json",
+    "length": 2404.73,
+    "start": [
+      140.0,
+      33.1476,
+      -599.8547
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/forest_I04/card.png",
+    "thumb": "tracks/forest_I04/thumb.png",
+    "minimap": "tracks/forest_I04/minimap.png",
+    "music": "tracks/forest_I04/music.ogg",
+    "scene": "tracks/forest_I04/track.gltf",
+    "sky": "tracks/forest_I04/sky.gltf",
+    "id": "forest_I04",
+    "theme": "森林",
+    "name": "森林 奇石",
+    "difficulty": 2,
+    "accent": "#68a84d",
+    "skyColor": "#86c4dd",
+    "fogColor": "#7c9c62",
+    "halfWidth": 18.5,
+    "minimapProjection": {
+      "centerX": 514.481201171875,
+      "centerY": 469.89874267578125,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/forest_I04/route.json",
+    "length": 1762.95,
+    "start": [
+      559.0536,
+      23.4432,
+      -215.0506
+    ],
+    "startYaw": -1.56851
+  },
+  {
+    "card": "tracks/forest_I05/card.png",
+    "thumb": "tracks/forest_I05/thumb.png",
+    "minimap": "tracks/forest_I05/minimap.png",
+    "music": "tracks/forest_I05/music.ogg",
+    "scene": "tracks/forest_I05/track.gltf",
+    "sky": "tracks/forest_I05/sky.gltf",
+    "id": "forest_I05",
+    "theme": "森林",
+    "name": "森林 瀑布",
+    "difficulty": 2,
+    "accent": "#68a84d",
+    "skyColor": "#86c4dd",
+    "fogColor": "#7c9c62",
+    "halfWidth": 18.5,
+    "minimapProjection": {
+      "centerX": 698.1104736328125,
+      "centerY": 439.79608154296875,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/forest_I05/route.json",
+    "length": 2208.55,
+    "start": [
+      810.4396,
+      20.8762,
+      -337.0705
+    ],
+    "startYaw": -0.80838
+  },
+  {
+    "card": "tracks/forest_I06/card.png",
+    "thumb": "tracks/forest_I06/thumb.png",
+    "minimap": "tracks/forest_I06/minimap.png",
+    "music": "tracks/forest_I06/music.ogg",
+    "scene": "tracks/forest_I06/track.gltf",
+    "sky": "tracks/forest_I06/sky.gltf",
+    "id": "forest_I06",
+    "theme": "森林",
+    "name": "森林 游击场",
+    "difficulty": 3,
+    "accent": "#68a84d",
+    "skyColor": "#86c4dd",
+    "fogColor": "#7c9c62",
+    "halfWidth": 18.5,
+    "minimapProjection": {
+      "centerX": 559.2472534179688,
+      "centerY": 549.9965209960938,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/forest_I06/route.json",
+    "length": 2195.86,
+    "start": [
+      269.6303,
+      140.2026,
+      -614.6833
+    ],
+    "startYaw": 1.57164
+  },
+  {
+    "card": "tracks/forest_I07/card.png",
+    "thumb": "tracks/forest_I07/thumb.png",
+    "minimap": "tracks/forest_I07/minimap.png",
+    "music": "tracks/forest_I07/music.ogg",
+    "scene": "tracks/forest_I07/track.gltf",
+    "sky": "tracks/forest_I07/sky.gltf",
+    "id": "forest_I07",
+    "theme": "森林",
+    "name": "森林 熊猫乐园",
+    "difficulty": 1,
+    "accent": "#68a84d",
+    "skyColor": "#86c4dd",
+    "fogColor": "#7c9c62",
+    "halfWidth": 18.5,
+    "minimapProjection": {
+      "centerX": 415.45367431640625,
+      "centerY": 627.096923828125,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/forest_I07/route.json",
+    "length": 1961.94,
+    "start": [
+      316.5361,
+      65.148,
+      -599.8041
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/forest_R05/card.png",
+    "thumb": "tracks/forest_R05/thumb.png",
+    "minimap": "tracks/forest_R05/minimap.png",
+    "music": "tracks/forest_R05/music.ogg",
+    "scene": "tracks/forest_R05/track.gltf",
+    "sky": "tracks/forest_R05/sky.gltf",
+    "id": "forest_R05",
+    "theme": "森林",
+    "name": "森林 九曲木桥",
+    "difficulty": 4,
+    "accent": "#68a84d",
+    "skyColor": "#86c4dd",
+    "fogColor": "#7c9c62",
+    "halfWidth": 18.5,
+    "minimapProjection": {
+      "centerX": 655.4312744140625,
+      "centerY": 564.8239135742188,
+      "scale": 0.23909924924373627
+    },
+    "route": "tracks/forest_R05/route.json",
+    "length": 4671.09,
+    "start": [
+      414.5616,
+      53.9118,
+      -569.219
+    ],
+    "startYaw": 3.13859
+  },
+  {
+    "card": "tracks/gold_I01/card.png",
+    "thumb": "tracks/gold_I01/thumb.png",
+    "minimap": "tracks/gold_I01/minimap.png",
+    "music": "tracks/gold_I01/music.ogg",
+    "scene": "tracks/gold_I01/track.gltf",
+    "sky": "tracks/gold_I01/sky.gltf",
+    "id": "gold_I01",
+    "theme": "黄金文明",
+    "name": "黄金文明 古老神殿",
+    "difficulty": 2,
+    "accent": "#afe088",
+    "skyColor": "#afe088",
+    "fogColor": "#afe088",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 428.47576904296875,
+      "centerY": 512.9642333984375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/gold_I01/route.json",
+    "length": 1884.47,
+    "start": [
+      205.7388,
+      108.765,
+      -655.0089
+    ],
+    "startYaw": 3.14072
+  },
+  {
+    "card": "tracks/gold_I02/card.png",
+    "thumb": "tracks/gold_I02/thumb.png",
+    "minimap": "tracks/gold_I02/minimap.png",
+    "music": "tracks/gold_I02/music.ogg",
+    "scene": "tracks/gold_I02/track.gltf",
+    "sky": "tracks/gold_I02/sky.gltf",
+    "id": "gold_I02",
+    "theme": "黄金文明",
+    "name": "黄金文明 恐怖斜坡",
+    "difficulty": 2,
+    "accent": "#ffffff",
+    "skyColor": "#ffffff",
+    "fogColor": "#ffffff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 409.251953125,
+      "centerY": 736.39306640625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/gold_I02/route.json",
+    "length": 1895.97,
+    "start": [
+      265.0629,
+      423.2523,
+      -640.0943
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/gold_I03/card.png",
+    "thumb": "tracks/gold_I03/thumb.png",
+    "minimap": "tracks/gold_I03/minimap.png",
+    "music": "tracks/gold_I03/music.ogg",
+    "scene": "tracks/gold_I03/track.gltf",
+    "sky": "tracks/gold_I03/sky.gltf",
+    "id": "gold_I03",
+    "theme": "黄金文明",
+    "name": "黄金文明 愤怒黄金神",
+    "difficulty": 1,
+    "accent": "#ffffff",
+    "skyColor": "#ffffff",
+    "fogColor": "#ffffff",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 553.654541015625,
+      "centerY": 1053.7257080078125,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/gold_I03/route.json",
+    "length": 1857.25,
+    "start": [
+      773.0402,
+      203.1197,
+      -1212.863
+    ],
+    "startYaw": -3.14113
+  },
+  {
+    "card": "tracks/gold_I04/card.png",
+    "thumb": "tracks/gold_I04/thumb.png",
+    "minimap": "tracks/gold_I04/minimap.png",
+    "music": "tracks/gold_I04/music.ogg",
+    "scene": "tracks/gold_I04/track.gltf",
+    "sky": "tracks/gold_I04/sky.gltf",
+    "id": "gold_I04",
+    "theme": "黄金文明",
+    "name": "黄金文明 黄金熔炉",
+    "difficulty": 2,
+    "accent": "#ffffff",
+    "skyColor": "#ffffff",
+    "fogColor": "#ffffff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 542.6251220703125,
+      "centerY": 897.463623046875,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/gold_I04/route.json",
+    "length": 2150.25,
+    "start": [
+      414.973,
+      403.8069,
+      -652.8953
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/gold_I05/card.png",
+    "thumb": "tracks/gold_I05/thumb.png",
+    "minimap": "tracks/gold_I05/minimap.png",
+    "music": "tracks/gold_I05/music.ogg",
+    "scene": "tracks/gold_I05/track.gltf",
+    "sky": "tracks/gold_I05/sky.gltf",
+    "id": "gold_I05",
+    "theme": "黄金文明",
+    "name": "黄金文明 神秘的黄金神鹰",
+    "difficulty": 2,
+    "accent": "#afe088",
+    "skyColor": "#afe088",
+    "fogColor": "#afe088",
+    "halfWidth": 18.0,
+    "minimapProjection": {
+      "centerX": 432.3329772949219,
+      "centerY": 615.8173828125,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/gold_I05/route.json",
+    "length": 1804.09,
+    "start": [
+      608.0647,
+      133.4455,
+      -411.9192
+    ],
+    "startYaw": -3.1363
+  },
+  {
+    "card": "tracks/gold_I06/card.png",
+    "thumb": "tracks/gold_I06/thumb.png",
+    "minimap": "tracks/gold_I06/minimap.png",
+    "music": "tracks/gold_I06/music.ogg",
+    "scene": "tracks/gold_I06/track.gltf",
+    "sky": "tracks/gold_I06/sky.gltf",
+    "id": "gold_I06",
+    "theme": "黄金文明",
+    "name": "黄金文明 阿兹特克",
+    "difficulty": 2,
+    "accent": "#afe088",
+    "skyColor": "#afe088",
+    "fogColor": "#afe088",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 388.0267333984375,
+      "centerY": 347.1394348144531,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/gold_I06/route.json",
+    "length": 2115.5,
+    "start": [
+      344.117,
+      78.1618,
+      -136.0046
+    ],
+    "startYaw": 1.57097
+  },
+  {
+    "card": "tracks/gold_R01/card.png",
+    "thumb": "tracks/gold_R01/thumb.png",
+    "minimap": "tracks/gold_R01/minimap.png",
+    "music": "tracks/gold_R01/music.ogg",
+    "scene": "tracks/gold_R01/track.gltf",
+    "sky": "tracks/gold_R01/sky.gltf",
+    "id": "gold_R01",
+    "theme": "黄金文明",
+    "name": "黄金文明 黄金坐标",
+    "difficulty": 4,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 25.1,
+    "minimapProjection": {
+      "centerX": 451.1411437988281,
+      "centerY": 382.7154846191406,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/gold_R01/route.json",
+    "length": 3581.04,
+    "start": [
+      497.0792,
+      108.7655,
+      -276.8776
+    ],
+    "startYaw": 1.57084
+  },
+  {
+    "card": "tracks/gold_R02/card.png",
+    "thumb": "tracks/gold_R02/thumb.png",
+    "minimap": "tracks/gold_R02/minimap.png",
+    "music": "tracks/gold_R02/music.ogg",
+    "scene": "tracks/gold_R02/track.gltf",
+    "sky": "tracks/gold_R02/sky.gltf",
+    "id": "gold_R02",
+    "theme": "黄金文明",
+    "name": "黄金文明 秘密机关的威胁",
+    "difficulty": 4,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 1293.7530517578125,
+      "centerY": 833.9743041992188,
+      "scale": 0.2607865333557129
+    },
+    "route": "tracks/gold_R02/route.json",
+    "length": 4321.99,
+    "start": [
+      1429.4934,
+      110.5774,
+      -797.3905
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/ice_I02/card.png",
+    "thumb": "tracks/ice_I02/thumb.png",
+    "minimap": "tracks/ice_I02/minimap.png",
+    "music": "tracks/ice_I02/music.ogg",
+    "scene": "tracks/ice_I02/track.gltf",
+    "sky": "tracks/ice_I02/sky.gltf",
+    "id": "ice_I02",
+    "theme": "冰山",
+    "name": "冰河 冰鲨墓地",
+    "difficulty": 1,
+    "accent": "#58b7dc",
+    "skyColor": "#9fd6f2",
+    "fogColor": "#d8edf4",
+    "halfWidth": 13.5,
+    "minimapProjection": {
+      "centerX": 566.964111328125,
+      "centerY": 487.1972351074219,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/ice_I02/route.json",
+    "length": 1951.72,
+    "start": [
+      381.9517,
+      14.0197,
+      -449.1923
+    ],
+    "startYaw": -3.14117
+  },
+  {
+    "card": "tracks/ice_I03/card.png",
+    "thumb": "tracks/ice_I03/thumb.png",
+    "minimap": "tracks/ice_I03/minimap.png",
+    "music": "tracks/ice_I03/music.ogg",
+    "scene": "tracks/ice_I03/track.gltf",
+    "sky": "tracks/ice_I03/sky.gltf",
+    "id": "ice_I03",
+    "theme": "冰山",
+    "name": "冰河 冰雪企鹅岛",
+    "difficulty": 1,
+    "accent": "#58b7dc",
+    "skyColor": "#9fd6f2",
+    "fogColor": "#d8edf4",
+    "halfWidth": 13.5,
+    "minimapProjection": {
+      "centerX": 502.1614990234375,
+      "centerY": 403.6961669921875,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/ice_I03/route.json",
+    "length": 2130.44,
+    "start": [
+      648.2112,
+      20.0,
+      -189.8446
+    ],
+    "startYaw": -1.62797
+  },
+  {
+    "card": "tracks/ice_I04/card.png",
+    "thumb": "tracks/ice_I04/thumb.png",
+    "minimap": "tracks/ice_I04/minimap.png",
+    "music": "tracks/ice_I04/music.ogg",
+    "scene": "tracks/ice_I04/track.gltf",
+    "sky": "tracks/ice_I04/sky.gltf",
+    "id": "ice_I04",
+    "theme": "冰山",
+    "name": "冰河 冰水晶洞穴",
+    "difficulty": 1,
+    "accent": "#58b7dc",
+    "skyColor": "#9fd6f2",
+    "fogColor": "#d8edf4",
+    "halfWidth": 13.5,
+    "minimapProjection": {
+      "centerX": 644.9779052734375,
+      "centerY": 591.4971313476562,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/ice_I04/route.json",
+    "length": 2072.54,
+    "start": [
+      591.7096,
+      36.279,
+      -336.6061
+    ],
+    "startYaw": -1.57076
+  },
+  {
+    "card": "tracks/ice_I05/card.png",
+    "thumb": "tracks/ice_I05/thumb.png",
+    "minimap": "tracks/ice_I05/minimap.png",
+    "music": "tracks/ice_I05/music.ogg",
+    "scene": "tracks/ice_I05/track.gltf",
+    "sky": "tracks/ice_I05/sky.gltf",
+    "id": "ice_I05",
+    "theme": "冰山",
+    "name": "冰河 极速",
+    "difficulty": 2,
+    "accent": "#58b7dc",
+    "skyColor": "#9fd6f2",
+    "fogColor": "#d8edf4",
+    "halfWidth": 13.5,
+    "minimapProjection": {
+      "centerX": 320.0679931640625,
+      "centerY": 518.7805786132812,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/ice_I05/route.json",
+    "length": 2086.03,
+    "start": [
+      240.0,
+      47.0,
+      -491.306
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/ice_I06/card.png",
+    "thumb": "tracks/ice_I06/thumb.png",
+    "minimap": "tracks/ice_I06/minimap.png",
+    "music": "tracks/ice_I06/music.ogg",
+    "scene": "tracks/ice_I06/track.gltf",
+    "sky": "tracks/ice_I06/sky.gltf",
+    "id": "ice_I06",
+    "theme": "冰山",
+    "name": "冰河 雪球险道",
+    "difficulty": 2,
+    "accent": "#58b7dc",
+    "skyColor": "#9fd6f2",
+    "fogColor": "#d8edf4",
+    "halfWidth": 13.5,
+    "minimapProjection": {
+      "centerX": 574.5570068359375,
+      "centerY": 426.28753662109375,
+      "scale": 0.2632547914981842
+    },
+    "route": "tracks/ice_I06/route.json",
+    "length": 2387.55,
+    "start": [
+      814.8876,
+      20.0,
+      -266.5813
+    ],
+    "startYaw": -1.59611
+  },
+  {
+    "card": "tracks/ice_I07/card.png",
+    "thumb": "tracks/ice_I07/thumb.png",
+    "minimap": "tracks/ice_I07/minimap.png",
+    "music": "tracks/ice_I07/music.ogg",
+    "scene": "tracks/ice_I07/track.gltf",
+    "sky": "tracks/ice_I07/sky.gltf",
+    "id": "ice_I07",
+    "theme": "冰山",
+    "name": "冰河 冬季训练场",
+    "difficulty": 2,
+    "accent": "#58b7dc",
+    "skyColor": "#9fd6f2",
+    "fogColor": "#d8edf4",
+    "halfWidth": 13.5,
+    "minimapProjection": {
+      "centerX": 616.2372436523438,
+      "centerY": 488.72015380859375,
+      "scale": 0.21629849076271057
+    },
+    "route": "tracks/ice_I07/route.json",
+    "length": 4305.73,
+    "start": [
+      779.9804,
+      43.8272,
+      -104.2769
+    ],
+    "startYaw": -1.5708
+  },
+  {
+    "card": "tracks/ice_R02/card.png",
+    "thumb": "tracks/ice_R02/thumb.png",
+    "minimap": "tracks/ice_R02/minimap.png",
+    "music": "tracks/ice_R02/music.ogg",
+    "scene": "tracks/ice_R02/track.gltf",
+    "sky": "tracks/ice_R02/sky.gltf",
+    "id": "ice_R02",
+    "theme": "冰山",
+    "name": "冰河 破碎雪原",
+    "difficulty": 5,
+    "accent": "#58b7dc",
+    "skyColor": "#9fd6f2",
+    "fogColor": "#d8edf4",
+    "halfWidth": 13.5,
+    "minimapProjection": {
+      "centerX": 820.7025756835938,
+      "centerY": 820.5879516601562,
+      "scale": 0.1901666224002838
+    },
+    "route": "tracks/ice_R02/route.json",
+    "length": 4231.61,
+    "start": [
+      623.8816,
+      49.5818,
+      -684.6713
+    ],
+    "startYaw": -0.03093
+  },
+  {
+    "card": "tracks/ice_R03/card.png",
+    "thumb": "tracks/ice_R03/thumb.png",
+    "minimap": "tracks/ice_R03/minimap.png",
+    "music": "tracks/ice_R03/music.ogg",
+    "scene": "tracks/ice_R03/track.gltf",
+    "sky": "tracks/ice_R03/sky.gltf",
+    "id": "ice_R03",
+    "theme": "冰山",
+    "name": "冰河 机场跳跃",
+    "difficulty": 4,
+    "accent": "#58b7dc",
+    "skyColor": "#9fd6f2",
+    "fogColor": "#d8edf4",
+    "halfWidth": 13.5,
+    "minimapProjection": {
+      "centerX": 578.2731323242188,
+      "centerY": 857.2616577148438,
+      "scale": 0.23576612770557404
+    },
+    "route": "tracks/ice_R03/route.json",
+    "length": 4730.32,
+    "start": [
+      246.7758,
+      495.5967,
+      -1344.5342
+    ],
+    "startYaw": -1.54364
+  },
+  {
+    "card": "tracks/jurassic_I01/card.png",
+    "thumb": "tracks/jurassic_I01/thumb.png",
+    "minimap": "tracks/jurassic_I01/minimap.png",
+    "music": "tracks/jurassic_I01/music.ogg",
+    "scene": "tracks/jurassic_I01/track.gltf",
+    "sky": "tracks/jurassic_I01/sky.gltf",
+    "id": "jurassic_I01",
+    "theme": "侏罗纪",
+    "name": "侏罗纪 进击的恐龙村",
+    "difficulty": 3,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 17.5,
+    "minimapProjection": {
+      "centerX": 422.49761962890625,
+      "centerY": 432.01593017578125,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/jurassic_I01/route.json",
+    "length": 2413.19,
+    "start": [
+      80.0,
+      10.0,
+      -339.4374
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/jurassic_I02/card.png",
+    "thumb": "tracks/jurassic_I02/thumb.png",
+    "minimap": "tracks/jurassic_I02/minimap.png",
+    "music": "tracks/jurassic_I02/music.ogg",
+    "scene": "tracks/jurassic_I02/track.gltf",
+    "sky": "tracks/jurassic_I02/sky.gltf",
+    "id": "jurassic_I02",
+    "theme": "侏罗纪",
+    "name": "侏罗纪 险峻的火山",
+    "difficulty": 3,
+    "accent": "#c66428",
+    "skyColor": "#c66428",
+    "fogColor": "#c66428",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 245.5922393798828,
+      "centerY": 379.4219970703125,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/jurassic_I02/route.json",
+    "length": 2101.93,
+    "start": [
+      87.001,
+      155.3382,
+      -409.6453
+    ],
+    "startYaw": 3.14101
+  },
+  {
     "card": "tracks/jurassic_R01/card.png",
     "thumb": "tracks/jurassic_R01/thumb.png",
     "minimap": "tracks/jurassic_R01/minimap.png",
     "music": "tracks/jurassic_R01/music.ogg",
     "scene": "tracks/jurassic_R01/track.gltf",
     "sky": "tracks/jurassic_R01/sky.gltf",
-    "route": "tracks/jurassic_R01/route.json",
     "id": "jurassic_R01",
     "theme": "侏罗纪",
     "name": "侏罗纪 恐龙岛大冒险",
     "difficulty": 4,
-    "accent": "#54a7e8",
-    "skyColor": "#8fc4e8",
-    "fogColor": "#b9d9b6",
-    "halfWidth": 24.0,
+    "accent": "#c66428",
+    "skyColor": "#c66428",
+    "fogColor": "#c66428",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 601.0156860351562,
+      "centerY": 704.2494506835938,
+      "scale": 0.21586088836193085
+    },
+    "route": "tracks/jurassic_R01/route.json",
     "length": 4250.07,
     "start": [
       784.2005,
       44.8748,
       -237.0776
     ],
-    "startYaw": -1.57088,
+    "startYaw": -1.57088
+  },
+  {
+    "card": "tracks/jurassic_R03/card.png",
+    "thumb": "tracks/jurassic_R03/thumb.png",
+    "minimap": "tracks/jurassic_R03/minimap.png",
+    "music": "tracks/jurassic_R03/music.ogg",
+    "scene": "tracks/jurassic_R03/track.gltf",
+    "sky": "tracks/jurassic_R03/sky.gltf",
+    "id": "jurassic_R03",
+    "theme": "侏罗纪",
+    "name": "侏罗纪 恐龙决斗场",
+    "difficulty": 3,
+    "accent": "#c66428",
+    "skyColor": "#c66428",
+    "fogColor": "#c66428",
+    "halfWidth": 24.0,
     "minimapProjection": {
-      "centerX": 601.0156860351562,
-      "centerY": 704.2494506835938,
-      "scale": 0.21586088836193085
-    }
+      "centerX": 652.955078125,
+      "centerY": 686.0010986328125,
+      "scale": 0.23051632940769196
+    },
+    "route": "tracks/jurassic_R03/route.json",
+    "length": 4336.54,
+    "start": [
+      920.0,
+      50.0,
+      -618.9
+    ],
+    "startYaw": -1.5708
+  },
+  {
+    "card": "tracks/jurassic_R04/card.png",
+    "thumb": "tracks/jurassic_R04/thumb.png",
+    "minimap": "tracks/jurassic_R04/minimap.png",
+    "music": "tracks/jurassic_R04/music.ogg",
+    "scene": "tracks/jurassic_R04/track.gltf",
+    "sky": "tracks/jurassic_R04/sky.gltf",
+    "id": "jurassic_R04",
+    "theme": "侏罗纪",
+    "name": "侏罗纪 恐龙坟墓",
+    "difficulty": 2,
+    "accent": "#c66428",
+    "skyColor": "#c66428",
+    "fogColor": "#c66428",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 967.5516967773438,
+      "centerY": 681.5184326171875,
+      "scale": 0.23540137708187103
+    },
+    "route": "tracks/jurassic_R04/route.json",
+    "length": 4961.82,
+    "start": [
+      1139.1599,
+      113.6474,
+      -539.9204
+    ],
+    "startYaw": -1.56923
+  },
+  {
+    "card": "tracks/mechanic_I01/card.png",
+    "thumb": "tracks/mechanic_I01/thumb.png",
+    "minimap": "tracks/mechanic_I01/minimap.png",
+    "music": "tracks/mechanic_I01/music.ogg",
+    "scene": "tracks/mechanic_I01/track.gltf",
+    "sky": "tracks/mechanic_I01/sky.gltf",
+    "id": "mechanic_I01",
+    "theme": "机械",
+    "name": "机械 烽火战场",
+    "difficulty": 2,
+    "accent": "#a65b0a",
+    "skyColor": "#a65b0a",
+    "fogColor": "#a65b0a",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 248.0599822998047,
+      "centerY": 280.868408203125,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/mechanic_I01/route.json",
+    "length": 1949.0,
+    "start": [
+      290.3898,
+      8.578,
+      -351.1472
+    ],
+    "startYaw": -3.12884
+  },
+  {
+    "card": "tracks/mechanic_R01/card.png",
+    "thumb": "tracks/mechanic_R01/thumb.png",
+    "minimap": "tracks/mechanic_R01/minimap.png",
+    "music": "tracks/mechanic_R01/music.ogg",
+    "scene": "tracks/mechanic_R01/track.gltf",
+    "sky": "tracks/mechanic_R01/sky.gltf",
+    "id": "mechanic_R01",
+    "theme": "机械",
+    "name": "机械 遗忘孤城",
+    "difficulty": 3,
+    "accent": "#a65b0a",
+    "skyColor": "#a65b0a",
+    "fogColor": "#a65b0a",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 363.5870666503906,
+      "centerY": 629.9189453125,
+      "scale": 0.23150044679641724
+    },
+    "route": "tracks/mechanic_R01/route.json",
+    "length": 4243.79,
+    "start": [
+      256.2657,
+      91.2562,
+      -219.7951
+    ],
+    "startYaw": -3.13622
+  },
+  {
+    "card": "tracks/mine_C04/card.png",
+    "thumb": "tracks/mine_C04/thumb.png",
+    "minimap": "tracks/mine_C04/minimap.png",
+    "music": "tracks/mine_C04/music.ogg",
+    "scene": "tracks/mine_C04/track.gltf",
+    "sky": "tracks/mine_C04/sky.gltf",
+    "id": "mine_C04",
+    "theme": "矿山",
+    "name": "矿山 斜坡捷径（道具）",
+    "difficulty": 4,
+    "accent": "#64a9d8",
+    "skyColor": "#64a9d8",
+    "fogColor": "#64a9d8",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 1447.4283447265625,
+      "centerY": 1415.8590087890625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/mine_C04/route.json",
+    "length": 2269.79,
+    "start": [
+      1616.34,
+      153.3686,
+      -1678.6876
+    ],
+    "startYaw": -3.02421
+  },
+  {
+    "card": "tracks/mine_I01/card.png",
+    "thumb": "tracks/mine_I01/thumb.png",
+    "minimap": "tracks/mine_I01/minimap.png",
+    "music": "tracks/mine_I01/music.ogg",
+    "scene": "tracks/mine_I01/track.gltf",
+    "sky": "tracks/mine_I01/sky.gltf",
+    "id": "mine_I01",
+    "theme": "矿山",
+    "name": "矿山 宝石开采场",
+    "difficulty": 3,
+    "accent": "#978a6a",
+    "skyColor": "#978a6a",
+    "fogColor": "#978a6a",
+    "halfWidth": 18.0,
+    "minimapProjection": {
+      "centerX": 400.28094482421875,
+      "centerY": 594.8365478515625,
+      "scale": 0.27871254086494446
+    },
+    "route": "tracks/mine_I01/route.json",
+    "length": 2485.03,
+    "start": [
+      190.0,
+      65.0,
+      -487.8477
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/mine_I02/card.png",
+    "thumb": "tracks/mine_I02/thumb.png",
+    "minimap": "tracks/mine_I02/minimap.png",
+    "music": "tracks/mine_I02/music.ogg",
+    "scene": "tracks/mine_I02/track.gltf",
+    "sky": "tracks/mine_I02/sky.gltf",
+    "id": "mine_I02",
+    "theme": "矿山",
+    "name": "矿山 岩浆洞穴",
+    "difficulty": 3,
+    "accent": "#e3650e",
+    "skyColor": "#e3650e",
+    "fogColor": "#e3650e",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 537.7312622070312,
+      "centerY": 615.589599609375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/mine_I02/route.json",
+    "length": 1800.22,
+    "start": [
+      501.3581,
+      59.9998,
+      -352.842
+    ],
+    "startYaw": -1.56526
+  },
+  {
+    "card": "tracks/mine_I03/card.png",
+    "thumb": "tracks/mine_I03/thumb.png",
+    "minimap": "tracks/mine_I03/minimap.png",
+    "music": "tracks/mine_I03/music.ogg",
+    "scene": "tracks/mine_I03/track.gltf",
+    "sky": "tracks/mine_I03/sky.gltf",
+    "id": "mine_I03",
+    "theme": "矿山",
+    "name": "矿山 瀑布",
+    "difficulty": 2,
+    "accent": "#978a6a",
+    "skyColor": "#978a6a",
+    "fogColor": "#978a6a",
+    "halfWidth": 22.0,
+    "minimapProjection": {
+      "centerX": 547.88330078125,
+      "centerY": 586.087890625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/mine_I03/route.json",
+    "length": 2207.68,
+    "start": [
+      332.6161,
+      45.0,
+      -538.6684
+    ],
+    "startYaw": 3.13227
+  },
+  {
+    "card": "tracks/mine_I04/card.png",
+    "thumb": "tracks/mine_I04/thumb.png",
+    "minimap": "tracks/mine_I04/minimap.png",
+    "music": "tracks/mine_I04/music.ogg",
+    "scene": "tracks/mine_I04/track.gltf",
+    "sky": "tracks/mine_I04/sky.gltf",
+    "id": "mine_I04",
+    "theme": "矿山",
+    "name": "矿山 熔岩小径",
+    "difficulty": 2,
+    "accent": "#978a6a",
+    "skyColor": "#978a6a",
+    "fogColor": "#978a6a",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 335.66033935546875,
+      "centerY": 552.7215576171875,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/mine_I04/route.json",
+    "length": 1880.94,
+    "start": [
+      189.825,
+      66.237,
+      -630.0587
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/mine_I05/card.png",
+    "thumb": "tracks/mine_I05/thumb.png",
+    "minimap": "tracks/mine_I05/minimap.png",
+    "music": "tracks/mine_I05/music.ogg",
+    "scene": "tracks/mine_I05/track.gltf",
+    "sky": "tracks/mine_I05/sky.gltf",
+    "id": "mine_I05",
+    "theme": "矿山",
+    "name": "矿山 狂奔的矿车",
+    "difficulty": 2,
+    "accent": "#978a6a",
+    "skyColor": "#978a6a",
+    "fogColor": "#978a6a",
+    "halfWidth": 18.0,
+    "minimapProjection": {
+      "centerX": 1102.3232421875,
+      "centerY": 362.6658020019531,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/mine_I05/route.json",
+    "length": 1888.05,
+    "start": [
+      1405.3465,
+      80.4436,
+      -549.6852
+    ],
+    "startYaw": 0.47098
+  },
+  {
+    "card": "tracks/mine_R02/card.png",
+    "thumb": "tracks/mine_R02/thumb.png",
+    "minimap": "tracks/mine_R02/minimap.png",
+    "music": "tracks/mine_R02/music.ogg",
+    "scene": "tracks/mine_R02/track.gltf",
+    "sky": "tracks/mine_R02/sky.gltf",
+    "id": "mine_R02",
+    "theme": "矿山",
+    "name": "矿山 盘旋电车轨道",
+    "difficulty": 3,
+    "accent": "#978a6a",
+    "skyColor": "#978a6a",
+    "fogColor": "#978a6a",
+    "halfWidth": 18.0,
+    "minimapProjection": {
+      "centerX": 1005.2510375976562,
+      "centerY": 774.9776611328125,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/mine_R02/route.json",
+    "length": 2212.9,
+    "start": [
+      866.7711,
+      78.1186,
+      -581.4129
+    ],
+    "startYaw": -1.57401
+  },
+  {
+    "card": "tracks/mine_R03/card.png",
+    "thumb": "tracks/mine_R03/thumb.png",
+    "minimap": "tracks/mine_R03/minimap.png",
+    "music": "tracks/mine_R03/music.ogg",
+    "scene": "tracks/mine_R03/track.gltf",
+    "sky": "tracks/mine_R03/sky.gltf",
+    "id": "mine_R03",
+    "theme": "矿山",
+    "name": "矿山 冶炼厂",
+    "difficulty": 5,
+    "accent": "#978a6a",
+    "skyColor": "#978a6a",
+    "fogColor": "#978a6a",
+    "halfWidth": 18.0,
+    "minimapProjection": {
+      "centerX": 671.225341796875,
+      "centerY": 582.729248046875,
+      "scale": 0.19827058911323547
+    },
+    "route": "tracks/mine_R03/route.json",
+    "length": 4865.74,
+    "start": [
+      819.712,
+      140.6583,
+      -521.2158
+    ],
+    "startYaw": -1.51582
+  },
+  {
+    "card": "tracks/mine_R04/card.png",
+    "thumb": "tracks/mine_R04/thumb.png",
+    "minimap": "tracks/mine_R04/minimap.png",
+    "music": "tracks/mine_R04/music.ogg",
+    "scene": "tracks/mine_R04/track.gltf",
+    "sky": "tracks/mine_R04/sky.gltf",
+    "id": "mine_R04",
+    "theme": "矿山",
+    "name": "矿山 斜坡捷径",
+    "difficulty": 4,
+    "accent": "#64a9d8",
+    "skyColor": "#64a9d8",
+    "fogColor": "#64a9d8",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 1447.4283447265625,
+      "centerY": 1415.8590087890625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/mine_R04/route.json",
+    "length": 2269.79,
+    "start": [
+      1616.34,
+      153.3686,
+      -1678.6876
+    ],
+    "startYaw": -3.02421
+  },
+  {
+    "card": "tracks/mine_S03/card.png",
+    "thumb": "tracks/mine_S03/thumb.png",
+    "minimap": "tracks/mine_S03/minimap.png",
+    "music": "tracks/mine_S03/music.ogg",
+    "scene": "tracks/mine_S03/track.gltf",
+    "sky": "tracks/mine_S03/sky.gltf",
+    "id": "mine_S03",
+    "theme": "矿山",
+    "name": "矿山 宝石开采场",
+    "difficulty": 2,
+    "accent": "#978a6a",
+    "skyColor": "#978a6a",
+    "fogColor": "#978a6a",
+    "halfWidth": 18.0,
+    "minimapProjection": {
+      "centerX": 400.28094482421875,
+      "centerY": 594.8365478515625,
+      "scale": 0.27871254086494446
+    },
+    "route": "tracks/mine_S03/route.json",
+    "length": 2484.91,
+    "start": [
+      190.0,
+      65.0,
+      -487.8477
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/moonhill_I01/card.png",
+    "thumb": "tracks/moonhill_I01/thumb.png",
+    "minimap": "tracks/moonhill_I01/minimap.png",
+    "music": "tracks/moonhill_I01/music.ogg",
+    "scene": "tracks/moonhill_I01/track.gltf",
+    "sky": "tracks/moonhill_I01/sky.gltf",
+    "id": "moonhill_I01",
+    "theme": "月光之城",
+    "name": "月光之城 直角夜道",
+    "difficulty": 2,
+    "accent": "#142071",
+    "skyColor": "#142071",
+    "fogColor": "#142071",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 345.19415283203125,
+      "centerY": 762.265869140625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/moonhill_I01/route.json",
+    "length": 2044.47,
+    "start": [
+      346.3598,
+      100.73,
+      -535.3769
+    ],
+    "startYaw": -1.63469
+  },
+  {
+    "card": "tracks/moonhill_I02/card.png",
+    "thumb": "tracks/moonhill_I02/thumb.png",
+    "minimap": "tracks/moonhill_I02/minimap.png",
+    "music": "tracks/moonhill_I02/music.ogg",
+    "scene": "tracks/moonhill_I02/track.gltf",
+    "sky": "tracks/moonhill_I02/sky.gltf",
+    "id": "moonhill_I02",
+    "theme": "月光之城",
+    "name": "月光之城 都市风情",
+    "difficulty": 2,
+    "accent": "#142071",
+    "skyColor": "#142071",
+    "fogColor": "#142071",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 365.4051818847656,
+      "centerY": 446.6969909667969,
+      "scale": 0.28042107820510864
+    },
+    "route": "tracks/moonhill_I02/route.json",
+    "length": 1920.15,
+    "start": [
+      427.5042,
+      47.8987,
+      -382.9817
+    ],
+    "startYaw": -2.74874
+  },
+  {
+    "card": "tracks/moonhill_I03/card.png",
+    "thumb": "tracks/moonhill_I03/thumb.png",
+    "minimap": "tracks/moonhill_I03/minimap.png",
+    "music": "tracks/moonhill_I03/music.ogg",
+    "scene": "tracks/moonhill_I03/track.gltf",
+    "sky": "tracks/moonhill_I03/sky.gltf",
+    "id": "moonhill_I03",
+    "theme": "月光之城",
+    "name": "月光之城 狂飙隧道",
+    "difficulty": 2,
+    "accent": "#142071",
+    "skyColor": "#142071",
+    "fogColor": "#142071",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 669.67333984375,
+      "centerY": 505.91925048828125,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/moonhill_I03/route.json",
+    "length": 2223.52,
+    "start": [
+      844.885,
+      47.9129,
+      -558.8394
+    ],
+    "startYaw": 0.0
+  },
+  {
+    "card": "tracks/moonhill_I04/card.png",
+    "thumb": "tracks/moonhill_I04/thumb.png",
+    "minimap": "tracks/moonhill_I04/minimap.png",
+    "music": "tracks/moonhill_I04/music.ogg",
+    "scene": "tracks/moonhill_I04/track.gltf",
+    "sky": "tracks/moonhill_I04/sky.gltf",
+    "id": "moonhill_I04",
+    "theme": "月光之城",
+    "name": "月光之城 小镇铁路",
+    "difficulty": 2,
+    "accent": "#142071",
+    "skyColor": "#142071",
+    "fogColor": "#142071",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 473.1467590332031,
+      "centerY": 419.114990234375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/moonhill_I04/route.json",
+    "length": 2084.26,
+    "start": [
+      206.0888,
+      47.9041,
+      -369.7118
+    ],
+    "startYaw": -0.73933
+  },
+  {
+    "card": "tracks/moonhill_I05/card.png",
+    "thumb": "tracks/moonhill_I05/thumb.png",
+    "minimap": "tracks/moonhill_I05/minimap.png",
+    "music": "tracks/moonhill_I05/music.ogg",
+    "scene": "tracks/moonhill_I05/track.gltf",
+    "sky": "tracks/moonhill_I05/sky.gltf",
+    "id": "moonhill_I05",
+    "theme": "月光之城",
+    "name": "月光之城 逃脱地铁",
+    "difficulty": 2,
+    "accent": "#142071",
+    "skyColor": "#142071",
+    "fogColor": "#142071",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 491.5312805175781,
+      "centerY": 645.114013671875,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/moonhill_I05/route.json",
+    "length": 1891.59,
+    "start": [
+      540.2213,
+      38.058,
+      -692.1281
+    ],
+    "startYaw": 1.5698
+  },
+  {
+    "card": "tracks/moonhill_R01/card.png",
+    "thumb": "tracks/moonhill_R01/thumb.png",
+    "minimap": "tracks/moonhill_R01/minimap.png",
+    "music": "tracks/moonhill_R01/music.ogg",
+    "scene": "tracks/moonhill_R01/track.gltf",
+    "sky": "tracks/moonhill_R01/sky.gltf",
+    "id": "moonhill_R01",
+    "theme": "月光之城",
+    "name": "月光之城 浮空要塞",
+    "difficulty": 3,
+    "accent": "#142071",
+    "skyColor": "#142071",
+    "fogColor": "#142071",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 450.44171142578125,
+      "centerY": 943.751220703125,
+      "scale": 0.2209721952676773
+    },
+    "route": "tracks/moonhill_R01/route.json",
+    "length": 3372.44,
+    "start": [
+      518.0471,
+      41.7834,
+      -861.2679
+    ],
+    "startYaw": 3.13788
+  },
+  {
+    "card": "tracks/moonhill_R02/card.png",
+    "thumb": "tracks/moonhill_R02/thumb.png",
+    "minimap": "tracks/moonhill_R02/minimap.png",
+    "music": "tracks/moonhill_R02/music.ogg",
+    "scene": "tracks/moonhill_R02/track.gltf",
+    "sky": "tracks/moonhill_R02/sky.gltf",
+    "id": "moonhill_R02",
+    "theme": "月光之城",
+    "name": "月光之城 秘密通道",
+    "difficulty": 5,
+    "accent": "#142071",
+    "skyColor": "#142071",
+    "fogColor": "#142071",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 917.658447265625,
+      "centerY": 846.1332397460938,
+      "scale": 0.22849327325820923
+    },
+    "route": "tracks/moonhill_R02/route.json",
+    "length": 4181.88,
+    "start": [
+      1139.9774,
+      37.4913,
+      -867.6135
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/nemo_I01/card.png",
+    "thumb": "tracks/nemo_I01/thumb.png",
+    "minimap": "tracks/nemo_I01/minimap.png",
+    "music": "tracks/nemo_I01/music.ogg",
+    "scene": "tracks/nemo_I01/track.gltf",
+    "sky": "tracks/nemo_I01/sky.gltf",
+    "id": "nemo_I01",
+    "theme": "积木",
+    "name": "像素世界 像素村镇",
+    "difficulty": 2,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 498.99969482421875,
+      "centerY": 461.25,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/nemo_I01/route.json",
+    "length": 2398.86,
+    "start": [
+      525.0,
+      130.0,
+      -590.0
+    ],
+    "startYaw": -1.5708
+  },
+  {
+    "card": "tracks/nemo_I02/card.png",
+    "thumb": "tracks/nemo_I02/thumb.png",
+    "minimap": "tracks/nemo_I02/minimap.png",
+    "music": "tracks/nemo_I02/music.ogg",
+    "scene": "tracks/nemo_I02/track.gltf",
+    "sky": "tracks/nemo_I02/sky.gltf",
+    "id": "nemo_I02",
+    "theme": "积木",
+    "name": "像素世界 麦迪娅隐匿所",
+    "difficulty": 2,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 436.7364196777344,
+      "centerY": 595.3265380859375,
+      "scale": 0.29352709650993347
+    },
+    "route": "tracks/nemo_I02/route.json",
+    "length": 2038.69,
+    "start": [
+      242.9176,
+      75.0,
+      -394.5438
+    ],
+    "startYaw": 0.717
+  },
+  {
+    "card": "tracks/nemo_I03/card.png",
+    "thumb": "tracks/nemo_I03/thumb.png",
+    "minimap": "tracks/nemo_I03/minimap.png",
+    "music": "tracks/nemo_I03/music.ogg",
+    "scene": "tracks/nemo_I03/track.gltf",
+    "sky": "tracks/nemo_I03/sky.gltf",
+    "id": "nemo_I03",
+    "theme": "积木",
+    "name": "像素世界 咕咕鸟巢",
+    "difficulty": 2,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 546.0875244140625,
+      "centerY": 459.3824768066406,
+      "scale": 0.2720809578895569
+    },
+    "route": "tracks/nemo_I03/route.json",
+    "length": 3662.56,
+    "start": [
+      684.3788,
+      254.0,
+      -182.5
+    ],
+    "startYaw": -1.5708
+  },
+  {
+    "card": "tracks/nemo_R03/card.png",
+    "thumb": "tracks/nemo_R03/thumb.png",
+    "minimap": "tracks/nemo_R03/minimap.png",
+    "music": "tracks/nemo_R03/music.ogg",
+    "scene": "tracks/nemo_R03/track.gltf",
+    "sky": "tracks/nemo_R03/sky.gltf",
+    "id": "nemo_R03",
+    "theme": "积木",
+    "name": "像素世界 钢铁熔炉",
+    "difficulty": 3,
+    "accent": "#c9f7fa",
+    "skyColor": "#c9f7fa",
+    "fogColor": "#c9f7fa",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 845.0,
+      "centerY": 627.5,
+      "scale": 0.1837037056684494
+    },
+    "route": "tracks/nemo_R03/route.json",
+    "length": 5656.07,
+    "start": [
+      1317.5002,
+      349.9999,
+      -650.0
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/northeu_I02/card.png",
+    "thumb": "tracks/northeu_I02/thumb.png",
+    "minimap": "tracks/northeu_I02/minimap.png",
+    "music": "tracks/northeu_I02/music.ogg",
+    "scene": "tracks/northeu_I02/track.gltf",
+    "sky": "tracks/northeu_I02/sky.gltf",
+    "id": "northeu_I02",
+    "theme": "太空",
+    "name": "太空 危险捷径",
+    "difficulty": 2,
+    "accent": "#9ceafc",
+    "skyColor": "#9ceafc",
+    "fogColor": "#9ceafc",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 657.801025390625,
+      "centerY": 502.32958984375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/northeu_I02/route.json",
+    "length": 2132.16,
+    "start": [
+      559.0953,
+      40.0,
+      -497.359
+    ],
+    "startYaw": -1.58009
+  },
+  {
+    "card": "tracks/northeu_I03/card.png",
+    "thumb": "tracks/northeu_I03/thumb.png",
+    "minimap": "tracks/northeu_I03/minimap.png",
+    "music": "tracks/northeu_I03/music.ogg",
+    "scene": "tracks/northeu_I03/track.gltf",
+    "sky": "tracks/northeu_I03/sky.gltf",
+    "id": "northeu_I03",
+    "theme": "太空",
+    "name": "太空 回旋走廊",
+    "difficulty": 2,
+    "accent": "#9ceafc",
+    "skyColor": "#9ceafc",
+    "fogColor": "#9ceafc",
+    "halfWidth": 26.0,
+    "minimapProjection": {
+      "centerX": 772.3187255859375,
+      "centerY": 652.3588256835938,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/northeu_I03/route.json",
+    "length": 1511.53,
+    "start": [
+      848.7389,
+      155.7542,
+      -542.7989
+    ],
+    "startYaw": 3.14134
+  },
+  {
+    "card": "tracks/northeu_I04/card.png",
+    "thumb": "tracks/northeu_I04/thumb.png",
+    "minimap": "tracks/northeu_I04/minimap.png",
+    "music": "tracks/northeu_I04/music.ogg",
+    "scene": "tracks/northeu_I04/track.gltf",
+    "sky": "tracks/northeu_I04/sky.gltf",
+    "id": "northeu_I04",
+    "theme": "太空",
+    "name": "太空 宇宙船舱",
+    "difficulty": 2,
+    "accent": "#9ceafc",
+    "skyColor": "#9ceafc",
+    "fogColor": "#9ceafc",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 820.166259765625,
+      "centerY": 758.5914916992188,
+      "scale": 0.27836692333221436
+    },
+    "route": "tracks/northeu_I04/route.json",
+    "length": 2005.71,
+    "start": [
+      513.4693,
+      334.6915,
+      -704.4381
+    ],
+    "startYaw": 1.56976
+  },
+  {
+    "card": "tracks/northeu_I05/card.png",
+    "thumb": "tracks/northeu_I05/thumb.png",
+    "minimap": "tracks/northeu_I05/minimap.png",
+    "music": "tracks/northeu_I05/music.ogg",
+    "scene": "tracks/northeu_I05/track.gltf",
+    "sky": "tracks/northeu_I05/sky.gltf",
+    "id": "northeu_I05",
+    "theme": "太空",
+    "name": "太空 极限跳跃",
+    "difficulty": 2,
+    "accent": "#9ceafc",
+    "skyColor": "#9ceafc",
+    "fogColor": "#9ceafc",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 546.2005615234375,
+      "centerY": 671.1597900390625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/northeu_I05/route.json",
+    "length": 1816.84,
+    "start": [
+      349.9501,
+      200.1387,
+      -591.5224
+    ],
+    "startYaw": -8e-05
+  },
+  {
+    "card": "tracks/northeu_I06/card.png",
+    "thumb": "tracks/northeu_I06/thumb.png",
+    "minimap": "tracks/northeu_I06/minimap.png",
+    "music": "tracks/northeu_I06/music.ogg",
+    "scene": "tracks/northeu_I06/track.gltf",
+    "sky": "tracks/northeu_I06/sky.gltf",
+    "id": "northeu_I06",
+    "theme": "太空",
+    "name": "太空 喷射滑坡",
+    "difficulty": 2,
+    "accent": "#9ceafc",
+    "skyColor": "#9ceafc",
+    "fogColor": "#9ceafc",
+    "halfWidth": 25.0,
+    "minimapProjection": {
+      "centerX": 797.2208251953125,
+      "centerY": 645.1253662109375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/northeu_I06/route.json",
+    "length": 2275.0,
+    "start": [
+      823.7309,
+      185.9706,
+      -1021.185
+    ],
+    "startYaw": 1.56976
+  },
+  {
+    "card": "tracks/northeu_I07/card.png",
+    "thumb": "tracks/northeu_I07/thumb.png",
+    "minimap": "tracks/northeu_I07/minimap.png",
+    "music": "tracks/northeu_I07/music.ogg",
+    "scene": "tracks/northeu_I07/track.gltf",
+    "sky": "tracks/northeu_I07/sky.gltf",
+    "id": "northeu_I07",
+    "theme": "太空",
+    "name": "太空 基地",
+    "difficulty": 1,
+    "accent": "#9ceafc",
+    "skyColor": "#9ceafc",
+    "fogColor": "#9ceafc",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 699.9525146484375,
+      "centerY": 810.1482543945312,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/northeu_I07/route.json",
+    "length": 1782.73,
+    "start": [
+      545.0334,
+      197.6354,
+      -678.641
+    ],
+    "startYaw": -1.56909
+  },
+  {
+    "card": "tracks/northeu_I08/card.png",
+    "thumb": "tracks/northeu_I08/thumb.png",
+    "minimap": "tracks/northeu_I08/minimap.png",
+    "music": "tracks/northeu_I08/music.ogg",
+    "scene": "tracks/northeu_I08/track.gltf",
+    "sky": "tracks/northeu_I08/sky.gltf",
+    "id": "northeu_I08",
+    "theme": "太空",
+    "name": "太空 跳跃峡谷",
+    "difficulty": 1,
+    "accent": "#9ceafc",
+    "skyColor": "#9ceafc",
+    "fogColor": "#9ceafc",
+    "halfWidth": 26.0,
+    "minimapProjection": {
+      "centerX": 1009.8997802734375,
+      "centerY": 956.2905883789062,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/northeu_I08/route.json",
+    "length": 1933.62,
+    "start": [
+      1206.6924,
+      188.9564,
+      -871.9196
+    ],
+    "startYaw": 3.14142
+  },
+  {
+    "card": "tracks/northeu_I09/card.png",
+    "thumb": "tracks/northeu_I09/thumb.png",
+    "minimap": "tracks/northeu_I09/minimap.png",
+    "music": "tracks/northeu_I09/music.ogg",
+    "scene": "tracks/northeu_I09/track.gltf",
+    "sky": "tracks/northeu_I09/sky.gltf",
+    "id": "northeu_I09",
+    "theme": "太空",
+    "name": "太空 窒息隧道",
+    "difficulty": 2,
+    "accent": "#9ceafc",
+    "skyColor": "#9ceafc",
+    "fogColor": "#9ceafc",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 808.4761962890625,
+      "centerY": 795.4749755859375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/northeu_I09/route.json",
+    "length": 1870.51,
+    "start": [
+      826.6185,
+      195.174,
+      -870.6245
+    ],
+    "startYaw": -1.57084
+  },
+  {
+    "card": "tracks/northeu_R02/card.png",
+    "thumb": "tracks/northeu_R02/thumb.png",
+    "minimap": "tracks/northeu_R02/minimap.png",
+    "music": "tracks/northeu_R02/music.ogg",
+    "scene": "tracks/northeu_R02/track.gltf",
+    "sky": "tracks/northeu_R02/sky.gltf",
+    "id": "northeu_R02",
+    "theme": "太空",
+    "name": "太空 军用机场",
+    "difficulty": 3,
+    "accent": "#abedda",
+    "skyColor": "#abedda",
+    "fogColor": "#abedda",
+    "halfWidth": 18.2,
+    "minimapProjection": {
+      "centerX": 820.3754272460938,
+      "centerY": 1094.470458984375,
+      "scale": 0.22387701272964478
+    },
+    "route": "tracks/northeu_R02/route.json",
+    "length": 4041.73,
+    "start": [
+      1108.6573,
+      170.4486,
+      -1000.5404
+    ],
+    "startYaw": -1.57113
+  },
+  {
+    "card": "tracks/nymph_I01/card.png",
+    "thumb": "tracks/nymph_I01/thumb.png",
+    "minimap": "tracks/nymph_I01/minimap.png",
+    "music": "tracks/nymph_I01/music.ogg",
+    "scene": "tracks/nymph_I01/track.gltf",
+    "sky": "tracks/nymph_I01/sky.gltf",
+    "id": "nymph_I01",
+    "theme": "精灵",
+    "name": "精灵 精灵之都",
+    "difficulty": 2,
+    "accent": "#0326a6",
+    "skyColor": "#0326a6",
+    "fogColor": "#0326a6",
+    "halfWidth": 20.0,
+    "minimapProjection": {
+      "centerX": 720.4351806640625,
+      "centerY": 373.978271484375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/nymph_I01/route.json",
+    "length": 1964.2,
+    "start": [
+      902.3101,
+      53.9999,
+      -223.854
+    ],
+    "startYaw": 1.57222
+  },
+  {
+    "card": "tracks/nymph_I02/card.png",
+    "thumb": "tracks/nymph_I02/thumb.png",
+    "minimap": "tracks/nymph_I02/minimap.png",
+    "music": "tracks/nymph_I02/music.ogg",
+    "scene": "tracks/nymph_I02/track.gltf",
+    "sky": "tracks/nymph_I02/sky.gltf",
+    "id": "nymph_I02",
+    "theme": "精灵",
+    "name": "精灵 木桶捷径",
+    "difficulty": 2,
+    "accent": "#0326a6",
+    "skyColor": "#0326a6",
+    "fogColor": "#0326a6",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 543.3301391601562,
+      "centerY": 1215.458740234375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/nymph_I02/route.json",
+    "length": 1924.27,
+    "start": [
+      485.0733,
+      43.9959,
+      -972.499
+    ],
+    "startYaw": -3.12473
+  },
+  {
+    "card": "tracks/nymph_I03/card.png",
+    "thumb": "tracks/nymph_I03/thumb.png",
+    "minimap": "tracks/nymph_I03/minimap.png",
+    "music": "tracks/nymph_I03/music.ogg",
+    "scene": "tracks/nymph_I03/track.gltf",
+    "sky": "tracks/nymph_I03/sky.gltf",
+    "id": "nymph_I03",
+    "theme": "精灵",
+    "name": "精灵 月光庭院",
+    "difficulty": 2,
+    "accent": "#0326a6",
+    "skyColor": "#0326a6",
+    "fogColor": "#0326a6",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 406.01068115234375,
+      "centerY": 391.34332275390625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/nymph_I03/route.json",
+    "length": 2059.52,
+    "start": [
+      180.2446,
+      45.0,
+      -328.6163
+    ],
+    "startYaw": 3.14155
+  },
+  {
+    "card": "tracks/nymph_R01/card.png",
+    "thumb": "tracks/nymph_R01/thumb.png",
+    "minimap": "tracks/nymph_R01/minimap.png",
+    "music": "tracks/nymph_R01/music.ogg",
+    "scene": "tracks/nymph_R01/track.gltf",
+    "sky": "tracks/nymph_R01/sky.gltf",
+    "id": "nymph_R01",
+    "theme": "精灵",
+    "name": "精灵 海底神殿",
+    "difficulty": 3,
+    "accent": "#0326a6",
+    "skyColor": "#0326a6",
+    "fogColor": "#0326a6",
+    "halfWidth": 25.8,
+    "minimapProjection": {
+      "centerX": 858.1774291992188,
+      "centerY": 878.0653076171875,
+      "scale": 0.20865103602409363
+    },
+    "route": "tracks/nymph_R01/route.json",
+    "length": 6721.67,
+    "start": [
+      643.8329,
+      321.1729,
+      -1302.1398
+    ],
+    "startYaw": 1.57234
+  },
+  {
+    "card": "tracks/nymph_R02/card.png",
+    "thumb": "tracks/nymph_R02/thumb.png",
+    "minimap": "tracks/nymph_R02/minimap.png",
+    "music": "tracks/nymph_R02/music.ogg",
+    "scene": "tracks/nymph_R02/track.gltf",
+    "sky": "tracks/nymph_R02/sky.gltf",
+    "id": "nymph_R02",
+    "theme": "精灵",
+    "name": "精灵 木桶惊险跳跃",
+    "difficulty": 2,
+    "accent": "#0326a6",
+    "skyColor": "#0326a6",
+    "fogColor": "#0326a6",
+    "halfWidth": 14.0,
+    "minimapProjection": {
+      "centerX": 177.3056640625,
+      "centerY": 347.99517822265625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/nymph_R02/route.json",
+    "length": 2065.01,
+    "start": [
+      195.9986,
+      72.887,
+      -514.1163
+    ],
+    "startYaw": 4e-05
+  },
+  {
+    "card": "tracks/pirate_I01/card.png",
+    "thumb": "tracks/pirate_I01/thumb.png",
+    "minimap": "tracks/pirate_I01/minimap.png",
+    "music": "tracks/pirate_I01/music.ogg",
+    "scene": "tracks/pirate_I01/track.gltf",
+    "sky": "tracks/pirate_I01/sky.gltf",
+    "id": "pirate_I01",
+    "theme": "海盗",
+    "name": "海盗 藏宝营地",
+    "difficulty": 2,
+    "accent": "#ffffff",
+    "skyColor": "#ffffff",
+    "fogColor": "#ffffff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 464.7324523925781,
+      "centerY": 495.26788330078125,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/pirate_I01/route.json",
+    "length": 2267.27,
+    "start": [
+      137.0873,
+      94.3114,
+      -381.3916
+    ],
+    "startYaw": 0.03965
+  },
+  {
+    "card": "tracks/pirate_I02/card.png",
+    "thumb": "tracks/pirate_I02/thumb.png",
+    "minimap": "tracks/pirate_I02/minimap.png",
+    "music": "tracks/pirate_I02/music.ogg",
+    "scene": "tracks/pirate_I02/track.gltf",
+    "sky": "tracks/pirate_I02/sky.gltf",
+    "id": "pirate_I02",
+    "theme": "海盗",
+    "name": "海盗 惊魂走廊",
+    "difficulty": 2,
+    "accent": "#ffffff",
+    "skyColor": "#ffffff",
+    "fogColor": "#ffffff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 682.457275390625,
+      "centerY": 434.5559997558594,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/pirate_I02/route.json",
+    "length": 2347.09,
+    "start": [
+      356.3233,
+      97.6949,
+      -358.6944
+    ],
+    "startYaw": 3.13976
+  },
+  {
+    "card": "tracks/pirate_I03/card.png",
+    "thumb": "tracks/pirate_I03/thumb.png",
+    "minimap": "tracks/pirate_I03/minimap.png",
+    "music": "tracks/pirate_I03/music.ogg",
+    "scene": "tracks/pirate_I03/track.gltf",
+    "sky": "tracks/pirate_I03/sky.gltf",
+    "id": "pirate_I03",
+    "theme": "海盗",
+    "name": "海盗 眩晕码头",
+    "difficulty": 3,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 20.8,
+    "minimapProjection": {
+      "centerX": 508.37603759765625,
+      "centerY": 581.8943481445312,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/pirate_I03/route.json",
+    "length": 2257.86,
+    "start": [
+      459.7483,
+      108.7655,
+      -290.006
+    ],
+    "startYaw": -3.12439
+  },
+  {
+    "card": "tracks/pirate_I04/card.png",
+    "thumb": "tracks/pirate_I04/thumb.png",
+    "minimap": "tracks/pirate_I04/minimap.png",
+    "music": "tracks/pirate_I04/music.ogg",
+    "scene": "tracks/pirate_I04/track.gltf",
+    "sky": "tracks/pirate_I04/sky.gltf",
+    "id": "pirate_I04",
+    "theme": "海盗",
+    "name": "海盗 暴风山寨",
+    "difficulty": 2,
+    "accent": "#afefff",
+    "skyColor": "#afefff",
+    "fogColor": "#afefff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 875.6967163085938,
+      "centerY": 662.8165283203125,
+      "scale": 0.2349422127008438
+    },
+    "route": "tracks/pirate_I04/route.json",
+    "length": 2486.65,
+    "start": [
+      615.2526,
+      67.4471,
+      -400.1258
+    ],
+    "startYaw": -1.5673
+  },
+  {
+    "card": "tracks/pirate_I05/card.png",
+    "thumb": "tracks/pirate_I05/thumb.png",
+    "minimap": "tracks/pirate_I05/minimap.png",
+    "music": "tracks/pirate_I05/music.ogg",
+    "scene": "tracks/pirate_I05/track.gltf",
+    "sky": "tracks/pirate_I05/sky.gltf",
+    "id": "pirate_I05",
+    "theme": "海盗",
+    "name": "海盗 海盗船争夺战",
+    "difficulty": 2,
+    "accent": "#ffffff",
+    "skyColor": "#ffffff",
+    "fogColor": "#ffffff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 942.34765625,
+      "centerY": 519.644775390625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/pirate_I05/route.json",
+    "length": 2259.5,
+    "start": [
+      663.8224,
+      130.944,
+      -535.7033
+    ],
+    "startYaw": -0.00496
+  },
+  {
+    "card": "tracks/pirate_R01/card.png",
+    "thumb": "tracks/pirate_R01/thumb.png",
+    "minimap": "tracks/pirate_R01/minimap.png",
+    "music": "tracks/pirate_R01/music.ogg",
+    "scene": "tracks/pirate_R01/track.gltf",
+    "sky": "tracks/pirate_R01/sky.gltf",
+    "id": "pirate_R01",
+    "theme": "海盗",
+    "name": "海盗 绝壁海湾",
+    "difficulty": 4,
+    "accent": "#ffffff",
+    "skyColor": "#ffffff",
+    "fogColor": "#ffffff",
+    "halfWidth": 18.0,
+    "minimapProjection": {
+      "centerX": 530.2125244140625,
+      "centerY": 701.4554443359375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/pirate_R01/route.json",
+    "length": 4155.04,
+    "start": [
+      532.3712,
+      95.8499,
+      -350.8013
+    ],
+    "startYaw": -1.57076
+  },
+  {
+    "card": "tracks/pirate_R02/card.png",
+    "thumb": "tracks/pirate_R02/thumb.png",
+    "minimap": "tracks/pirate_R02/minimap.png",
+    "music": "tracks/pirate_R02/music.ogg",
+    "scene": "tracks/pirate_R02/track.gltf",
+    "sky": "tracks/pirate_R02/sky.gltf",
+    "id": "pirate_R02",
+    "theme": "海盗",
+    "name": "海盗 宝藏迷宫",
+    "difficulty": 5,
+    "accent": "#ffffff",
+    "skyColor": "#ffffff",
+    "fogColor": "#ffffff",
+    "halfWidth": 19.0,
+    "minimapProjection": {
+      "centerX": 661.4545288085938,
+      "centerY": 1073.068359375,
+      "scale": 0.22438515722751617
+    },
+    "route": "tracks/pirate_R02/route.json",
+    "length": 4431.53,
+    "start": [
+      692.244,
+      47.011,
+      -732.7409
+    ],
+    "startYaw": 1.65094
+  },
+  {
+    "card": "tracks/pirate_R03/card.png",
+    "thumb": "tracks/pirate_R03/thumb.png",
+    "minimap": "tracks/pirate_R03/minimap.png",
+    "music": "tracks/pirate_R03/music.ogg",
+    "scene": "tracks/pirate_R03/track.gltf",
+    "sky": "tracks/pirate_R03/sky.gltf",
+    "id": "pirate_R03",
+    "theme": "海盗",
+    "name": "海盗 峭壁瞭望塔",
+    "difficulty": 4,
+    "accent": "#ffffff",
+    "skyColor": "#ffffff",
+    "fogColor": "#ffffff",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 798.476806640625,
+      "centerY": 639.0615234375,
+      "scale": 0.21828626096248627
+    },
+    "route": "tracks/pirate_R03/route.json",
+    "length": 4240.34,
+    "start": [
+      568.4913,
+      96.2591,
+      -728.7476
+    ],
+    "startYaw": 0.07133
+  },
+  {
+    "card": "tracks/steam_I01/card.png",
+    "thumb": "tracks/steam_I01/thumb.png",
+    "minimap": "tracks/steam_I01/minimap.png",
+    "music": "tracks/steam_I01/music.ogg",
+    "scene": "tracks/steam_I01/track.gltf",
+    "sky": "tracks/steam_I01/sky.gltf",
+    "id": "steam_I01",
+    "theme": "蒸汽",
+    "name": "1920 奇怪的蒸汽工厂",
+    "difficulty": 2,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 706.339599609375,
+      "centerY": 629.009521484375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/steam_I01/route.json",
+    "length": 3207.72,
+    "start": [
+      369.6084,
+      85.0,
+      -574.856
+    ],
+    "startYaw": -3.14155
+  },
+  {
+    "card": "tracks/steam_R01/card.png",
+    "thumb": "tracks/steam_R01/thumb.png",
+    "minimap": "tracks/steam_R01/minimap.png",
+    "music": "tracks/steam_R01/music.ogg",
+    "scene": "tracks/steam_R01/track.gltf",
+    "sky": "tracks/steam_R01/sky.gltf",
+    "id": "steam_R01",
+    "theme": "蒸汽",
+    "name": "1920 古老火车站",
+    "difficulty": 2,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 790.72607421875,
+      "centerY": 1227.00830078125,
+      "scale": 0.1790059506893158
+    },
+    "route": "tracks/steam_R01/route.json",
+    "length": 4358.28,
+    "start": [
+      466.1295,
+      52.8212,
+      -826.9589
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/steam_R02/card.png",
+    "thumb": "tracks/steam_R02/thumb.png",
+    "minimap": "tracks/steam_R02/minimap.png",
+    "music": "tracks/steam_R02/music.ogg",
+    "scene": "tracks/steam_R02/track.gltf",
+    "sky": "tracks/steam_R02/sky.gltf",
+    "id": "steam_R02",
+    "theme": "蒸汽",
+    "name": "1920 惊险飞机场",
+    "difficulty": 3,
+    "accent": "#cfb99e",
+    "skyColor": "#cfb99e",
+    "fogColor": "#cfb99e",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 621.1444091796875,
+      "centerY": 626.9562377929688,
+      "scale": 0.20909078419208527
+    },
+    "route": "tracks/steam_R02/route.json",
+    "length": 5558.32,
+    "start": [
+      1150.0,
+      50.025,
+      -776.4714
+    ],
+    "startYaw": 0.0
+  },
+  {
+    "card": "tracks/sword_I01/card.png",
+    "thumb": "tracks/sword_I01/thumb.png",
+    "minimap": "tracks/sword_I01/minimap.png",
+    "music": "tracks/sword_I01/music.ogg",
+    "scene": "tracks/sword_I01/track.gltf",
+    "sky": "tracks/sword_I01/sky.gltf",
+    "id": "sword_I01",
+    "theme": "刀剑",
+    "name": "刀剑 月下门",
+    "difficulty": 1,
+    "accent": "#ffffff",
+    "skyColor": "#ffffff",
+    "fogColor": "#ffffff",
+    "halfWidth": 26.0,
+    "minimapProjection": {
+      "centerX": 369.99981689453125,
+      "centerY": 455.01068115234375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/sword_I01/route.json",
+    "length": 1760.13,
+    "start": [
+      205.0001,
+      76.0,
+      -650.0
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/sword_R02/card.png",
+    "thumb": "tracks/sword_R02/thumb.png",
+    "minimap": "tracks/sword_R02/minimap.png",
+    "music": "tracks/sword_R02/music.ogg",
+    "scene": "tracks/sword_R02/track.gltf",
+    "sky": "tracks/sword_R02/sky.gltf",
+    "id": "sword_R02",
+    "theme": "刀剑",
+    "name": "刀剑 野外修炼馆",
+    "difficulty": 2,
+    "accent": "#ffffff",
+    "skyColor": "#ffffff",
+    "fogColor": "#ffffff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 700.0,
+      "centerY": 625.0,
+      "scale": 0.2610526382923126
+    },
+    "route": "tracks/sword_R02/route.json",
+    "length": 3537.17,
+    "start": [
+      290.0,
+      32.9999,
+      -590.0
+    ],
+    "startYaw": 0.0
+  },
+  {
+    "card": "tracks/tomb_I01/card.png",
+    "thumb": "tracks/tomb_I01/thumb.png",
+    "minimap": "tracks/tomb_I01/minimap.png",
+    "music": "tracks/tomb_I01/music.ogg",
+    "scene": "tracks/tomb_I01/track.gltf",
+    "sky": "tracks/tomb_I01/sky.gltf",
+    "id": "tomb_I01",
+    "theme": "墓地",
+    "name": "墓地 幽灵峡谷",
+    "difficulty": 3,
+    "accent": "#0326a6",
+    "skyColor": "#0326a6",
+    "fogColor": "#0326a6",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 549.605224609375,
+      "centerY": 462.7813415527344,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/tomb_I01/route.json",
+    "length": 2550.0,
+    "start": [
+      167.7587,
+      59.918,
+      -479.4423
+    ],
+    "startYaw": 3.14151
+  },
+  {
+    "card": "tracks/tomb_I02/card.png",
+    "thumb": "tracks/tomb_I02/thumb.png",
+    "minimap": "tracks/tomb_I02/minimap.png",
+    "music": "tracks/tomb_I02/music.ogg",
+    "scene": "tracks/tomb_I02/track.gltf",
+    "sky": "tracks/tomb_I02/sky.gltf",
+    "id": "tomb_I02",
+    "theme": "墓地",
+    "name": "墓地 恐怖之路",
+    "difficulty": 2,
+    "accent": "#0326a6",
+    "skyColor": "#0326a6",
+    "fogColor": "#0326a6",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 417.9218444824219,
+      "centerY": 510.1354675292969,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/tomb_I02/route.json",
+    "length": 2095.73,
+    "start": [
+      166.004,
+      84.131,
+      -336.0488
+    ],
+    "startYaw": 0.00133
+  },
+  {
+    "card": "tracks/tomb_I03/card.png",
+    "thumb": "tracks/tomb_I03/thumb.png",
+    "minimap": "tracks/tomb_I03/minimap.png",
+    "music": "tracks/tomb_I03/music.ogg",
+    "scene": "tracks/tomb_I03/track.gltf",
+    "sky": "tracks/tomb_I03/sky.gltf",
+    "id": "tomb_I03",
+    "theme": "墓地",
+    "name": "墓地 神秘修道院",
+    "difficulty": 2,
+    "accent": "#0326a6",
+    "skyColor": "#0326a6",
+    "fogColor": "#0326a6",
+    "halfWidth": 18.0,
+    "minimapProjection": {
+      "centerX": 329.43377685546875,
+      "centerY": 617.3145141601562,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/tomb_I03/route.json",
+    "length": 2096.75,
+    "start": [
+      176.9874,
+      50.1984,
+      -357.8083
+    ],
+    "startYaw": -0.03607
+  },
+  {
+    "card": "tracks/tomb_I04/card.png",
+    "thumb": "tracks/tomb_I04/thumb.png",
+    "minimap": "tracks/tomb_I04/minimap.png",
+    "music": "tracks/tomb_I04/music.ogg",
+    "scene": "tracks/tomb_I04/track.gltf",
+    "sky": "tracks/tomb_I04/sky.gltf",
+    "id": "tomb_I04",
+    "theme": "墓地",
+    "name": "墓地 幽灵鬼域",
+    "difficulty": 1,
+    "accent": "#0326a6",
+    "skyColor": "#0326a6",
+    "fogColor": "#0326a6",
+    "halfWidth": 18.0,
+    "minimapProjection": {
+      "centerX": 383.43487548828125,
+      "centerY": 426.73052978515625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/tomb_I04/route.json",
+    "length": 1869.57,
+    "start": [
+      346.2823,
+      80.0,
+      -120.7905
+    ],
+    "startYaw": -1.57084
+  },
+  {
+    "card": "tracks/tomb_I05/card.png",
+    "thumb": "tracks/tomb_I05/thumb.png",
+    "minimap": "tracks/tomb_I05/minimap.png",
+    "music": "tracks/tomb_I05/music.ogg",
+    "scene": "tracks/tomb_I05/track.gltf",
+    "sky": "tracks/tomb_I05/sky.gltf",
+    "id": "tomb_I05",
+    "theme": "墓地",
+    "name": "墓地 蝙蝠城堡",
+    "difficulty": 2,
+    "accent": "#0326a6",
+    "skyColor": "#0326a6",
+    "fogColor": "#0326a6",
+    "halfWidth": 20.0,
+    "minimapProjection": {
+      "centerX": 574.6820678710938,
+      "centerY": 546.2515869140625,
+      "scale": 0.21437907218933105
+    },
+    "route": "tracks/tomb_I05/route.json",
+    "length": 3831.93,
+    "start": [
+      877.9153,
+      208.1553,
+      -651.7868
+    ],
+    "startYaw": 1.57084
+  },
+  {
+    "card": "tracks/tomb_I06/card.png",
+    "thumb": "tracks/tomb_I06/thumb.png",
+    "minimap": "tracks/tomb_I06/minimap.png",
+    "music": "tracks/tomb_I06/music.ogg",
+    "scene": "tracks/tomb_I06/track.gltf",
+    "sky": "tracks/tomb_I06/sky.gltf",
+    "id": "tomb_I06",
+    "theme": "墓地",
+    "name": "墓地 骷髅祭坛",
+    "difficulty": 2,
+    "accent": "#0326a6",
+    "skyColor": "#0326a6",
+    "fogColor": "#0326a6",
+    "halfWidth": 20.0,
+    "minimapProjection": {
+      "centerX": 838.8587646484375,
+      "centerY": 639.6839599609375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/tomb_I06/route.json",
+    "length": 1965.49,
+    "start": [
+      598.9827,
+      230.0,
+      -669.4915
+    ],
+    "startYaw": -3.14155
+  },
+  {
+    "card": "tracks/tomb_R01/card.png",
+    "thumb": "tracks/tomb_R01/thumb.png",
+    "minimap": "tracks/tomb_R01/minimap.png",
+    "music": "tracks/tomb_R01/music.ogg",
+    "scene": "tracks/tomb_R01/track.gltf",
+    "sky": "tracks/tomb_R01/sky.gltf",
+    "id": "tomb_R01",
+    "theme": "墓地",
+    "name": "墓地 骷髅手指",
+    "difficulty": 3,
+    "accent": "#0c035c",
+    "skyColor": "#0c035c",
+    "fogColor": "#0c035c",
+    "halfWidth": 18.0,
+    "minimapProjection": {
+      "centerX": 461.5592041015625,
+      "centerY": 326.845458984375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/tomb_R01/route.json",
+    "length": 2134.61,
+    "start": [
+      289.9997,
+      81.1133,
+      -349.8958
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/tomb_R02/card.png",
+    "thumb": "tracks/tomb_R02/thumb.png",
+    "minimap": "tracks/tomb_R02/minimap.png",
+    "music": "tracks/tomb_R02/music.ogg",
+    "scene": "tracks/tomb_R02/track.gltf",
+    "sky": "tracks/tomb_R02/sky.gltf",
+    "id": "tomb_R02",
+    "theme": "墓地",
+    "name": "墓地 幽暗峡谷",
+    "difficulty": 5,
+    "accent": "#0c035c",
+    "skyColor": "#0c035c",
+    "fogColor": "#0c035c",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 385.33740234375,
+      "centerY": 550.37646484375,
+      "scale": 0.2664531171321869
+    },
+    "route": "tracks/tomb_R02/route.json",
+    "length": 4020.84,
+    "start": [
+      588.8042,
+      115.2731,
+      -418.517
+    ],
+    "startYaw": -3.13655
+  },
+  {
+    "card": "tracks/tomb_R03/card.png",
+    "thumb": "tracks/tomb_R03/thumb.png",
+    "minimap": "tracks/tomb_R03/minimap.png",
+    "music": "tracks/tomb_R03/music.ogg",
+    "scene": "tracks/tomb_R03/track.gltf",
+    "sky": "tracks/tomb_R03/sky.gltf",
+    "id": "tomb_R03",
+    "theme": "墓地",
+    "name": "墓地 骷髅探险",
+    "difficulty": 4,
+    "accent": "#0c035c",
+    "skyColor": "#0c035c",
+    "fogColor": "#0c035c",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 424.8181457519531,
+      "centerY": 838.9899291992188,
+      "scale": 0.16486307978630066
+    },
+    "route": "tracks/tomb_R03/route.json",
+    "length": 5303.13,
+    "start": [
+      637.9569,
+      94.6167,
+      -87.7116
+    ],
+    "startYaw": -1.55391
+  },
+  {
+    "card": "tracks/village_C01/card.png",
+    "thumb": "tracks/village_C01/thumb.png",
+    "minimap": "tracks/village_C01/minimap.png",
+    "music": "tracks/village_C01/music.ogg",
+    "scene": "tracks/village_C01/track.gltf",
+    "sky": "tracks/village_C01/sky.gltf",
+    "id": "village_C01",
+    "theme": "城镇",
+    "name": "城镇 手指（道具）",
+    "difficulty": 3,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 259.28570556640625,
+      "centerY": 356.45465087890625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/village_C01/route.json",
+    "length": 2032.55,
+    "start": [
+      119.2628,
+      8.578,
+      -335.8323
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/village_I01/card.png",
+    "thumb": "tracks/village_I01/thumb.png",
+    "minimap": "tracks/village_I01/minimap.png",
+    "music": "tracks/village_I01/music.ogg",
+    "scene": "tracks/village_I01/track.gltf",
+    "sky": "tracks/village_I01/sky.gltf",
+    "id": "village_I01",
+    "theme": "城镇",
+    "name": "城镇 钟楼",
+    "difficulty": 2,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 326.08392333984375,
+      "centerY": 484.8663635253906,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/village_I01/route.json",
+    "length": 2141.31,
+    "start": [
+      311.9213,
+      13.293,
+      -152.807
+    ],
+    "startYaw": -1.5708
+  },
+  {
+    "card": "tracks/village_I02/card.png",
+    "thumb": "tracks/village_I02/thumb.png",
+    "minimap": "tracks/village_I02/minimap.png",
+    "music": "tracks/village_I02/music.ogg",
+    "scene": "tracks/village_I02/track.gltf",
+    "sky": "tracks/village_I02/sky.gltf",
+    "id": "village_I02",
+    "theme": "城镇",
+    "name": "城镇 手指",
+    "difficulty": 3,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 259.28570556640625,
+      "centerY": 356.45465087890625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/village_I02/route.json",
+    "length": 2032.73,
+    "start": [
+      119.2628,
+      8.578,
+      -335.8323
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/village_I03/card.png",
+    "thumb": "tracks/village_I03/thumb.png",
+    "minimap": "tracks/village_I03/minimap.png",
+    "music": "tracks/village_I03/music.ogg",
+    "scene": "tracks/village_I03/track.gltf",
+    "sky": "tracks/village_I03/sky.gltf",
+    "id": "village_I03",
+    "theme": "城镇",
+    "name": "城镇 环道",
+    "difficulty": 1,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 300.123291015625,
+      "centerY": 545.2476196289062,
+      "scale": 0.255800724029541
+    },
+    "route": "tracks/village_I03/route.json",
+    "length": 2220.55,
+    "start": [
+      399.9915,
+      47.9004,
+      -672.9608
+    ],
+    "startYaw": 0.00021
+  },
+  {
+    "card": "tracks/village_I04/card.png",
+    "thumb": "tracks/village_I04/thumb.png",
+    "minimap": "tracks/village_I04/minimap.png",
+    "music": "tracks/village_I04/music.ogg",
+    "scene": "tracks/village_I04/track.gltf",
+    "sky": "tracks/village_I04/sky.gltf",
+    "id": "village_I04",
+    "theme": "城镇",
+    "name": "城镇 运河",
+    "difficulty": 1,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 447.5544128417969,
+      "centerY": 311.0849304199219,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/village_I04/route.json",
+    "length": 1666.98,
+    "start": [
+      394.8353,
+      15.8463,
+      -481.0595
+    ],
+    "startYaw": 1.57076
+  },
+  {
+    "card": "tracks/village_I05/card.png",
+    "thumb": "tracks/village_I05/thumb.png",
+    "minimap": "tracks/village_I05/minimap.png",
+    "music": "tracks/village_I05/music.ogg",
+    "scene": "tracks/village_I05/track.gltf",
+    "sky": "tracks/village_I05/sky.gltf",
+    "id": "village_I05",
+    "theme": "城镇",
+    "name": "城镇 水路",
+    "difficulty": 2,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 816.4298095703125,
+      "centerY": 404.9577941894531,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/village_I05/route.json",
+    "length": 2005.86,
+    "start": [
+      482.9518,
+      26.9152,
+      -467.4062
+    ],
+    "startYaw": 3.14155
+  },
+  {
+    "card": "tracks/village_I06/card.png",
+    "thumb": "tracks/village_I06/thumb.png",
+    "minimap": "tracks/village_I06/minimap.png",
+    "music": "tracks/village_I06/music.ogg",
+    "scene": "tracks/village_I06/track.gltf",
+    "sky": "tracks/village_I06/sky.gltf",
+    "id": "village_I06",
+    "theme": "城镇",
+    "name": "城镇 喷泉广场",
+    "difficulty": 3,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 304.8296203613281,
+      "centerY": 551.8919677734375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/village_I06/route.json",
+    "length": 2083.87,
+    "start": [
+      364.1411,
+      268.809,
+      -384.8788
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/village_I07/card.png",
+    "thumb": "tracks/village_I07/thumb.png",
+    "minimap": "tracks/village_I07/minimap.png",
+    "music": "tracks/village_I07/music.ogg",
+    "scene": "tracks/village_I07/track.gltf",
+    "sky": "tracks/village_I07/sky.gltf",
+    "id": "village_I07",
+    "theme": "城镇",
+    "name": "城镇 水坝上的对决",
+    "difficulty": 2,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 655.8271484375,
+      "centerY": 509.19866943359375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/village_I07/route.json",
+    "length": 2532.27,
+    "start": [
+      700.8199,
+      25.3129,
+      -198.578
+    ],
+    "startYaw": -1.57076
+  },
+  {
+    "card": "tracks/village_I08/card.png",
+    "thumb": "tracks/village_I08/thumb.png",
+    "minimap": "tracks/village_I08/minimap.png",
+    "music": "tracks/village_I08/music.ogg",
+    "scene": "tracks/village_I08/track.gltf",
+    "sky": "tracks/village_I08/sky.gltf",
+    "id": "village_I08",
+    "theme": "城镇",
+    "name": "城镇 破碎钟楼",
+    "difficulty": 2,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 326.08392333984375,
+      "centerY": 484.8560791015625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/village_I08/route.json",
+    "length": 2141.66,
+    "start": [
+      311.4678,
+      13.293,
+      -152.8059
+    ],
+    "startYaw": -1.56847
+  },
+  {
+    "card": "tracks/village_I12/card.png",
+    "thumb": "tracks/village_I12/thumb.png",
+    "minimap": "tracks/village_I12/minimap.png",
+    "music": "tracks/village_I12/music.ogg",
+    "scene": "tracks/village_I12/track.gltf",
+    "sky": "tracks/village_I12/sky.gltf",
+    "id": "village_I12",
+    "theme": "城镇",
+    "name": "[奔跑车手]城镇 运河",
+    "difficulty": 2,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 447.5544128417969,
+      "centerY": 311.0816345214844,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/village_I12/route.json",
+    "length": 1667.01,
+    "start": [
+      394.8353,
+      15.8463,
+      -481.0595
+    ],
+    "startYaw": 1.57076
+  },
+  {
+    "card": "tracks/village_R02/card.png",
+    "thumb": "tracks/village_R02/thumb.png",
+    "minimap": "tracks/village_R02/minimap.png",
+    "music": "tracks/village_R02/music.ogg",
+    "scene": "tracks/village_R02/track.gltf",
+    "sky": "tracks/village_R02/sky.gltf",
+    "id": "village_R02",
+    "theme": "城镇",
+    "name": "城镇 手指2",
+    "difficulty": 4,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 382.3142395019531,
+      "centerY": 499.2418518066406,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/village_R02/route.json",
+    "length": 3973.05,
+    "start": [
+      522.2712,
+      8.578,
+      -636.8984
+    ],
+    "startYaw": -8e-05
+  },
+  {
+    "card": "tracks/village_R03/card.png",
+    "thumb": "tracks/village_R03/thumb.png",
+    "minimap": "tracks/village_R03/minimap.png",
+    "music": "tracks/village_R03/music.ogg",
+    "scene": "tracks/village_R03/track.gltf",
+    "sky": "tracks/village_R03/sky.gltf",
+    "id": "village_R03",
+    "theme": "城镇",
+    "name": "城镇 公路",
+    "difficulty": 4,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 573.4619750976562,
+      "centerY": 769.3147583007812,
+      "scale": 0.18783369660377502
+    },
+    "route": "tracks/village_R03/route.json",
+    "length": 5317.08,
+    "start": [
+      215.7831,
+      27.3094,
+      -608.1755
+    ],
+    "startYaw": -3.14038
+  },
+  {
+    "card": "tracks/village_R04/card.png",
+    "thumb": "tracks/village_R04/thumb.png",
+    "minimap": "tracks/village_R04/minimap.png",
+    "music": "tracks/village_R04/music.ogg",
+    "scene": "tracks/village_R04/track.gltf",
+    "sky": "tracks/village_R04/sky.gltf",
+    "id": "village_R04",
+    "theme": "城镇",
+    "name": "城镇 万里长城赛道",
+    "difficulty": 4,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 579.9559326171875,
+      "centerY": 567.8463134765625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/village_R04/route.json",
+    "length": 3894.55,
+    "start": [
+      274.1748,
+      31.6749,
+      -411.0373
+    ],
+    "startYaw": -3.13713
+  },
+  {
+    "card": "tracks/village_R05/card.png",
+    "thumb": "tracks/village_R05/thumb.png",
+    "minimap": "tracks/village_R05/minimap.png",
+    "music": "tracks/village_R05/music.ogg",
+    "scene": "tracks/village_R05/track.gltf",
+    "sky": "tracks/village_R05/sky.gltf",
+    "id": "village_R05",
+    "theme": "城镇",
+    "name": "城镇 极限竞技场",
+    "difficulty": 3,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 601.635986328125,
+      "centerY": 561.5123901367188,
+      "scale": 0.28484317660331726
+    },
+    "route": "tracks/village_R05/route.json",
+    "length": 3723.43,
+    "start": [
+      589.6437,
+      27.3183,
+      -729.7825
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/village_R06/card.png",
+    "thumb": "tracks/village_R06/thumb.png",
+    "minimap": "tracks/village_R06/minimap.png",
+    "music": "tracks/village_R06/music.ogg",
+    "scene": "tracks/village_R06/track.gltf",
+    "sky": "tracks/village_R06/sky.gltf",
+    "id": "village_R06",
+    "theme": "城镇",
+    "name": "城镇 高速公路2",
+    "difficulty": 2,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 631.4988403320312,
+      "centerY": 744.7252807617188,
+      "scale": 0.1448521763086319
+    },
+    "route": "tracks/village_R06/route.json",
+    "length": 3654.26,
+    "start": [
+      499.7101,
+      46.8498,
+      -1137.7358
+    ],
+    "startYaw": 2.81683
+  },
+  {
+    "card": "tracks/village_R07/card.png",
+    "thumb": "tracks/village_R07/thumb.png",
+    "minimap": "tracks/village_R07/minimap.png",
+    "music": "tracks/village_R07/music.ogg",
+    "scene": "tracks/village_R07/track.gltf",
+    "sky": "tracks/village_R07/sky.gltf",
+    "id": "village_R07",
+    "theme": "城镇",
+    "name": "城镇 命运之桥",
+    "difficulty": 3,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 347.57183837890625,
+      "centerY": 625.3704833984375,
+      "scale": 0.2518192231655121
+    },
+    "route": "tracks/village_R07/route.json",
+    "length": 4689.54,
+    "start": [
+      131.0009,
+      119.811,
+      -622.3354
+    ],
+    "startYaw": 0.00046
+  },
+  {
+    "card": "tracks/village_R08/card.png",
+    "thumb": "tracks/village_R08/thumb.png",
+    "minimap": "tracks/village_R08/minimap.png",
+    "music": "tracks/village_R08/music.ogg",
+    "scene": "tracks/village_R08/track.gltf",
+    "sky": "tracks/village_R08/sky.gltf",
+    "id": "village_R08",
+    "theme": "城镇",
+    "name": "城镇 申城环道",
+    "difficulty": 3,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 619.112548828125,
+      "centerY": 617.30810546875,
+      "scale": 0.29513731598854065
+    },
+    "route": "tracks/village_R08/route.json",
+    "length": 3573.06,
+    "start": [
+      515.1324,
+      0.0,
+      -691.3074
+    ],
+    "startYaw": 2.82043
+  },
+  {
+    "card": "tracks/village_R09/card.png",
+    "thumb": "tracks/village_R09/thumb.png",
+    "minimap": "tracks/village_R09/minimap.png",
+    "music": "tracks/village_R09/music.ogg",
+    "scene": "tracks/village_R09/track.gltf",
+    "sky": "tracks/village_R09/sky.gltf",
+    "id": "village_R09",
+    "theme": "城镇",
+    "name": "城镇 灵岩环道",
+    "difficulty": 2,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 510.8235168457031,
+      "centerY": 965.1630249023438,
+      "scale": 0.19724610447883606
+    },
+    "route": "tracks/village_R09/route.json",
+    "length": 4123.57,
+    "start": [
+      821.457,
+      15.0,
+      -1277.0822
+    ],
+    "startYaw": 3.14097
+  },
+  {
+    "card": "tracks/village_R10/card.png",
+    "thumb": "tracks/village_R10/thumb.png",
+    "minimap": "tracks/village_R10/minimap.png",
+    "music": "tracks/village_R10/music.ogg",
+    "scene": "tracks/village_R10/track.gltf",
+    "sky": "tracks/village_R10/sky.gltf",
+    "id": "village_R10",
+    "theme": "城镇",
+    "name": "城镇 破碎手指",
+    "difficulty": 3,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 259.28570556640625,
+      "centerY": 356.45465087890625,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/village_R10/route.json",
+    "length": 2032.73,
+    "start": [
+      119.2628,
+      8.578,
+      -335.8323
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/village_R12/card.png",
+    "thumb": "tracks/village_R12/thumb.png",
+    "minimap": "tracks/village_R12/minimap.png",
+    "music": "tracks/village_R12/music.ogg",
+    "scene": "tracks/village_R12/track.gltf",
+    "sky": "tracks/village_R12/sky.gltf",
+    "id": "village_R12",
+    "theme": "城镇",
+    "name": "城镇 南山",
+    "difficulty": 2,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 740.2407836914062,
+      "centerY": 725.18603515625,
+      "scale": 0.17263968288898468
+    },
+    "route": "tracks/village_R12/route.json",
+    "length": 4142.5,
+    "start": [
+      275.0361,
+      34.9997,
+      -542.0437
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/wkc_R01/card.png",
+    "thumb": "tracks/wkc_R01/thumb.png",
+    "minimap": "tracks/wkc_R01/minimap.png",
+    "music": "tracks/wkc_R01/music.ogg",
+    "scene": "tracks/wkc_R01/track.gltf",
+    "sky": "tracks/wkc_R01/sky.gltf",
+    "id": "wkc_R01",
+    "theme": "WKC",
+    "name": "WKC 狮城狂飙",
+    "difficulty": 2,
+    "accent": "#142071",
+    "skyColor": "#142071",
+    "fogColor": "#142071",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 561.34521484375,
+      "centerY": 568.8126220703125,
+      "scale": 0.258316308259964
+    },
+    "route": "tracks/wkc_R01/route.json",
+    "length": 4565.74,
+    "start": [
+      967.0,
+      15.2887,
+      -677.238
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/wkc_R03/card.png",
+    "thumb": "tracks/wkc_R03/thumb.png",
+    "minimap": "tracks/wkc_R03/minimap.png",
+    "music": "tracks/wkc_R03/music.ogg",
+    "scene": "tracks/wkc_R03/track.gltf",
+    "sky": "tracks/wkc_R03/sky.gltf",
+    "id": "wkc_R03",
+    "theme": "WKC",
+    "name": "WKC 申城环道",
+    "difficulty": 3,
+    "accent": "#ffffff",
+    "skyColor": "#ffffff",
+    "fogColor": "#ffffff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 619.112548828125,
+      "centerY": 617.30810546875,
+      "scale": 0.29513731598854065
+    },
+    "route": "tracks/wkc_R03/route.json",
+    "length": 3573.06,
+    "start": [
+      515.1324,
+      0.0,
+      -691.3074
+    ],
+    "startYaw": 2.8246
+  },
+  {
+    "card": "tracks/wkc_R04/card.png",
+    "thumb": "tracks/wkc_R04/thumb.png",
+    "minimap": "tracks/wkc_R04/minimap.png",
+    "music": "tracks/wkc_R04/music.ogg",
+    "scene": "tracks/wkc_R04/track.gltf",
+    "sky": "tracks/wkc_R04/sky.gltf",
+    "id": "wkc_R04",
+    "theme": "WKC",
+    "name": "WKC 灵岩环道",
+    "difficulty": 2,
+    "accent": "#ffffff",
+    "skyColor": "#ffffff",
+    "fogColor": "#ffffff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 511.1307678222656,
+      "centerY": 965.1598510742188,
+      "scale": 0.19724395871162415
+    },
+    "route": "tracks/wkc_R04/route.json",
+    "length": 4124.06,
+    "start": [
+      821.4715,
+      14.9973,
+      -1270.4561
+    ],
+    "startYaw": 3.13992
+  },
+  {
+    "card": "tracks/wkc_R05/card.png",
+    "thumb": "tracks/wkc_R05/thumb.png",
+    "minimap": "tracks/wkc_R05/minimap.png",
+    "music": "tracks/wkc_R05/music.ogg",
+    "scene": "tracks/wkc_R05/track.gltf",
+    "sky": "tracks/wkc_R05/sky.gltf",
+    "id": "wkc_R05",
+    "theme": "WKC",
+    "name": "WKC 英特拉格斯",
+    "difficulty": 4,
+    "accent": "#142071",
+    "skyColor": "#142071",
+    "fogColor": "#142071",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 555.3546752929688,
+      "centerY": 610.0271606445312,
+      "scale": 0.2275233417749405
+    },
+    "route": "tracks/wkc_R05/route.json",
+    "length": 4097.33,
+    "start": [
+      716.4974,
+      27.9108,
+      -270.7078
+    ],
+    "startYaw": 1.57105
+  },
+  {
+    "card": "tracks/wkc_R06/card.png",
+    "thumb": "tracks/wkc_R06/thumb.png",
+    "minimap": "tracks/wkc_R06/minimap.png",
+    "music": "tracks/wkc_R06/music.ogg",
+    "scene": "tracks/wkc_R06/track.gltf",
+    "sky": "tracks/wkc_R06/sky.gltf",
+    "id": "wkc_R06",
+    "theme": "WKC",
+    "name": "WKC 力宝环道",
+    "difficulty": 4,
+    "accent": "#5f7887",
+    "skyColor": "#5f7887",
+    "fogColor": "#5f7887",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 379.9234313964844,
+      "centerY": 971.8626098632812,
+      "scale": 0.18547643721103668
+    },
+    "route": "tracks/wkc_R06/route.json",
+    "length": 4420.04,
+    "start": [
+      181.6208,
+      15.0,
+      -1293.6459
+    ],
+    "startYaw": -3.13947
+  },
+  {
+    "card": "tracks/wkc_R07/card.png",
+    "thumb": "tracks/wkc_R07/thumb.png",
+    "minimap": "tracks/wkc_R07/minimap.png",
+    "music": "tracks/wkc_R07/music.ogg",
+    "scene": "tracks/wkc_R07/track.gltf",
+    "sky": "tracks/wkc_R07/sky.gltf",
+    "id": "wkc_R07",
+    "theme": "WKC",
+    "name": "WKC 铃鹿赛道",
+    "difficulty": 3,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 494.1044616699219,
+      "centerY": 598.5283203125,
+      "scale": 0.27830877900123596
+    },
+    "route": "tracks/wkc_R07/route.json",
+    "length": 2850.8,
+    "start": [
+      844.6097,
+      9.6634,
+      -613.1568
+    ],
+    "startYaw": 0.57618
+  },
+  {
+    "card": "tracks/wkc_R09/card.png",
+    "thumb": "tracks/wkc_R09/thumb.png",
+    "minimap": "tracks/wkc_R09/minimap.png",
+    "music": "tracks/wkc_R09/music.ogg",
+    "scene": "tracks/wkc_R09/track.gltf",
+    "sky": "tracks/wkc_R09/sky.gltf",
+    "id": "wkc_R09",
+    "theme": "WKC",
+    "name": "WKC 阿尔伯特公园",
+    "difficulty": 2,
+    "accent": "#ffffff",
+    "skyColor": "#ffffff",
+    "fogColor": "#ffffff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 740.0508422851562,
+      "centerY": 465.34979248046875,
+      "scale": 0.1791759431362152
+    },
+    "route": "tracks/wkc_R09/route.json",
+    "length": 3520.96,
+    "start": [
+      869.7951,
+      -0.0004,
+      -187.3931
+    ],
+    "startYaw": -1.57251
+  },
+  {
+    "card": "tracks/world_I01/card.png",
+    "thumb": "tracks/world_I01/thumb.png",
+    "minimap": "tracks/world_I01/minimap.png",
+    "music": "tracks/world_I01/music.ogg",
+    "scene": "tracks/world_I01/track.gltf",
+    "sky": "tracks/world_I01/sky.gltf",
+    "id": "world_I01",
+    "theme": "世界",
+    "name": "环游世界 巴黎风情",
+    "difficulty": 2,
+    "accent": "#ffe0b8",
+    "skyColor": "#ffe0b8",
+    "fogColor": "#ffe0b8",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 915.454345703125,
+      "centerY": 710.9668579101562,
+      "scale": 0.2174481600522995
+    },
+    "route": "tracks/world_I01/route.json",
+    "length": 3480.45,
+    "start": [
+      958.4873,
+      13.1152,
+      -215.9991
+    ],
+    "startYaw": 1.56705
+  },
+  {
+    "card": "tracks/world_I02/card.png",
+    "thumb": "tracks/world_I02/thumb.png",
+    "minimap": "tracks/world_I02/minimap.png",
+    "music": "tracks/world_I02/music.ogg",
+    "scene": "tracks/world_I02/track.gltf",
+    "sky": "tracks/world_I02/sky.gltf",
+    "id": "world_I02",
+    "theme": "世界",
+    "name": "环游世界 伦敦夜色",
+    "difficulty": 2,
+    "accent": "#142071",
+    "skyColor": "#142071",
+    "fogColor": "#142071",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 407.9636535644531,
+      "centerY": 499.23583984375,
+      "scale": 0.30000001192092896
+    },
+    "route": "tracks/world_I02/route.json",
+    "length": 1959.53,
+    "start": [
+      137.0,
+      30.0101,
+      -495.9541
+    ],
+    "startYaw": 0.0
+  },
+  {
+    "card": "tracks/world_I03/card.png",
+    "thumb": "tracks/world_I03/thumb.png",
+    "minimap": "tracks/world_I03/minimap.png",
+    "music": "tracks/world_I03/music.ogg",
+    "scene": "tracks/world_I03/track.gltf",
+    "sky": "tracks/world_I03/sky.gltf",
+    "id": "world_I03",
+    "theme": "世界",
+    "name": "环游世界 希腊假日",
+    "difficulty": 2,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 20.0,
+    "minimapProjection": {
+      "centerX": 460.4945373535156,
+      "centerY": 552.5,
+      "scale": 0.226484015583992
+    },
+    "route": "tracks/world_I03/route.json",
+    "length": 3020.2,
+    "start": [
+      349.9999,
+      49.9996,
+      -75.0
+    ],
+    "startYaw": 1.5708
+  },
+  {
+    "card": "tracks/world_I04/card.png",
+    "thumb": "tracks/world_I04/thumb.png",
+    "minimap": "tracks/world_I04/minimap.png",
+    "music": "tracks/world_I04/music.ogg",
+    "scene": "tracks/world_I04/track.gltf",
+    "sky": "tracks/world_I04/sky.gltf",
+    "id": "world_I04",
+    "theme": "世界",
+    "name": "[奔跑车手]环游世界 希腊假日",
+    "difficulty": 3,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 20.0,
+    "minimapProjection": {
+      "centerX": 460.4945373535156,
+      "centerY": 552.5,
+      "scale": 0.226484015583992
+    },
+    "route": "tracks/world_I04/route.json",
+    "length": 3020.2,
+    "start": [
+      349.9999,
+      49.9996,
+      -75.0
+    ],
+    "startYaw": 1.5708
+  },
+  {
+    "card": "tracks/world_I05/card.png",
+    "thumb": "tracks/world_I05/thumb.png",
+    "minimap": "tracks/world_I05/minimap.png",
+    "music": "tracks/world_I05/music.ogg",
+    "scene": "tracks/world_I05/track.gltf",
+    "sky": "tracks/world_I05/sky.gltf",
+    "id": "world_I05",
+    "theme": "世界",
+    "name": "环游世界 巴西体育场",
+    "difficulty": 2,
+    "accent": "#abedda",
+    "skyColor": "#abedda",
+    "fogColor": "#abedda",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 635.0,
+      "centerY": 509.8052978515625,
+      "scale": 0.2505050599575043
+    },
+    "route": "tracks/world_I05/route.json",
+    "length": 3086.5,
+    "start": [
+      1040.0,
+      100.0,
+      -660.0
+    ],
+    "startYaw": 0.0
+  },
+  {
+    "card": "tracks/world_R03/card.png",
+    "thumb": "tracks/world_R03/thumb.png",
+    "minimap": "tracks/world_R03/minimap.png",
+    "music": "tracks/world_R03/music.ogg",
+    "scene": "tracks/world_R03/track.gltf",
+    "sky": "tracks/world_R03/sky.gltf",
+    "id": "world_R03",
+    "theme": "世界",
+    "name": "环游世界 意大利之旅",
+    "difficulty": 3,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 640.46533203125,
+      "centerY": 613.192138671875,
+      "scale": 0.2440779060125351
+    },
+    "route": "tracks/world_R03/route.json",
+    "length": 3811.48,
+    "start": [
+      208.8709,
+      41.1371,
+      -533.851
+    ],
+    "startYaw": 3.14159
+  },
+  {
+    "card": "tracks/world_R04/card.png",
+    "thumb": "tracks/world_R04/thumb.png",
+    "minimap": "tracks/world_R04/minimap.png",
+    "music": "tracks/world_R04/music.ogg",
+    "scene": "tracks/world_R04/track.gltf",
+    "sky": "tracks/world_R04/sky.gltf",
+    "id": "world_R04",
+    "theme": "世界",
+    "name": "环游世界 环球赛道",
+    "difficulty": 2,
+    "accent": "#b8e0ff",
+    "skyColor": "#b8e0ff",
+    "fogColor": "#b8e0ff",
+    "halfWidth": 26.0,
+    "minimapProjection": {
+      "centerX": 900.0,
+      "centerY": 750.0,
+      "scale": 0.2610526382923126
+    },
+    "route": "tracks/world_R04/route.json",
+    "length": 2631.26,
+    "start": [
+      1090.0,
+      50.0,
+      -1018.9999
+    ],
+    "startYaw": -1.5708
+  },
+  {
+    "card": "tracks/world_R05/card.png",
+    "thumb": "tracks/world_R05/thumb.png",
+    "minimap": "tracks/world_R05/minimap.png",
+    "music": "tracks/world_R05/music.ogg",
+    "scene": "tracks/world_R05/track.gltf",
+    "sky": "tracks/world_R05/sky.gltf",
+    "id": "world_R05",
+    "theme": "世界",
+    "name": "环游世界 巴黎铁塔",
+    "difficulty": 3,
+    "accent": "#ffe0b8",
+    "skyColor": "#ffe0b8",
+    "fogColor": "#ffe0b8",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 923.0371704101562,
+      "centerY": 774.2789916992188,
+      "scale": 0.14786025881767273
+    },
+    "route": "tracks/world_R05/route.json",
+    "length": 6446.07,
+    "start": [
+      449.1834,
+      778.9796,
+      -169.4191
+    ],
+    "startYaw": 3.12759
+  },
+  {
+    "card": "tracks/world_R10/card.png",
+    "thumb": "tracks/world_R10/thumb.png",
+    "minimap": "tracks/world_R10/minimap.png",
+    "music": "tracks/world_R10/music.ogg",
+    "scene": "tracks/world_R10/track.gltf",
+    "sky": "tracks/world_R10/sky.gltf",
+    "id": "world_R10",
+    "theme": "世界",
+    "name": "环游世界 迪拜富人区",
+    "difficulty": 3,
+    "accent": "#2057b3",
+    "skyColor": "#2057b3",
+    "fogColor": "#2057b3",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 580.0,
+      "centerY": 565.270263671875,
+      "scale": 0.23846153914928436
+    },
+    "route": "tracks/world_R10/route.json",
+    "length": 4204.88,
+    "start": [
+      904.6122,
+      65.0,
+      -458.6437
+    ],
+    "startYaw": -2.4966
   }
 ]

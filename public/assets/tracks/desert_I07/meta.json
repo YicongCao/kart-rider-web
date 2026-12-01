@@ -1,0 +1,29 @@
+{
+  "card": "tracks/desert_I07/card.png",
+  "thumb": "tracks/desert_I07/thumb.png",
+  "minimap": "tracks/desert_I07/minimap.png",
+  "music": "tracks/desert_I07/music.ogg",
+  "scene": "tracks/desert_I07/track.gltf",
+  "sky": "tracks/desert_I07/sky.gltf",
+  "id": "desert_I07",
+  "theme": "沙漠",
+  "name": "沙漠 秘密水渠",
+  "difficulty": 2,
+  "accent": "#d69242",
+  "skyColor": "#f0bd7d",
+  "fogColor": "#d9b37e",
+  "halfWidth": 17.5,
+  "minimapProjection": {
+    "centerX": 472.9096374511719,
+    "centerY": 397.8508605957031,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/desert_I07/route.json",
+  "length": 2052.16,
+  "start": [
+    412.0426,
+    52.4399,
+    -633.741
+  ],
+  "startYaw": 1.56093
+}

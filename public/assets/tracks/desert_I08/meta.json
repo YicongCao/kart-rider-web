@@ -1,0 +1,29 @@
+{
+  "card": "tracks/desert_I08/card.png",
+  "thumb": "tracks/desert_I08/thumb.png",
+  "minimap": "tracks/desert_I08/minimap.png",
+  "music": "tracks/desert_I08/music.ogg",
+  "scene": "tracks/desert_I08/track.gltf",
+  "sky": "tracks/desert_I08/sky.gltf",
+  "id": "desert_I08",
+  "theme": "沙漠",
+  "name": "沙漠 战场II",
+  "difficulty": 2,
+  "accent": "#d69242",
+  "skyColor": "#f0bd7d",
+  "fogColor": "#d9b37e",
+  "halfWidth": 17.5,
+  "minimapProjection": {
+    "centerX": 413.8299560546875,
+    "centerY": 441.020751953125,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/desert_I08/route.json",
+  "length": 2124.62,
+  "start": [
+    386.2318,
+    42.884,
+    -695.0
+  ],
+  "startYaw": 1.5708
+}

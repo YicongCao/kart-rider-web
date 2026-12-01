@@ -10,6 +10,7 @@ from pathlib import Path
 import io
 import json
 import os
+import re
 import tempfile
 import numpy as np
 from PIL import Image
@@ -86,6 +87,15 @@ def convert(src, out, base, roots, shared):
     if rd.pos != len(rd.data):
         raise ValueError(f'{src.name}: {len(rd.data)-rd.pos} trailing bytes @ {rd.pos:#x}')
     groups = defaultdict(list); seen = set(); movable_count = 0; degenerate = 0; empty = 0
+    # These three source scenes consist of Object*/Plane*/Box* batches, not RoadObj*
+    # subtrees. Their road and guard-rail materials still identify the actual triangles.
+    anonymous_road_materials = {
+        'track_castle_I01': r'^(road_(01|07)_j|side_(03|05)_j|ad_fence_[abc])$',
+        'track_nemo_I01': r'^bk_(.*road.*|.*fence.*|sidefen_ss)$',
+        'track_wkc_R05': r'^((wkc|r)_road\\d+_t|wkc_fence\\d+_t|f1_fence04_t|v_f1_fence|wkc_side_t01|ad_fence_[abc])$',
+    }
+    road_material = anonymous_road_materials.get(src.parent.name) if base == 'track' else None
+    invalid_meshes = []
     def visit(n, parent, slots, road, movable=False):
         nonlocal degenerate, empty, movable_count
         if movable and id(n) in seen:
@@ -106,6 +116,10 @@ def convert(src, out, base, roots, shared):
             p, normals, uv, col, ix = geometry(n)
             if not len(p) or ix.size < 3:
                 empty += 1
+            elif not (np.isfinite(m).all() and np.isfinite(p).all() and np.isfinite(normals).all() and np.isfinite(uv).all()):
+                # The source contains non-renderable NaNs (e.g. hidden booster/water nodes).
+                # Never poison bounds for the rest of the material batch.
+                invalid_meshes.append(n.get('name', ''))
             else:
                 if ix.size % 3 or ix.max() >= len(p): raise ValueError(f"bad triangle indices: {n['name']}")
                 linear = m[:3,:3]; det = np.linalg.det(linear)
@@ -116,7 +130,8 @@ def convert(src, out, base, roots, shared):
                 pos = np.asarray(p) @ linear.T + m[:3,3]; ns = np.asarray(normals) @ nm.T
                 lens = np.linalg.norm(ns,axis=1); ns[lens < 1e-10] = (0,1,0); ns /= np.where(lens < 1e-10,1,lens)[:,None]
                 if det < 0: ix = ix.reshape(-1,3)[:,[0,2,1]].ravel()
-                groups[state+(col is not None,)].append((pos,ns,uv,col,ix,road and not movable))
+                traversable = road or bool(road_material and re.fullmatch(road_material, (tex or '').lower()))
+                groups[state+(col is not None,)].append((pos,ns,uv,col,ix,traversable and not movable))
                 if movable: movable_count += 1
         for c in n.get('children', []): visit(c['value'],m,state,road,movable)
     initial = (None,2,None,0,0xffffffff)
@@ -165,7 +180,7 @@ def convert(src, out, base, roots, shared):
     if not gl['meshes'] or not gl['images']:raise ValueError(f'{src.name}: empty scene or zero textures')
     gl['buffers']=[{'uri':base+'.bin','byteLength':len(buf)}]
     (out/(base+'.bin')).write_bytes(buf);(out/(base+'.gltf')).write_text(json.dumps(gl,separators=(',',':'),allow_nan=False))
-    report={'meshGroups':len(groups),'textures':len(textures),'binBytes':len(buf),'singularTransforms':degenerate,'skippedEmptyMeshes':empty,'movableMeshes':movable_count,'missingTextures':sorted(missing)}
+    report={'meshGroups':len(groups),'textures':len(textures),'binBytes':len(buf),'singularTransforms':degenerate,'skippedEmptyMeshes':empty,'nonFiniteMeshes':invalid_meshes,'movableMeshes':movable_count,'missingTextures':sorted(missing)}
     if base=='track':
         (out/'track_meta.json').write_text(json.dumps(metadata(root),separators=(',',':'),allow_nan=False))
     return report

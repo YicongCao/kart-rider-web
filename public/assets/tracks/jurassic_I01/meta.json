@@ -1,0 +1,29 @@
+{
+  "card": "tracks/jurassic_I01/card.png",
+  "thumb": "tracks/jurassic_I01/thumb.png",
+  "minimap": "tracks/jurassic_I01/minimap.png",
+  "music": "tracks/jurassic_I01/music.ogg",
+  "scene": "tracks/jurassic_I01/track.gltf",
+  "sky": "tracks/jurassic_I01/sky.gltf",
+  "id": "jurassic_I01",
+  "theme": "侏罗纪",
+  "name": "侏罗纪 进击的恐龙村",
+  "difficulty": 3,
+  "accent": "#b8e0ff",
+  "skyColor": "#b8e0ff",
+  "fogColor": "#b8e0ff",
+  "halfWidth": 17.5,
+  "minimapProjection": {
+    "centerX": 422.49761962890625,
+    "centerY": 432.01593017578125,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/jurassic_I01/route.json",
+  "length": 2413.19,
+  "start": [
+    80.0,
+    10.0,
+    -339.4374
+  ],
+  "startYaw": 3.14159
+}

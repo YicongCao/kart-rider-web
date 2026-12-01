@@ -1,0 +1,29 @@
+{
+  "card": "tracks/ice_R03/card.png",
+  "thumb": "tracks/ice_R03/thumb.png",
+  "minimap": "tracks/ice_R03/minimap.png",
+  "music": "tracks/ice_R03/music.ogg",
+  "scene": "tracks/ice_R03/track.gltf",
+  "sky": "tracks/ice_R03/sky.gltf",
+  "id": "ice_R03",
+  "theme": "冰山",
+  "name": "冰河 机场跳跃",
+  "difficulty": 4,
+  "accent": "#58b7dc",
+  "skyColor": "#9fd6f2",
+  "fogColor": "#d8edf4",
+  "halfWidth": 13.5,
+  "minimapProjection": {
+    "centerX": 578.2731323242188,
+    "centerY": 857.2616577148438,
+    "scale": 0.23576612770557404
+  },
+  "route": "tracks/ice_R03/route.json",
+  "length": 4730.32,
+  "start": [
+    246.7758,
+    495.5967,
+    -1344.5342
+  ],
+  "startYaw": -1.54364
+}

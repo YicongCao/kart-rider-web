@@ -1,0 +1,21 @@
+{
+  "card": "tracks/mechanic_K03/card.png",
+  "thumb": "tracks/mechanic_K03/thumb.png",
+  "minimap": "tracks/mechanic_K03/minimap.png",
+  "music": "tracks/mechanic_K03/music.ogg",
+  "scene": "tracks/mechanic_K03/track.gltf",
+  "sky": "tracks/mechanic_K03/sky.gltf",
+  "id": "mechanic_K03",
+  "theme": "机械",
+  "name": "机械 最后决战",
+  "difficulty": 1,
+  "accent": "#a65b0a",
+  "skyColor": "#a65b0a",
+  "fogColor": "#a65b0a",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 905.9722900390625,
+    "centerY": 992.8382568359375,
+    "scale": 0.1365654170513153
+  }
+}

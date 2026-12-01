@@ -1,0 +1,29 @@
+{
+  "card": "tracks/fairy_I02/card.png",
+  "thumb": "tracks/fairy_I02/thumb.png",
+  "minimap": "tracks/fairy_I02/minimap.png",
+  "music": "tracks/fairy_I02/music.ogg",
+  "scene": "tracks/fairy_I02/track.gltf",
+  "sky": "tracks/fairy_I02/sky.gltf",
+  "id": "fairy_I02",
+  "theme": "童话",
+  "name": "童话世界 青蛙之家",
+  "difficulty": 2,
+  "accent": "#abedda",
+  "skyColor": "#abedda",
+  "fogColor": "#abedda",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 764.7984619140625,
+    "centerY": 674.489990234375,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/fairy_I02/route.json",
+  "length": 2189.49,
+  "start": [
+    576.9938,
+    122.4843,
+    -569.0467
+  ],
+  "startYaw": -2.82834
+}

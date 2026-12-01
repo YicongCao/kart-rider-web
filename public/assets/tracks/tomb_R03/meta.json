@@ -1,0 +1,29 @@
+{
+  "card": "tracks/tomb_R03/card.png",
+  "thumb": "tracks/tomb_R03/thumb.png",
+  "minimap": "tracks/tomb_R03/minimap.png",
+  "music": "tracks/tomb_R03/music.ogg",
+  "scene": "tracks/tomb_R03/track.gltf",
+  "sky": "tracks/tomb_R03/sky.gltf",
+  "id": "tomb_R03",
+  "theme": "墓地",
+  "name": "墓地 骷髅探险",
+  "difficulty": 4,
+  "accent": "#0c035c",
+  "skyColor": "#0c035c",
+  "fogColor": "#0c035c",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 424.8181457519531,
+    "centerY": 838.9899291992188,
+    "scale": 0.16486307978630066
+  },
+  "route": "tracks/tomb_R03/route.json",
+  "length": 5303.13,
+  "start": [
+    637.9569,
+    94.6167,
+    -87.7116
+  ],
+  "startYaw": -1.55391
+}

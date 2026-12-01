@@ -1,0 +1,29 @@
+{
+  "card": "tracks/village_R07/card.png",
+  "thumb": "tracks/village_R07/thumb.png",
+  "minimap": "tracks/village_R07/minimap.png",
+  "music": "tracks/village_R07/music.ogg",
+  "scene": "tracks/village_R07/track.gltf",
+  "sky": "tracks/village_R07/sky.gltf",
+  "id": "village_R07",
+  "theme": "城镇",
+  "name": "城镇 命运之桥",
+  "difficulty": 3,
+  "accent": "#54a7e8",
+  "skyColor": "#8fc4e8",
+  "fogColor": "#b9d9b6",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 347.57183837890625,
+    "centerY": 625.3704833984375,
+    "scale": 0.2518192231655121
+  },
+  "route": "tracks/village_R07/route.json",
+  "length": 4689.54,
+  "start": [
+    131.0009,
+    119.811,
+    -622.3354
+  ],
+  "startYaw": 0.00046
+}

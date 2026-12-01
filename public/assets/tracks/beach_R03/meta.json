@@ -1,0 +1,29 @@
+{
+  "card": "tracks/beach_R03/card.png",
+  "thumb": "tracks/beach_R03/thumb.png",
+  "minimap": "tracks/beach_R03/minimap.png",
+  "music": "tracks/beach_R03/music.ogg",
+  "scene": "tracks/beach_R03/track.gltf",
+  "sky": "tracks/beach_R03/sky.gltf",
+  "id": "beach_R03",
+  "theme": "滨海",
+  "name": "滨海大道 古老火车站",
+  "difficulty": 2,
+  "accent": "#9dfbfe",
+  "skyColor": "#9dfbfe",
+  "fogColor": "#9dfbfe",
+  "halfWidth": 18.0,
+  "minimapProjection": {
+    "centerX": 456.41241455078125,
+    "centerY": 472.7351379394531,
+    "scale": 0.30000001192092896
+  },
+  "route": "tracks/beach_R03/route.json",
+  "length": 2346.31,
+  "start": [
+    199.9996,
+    70.0134,
+    -349.4582
+  ],
+  "startYaw": 3.14147
+}
