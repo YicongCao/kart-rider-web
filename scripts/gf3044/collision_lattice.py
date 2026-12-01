@@ -9,6 +9,18 @@ MIN_AREA2 = Fraction(1, 10**10)
 # most half an ulp of error (the spacing just below 1 is 2**-53).
 ROUNDING = Fraction(1, 2**54)
 
+# Per exact recovery of one source face / opaque rectangle.
+MAX_LEVELS = 4096
+MAX_PROBES = 16384
+MAX_MATERIALIZED = 4096
+MAX_POLYGON_POINTS = 128
+MAX_POLYGON_STEPS = 50000
+
+
+class SearchBudgetExceeded(ValueError):
+    def __init__(self, resource):
+        super().__init__(f'search budget exhausted: {resource}')
+
 
 def turn(a, b, c):
     return (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0])
@@ -41,14 +53,18 @@ def binary_point(point):
     return tuple(map(Fraction, decode(point)))
 
 
+def uv_bands(uv, rect):
+    for axis in range(2):
+        a, b, c = (Fraction(float(pair[axis])) for pair in uv)
+        yield b-a, c-a, Fraction(rect[axis])-a, Fraction(rect[axis+2])-a
+
+
 def constraints(uv, rect):
     """Necessary integer half-planes for the *decoded* weights to be inside."""
     planes = [(-1, 0, 0), (0, -1, 0), (1, 1, SCALE)]
-    for axis in range(2):
-        a, b, c = (Fraction(float(pair[axis])) for pair in uv)
-        p, q = b-a, c-a
+    for p, q, low, high in uv_bands(uv, rect):
         if not (p or q):
-            if not rect[axis] <= a <= rect[axis+2]:
+            if not low <= 0 <= high:
                 return [(0, 0, -1)]
             continue
         # A point rounded into the rectangle could lie just outside it on
@@ -58,8 +74,8 @@ def constraints(uv, rect):
         m, n = int(p*factor), int(q*factor)
         divisor = gcd(m, n)
         unit = Fraction(SCALE*factor, divisor)
-        planes.append((m//divisor, n//divisor, floor((Fraction(rect[axis+2])-a+slack)*unit)))
-        planes.append((-m//divisor, -n//divisor, floor((a-Fraction(rect[axis])+slack)*unit)))
+        planes.append((m//divisor, n//divisor, floor((high+slack)*unit)))
+        planes.append((-m//divisor, -n//divisor, floor((-low+slack)*unit)))
     return planes
 
 
@@ -101,8 +117,12 @@ def lattice_rows(planes):
     j = (1-p*h)//q if q else 0
     limits = [(a*h+b*j, a*q-b*p, r) for a, b, r in planes]
     # Visit both ends early. Unlike a fixed set of probes this exhausts [low, high].
+    visited = 0
     while low <= high:
         for k in ((low, high) if low < high else (low,)):
+            visited += 1
+            if visited > MAX_LEVELS:
+                raise SearchBudgetExceeded('integer levels')
             lower, upper = None, None
             for level, step, limit in limits:
                 rhs = limit-level*k
@@ -131,6 +151,9 @@ def largest_common_polygon(points):
     extending it depends only on that edge and o. Enumerating every o and
     admissible next vertex covers every common strictly convex polygon.
     """
+    if len(points) > MAX_POLYGON_POINTS:
+        raise SearchBudgetExceeded('polygon points')
+    remaining = MAX_POLYGON_STEPS
     ordered = sorted(points)
     binary = {p: binary_point(p) for p in ordered}
     for i, o in enumerate(ordered[:-2]):
@@ -142,10 +165,16 @@ def largest_common_polygon(points):
         endings = {a: {} for a in others}
         for ai, a in enumerate(others):
             for b in others[ai+1:]:
+                remaining -= 1
+                if remaining < 0:
+                    raise SearchBudgetExceeded('polygon transitions')
                 triangle = turn(binary[o], binary[a], binary[b])
                 if turn(o, a, b) <= 0 or triangle <= 0:
                     continue
                 best, parent = triangle, o
+                remaining -= len(endings[a])
+                if remaining < 0:
+                    raise SearchBudgetExceeded('polygon transitions')
                 for prev, (area, _) in endings[a].items():
                     if (area+triangle > best and turn(prev, a, b) > 0 and
                             turn(binary[prev], binary[a], binary[b]) > 0):
@@ -160,43 +189,121 @@ def largest_common_polygon(points):
     return []
 
 
+def decoded_grid_interval(low, high):
+    """Invert low <= float(i/SCALE) <= high, for integers in [0, SCALE]."""
+    low, high = max(0, low), min(1, high)
+    if low > high:
+        return 1, 0
+    first, last = ceil(low*SCALE), floor(high*SCALE)
+    # Decoding is monotone, with error much smaller than one grid step. At
+    # either threshold only the nearest grid point can cross on rounding.
+    if first > 0 and Fraction((first-1)/SCALE) >= low:
+        first -= 1
+    elif Fraction(first/SCALE) < low:
+        first += 1
+    if last < SCALE and Fraction((last+1)/SCALE) <= high:
+        last += 1
+    elif Fraction(last/SCALE) > high:
+        last -= 1
+    return first, last
+
+
+def intersect_parameter(interval, base, step, low, high):
+    """Intersect integer t with the exact band low <= base+step*t <= high."""
+    if not step:
+        return interval if low <= base <= high else (1, 0)
+    if step < 0:
+        low, high, base, step = -high, -low, -base, -step
+    return max(interval[0], ceil(Fraction(low-base, step))), min(interval[1], floor(Fraction(high-base, step)))
+
+
+def run_intervals(run, bands):
+    """Necessary and sufficient parameter bounds, equal for axis-aligned runs."""
+    x, y, dx, dy, length = run
+    outer = inner = (0, length-1)
+    for p, q, low, high in bands:
+        # A fixed grid coordinate has one exact decoded value for the whole run.
+        fixed = (p*Fraction(x/SCALE) if not dx else 0) + (q*Fraction(y/SCALE) if not dy else 0)
+        low, high = low-fixed, high-fixed
+        px, qy = p if dx else 0, q if dy else 0
+        if x == y and dx == dy:
+            px, qy = px+qy, 0  # Both coordinates decode to the same binary64 value.
+        if px and qy:
+            # Two independent binary roundings can make the feasible t set
+            # disconnected. Bound it from outside and inside; never drop the fringe.
+            base, step = Fraction(px*x+qy*y, SCALE), Fraction(px*dx+qy*dy, SCALE)
+            slack = (abs(px)+abs(qy))*ROUNDING
+            outer = intersect_parameter(outer, base, step, low-slack, high+slack)
+            inner = intersect_parameter(inner, base, step, low+slack, high-slack)
+        elif px or qy:
+            coef, coord, stride = (px, x, dx) if px else (qy, y, dy)
+            lo, hi = (low/coef, high/coef) if coef > 0 else (high/coef, low/coef)
+            first, last = decoded_grid_interval(lo, hi)
+            outer = intersect_parameter(outer, coord, stride, first, last)
+            inner = intersect_parameter(inner, coord, stride, first, last)
+        elif not low <= 0 <= high:
+            return (1, 0), (1, 0)
+        if outer[0] > outer[1]:
+            break
+    return outer, inner
+
+
 def complete_lattice_polygon(uv, rect, inside):
     planes = constraints(uv, rect)
-    endpoints = set()
-    runs = []
-    for x, y, dx, dy, length in lattice_rows(planes):
-        def point(t):
-            return (x+t*dx, y+t*dy)
+    # The integer simplex already enforces nonnegative B and C. Their
+    # decoded sum still needs its own upper bound.
+    bands = [(Fraction(1), Fraction(1), 0, 1), *uv_bands(uv, rect)]
+    remaining = MAX_PROBES
 
-        first = next((t for t in range(length) if inside(decode(point(t)))), None)
-        if first is None:
+    def probe(point):
+        nonlocal remaining
+        if remaining == 0:
+            raise SearchBudgetExceeded('point probes')
+        remaining -= 1
+        return inside(decode(point))
+
+    candidates = set()
+    outer_ends = set()
+    runs = []
+    for run in lattice_rows(planes):
+        (first, last), (inner_first, inner_last) = run_intervals(run, bands)
+        if first > last:
             continue
-        last = next(t for t in range(length-1, first-1, -1) if inside(decode(point(t))))
-        start = point(first)
+        x, y, dx, dy, _ = run
+        start = (x+first*dx, y+first*dy)
+        outer_ends.update((start, (x+last*dx, y+last*dy)))
         runs.append((*start, dx, dy, last-first+1))
-        endpoints.update((start, point(last)))
-        for t in (first+1, (first+last)//2):
-            if t < last and inside(decode(point(t))):
-                endpoints.add(point(t))
-        # Check after 1, 2, 4, ... accepted lines. Recheck the final hull below.
+        offsets = {first, last, min(first+1, last), (first+last)//2}
+        if inner_first <= inner_last:
+            offsets.update((inner_first, inner_last))
+        for t in sorted(offsets):
+            point = (x+t*dx, y+t*dy)
+            if probe(point):
+                candidates.add(point)
         if len(runs) & (len(runs)-1) == 0:
-            hull = convex_hull(endpoints)
+            hull = convex_hull(candidates)
             if certified_hull(hull):
                 return [v for p in hull for v in decode(p)]
-            endpoints = set(hull)
+            candidates = set(hull)
 
-    hull = convex_hull(endpoints)
-    if len(hull) >= 3:
-        if certified_hull(hull):
-            return [v for p in hull for v in decode(p)]
-        # All certified points lie in the decimal hull expanded by a square
-        # of radius ROUNDING. Its double area bounds every decoded polygon.
-        x, y = zip(*hull)
+    hull = convex_hull(candidates)
+    if certified_hull(hull):
+        return [v for p in hull for v in decode(p)]
+    outer = convex_hull(outer_ends)
+    if len(outer) >= 3:
+        # Include unresolved rounding fringes in the area bound.
+        x, y = zip(*outer)
         span = max(x)-min(x) + max(y)-min(y)
-        upper = Fraction(area2(hull), SCALE**2) + 4*ROUNDING*span/SCALE + 8*ROUNDING**2
+        upper = Fraction(area2(outer), SCALE**2) + 4*ROUNDING*span/SCALE + 8*ROUNDING**2
         if upper > MIN_AREA2:
-            points = {(x+t*dx, y+t*dy) for x, y, dx, dy, n in runs for t in range(n)
-                      if inside(decode((x+t*dx, y+t*dy)))}
+            if sum(n for *_, n in runs) > MAX_MATERIALIZED:
+                raise SearchBudgetExceeded('run materialization')
+            points = set()
+            for x, y, dx, dy, n in runs:
+                for t in range(n):
+                    point = (x+t*dx, y+t*dy)
+                    if probe(point):
+                        points.add(point)
             polygon = largest_common_polygon(points)
             if polygon:
                 return [v for p in polygon for v in decode(p)]

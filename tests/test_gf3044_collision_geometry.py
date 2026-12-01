@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import sys
 import unittest
 
@@ -13,8 +13,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts/gf3044'))
 from collision_evidence import accessor
-from collision_alpha import clipped_polygons, normalized_weights, opaque_rectangles
-from collision_lattice import lattice_rows, largest_common_polygon
+from collision_alpha import clipped_polygons, inside_intersection, normalized_weights, opaque_rectangles
+from collision_lattice import (complete_lattice_polygon, constraints, lattice_rows, largest_common_polygon,
+                               run_intervals, uv_bands, SearchBudgetExceeded)
 from export_collision import nearest_grid_seed, connected_faces, build_course
 
 
@@ -122,6 +123,61 @@ class AlphaGeometryTest(unittest.TestCase):
                 self.assertTrue(y0 <= b/2 + c <= y1)
             area2 = sum(points[i-1][0]*c - points[i-1][1]*b for i, (b, c) in enumerate(points))
             self.assertGreater(area2, Fraction(1, 10**10))
+
+    def test_long_runs_reject_constant_outside_and_use_valid_endpoints(self):
+        alpha = np.zeros((256, 256), dtype=np.uint8)
+        alpha[:, 8:13] = 255
+        rect, = opaque_rectangles(alpha, 127)
+        for scale, valid_lines in ((9_765_625, 1), (9_000_000, 2)):
+            uv = np.array([[0, 0], [scale, 0], [0, 1]], dtype=np.float32)
+            bands = [(Fraction(1), Fraction(1), 0, 1), *uv_bands(uv, rect)]
+            runs = list(lattice_rows(constraints(uv, rect)))
+            self.assertEqual([r[-1] for r in runs], [984375001, 984375001])
+            for i, run in enumerate(runs):
+                outer, inner = run_intervals(run, bands)
+                self.assertEqual(outer, inner)
+                if i < valid_lines:
+                    self.assertEqual(outer, (0, run[-1]-1))
+                else:
+                    self.assertGreater(outer[0], outer[1])
+            check = Mock(wraps=inside_intersection(uv, rect))
+            # An operation-count limit is independent of machine speed.
+            with patch('collision_lattice.MAX_PROBES', 8):
+                if valid_lines == 1:
+                    with self.assertRaisesRegex(ValueError, 'no strictly convex'):
+                        complete_lattice_polygon(uv, rect, check)
+                    self.assertTrue(all(p.args[0][0] == 4e-9 for p in check.call_args_list))
+                else:
+                    polygon = complete_lattice_polygon(uv, rect, check)
+                    self.assertEqual(set(zip(polygon[::2], polygon[1::2])),
+                                     {(b, c) for b in (4e-9, 5e-9) for c in (rect[1], rect[3])})
+            self.assertLessEqual(check.call_count, 4*valid_lines)
+
+    def test_oblique_rounding_fringe_can_have_disconnected_feasible_offsets(self):
+        run = (100_000_000, 900_000_000, 1, -1, 12)
+        bands = [(Fraction(1), Fraction(1), 0, 1)]
+        outer, inner = run_intervals(run, bands)
+        # Decimal B+C is constant at 1. Binary64 rounds B and C independently.
+        valid = [t for t in range(run[-1]) if Fraction((run[0]+t)/10**9) + Fraction((run[1]-t)/10**9) <= 1]
+        self.assertEqual(valid, [2, 3, 6, 7, 10, 11])
+        self.assertTrue(all(outer[0] <= t <= outer[1] for t in valid))
+        self.assertGreater(inner[0], inner[1])
+
+    def test_materialization_and_polygon_budgets_report_incomplete_search(self):
+        uv = np.array([[0, 0], [9_000_000, 0], [0, 1]], dtype=np.float32)
+        rect = (17/512, 1/512, 25/512, 505/512)
+        # Force refinement of the long runs to exercise the allocation guard.
+        with patch('collision_lattice.certified_hull', return_value=False):
+            with self.assertRaisesRegex(SearchBudgetExceeded, 'search budget exhausted: run materialization'):
+                complete_lattice_polygon(uv, rect, inside_intersection(uv, rect))
+        square = {(0, 0), (8000, 0), (8000, 8000), (0, 8000)}
+        for limit, reason in [('MAX_POLYGON_POINTS', 'points'), ('MAX_POLYGON_STEPS', 'transitions')]:
+            with patch('collision_lattice.' + limit, 0):
+                with self.assertRaisesRegex(SearchBudgetExceeded, 'search budget exhausted: polygon ' + reason):
+                    largest_common_polygon(square)
+        with patch('collision_lattice.MAX_LEVELS', 1):
+            with self.assertRaisesRegex(SearchBudgetExceeded, 'search budget exhausted: integer levels'):
+                list(lattice_rows(constraints(uv, rect)))
 
     def test_integer_line_bounds_match_brute_force(self):
         box = [(1, 0, 12), (-1, 0, 4), (0, 1, 15), (0, -1, 3)]
@@ -265,23 +321,34 @@ class ExportBoundaryTest(unittest.TestCase):
         face, = [row for row in rows if row['first'] == 270]
         self.assertEqual(face['clips'], [[0, 0, 1, 0, 0, 1]])
 
-    @unittest.skipUnless(os.environ.get('GF3044_UNPACKED'), 'requires extracted client data')
-    def test_no_noncollinear_lattice_points_reports_real_source_face(self):
+    def build_moonhill_with_strip(self, strip_start, u_scale):
         alpha = np.zeros((256, 256), dtype=np.uint8)
-        alpha[:, 124:129] = 255
-        # At this U scale only B=10/10**9 is inside the opaque strip.
+        alpha[:, strip_start:strip_start+5] = 255
+
         def patched_uv(gl, blob, index, kind):
             coords = accessor(gl, blob, index, kind)
             if index == 10 and kind == 'VEC2':
                 prim, = gl['meshes'][2]['primitives']
                 indices = accessor(gl, blob, prim['indices'], 'SCALAR')
                 coords = coords.copy()
-                coords[indices[270:273]] = [(0, 0), (50_000_000, 0), (0, 1)]
+                coords[indices[270:273]] = [(0, 0), (u_scale, 0), (0, 1)]
             return coords
 
         with patch('export_collision.texture_rectangles', return_value=opaque_rectangles(alpha, 127)):
-            with self.assertRaisesRegex(ValueError, 'moonhill_I02 / mesh 2 / node 656 / first 270 .*no strictly convex'):
-                self.build_moonhill_with_uv(patched_uv)
+            return self.build_moonhill_with_uv(patched_uv)
+
+    @unittest.skipUnless(os.environ.get('GF3044_UNPACKED'), 'requires extracted client data')
+    def test_no_noncollinear_lattice_points_reports_real_source_face(self):
+        with self.assertRaisesRegex(ValueError, 'moonhill_I02 / mesh 2 / node 656 / first 270 .*no strictly convex'):
+            self.build_moonhill_with_strip(124, 50_000_000)
+
+    @unittest.skipUnless(os.environ.get('GF3044_UNPACKED'), 'requires extracted client data')
+    def test_long_run_proof_and_probe_exhaustion_report_real_source_face(self):
+        location = 'moonhill_I02 / mesh 2 / node 656 / first 270 / TEXCOORD_0 accessor 10: '
+        for probes, reason in ((4, 'no strictly convex'), (1, 'search budget exhausted: point probes')):
+            with patch('collision_lattice.MAX_PROBES', probes):
+                with self.assertRaisesRegex(ValueError, location + reason):
+                    self.build_moonhill_with_strip(8, 9_765_625)
 
     @unittest.skipUnless(os.environ.get('GF3044_UNPACKED'), 'requires extracted client data')
     def test_nonfinite_uv_of_real_moonhill_face_is_an_export_error(self):
