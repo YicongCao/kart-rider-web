@@ -42,6 +42,20 @@
   object-fit: contain;
 }
 .race-slot img[hidden] { display: none; }
+.race-nitro-ready {
+  position: absolute;
+  top: calc(100% + 3px);
+  right: calc(46 * var(--hud-scale));
+  translate: 50% 0;
+  padding: .25em .55em;
+  border-top: 2px solid #ffd371;
+  border-radius: 2px;
+  background: #14273bed;
+  color: #fff5de;
+  font-size: max(11px, calc(16 * var(--hud-scale)));
+  line-height: 1.2;
+  white-space: nowrap;
+}
 .race-item-tip {
   position: absolute;
   display: none;
@@ -55,6 +69,7 @@
   background: #10284dd9;
 }
 .race-item-tip:not([hidden]) { display: flex; }
+.race-slots:has(.race-nitro-ready:not([hidden])) + .race-item-tip { display: none; }
 .race-item-tip b { display: grid; align-self: stretch; place-items: center; width: 1em; font-size: 16em; font-style: italic; background: #154182; }
 .race-item-tip span, .race-item-tip small { font-size: 15em; }
 .race-item-tip small { display: none; }
@@ -209,6 +224,13 @@
   opacity: 0;
 }
 .race-nitro.is-full .race-nitro-full { opacity: 1; }
+.race-nitro-flash {
+  position: absolute;
+  inset: 7em 8em 7em 44em;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fff0b6, #fffdf3, #fff0b6);
+  opacity: 0;
+}
 .race-tacho {
   position: relative;
   width: 291em;
@@ -253,11 +275,11 @@
 
 .race-callout {
   --callout-light: #ecfcff;
-  --callout-mid: #8ce8f7;
-  --callout-low: #51a9e8;
-  --callout-edge: #14334c;
-  --callout-depth: #195171;
-  --callout-accent: #6ee9ff;
+  --callout-mid: #d8fff3;
+  --callout-low: #62d9be;
+  --callout-edge: #153c3a;
+  --callout-depth: #23604f;
+  --callout-accent: #8df6d7;
   position: relative;
   isolation: isolate;
   width: max-content;
@@ -268,9 +290,6 @@
   white-space: nowrap;
 }
 .race-callout[hidden] { display: none; }
-.race-callout[data-kind="nitro"] {
-  font-size: clamp(18px, min(3.4vw, 6vh), 42px);
-}
 .race-callout[data-kind="last-lap"] {
   --callout-light: #fffdf1;
   --callout-mid: #ffe69e;
@@ -278,13 +297,6 @@
   --callout-edge: #432715;
   --callout-depth: #794019;
   --callout-accent: #ffd575;
-}
-.race-callout[data-kind="finish"] {
-  --callout-mid: #d8fff3;
-  --callout-low: #62d9be;
-  --callout-edge: #153c3a;
-  --callout-depth: #23604f;
-  --callout-accent: #8df6d7;
 }
 .race-callout::before {
   position: absolute;

@@ -6,7 +6,6 @@ import { formatTime } from "../util/format";
 export const GRID_SIGNALS = ["开始", "1", "2", "3"] as const;
 
 const RACE_CALLOUTS = {
-  nitro: { text: "氮气就绪", duration: 1100 },
   "last-lap": { text: "最后一圈", duration: 1750 },
   finish: { text: "比赛完成", duration: null },
 } as const;
@@ -65,7 +64,7 @@ export class Hud {
   private actions: HudActions;
   private noticeTimer = 0;
   private calloutTimer = 0;
-  private nitroPulse: Animation | null = null;
+  private nitroAnimations: Animation[] = [];
   private impactTimer = 0;
   private track: TrackInfo | null = null;
   private overview = false;
@@ -97,6 +96,7 @@ export class Hud {
         <div class="race-slots" aria-label="氮气道具栏">
           <span class="race-slot race-slot-reserve" data-item-slot="1" role="img" aria-label="空道具栏"><img data-slot-art="1" alt="" hidden></span>
           <span class="race-slot race-slot-current" data-item-slot="0" role="img" aria-label="空道具栏"><img data-slot-art="0" alt="" hidden></span>
+          <span class="race-nitro-ready" data-nitro-ready role="status" hidden>氮气就绪</span>
         </div>
         <div class="race-item-tip" data-item-tip hidden><b aria-hidden="true">!</b><span>漂移集气，充满后按 Ctrl 加速</span><small>漂移集气，充满后点按氮气</small></div>
         <div class="race-standing" aria-label="当前排名，第 1 名，共 1 人">
@@ -150,6 +150,7 @@ export class Hud {
             <div class="race-nitro-fill" data-nitro-fill></div>
             <div class="race-nitro-marker" data-nitro-marker></div>
             <div class="race-nitro-full" data-nitro-full></div>
+            <div class="race-nitro-flash" data-nitro-flash aria-hidden="true"></div>
           </div>
           <div class="race-tacho" data-tacho>
             <img class="race-impact" src="/assets/ui/tacho_v1_crushBG_2.png" alt="">
@@ -348,6 +349,7 @@ export class Hud {
     shell?.setAttribute("aria-valuenow", String(percent));
     shell?.classList.toggle("is-full", clamped >= 0.999);
     const itemCount = Math.max(0, Math.min(2, Math.floor(charges)));
+    this.query("[data-nitro-ready]")?.toggleAttribute("hidden", itemCount === 0);
     for (let index = 0; index < 2; index++) {
       const slot = this.query<HTMLElement>(`[data-item-slot="${index}"]`);
       const art = this.query<HTMLImageElement>(`[data-slot-art="${index}"]`);
@@ -440,18 +442,31 @@ export class Hud {
     }, 2200);
   }
 
-  showNitroReady(charges: number) {
-    this.nitroPulse?.cancel();
-    this.nitroPulse = null;
-    if (charges > 0 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const slot = this.query(`[data-item-slot="${Math.min(charges, 2) - 1}"]`);
-      this.nitroPulse = slot?.animate([
-        { transform: "scale(.87)", boxShadow: "0 0 0 0 #a5f4ff" },
-        { transform: "scale(1.12)", boxShadow: "0 0 8px 3px #5cdfff", offset: 0.38 },
-        { transform: "scale(1)", boxShadow: "0 0 4px 11px transparent" },
-      ], { duration: 450, easing: "ease-out" }) ?? null;
+  showNitroAcquired(charges: number) {
+    this.cancelNitroAnimations();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const flash = this.query("[data-nitro-flash]");
+    if (flash) {
+      this.nitroAnimations.push(flash.animate([
+        { opacity: 0.94 },
+        { opacity: 0.72, offset: 0.24 },
+        { opacity: 0 },
+      ], { duration: 460, easing: "ease-out" }));
     }
-    this.showRaceCallout("nitro");
+    const slot = this.query(`[data-item-slot="${Math.min(charges, 2) - 1}"]`);
+    if (slot) {
+      this.nitroAnimations.push(slot.animate([
+        { transform: "scale(.9)", boxShadow: "0 0 0 0 #fff4a6" },
+        { transform: "scale(1.08)", boxShadow: "0 0 7px 3px #ffc765", offset: 0.38 },
+        { transform: "scale(1)", boxShadow: "0 0 4px 11px transparent" },
+      ], { delay: 70, duration: 380, easing: "ease-out" }));
+    }
+  }
+
+  private cancelNitroAnimations() {
+    for (const animation of this.nitroAnimations) animation.cancel();
+    this.nitroAnimations.length = 0;
   }
 
   showFinalLap() {
@@ -467,8 +482,7 @@ export class Hud {
 
   private showRaceCallout(kind: RaceCallout) {
     const callout = this.query("[data-race-callout]");
-    if (!callout || callout.dataset.kind === "finish" ||
-        (kind === "nitro" && callout.dataset.kind === "last-lap")) return;
+    if (!callout || callout.dataset.kind === "finish") return;
     window.clearTimeout(this.calloutTimer);
     const { text, duration } = RACE_CALLOUTS[kind];
     const art = document.createElement("span");
@@ -495,8 +509,8 @@ export class Hud {
 
   private clearRaceFeedback() {
     this.hideRaceCallout();
-    this.nitroPulse?.cancel();
-    this.nitroPulse = null;
+    this.query("[data-nitro-ready]")?.setAttribute("hidden", "");
+    this.cancelNitroAnimations();
     window.clearTimeout(this.noticeTimer);
     this.query("[data-race-notice]")?.classList.remove("is-visible");
   }

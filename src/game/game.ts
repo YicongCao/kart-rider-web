@@ -482,7 +482,7 @@ export class Game {
     // A charge can be spent and refilled within the same rendered frame.
     const nitroEarned = state.n2oCharges + state.nitroCount;
     if (nitroEarned > this.previousNitroEarned) {
-      this.hud.showNitroReady(state.n2oCharges);
+      this.hud.showNitroAcquired(state.n2oCharges);
     }
     this.previousNitroEarned = nitroEarned;
 
@@ -649,7 +649,7 @@ export class Game {
       isRecord,
       previousBest,
     };
-    this.hud.setTime(timeMs);
+    this.hud.setTime(timeMs, false);
     this.hud.setBoost(false);
     this.hud.showFinish();
     this.pendingResult = { showAt: performance.now() + FINISH_CALLOUT_MS, result };
