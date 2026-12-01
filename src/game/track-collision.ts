@@ -60,16 +60,22 @@ function validateRanges(rows: SourceRange[], count: number, masked: boolean, loc
         if (!Array.isArray(polygon) || polygon.length < 6 || polygon.length % 2 !== 0) {
           throw new Error(`Invalid MASK polygon ${location}/${first}`);
         }
-        let area = 0;
         for (let j = 0; j < polygon.length; j += 2) {
           const b = polygon[j], c = polygon[j + 1];
           if (!Number.isFinite(b) || !Number.isFinite(c) || b < 0 || c < 0 || b + c > 1 + 1e-9) {
             throw new Error(`Invalid MASK weights ${location}/${first}`);
           }
           const next = (j + 2) % polygon.length;
-          area += b * polygon[next + 1] - c * polygon[next];
+          const dx = polygon[next] - b, dy = polygon[next + 1] - c;
+          // Every edge must support the convex hull, with all other vertices
+          // strictly to its left. This also excludes repeated vertices and stars.
+          for (let k = 0; k < polygon.length; k += 2) {
+            if (k === j || k === next) continue;
+            if (!(dx * (polygon[k + 1] - c) - dy * (polygon[k] - b) > 0)) {
+              throw new Error(`Invalid MASK polygon boundary ${location}/${first}`);
+            }
+          }
         }
-        if (!(area > 0)) throw new Error(`Invalid MASK polygon area ${location}/${first}`);
       }
     } else if (clips !== undefined) {
       throw new Error(`Unexpected collision clips ${location}/${first}`);
@@ -109,6 +115,7 @@ export class TrackCollision {
     if (!rangesByMesh && !gltf.parser.json.meshes.some((m: { extras?: { roadRanges?: number[][] } }) => m.extras?.roadRanges?.length)) {
       throw new Error(`赛道缺少碰撞网格 ${trackId}`);
     }
+    const unmatched = new Set(Object.keys(additions ?? {}));
     const resetFaces: Triangle[] = [];
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse((mesh) => {
@@ -123,7 +130,11 @@ export class TrackCollision {
       // shares F_road00 with the track, but has no authored Road range.
       const riverbed = trackId === "forest" && meshId === 36;
       const extraGround = /road/i.test(mesh.material.name) && !riverbed;
-      const sources = additions?.[meshId] ?? [];
+      const rows = additions?.[meshId];
+      if (additions && Object.hasOwn(additions, meshId) && (!Array.isArray(rows) || !rows.length)) {
+        throw new Error(`Invalid collision rows ${trackId}/${meshId}`);
+      }
+      const sources = rows ?? [];
       if (!ranges.length && !extraGround && !sources.length) return;
       const positions = mesh.geometry.getAttribute("position");
       const indices = mesh.geometry.index;
@@ -135,6 +146,7 @@ export class TrackCollision {
         const [primitive] = gltf.parser.json.meshes[meshId].primitives;
         const masked = gltf.parser.json.materials[primitive.material]?.alphaMode === "MASK";
         validateRanges(sources, count, masked, `${trackId}/${meshId}`);
+        unmatched.delete(String(meshId));
       }
       let rangeIndex = 0, sourceIndex = 0;
       for (let i = 0; i < count; i += 3) {
@@ -167,6 +179,7 @@ export class TrackCollision {
         if (source && i + 3 >= source.first + source.count) sourceIndex++;
       }
     });
+    for (const key of unmatched) throw new Error(`Unmatched collision mesh ${trackId}/${key}`);
     // Resolve after traversal so exclusions work in either mesh order. Only
     // existing drivable cells need the mask (some reset planes span an entire map).
     for (const tri of resetFaces) {

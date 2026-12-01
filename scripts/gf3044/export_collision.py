@@ -32,7 +32,7 @@ def static_path(path):
     return True
 
 
-def nearest_grid_seed(triangles, grid):
+def nearest_grid_seed(triangles, grid, first_indices):
     # Only admit a reviewed start surface at the route's actual height and XZ.
     relative = triangles - grid
     cross = (relative[:, :, 0] * np.roll(relative[:, :, 2], -1, axis=1) -
@@ -43,7 +43,7 @@ def nearest_grid_seed(triangles, grid):
     hits = np.flatnonzero((abs(area) > 1e-6) & (weights.min(axis=1) >= -1e-8) & (height_error < .25))
     if not len(hits):
         return None
-    seed = hits[height_error[hits].argmin()]
+    seed = min(hits, key=lambda i: (height_error[i], first_indices[i]))
     return height_error[seed], seed
 
 
@@ -130,12 +130,13 @@ def build_course(track, source, folder, exceptions, stats):
         elif tex in GRID_TEXTURES:
             eligible = valid & floor
             triangles = points[eligible]
-            candidate = nearest_grid_seed(triangles, grid)
+            first_indices = row['firstIndex'] + 3 * np.flatnonzero(eligible)
+            candidate = nearest_grid_seed(triangles, grid, first_indices)
             if candidate is not None:
                 error, seed = candidate
-                # Exact ties retain the earlier source face in audited batching order.
-                if grid_candidate is None or error < grid_candidate[0]:
-                    grid_candidate = error, row, eligible, triangles, seed
+                key = (error, node, row['mesh'], first_indices[seed])
+                if grid_candidate is None or key < grid_candidate[0]:
+                    grid_candidate = key, row, eligible, triangles, seed
             return
         else:
             masks = {'ground': valid & floor, 'wall': valid & ~floor}

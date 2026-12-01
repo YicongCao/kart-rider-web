@@ -15,7 +15,7 @@ from export_collision import nearest_grid_seed, connected_faces, build_course
 
 
 def supports_grid(triangles, grid):
-    seed = nearest_grid_seed(triangles, grid)
+    seed = nearest_grid_seed(triangles, grid, np.arange(len(triangles)) * 3)
     return np.zeros(len(triangles), dtype=bool) if seed is None else connected_faces(triangles, seed[1])
 
 
@@ -89,6 +89,20 @@ class ExportBoundaryTest(unittest.TestCase):
         fragments = [(i, y, 'house_oj_t_63', [{'attributes': []}], {}) for i, y in [(0,.1),(1,0.)]]
         for order in (fragments, fragments[::-1]):
             self.assertEqual(self.course(order), {1: [dict(first=0, count=6, kind='ground', node=1, source='road:91')]})
+
+    def test_equidistant_fragments_export_identically_in_both_orders(self):
+        fragments = [(node, y, 'house_oj_t_63', [{'attributes': []}], {}) for node, y in [(2,-.125),(1,.125)]]
+        forward = self.course(fragments)
+        self.assertEqual(forward, self.course(fragments[::-1]))
+        self.assertEqual(forward, {1: [dict(first=0, count=6, kind='ground', node=1, source='road:91')]})
+
+    def test_equidistant_faces_use_original_first_index(self):
+        lower = np.array([[0,-.125,0], [1,-.125,0], [0,-.125,1]])
+        triangles = np.array([lower, lower + [0,.25,0]])
+        first = np.array([24, 3])
+        for order in ([0,1], [1,0]):
+            error, seed = nearest_grid_seed(triangles[order], [0,0,0], first[order])
+            self.assertEqual((error, first[order][seed]), (.125, 3))
 
     def test_reset_wins_over_mask_exception_even_with_empty_alpha(self):
         manual = dict(node=0, issue='COL-test', texture='tree', alphaMode='MASK', xz=[0,0,1,1])

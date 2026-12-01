@@ -25,8 +25,12 @@ export const probes: [string, string, number, number, number, number, number, bo
 
 export function withoutNode(track: string, node: number): CourseCollisionRanges {
   const course = (ranges as Record<string, CourseCollisionRanges>)[track];
-  return Object.fromEntries(Object.entries(course).map(([mesh, rows]) =>
-    [mesh, rows.filter(row => row.node !== node)]));
+  const remaining: CourseCollisionRanges = {};
+  for (const [mesh, rows] of Object.entries(course)) {
+    const kept = rows.filter(row => row.node !== node);
+    if (kept.length) remaining[mesh] = kept;
+  }
+  return remaining;
 }
 
 export function wallDepth(collision: TrackCollision, x: number, y: number, z: number, yaw: number) {

@@ -3,6 +3,7 @@ import { loadTrack, loadTrackUncached } from "./support/drift-course";
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { TrackCollision, type CourseCollisionRanges } from "../src/game/track-collision";
+import index from "../src/game/collision-mesh-ranges.json" with { type: "json" };
 import { KartVehicle } from "../src/game/vehicle";
 
 import { probes, wallDepth, withoutNode } from "./support/gf3044-wall-probes";
@@ -91,4 +92,42 @@ test("malformed supplemental ranges and MASK polygons fail during construction",
   for (const rows of badRows) {
     await expect(loadTrackUncached("moonhill_I02", undefined, { 2: rows })).rejects.toThrow(/collision|MASK/);
   }
+});
+
+
+test("every supplement key must match a scene mesh with nonempty validated rows", async () => {
+  const { "2": trees, ...others } = index.moonhill_I02 as CourseCollisionRanges;
+  const invalid: [string, CourseCollisionRanges[string]][] = [["99999", trees], ["2", []], ["02", trees]];
+  for (const [key, rows] of invalid) {
+    await expect(loadTrackUncached("moonhill_I02", undefined, { ...others, [key]: rows }))
+      .rejects.toThrow(`moonhill_I02/${key}`);
+  }
+});
+
+test("MASK clips reject concave, self-crossing and degenerate boundaries", async () => {
+  // The U leaves (B=.23,C=.30) in its open notch. Its signed area is positive.
+  const uShape = [.05,.05, .45,.05, .45,.45, .32,.45, .32,.16, .15,.16, .15,.45, .05,.45];
+  // A five-point star can have consistently positive *local* turns.
+  const star = [0,2,4,1,3].flatMap(i => [
+    .25 + .2*Math.cos(i*2*Math.PI/5), .25 + .2*Math.sin(i*2*Math.PI/5),
+  ]);
+  for (const polygon of [uShape, star, [0,0,.25,0,.5,0,0,.5], [0,0,.5,0,.5,0,0,.5]]) {
+    const row = { first: 270, count: 3, kind: "wall" as const, node: 656, source: "COL-006", clips: [polygon] };
+    await expect(loadTrackUncached("moonhill_I02", undefined, { 2: [row] }))
+      .rejects.toThrow("Invalid MASK polygon boundary moonhill_I02/2/270");
+  }
+});
+
+test("all published supplements construct against their actual scene meshes", async () => {
+  test.setTimeout(120_000);
+  const courses = Object.entries(index as Record<string, CourseCollisionRanges>);
+  expect(courses).toHaveLength(142);
+  let polygons = 0;
+  for (const [track, meshes] of courses) {
+    await loadTrackUncached(track);
+    for (const rows of Object.values(meshes)) {
+      for (const row of rows) polygons += row.clips?.length ?? 0;
+    }
+  }
+  expect(polygons).toBe(868);
 });
