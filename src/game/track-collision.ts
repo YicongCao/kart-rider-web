@@ -1,6 +1,7 @@
 import { Box3, Mesh, Triangle, Vector3 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import roadRanges from "./road-mesh-ranges.json" with { type: "json" };
+import sourceRanges from "./collision-mesh-ranges.json" with { type: "json" };
 
 export interface TrackWallContact {
   normalX: number;
@@ -29,6 +30,15 @@ const cellAt = (coordinate: number) => Math.floor(coordinate / CELL_SIZE);
 // bridge, roadway, fence and handrail surfaces from material-batched glTFs.
 const tracks: Record<string, Record<string, number[][]>> = roadRanges;
 
+interface SourceRange {
+  first: number;
+  count: number;
+  kind: "ground" | "wall" | "reset";
+  node: number;
+  source: string;
+}
+const authored = sourceRanges as Record<string, Record<string, SourceRange[]>>;
+
 function containsXZ(a: Vector3, b: Vector3, c: Vector3, x: number, z: number) {
   const ab = (b.x - a.x) * (z - a.z) - (b.z - a.z) * (x - a.x);
   const bc = (c.x - b.x) * (z - b.z) - (c.z - b.z) * (x - b.x);
@@ -56,8 +66,8 @@ export class TrackCollision {
 
   constructor(gltf: GLTF, trackId: string) {
     const rangesByMesh = tracks[trackId];
-    // New exports keep source Road* index ranges alongside the mesh they describe.
-    // Existing courses keep their accepted external range tables.
+    const additions = rangesByMesh ? undefined : authored[trackId];
+    // A reset-only or scenery-only sidecar cannot supply the course road deck.
     if (!rangesByMesh && !gltf.parser.json.meshes.some((m: { extras?: { roadRanges?: number[][] } }) => m.extras?.roadRanges?.length)) {
       throw new Error(`赛道缺少碰撞网格 ${trackId}`);
     }
@@ -74,35 +84,45 @@ export class TrackCollision {
       // shares F_road00 with the track, but has no authored Road range.
       const riverbed = trackId === "forest" && meshId === 36;
       const extraGround = /road/i.test(mesh.material.name) && !riverbed;
-      if (!ranges.length && !extraGround) return;
+      const sources = additions?.[meshId] ?? [];
+      if (!ranges.length && !extraGround && !sources.length) return;
       const positions = mesh.geometry.getAttribute("position");
       const indices = mesh.geometry.index;
       const vertex = (i: number) => new Vector3()
         .fromBufferAttribute(positions, indices ? indices.getX(i) : i)
         .applyMatrix4(mesh.matrixWorld);
       const count = indices?.count ?? positions.count;
-      let rangeIndex = 0;
+      const lastSource = sources[sources.length - 1];
+      if (lastSource && lastSource.first + lastSource.count > count) {
+        throw new Error(`赛道碰撞索引越界 ${trackId}/${meshId}`);
+      }
+      let rangeIndex = 0, sourceIndex = 0;
       for (let i = 0; i < count; i += 3) {
         const range = ranges[rangeIndex];
         const fromRoadMesh = range && i >= range[0];
-        if (fromRoadMesh || extraGround) {
-          this.addFace(new Triangle(vertex(i), vertex(i + 1), vertex(i + 2)), !fromRoadMesh);
+        const source = sources[sourceIndex];
+        const kind = source && i >= source.first ? source.kind : undefined;
+        if (kind !== "reset" && (kind || fromRoadMesh || extraGround)) {
+          this.addFace(new Triangle(vertex(i), vertex(i + 1), vertex(i + 2)),
+            kind ?? (fromRoadMesh ? "auto" : "ground"));
         }
         if (range && i + 3 >= range[0] + range[1]) rangeIndex++;
+        if (source && i + 3 >= source.first + source.count) sourceIndex++;
       }
     });
   }
 
-  private addFace(triangle: Triangle, groundOnly: boolean) {
+  private addFace(triangle: Triangle, kind: "auto" | "wall" | "ground") {
     const { a, b, c } = triangle;
     const normal = triangle.getNormal(new Vector3());
-    if (normal.lengthSq() < 0.5 || (groundOnly && Math.abs(normal.y) < FLOOR_NORMAL_Y)) return;
+    const isGround = Math.abs(normal.y) >= FLOOR_NORMAL_Y;
+    if (normal.lengthSq() < 0.5 || (kind !== "auto" && (kind === "ground") !== isGround)) return;
     const face: Face = {
       triangle, normal, lastQuery: 0,
       minY: Math.min(a.y, b.y, c.y),
       maxY: Math.max(a.y, b.y, c.y),
     };
-    const group = Math.abs(normal.y) >= FLOOR_NORMAL_Y ? "ground" : "walls";
+    const group = isGround ? "ground" : "walls";
     const minX = cellAt(Math.min(a.x, b.x, c.x));
     const maxX = cellAt(Math.max(a.x, b.x, c.x));
     const minZ = cellAt(Math.min(a.z, b.z, c.z));

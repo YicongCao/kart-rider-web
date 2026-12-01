@@ -73,13 +73,21 @@ def accessor(gl, blob, index, kind):
     return values.reshape(-1, 3) if width == 3 else values
 
 
-def export(src, gltf):
+def export(src, gltf, *, visit_part=None):
     data = src.read_bytes()
     rd = s.Reader(data)
     graph = SourceGraph()
     root = graph.read_object(rd)['value']
     if root.get('kind') != 'track' or rd.pos != len(data):
         raise ValueError('expected one complete TrackContainer')
+    movable_nodes = set()
+    if visit_part is not None:
+        pending = [o['child']['value'] for o in root['trackObjects'] if o['kind'] == 'ToMovableObject']
+        while pending:
+            child = pending.pop()
+            if id(child) not in movable_nodes:
+                movable_nodes.add(id(child))
+                pending.extend(c['value'] for c in child['children'])
     instances = defaultdict(list)
     groups, stats = collect_parts(root, src, 'track', trace=lambda key, path, owner: instances[key].append((path, owner)))
     document = gltf.read_bytes()
@@ -113,6 +121,9 @@ def export(src, gltf):
                            'texture': tex['name'] if tex else None, 'textureObject': graph.source(tex) if tex else None,
                            'propertyId': prop.get('id', prop.get('ref')) if prop else None,
                            'road': roads, 'movableId': graph.source(owner)[0] if owner else None})
+            if visit_part is not None:
+                visit_part(ranges[-1], path, pos, indices[first:first+count], gl['materials'][prim['material']],
+                           id(n) in movable_nodes)
             vertex += len(points)
             first += count
         if vertex != len(pos) or first != len(indices):
