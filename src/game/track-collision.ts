@@ -56,13 +56,15 @@ export class TrackCollision {
 
   constructor(gltf: GLTF, trackId: string) {
     const rangesByMesh = tracks[trackId];
-    if (!rangesByMesh) throw new Error(`赛道缺少碰撞网格 ${trackId}`);
+    // New exports keep source Road* index ranges alongside the mesh they describe.
+    // Existing courses keep their accepted external range tables.
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse((mesh) => {
       if (!(mesh instanceof Mesh)) return;
       const meshId = gltf.parser.associations.get(mesh)?.meshes;
       if (meshId === undefined) return;
-      const ranges = rangesByMesh[meshId] ?? [];
+      const ranges: number[][] = rangesByMesh ? rangesByMesh[meshId] ?? [] :
+        gltf.parser.json.meshes[meshId].extras?.roadRanges ?? [];
       // Some course tiles are separate scene nodes (e.g. the landing on
       // ice). Their undersides and front skirts are scenery below the road.
       // Forest mesh 36 is the two-triangle riverbed underneath F_water. It

@@ -8,6 +8,11 @@
   "card": "tracks/ice/card.png",
   "thumb": "tracks/ice/thumb.png",
   "minimap": "tracks/ice/minimap.png",
+  "minimapProjection": {
+    "centerX": 863.445556640625,
+    "centerY": 897.8673095703125,
+    "scale": 0.1603183150291443
+  },
   "scene": "tracks/ice/track.gltf",
   "sky": "tracks/ice/sky.gltf",
   "route": "tracks/ice/route.json",
