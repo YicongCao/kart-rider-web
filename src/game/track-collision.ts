@@ -15,6 +15,7 @@ interface Face {
   minY: number;
   maxY: number;
   lastQuery: number;
+  xzTolerance: number;
 }
 
 interface Cell {
@@ -100,11 +101,11 @@ function validateRanges(rows: SourceRange[], count: number, masked: boolean, loc
   }
 }
 
-function containsXZ(a: Vector3, b: Vector3, c: Vector3, x: number, z: number) {
+function containsXZ(a: Vector3, b: Vector3, c: Vector3, x: number, z: number, tolerance = 1e-7) {
   const ab = (b.x - a.x) * (z - a.z) - (b.z - a.z) * (x - a.x);
   const bc = (c.x - b.x) * (z - b.z) - (c.z - b.z) * (x - b.x);
   const ca = (a.x - c.x) * (z - c.z) - (a.z - c.z) * (x - c.x);
-  return Math.min(ab, bc, ca) >= -1e-7 || Math.max(ab, bc, ca) <= 1e-7;
+  return Math.min(ab, bc, ca) >= -tolerance || Math.max(ab, bc, ca) <= tolerance;
 }
 
 function planeHeight(a: Vector3, normal: Vector3, x: number, z: number) {
@@ -197,7 +198,8 @@ export class TrackCollision {
               let previous = corner(2);
               for (let j = 4; j < polygon.length; j += 2) {
                 const next = corner(j);
-                if (!this.addFace(new Triangle(first, previous, next), kind)) {
+                // An absolute edge tolerance can cover an entire narrow alpha gap.
+                if (!this.addFace(new Triangle(first, previous, next), kind, 0)) {
                   throw new Error(`Unqueryable collision clip ${trackId}/${meshId}/${i}`);
                 }
                 previous = next;
@@ -230,14 +232,14 @@ export class TrackCollision {
     }
   }
 
-  private addFace(triangle: Triangle, kind: "auto" | "wall" | "ground") {
+  private addFace(triangle: Triangle, kind: "auto" | "wall" | "ground", xzTolerance = 1e-7) {
     const { a, b, c } = triangle;
     const normal = triangle.getNormal(new Vector3());
     const isGround = Math.abs(normal.y) >= FLOOR_NORMAL_Y;
     const lengthSq = normal.lengthSq();
     if (!Number.isFinite(lengthSq) || lengthSq < 0.5 || (kind !== "auto" && (kind === "ground") !== isGround)) return false;
     const face: Face = {
-      triangle, normal, lastQuery: 0,
+      triangle, normal, xzTolerance, lastQuery: 0,
       minY: Math.min(a.y, b.y, c.y),
       maxY: Math.max(a.y, b.y, c.y),
     };
@@ -274,7 +276,7 @@ export class TrackCollision {
     for (const face of cell.ground) {
       const { triangle: { a, b, c }, normal, minY, maxY } = face;
       if (minY > Math.min(y + nearest, ceiling) || maxY < y - nearest) continue;
-      if (!containsXZ(a, b, c, x, z)) continue;
+      if (!containsXZ(a, b, c, x, z, face.xzTolerance)) continue;
       const surfaceY = planeHeight(a, normal, x, z);
       const delta = Math.abs(surfaceY - y);
       if (surfaceY <= ceiling && delta < nearest && !this.resetAt(cell, face, x, z)) {
@@ -306,7 +308,7 @@ export class TrackCollision {
           if (from < -1e-7 || to > 0 || from <= to) continue;
           const t = Math.max(0, from / (from - to));
           const x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
-          if (t < earliest && containsXZ(a, b, c, x, z)) {
+          if (t < earliest && containsXZ(a, b, c, x, z, face.xzTolerance)) {
             const hitCell = this.columns.get(cellAt(x))?.get(cellAt(z));
             if (hitCell && this.resetAt(hitCell, face, x, z)) continue;
             earliest = t;

@@ -89,11 +89,10 @@ def normalized_weights(weights):
     return [weight for point in points for weight in point]
 
 
-def conservative_subpolygon(weights, uv, rect):
-    """Recover a folded rounded clip using only points certified inside the source intersection."""
+def inside_intersection(uv, rect):
+    """Build an exact membership test for the serialized binary64 weights."""
     source = [[Fraction(float(v)) for v in vertex] for vertex in uv]
     rect = tuple(Fraction(float(v)) for v in rect)
-    center = weights.mean(axis=0)
 
     def inside(point):
         b, c = map(Fraction, point)
@@ -106,12 +105,23 @@ def conservative_subpolygon(weights, uv, rect):
                 return False
         return True
 
-    # Nearest-grid rounding can move a corner across the rectangle boundary.
-    # Try progressively inward roundings of that corner, preserving cyclic order.
+    return inside
+
+
+def conservative_subpolygon(weights, inside):
+    """Recover only rounded corners certified inside the original intersection."""
+    center = weights.mean(axis=0)
     points = []
     for corner in weights:
-        for fraction in (0., 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, .01, .1, 1.):
-            point = tuple((corner + fraction*(center-corner)).round(9).tolist())
+        # Large UV spans can move the nearest lattice point outside the rect.
+        # Check adjacent lattice points before trying more distant inward shifts.
+        cell = np.rint(corner * 1e9).astype(np.int64)
+        adjacent = [(cell + [i, j]) / 1e9 for i in (-1,0,1) for j in (-1,0,1)]
+        candidates = sorted(adjacent, key=lambda p: np.sum((p-corner)**2))
+        for fraction in (1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, .01, .1, 1.):
+            candidates.append((corner + fraction*(center-corner)).round(9))
+        for candidate in candidates:
+            point = tuple(candidate.tolist())
             if inside(point):
                 if point not in points:
                     points.append(point)
@@ -119,7 +129,7 @@ def conservative_subpolygon(weights, uv, rect):
 
     # A triangle clipped by a rectangle has at most seven distinct corners.
     # Pick the largest strictly convex cyclic subset; never join an outside point.
-    best, best_area = [], 1e-10
+    best, best_area = [], 0.
     for size in range(3, len(points)+1):
         for subset in combinations(points, size):
             polygon = np.array(subset)
@@ -127,13 +137,15 @@ def conservative_subpolygon(weights, uv, rect):
             area = b @ np.roll(c, -1) - c @ np.roll(b, -1)
             if area > best_area:
                 boundary = normalized_weights(polygon)
-                if boundary:
+                if boundary and all(inside(point) for point in zip(boundary[::2], boundary[1::2])):
                     best, best_area = boundary, area
     return best
 
 
 def clipped_polygons(uv, rectangles):
     """Return convex polygons as pairs of barycentric weights for corners B,C."""
+    if uv.shape != (3, 2) or not np.isfinite(uv).all():
+        raise ValueError('expected three finite TEXCOORD_0 pairs')
     lo, hi = uv.min(axis=0), uv.max(axis=0)
     result = []
     for x0, y0, x1, y1 in rectangles:
@@ -154,8 +166,9 @@ def clipped_polygons(uv, rectangles):
             area2 = np.sum(weights[:,0]*np.roll(weights[:,1],-1) - weights[:,1]*np.roll(weights[:,0],-1))
             if area2 > 1e-10:
                 boundary = normalized_weights(weights)
-                if not boundary:
-                    boundary = conservative_subpolygon(weights, uv, (x0, y0, x1, y1))
+                inside = inside_intersection(uv, (x0, y0, x1, y1))
+                if not boundary or not all(inside(point) for point in zip(boundary[::2], boundary[1::2])):
+                    boundary = conservative_subpolygon(weights, inside)
                 if boundary:
                     result.append(boundary)
     return result

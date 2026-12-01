@@ -152,12 +152,25 @@ def build_course(track, source, folder, exceptions, stats):
                 raise ValueError(f'{track} #{node}: unsupported texture alpha inputs')
             uri = gl['images'][texture['source']]['uri']
             rects = texture_rectangles(folder.parent/'textures', uri, material.get('alphaCutoff', .5))
-            uv = accessor(gl, blob, prim['attributes']['TEXCOORD_0'], 'VEC2')[ix].reshape(-1, 3, 2)
+            uv_id = prim['attributes'].get('TEXCOORD_0')
+            location = f"{track} / mesh {row['mesh']} / node {node}"
+            try:
+                if type(uv_id) is not int or uv_id < 0:
+                    raise ValueError('invalid accessor index')
+                coords = accessor(gl, blob, uv_id, 'VEC2')
+                if coords.shape != (len(pos), 2):
+                    raise ValueError('UV and POSITION vertex counts differ')
+                uv = coords[ix].reshape(-1, 3, 2)
+            except (IndexError, KeyError, TypeError, ValueError) as exc:
+                raise ValueError(f"{location} / first {row['firstIndex']} / TEXCOORD_0 accessor {uv_id}: {exc}") from exc
             for kind, mask in masks.items():
                 for face in np.flatnonzero(mask):
+                    first = int(row['firstIndex'] + 3*face)
+                    if not np.isfinite(uv[face]).all():
+                        raise ValueError(f'{location} / first {first} / TEXCOORD_0 accessor {uv_id}: non-finite UV')
                     polygons = clipped_polygons(uv[face], rects)
                     if polygons:
-                        meshes[row['mesh']].append(dict(first=int(row['firstIndex']+3*face), count=3,
+                        meshes[row['mesh']].append(dict(first=first, count=3,
                             kind=kind, node=node, source=manual['issue'], clips=polygons))
                         used.add(node)
             return

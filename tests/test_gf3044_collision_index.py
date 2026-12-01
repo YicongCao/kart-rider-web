@@ -1,5 +1,7 @@
 """Cross-check the published runtime index against the catalog, audit counts and texture data."""
 from collections import Counter, defaultdict
+from fractions import Fraction
+from math import floor, ceil
 import csv
 import json
 from pathlib import Path
@@ -154,12 +156,18 @@ class RuntimeCollisionIndexTest(unittest.TestCase):
                         self.assertLessEqual(weights.sum(axis=1).max(), 1 + 1e-9)
                         u, v = weights.T
                         self.assertGreater((u * np.roll(v, -1) - v * np.roll(u, -1)).sum(), 0)
-                        # Inspect the whole UV bounding rectangle, including every texel
-                        # influencing bilinear interpolation. Tolerance is in texels and
-                        # accommodates serialization of barycentric weights to 9 decimals.
-                        texels = (a + u[:, None]*(b-a) + v[:, None]*(c-a)) * [w, h] - .5
-                        x0, y0 = np.floor(texels.min(axis=0) + 1e-6).astype(int)
-                        x1, y1 = np.ceil(texels.max(axis=0) - 1e-6).astype(int)
+                        # Use the exact binary64 UV and serialized weights so even a
+                        # sub-texel excursion includes its outside bilinear neighbour.
+                        bounds = []
+                        for axis, size in enumerate((w, h)):
+                            ta, tb, tc = map(Fraction, (a[axis], b[axis], c[axis]))
+                            texels = []
+                            for wb, wc in zip(map(Fraction, u), map(Fraction, v)):
+                                wa = 1-wb-wc
+                                self.assertGreaterEqual(min(wa, wb, wc), 0)
+                                texels.append((wa*ta + wb*tb + wc*tc)*size - Fraction(1, 2))
+                            bounds.append((floor(min(texels)), ceil(max(texels))))
+                        (x0, x1), (y0, y1) = bounds
                         self.assertTrue(0 <= x0 <= x1 < w and 0 <= y0 <= y1 < h)
                         self.assertGreaterEqual(alpha[y0:y1+1, x0:x1+1].min(), mat['alphaCutoff'] * 255)
                         polygons[track, row['node']] += 1

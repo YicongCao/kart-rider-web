@@ -4,6 +4,7 @@ import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial 
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { TrackCollision, type CourseCollisionRanges } from "../src/game/track-collision";
 import index from "../src/game/collision-mesh-ranges.json" with { type: "json" };
+import wideClips from "./fixtures/gf3044-wide-uv-clip.json" with { type: "json" };
 import foldedClips from "./fixtures/gf3044-folded-clip.json" with { type: "json" };
 import opaqueClips from "./fixtures/gf3044-opaque-9x9-clips.json" with { type: "json" };
 import { KartVehicle } from "../src/game/vehicle";
@@ -163,6 +164,18 @@ test("MASK constructor consumes the serialized 9x9 clip and exact positive turns
   const recovered = new TrackCollision(gltf, "fold", { 0: [{ ...ground, clips: foldedClips }] });
   expect(recovered.groundHeight(.61, 0, .01)).toBe(0);
   expect(recovered.sweepGround(.61, 1, .01, .61, -1, .01)?.y).toBe(0);
+});
+
+test("wide UV clip excludes the below-cutoff probe but supports the opaque interior", async () => {
+  const gltf = await groundMesh([0]);
+  const row = { first: 0, count: 3, kind: "ground" as const, node: 1, source: "fixture", clips: wideClips };
+  const collision = new TrackCollision(gltf, "wide-uv", { 0: [row] });
+  const probe = (u: number) => {
+    const x = u / 4_500_000, z = .49;
+    return [collision.groundHeight(x, 0, z), collision.sweepGround(x, 1, z, x, -1, z)];
+  };
+  expect(probe(.50399)).toEqual([null, null]);
+  expect(probe(.495)).toEqual([0, expect.objectContaining({ y: 0 })]);
 });
 
 test("subnormal fan fails explicitly instead of losing ground at its interior", async () => {

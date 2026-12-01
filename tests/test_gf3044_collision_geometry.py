@@ -2,6 +2,7 @@
 from collections import Counter
 from fractions import Fraction
 import json
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -55,6 +56,25 @@ class AlphaGeometryTest(unittest.TestCase):
                 component = sum(w*Fraction(float(v)) for w, v in zip((wa,wb,wc), uv[:,axis]))
                 self.assertLessEqual(Fraction(249,512), component)
                 self.assertLessEqual(component, Fraction(257,512))
+
+    def test_wide_uv_rounding_stays_inside_alpha_rectangle(self):
+        alpha = np.zeros((256, 256), dtype=np.uint8)
+        alpha[124:129,124:129] = 255
+        rect, = opaque_rectangles(alpha, 127)
+        uv = np.array([[0,0], [4_500_000,0], [0,1]], dtype=np.float32)
+        clips = clipped_polygons(uv, [rect])
+        fixture = Path(__file__).parent / 'fixtures/gf3044-wide-uv-clip.json'
+        self.assertEqual(clips, json.loads(fixture.read_bytes()))
+        polygon, = clips
+        for b, c in zip(map(Fraction, polygon[::2]), map(Fraction, polygon[1::2])):
+            self.assertGreaterEqual(min(1-b-c, b, c), 0)
+            for component in (4_500_000*b, c):
+                self.assertLessEqual(Fraction(249,512), component)
+                self.assertLessEqual(component, Fraction(257,512))
+        # Along this scanline texels 128 and 129 have alpha 255 and 0.
+        probe_alpha = (129 - (.50399*256 - .5)) * 255
+        self.assertAlmostEqual(probe_alpha, 122.0328)
+        self.assertLess(probe_alpha, 127)
 
     def test_transparency_threshold_and_boundary_texel(self):
         alpha = np.zeros((9, 9), dtype=np.uint8)
@@ -155,6 +175,25 @@ class ExportBoundaryTest(unittest.TestCase):
                         extensions={'KHR_materials_unlit': {}, 'KHR_materials_transmission': {}})
         with self.assertRaisesRegex(ValueError, 'unsupported texture alpha inputs'):
             self.course([(0,0,'tree',[],material)], [manual])
+
+    @unittest.skipUnless(os.environ.get('GF3044_UNPACKED'), 'requires extracted client data')
+    def test_nonfinite_uv_of_real_moonhill_face_is_an_export_error(self):
+        root = Path(__file__).resolve().parents[1]
+        track = 'moonhill_I02'
+        folder = root / 'public/assets/tracks' / track
+        source = Path(os.environ['GF3044_UNPACKED']) / ('track_'+track) / 'track.1s'
+        exceptions = json.loads((root/'scripts/gf3044/collision-exceptions.json').read_bytes())[track]
+
+        def patched_uv(gl, blob, index, kind):
+            coords = accessor(gl, blob, index, kind)
+            if index == 10 and kind == 'VEC2':
+                coords = coords.copy()
+                coords[180, 0] = np.nan
+            return coords
+
+        with patch('export_collision.accessor', side_effect=patched_uv):
+            with self.assertRaisesRegex(ValueError, 'moonhill_I02 / mesh 2 / node 656 / first 270 / TEXCOORD_0 accessor 10: non-finite UV'):
+                build_course(track, source, folder, exceptions, dict(movables=Counter(), roadParts=0, roadTriangles=0))
 
     def test_uv_read_cannot_spill_into_next_view(self):
         view = dict(buffer=0, byteOffset=4, byteLength=12)
