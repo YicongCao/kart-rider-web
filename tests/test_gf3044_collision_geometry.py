@@ -14,6 +14,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts/gf3044'))
 from collision_evidence import accessor
 from collision_alpha import clipped_polygons, normalized_weights, opaque_rectangles
+from collision_lattice import lattice_rows, largest_common_polygon
 from export_collision import nearest_grid_seed, connected_faces, build_course
 
 
@@ -102,6 +103,41 @@ class AlphaGeometryTest(unittest.TestCase):
             self.assertTrue(x0 <= u <= x1 and y0 <= v <= y1)
         area2 = sum(points[i-1][0]*c - points[i-1][1]*b for i, (b, c) in enumerate(points))
         self.assertGreater(area2, Fraction(1, 10**10))
+
+    def test_exact_lattice_search_recovers_strip_between_sampled_columns(self):
+        alpha = np.zeros((256, 256), dtype=np.uint8)
+        alpha[:, 124:129] = 255
+        rect, = opaque_rectangles(alpha, 127)
+        uv = np.array([[13_000_000, 0], [-15_000_000, .5], [-15_001_571, 1]], dtype=np.float32)
+        recovered, = clipped_polygons(uv, [rect])
+        witness = [.000656688, .463602997, .464185106, .000100585, .009168101, .455092062]
+        x0, y0, x1, y1 = map(Fraction, rect)
+        for polygon in (recovered, witness):
+            self.assertEqual(normalized_weights(np.array(polygon).reshape(-1, 2)), polygon)
+            points = list(zip(map(Fraction, polygon[::2]), map(Fraction, polygon[1::2])))
+            for b, c in points:
+                a = 1-b-c
+                self.assertGreaterEqual(min(a, b, c), 0)
+                self.assertTrue(x0 <= 13_000_000*a - 15_000_000*b - 15_001_571*c <= x1)
+                self.assertTrue(y0 <= b/2 + c <= y1)
+            area2 = sum(points[i-1][0]*c - points[i-1][1]*b for i, (b, c) in enumerate(points))
+            self.assertGreater(area2, Fraction(1, 10**10))
+
+    def test_integer_line_bounds_match_brute_force(self):
+        box = [(1, 0, 12), (-1, 0, 4), (0, 1, 15), (0, -1, 3)]
+        for gradient in ((7, 11), (7, -11), (-11, 7), (-11, -7), (0, 1)):
+            a, b = gradient
+            planes = box + [(a, b, 17), (-a, -b, 23)]
+            expected = {(x, y) for x in range(-4, 13) for y in range(-3, 16)
+                        if all(p*x+q*y <= r for p, q, r in planes)}
+            actual = [(x+t*dx, y+t*dy) for x, y, dx, dy, n in lattice_rows(planes) for t in range(n)]
+            self.assertCountEqual(actual, expected)
+
+    def test_area_witness_can_require_more_than_three_vertices(self):
+        # No triangle reaches the threshold, but the whole square does.
+        square = {(0, 0), (8000, 0), (8000, 8000), (0, 8000)}
+        self.assertEqual(set(largest_common_polygon(square)), square)
+        self.assertEqual(largest_common_polygon(square - {(0, 0)}), [])
 
     def test_transparency_threshold_and_boundary_texel(self):
         alpha = np.zeros((9, 9), dtype=np.uint8)
@@ -228,6 +264,24 @@ class ExportBoundaryTest(unittest.TestCase):
         self.assertEqual(len(rows), 24)
         face, = [row for row in rows if row['first'] == 270]
         self.assertEqual(face['clips'], [[0, 0, 1, 0, 0, 1]])
+
+    @unittest.skipUnless(os.environ.get('GF3044_UNPACKED'), 'requires extracted client data')
+    def test_no_noncollinear_lattice_points_reports_real_source_face(self):
+        alpha = np.zeros((256, 256), dtype=np.uint8)
+        alpha[:, 124:129] = 255
+        # At this U scale only B=10/10**9 is inside the opaque strip.
+        def patched_uv(gl, blob, index, kind):
+            coords = accessor(gl, blob, index, kind)
+            if index == 10 and kind == 'VEC2':
+                prim, = gl['meshes'][2]['primitives']
+                indices = accessor(gl, blob, prim['indices'], 'SCALAR')
+                coords = coords.copy()
+                coords[indices[270:273]] = [(0, 0), (50_000_000, 0), (0, 1)]
+            return coords
+
+        with patch('export_collision.texture_rectangles', return_value=opaque_rectangles(alpha, 127)):
+            with self.assertRaisesRegex(ValueError, 'moonhill_I02 / mesh 2 / node 656 / first 270 .*no strictly convex'):
+                self.build_moonhill_with_uv(patched_uv)
 
     @unittest.skipUnless(os.environ.get('GF3044_UNPACKED'), 'requires extracted client data')
     def test_nonfinite_uv_of_real_moonhill_face_is_an_export_error(self):

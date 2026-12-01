@@ -168,7 +168,10 @@ def build_course(track, source, folder, exceptions, stats):
                     first = int(row['firstIndex'] + 3*face)
                     if not np.isfinite(uv[face]).all():
                         raise ValueError(f'{location} / first {first} / TEXCOORD_0 accessor {uv_id}: non-finite UV')
-                    polygons = clipped_polygons(uv[face], rects)
+                    try:
+                        polygons = clipped_polygons(uv[face], rects)
+                    except ValueError as exc:
+                        raise ValueError(f'{location} / first {first} / TEXCOORD_0 accessor {uv_id}: {exc}') from exc
                     if polygons:
                         meshes[row['mesh']].append(dict(first=first, count=3,
                             kind=kind, node=node, source=manual['issue'], clips=polygons))

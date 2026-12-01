@@ -9,6 +9,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from collision_lattice import complete_lattice_polygon, convex_hull
+
 
 def opaque_rectangles(alpha, cutoff, step=4):
     """Merge runs of fully accepted bilinear cells, in glTF UV (top-left image origin).
@@ -138,21 +140,9 @@ def interior_lattice_polygon(weights, inside):
 
     # The source intersection is convex. Its certified points can be joined in
     # hull order, using integer turns before certifying the serialized result.
-    def chain(ordered):
-        hull = []
-        for p in ordered:
-            while len(hull) >= 2:
-                a, b = hull[-2:]
-                if (b[0]-a[0])*(p[1]-a[1]) > (b[1]-a[1])*(p[0]-a[0]):
-                    break
-                hull.pop()
-            hull.append(p)
-        return hull[:-1]
-
     if len(points) < 3:
         return []
-    ordered = sorted(points)
-    hull = chain(ordered) + chain(reversed(ordered))
+    hull = convex_hull(points)
     boundary = normalized_weights(np.array(hull) / scale)
     return boundary if all(inside(p) for p in zip(boundary[::2], boundary[1::2])) else []
 
@@ -222,6 +212,7 @@ def clipped_polygons(uv, rectangles):
                 inside = inside_intersection(uv, (x0, y0, x1, y1))
                 if not boundary or not all(inside(point) for point in zip(boundary[::2], boundary[1::2])):
                     boundary = conservative_subpolygon(weights, inside)
-                if boundary:
-                    result.append(boundary)
+                if not boundary:
+                    boundary = complete_lattice_polygon(uv, (x0, y0, x1, y1), inside)
+                result.append(boundary)
     return result
