@@ -15,7 +15,7 @@ import {
 } from "../../src/game/drift-analysis";
 import { Route } from "../../src/game/route";
 import { KartSuspension } from "../../src/game/suspension";
-import { TrackCollision } from "../../src/game/track-collision";
+import { TrackCollision, type CourseCollisionRanges } from "../../src/game/track-collision";
 import { trackSurface } from "../../src/game/track-surface";
 import {
   DEFAULT_TUNING,
@@ -388,9 +388,10 @@ export function loadTrack(
   return loading;
 }
 
-async function loadTrackUncached(
+export async function loadTrackUncached(
   track: string,
-  folder: URL,
+  folder = trackFolderUrl(track),
+  supplement?: CourseCollisionRanges,
 ): Promise<TrackAssets> {
   const routeFile = new URL("route.json", folder);
   const route = new Route(
@@ -408,7 +409,7 @@ async function loadTrackUncached(
     loadMaterial: async index =>
       new MeshBasicMaterial({ name: parser.json.materials[index].name }),
   }));
-  const collision = new TrackCollision(await loader.parseAsync(scene, ""), track);
+  const collision = new TrackCollision(await loader.parseAsync(scene, ""), track, supplement);
   return { track, route, collision };
 }
 

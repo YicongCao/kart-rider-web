@@ -1,6 +1,7 @@
 import { Box3, Mesh, Triangle, Vector3 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import roadRanges from "./road-mesh-ranges.json" with { type: "json" };
+import sourceRanges from "./collision-mesh-ranges.json" with { type: "json" };
 
 export interface TrackWallContact {
   normalX: number;
@@ -14,11 +15,13 @@ interface Face {
   minY: number;
   maxY: number;
   lastQuery: number;
+  xzTolerance: number;
 }
 
 interface Cell {
   ground: Face[];
   walls: Face[];
+  resets?: Triangle[];
 }
 
 const CELL_SIZE = 4;
@@ -29,11 +32,80 @@ const cellAt = (coordinate: number) => Math.floor(coordinate / CELL_SIZE);
 // bridge, roadway, fence and handrail surfaces from material-batched glTFs.
 const tracks: Record<string, Record<string, number[][]>> = roadRanges;
 
-function containsXZ(a: Vector3, b: Vector3, c: Vector3, x: number, z: number) {
+interface SourceRange {
+  first: number;
+  count: number;
+  kind: "ground" | "wall" | "reset";
+  node: number;
+  source: string;
+  clips?: number[][]; // Convex polygons inside one face, as (weight B, weight C) pairs.
+}
+export type CourseCollisionRanges = Record<string, SourceRange[]>;
+const authored = sourceRanges as Record<string, CourseCollisionRanges>;
+
+const floatBits = new DataView(new ArrayBuffer(8));
+
+// Every finite binary64 is an integer multiple of 2^-1074. The common
+// positive scale preserves the orientation sign, including for subnormals.
+function exactCoordinate(value: number): bigint {
+  floatBits.setFloat64(0, value);
+  const bits = floatBits.getBigUint64(0);
+  const exponent = (bits >> 52n) & 0x7ffn;
+  const fraction = bits & ((1n << 52n) - 1n);
+  const magnitude = exponent === 0n ? fraction : ((1n << 52n) | fraction) << (exponent - 1n);
+  return value < 0 ? -magnitude : magnitude;
+}
+
+function validateRanges(rows: SourceRange[], count: number, masked: boolean, location: string) {
+  let end = 0;
+  for (const row of rows) {
+    const { first, kind, clips } = row;
+    if (!Number.isSafeInteger(first) || !Number.isSafeInteger(row.count) || first < end ||
+        first % 3 !== 0 || row.count <= 0 || row.count % 3 !== 0 || first + row.count > count ||
+        !["ground", "wall", "reset"].includes(kind)) {
+      throw new Error(`Invalid collision range ${location}/${first}`);
+    }
+    end = first + row.count;
+    if (masked && kind !== "reset") {
+      if (row.count !== 3 || !Array.isArray(clips) || !clips.length) {
+        throw new Error(`Missing single-face MASK clips ${location}/${first}`);
+      }
+      for (const polygon of clips) {
+        if (!Array.isArray(polygon) || polygon.length < 6 || polygon.length % 2 !== 0) {
+          throw new Error(`Invalid MASK polygon ${location}/${first}`);
+        }
+        for (let j = 0; j < polygon.length; j += 2) {
+          const b = polygon[j], c = polygon[j + 1];
+          if (!Number.isFinite(b) || !Number.isFinite(c) || b < 0 || c < 0 || b + c > 1 + 1e-9) {
+            throw new Error(`Invalid MASK weights ${location}/${first}`);
+          }
+        }
+        const exact = polygon.map(exactCoordinate);
+        for (let j = 0; j < exact.length; j += 2) {
+          const next = (j + 2) % exact.length;
+          const b = exact[j], c = exact[j + 1];
+          const dx = exact[next] - b, dy = exact[next + 1] - c;
+          // Every edge must support the convex hull, with all other vertices
+          // strictly to its left. This also excludes repeated vertices and stars.
+          for (let k = 0; k < polygon.length; k += 2) {
+            if (k === j || k === next) continue;
+            if (dx * (exact[k + 1] - c) - dy * (exact[k] - b) <= 0n) {
+              throw new Error(`Invalid MASK polygon boundary ${location}/${first}`);
+            }
+          }
+        }
+      }
+    } else if (clips !== undefined) {
+      throw new Error(`Unexpected collision clips ${location}/${first}`);
+    }
+  }
+}
+
+function containsXZ(a: Vector3, b: Vector3, c: Vector3, x: number, z: number, tolerance = 1e-7) {
   const ab = (b.x - a.x) * (z - a.z) - (b.z - a.z) * (x - a.x);
   const bc = (c.x - b.x) * (z - b.z) - (c.z - b.z) * (x - b.x);
   const ca = (a.x - c.x) * (z - c.z) - (a.z - c.z) * (x - c.x);
-  return Math.min(ab, bc, ca) >= -1e-7 || Math.max(ab, bc, ca) <= 1e-7;
+  return Math.min(ab, bc, ca) >= -tolerance || Math.max(ab, bc, ca) <= tolerance;
 }
 
 function planeHeight(a: Vector3, normal: Vector3, x: number, z: number) {
@@ -54,13 +126,15 @@ export class TrackCollision {
   private readonly localBox = new Box3();
   private queryId = 0;
 
-  constructor(gltf: GLTF, trackId: string) {
+  constructor(gltf: GLTF, trackId: string, supplement = authored[trackId]) {
     const rangesByMesh = tracks[trackId];
-    // New exports keep source Road* index ranges alongside the mesh they describe.
-    // Existing courses keep their accepted external range tables.
+    const additions = rangesByMesh ? undefined : supplement;
+    // A reset-only or scenery-only sidecar cannot supply the course road deck.
     if (!rangesByMesh && !gltf.parser.json.meshes.some((m: { extras?: { roadRanges?: number[][] } }) => m.extras?.roadRanges?.length)) {
       throw new Error(`赛道缺少碰撞网格 ${trackId}`);
     }
+    const unmatched = new Set(Object.keys(additions ?? {}));
+    const resetFaces: Triangle[] = [];
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse((mesh) => {
       if (!(mesh instanceof Mesh)) return;
@@ -74,35 +148,102 @@ export class TrackCollision {
       // shares F_road00 with the track, but has no authored Road range.
       const riverbed = trackId === "forest" && meshId === 36;
       const extraGround = /road/i.test(mesh.material.name) && !riverbed;
-      if (!ranges.length && !extraGround) return;
+      const rows = additions?.[meshId];
+      if (additions && Object.hasOwn(additions, meshId) && (!Array.isArray(rows) || !rows.length)) {
+        throw new Error(`Invalid collision rows ${trackId}/${meshId}`);
+      }
+      const sources = rows ?? [];
+      if (!ranges.length && !extraGround && !sources.length) return;
       const positions = mesh.geometry.getAttribute("position");
       const indices = mesh.geometry.index;
       const vertex = (i: number) => new Vector3()
         .fromBufferAttribute(positions, indices ? indices.getX(i) : i)
         .applyMatrix4(mesh.matrixWorld);
       const count = indices?.count ?? positions.count;
-      let rangeIndex = 0;
+      if (sources.length) {
+        const primitives = gltf.parser.json.meshes[meshId].primitives;
+        if (primitives.length !== 1) {
+          throw new Error(`Collision supplement requires exactly one primitive ${trackId}/${meshId}`);
+        }
+        const [primitive] = primitives;
+        const id = primitive.material;
+        let masked = false;
+        if (Object.hasOwn(primitive, "material")) {
+          const materials = gltf.parser.json.materials;
+          if (!Number.isSafeInteger(id) || id < 0 || !Array.isArray(materials) ||
+              id >= materials.length || !materials[id] || typeof materials[id] !== "object" || Array.isArray(materials[id])) {
+            throw new Error(`Invalid collision material ${trackId}/${meshId} material ${id}`);
+          }
+          masked = materials[id].alphaMode === "MASK";
+        }
+        validateRanges(sources, count, masked, `${trackId}/${meshId}`);
+        unmatched.delete(String(meshId));
+      }
+      let rangeIndex = 0, sourceIndex = 0;
       for (let i = 0; i < count; i += 3) {
         const range = ranges[rangeIndex];
         const fromRoadMesh = range && i >= range[0];
-        if (fromRoadMesh || extraGround) {
-          this.addFace(new Triangle(vertex(i), vertex(i + 1), vertex(i + 2)), !fromRoadMesh);
+        const source = sources[sourceIndex];
+        const kind = source && i >= source.first ? source.kind : undefined;
+        if (kind === "reset") {
+          resetFaces.push(new Triangle(vertex(i), vertex(i + 1), vertex(i + 2)));
+        } else if (kind || fromRoadMesh || extraGround) {
+          const a = vertex(i), b = vertex(i + 1), c = vertex(i + 2);
+          if (kind && source.clips) {
+            const ab = b.sub(a), ac = c.sub(a);
+            for (const polygon of source.clips) {
+              const corner = (j: number) => a.clone().addScaledVector(ab, polygon[j])
+                .addScaledVector(ac, polygon[j + 1]);
+              const first = corner(0);
+              let previous = corner(2);
+              for (let j = 4; j < polygon.length; j += 2) {
+                const next = corner(j);
+                // An absolute edge tolerance can cover an entire narrow alpha gap.
+                if (!this.addFace(new Triangle(first, previous, next), kind, 0)) {
+                  throw new Error(`Unqueryable collision clip ${trackId}/${meshId}/${i}`);
+                }
+                previous = next;
+              }
+            }
+          } else {
+            this.addFace(new Triangle(a, b, c), kind ?? (fromRoadMesh ? "auto" : "ground"));
+          }
         }
         if (range && i + 3 >= range[0] + range[1]) rangeIndex++;
+        if (source && i + 3 >= source.first + source.count) sourceIndex++;
       }
     });
+    for (const key of unmatched) throw new Error(`Unmatched collision mesh ${trackId}/${key}`);
+    // Resolve after traversal so exclusions work in either mesh order. Only
+    // existing drivable cells need the mask (some reset planes span an entire map).
+    for (const tri of resetFaces) {
+      if (Math.abs(tri.getNormal(new Vector3()).y) < FLOOR_NORMAL_Y) continue;
+      const { a, b, c } = tri;
+      const maxX = cellAt(Math.max(a.x, b.x, c.x));
+      const minZ = cellAt(Math.min(a.z, b.z, c.z)), maxZ = cellAt(Math.max(a.z, b.z, c.z));
+      for (let x = cellAt(Math.min(a.x, b.x, c.x)); x <= maxX; x++) {
+        const column = this.columns.get(x);
+        if (!column) continue;
+        for (let z = minZ; z <= maxZ; z++) {
+          const cell = column.get(z);
+          if (cell?.ground.length) (cell.resets ??= []).push(tri);
+        }
+      }
+    }
   }
 
-  private addFace(triangle: Triangle, groundOnly: boolean) {
+  private addFace(triangle: Triangle, kind: "auto" | "wall" | "ground", xzTolerance = 1e-7) {
     const { a, b, c } = triangle;
     const normal = triangle.getNormal(new Vector3());
-    if (normal.lengthSq() < 0.5 || (groundOnly && Math.abs(normal.y) < FLOOR_NORMAL_Y)) return;
+    const isGround = Math.abs(normal.y) >= FLOOR_NORMAL_Y;
+    const lengthSq = normal.lengthSq();
+    if (!Number.isFinite(lengthSq) || lengthSq < 0.5 || (kind !== "auto" && (kind === "ground") !== isGround)) return false;
     const face: Face = {
-      triangle, normal, lastQuery: 0,
+      triangle, normal, xzTolerance, lastQuery: 0,
       minY: Math.min(a.y, b.y, c.y),
       maxY: Math.max(a.y, b.y, c.y),
     };
-    const group = Math.abs(normal.y) >= FLOOR_NORMAL_Y ? "ground" : "walls";
+    const group = isGround ? "ground" : "walls";
     const minX = cellAt(Math.min(a.x, b.x, c.x));
     const maxX = cellAt(Math.max(a.x, b.x, c.x));
     const minZ = cellAt(Math.min(a.z, b.z, c.z));
@@ -116,6 +257,14 @@ export class TrackCollision {
         cell[group].push(face);
       }
     }
+    return true;
+  }
+
+  private resetAt(cell: Cell, face: Face, x: number, z: number) {
+    if (!cell.resets) return false;
+    const origin = face.triangle.a;
+    const onPlane = (p: Vector3) => Math.abs(p.y - planeHeight(origin, face.normal, p.x, p.z)) <= 1e-4;
+    return cell.resets.some(({ a, b, c }) => containsXZ(a, b, c, x, z) && onPlane(a) && onPlane(b) && onPlane(c));
   }
 
   /** Select the deck closest to the kart's current height at crossings. */
@@ -124,12 +273,13 @@ export class TrackCollision {
     if (!cell) return null;
     let height: number | null = null;
     let nearest = 4;
-    for (const { triangle: { a, b, c }, normal, minY, maxY } of cell.ground) {
+    for (const face of cell.ground) {
+      const { triangle: { a, b, c }, normal, minY, maxY } = face;
       if (minY > Math.min(y + nearest, ceiling) || maxY < y - nearest) continue;
-      if (!containsXZ(a, b, c, x, z)) continue;
+      if (!containsXZ(a, b, c, x, z, face.xzTolerance)) continue;
       const surfaceY = planeHeight(a, normal, x, z);
       const delta = Math.abs(surfaceY - y);
-      if (surfaceY <= ceiling && delta < nearest) {
+      if (surfaceY <= ceiling && delta < nearest && !this.resetAt(cell, face, x, z)) {
         height = surfaceY;
         nearest = delta;
       }
@@ -157,7 +307,10 @@ export class TrackCollision {
           const to = y1 - planeHeight(a, face.normal, x1, z1);
           if (from < -1e-7 || to > 0 || from <= to) continue;
           const t = Math.max(0, from / (from - to));
-          if (t < earliest && containsXZ(a, b, c, x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)) {
+          const x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
+          if (t < earliest && containsXZ(a, b, c, x, z, face.xzTolerance)) {
+            const hitCell = this.columns.get(cellAt(x))?.get(cellAt(z));
+            if (hitCell && this.resetAt(hitCell, face, x, z)) continue;
             earliest = t;
             hitFace = face;
           }

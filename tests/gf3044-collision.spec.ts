@@ -1,0 +1,220 @@
+import { expect, test } from "playwright/test";
+import { loadTrack, loadTrackUncached } from "./support/drift-course";
+import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial } from "three";
+import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { TrackCollision, type CourseCollisionRanges } from "../src/game/track-collision";
+import index from "../src/game/collision-mesh-ranges.json" with { type: "json" };
+import wideClips from "./fixtures/gf3044-wide-uv-clip.json" with { type: "json" };
+import foldedClips from "./fixtures/gf3044-folded-clip.json" with { type: "json" };
+import opaqueClips from "./fixtures/gf3044-opaque-9x9-clips.json" with { type: "json" };
+import { KartVehicle } from "../src/game/vehicle";
+
+import { probes, wallDepth, withoutNode } from "./support/gf3044-wall-probes";
+
+for (const [name, track, node, x, y, z, yaw, solid] of probes) {
+  test(`GF3044-COL-${name} checks #${node} at wheel height`, async () => {
+    const full = await loadTrack(track);
+    const depth = wallDepth(full.collision, x, y, z, yaw);
+    if (solid) {
+      expect(depth).toBeGreaterThan(0);
+      const control = await loadTrackUncached(track, undefined, withoutNode(track, node));
+      expect(wallDepth(control.collision, x, y, z, yaw)).toBeNull();
+    } else {
+      expect(depth).toBeNull();
+    }
+  });
+}
+
+test("a reset-tagged triangle inside RoadObj01 cannot support a landing", async () => {
+  const { collision } = await loadTrack("village_I01");
+  // Mesh 10, first index 216, source #552 (tilegrass_128_03, road.surface=리셋).
+  expect(collision.groundHeight(313.5, 14.24, -309.11)).toBeNull();
+  expect(collision.sweepGround(313.5, 14.3, -309.11, 313.5, 14.18, -309.11)).toBeNull();
+});
+
+test("brodi reset #2390 suppresses a partially overlapping road from #1076", async () => {
+  const { collision } = await loadTrack("brodi_I01");
+  const [x, y, z] = [363.7443, 64.9610, -551.7982];
+  expect(collision.groundHeight(x, y, z)).toBeNull();
+  expect(collision.sweepGround(x, y + .2, z, x, y - .2, z)).toBeNull();
+  const control = await loadTrackUncached("brodi_I01", undefined, withoutNode("brodi_I01", 2390));
+  expect(control.collision.groundHeight(x, y, z)).toBeCloseTo(y, 4);
+  expect(control.collision.sweepGround(x, y + .2, z, x, y - .2, z)?.y).toBeCloseTo(y, 4);
+});
+
+test("010 the projected menu grid supports an idle kart through the recovery interval", async () => {
+  const { route, collision } = await loadTrack("castle_I02");
+  const [x, hint, z] = route.pointAt(0).p;
+  const height = collision.groundHeight(x, hint, z);
+  expect(height).toBeCloseTo(30.557, 2);
+  const kart = new KartVehicle({ position: { x, y: height!, z },
+    groundHeightAt: (px, pz, _s, py, ceiling) => collision.groundHeight(px, py, pz, ceiling),
+    sweepGround: collision.sweepGround.bind(collision) });
+  for (let step = 0; step < 750; step++) kart.step(.002, {});
+  expect(kart.state.suspension?.grounded).toBe(true);
+  expect(kart.state.y).toBeCloseTo(height!, 2);
+});
+
+// Reset and deck have different vertices. The sweep first visits the deck in
+// a different grid cell from its eventual intersection with the reset mask.
+test("a reset masks only its own footprint on the coplanar deck", () => {
+  const scene = new Group();
+  const associations = new Map();
+  const meshes = [];
+  for (const [id, [x, y, z, size]] of [[0,0,0,24], [8,0,2,4], [0,1,0,24]].entries()) {
+    const geometry = new BufferGeometry().setAttribute("position", new Float32BufferAttribute(
+      [x,y,z, x+size,y,z, x,y,z+size], 3));
+    const mesh = new Mesh(geometry, new MeshBasicMaterial());
+    associations.set(mesh, { meshes: id });
+    scene.add(mesh);
+    meshes.push({ primitives: [{ material: 0 }], extras: { roadRanges: [[0, 3]] } });
+  }
+  const parser = { associations, json: { meshes, materials: [{}] } };
+  const collision = new TrackCollision({ scene, parser } as unknown as GLTF, "stacked", {
+    1: [{ first: 0, count: 3, kind: "reset", node: 2, source: "road:2" }],
+  });
+  expect(collision.groundHeight(9, 0, 3, .5)).toBeNull();
+  expect(collision.sweepGround(2, .5, 3, 16, -.5, 3)).toBeNull();
+  expect(collision.groundHeight(13, 0, 3)).toBe(0);
+  expect(collision.sweepGround(13, .5, 3, 13, -.5, 3)?.y).toBe(0);
+  expect(collision.groundHeight(9, 1, 3)).toBe(1);
+  expect(collision.sweepGround(9, 2, 3, 9, -1, 3)?.y).toBe(1);
+});
+
+test("malformed supplemental ranges and MASK polygons fail during construction", async () => {
+  const masked = { first: 270, count: 3, kind: "wall" as const, node: 656, source: "COL-006" };
+  const valid = [0, 0, 1, 0, 0, 1];
+  const badRows: CourseCollisionRanges[string][] = [
+    [masked], [{ ...masked, clips: [] }], [{ ...masked, count: 6, clips: [valid] }],
+    ...[[0,0,1], [0,0,1,0,.8,.3], [0,0,-.1,0,0,1], [0,0,NaN,0,0,1]].map(poly => [{ ...masked, clips: [poly] }]),
+  ];
+  const reset = { ...masked, kind: "reset" as const };
+  badRows.push([reset, reset], [{ ...reset, first: 276 }, reset], [{ ...reset, first: -3 }],
+    [{ ...reset, first: 1 }], [{ ...reset, count: 0 }], [{ ...reset, count: 4 }],
+    [{ ...reset, first: 999999 }, reset], [{ ...reset, clips: [valid] }]);
+  for (const rows of badRows) {
+    await expect(loadTrackUncached("moonhill_I02", undefined, { 2: rows })).rejects.toThrow(/collision|MASK/);
+  }
+});
+
+
+test("every supplement key must match a scene mesh with nonempty validated rows", async () => {
+  const { "2": trees, ...others } = index.moonhill_I02 as CourseCollisionRanges;
+  const invalid: [string, CourseCollisionRanges[string]][] = [["99999", trees], ["2", []], ["02", trees]];
+  for (const [key, rows] of invalid) {
+    await expect(loadTrackUncached("moonhill_I02", undefined, { ...others, [key]: rows }))
+      .rejects.toThrow(`moonhill_I02/${key}`);
+  }
+});
+
+test("MASK clips reject concave, self-crossing and degenerate boundaries", async () => {
+  // The U leaves (B=.23,C=.30) in its open notch. Its signed area is positive.
+  const uShape = [.05,.05, .45,.05, .45,.45, .32,.45, .32,.16, .15,.16, .15,.45, .05,.45];
+  // A five-point star can have consistently positive *local* turns.
+  const star = [0,2,4,1,3].flatMap(i => [
+    .25 + .2*Math.cos(i*2*Math.PI/5), .25 + .2*Math.sin(i*2*Math.PI/5),
+  ]);
+  const tinyRightTurn = [0,0,.100000001,.100000002,.200000003,.200000005,0,.4];
+  for (const polygon of [uShape, star, tinyRightTurn, [0,0,0,.5,.5,0], [0,0,.25,0,.5,0,0,.5], [0,0,.5,0,.5,0,0,.5]]) {
+    const row = { first: 270, count: 3, kind: "wall" as const, node: 656, source: "COL-006", clips: [polygon] };
+    await expect(loadTrackUncached("moonhill_I02", undefined, { 2: [row] }))
+      .rejects.toThrow("Invalid MASK polygon boundary moonhill_I02/2/270");
+  }
+});
+
+// Use the real loader so each primitive becomes a distinct Three.js Mesh with
+// the same glTF mesh index. Only the in-memory buffer transport is substituted.
+async function groundMesh(offsets: number[]) {
+  const vertices = offsets.map(x => new Float32Array([x,0,0, x+1,0,0, x,0,1]));
+  const document = {
+    asset: { version: "2.0" }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }],
+    buffers: [{ byteLength: vertices.length * 36 }],
+    bufferViews: offsets.map((_, i) => ({ buffer: 0, byteOffset: i*36, byteLength: 36 })),
+    accessors: offsets.map((x, i) => ({ bufferView: i, componentType: 5126, count: 3,
+      type: "VEC3", min: [x,0,0], max: [x+1,0,1] })),
+    materials: [{}, { alphaMode: "MASK" }],
+    meshes: [{ extras: { roadRanges: [[0, 3]] }, primitives: offsets.map((_, i) => ({
+      attributes: { POSITION: i }, material: i === offsets.length - 1 ? 1 : 0,
+    })) }],
+  };
+  return new GLTFLoader().register(() => ({ name: "fixtureGeometry",
+    loadBufferView: async i => vertices[i].buffer,
+  })).parseAsync(JSON.stringify(document), "");
+}
+
+test("mesh-only supplements reject multiple primitives before applying any range", async () => {
+  const gltf = await groundMesh([0, 4]);
+  const baseline = new TrackCollision(gltf, "two-decks");
+  for (const x of [.2, 4.2]) expect(baseline.groundHeight(x, 0, .2)).toBe(0);
+  const reset = { first: 0, count: 3, kind: "reset" as const, node: 1, source: "road:1" };
+  expect(() => new TrackCollision(gltf, "two-decks", { 0: [reset] }))
+    .toThrow("requires exactly one primitive two-decks/0");
+});
+
+test("MASK constructor consumes the serialized 9x9 clip and exact positive turns", async () => {
+  const gltf = await groundMesh([0]);
+  const ground = { first: 0, count: 3, kind: "ground" as const, node: 1, source: "fixture" };
+  const clipped = new TrackCollision(gltf, "opaque9", { 0: [{ ...ground, clips: opaqueClips }] });
+  expect(clipped.groundHeight(.2, 0, .2)).toBe(0);
+  expect(clipped.groundHeight(.01, 0, .01)).toBeNull();
+  const quad = [0,0,.100000002,.100000001,.200000005,.200000003,0,.4];
+  expect(.100000002*.200000003 - .100000001*.200000005).toBe(0);
+  const slender = new TrackCollision(gltf, "slender", { 0: [{ ...ground, clips: [quad] }] });
+  expect(slender.groundHeight(.05, 0, .2)).toBe(0);
+  const recovered = new TrackCollision(gltf, "fold", { 0: [{ ...ground, clips: foldedClips }] });
+  expect(recovered.groundHeight(.61, 0, .01)).toBe(0);
+  expect(recovered.sweepGround(.61, 1, .01, .61, -1, .01)?.y).toBe(0);
+});
+
+test("wide UV clip excludes the below-cutoff probe but supports the opaque interior", async () => {
+  const gltf = await groundMesh([0]);
+  const row = { first: 0, count: 3, kind: "ground" as const, node: 1, source: "fixture", clips: wideClips };
+  const collision = new TrackCollision(gltf, "wide-uv", { 0: [row] });
+  const probe = (u: number) => {
+    const x = u / 4_500_000, z = .49;
+    return [collision.groundHeight(x, 0, z), collision.sweepGround(x, 1, z, x, -1, z)];
+  };
+  expect(probe(.50399)).toEqual([null, null]);
+  expect(probe(.495)).toEqual([0, expect.objectContaining({ y: 0 })]);
+});
+
+test("subnormal fan fails explicitly instead of losing ground at its interior", async () => {
+  const gltf = await groundMesh([0]);
+  const m = Number.MIN_VALUE;
+  const row = { first: 0, count: 3, kind: "ground" as const, node: 1, source: "fixture",
+    clips: [[0,0,4*m,0,0,4*m]] };
+  const probe = (collision: TrackCollision) => [collision.groundHeight(m, 0, m),
+    collision.sweepGround(m, 1, m, m, -1, m)?.y];
+  expect(probe(new TrackCollision(gltf, "subnormal"))).toEqual([0, 0]);
+  expect(() => probe(new TrackCollision(gltf, "subnormal", { 0: [row] })))
+    .toThrow("Unqueryable collision clip subnormal/0/0");
+});
+
+test("explicit material references must resolve; omission uses the glTF default", async () => {
+  const gltf = await groundMesh([0]);
+  const json = gltf.parser.json, primitive = json.meshes[0].primitives[0];
+  const rows = { 0: [{ first: 0, count: 3, kind: "ground" as const, node: 1, source: "fixture" }] };
+  for (const id of [9, .5, -1, Number.MAX_SAFE_INTEGER + 1, null, "0"]) {
+    primitive.material = id;
+    expect(() => new TrackCollision(gltf, "deck", rows)).toThrow(`deck/0 material ${id}`);
+  }
+  delete json.materials;
+  primitive.material = 0;
+  expect(() => new TrackCollision(gltf, "deck", rows)).toThrow("deck/0 material 0");
+  delete primitive.material;
+  expect(new TrackCollision(gltf, "deck", rows).groundHeight(.2, 0, .2)).toBe(0);
+});
+
+test("all published supplements construct against their actual scene meshes", async () => {
+  test.setTimeout(120_000);
+  const courses = Object.entries(index as Record<string, CourseCollisionRanges>);
+  expect(courses).toHaveLength(142);
+  let polygons = 0;
+  for (const [track, meshes] of courses) {
+    await loadTrackUncached(track);
+    for (const rows of Object.values(meshes)) {
+      for (const row of rows) polygons += row.clips?.length ?? 0;
+    }
+  }
+  expect(polygons).toBe(868);
+});
