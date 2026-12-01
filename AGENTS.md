@@ -22,10 +22,15 @@
 - 原版没有独立 `ToCollision`/`.col`/`.kcl` 包；碰撞候选主要来自
   `TexProperty.property` 的 `<road/>`/`surface` 和 movable `object type`。
 - 视觉网格存在不等于碰撞存在；节点名、材质名和 AABB 只能做候选筛选。
+- 透明/`MASK` 树排或广告牌不能整片当实体，必须按纹理 alpha 裁剪或保守
+  跳过；墙面正例要做目标节点移除隔离，避免被邻近旧碰撞伪装通过。
 - 没有足够路面/接缝证据的地图只能交付资产，不得伪造闭环、路线或碰撞。
 - 旧四图 `village`、`forest`、`desert`、`ice` 的 ID、资产和碰撞表保持兼容。
 
 ## 工作流
+
+远端默认分支是 `feat/kart-rider-web`，仓库没有 `master`；任务分支从默认分支
+或当前已验收基线创建，不要新建或合并 `master`。
 
 先定位正常入口和精确 SHA，检查分支/worktree/已有改动；开发使用独立
 worktree，共享 playtest 服务保持在已验收版本。先拿二进制/资产/实机证据，再做

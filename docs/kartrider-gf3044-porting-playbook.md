@@ -123,6 +123,7 @@ npx playwright test tests/grip-lap.spec.ts tests/drift-corners.spec.ts \
 | 依赖可复现 | `5dd0847` | 补齐可选平台锁项，保证干净 `npm ci` |
 | 碰撞调研 | `87f4a55` | 从 `<road/>`、surface、movable 类型追溯碰撞候选 |
 | 碰撞审计 | `492ef17` | 33 图实车，发现 10 个可复现问题，清单驱动修复 |
+| 碰撞修复 | `08b0254` | 审计项按源三角面接入；MASK 树牌按发布 alpha 保守裁剪；180 图覆盖、节点移除隔离和起点 grid 回归通过 |
 
 ## 3. 分领域经验
 
@@ -217,6 +218,33 @@ npx playwright test tests/grip-lap.spec.ts tests/drift-corners.spec.ts \
 - 网格起跑镜头、倒计时和比赛开始状态要分开；
 - 坡顶/飞坡/落地反馈不能靠强行拉镜头掩盖物理问题；
 - 相机和物理问题要分别定位，避免用一个参数同时“修”两种症状。
+
+### 3.9 碰撞和穿模
+
+- 原版没有统一 `ToCollision`/`.col`/`.kcl` 包；候选来自纹理
+  `TexProperty.property` 的 `<road/>`/`surface` 和 movable `object type`；
+- `<road/>` 会出现在普通 Box、Plane、透明边界、地毯和集装箱上，不能只按
+  `Road*` 节点名筛选；空 `<road/>` 也要保留为“已声明但无参数”；
+- `surface="리셋"` 是复位面，优先级高于旧 Road/材质回退，不能当地面；
+- 无标记的树、箱、积木、桥塔、围栏必须在实车审计后用来源可追溯的
+  node + texture + 原始三角面例外接入；AABB 只用于筛选，不能生成实体；
+- 透明/`MASK` 树排和广告牌不能只按节点例外把整片陡面实体化；空白区域的
+  不可见碰撞同样会挡车。必须按原始纹理 alpha 裁剪（或保守跳过并写明），
+  测试同时要有“透明空白不挡”的负例和“可见实体挡车”的正例；
+- 每个墙面正例都要做目标节点移除隔离：移除目标后仍命中，说明测试被邻近
+  旧碰撞满足，不能证明修复了目标物体；
+- 运行时旧四图继续用 `road-mesh-ranges.json`；新图用
+  `collision-mesh-ranges.json` 的 `first/count/kind`，缺范围或越界必须
+  fail-fast；
+- 索引完整性测试必须从 manifest 的 180 张 exported 图出发（包括预期为零的
+  地图），只遍历已生成索引会漏掉整图漏导；
+- 复验要记录 `collisionCount`、是否进入物体 bbox、`grounded`、y 变化和是否
+  异常重生；从正常菜单出生静置也是独立用例；
+- COL-005 说明“原审计轨迹穿过树”可能是车身从树干旁通过，不能用扩大树冠
+  AABB 或隐形盒制造命中；应同时验证原轨迹不误挡、树干真实三角面会挡；
+- 180 图扫描不等于全装饰碰撞完成：当前只有 14 图新增 ground/wall 补充，
+  其余靠原 `roadRanges`/reset 排除；14 个待确认候选和 12 个未验证主题仍需
+  下一轮审计，不能把“能起跑”当成所有装饰物已实心。
 
 ## 4. 常见坑
 

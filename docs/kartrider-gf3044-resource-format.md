@@ -384,6 +384,9 @@ node scripts/audit-tracks.mjs
 
 - 没有 `.col`、`.kcl`、`collision*.1s` 包；
 - 主 `.1s` 没有 `ToCollision`、`ToWall`、`ToBlock` 等类；
+- 唯一独立障碍资产是 `track_china_R02_sn11.rho/장애물.1s`（1,751 B，根为
+  `Relement`，含 7 个 Relement 和 1 个 ReTriList），主 `track.1s` 没有引用
+  它的文件名；不能据此假定每张图另有一套碰撞包；
 - 碰撞候选主要来自 `TexProperty.property` 的 `<road/>` 和 `surface`；
 - 活动障碍来自 `ToMovableObject` 的 `object type`；
 - 1,607 个 movable 中读出 1,521 个类型声明：`obstacle` 1,091、`ltejump` 237、
