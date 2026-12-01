@@ -50,6 +50,11 @@ Add `portrait` to use a mobile-sized viewport.
 
 The game expects converted assets under `public/assets/`. They are not downloaded automatically.
 
+## Architecture and porting notes
+
+- [GF3044 resource and binary architecture](docs/kartrider-gf3044-resource-format.md)
+- [Porting workflow and lessons](docs/kartrider-gf3044-porting-playbook.md)
+
 ## Controls
 
 - `W` / `↑`: accelerate

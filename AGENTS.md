@@ -1,3 +1,44 @@
 # Codex 项目约定
 
+## 开工前先读
+
+涉及 GF3044、赛道、碰撞、漂移、物理、资产或大范围排查时，先读：
+
+1. `docs/kartrider-gf3044-resource-format.md`：RHO、BML、`.1s`、`trackObjects`、
+   路线、KAP 和碰撞语义的框架性结论。
+2. `docs/kartrider-gf3044-porting-playbook.md`：工作流、提交历史经验和常见坑。
+3. `docs/asset-provenance.md` 与 `docs/track-export/manifest.json`：资产来源、
+   217 图状态和 37 张仅资产图的原因。
+4. `docs/handling.md`：漂移/物理证据边界。
+
+不要重新从零扫描 309 个 RHO 包或重写解析器；先查现有脚本、文档和测试。
+
+## 框架速记
+
+- 资源链：RHO 归档 -> BML 目录/配置 -> `.1s` 对象图 -> `trackObjects` ->
+  glTF/`track_meta.json` -> `route.json`。
+- `.1s` 是 class-stamp 对象图；未知 stamp 必须 fail-fast，严格解析到 EOF。
+- `ToRoad` 是路线数据，KAP 是驾驶录像，不是闭环中心线。
+- 原版没有独立 `ToCollision`/`.col`/`.kcl` 包；碰撞候选主要来自
+  `TexProperty.property` 的 `<road/>`/`surface` 和 movable `object type`。
+- 视觉网格存在不等于碰撞存在；节点名、材质名和 AABB 只能做候选筛选。
+- 没有足够路面/接缝证据的地图只能交付资产，不得伪造闭环、路线或碰撞。
+- 旧四图 `village`、`forest`、`desert`、`ice` 的 ID、资产和碰撞表保持兼容。
+
+## 工作流
+
+先定位正常入口和精确 SHA，检查分支/worktree/已有改动；开发使用独立
+worktree，共享 playtest 服务保持在已验收版本。先拿二进制/资产/实机证据，再做
+根因修复；按窄到宽运行相关测试、构建和浏览器回放。独立测试部按精确 SHA
+在干净检出验收，失败项给最短复现、预期、实际和证据；未验证不能算通过。
+
+提交前只暂存任务相关文件，排除缓存、日志、截图、`node_modules`、`__pycache__`
+和测试报告。资产变更同步更新 provenance/manifest。完成后提交到任务分支并推送，
+回报提交 SHA、验证命令、结果和未覆盖范围。
+
+## UI 文案
+
+除非明确要求，不要给 UI 加口号、标语或不必要的副标题/说明。动作、错误和无障碍
+标签保留；让布局和原版资产本身表达信息。
+
 每次完成一项改动并通过对应验证后，将该改动提交到当前工作分支并推送到它跟踪的远端。提交只纳入本次任务的文件，保留工作区中已有的无关改动。
