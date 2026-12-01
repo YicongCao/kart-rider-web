@@ -1,35 +1,135 @@
-"""The published collision supplement references existing triangles, never generated boxes."""
-from collections import defaultdict
+"""Cross-check the published runtime index against the catalog, audit counts and texture data."""
+from collections import Counter, defaultdict
+import csv
 import json
 from pathlib import Path
+import sys
 import unittest
 
+import numpy as np
+from PIL import Image
+
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts/gf3044'))
+from collision_evidence import accessor
 
 
 class RuntimeCollisionIndexTest(unittest.TestCase):
-    def test_only_race_meshes_and_sorted_complete_triangles(self):
+    def test_catalog_coverage_and_disjoint_source_triangles(self):
         catalog = json.loads((ROOT / 'docs/track-export/manifest.json').read_bytes())['tracks']
+        exported = {key for key, row in catalog.items() if row['status'] == 'exported'}
         index = json.loads((ROOT / 'src/game/collision-mesh-ranges.json').read_bytes())
         manual = json.loads((ROOT / 'scripts/gf3044/collision-exceptions.json').read_bytes())
+        # Independent review counts are in original faces, including for clipped MASK faces.
+        with (ROOT / 'tests/fixtures/gf3044-collision-counts.csv').open() as f:
+            expected = {r['track']: tuple(int(r[k]) for k in ('ground', 'wall', 'reset')) for r in csv.DictReader(f)}
+        self.assertEqual(len(exported), 180)
+        self.assertEqual(exported, set(expected))
+        self.assertEqual(set(index), {track for track, counts in expected.items() if any(counts)})
+        self.assertEqual(sum(not any(c) for c in expected.values()), 38)
+        self.assertEqual(sum(g == w == 0 and r > 0 for g, w, r in expected.values()), 128)
         used = defaultdict(set)
-        for track, meshes in index.items():
-            self.assertEqual(catalog[track]['status'], 'exported')
-            gl = json.loads((ROOT / 'public/assets/tracks' / track / 'track.gltf').read_bytes())
-            for mesh_id, ranges in meshes.items():
-                prim, = gl['meshes'][int(mesh_id)]['primitives']
-                limit = gl['accessors'][prim['indices']]['count']
-                end = 0
-                for row in ranges:
-                    self.assertGreaterEqual(row['first'], end)
-                    self.assertGreater(row['count'], 0)
-                    self.assertEqual((row['first'] % 3, row['count'] % 3), (0, 0))
-                    end = row['first'] + row['count']
-                    self.assertLessEqual(end, limit)
-                    self.assertIn(row['kind'], {'wall', 'ground', 'reset'})
-                    if row['source'].startswith('COL-'):
-                        used[track].add((row['source'], row['node'], gl['materials'][prim['material']]['name']))
-                    else:
-                        self.assertRegex(row['source'], r'^road:\d+$')
+        for track in sorted(exported):
+            with self.subTest(track=track):
+                gl = json.loads((ROOT / 'public/assets/tracks' / track / 'track.gltf').read_bytes())
+                counts = Counter()
+                for mesh_id, ranges in index.get(track, {}).items():
+                    self.assertGreaterEqual(int(mesh_id), 0)
+                    prim, = gl['meshes'][int(mesh_id)]['primitives']
+                    material = gl['materials'][prim['material']]
+                    limit = gl['accessors'][prim['indices']]['count']
+                    end = 0
+                    for row in ranges:
+                        # One cursor for all three kinds also excludes overlapping reset/solid ranges.
+                        self.assertGreaterEqual(row['first'], end)
+                        self.assertGreater(row['count'], 0)
+                        self.assertEqual((row['first'] % 3, row['count'] % 3), (0, 0))
+                        end = row['first'] + row['count']
+                        self.assertLessEqual(end, limit)
+                        self.assertIn(row['kind'], {'wall', 'ground', 'reset'})
+                        counts[row['kind']] += row['count'] // 3
+                        masked = material.get('alphaMode') == 'MASK' and row['kind'] != 'reset'
+                        self.assertEqual('clips' in row, masked)
+                        if row['source'].startswith('COL-'):
+                            used[track].add((row['source'], row['node'], material['name']))
+                        else:
+                            self.assertRegex(row['source'], r'^road:\d+$')
+                self.assertEqual(tuple(counts[k] for k in ('ground', 'wall', 'reset')), expected[track])
         self.assertEqual(dict(used), {t: {(e['issue'], e['node'], e['texture']) for e in entries}
                                       for t, entries in manual.items()})
+
+    def test_no_reset_face_is_reintroduced_by_another_mesh(self):
+        index = json.loads((ROOT / 'src/game/collision-mesh-ranges.json').read_bytes())
+        for track, meshes in index.items():
+            if not any(r['kind'] == 'reset' for rows in meshes.values() for r in rows):
+                continue
+            folder = ROOT / 'public/assets/tracks' / track
+            gl = json.loads((folder / 'track.gltf').read_bytes())
+            binary = (folder / 'track.bin').read_bytes()
+            reset, solid = set(), set()
+            for i, mesh in enumerate(gl['meshes']):
+                prim, = mesh['primitives']
+                base = mesh.get('extras', {}).get('roadRanges', [])
+                road_material = 'road' in gl['materials'][prim['material']]['name'].lower()
+                rows = meshes.get(str(i), [])
+                if not (base or road_material or rows):
+                    continue
+                pos = accessor(gl, binary, prim['attributes']['POSITION'], 'VEC3')
+                ix = accessor(gl, binary, prim['indices'], 'SCALAR')
+                tri = pos[ix].reshape(-1, 3, 3)
+                active = np.zeros(len(tri), dtype=bool)
+                if road_material:
+                    normals = np.cross(tri[:, 1]-tri[:, 0], tri[:, 2]-tri[:, 0])
+                    length = np.linalg.norm(normals, axis=1)
+                    active = (length > 0) & (abs(normals[:, 2]) >= .65*length)  # source Z is up
+                for start, count in base:
+                    active[start//3:(start+count)//3] = True
+                for r in rows:
+                    span = slice(r['first']//3, (r['first']+r['count'])//3)
+                    active[span] = r['kind'] != 'reset'
+                    if r['kind'] == 'reset':
+                        reset.update(tuple(sorted(map(tuple, face))) for face in tri[span])
+                solid.update(tuple(sorted(map(tuple, face))) for face in tri[active])
+            self.assertTrue(reset.isdisjoint(solid), track)
+
+    def test_every_clipped_polygon_stays_inside_one_face_and_opaque_bilinear_cells(self):
+        index = json.loads((ROOT / 'src/game/collision-mesh-ranges.json').read_bytes())
+        polygons = Counter()
+        for track, meshes in index.items():
+            folder = ROOT / 'public/assets/tracks' / track
+            for mesh_id, rows in meshes.items():
+                clipped = [r for r in rows if 'clips' in r]
+                if not clipped:
+                    continue
+                gl = json.loads((folder / 'track.gltf').read_bytes())
+                binary = (folder / 'track.bin').read_bytes()
+                prim, = gl['meshes'][int(mesh_id)]['primitives']
+                indices = accessor(gl, binary, prim['indices'], 'SCALAR')
+                uv = accessor(gl, binary, prim['attributes']['TEXCOORD_0'], 'VEC2').astype(float)
+                mat = gl['materials'][prim['material']]
+                tex = gl['textures'][mat['pbrMetallicRoughness']['baseColorTexture']['index']]
+                with Image.open(folder / gl['images'][tex['source']]['uri']) as image:
+                    alpha = np.array(image.convert('RGBA'))[:, :, 3]
+                h, w = alpha.shape
+                for row in clipped:
+                    self.assertEqual(row['count'], 3)
+                    self.assertTrue(row['clips'])
+                    a, b, c = uv[indices[row['first']:row['first'] + 3]]
+                    for poly in row['clips']:
+                        weights = np.array(poly).reshape(-1, 2)
+                        self.assertGreaterEqual(len(weights), 3)
+                        self.assertTrue(np.isfinite(weights).all())
+                        self.assertGreaterEqual(weights.min(), -1e-9)
+                        self.assertLessEqual(weights.sum(axis=1).max(), 1 + 1e-9)
+                        u, v = weights.T
+                        self.assertGreater((u * np.roll(v, -1) - v * np.roll(u, -1)).sum(), 0)
+                        # Inspect the whole UV bounding rectangle, including every texel
+                        # influencing bilinear interpolation. Tolerance is in texels and
+                        # accommodates serialization of barycentric weights to 9 decimals.
+                        texels = (a + u[:, None]*(b-a) + v[:, None]*(c-a)) * [w, h] - .5
+                        x0, y0 = np.floor(texels.min(axis=0) + 1e-6).astype(int)
+                        x1, y1 = np.ceil(texels.max(axis=0) - 1e-6).astype(int)
+                        self.assertTrue(0 <= x0 <= x1 < w and 0 <= y0 <= y1 < h)
+                        self.assertGreaterEqual(alpha[y0:y1+1, x0:x1+1].min(), mat['alphaCutoff'] * 255)
+                        polygons[track, row['node']] += 1
+        self.assertEqual(polygons, {('moonhill_I02', 656): 744, ('wkc_R01', 1850): 124})

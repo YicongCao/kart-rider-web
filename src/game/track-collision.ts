@@ -36,8 +36,10 @@ interface SourceRange {
   kind: "ground" | "wall" | "reset";
   node: number;
   source: string;
+  clips?: number[][]; // Convex polygons inside one face, as (weight B, weight C) pairs.
 }
-const authored = sourceRanges as Record<string, Record<string, SourceRange[]>>;
+export type CourseCollisionRanges = Record<string, SourceRange[]>;
+const authored = sourceRanges as Record<string, CourseCollisionRanges>;
 
 function containsXZ(a: Vector3, b: Vector3, c: Vector3, x: number, z: number) {
   const ab = (b.x - a.x) * (z - a.z) - (b.z - a.z) * (x - a.x);
@@ -64,9 +66,9 @@ export class TrackCollision {
   private readonly localBox = new Box3();
   private queryId = 0;
 
-  constructor(gltf: GLTF, trackId: string) {
+  constructor(gltf: GLTF, trackId: string, supplement = authored[trackId]) {
     const rangesByMesh = tracks[trackId];
-    const additions = rangesByMesh ? undefined : authored[trackId];
+    const additions = rangesByMesh ? undefined : supplement;
     // A reset-only or scenery-only sidecar cannot supply the course road deck.
     if (!rangesByMesh && !gltf.parser.json.meshes.some((m: { extras?: { roadRanges?: number[][] } }) => m.extras?.roadRanges?.length)) {
       throw new Error(`赛道缺少碰撞网格 ${trackId}`);
@@ -103,8 +105,23 @@ export class TrackCollision {
         const source = sources[sourceIndex];
         const kind = source && i >= source.first ? source.kind : undefined;
         if (kind !== "reset" && (kind || fromRoadMesh || extraGround)) {
-          this.addFace(new Triangle(vertex(i), vertex(i + 1), vertex(i + 2)),
-            kind ?? (fromRoadMesh ? "auto" : "ground"));
+          const a = vertex(i), b = vertex(i + 1), c = vertex(i + 2);
+          if (kind && source.clips) {
+            const ab = b.sub(a), ac = c.sub(a);
+            for (const polygon of source.clips) {
+              const corner = (j: number) => a.clone().addScaledVector(ab, polygon[j])
+                .addScaledVector(ac, polygon[j + 1]);
+              const first = corner(0);
+              let previous = corner(2);
+              for (let j = 4; j < polygon.length; j += 2) {
+                const next = corner(j);
+                this.addFace(new Triangle(first, previous, next), kind);
+                previous = next;
+              }
+            }
+          } else {
+            this.addFace(new Triangle(a, b, c), kind ?? (fromRoadMesh ? "auto" : "ground"));
+          }
         }
         if (range && i + 3 >= range[0] + range[1]) rangeIndex++;
         if (source && i + 3 >= source.first + source.count) sourceIndex++;

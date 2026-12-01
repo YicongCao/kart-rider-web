@@ -64,13 +64,13 @@ def movable(obj, graph):
 def accessor(gl, blob, index, kind):
     acc = gl['accessors'][index]
     view = gl['bufferViews'][acc['bufferView']]
-    formats = {('VEC3', 5126): '<f4', ('SCALAR', 5123): '<u2', ('SCALAR', 5125): '<u4'}
+    formats = {('VEC2', 5126): '<f4', ('VEC3', 5126): '<f4', ('SCALAR', 5123): '<u2', ('SCALAR', 5125): '<u4'}
     if (acc['type'] != kind or view['buffer'] != 0 or 'byteStride' in view or 'sparse' in acc):
         raise ValueError(f'unsupported GF3044 accessor {index}')
-    width = 3 if kind == 'VEC3' else 1
+    width = {'VEC2': 2, 'VEC3': 3, 'SCALAR': 1}[kind]
     values = np.frombuffer(blob, dtype=formats[(kind, acc['componentType'])],
                            count=width * acc['count'], offset=view.get('byteOffset', 0) + acc.get('byteOffset', 0))
-    return values.reshape(-1, 3) if width == 3 else values
+    return values.reshape(-1, width) if width > 1 else values
 
 
 def export(src, gltf, *, visit_part=None):
@@ -123,7 +123,7 @@ def export(src, gltf, *, visit_part=None):
                            'road': roads, 'movableId': graph.source(owner)[0] if owner else None})
             if visit_part is not None:
                 visit_part(ranges[-1], path, pos, indices[first:first+count], gl['materials'][prim['material']],
-                           id(n) in movable_nodes)
+                           id(n) in movable_nodes, gl, blob)
             vertex += len(points)
             first += count
         if vertex != len(pos) or first != len(indices):

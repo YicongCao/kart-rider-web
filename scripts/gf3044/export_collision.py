@@ -10,7 +10,8 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
-from collision_evidence import export, properties
+from collision_evidence import accessor, export, properties
+from collision_alpha import clipped_polygons, texture_rectangles
 
 # These materials have road-tagged, physically inspected solid examples. Require
 # the tag on each instance; the same textures also occur on other render nodes.
@@ -35,8 +36,31 @@ def supports_grid(triangles, grid):
     relative = triangles - grid
     cross = (relative[:, :, 0] * np.roll(relative[:, :, 2], -1, axis=1) -
              relative[:, :, 2] * np.roll(relative[:, :, 0], -1, axis=1))
-    inside = (cross.min(axis=1) >= -1e-6) | (cross.max(axis=1) <= 1e-6)
-    return np.any(inside & (abs(cross.sum(axis=1)) > 1e-6) & (abs(relative[:, :, 1]).max(axis=1) < 0.25))
+    area = cross.sum(axis=1)
+    weights = np.roll(cross, 1, axis=1) / np.where(abs(area) > 1e-6, area, 1)[:, None]
+    height_error = abs((weights * relative[:, :, 1]).sum(axis=1))
+    hits = np.flatnonzero((abs(area) > 1e-6) & (weights.min(axis=1) >= -1e-8) & (height_error < .25))
+    admitted = np.zeros(len(triangles), dtype=bool)
+    if not len(hits):
+        return admitted
+    # One seed: stacked decks can both cover the same XZ. Traverse only shared
+    # full 3-D edges, including UV seams with duplicated vertex indices.
+    edges = defaultdict(list)
+    by_face = []
+    for i, tri in enumerate(triangles):
+        vertices = [tuple(v) for v in tri]
+        face_edges = [tuple(sorted((vertices[j-1], vertices[j]))) for j in range(3)]
+        by_face.append(face_edges)
+        for key in face_edges:
+            edges[key].append(i)
+    pending = [hits[height_error[hits].argmin()]]
+    while pending:
+        i = pending.pop()
+        if not admitted[i]:
+            admitted[i] = True
+            for key in by_face[i]:
+                pending.extend(edges.pop(key, ()))
+    return admitted
 
 
 def build_course(track, source, folder, exceptions, stats):
@@ -45,7 +69,7 @@ def build_course(track, source, folder, exceptions, stats):
     used = set()
     meshes = defaultdict(list)
 
-    def collect(row, path, pos, ix, material, belongs_to_movable):
+    def collect(row, path, pos, ix, material, belongs_to_movable, gl, blob):
         roads = row['road']
         if roads:
             stats['roadParts'] += 1
@@ -75,7 +99,8 @@ def build_course(track, source, folder, exceptions, stats):
         if reset:
             masks['reset'] = valid
         elif manual:
-            if tex != manual['texture'] or roads:
+            if (tex != manual['texture'] or roads or
+                    material.get('alphaMode', 'OPAQUE') != manual.get('alphaMode', 'OPAQUE')):
                 raise ValueError(f'{track} source changed for {manual}')
             # Bounds only select complete original faces, with tolerance for the
             # audit's one-decimal coordinates. The bounds never become geometry.
@@ -84,11 +109,32 @@ def build_course(track, source, folder, exceptions, stats):
                       (points[:,:,2] >= z0-.11) & (points[:,:,2] <= z1+.11)).all(axis=1)
             masks = {'ground': valid & inside & floor, 'wall': valid & inside & ~floor}
         elif tex in GRID_TEXTURES:
-            if not supports_grid(points[valid & floor], grid):
-                return
-            masks['ground'] = valid & floor
+            seed_faces = valid & floor
+            admitted = np.zeros_like(valid)
+            admitted[seed_faces] = supports_grid(points[seed_faces], grid)
+            masks['ground'] = admitted
         else:
             masks = {'ground': valid & floor, 'wall': valid & ~floor}
+        if manual and manual.get('alphaMode') == 'MASK':
+            # Never fall back to the full render plane for an unsupported material.
+            pbr = material['pbrMetallicRoughness']
+            info = pbr['baseColorTexture']
+            texture = gl['textures'][info['index']]
+            prim, = gl['meshes'][row['mesh']]['primitives']
+            if (material['alphaMode'] != 'MASK' or set(info) != {'index'} or set(texture) != {'source'}
+                    or pbr.get('baseColorFactor', [1]*4)[3] != 1 or 'COLOR_0' in prim['attributes']):
+                raise ValueError(f'{track} #{node}: unsupported texture alpha inputs')
+            uri = gl['images'][texture['source']]['uri']
+            rects = texture_rectangles(folder.parent/'textures', uri, material.get('alphaCutoff', .5))
+            uv = accessor(gl, blob, prim['attributes']['TEXCOORD_0'], 'VEC2')[ix].reshape(-1, 3, 2)
+            for kind, mask in masks.items():
+                for face in np.flatnonzero(mask):
+                    polygons = clipped_polygons(uv[face], rects)
+                    if polygons:
+                        meshes[row['mesh']].append(dict(first=int(row['firstIndex']+3*face), count=3,
+                            kind=kind, node=node, source=manual['issue'], clips=polygons))
+                        used.add(node)
+            return
         for kind, mask in masks.items():
             # Split runs where a material batch alternates deck, side and holes.
             boundaries = np.flatnonzero(np.diff(np.r_[False, mask, False]))

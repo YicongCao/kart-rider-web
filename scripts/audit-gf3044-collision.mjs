@@ -4,6 +4,7 @@ import { chromium } from 'playwright';
 
 const base = process.argv[2] || 'http://127.0.0.1:5173';
 // [issue, x, wheel height, z, yaw, expected contact]. Forest has a canopy pass and a trunk hit.
+const legacy = new Map([['village', '城镇'], ['forest', '森林'], ['desert', '沙漠'], ['ice', '冰山']]);
 const courses = [
   ['castle_I02', '城堡', [
     ['004', 576.5111, 69.2221, -890.9500, 3.1413, true],
@@ -17,6 +18,7 @@ const courses = [
   ['moonhill_I02', '月光之城', [['006', 509.0236, 50.3058, -844.2520, .00037, true]]],
   ['wkc_R01', 'WKC', [['007', 276.1224, 25.281, -232.0004, -.00146, true]]],
   ['gold_I04', '黄金文明', [['009', 427.6725, 411.7734, -873.1837, 1.57079, true]]],
+  ...Array.from(legacy, ([id, theme]) => [id, theme, []]),
 ];
 
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -48,6 +50,37 @@ try {
         return supported;
       });
       assert.ok(grid, 'COL-010 idle grid lost support or recovered away from spawn');
+    }
+    if (legacy.has(track)) {
+      const start = await page.evaluate(() => {
+        const { x, z, time, suspension } = window.__kartDebug.game.vehicle.state;
+        return { x, z, time, grounded: suspension.grounded };
+      });
+      assert.ok(start.grounded, `${track} start unsupported`);
+      await page.keyboard.down('w');
+      await page.waitForFunction(t => window.__kartDebug.game.vehicle.state.time >= t + 1, start.time);
+      await page.keyboard.up('w');
+      const end = await page.evaluate(() => {
+        const { x, z, suspension } = window.__kartDebug.game.vehicle.state;
+        return { x, z, grounded: suspension.grounded };
+      });
+      assert.ok(end.grounded && Math.hypot(end.x - start.x, end.z - start.z) > 1, `${track} failed launch`);
+      console.log(track, 'menu start', start, end);
+    } else {
+      const samples = await page.evaluate(async id => {
+        const { browserProbes } = await import('/tests/support/gf3044-wall-probes.ts');
+        return browserProbes(id, window.__kartDebug.world.collision);
+      }, track);
+      assert.ok(samples.length, `${track} missing audit samples`);
+      for (const sample of samples) {
+        console.log(track, sample);
+        if (sample.solid) assert.ok(sample.live > 0, sample.name);
+        else assert.equal(sample.live, null, sample.name);
+        assert.equal(sample.removed, null, `${sample.name} still hits without #${sample.node}`);
+      }
+    }
+    if (track === 'moonhill_I02' && process.env.GF3044_AUDIT_SCREENSHOT) {
+      await page.screenshot({ path: process.env.GF3044_AUDIT_SCREENSHOT });
     }
     for (const [issue, x, y, z, yaw, expectHit] of probes) {
       await page.evaluate(p => window.__kartDebug.game.vehicle.resetPose(...p, 0), [x, y, z, yaw]);
