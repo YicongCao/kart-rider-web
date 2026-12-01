@@ -1,5 +1,6 @@
 """Small UV masks and stacked start grids with known geometry."""
 from collections import Counter
+from fractions import Fraction
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -31,8 +32,29 @@ class AlphaGeometryTest(unittest.TestCase):
         weights = np.array([[0.,0.], [.25,.25], [.5,.5], [0.,1.], [0.,1e-12]])
         self.assertEqual(normalized_weights(weights), [0.,0.,.5,.5,0.,1.])
         self.assertEqual(normalized_weights(weights[:3]), [])
-        with self.assertRaisesRegex(ValueError, 'boundary'):
-            normalized_weights(np.array([[0.,0.], [.5,0.], [.2,.1], [0.,.5]]))
+        self.assertEqual(normalized_weights(np.array([[0.,0.], [.5,0.], [.2,.1], [0.,.5]])), [])
+
+    def test_rounded_fold_retains_area_inside_original_opaque_rectangle(self):
+        alpha = np.zeros((256, 256), dtype=np.uint8)
+        alpha[124:129, 124:129] = 255
+        uv = np.array([(.3,.4), (.6029296875,.5529296875), (1.,1.)], dtype=np.float32)
+        rect, = opaque_rectangles(alpha, 127)
+        clips = clipped_polygons(uv, [rect])
+        fixture = Path(__file__).parent / 'fixtures/gf3044-folded-clip.json'
+        self.assertEqual(clips, json.loads(fixture.read_bytes()))
+        polygon, = clips
+        b, c = np.array(polygon).reshape(-1, 2).T
+        # Reference area from the two upper rectangle corners and the two
+        # intersections of c=0 with the vertical rectangle edges.
+        area = (b @ np.roll(c, -1) - c @ np.roll(b, -1)) / 2
+        self.assertGreater(area / .0008248947414904984, .999999)
+        for wb, wc in zip(map(Fraction, b), map(Fraction, c)):
+            wa = 1-wb-wc
+            self.assertGreaterEqual(min(wa, wb, wc), 0)
+            for axis in range(2):
+                component = sum(w*Fraction(float(v)) for w, v in zip((wa,wb,wc), uv[:,axis]))
+                self.assertLessEqual(Fraction(249,512), component)
+                self.assertLessEqual(component, Fraction(257,512))
 
     def test_transparency_threshold_and_boundary_texel(self):
         alpha = np.zeros((9, 9), dtype=np.uint8)

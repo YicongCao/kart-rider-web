@@ -165,7 +165,16 @@ export class TrackCollision {
           throw new Error(`Collision supplement requires exactly one primitive ${trackId}/${meshId}`);
         }
         const [primitive] = primitives;
-        const masked = gltf.parser.json.materials?.[primitive.material]?.alphaMode === "MASK";
+        const id = primitive.material;
+        let masked = false;
+        if (Object.hasOwn(primitive, "material")) {
+          const materials = gltf.parser.json.materials;
+          if (!Number.isSafeInteger(id) || id < 0 || !Array.isArray(materials) ||
+              id >= materials.length || !materials[id] || typeof materials[id] !== "object" || Array.isArray(materials[id])) {
+            throw new Error(`Invalid collision material ${trackId}/${meshId} material ${id}`);
+          }
+          masked = materials[id].alphaMode === "MASK";
+        }
         validateRanges(sources, count, masked, `${trackId}/${meshId}`);
         unmatched.delete(String(meshId));
       }
@@ -188,7 +197,9 @@ export class TrackCollision {
               let previous = corner(2);
               for (let j = 4; j < polygon.length; j += 2) {
                 const next = corner(j);
-                this.addFace(new Triangle(first, previous, next), kind);
+                if (!this.addFace(new Triangle(first, previous, next), kind)) {
+                  throw new Error(`Unqueryable collision clip ${trackId}/${meshId}/${i}`);
+                }
                 previous = next;
               }
             }
@@ -223,7 +234,8 @@ export class TrackCollision {
     const { a, b, c } = triangle;
     const normal = triangle.getNormal(new Vector3());
     const isGround = Math.abs(normal.y) >= FLOOR_NORMAL_Y;
-    if (normal.lengthSq() < 0.5 || (kind !== "auto" && (kind === "ground") !== isGround)) return;
+    const lengthSq = normal.lengthSq();
+    if (!Number.isFinite(lengthSq) || lengthSq < 0.5 || (kind !== "auto" && (kind === "ground") !== isGround)) return false;
     const face: Face = {
       triangle, normal, lastQuery: 0,
       minY: Math.min(a.y, b.y, c.y),
@@ -243,6 +255,7 @@ export class TrackCollision {
         cell[group].push(face);
       }
     }
+    return true;
   }
 
   private resetAt(cell: Cell, face: Face, x: number, z: number) {

@@ -4,6 +4,7 @@ import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial 
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { TrackCollision, type CourseCollisionRanges } from "../src/game/track-collision";
 import index from "../src/game/collision-mesh-ranges.json" with { type: "json" };
+import foldedClips from "./fixtures/gf3044-folded-clip.json" with { type: "json" };
 import opaqueClips from "./fixtures/gf3044-opaque-9x9-clips.json" with { type: "json" };
 import { KartVehicle } from "../src/game/vehicle";
 
@@ -159,9 +160,36 @@ test("MASK constructor consumes the serialized 9x9 clip and exact positive turns
   expect(.100000002*.200000003 - .100000001*.200000005).toBe(0);
   const slender = new TrackCollision(gltf, "slender", { 0: [{ ...ground, clips: [quad] }] });
   expect(slender.groundHeight(.05, 0, .2)).toBe(0);
-  const tiny = Number.MIN_VALUE;
-  expect(() => new TrackCollision(gltf, "subnormal", { 0: [{ ...ground, clips: [[0,0,tiny,0,0,tiny]] }] }))
-    .not.toThrow();
+  const recovered = new TrackCollision(gltf, "fold", { 0: [{ ...ground, clips: foldedClips }] });
+  expect(recovered.groundHeight(.61, 0, .01)).toBe(0);
+  expect(recovered.sweepGround(.61, 1, .01, .61, -1, .01)?.y).toBe(0);
+});
+
+test("subnormal fan fails explicitly instead of losing ground at its interior", async () => {
+  const gltf = await groundMesh([0]);
+  const m = Number.MIN_VALUE;
+  const row = { first: 0, count: 3, kind: "ground" as const, node: 1, source: "fixture",
+    clips: [[0,0,4*m,0,0,4*m]] };
+  const probe = (collision: TrackCollision) => [collision.groundHeight(m, 0, m),
+    collision.sweepGround(m, 1, m, m, -1, m)?.y];
+  expect(probe(new TrackCollision(gltf, "subnormal"))).toEqual([0, 0]);
+  expect(() => probe(new TrackCollision(gltf, "subnormal", { 0: [row] })))
+    .toThrow("Unqueryable collision clip subnormal/0/0");
+});
+
+test("explicit material references must resolve; omission uses the glTF default", async () => {
+  const gltf = await groundMesh([0]);
+  const json = gltf.parser.json, primitive = json.meshes[0].primitives[0];
+  const rows = { 0: [{ first: 0, count: 3, kind: "ground" as const, node: 1, source: "fixture" }] };
+  for (const id of [9, .5, -1, Number.MAX_SAFE_INTEGER + 1, null, "0"]) {
+    primitive.material = id;
+    expect(() => new TrackCollision(gltf, "deck", rows)).toThrow(`deck/0 material ${id}`);
+  }
+  delete json.materials;
+  primitive.material = 0;
+  expect(() => new TrackCollision(gltf, "deck", rows)).toThrow("deck/0 material 0");
+  delete primitive.material;
+  expect(new TrackCollision(gltf, "deck", rows).groundHeight(.2, 0, .2)).toBe(0);
 });
 
 test("all published supplements construct against their actual scene meshes", async () => {

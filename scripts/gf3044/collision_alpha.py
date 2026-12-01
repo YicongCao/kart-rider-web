@@ -2,6 +2,7 @@
 from fractions import Fraction
 from functools import lru_cache
 from hashlib import sha256
+from itertools import combinations
 import io
 from pathlib import Path
 
@@ -51,7 +52,7 @@ def normalized_weights(weights):
     points = []
     for b, c in weights.round(9).tolist():
         if not (b >= 0 and c >= 0 and b + c <= 1 + 1e-9):
-            raise ValueError('invalid rounded MASK weights')
+            return []
         if not points or points[-1] != (b, c):
             points.append((b, c))
     if len(points) > 1 and points[-1] == points[0]:
@@ -84,8 +85,51 @@ def normalized_weights(weights):
         j = (i+1) % len(points)
         for k in range(len(points)):
             if k not in (i, j) and (turn(grid, i, j, k) <= 0 or turn(binary, i, j, k) <= 0):
-                raise ValueError('invalid rounded MASK polygon boundary')
+                return []
     return [weight for point in points for weight in point]
+
+
+def conservative_subpolygon(weights, uv, rect):
+    """Recover a folded rounded clip using only points certified inside the source intersection."""
+    source = [[Fraction(float(v)) for v in vertex] for vertex in uv]
+    rect = tuple(Fraction(float(v)) for v in rect)
+    center = weights.mean(axis=0)
+
+    def inside(point):
+        b, c = map(Fraction, point)
+        a = 1-b-c
+        if min(a, b, c) < 0:
+            return False
+        for axis in range(2):
+            value = a*source[0][axis] + b*source[1][axis] + c*source[2][axis]
+            if not rect[axis] <= value <= rect[axis+2]:
+                return False
+        return True
+
+    # Nearest-grid rounding can move a corner across the rectangle boundary.
+    # Try progressively inward roundings of that corner, preserving cyclic order.
+    points = []
+    for corner in weights:
+        for fraction in (0., 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, .01, .1, 1.):
+            point = tuple((corner + fraction*(center-corner)).round(9).tolist())
+            if inside(point):
+                if point not in points:
+                    points.append(point)
+                break
+
+    # A triangle clipped by a rectangle has at most seven distinct corners.
+    # Pick the largest strictly convex cyclic subset; never join an outside point.
+    best, best_area = [], 1e-10
+    for size in range(3, len(points)+1):
+        for subset in combinations(points, size):
+            polygon = np.array(subset)
+            b, c = polygon.T
+            area = b @ np.roll(c, -1) - c @ np.roll(b, -1)
+            if area > best_area:
+                boundary = normalized_weights(polygon)
+                if boundary:
+                    best, best_area = boundary, area
+    return best
 
 
 def clipped_polygons(uv, rectangles):
@@ -110,6 +154,8 @@ def clipped_polygons(uv, rectangles):
             area2 = np.sum(weights[:,0]*np.roll(weights[:,1],-1) - weights[:,1]*np.roll(weights[:,0],-1))
             if area2 > 1e-10:
                 boundary = normalized_weights(weights)
+                if not boundary:
+                    boundary = conservative_subpolygon(weights, uv, (x0, y0, x1, y1))
                 if boundary:
                     result.append(boundary)
     return result
