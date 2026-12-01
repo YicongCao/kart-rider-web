@@ -68,8 +68,13 @@ def accessor(gl, blob, index, kind):
     if (acc['type'] != kind or view['buffer'] != 0 or 'byteStride' in view or 'sparse' in acc):
         raise ValueError(f'unsupported GF3044 accessor {index}')
     width = {'VEC2': 2, 'VEC3': 3, 'SCALAR': 1}[kind]
-    values = np.frombuffer(blob, dtype=formats[(kind, acc['componentType'])],
-                           count=width * acc['count'], offset=view.get('byteOffset', 0) + acc.get('byteOffset', 0))
+    dtype = np.dtype(formats[(kind, acc['componentType'])])
+    start, offset = view.get('byteOffset', 0), acc.get('byteOffset', 0)
+    count = width * acc['count']
+    if (min(start, offset, count, view['byteLength']) < 0 or start + view['byteLength'] > len(blob) or
+            offset + count * dtype.itemsize > view['byteLength']):
+        raise ValueError(f'GF3044 accessor {index} exceeds bufferView')
+    values = np.frombuffer(blob, dtype=dtype, count=count, offset=start + offset)
     return values.reshape(-1, width) if width > 1 else values
 
 

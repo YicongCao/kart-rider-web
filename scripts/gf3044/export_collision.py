@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 import json
 from pathlib import Path
 import sys
+import warnings
 
 import numpy as np
 
@@ -31,7 +32,7 @@ def static_path(path):
     return True
 
 
-def supports_grid(triangles, grid):
+def nearest_grid_seed(triangles, grid):
     # Only admit a reviewed start surface at the route's actual height and XZ.
     relative = triangles - grid
     cross = (relative[:, :, 0] * np.roll(relative[:, :, 2], -1, axis=1) -
@@ -40,9 +41,14 @@ def supports_grid(triangles, grid):
     weights = np.roll(cross, 1, axis=1) / np.where(abs(area) > 1e-6, area, 1)[:, None]
     height_error = abs((weights * relative[:, :, 1]).sum(axis=1))
     hits = np.flatnonzero((abs(area) > 1e-6) & (weights.min(axis=1) >= -1e-8) & (height_error < .25))
-    admitted = np.zeros(len(triangles), dtype=bool)
     if not len(hits):
-        return admitted
+        return None
+    seed = hits[height_error[hits].argmin()]
+    return height_error[seed], seed
+
+
+def connected_faces(triangles, seed):
+    admitted = np.zeros(len(triangles), dtype=bool)
     # One seed: stacked decks can both cover the same XZ. Traverse only shared
     # full 3-D edges, including UV seams with duplicated vertex indices.
     edges = defaultdict(list)
@@ -53,7 +59,7 @@ def supports_grid(triangles, grid):
         by_face.append(face_edges)
         for key in face_edges:
             edges[key].append(i)
-    pending = [hits[height_error[hits].argmin()]]
+    pending = [seed]
     while pending:
         i = pending.pop()
         if not admitted[i]:
@@ -69,7 +75,16 @@ def build_course(track, source, folder, exceptions, stats):
     used = set()
     meshes = defaultdict(list)
 
+    grid_candidate = None
+
+    def emit(row, kind, mask, provenance):
+        boundaries = np.flatnonzero(np.diff(np.r_[False, mask, False]))
+        for begin, end in boundaries.reshape(-1, 2):
+            meshes[row['mesh']].append(dict(first=int(row['firstIndex'] + 3*begin), count=int(3*(end-begin)),
+                                            kind=kind, node=row['node'][0], source=provenance))
+
     def collect(row, path, pos, ix, material, belongs_to_movable, gl, blob):
+        nonlocal grid_candidate
         roads = row['road']
         if roads:
             stats['roadParts'] += 1
@@ -97,8 +112,12 @@ def build_course(track, source, folder, exceptions, stats):
         floor = np.abs(normal[:, 1]) >= 0.65 * length
         masks = {}
         if reset:
-            masks['reset'] = valid
-        elif manual:
+            if manual:
+                warnings.warn(f"{track} #{node}: reset overrides {manual['issue']} solid exception", stacklevel=2)
+                used.add(node)
+            emit(row, 'reset', valid, f"road:{row['propertyId']}")
+            return
+        if manual:
             if (tex != manual['texture'] or roads or
                     material.get('alphaMode', 'OPAQUE') != manual.get('alphaMode', 'OPAQUE')):
                 raise ValueError(f'{track} source changed for {manual}')
@@ -109,10 +128,15 @@ def build_course(track, source, folder, exceptions, stats):
                       (points[:,:,2] >= z0-.11) & (points[:,:,2] <= z1+.11)).all(axis=1)
             masks = {'ground': valid & inside & floor, 'wall': valid & inside & ~floor}
         elif tex in GRID_TEXTURES:
-            seed_faces = valid & floor
-            admitted = np.zeros_like(valid)
-            admitted[seed_faces] = supports_grid(points[seed_faces], grid)
-            masks['ground'] = admitted
+            eligible = valid & floor
+            triangles = points[eligible]
+            candidate = nearest_grid_seed(triangles, grid)
+            if candidate is not None:
+                error, seed = candidate
+                # Exact ties retain the earlier source face in audited batching order.
+                if grid_candidate is None or error < grid_candidate[0]:
+                    grid_candidate = error, row, eligible, triangles, seed
+            return
         else:
             masks = {'ground': valid & floor, 'wall': valid & ~floor}
         if manual and manual.get('alphaMode') == 'MASK':
@@ -121,7 +145,8 @@ def build_course(track, source, folder, exceptions, stats):
             info = pbr['baseColorTexture']
             texture = gl['textures'][info['index']]
             prim, = gl['meshes'][row['mesh']]['primitives']
-            if (material['alphaMode'] != 'MASK' or set(info) != {'index'} or set(texture) != {'source'}
+            if (material.get('extensions') != {'KHR_materials_unlit': {}} or
+                    material['alphaMode'] != 'MASK' or set(info) != {'index'} or set(texture) != {'source'}
                     or pbr.get('baseColorFactor', [1]*4)[3] != 1 or 'COLOR_0' in prim['attributes']):
                 raise ValueError(f'{track} #{node}: unsupported texture alpha inputs')
             uri = gl['images'][texture['source']]['uri']
@@ -136,16 +161,16 @@ def build_course(track, source, folder, exceptions, stats):
                         used.add(node)
             return
         for kind, mask in masks.items():
-            # Split runs where a material batch alternates deck, side and holes.
-            boundaries = np.flatnonzero(np.diff(np.r_[False, mask, False]))
-            for begin, end in boundaries.reshape(-1, 2):
-                record = dict(first=int(row['firstIndex'] + 3*begin), count=int(3*(end-begin)), kind=kind,
-                              node=node, source=manual['issue'] if manual else f"road:{row['propertyId']}")
-                meshes[row['mesh']].append(record)
-                if manual:
-                    used.add(node)
+            emit(row, kind, mask, manual['issue'] if manual else f"road:{row['propertyId']}")
+            if manual and mask.any():
+                used.add(node)
 
     evidence = export(source, folder/'track.gltf', visit_part=collect)
+    if grid_candidate is not None:
+        _, row, eligible, triangles, seed = grid_candidate
+        admitted = np.zeros_like(eligible)
+        admitted[eligible] = connected_faces(triangles, seed)
+        emit(row, 'ground', admitted, f"road:{row['propertyId']}")
     if used != set(reviewed):
         raise ValueError(f'{track}: unmatched audited nodes {set(reviewed)-used}')
     stats['movables'].update(t for o in evidence['movables'] for t in (o['declaredTypes'] or ['unspecified']))

@@ -92,6 +92,37 @@ class RuntimeCollisionIndexTest(unittest.TestCase):
                 solid.update(tuple(sorted(map(tuple, face))) for face in tri[active])
             self.assertTrue(reset.isdisjoint(solid), track)
 
+    def test_brodi_reset_and_road_have_positive_coplanar_overlap(self):
+        folder = ROOT / 'public/assets/tracks/brodi_I01'
+        gl = json.loads((folder/'track.gltf').read_bytes())
+        binary = (folder/'track.bin').read_bytes()
+
+        def face(mesh, first):
+            prim, = gl['meshes'][mesh]['primitives']
+            ix = accessor(gl, binary, prim['indices'], 'SCALAR')[first:first+3]
+            return accessor(gl, binary, prim['attributes']['POSITION'], 'VEC3')[ix].astype(float)
+
+        reset, road = face(154, 21), face(43, 60)
+        np.testing.assert_allclose(reset[:, 2], road[:, 2], atol=1e-6, rtol=0)
+        self.assertNotEqual(set(map(tuple, reset)), set(map(tuple, road)))
+        # Clip the candidate road triangle by all three half-planes of the
+        # CCW reset triangle in source XY. Two shared vertices alone prove no area.
+        poly = list(road[:, :2])
+        for a, b in zip(reset[:, :2], np.roll(reset[:, :2], -1, axis=0)):
+            dx, dy = b-a
+            clipped = []
+            for p, q in zip(poly[-1:]+poly[:-1], poly):
+                dp = dx*(p[1]-a[1]) - dy*(p[0]-a[0])
+                dq = dx*(q[1]-a[1]) - dy*(q[0]-a[0])
+                if (dp < 0) != (dq < 0):
+                    clipped.append(p + (q-p)*dp/(dp-dq))
+                if dq >= 0:
+                    clipped.append(q)
+            poly = clipped
+        x, y = np.array(poly).T
+        area = abs(x @ np.roll(y, -1) - y @ np.roll(x, -1)) / 2
+        self.assertAlmostEqual(area, 404.46, delta=.01)
+
     def test_every_clipped_polygon_stays_inside_one_face_and_opaque_bilinear_cells(self):
         index = json.loads((ROOT / 'src/game/collision-mesh-ranges.json').read_bytes())
         polygons = Counter()

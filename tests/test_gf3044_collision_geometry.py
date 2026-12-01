@@ -1,13 +1,22 @@
 """Small UV masks and stacked start grids with known geometry."""
+from collections import Counter
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 import sys
 import unittest
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts/gf3044'))
+from collision_evidence import accessor
 from collision_alpha import clipped_polygons, opaque_rectangles
-from export_collision import supports_grid
+from export_collision import nearest_grid_seed, connected_faces, build_course
+
+
+def supports_grid(triangles, grid):
+    seed = nearest_grid_seed(triangles, grid)
+    return np.zeros(len(triangles), dtype=bool) if seed is None else connected_faces(triangles, seed[1])
 
 
 class AlphaGeometryTest(unittest.TestCase):
@@ -57,3 +66,51 @@ class StartGridTest(unittest.TestCase):
             self.assertEqual(supports_grid(tris, grid).tolist(), [True,False])
         for grid in ([.5,0,.501], [.1,.25,.1], [2,0,2]):
             self.assertFalse(supports_grid(tris, grid).any())
+
+
+class ExportBoundaryTest(unittest.TestCase):
+    def course(self, fragments, exceptions=()):
+        def scene(_source, _gltf, *, visit_part):
+            for node, height, texture, roads, material in fragments:
+                # First face covers the grid, second shares a full XYZ edge.
+                pos = np.array([[0,0,height], [1,0,height], [0,-1,height], [1,-1,height]])
+                row = dict(node=[node], mesh=node, firstIndex=0, propertyId=90+node, texture=texture, road=roads)
+                gl = {'textures': [{'source': 0}], 'meshes': [{'primitives': [{'attributes': {}}]}]*(node+1)}
+                visit_part(row, [], pos, np.array([0,1,2,1,3,2]), material, False, gl, b'')
+            return {'movables': []}
+
+        with TemporaryDirectory() as temp, patch('export_collision.export', scene):
+            folder = Path(temp)
+            (folder/'route.json').write_text('{"points":[{"p":[0.1,0,0.1]}]}')
+            return build_course('sample', None, folder, exceptions,
+                                dict(movables=Counter(), roadParts=0, roadTriangles=0))
+
+    def test_choose_one_grid_seed_across_all_source_fragments(self):
+        fragments = [(i, y, 'house_oj_t_63', [{'attributes': []}], {}) for i, y in [(0,.1),(1,0.)]]
+        for order in (fragments, fragments[::-1]):
+            self.assertEqual(self.course(order), {1: [dict(first=0, count=6, kind='ground', node=1, source='road:91')]})
+
+    def test_reset_wins_over_mask_exception_even_with_empty_alpha(self):
+        manual = dict(node=0, issue='COL-test', texture='tree', alphaMode='MASK', xz=[0,0,1,1])
+        reset = [{'attributes': [{'name':'surface', 'value':'리셋'}]}]
+        with patch('export_collision.texture_rectangles', return_value=[]) as alpha:
+            with self.assertWarnsRegex(UserWarning, 'reset overrides COL-test'):
+                result = self.course([(0,0,'tree',reset,{'alphaMode':'MASK'})], [manual])
+            alpha.assert_not_called()
+        self.assertEqual(result, {0: [dict(first=0, count=6, kind='reset', node=0, source='road:90')]})
+
+    def test_material_extension_must_be_audited(self):
+        manual = dict(node=0, issue='COL-test', texture='tree', alphaMode='MASK', xz=[0,0,1,1])
+        material = dict(alphaMode='MASK', pbrMetallicRoughness={'baseColorTexture': {'index':0}},
+                        extensions={'KHR_materials_unlit': {}, 'KHR_materials_transmission': {}})
+        with self.assertRaisesRegex(ValueError, 'unsupported texture alpha inputs'):
+            self.course([(0,0,'tree',[],material)], [manual])
+
+    def test_uv_read_cannot_spill_into_next_view(self):
+        view = dict(buffer=0, byteOffset=4, byteLength=12)
+        gl = dict(bufferViews=[view], accessors=[dict(type='VEC2', componentType=5126, count=1,
+                                                     byteOffset=4, bufferView=0)])
+        self.assertEqual(accessor(gl, bytes(32), 0, 'VEC2').shape, (1,2))
+        view['byteLength'] -= 1
+        with self.assertRaisesRegex(ValueError, 'exceeds bufferView'):
+            accessor(gl, bytes(32), 0, 'VEC2')

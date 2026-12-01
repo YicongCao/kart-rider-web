@@ -6,6 +6,7 @@ const base = process.argv[2] || 'http://127.0.0.1:5173';
 // [issue, x, wheel height, z, yaw, expected contact]. Forest has a canopy pass and a trunk hit.
 const legacy = new Map([['village', '城镇'], ['forest', '森林'], ['desert', '沙漠'], ['ice', '冰山']]);
 const courses = [
+  ['brodi_I01', '布罗迪', []],
   ['castle_I02', '城堡', [
     ['004', 576.5111, 69.2221, -890.9500, 3.1413, true],
     ['008', 725.1422, 69.4701, -846.8470, 1.57072, true]]],
@@ -66,6 +67,13 @@ try {
       });
       assert.ok(end.grounded && Math.hypot(end.x - start.x, end.z - start.z) > 1, `${track} failed launch`);
       console.log(track, 'menu start', start, end);
+    } else if (track === 'brodi_I01') {
+      const hits = await page.evaluate(() => {
+        const { collision } = window.__kartDebug.world;
+        const [x, y, z] = [363.7443, 64.9610, -551.7982];
+        return [collision.groundHeight(x, y, z), collision.sweepGround(x, y + .2, z, x, y - .2, z)];
+      });
+      assert.deepEqual(hits, [null, null], 'brodi reset #2390 still supports the kart');
     } else {
       const samples = await page.evaluate(async id => {
         const { browserProbes } = await import('/tests/support/gf3044-wall-probes.ts');
