@@ -1,9 +1,10 @@
 import { expect, test } from "playwright/test";
 import { loadTrack, loadTrackUncached } from "./support/drift-course";
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial } from "three";
-import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { TrackCollision, type CourseCollisionRanges } from "../src/game/track-collision";
 import index from "../src/game/collision-mesh-ranges.json" with { type: "json" };
+import opaqueClips from "./fixtures/gf3044-opaque-9x9-clips.json" with { type: "json" };
 import { KartVehicle } from "../src/game/vehicle";
 
 import { probes, wallDepth, withoutNode } from "./support/gf3044-wall-probes";
@@ -111,11 +112,56 @@ test("MASK clips reject concave, self-crossing and degenerate boundaries", async
   const star = [0,2,4,1,3].flatMap(i => [
     .25 + .2*Math.cos(i*2*Math.PI/5), .25 + .2*Math.sin(i*2*Math.PI/5),
   ]);
-  for (const polygon of [uShape, star, [0,0,.25,0,.5,0,0,.5], [0,0,.5,0,.5,0,0,.5]]) {
+  const tinyRightTurn = [0,0,.100000001,.100000002,.200000003,.200000005,0,.4];
+  for (const polygon of [uShape, star, tinyRightTurn, [0,0,0,.5,.5,0], [0,0,.25,0,.5,0,0,.5], [0,0,.5,0,.5,0,0,.5]]) {
     const row = { first: 270, count: 3, kind: "wall" as const, node: 656, source: "COL-006", clips: [polygon] };
     await expect(loadTrackUncached("moonhill_I02", undefined, { 2: [row] }))
       .rejects.toThrow("Invalid MASK polygon boundary moonhill_I02/2/270");
   }
+});
+
+// Use the real loader so each primitive becomes a distinct Three.js Mesh with
+// the same glTF mesh index. Only the in-memory buffer transport is substituted.
+async function groundMesh(offsets: number[]) {
+  const vertices = offsets.map(x => new Float32Array([x,0,0, x+1,0,0, x,0,1]));
+  const document = {
+    asset: { version: "2.0" }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }],
+    buffers: [{ byteLength: vertices.length * 36 }],
+    bufferViews: offsets.map((_, i) => ({ buffer: 0, byteOffset: i*36, byteLength: 36 })),
+    accessors: offsets.map((x, i) => ({ bufferView: i, componentType: 5126, count: 3,
+      type: "VEC3", min: [x,0,0], max: [x+1,0,1] })),
+    materials: [{}, { alphaMode: "MASK" }],
+    meshes: [{ extras: { roadRanges: [[0, 3]] }, primitives: offsets.map((_, i) => ({
+      attributes: { POSITION: i }, material: i === offsets.length - 1 ? 1 : 0,
+    })) }],
+  };
+  return new GLTFLoader().register(() => ({ name: "fixtureGeometry",
+    loadBufferView: async i => vertices[i].buffer,
+  })).parseAsync(JSON.stringify(document), "");
+}
+
+test("mesh-only supplements reject multiple primitives before applying any range", async () => {
+  const gltf = await groundMesh([0, 4]);
+  const baseline = new TrackCollision(gltf, "two-decks");
+  for (const x of [.2, 4.2]) expect(baseline.groundHeight(x, 0, .2)).toBe(0);
+  const reset = { first: 0, count: 3, kind: "reset" as const, node: 1, source: "road:1" };
+  expect(() => new TrackCollision(gltf, "two-decks", { 0: [reset] }))
+    .toThrow("requires exactly one primitive two-decks/0");
+});
+
+test("MASK constructor consumes the serialized 9x9 clip and exact positive turns", async () => {
+  const gltf = await groundMesh([0]);
+  const ground = { first: 0, count: 3, kind: "ground" as const, node: 1, source: "fixture" };
+  const clipped = new TrackCollision(gltf, "opaque9", { 0: [{ ...ground, clips: opaqueClips }] });
+  expect(clipped.groundHeight(.2, 0, .2)).toBe(0);
+  expect(clipped.groundHeight(.01, 0, .01)).toBeNull();
+  const quad = [0,0,.100000002,.100000001,.200000005,.200000003,0,.4];
+  expect(.100000002*.200000003 - .100000001*.200000005).toBe(0);
+  const slender = new TrackCollision(gltf, "slender", { 0: [{ ...ground, clips: [quad] }] });
+  expect(slender.groundHeight(.05, 0, .2)).toBe(0);
+  const tiny = Number.MIN_VALUE;
+  expect(() => new TrackCollision(gltf, "subnormal", { 0: [{ ...ground, clips: [[0,0,tiny,0,0,tiny]] }] }))
+    .not.toThrow();
 });
 
 test("all published supplements construct against their actual scene meshes", async () => {

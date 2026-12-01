@@ -1,5 +1,6 @@
 """Small UV masks and stacked start grids with known geometry."""
 from collections import Counter
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -10,7 +11,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts/gf3044'))
 from collision_evidence import accessor
-from collision_alpha import clipped_polygons, opaque_rectangles
+from collision_alpha import clipped_polygons, normalized_weights, opaque_rectangles
 from export_collision import nearest_grid_seed, connected_faces, build_course
 
 
@@ -20,6 +21,19 @@ def supports_grid(triangles, grid):
 
 
 class AlphaGeometryTest(unittest.TestCase):
+    def test_rounded_clip_matches_runtime_fixture(self):
+        rects = opaque_rectangles(np.full((9, 9), 255), 127)
+        uv = np.array([[0., 0.], [1., 0.], [0., 1.]])
+        fixture = Path(__file__).parent / 'fixtures/gf3044-opaque-9x9-clips.json'
+        self.assertEqual(clipped_polygons(uv, rects), json.loads(fixture.read_bytes()))
+
+    def test_normalize_rounding_duplicates_and_collinear_middle_only(self):
+        weights = np.array([[0.,0.], [.25,.25], [.5,.5], [0.,1.], [0.,1e-12]])
+        self.assertEqual(normalized_weights(weights), [0.,0.,.5,.5,0.,1.])
+        self.assertEqual(normalized_weights(weights[:3]), [])
+        with self.assertRaisesRegex(ValueError, 'boundary'):
+            normalized_weights(np.array([[0.,0.], [.5,0.], [.2,.1], [0.,.5]]))
+
     def test_transparency_threshold_and_boundary_texel(self):
         alpha = np.zeros((9, 9), dtype=np.uint8)
         self.assertEqual(opaque_rectangles(alpha, 127), [])

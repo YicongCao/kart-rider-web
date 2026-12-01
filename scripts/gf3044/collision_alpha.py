@@ -1,4 +1,5 @@
 """Conservative alpha-cutout geometry for the reviewed GF3044 MASK billboards."""
+from fractions import Fraction
 from functools import lru_cache
 from hashlib import sha256
 import io
@@ -45,6 +46,48 @@ def texture_rectangles(texture_dir, uri, cutoff):
         return opaque_rectangles(np.array(im.convert('RGBA'))[:, :, 3], cutoff * 255)
 
 
+def normalized_weights(weights):
+    """Clean a rounded boundary without enlarging its footprint into a convex hull."""
+    points = []
+    for b, c in weights.round(9).tolist():
+        if not (b >= 0 and c >= 0 and b + c <= 1 + 1e-9):
+            raise ValueError('invalid rounded MASK weights')
+        if not points or points[-1] != (b, c):
+            points.append((b, c))
+    if len(points) > 1 and points[-1] == points[0]:
+        points.pop()
+
+    # Detect collinearity on the decimal grid and also in the exact binary64
+    # values a consumer gets after parsing the JSON numbers.
+    grid = [(round(b * 10**9), round(c * 10**9)) for b, c in points]
+    binary = [(Fraction(b), Fraction(c)) for b, c in points]
+
+    def turn(vertices, i, j, k):
+        a, b, c = vertices[i], vertices[j], vertices[k]
+        return (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0])
+
+    while len(points) >= 3:
+        for i, point in enumerate(grid):
+            j = (i+1) % len(points)
+            # On a line lexicographic order also orders points along the line.
+            if (min(grid[i-1], grid[j]) <= point <= max(grid[i-1], grid[j]) and
+                    (turn(grid, i-1, i, j) == 0 or turn(binary, i-1, i, j) == 0)):
+                for vertices in (points, grid, binary):
+                    vertices.pop(i)
+                break
+        else:
+            break
+    if len(points) < 3:
+        return []
+    # Strictly left of every boundary edge implies simple, CCW and positive area.
+    for i in range(len(points)):
+        j = (i+1) % len(points)
+        for k in range(len(points)):
+            if k not in (i, j) and (turn(grid, i, j, k) <= 0 or turn(binary, i, j, k) <= 0):
+                raise ValueError('invalid rounded MASK polygon boundary')
+    return [weight for point in points for weight in point]
+
+
 def clipped_polygons(uv, rectangles):
     """Return convex polygons as pairs of barycentric weights for corners B,C."""
     lo, hi = uv.min(axis=0), uv.max(axis=0)
@@ -66,5 +109,7 @@ def clipped_polygons(uv, rectangles):
             weights = np.array(polygon)[:, 2:]
             area2 = np.sum(weights[:,0]*np.roll(weights[:,1],-1) - weights[:,1]*np.roll(weights[:,0],-1))
             if area2 > 1e-10:
-                result.append(weights.round(9).ravel().tolist())
+                boundary = normalized_weights(weights)
+                if boundary:
+                    result.append(boundary)
     return result

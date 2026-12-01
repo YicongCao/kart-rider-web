@@ -42,6 +42,19 @@ interface SourceRange {
 export type CourseCollisionRanges = Record<string, SourceRange[]>;
 const authored = sourceRanges as Record<string, CourseCollisionRanges>;
 
+const floatBits = new DataView(new ArrayBuffer(8));
+
+// Every finite binary64 is an integer multiple of 2^-1074. The common
+// positive scale preserves the orientation sign, including for subnormals.
+function exactCoordinate(value: number): bigint {
+  floatBits.setFloat64(0, value);
+  const bits = floatBits.getBigUint64(0);
+  const exponent = (bits >> 52n) & 0x7ffn;
+  const fraction = bits & ((1n << 52n) - 1n);
+  const magnitude = exponent === 0n ? fraction : ((1n << 52n) | fraction) << (exponent - 1n);
+  return value < 0 ? -magnitude : magnitude;
+}
+
 function validateRanges(rows: SourceRange[], count: number, masked: boolean, location: string) {
   let end = 0;
   for (const row of rows) {
@@ -65,13 +78,17 @@ function validateRanges(rows: SourceRange[], count: number, masked: boolean, loc
           if (!Number.isFinite(b) || !Number.isFinite(c) || b < 0 || c < 0 || b + c > 1 + 1e-9) {
             throw new Error(`Invalid MASK weights ${location}/${first}`);
           }
-          const next = (j + 2) % polygon.length;
-          const dx = polygon[next] - b, dy = polygon[next + 1] - c;
+        }
+        const exact = polygon.map(exactCoordinate);
+        for (let j = 0; j < exact.length; j += 2) {
+          const next = (j + 2) % exact.length;
+          const b = exact[j], c = exact[j + 1];
+          const dx = exact[next] - b, dy = exact[next + 1] - c;
           // Every edge must support the convex hull, with all other vertices
           // strictly to its left. This also excludes repeated vertices and stars.
           for (let k = 0; k < polygon.length; k += 2) {
             if (k === j || k === next) continue;
-            if (!(dx * (polygon[k + 1] - c) - dy * (polygon[k] - b) > 0)) {
+            if (dx * (exact[k + 1] - c) - dy * (exact[k] - b) <= 0n) {
               throw new Error(`Invalid MASK polygon boundary ${location}/${first}`);
             }
           }
@@ -143,8 +160,12 @@ export class TrackCollision {
         .applyMatrix4(mesh.matrixWorld);
       const count = indices?.count ?? positions.count;
       if (sources.length) {
-        const [primitive] = gltf.parser.json.meshes[meshId].primitives;
-        const masked = gltf.parser.json.materials[primitive.material]?.alphaMode === "MASK";
+        const primitives = gltf.parser.json.meshes[meshId].primitives;
+        if (primitives.length !== 1) {
+          throw new Error(`Collision supplement requires exactly one primitive ${trackId}/${meshId}`);
+        }
+        const [primitive] = primitives;
+        const masked = gltf.parser.json.materials?.[primitive.material]?.alphaMode === "MASK";
         validateRanges(sources, count, masked, `${trackId}/${meshId}`);
         unmatched.delete(String(meshId));
       }
