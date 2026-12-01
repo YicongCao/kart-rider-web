@@ -81,11 +81,8 @@ def geometry(n):
     return ps, normals, uv, colors, ix
 
 
-def convert(src, out, base, roots, shared):
-    rd = s.Reader(src.read_bytes()); graph = s.Graph(); graph.PARSERS = s.TRACK_PARSERS
-    root = graph.read_object(rd)['value']
-    if rd.pos != len(rd.data):
-        raise ValueError(f'{src.name}: {len(rd.data)-rd.pos} trailing bytes @ {rd.pos:#x}')
+def collect_parts(root, src, base, *, trace=None):
+    """Collect render batches in wire traversal order, optionally tracing each admitted part."""
     groups = defaultdict(list); seen = set(); movable_count = 0; degenerate = 0; empty = 0
     # These three source scenes consist of Object*/Plane*/Box* batches, not RoadObj*
     # subtrees. Their road and guard-rail materials still identify the actual triangles.
@@ -96,8 +93,10 @@ def convert(src, out, base, roots, shared):
     }
     road_material = anonymous_road_materials.get(src.parent.name) if base == 'track' else None
     invalid_meshes = []
-    def visit(n, parent, slots, road, movable=False):
+    def visit(n, parent, slots, road, owner=None, ancestors=()):
         nonlocal degenerate, empty, movable_count
+        movable = owner is not None
+        path = ancestors + (n,) if trace is not None else ()
         if movable and id(n) in seen:
             return  # already part of the main scene
         if not movable:
@@ -131,13 +130,26 @@ def convert(src, out, base, roots, shared):
                 lens = np.linalg.norm(ns,axis=1); ns[lens < 1e-10] = (0,1,0); ns /= np.where(lens < 1e-10,1,lens)[:,None]
                 if det < 0: ix = ix.reshape(-1,3)[:,[0,2,1]].ravel()
                 traversable = road or bool(road_material and re.fullmatch(road_material, (tex or '').lower()))
-                groups[state+(col is not None,)].append((pos,ns,uv,col,ix,traversable and not movable))
+                key = state + (col is not None,)
+                groups[key].append((pos,ns,uv,col,ix,traversable and not movable))
+                if trace is not None:
+                    trace(key, path, owner)
                 if movable: movable_count += 1
-        for c in n.get('children', []): visit(c['value'],m,state,road,movable)
+        for c in n.get('children', []): visit(c['value'],m,state,road,owner,path)
     initial = (None,2,None,0,0xffffffff)
     visit(root['scene']['value'] if base=='track' else root, np.eye(4),initial,False)
     for obj in root.get('trackObjects', []):
-        if obj['kind']=='ToMovableObject': visit(obj['child']['value'],matrix(obj),initial,False,True)
+        if obj['kind']=='ToMovableObject': visit(obj['child']['value'],matrix(obj),initial,False,obj)
+    stats = {'singularTransforms':degenerate,'skippedEmptyMeshes':empty,'nonFiniteMeshes':invalid_meshes,'movableMeshes':movable_count}
+    return groups, stats
+
+
+def convert(src, out, base, roots, shared):
+    rd = s.Reader(src.read_bytes()); graph = s.Graph(); graph.PARSERS = s.TRACK_PARSERS
+    root = graph.read_object(rd)['value']
+    if rd.pos != len(rd.data):
+        raise ValueError(f'{src.name}: {len(rd.data)-rd.pos} trailing bytes @ {rd.pos:#x}')
+    groups, stats = collect_parts(root, src, base)
     gl = {'asset':{'version':'2.0','generator':'GF3044 static scene'},'extensionsUsed':['KHR_materials_unlit'],'scene':0,'scenes':[{'nodes':[0]}],
           'nodes':[{'rotation':[-2**-.5,0,0,2**-.5],'children':[]}], 'buffers':[], 'bufferViews':[], 'accessors':[], 'meshes':[], 'materials':[], 'textures':[], 'images':[]}
     buf = bytearray(); textures = {}; missing = set(); indexes = [texture_dir(path) for path in roots]
@@ -180,7 +192,7 @@ def convert(src, out, base, roots, shared):
     if not gl['meshes'] or not gl['images']:raise ValueError(f'{src.name}: empty scene or zero textures')
     gl['buffers']=[{'uri':base+'.bin','byteLength':len(buf)}]
     (out/(base+'.bin')).write_bytes(buf);(out/(base+'.gltf')).write_text(json.dumps(gl,separators=(',',':'),allow_nan=False))
-    report={'meshGroups':len(groups),'textures':len(textures),'binBytes':len(buf),'singularTransforms':degenerate,'skippedEmptyMeshes':empty,'nonFiniteMeshes':invalid_meshes,'movableMeshes':movable_count,'missingTextures':sorted(missing)}
+    report={'meshGroups':len(groups),'textures':len(textures),'binBytes':len(buf),**stats,'missingTextures':sorted(missing)}
     if base=='track':
         (out/'track_meta.json').write_text(json.dumps(metadata(root),separators=(',',':'),allow_nan=False))
     return report

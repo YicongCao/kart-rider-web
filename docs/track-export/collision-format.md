@@ -1,0 +1,146 @@
+# GF3044 赛道碰撞数据
+
+**可以自动导出作者标记的三角面、表面参数、活动障碍和事件声明。** 最有价值的静态数据在场景节点的纹理槽 `TexProperty.property` 里。工厂集装箱在普通 `Box` 节点下有 `<road/>`，城堡地毯甚至在同一张贴图内按三角面区分 `DF0.3` 和普通表面。按材质名或 `Road*` 节点名筛选都会丢失信息。活动物体另有对象表，`object type="obstacle"` 和 `type="event"` 可以直接区分。原型把证据绑定到两张已发布 glTF 的每个源网格区间。
+
+**仍需原版实车对照的部分**是哪些三角面在何种模式下挡车、如何定位活动碰撞子树，以及未标记的装饰物是否可穿过。二进制可以证明一个面被声明为道路表面，不能单凭该字段判定顶面可行驶、侧面必挡车；带有复位参数的水平面就是反例。本次没有逐帧观察 GF3044 客户端。以下坐标、标签和引用为直接读取，驾驶机理单独标为推断。
+
+## 归档边界与负证据
+
+直接枚举安装镜像全部 309 个 `track_*.rho` 的 RHO 目录。307 个赛道包中，306 个含主 `track.1s`，`track_village_R07.rho` 仅有四张图，目录配置指定读取 A07；另有 `track_common.rho` 和零条目的 `track_.rho`。共 4,734 个条目，含 719 个 `.1s`、2,219 个 `.kap`、1,537 个 `.png`、218 个 `.dds`、39 个 `.bml`、2 个 `.tga`。没有 `.col`、`.kcl`、`collision*.1s` 或 `track_meta` 文件。六个样本均直接从归档读过主文件；样本导出使用只读解包副本。
+
+主文件全部严格解析至 EOF。另有 306 个 `skydome.1s`、106 个地区/反向/活动变体 TrackContainer 和一个特殊文件。**`track_china_R02_sn11.rho/장애물.1s`（韩语“障碍物”，1,751 B）是一个独立资产**：根是 `Relement`，完整解析出 7 个 Relement、1 个 ReTriList 和 3 个渲染属性。纹理 `city_anjun_t_c02` 带 `<road/>`。主 `track.1s` 中没有这个文件名的 UTF-16 字面值，实际实例化方式待查。这个例外不支持“每张图另附一套碰撞包”的假设。其他变体的对象表同样含 ToRoad、ToBlackPlane、ToMovableObject 等。调查边界为 GF3044 的赛道 RHO、样本主题纹理和 Web 导出链；全客户端通用行为代码与 DataPack `.rho5` 的资源引用尚未穷举。
+
+六包完整目录如下。六个共用列的单位均为逻辑字节，首列大小为磁盘上的整个 RHO 字节数。
+
+| 包（RHO 大小） | track.1s | skydome.1s | xt_bigmap.png | xt_minimap.png | xt_trackCard.png | xt_trackThumb.png | 其余条目与大小 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| factory_R01 (742912) |1536006|8260|27293|15620|161057|74563|无|
+| factory_R02 (635392) |1170188|8260|8962|8286|151584|70027|`fa_m_fence_c_1.png` 1792，`fac_cliff00.dds`、`fac_obj09.dds`、`fac_sign05.dds` 各 16512|
+| factory_R03 (832768) |2176105|8260|12157|9099|146646|70088|无|
+| castle_I02 (733440) |1666174|10108|9117|8321|119522|57184|无|
+| village_I01 (5862912) |700696|33410|14190|6167|111050|53155|`track_{anycall,cn,coke,id,jp,ru,rvs,th,vn}.1s` 依次 3431440、1074988、789244、1953096、2463227、918424、790801、1731389、962492|
+| forest_I01 (649728) |595891|8249|13448|5609|150476|69758|`track_rvs.1s` 649190|
+
+`track_common.rho` 共 29326336 B。`aiPath/` 有 2,219 个 KAP，共 28656242 B。全部 14 个 BML 均按属性树解析至 EOF。`track@zz.bml`（89360 B）含 folder、变体、模式、难度等选图字段，`blocked` 位于 track 目录行，无三角面或场景对象 ID。`rail.bml`（728 B）的六个属性是 id、accelFactor、gravityFactor、max/minVelocity、resistFactor。其余为 `challenge.bml` 11690、`challengeLocale@{cn,kr,tw}` 5594/6920/5340、`randomTrack@{cn,kr,tw}` 41514/61450/44166、`timeAttackFilter@zz` 45676、`trackLocale@{cn,kr,tw}` 67276/63556/54190、`ti/guide.bml` 860 B。25 个赛道内 `track.bml` 另含 `warp`、`rainEffect`、`bonusItem` 等玩法配置，六个目标包均无此文件。
+
+从仓库根执行以下命令可生成全部归档、文件名、逻辑长度清单；`GF3044_DATA` 指向本地 Data。
+
+```sh
+python3 -IB - "$GF3044_DATA" <<'PY'
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path('scripts/gf3044').resolve()))
+from rho_extract import RhoArchive
+for path in sorted(Path(sys.argv[1]).glob('track_*.rho')):
+    print(path.name, path.stat().st_size, sep='\t')
+    for e in RhoArchive(path).entries():
+        print(path.name, e['path'], e['size'], sep='\t')
+PY
+```
+
+## 对象图与线格式
+
+对 306 个主文件按 **Object47 新定义** 计数，共 739,758 个，引用不重复计数。解析以 class stamp 分派，不靠在二进制中搜索类名。下表列出全部实际类名。
+
+| 作用 | 实际类和数量 |
+|---|---|
+| 容器、场景、几何 | TrackContainer 306，Relement 70162，ReTriStrip 115665，ReTriList 65200，ReToonRigid 27，ReBillboard 318，ReCamera 68 |
+| 属性 | TexProperty 175276，BackFaceProperty 91020，AlphaProperty 67941，ZBufProperty 5708，MtlProperty 683，ToonProperty 23，FogProperty 1，WireProperty 1 |
+| 控制器 | FloatController 87389，PrsController 41278，VisController 1658，MorphController 15 |
+| 赛道对象 | TrackObject 314，ToRoad 2526，ToDummy 3439，ToMovableObject 1607，ToBlackPlane 1012，ToItemCube 6384，ToLucci 1432，ToMinimap 305 |
+
+主文件中没有 ToCollision、ToCollisionObject、ToWall、ToBlock、ToObstacle、ToTrigger、ToHit、Physics、Shape、Box、Sphere、OBB、AABB 或 StaticCollision 类。解析器支持的 `ToMesh`、`ToEventMesh` 在这些主文件及 106 个变体的 `trackObjects` 中也没有实例。节点名中的 Box/Cylinder/Plane 仍然是 Relement/ReTri*。解析器把 class stamp 命名为上述名称，不代表原文件保存 ASCII 类名。
+
+| 层级或字段 | 字节布局，小端 | 可验证的归属 |
+|---|---|---|
+| Object47 / Typed27 | 新对象 `aa 47 + u32 stamp + u16 id`，引用 `bb 47 + u16 id`；新 typed `aa 27 + u16 id` 或 `bb 27 + u16 id` | 两套 ID 独立。sidecar 的 `[id,offset,length]` 从定义头开始，包含嵌套定义，均相对解包后的 `track.1s` |
+| TrackContainer `0x28f90598` | 字符串（u32 UTF-16 code-unit 数 + UTF-16LE），scene Object47，u32 数量 + trackObjects Object47 序列 | 容器的主场景和活动实例是两个入口；活动子树可通过 ID 引用 |
+| Relement / ReTri* 共用头 | 名称、子对象数组，3×3 basis + position + scale（60 B），两套 min/max 各 24 B，之间有 u8/u32，随后 f32、u8 enabled、11 个可选 slot、可选 Typed27 属性树 | 六图所有场景节点 `serializedBoundsOverride=0`、`cullingTraversalMode=0`、`rawScalar=0`、`nodeEnabled=1`。六图有无道路声明的网格都具有这些字段 |
+| 三角几何与纹理 | TriList/Strip 在共用头后有 f32 和 Typed27 顶点/索引；剔除条带退化三角形并保留绕序。样本纹理在 slot[7]，TexProperty stamp `0x1a790496`，末尾 u8 + 可选 Typed27 树 | `property/road` 的 `surface`、`sound` 是**纹理对象实例**上的数据。可有空 `<road/>`、带参数的 road 或无 road。六图所有 Tri* 的顶点数据 `property` 指针均为空 |
+| 属性树 | name、text、u32 属性数 + 字符串键值、u32 子节点数 + 递归树 | 分清 `TrackObject("track")/course/road`（路段拓扑）、`ToRoad.records[].surface`（路径记录）与 `TexProperty.property/road`（具体几何） |
+| ToRoad `0x07de0249` | 名称、可选树、u8 cyclic、records；每条含名、位置数组、门索引三元组、surface 字符串、表面索引三元组、帧（位置/前/上） | 工厂 R01 全部 105 条、城堡全部 30 条记录的 surface 为空、surfaceIndices 长度为 0；仍有纹理表面标记。村庄与森林另有非空 surfaceIndices |
+| ToMovableObject `0x2e6105e0` | 名称、可选树、60 B 变换、child Object47、u32 ordinal | `property/object@type` 指定用途，child 的几何、属性及 PRS/Vis 控制器给出形状候选与动画来源；ordinal 为实例号 |
+| ToBlackPlane `0x1cf80490` | 名称、可选树、4×vec3 顶点、vec3 法线、4×u8 边标记 | 确有独立四边形。城堡 `bp00` #779 @ `0x193f05` 长 85 B，四边均 1，法线约 `(-.459,-.889,0)`，源 Z 跨 -95.58 到 219.11。挡车、剔除或其他用途缺客户端行为证据 |
+| 其他 | ToDummy 有变换；ToItemCube/ToLucci 另有 ordinal；ToMinimap 有中心、比例和尺寸；TrackObject 可只有名和属性 | 位置、拾取点、声音半径均不能直接补成物理体 |
+
+1,607 个 movable 定义中读出 1,521 个直接 `object@type` 声明：obstacle 1091、ltejump 237、event 99、itemCube 31、dummy 29、waterMine 14、mine 12、banana 8。原型保存声明原文，不推导剩余实例的默认值。六图内未发现明确编码普通装饰“可穿过”或“可破坏”的开关。静态场景的 node.additionalProperty 也可声明 `object`（例如 factory_R03 的 `회전06`），和被 movable 持有的子树须分别识别。全库另有少数 `ROAD`、`roda` 拼写，能否等价由客户端比较规则决定；本原型只匹配样本中实际使用的小写 `road`。
+
+## 六图对照
+
+下表的网格单位是场景遍历得到的有效网格片段。`非Road名且带标记` 仅统计主场景、无 `Road*` 祖先且有效纹理含 `<road>` 的片段；它衡量名称规则遗漏的**源声明**，并非等量的新墙。实际运行时另会将含 `road` 的材质加入地面候选。对象表中每图另各有 1 个 TrackObject 和 1 个 ToMinimap。
+
+| 地图 | 主场景片段 | 非Road名且带标记 | ToRoad / Dummy / BlackPlane / ItemCube / Movable | 具体几何和声明 |
+|---|---:|---:|---|---|
+| factory_R01 | 1107 | 138 | 21/29/8/0/2 | `Dummy01-톱니바퀴a02/톱니a02@s0` #50 @ `0xc0b3` 长 9350 B，齿轮纹理对象 #51 带 `<road/>`，172 面含 96 个陡面。`Box1374@s0` #1793 的 `fact_container2` 没有此声明，源 AABB `(645.93,840.48,88.86)…(768.31,856.82,117.09)` |
+| factory_R02 | 463 | 183 | 5/10/6/0/0 | `Box1340/Box1340_Geom` #4 @ `0x76` 长 3736 B，`fact_container2` #5 @ `0x11c` 长 146 B，带 `<road/>`。网格 AABB `(172.63,334.85,102.71)…(261.88,368.58,109.31)`；74 个三角面中 18 个近水平、56 个陡面。首三角中心 Web `(180.26,104.93,-366.72)`。静态可接触候选，与 R01 的同名纹理形成对照 |
+| factory_R03 | 689 | 253 | 6/15/4/0/18 | `mo_box01` #2657 @ `0x1ec910` 长 5195 B，`object type="obstacle"` + `<ob/>`，源位置 `(930.01,1057.64,111.56)`；child #2658 → `mo_box01_Geom` #2659，还是 `fact_container2`。另有 `#mo_oi+/press01+01` #2838 带 `<press/>`，子网格纹理 `transparency`。箱体、压机是活动障碍，压扁/破坏规则需实机确认 |
+| castle_I02 | 270 | 49 | 5/7/4/41/5 | 红毯 #165、#169 有 DF0.3；透明几何 `Box03@s0` #204 @ `0x4bf2a` 长 3803 B，纹理带 `<road/>`，78 面全为陡面，首三角中心 Web `(545.03,78.05,-899.43)`。这类透明边界比围绕房间造 AABB 更值得验证 |
+| village_I01 | 348 | 31 | 4/11/0/31/0 | `RoadObj01@s23` #552 @ `0x3b1ff` 长 8890 B，草面 `tilegrass_128_03` 显式 `surface="리셋"`（复位），首三角中心 Web `(313.50,14.24,-309.11)`。`Trees00 07@s0` #663 无 road 标记，源 AABB `(48.95,550.24,13.22)…(60.95,582.24,31.25)` |
+| forest_I01 | 518 | 18 | 1/7/0/24/0 | `water@s0` #1169 @ `0x50cfa` 长 1106 B，`F_water01` 显式 `리셋`，16 个水平面，Web 高 7.38。`F_tree123/F_tree123_Geom` #98 只有叶片网格与纹理，源 AABB `(218.74,234.99,65.62)…(249.61,244.93,103.67)`，可穿过性未知 |
+
+静态路径均省略前缀 `scene/rootRelement/Scene Root/`。源坐标 Z 朝上，Web 为 `(x,z,-y)`。AABB 从渲染顶点烘焙后计算，只作定位。这里沿用当前运行时的 `abs(normal.y) >= 0.65` 区分近水平/陡面。
+
+### 玩具屋的地毯和事件盒
+
+核对 `theme_castle/texture/road_01_j.dds`、`road_01s_j.dds`、`road_01sg_j.dds` 的红底金边纹样，关联到使用它们的全部六段。`Plane06@s0…s4` 在 Web 高 69.46；另一块 `Object33@s1` 高 30.56。源纹理与具体索引可以复核，仍需将玩家穿模点与这两个高度对应。
+
+| 源节点 | 纹理 / 属性 | glTF mesh，首索引，索引数 |
+|---|---|---|
+| #163 Plane06@s0 | road_01_j，无 road 子节点 | 18, 0, 54 |
+| #165 Plane06@s1 | road_01s_j，road.surface=DF0.3 | 19, 0, 6 |
+| #167 Plane06@s2 | road_01sg_j，无 road 子节点 | 20, 0, 36 |
+| #169 Plane06@s3 | road_01sg_j，road.surface=DF0.3 | 20, 36, 12 |
+| #171 Plane06@s4 | road_01s_j，空 road 子节点 | 19, 6, 24 |
+| #444 Object33@s1 | road_01_j，空 road 子节点 | 18, 54, 120 |
+
+在 `0x41d77`（442 B）读到 `aa 47 f8 03 fc 14 a5 00`，即 ReTriStrip #165。纹理 #166 @ `0x41e19` 长 168 B，头 `aa 47 96 04 79 1a a6 00`。末端 `aa 27 80 00` 开始 Typed27 #128，树叶的值为 `05 00 00 00 44 00 46 00 30 00 2e 00 33 00`。第一个三角中心 Web `(630.16,69.46,-592.28)`；同材质下一段首三角中心 `(588.18,69.46,-604.24)`。两处在当前 `/road/i` 地面候选中。`DF0.3` 的数值确实存在，具体阻力/抓地和掉落原因未通过驾驶验证。
+
+`trackObjects[34]` #774 `mo_object27` @ `0x1937d3` 长 1842 B，头 `aa 47 e0 05 61 2e 06 03`。其属性树含 `object type="event"`、`inv`、`effect model="kaza02" tick="1000"` 及 `scale value="100"`。child #775 共享属性树 #477，持有 #776 渲染几何；#810 `mo_box01`、#816 `mo_box03` 同属 event，效果为 kaza01。**事件/触发候选**有对象级依据；触发是否伴随实体响应、检测体的尺寸和朝向未知。列车 #798/#801 声明 obstacle，位置分别为 `(655.50,898.53,73.43)`、`(551.24,914.07,73.43)`。各自 child 只有 Relement 和属性，没有子网格。主场景 #30 的列车纹理网格覆盖第一个位置，但不存在从这两个实例到 #30 的网格引用，不能据空间重合分配车体碰撞。
+
+### 工厂转机的代理几何和姿态
+
+R01 `trackObjects[55]` #4573 `mo_액체 회전기 ` @ `0x16eb3e` 长 33482 B，有 `object type="obstacle"`。child #4574 下既有可见机械网格，也有带 `<ob/>` 的 `액체 회전기ob01` #4591 → #4592 `ReTriList` @ `0x17547e` 长 5833 B。#4592 的纹理 #4594 为 `transparency`，属性含 `<road/>`；64 个三角面位于已发布 mesh 52 的 `[24,192]`。这是**活动碰撞代理候选**，证据有父实例、子树标记和实际三角面三层。另一个实例 `mo_road01` #4513 与 child #4514 共享 `property` #1060，二者都带 `<ob/>`。不能把所有可见子网格无条件当作实心。
+
+R01 #4513 的 instance.position 与 child.position 完全相同 `(392.4793,913.8177,94.9019)`。城堡 #774/#775 也都写 `(662.4538,500.2059,69.5403)`。`scene.py` 当前把两层矩阵相乘，再烘焙静态几何；城堡 #776 因此得到源 Z 约 -171 至 -169，远低于地毯。二进制不能证明客户端也用这套组合。在客户端取到同帧矩阵或物体姿态前，活动范围只供归属和调试，不能据烘焙坐标装墙。普通静态场景则与现有 glTF 逐顶点匹配。
+
+## 原型与接入边界
+
+`kt_s1_parse.py` 已解码 `TexProperty.property`、`node.additionalProperty`、对象树、控制器和几何；`TrackContainer.trackObjects` 返回 value，原代码没有保留该对象的字节区间。`scene.py` 继承纹理、背面剔除、透明和材质等状态，按这些状态合批。原有 extras 只记录 `roadRanges`，纹理属性树、每段所有者、活动类别和源 ID 没有写入 glTF。`track_data.metadata()` 保留 ToRoad、出生点、小地图、雾和 course 等；`track_meta.json` 是生成物。`TrackCollision` 以旧四图外部区间或 mesh.extras 为主，材质含 `road` 仅补地面，同时森林河床有特例。
+
+评审原型在 `scripts/gf3044/collision_evidence.py`，两份输出在 [factory_R01](collision/factory_R01/collision.json) 和 [castle_I02](collision/castle_I02/collision.json)。它复用渲染合批顺序、有效纹理继承、TriStrip 转三角列表、负行列式绕序和网格筛选，读取已有 glTF/bin 并**逐个对比全部 float32 POSITION 与全部最终索引**。每一行给出 primitive 0 的 `[mesh, firstIndex, indexCount]`、源路径、Object47 ID/偏移/长度、几何 Typed27 ID、纹理对象、属性 ID、road 子树和 movable owner。shape 由该区间索引的三角形定义。坐标取现有 glTF 的节点变换；movables 另保留实例和各子节点的源局部变换、控制器 ID 与声明。没有几何的实例保留空子树。源文件、glTF 和 bin 均有 SHA-256。两图共 1,393 个区间，工厂 2 个 movable / 13 个活动片段，城堡 5 个 / 3 个活动片段。`road: []` 表示未声明；`road: [{...,attributes:[]}]` 表示空 `<road/>`。sidecar 记录的是源语义，不给未知的 pass-through、breakable 或 solid 填默认值。
+
+| 结构 | 使用条件及代价 |
+|---|---|
+| `glTF mesh.extras` 中的索引区间 | 自带正确的几何版本，适合发布已证实的静态区间。须另建对象表容纳没有网格的活动实例，更新时要重发 glTF |
+| 独立 `collision.json` 引用 glTF | 本次采用。对同材质中的不同物体可逐行审查，空实例、事件和原始标签都可表达。渲染重新合批后必须重新生成并核对 glTF/bin 指纹 |
+| 独立运行时碰撞几何文件 | 适合将来有独立三角汤、关键帧或验证过的专用形状时单独加载。需要坐标系、单位、所有者、局部/世界矩阵、版本和生命周期约定；直接复制静态渲染网格会增加下载与版本同步成本 |
+
+建议首先让调试工具读取 sidecar，按源三角面查询当前地面/墙、作者声明和 QA 坐标。可评审的最小运行时接口是可选的静态 `mesh, firstIndex, indexCount, response`，由消费端区分 `ground/wall` 与 `trigger/reset`。只有经实车核对的静态接触面进入墙/地面索引，复位与机关单独查询；无新表时保持现有入口。活动实例还需要原版姿态、模式和触发/压机时序。对无明确声明的货架、箱、网片，先按材质/源名分组，利用 AABB 和车体高度作候选筛选，再用原版双向撞击、贴边穿行或特效触发核实。不能把整组 AABB 当成物理体，也不能据未找到字段断言可穿过。旧四图物理、运行时与资产表本轮均未修改。
+
+### 现有 Web 查询的对照实验
+
+通过测试支持库的 `loadTrack()` 加载已发布的 glTF、bin 和 route，调用真实 `TrackCollision.queryWall(x,y-0.52,z,0,0.55,0.9)`。再在临时资产副本中为指定 mesh 的 `extras.roadRanges` 按首索引顺序追加**一段**源区间，用同一查询重复测量。三处使用源三角形的面心，故 depth 表示探针在面上的重叠量。该实验验证了索引和坐标接入方式；原版实际响应仍待实车确认。
+
+| 场景 / 源节点 | Web 面心 (x,y,z) | 临时添加 (mesh,first,count) | 发布版墙查询 | 副本墙查询 depth |
+|---|---|---|---|---:|
+| factory_R01 齿轮 #50 | 372.615, 99.507, -275.527 | 4, 0, 516 | null | 0.9013 |
+| factory_R02 集装箱 #4 | 180.256, 104.934, -366.724 | 0, 0, 222 | null | 0.5500 |
+| castle_I02 透明边界 #204 | 545.029, 78.045, -899.429 | 13, 18, 234 | null | 0.8998 |
+
+两个红毯探针 `(630.16,69.46,-592.28)`、`(588.18,69.46,-604.24)` 在两组的 `groundHeight` 都返回 69.46323。对于“穿过地毯后掉落”的反馈，还需要撞击方向、边缘坐标或连续轨迹；这两个面心当前有地面支撑。上述探针均未改写发布物。
+
+## 复现和独立验收
+
+从仓库根执行，选择含 NumPy、Pillow 的 Python，`GF3044_UNPACKED` 指向解包目录（内含 `track_factory_R01` 等）。移除 `--check` 即可重新生成样本。
+
+```sh
+for id in factory_R01 castle_I02; do
+  python3 -IB scripts/gf3044/collision_evidence.py --check \
+    "$GF3044_UNPACKED/track_$id/track.1s" "public/assets/tracks/$id/track.gltf" \
+    "docs/track-export/collision/$id/collision.json" || exit 1
+done
+python3 -IB -m unittest discover -s tests -p 'test_gf3044*.py'
+npm test -- tests/landing-sweep.spec.ts tests/track-surface.spec.ts tests/track-materials.spec.ts tests/course-recovery.spec.ts
+```
+
+开启该环境变量时，单测还独立解包每个源节点、纹理和活动对象的 Object47 头，并按字节核验地毯 #166 的 Typed27 属性树。正常 `scene.convert` 重跑两图的 track 和 sky，四份 glTF/bin 及各自的 track_meta 与原产物逐字节一致。原版独立验收优先复核三处：工厂 R02 集装箱侧面是否挡车，玩具屋两处毯面及 `Box03@s0` 是否对应实测落点，以及活动事件 #774 的同帧世界姿态、触发效果和通行性。

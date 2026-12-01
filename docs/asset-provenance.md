@@ -40,6 +40,8 @@ GF3044 的 307 个赛道包中，221 个能在 `track_common.rho/trackLocale@cn.
 
 清单刻意区分 `assets: exported` 与可进入计时赛的 `status: exported`。仅资产地图不造闭环，`meta.json` 不声明不存在的路线。`separate_finish` 表示原配置有独立终点（也可能仅最后一圈使用）；`unsupported_course_gap` 表示有指定路段，但无法验证所有接缝；`invalid_course` 记录缺少的路段或重名检查门。竞技场和 Boss 不按圈赛处理。
 
+另有只读评审样本，将 GF3044 纹理对象的 `road` 属性、活动障碍和事件声明追溯到已发布三角面；六图对照及两份导出见[赛道碰撞格式](track-export/collision-format.md)。
+
 ### 本地重建
 
 使用已获授权的本地 GF3044 `Data`，Python 3.10+、NumPy、Pillow。外部缓存目录需要足够空间，不能是客户端目录或仓库的 `public/`。不需要改变当前工作目录来查找贴图。
