@@ -5,6 +5,14 @@ import { formatTime } from "../util/format";
 
 export const GRID_SIGNALS = ["开始", "1", "2", "3"] as const;
 
+const RACE_CALLOUTS = {
+  nitro: { text: "氮气就绪", duration: 1100 },
+  "last-lap": { text: "最后一圈", duration: 1750 },
+  finish: { text: "比赛完成", duration: null },
+} as const;
+
+type RaceCallout = keyof typeof RACE_CALLOUTS;
+
 interface HudActions {
   onPause: () => void;
   onResume: () => void;
@@ -56,6 +64,8 @@ export class Hud {
   private root: HTMLElement;
   private actions: HudActions;
   private noticeTimer = 0;
+  private calloutTimer = 0;
+  private nitroPulse: Animation | null = null;
   private impactTimer = 0;
   private track: TrackInfo | null = null;
   private overview = false;
@@ -130,6 +140,9 @@ export class Hud {
 
         <div class="race-center">
           <div class="wrong-way is-hidden" data-wrong-way>逆行</div>
+          <div class="race-callout" data-race-callout hidden role="status" aria-live="polite" aria-atomic="true">
+            <span class="sr-only" data-race-callout-label></span>
+          </div>
           <div class="race-notice" data-race-notice></div>
         </div>
         <div class="race-instruments">
@@ -248,6 +261,7 @@ export class Hud {
     this.lastSpeed = -1;
     this.setSpeed(0);
     this.clearImpact();
+    this.clearRaceFeedback();
     this.setGauge(0, 0);
     this.setDrift(false, 0);
     this.setBoost(false);
@@ -426,6 +440,67 @@ export class Hud {
     }, 2200);
   }
 
+  showNitroReady(charges: number) {
+    this.nitroPulse?.cancel();
+    this.nitroPulse = null;
+    if (charges > 0 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const slot = this.query(`[data-item-slot="${Math.min(charges, 2) - 1}"]`);
+      this.nitroPulse = slot?.animate([
+        { transform: "scale(.87)", boxShadow: "0 0 0 0 #a5f4ff" },
+        { transform: "scale(1.12)", boxShadow: "0 0 8px 3px #5cdfff", offset: 0.38 },
+        { transform: "scale(1)", boxShadow: "0 0 4px 11px transparent" },
+      ], { duration: 450, easing: "ease-out" }) ?? null;
+    }
+    this.showRaceCallout("nitro");
+  }
+
+  showFinalLap() {
+    this.showRaceCallout("last-lap");
+  }
+
+  showFinish() {
+    this.clearRaceFeedback();
+    this.hideCountdown();
+    this.setWrongWay(false);
+    this.showRaceCallout("finish");
+  }
+
+  private showRaceCallout(kind: RaceCallout) {
+    const callout = this.query("[data-race-callout]");
+    if (!callout || callout.dataset.kind === "finish" ||
+        (kind === "nitro" && callout.dataset.kind === "last-lap")) return;
+    window.clearTimeout(this.calloutTimer);
+    const { text, duration } = RACE_CALLOUTS[kind];
+    const art = document.createElement("span");
+    art.className = "race-callout-art";
+    art.dataset.word = text;
+    art.textContent = text;
+    art.setAttribute("aria-hidden", "true");
+    callout.querySelector(".race-callout-art")?.remove();
+    callout.append(art);
+    callout.dataset.kind = kind;
+    callout.hidden = false;
+    this.setText("[data-race-callout-label]", text);
+    if (duration !== null) this.calloutTimer = window.setTimeout(() => this.hideRaceCallout(), duration);
+  }
+
+  private hideRaceCallout() {
+    window.clearTimeout(this.calloutTimer);
+    const callout = this.query("[data-race-callout]");
+    if (!callout) return;
+    callout.hidden = true;
+    delete callout.dataset.kind;
+    this.setText("[data-race-callout-label]", "");
+  }
+
+  private clearRaceFeedback() {
+    this.hideRaceCallout();
+    this.nitroPulse?.cancel();
+    this.nitroPulse = null;
+    window.clearTimeout(this.noticeTimer);
+    this.query("[data-race-notice]")?.classList.remove("is-visible");
+  }
+
   showCountdown(signal: (typeof GRID_SIGNALS)[number]) {
     const layer = this.query("[data-countdown-layer]");
     if (!layer) {
@@ -494,6 +569,7 @@ export class Hud {
   }
 
   showResult(result: RaceResult) {
+    this.hideRaceCallout();
     this.hidePause();
     this.query("[data-result-overlay]")?.classList.remove("is-hidden");
     this.query(".hud")?.setAttribute("inert", "");
@@ -531,6 +607,7 @@ export class Hud {
 
   private hideAll() {
     this.clearImpact();
+    this.clearRaceFeedback();
     for (const selector of [
       "[data-loading]",
       "[data-countdown-layer]",
@@ -539,7 +616,6 @@ export class Hud {
     ]) {
       this.query(selector)?.classList.add("is-hidden");
     }
-    this.query("[data-race-notice]")?.classList.remove("is-visible");
   }
 
   private onClick = (event: MouseEvent) => {

@@ -251,6 +251,82 @@
 .race-notice-lap { font-size: calc(var(--hud-scale) * 22); font-style: italic; }
 .race-notice-time { filter: drop-shadow(1px 1px 1px #000); }
 
+.race-callout {
+  --callout-light: #ecfcff;
+  --callout-mid: #8ce8f7;
+  --callout-low: #51a9e8;
+  --callout-edge: #14334c;
+  --callout-depth: #195171;
+  --callout-accent: #6ee9ff;
+  position: relative;
+  isolation: isolate;
+  width: max-content;
+  margin: 0 auto 0.15em;
+  padding: .14em .34em .19em;
+  font: 900 clamp(24px, min(5vw, 8vh), 68px)/1.2 "KartRiderUI", sans-serif;
+  letter-spacing: .035em;
+  white-space: nowrap;
+}
+.race-callout[hidden] { display: none; }
+.race-callout[data-kind="nitro"] {
+  font-size: clamp(18px, min(3.4vw, 6vh), 42px);
+}
+.race-callout[data-kind="last-lap"] {
+  --callout-light: #fffdf1;
+  --callout-mid: #ffe69e;
+  --callout-low: #ed9a3c;
+  --callout-edge: #432715;
+  --callout-depth: #794019;
+  --callout-accent: #ffd575;
+}
+.race-callout[data-kind="finish"] {
+  --callout-mid: #d8fff3;
+  --callout-low: #62d9be;
+  --callout-edge: #153c3a;
+  --callout-depth: #23604f;
+  --callout-accent: #8df6d7;
+}
+.race-callout::before {
+  position: absolute;
+  inset: 20% 0 22%;
+  z-index: -1;
+  background: linear-gradient(98deg, transparent, #142a3adb 20%, #142a3adb 80%, transparent);
+  transform: skewX(-22deg);
+  content: "";
+}
+.race-callout-art {
+  position: relative;
+  display: block;
+  color: transparent;
+  transform: skewX(-9deg);
+  animation: race-callout-in 290ms cubic-bezier(.2, .75, .26, 1) both;
+}
+.race-callout-art::before, .race-callout-art::after {
+  position: absolute;
+  inset: 0;
+  content: attr(data-word);
+}
+.race-callout-art::before {
+  color: var(--callout-depth);
+  -webkit-text-stroke: .065em var(--callout-edge);
+  text-shadow: .015em .04em var(--callout-depth), .045em .09em var(--callout-edge),
+    .06em .12em .08em #0d1b29cb;
+  transform: translate(.03em, .06em);
+}
+.race-callout-art::after {
+  background: linear-gradient(172deg, var(--callout-light) 12%, var(--callout-mid) 48%, var(--callout-low) 82%);
+  background-clip: text;
+  -webkit-text-stroke: .022em var(--callout-accent);
+}
+@keyframes race-callout-in {
+  0% { opacity: 0; transform: translateY(-.27em) scale(.87) skewX(-9deg); }
+  68% { opacity: 1; transform: translateY(.02em) scale(1.035) skewX(-9deg); }
+  100% { opacity: 1; transform: skewX(-9deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .race-callout-art { animation: none; }
+}
+
 .race-art-time {
   --glyph-width: calc(var(--hud-scale, 1px) * 18);
   --glyph-height: calc(var(--hud-scale, 1px) * 22);

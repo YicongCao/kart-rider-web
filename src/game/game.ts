@@ -19,6 +19,7 @@ const TOTAL_LAPS = 2;
 const RECORD_KEY = "kart-rider-remake.records.v1";
 const GRID_INTRO_SECONDS = 3.6;
 const START_SIGNAL_SECONDS = 1.3;
+const FINISH_CALLOUT_MS = 1450;
 
 interface StoredRecords {
   [trackId: string]: TrackRecord;
@@ -95,14 +96,14 @@ export class Game {
   private bestLap = Number.POSITIVE_INFINITY;
   private wrongWay = false;
   private previousBoostCount = 0;
-  private previousN2oCharges = 0;
+  private previousNitroEarned = 0;
   private previousCollisionCount = 0;
   private kartLoaded = false;
   private gridElapsed = 0;
   private countdownBeat = 0;
   private chaseCamera = new ChaseCamera();
   private cameraTarget = new Vector3();
-  private finishAt = 0;
+  private pendingResult: { showAt: number; result: RaceResult } | null = null;
   private debug = false;
 
   constructor(canvas: HTMLCanvasElement, menuRoot: HTMLElement, gameUiRoot: HTMLElement) {
@@ -190,6 +191,10 @@ export class Game {
       this.updateRace(vehicle.state, rawDelta);
     } else if (this.phase === "paused" || this.phase === "finished") {
       this.audio.update(rawDelta, 0, false, false, false);
+      if (this.phase === "finished" && this.pendingResult && now >= this.pendingResult.showAt) {
+        this.hud.showResult(this.pendingResult.result);
+        this.pendingResult = null;
+      }
     } else if (this.phase === "countdown" && this.vehicle) {
       this.audio.update(rawDelta, 0, false, false, false);
       // Keep beats in real time on slower GPUs, while still presenting each number after a stall.
@@ -344,12 +349,13 @@ export class Game {
       groundHeightAt: (x, z, _progress, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
       surfaceAt,
     });
+    this.pendingResult = null;
     this.lapStartTime = 0;
     this.laps = [];
     this.currentLap = 0;
     this.bestLap = Number.POSITIVE_INFINITY;
     this.previousBoostCount = 0;
-    this.previousN2oCharges = 0;
+    this.previousNitroEarned = 0;
     this.previousCollisionCount = 0;
     this.routeForward = [start.f[0], start.f[1], start.f[2]];
     this.wrongWay = false;
@@ -473,10 +479,12 @@ export class Game {
     }
     this.previousBoostCount = state.boostCount;
 
-    if (state.n2oCharges > this.previousN2oCharges) {
-      this.hud.notice("获得 N2O", 1300);
+    // A charge can be spent and refilled within the same rendered frame.
+    const nitroEarned = state.n2oCharges + state.nitroCount;
+    if (nitroEarned > this.previousNitroEarned) {
+      this.hud.showNitroReady(state.n2oCharges);
     }
-    this.previousN2oCharges = state.n2oCharges;
+    this.previousNitroEarned = nitroEarned;
 
     if (state.collisionCount !== this.previousCollisionCount) {
       this.previousCollisionCount = state.collisionCount;
@@ -519,6 +527,7 @@ export class Game {
         lapTime * 1000,
         lapTime <= this.bestLap,
       );
+      if (this.currentLap === TOTAL_LAPS - 1) this.hud.showFinalLap();
     }
   }
 
@@ -614,7 +623,6 @@ export class Game {
       return;
     }
     this.phase = "finished";
-    this.finishAt = performance.now();
     this.input.releaseAll();
     this.audio.sfx("finish");
     const previous = this.records[this.currentTrack.id] ?? null;
@@ -642,8 +650,9 @@ export class Game {
       previousBest,
     };
     this.hud.setTime(timeMs);
-    this.hud.showResult(result);
     this.hud.setBoost(false);
+    this.hud.showFinish();
+    this.pendingResult = { showAt: performance.now() + FINISH_CALLOUT_MS, result };
   }
 
   private pause() {
@@ -690,6 +699,7 @@ export class Game {
 
   private quitToMenu() {
     this.raceGeneration += 1;
+    this.pendingResult = null;
     this.phase = "menu";
     this.input.releaseAll();
     this.hud.hide();
@@ -758,7 +768,7 @@ export class Game {
     } else if (action === "confirm") {
       if (this.phase === "menu") {
         this.menu.confirm();
-      } else if (this.phase === "finished") {
+      } else if (this.phase === "finished" && !this.pendingResult) {
         void this.restart();
       } else if (this.phase === "paused") {
         this.resume();

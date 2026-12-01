@@ -20,31 +20,49 @@ export const ORIGINAL_TIRE_GRAVITY = 9.8;
 export type OriginalLateralMode = "grip" | "drift" | "trigger";
 
 export const DRIFT_EXIT_HANDOFF_SECONDS = 0.4;
-const QUICK_HANDOFF_SECONDS = 0.1;
+const CATCH_MIN_SLIP = 0.15;
 
 export interface DriftExitSteering {
   acceptUntil: number;
   direction: number;
-  stabilize?: boolean;
+  steerWeight: number;
+  catchWeight: number;
+}
+
+function smoothRange(value: number, low: number, high: number) {
+  const t = Math.max(0, Math.min(1, (value - low) / (high - low)));
+  return t * t * (3 - 2 * t);
 }
 
 export function stepDriftExitSteering(
   exit: DriftExitSteering | null, now: number, mode: OriginalLateralMode,
   forward: number, lateral: number, steer: number,
 ): DriftExitSteering | null {
-  if (!exit || (mode === "grip" && (!exit.stabilize || Math.abs(lateral) <= 0.25 * forward))) return null;
+  if (!exit) return null;
   const correction = steer * lateral > 0 ? Math.sign(steer) : 0;
-  if (exit.direction !== 0) return correction === exit.direction ? exit : null;
-  if (now > exit.acceptUntil) return null;
-  if (correction !== 0) {
-    exit.direction = correction;
-    const elapsed = now - (exit.acceptUntil - DRIFT_EXIT_HANDOFF_SECONDS);
-    if (elapsed > QUICK_HANDOFF_SECONDS) {
-      if (forward >= Math.hypot(forward, lateral) * 0.25) return null;
-      exit.stabilize = true;
-    }
+  if (exit.direction !== 0) {
+    if (correction !== exit.direction ||
+        (mode === "grip" && (exit.catchWeight === 0 ||
+          Math.abs(lateral) <= Math.tan(CATCH_MIN_SLIP) * forward))) return null;
+    return exit;
   }
-  return exit;
+  if (mode === "grip" || now >= exit.acceptUntil) return null;
+  if (correction === 0) return exit;
+
+  const elapsed = now - (exit.acceptUntil - DRIFT_EXIT_HANDOFF_SECONDS);
+  const forwardShare = forward / Math.max(1e-6, Math.hypot(forward, lateral));
+  // Match an intentional late correction to the severity at key-down. The
+  // same held key cannot suddenly engage a new assist as the car rotates.
+  const broadside = 1 - smoothRange(forwardShare, 0.19, 0.325);
+  const timeWindow = smoothRange(elapsed, 0.085, 0.135) *
+    (1 - smoothRange(elapsed, 0.32, DRIFT_EXIT_HANDOFF_SECONDS));
+  const catchWeight = broadside * timeWindow;
+  const steerWeight = Math.max(1 - smoothRange(elapsed, 0.06, 0.135), catchWeight);
+  return steerWeight > 0 ? { ...exit, direction: correction, steerWeight, catchWeight } : null;
+}
+
+export function driftCatchWeight(exit: DriftExitSteering, slip: number) {
+  return exit.catchWeight * smoothRange(Math.abs(slip), CATCH_MIN_SLIP, 0.65);
 }
 
 export interface OriginalLateralConfig {
@@ -80,7 +98,7 @@ export interface OriginalLateralInput {
   reverseSteering?: boolean;
   /** AF4: manual drift input is still held. */
   driftInputActive?: boolean;
-  driftRecovery?: boolean;
+  driftRecovery?: number;
   mode: OriginalLateralMode;
 }
 
@@ -191,14 +209,14 @@ export function computeOriginalLateralResponse(
   const denominator = speed <= ORIGINAL_LOW_SPEED
     ? ORIGINAL_LOW_SPEED
     : speed;
-  const unwindingSlide = input.driftRecovery && input.forwardVelocity > 0 &&
-    maximumSteer * input.lateralVelocity > 0;
+  const recovery = input.forwardVelocity > 0 && maximumSteer * input.lateralVelocity > 0
+    ? input.driftRecovery ?? 0
+    : 0;
   const driftAngle =
     speed > ORIGINAL_LOW_SPEED &&
     input.mode === "drift" &&
-    (input.driftInputActive || unwindingSlide) &&
     config.heldDriftSteer !== "filtered"
-      ? maximumSteer
+      ? input.driftInputActive ? maximumSteer : steerAngle + (maximumSteer - steerAngle) * recovery
       : steerAngle;
   const steerForSlip = speed >= ORIGINAL_STEER_ACTIVE_SPEED
     ? travelDirection * driftAngle

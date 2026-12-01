@@ -29,6 +29,7 @@ import {
   originalLateralMode,
   setOriginalDriftInput,
   stepDriftExitSteering,
+  driftCatchWeight,
   stepOriginalDriftLinger,
   stepOriginalDriftTrigger,
   updateOriginalDriftSlip,
@@ -886,6 +887,8 @@ export class KartVehicle {
         this.driftExitSteering = {
           acceptUntil: this.elapsedSeconds + DRIFT_EXIT_HANDOFF_SECONDS,
           direction: 0,
+          steerWeight: 0,
+          catchWeight: 0,
         };
       }
       setOriginalDriftInput(this.driftState, false, this.forwardSpeed);
@@ -946,7 +949,7 @@ export class KartVehicle {
         forwardInput: throttle,
         previousSteerAngleRad: this.previousSteerAngle,
         driftInputActive: this.driftState.inputActive,
-        driftRecovery: this.driftState.lingerTimer > 0 || !!this.driftExitSteering?.direction,
+        driftRecovery: this.driftState.lingerTimer > 0 ? 1 : this.driftExitSteering?.steerWeight,
         mode: lateralMode,
       },
     );
@@ -955,7 +958,7 @@ export class KartVehicle {
     const contactGrip = grounded ? gripMultiplier : 0;
     const frontForce = lateral.frontForce * frontContact * contactGrip;
     const rearForce = lateral.rearForce * rearContact * contactGrip;
-    let lateralForce = frontForce + rearForce;
+    const lateralForce = frontForce + rearForce;
 
     // Original longitudinal force replacement: only automatic slip uses the
     // drift-escape force. A manual held drift keeps ForwardAccelForce.
@@ -1001,32 +1004,31 @@ export class KartVehicle {
     const support = this.computeSupport(axes, normal);
     // Ordinary traction follows the road tangent recovered at B53610.
     const traction = crossVec3(axes.right, normal);
-    const spinCatch = !!this.driftExitSteering?.stabilize;
-    const spinCatchSlip = spinCatch ? Math.atan2(this.lateralVelocity, this.forwardSpeed) : 0;
-    const courseX = this.velocityX / Math.max(speed, 1);
-    const courseZ = this.velocityZ / Math.max(speed, 1);
-    const catchDrive = throttle * rearContact * spec.forwardAccel * accelerationMultiplier;
-    const catchTurn = spinCatch
-      ? steerTarget * frontContact * contactGrip *
-        spec.frontGripFactor * 9.8 * spec.mass * 0.35 * Math.min(1, Math.abs(spinCatchSlip) / 0.4)
-      : 0;
+    const exit = this.driftExitSteering;
+    const catchSlip = exit && exit.catchWeight > 0 ? Math.atan2(this.lateralVelocity, this.forwardSpeed) : 0;
+    const catchAmount = exit ? driftCatchWeight(exit, catchSlip) : 0;
+    let driveX = axes.right.x * lateralForce + traction.x * tractionForce + axes.forward.x * bodyForwardForce;
+    let driveZ = axes.right.z * lateralForce + traction.z * tractionForce + axes.forward.z * bodyForwardForce;
+    if (catchAmount > 0) {
+      const courseX = this.velocityX / Math.max(speed, 1);
+      const courseZ = this.velocityZ / Math.max(speed, 1);
+      const catchDrive = throttle * rearContact * spec.forwardAccel * accelerationMultiplier;
+      const catchTurn = steerTarget * frontContact * contactGrip * spec.frontGripFactor * 9.8 * spec.mass;
+      // Correct the path before the nose finishes rotating. A partial catch
+      // needs more authority over travel direction than it does over yaw.
+      const courseAmount = 1 - (1 - catchAmount) ** 3;
+      driveX += (courseX * catchDrive + courseZ * catchTurn - driveX) * courseAmount;
+      driveZ += (courseZ * catchDrive - courseX * catchTurn - driveZ) * courseAmount;
+    }
     const linearForce = {
-      x:
-        (spinCatch ? courseX * catchDrive + courseZ * catchTurn :
-          axes.right.x * lateralForce + traction.x * tractionForce + axes.forward.x * bodyForwardForce) +
-        support.force.x +
-        brakeForceX,
+      x: driveX + support.force.x + brakeForceX,
       y:
         axes.right.y * lateralForce +
         traction.y * tractionForce +
         axes.forward.y * bodyForwardForce +
         support.force.y +
         ORIGINAL_WORLD_GRAVITY * spec.mass,
-      z:
-        (spinCatch ? courseZ * catchDrive - courseX * catchTurn :
-          axes.right.z * lateralForce + traction.z * tractionForce + axes.forward.z * bodyForwardForce) +
-        support.force.z +
-        brakeForceZ,
+      z: driveZ + support.force.z + brakeForceZ,
     };
     const linearVelocity = {
       x: this.velocityX,
@@ -1067,10 +1069,10 @@ export class KartVehicle {
         drag.torque.z,
     };
     const inverseInertia = inverseInertiaDiagonal(spec.mass);
-    if (spinCatch && inverseInertia > 0) {
-      const targetRate = clamp(spinCatchSlip / 0.18, -4.2, 4.2);
-      const authority = frontContact * contactGrip;
-      torque.y += clamp((targetRate - this.yawRate) / 0.1, -45, 45) * authority / inverseInertia;
+    if (catchAmount > 0 && inverseInertia > 0) {
+      const targetRate = clamp(catchSlip / 0.18, -4.7, 4.7);
+      const authority = catchAmount * frontContact * contactGrip;
+      torque.y += clamp((targetRate - this.yawRate) / 0.085, -70, 70) * authority / inverseInertia;
     }
     this.angularVelocity = integrateAngularVelocity(
       this.angularVelocity,
@@ -1254,7 +1256,7 @@ export class KartVehicle {
       this.miniBoostWindowUntil =
         this.elapsedSeconds + this.configuration.miniBoostWindow;
     }
-    const catchSteering = this.driftExitSteering?.stabilize ? this.driftExitSteering : null;
+    const catchSteering = this.driftExitSteering?.catchWeight ? this.driftExitSteering : null;
     this.finishDrift();
     this.driftExitSteering = catchSteering;
   }
