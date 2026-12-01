@@ -108,6 +108,55 @@ def inside_intersection(uv, rect):
     return inside
 
 
+def interior_lattice_polygon(weights, inside):
+    """Probe cross-sections along the longer barycentric axis of a narrow clip."""
+    scale = 10**9
+    grid = weights * scale
+    axis = int(np.argmax(np.ptp(grid, axis=0)))
+    major, minor = grid[:, axis], grid[:, 1-axis]
+    first, last = int(np.ceil(major.min())), int(np.floor(major.max()))
+    if first > last:
+        return []
+
+    # Cover distant parts of a long strip without walking up to 10**9 columns.
+    # Adjacent columns sample different rounding offsets against an oblique edge.
+    columns = {int(anchor) + offset for anchor in np.linspace(first, last, 17)
+               for offset in range(-8, 9)}
+    points = set()
+    for x in sorted(columns):
+        if not first <= x <= last:
+            continue
+        for i, end in enumerate(major):
+            start = major[i-1]
+            if end == start or not min(start, end) <= x <= max(start, end):
+                continue
+            y = minor[i-1] + (x-start)/(end-start) * (minor[i]-minor[i-1])
+            for row in (int(np.floor(y)), int(np.ceil(y))):
+                point = (x, row) if axis == 0 else (row, x)
+                if inside((point[0]/scale, point[1]/scale)):
+                    points.add(point)
+
+    # The source intersection is convex. Its certified points can be joined in
+    # hull order, using integer turns before certifying the serialized result.
+    def chain(ordered):
+        hull = []
+        for p in ordered:
+            while len(hull) >= 2:
+                a, b = hull[-2:]
+                if (b[0]-a[0])*(p[1]-a[1]) > (b[1]-a[1])*(p[0]-a[0]):
+                    break
+                hull.pop()
+            hull.append(p)
+        return hull[:-1]
+
+    if len(points) < 3:
+        return []
+    ordered = sorted(points)
+    hull = chain(ordered) + chain(reversed(ordered))
+    boundary = normalized_weights(np.array(hull) / scale)
+    return boundary if all(inside(p) for p in zip(boundary[::2], boundary[1::2])) else []
+
+
 def conservative_subpolygon(weights, inside):
     """Recover only rounded corners certified inside the original intersection."""
     center = weights.mean(axis=0)
@@ -139,18 +188,22 @@ def conservative_subpolygon(weights, inside):
                 boundary = normalized_weights(polygon)
                 if boundary and all(inside(point) for point in zip(boundary[::2], boundary[1::2])):
                     best, best_area = boundary, area
-    return best
+    return best or interior_lattice_polygon(weights, inside)
 
 
 def clipped_polygons(uv, rectangles):
     """Return convex polygons as pairs of barycentric weights for corners B,C."""
     if uv.shape != (3, 2) or not np.isfinite(uv).all():
         raise ValueError('expected three finite TEXCOORD_0 pairs')
+    uv = uv.astype(float, copy=False)
     lo, hi = uv.min(axis=0), uv.max(axis=0)
     result = []
     for x0, y0, x1, y1 in rectangles:
-        if x1 <= lo[0] or x0 >= hi[0] or y1 <= lo[1] or y0 >= hi[1]:
+        if x1 < lo[0] or x0 > hi[0] or y1 < lo[1] or y0 > hi[1]:
             continue
+        if x0 <= lo[0] and hi[0] <= x1 and y0 <= lo[1] and hi[1] <= y1:
+            # Includes constant UVs on a shared edge. Emit the source face once.
+            return [[0., 0., 1., 0., 0., 1.]]
         polygon = list(np.column_stack((uv, [[0., 0.], [1., 0.], [0., 1.]])))
         for axis, bound, sign in ((0,x0,1), (0,x1,-1), (1,y0,1), (1,y1,-1)):
             clipped = []

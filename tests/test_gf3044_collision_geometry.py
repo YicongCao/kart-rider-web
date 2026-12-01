@@ -76,6 +76,33 @@ class AlphaGeometryTest(unittest.TestCase):
         self.assertAlmostEqual(probe_alpha, 122.0328)
         self.assertLess(probe_alpha, 127)
 
+    def test_constant_uv_on_closed_edges_keeps_full_source_face(self):
+        alpha = np.zeros((256, 256), dtype=np.uint8)
+        alpha[124:129, 124:129] = 255
+        rects = opaque_rectangles(alpha, 127)
+        for edge in (249/512, 257/512):
+            for point in ((edge, .49), (.49, edge), (edge, edge)):
+                with self.subTest(point=point):
+                    uv = np.array([point] * 3, dtype=np.float32)
+                    self.assertEqual(clipped_polygons(uv, rects + rects), [[0, 0, 1, 0, 0, 1]])
+
+    def test_oblique_narrow_strip_recovers_strictly_convex_interior(self):
+        alpha = np.zeros((256, 256), dtype=np.uint8)
+        alpha[:, 124:129] = 255
+        rect, = opaque_rectangles(alpha, 127)
+        uv = np.array([[16_000_000, 0], [-13_000_000, .5], [-5_000_000, 1]], dtype=np.float32)
+        polygon, = clipped_polygons(uv, [rect])
+        self.assertEqual(normalized_weights(np.array(polygon).reshape(-1, 2)), polygon)
+        points = list(zip(map(Fraction, polygon[::2]), map(Fraction, polygon[1::2])))
+        x0, y0, x1, y1 = map(Fraction, rect)
+        for b, c in points:
+            a = 1-b-c
+            self.assertGreaterEqual(min(a, b, c), 0)
+            u, v = 16_000_000*a - 13_000_000*b - 5_000_000*c, b/2 + c
+            self.assertTrue(x0 <= u <= x1 and y0 <= v <= y1)
+        area2 = sum(points[i-1][0]*c - points[i-1][1]*b for i, (b, c) in enumerate(points))
+        self.assertGreater(area2, Fraction(1, 10**10))
+
     def test_transparency_threshold_and_boundary_texel(self):
         alpha = np.zeros((9, 9), dtype=np.uint8)
         self.assertEqual(opaque_rectangles(alpha, 127), [])
@@ -176,14 +203,34 @@ class ExportBoundaryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unsupported texture alpha inputs'):
             self.course([(0,0,'tree',[],material)], [manual])
 
-    @unittest.skipUnless(os.environ.get('GF3044_UNPACKED'), 'requires extracted client data')
-    def test_nonfinite_uv_of_real_moonhill_face_is_an_export_error(self):
+    def build_moonhill_with_uv(self, patched_uv):
         root = Path(__file__).resolve().parents[1]
         track = 'moonhill_I02'
         folder = root / 'public/assets/tracks' / track
         source = Path(os.environ['GF3044_UNPACKED']) / ('track_'+track) / 'track.1s'
         exceptions = json.loads((root/'scripts/gf3044/collision-exceptions.json').read_bytes())[track]
 
+        with patch('export_collision.accessor', side_effect=patched_uv):
+            return build_course(track, source, folder, exceptions, dict(movables=Counter(), roadParts=0, roadTriangles=0))
+
+    @unittest.skipUnless(os.environ.get('GF3044_UNPACKED'), 'requires extracted client data')
+    def test_real_moonhill_closed_boundary_keeps_all_24_faces(self):
+        def patched_uv(gl, blob, index, kind):
+            coords = accessor(gl, blob, index, kind)
+            if index == 10 and kind == 'VEC2':
+                prim, = gl['meshes'][2]['primitives']
+                indices = accessor(gl, blob, prim['indices'], 'SCALAR')
+                coords = coords.copy()
+                coords[indices[270:273]] = (.142578125, .041015625)
+            return coords
+
+        rows = [row for row in self.build_moonhill_with_uv(patched_uv)[2] if row['node'] == 656]
+        self.assertEqual(len(rows), 24)
+        face, = [row for row in rows if row['first'] == 270]
+        self.assertEqual(face['clips'], [[0, 0, 1, 0, 0, 1]])
+
+    @unittest.skipUnless(os.environ.get('GF3044_UNPACKED'), 'requires extracted client data')
+    def test_nonfinite_uv_of_real_moonhill_face_is_an_export_error(self):
         def patched_uv(gl, blob, index, kind):
             coords = accessor(gl, blob, index, kind)
             if index == 10 and kind == 'VEC2':
@@ -191,9 +238,8 @@ class ExportBoundaryTest(unittest.TestCase):
                 coords[180, 0] = np.nan
             return coords
 
-        with patch('export_collision.accessor', side_effect=patched_uv):
-            with self.assertRaisesRegex(ValueError, 'moonhill_I02 / mesh 2 / node 656 / first 270 / TEXCOORD_0 accessor 10: non-finite UV'):
-                build_course(track, source, folder, exceptions, dict(movables=Counter(), roadParts=0, roadTriangles=0))
+        with self.assertRaisesRegex(ValueError, 'moonhill_I02 / mesh 2 / node 656 / first 270 / TEXCOORD_0 accessor 10: non-finite UV'):
+            self.build_moonhill_with_uv(patched_uv)
 
     def test_uv_read_cannot_spill_into_next_view(self):
         view = dict(buffer=0, byteOffset=4, byteLength=12)
