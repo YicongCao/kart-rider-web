@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "id": "dog1",
+  "name": "dog1",
+  "source": {
+    "pack": "DataPack2_00008.rho5",
+    "path": "kart_/dog1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a",
+        "kind": "port"
+      },
+      {
+        "name": "mod1b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2c",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.62,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/c00f2c1a788e480cbc994420e212254ebf09410e82a7ce7827cc869b826f39f5.png",
+    "shadow": "/assets/karts/textures/b5a362df3e2b798d825f77ac0acf8db39c22cc6e24064543c5e9ec05fea31746.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.064,
+    "DescBalance": 22,
+    "DescStability": 23,
+    "DragFactor": -0.0715,
+    "DriftEscapeForce": 600,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod2a",
+    "FirePort1": "mod2b",
+    "FirePort2": "mod2c",
+    "ForwardAccelForce": 140.0,
+    "Port0": "mod1a",
+    "Port1": "mod1b",
+    "SteerConstraint": 2.3,
+    "TransAccelFactor": 1.62,
+    "UseTransformBooster": true
+  }
+}

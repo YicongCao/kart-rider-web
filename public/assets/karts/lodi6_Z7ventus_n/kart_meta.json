@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "id": "lodi6_Z7ventus_n",
+  "name": "lodi6_Z7ventus_n",
+  "source": {
+    "pack": "DataPack2_00010.rho5",
+    "path": "kart_/lodi6_Z7ventus_n"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.68,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/d4707e456edd28220195c620442a2f713ff3e5b582d525367912a35b7702d846.png",
+    "shadow": "/assets/karts/textures/8ec139f400c82453f68c076a1befdcf745686374c6c878a4376e61d919172541.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 120.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "zero5",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.07,
+    "DescBalance": 40,
+    "DescCornering": 6,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.2,
+    "DescStability": 44,
+    "DragFactor": -0.077,
+    "DriftEscapeForce": 900,
+    "EngineSound": "lodi4",
+    "EnvMap": true,
+    "FirePort0": "mod2a",
+    "ForwardAccelForce": 146.0,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "StartBoosterTimeSpeed": 1200,
+    "StartForwardAccelFactorSpeed": 1.2,
+    "SteerConstraint": 2.3,
+    "TachometerName": "pylon",
+    "TachometerType": "Tacho1",
+    "TailLampColor": "0 100 242 255",
+    "TailLampSize": 0.3,
+    "TransAccelFactor": 1.68,
+    "TransformTime": 700,
+    "UseTransformBooster": true
+  }
+}

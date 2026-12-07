@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "saber2",
+  "name": "saber2",
+  "source": {
+    "pack": "DataPack2_00014.rho5",
+    "path": "kart_/saber2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/8f648ae90c19fca195059a2f9a388742a2fce083bc8f95bebce33b00ae9f8758.png",
+    "shadow": "/assets/karts/textures/0bb3a4972d18be1e42135942a48f77a60a26dea15411187d9540d57c07a68269.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 65.0,
+    "CornerDrawFactor": 0.013,
+    "DescCornering": 3,
+    "DescEnchantCap": 20,
+    "DragFactor": -0.015,
+    "DriftEscapeForce": 60,
+    "ForwardAccelForce": 40.0,
+    "SteerConstraint": 0.375
+  }
+}

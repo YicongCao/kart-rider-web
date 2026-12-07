@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "coke4",
+  "name": "coke4",
+  "source": {
+    "pack": "DataPack2_00007.rho5",
+    "path": "kart_/coke4"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/6864453ba3f84c913f26084b9e9ac4e841bb5db53bb80650590c17c2f12964fb.png",
+    "shadow": "/assets/karts/textures/19a58f991961e8e1e573f631af49c775b3020f26613b93d8c6328b24e6a7d979.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType2": "infector1",
+    "CornerDrawFactor": 0.055,
+    "DescBalance": 35,
+    "DescCornering": 3,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 30,
+    "DragFactor": -0.065,
+    "DriftEscapeForce": 600,
+    "EngineSound": "sigma",
+    "ForwardAccelForce": 130.0,
+    "SteerConstraint": 2.35
+  }
+}

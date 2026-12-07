@@ -72,10 +72,14 @@ catalog models keep an audit reason and are not rendered.
       "transformOut": "f03"
     }
   },
-  "animations": ["f00", "f01", "f02", "f03"],
+  "animations": ["f01", "f03"],
   "parameters": {}
 }
 ```
+
+`animations` lists exactly the names of `kart.gltf.animations` in file order.
+A static mesh uses `[]`. Optional `geometryOmissions` identifies source node
+paths, zero-based face indices and the reason for a documented geometry loss.
 
 All rig lookups are by node name and are optional. The runtime must not fail a
 kart because `handle`, a wheel, `port0`, or the rider mount is absent. Ports are
@@ -105,6 +109,13 @@ visibility tracks:
   }
 }
 ```
+
+`transform.states` maps a primary state to its sequence ID when either a clip
+or a visibility entry exists. Resolve the glTF clip and visibility sequence
+independently. For a visibility-only state, retain the current local pose and
+apply the sequence keys (`t` in seconds) using its own clock (`durationMs` in
+milliseconds). For cotton19, f00 and f02 use this path. A clip can also exist
+without a visibility entry.
 
 The runtime applies visibility after the glTF mixer update. A sequence with no
 visibility tracks still needs an entry when the source `VisTontroller` has

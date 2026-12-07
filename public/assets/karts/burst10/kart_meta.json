@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "id": "burst10",
+  "name": "burst10",
+  "source": {
+    "pack": "DataPack2_00006.rho5",
+    "path": "kart_/burst10"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod5a",
+        "kind": "port"
+      },
+      {
+        "name": "mod5b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod6a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod6b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod4a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod4b",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.69,
+    "timeMs": 600,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/bd13ed7e2fe7eeb3a900f2f13d00cfb9c9713d3eba455b5e5e46ca5b5541a958.png",
+    "shadow": "/assets/karts/textures/37f49a5021d946d3d97d95c819e7ab09d52e939c9d107ab1333820c1a66602c7.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostAccelFactor": 1.5,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "zero5",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType2": "default",
+    "BoosterType3": "default",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.066,
+    "DescBalance": 40,
+    "DescCornering": 1,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.2,
+    "DescStability": 47,
+    "DragFactor": -0.072,
+    "DriftEscapeForce": 1100,
+    "DriftMaxGauge": 0,
+    "EngineSound": "cotton7",
+    "EnvMap": true,
+    "FirePort0": "mod6a",
+    "FirePort1": "mod6b",
+    "FirePort2": "mod4a",
+    "FirePort3": "mod4b",
+    "ForwardAccelForce": 150.0,
+    "NormalBoosterTime": 0,
+    "Port0": "mod5a",
+    "Port1": "mod5b",
+    "StartBoosterTime": 1200,
+    "StartBoosterTimeSpeed": 1200,
+    "StartForwardAccelFactorSpeed": 1.25,
+    "SteerConstraint": 2.1,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.4,
+    "TransAccelFactor": 1.69,
+    "TransformTime": 600,
+    "UseTransformBooster": true
+  }
+}

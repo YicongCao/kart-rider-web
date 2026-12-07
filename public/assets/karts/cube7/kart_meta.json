@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "id": "cube7",
+  "name": "cube7",
+  "source": {
+    "pack": "DataPack2_00008.rho5",
+    "path": "kart_/cube7"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2a",
+        "kind": "port"
+      },
+      {
+        "name": "mod2b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2c",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2d",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.72,
+    "timeMs": 250,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": null,
+    "shadow": null,
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterAccelFactorItem": 1.6,
+    "BoosterBlur": true,
+    "BoosterType": "8soon",
+    "BoosterType0": "8soon",
+    "BoosterType1": "8soon",
+    "BoosterType2": "8main",
+    "BoosterType3": "8main",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.07,
+    "DescBalance": 43,
+    "DescCornering": 4,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.25,
+    "DescStability": 43,
+    "DragFactor": -0.077,
+    "DriftEscapeForce": 1000,
+    "DriftMaxGauge": -450,
+    "EngineSound": "cotton8",
+    "EnvMap": true,
+    "FirePort0": "mod2c",
+    "FirePort1": "mod2d",
+    "ForwardAccelForce": 150.0,
+    "NormalBoosterTime": -70,
+    "Port0": "mod2a",
+    "Port1": "mod2b",
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1300,
+    "StartForwardAccelFactorItem": 1.7,
+    "SteerConstraint": 2.8,
+    "TachometerName": "ht",
+    "TachometerType": "Tacho1",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.3,
+    "TeamBoosterTime": -200,
+    "TransAccelFactor": 1.72,
+    "TransformTime": 250,
+    "UseExtendedAfterBooster": true,
+    "UseTransformBooster": true,
+    "WaveEffect": true,
+    "addModelFolder": "cube6",
+    "boostGaugeName": "ht",
+    "itemSlotName": "ht"
+  }
+}

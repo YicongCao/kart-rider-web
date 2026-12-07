@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "lovelove8",
+  "name": "lovelove8",
+  "source": {
+    "pack": "DataPack2_00011.rho5",
+    "path": "kart_/lovelove8"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/56ef15b39c7c6e99c463d1c662f5519a49095eca24a5d389fda4071adb75c693.png",
+    "shadow": "/assets/karts/textures/cb79d1ab271c52390b8a1f340ba8d108a35e9cd9044b6aed7f4040b4e4b991cb.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 95.0,
+    "BoosterType": "lovelove1",
+    "CornerDrawFactor": 0.045,
+    "DescBalance": 25,
+    "DragFactor": -0.07,
+    "DriftEscapeForce": 240,
+    "EngineSound": "lovelove1",
+    "ForwardAccelForce": 110.0,
+    "SteerConstraint": 1.75
+  }
+}

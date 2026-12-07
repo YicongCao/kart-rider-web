@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "id": "scooter2",
+  "name": "scooter2",
+  "source": {
+    "pack": "DataPack2_00014.rho5",
+    "path": "kart_/scooter2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/98a1f71778297b482c9d1ad2ee9880d4da42b9b8714c82183ceeb014e9804750.png",
+    "shadow": "/assets/karts/textures/8decc096005146ec3edb5f2bee7804c23469ed74e479a55272de930e1a592bb2.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 85.0,
+    "CornerDrawFactor": 0.033,
+    "DescBalance": 29,
+    "DescStability": 22,
+    "DragFactor": -0.042,
+    "DriftEscapeForce": 110,
+    "ForwardAccelForce": 80.0,
+    "SteerConstraint": 1.1
+  }
+}

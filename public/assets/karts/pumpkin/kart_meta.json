@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "pumpkin",
+  "name": "pumpkin",
+  "source": {
+    "pack": "DataPack2_00013.rho5",
+    "path": "kart_/pumpkin"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/fcfe674b709da328559f52ea95d5593e464dfd859e318a2f757b5c0bbd55971e.png",
+    "shadow": "/assets/karts/textures/78e55e6a2bb75843bd6fe8eb80b75316c53f9fb3a4e445e0929a28cae9d4ffcd.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 60.0,
+    "CornerDrawFactor": 0.015,
+    "DescBalance": 25,
+    "DragFactor": -0.02,
+    "DriftEscapeForce": 15,
+    "ForwardAccelForce": 30.0,
+    "SteerConstraint": 0.25
+  }
+}

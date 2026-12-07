@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "id": "firecracker1",
+  "name": "firecracker1",
+  "source": {
+    "pack": "DataPack2_00009.rho5",
+    "path": "kart_/firecracker1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a",
+        "kind": "port"
+      },
+      {
+        "name": "mod1b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2c",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2d",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.62,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/c130ac6fd828bc216f3dc8d3d00e9305f0ce9cd07d21c0f95caacc791f4267cd.png",
+    "shadow": "/assets/karts/textures/b54c1199f9203dfdf53fba12aefad417a37f8b810af810efd312581a57efec6a.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "firecracker1",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.061,
+    "DescBalance": 35,
+    "DescCornering": 4,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1,
+    "DescStability": 35,
+    "DragFactor": -0.071,
+    "DriftEscapeForce": 500,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod2c",
+    "FirePort1": "mod2d",
+    "FirePort2": "mod2a",
+    "FirePort3": "mod2b",
+    "ForwardAccelForce": 135.0,
+    "Port0": "mod1a",
+    "Port1": "mod1b",
+    "SteerConstraint": 2.1,
+    "TransAccelFactor": 1.62,
+    "UseTransformBooster": true
+  }
+}

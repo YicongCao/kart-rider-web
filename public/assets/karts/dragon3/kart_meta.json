@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "dragon3",
+  "name": "dragon3",
+  "source": {
+    "pack": "DataPack2_00008.rho5",
+    "path": "kart_/dragon3"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/564ca7f8ad141254ed14fd5507aa2618f46a8ab4787fe8460da47537bb27c463.png",
+    "shadow": "/assets/karts/textures/80769952f0430fb4b815470f9eb87ac25805d8e36597c15b6955a247a7122733.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 105.0,
+    "BoosterBlur": true,
+    "BoosterType": "dragon1",
+    "BoosterWaveType": "effect_dragon",
+    "CornerDrawFactor": 0.045,
+    "DragFactor": -0.063,
+    "DriftEscapeForce": 200,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 105.0,
+    "SteerConstraint": 1.65
+  }
+}

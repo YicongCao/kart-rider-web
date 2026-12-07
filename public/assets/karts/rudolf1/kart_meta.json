@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "rudolf1",
+  "name": "rudolf1",
+  "source": {
+    "pack": "DataPack2_00014.rho5",
+    "path": "kart_/rudolf1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/7d4f57440e442e7dca910065477db08c86545d60559115a472de8e33e97e188b.png",
+    "shadow": "/assets/karts/textures/d8d095ee2e4f7d83882777fef7a7a37f34e1600f9f05253d8bd1d580953cc333.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 90.0,
+    "CornerDrawFactor": 0.03,
+    "DescBalance": 30,
+    "DescStability": 28,
+    "DragFactor": -0.03,
+    "DriftEscapeForce": 180,
+    "ForwardAccelForce": 90.0,
+    "SteerConstraint": 1.25
+  }
+}

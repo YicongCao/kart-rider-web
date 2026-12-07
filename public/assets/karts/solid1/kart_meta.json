@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "solid1",
+  "name": "solid1",
+  "source": {
+    "pack": "DataPack2_00015.rho5",
+    "path": "kart_/solid1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/0eb6506243d9c26ddfed9257bebbc106d9ee2876b25423d4c1b9da5e18c6a855.png",
+    "shadow": "/assets/karts/textures/efd7c2cad857445c959d3e0696f28388c8c9e71626d82c2ebdeddec9342773b4.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 50.0,
+    "DescStability": 24,
+    "ForwardAccelForce": 10.0
+  }
+}

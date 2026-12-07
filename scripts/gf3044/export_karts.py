@@ -616,6 +616,19 @@ def export_one_kart(job: dict) -> dict:
         if root_val.get('className') != 'ReKart':
             raise ValueError(f"Unexpected root className: {root_val.get('className')}")
 
+        # The eight handle faces of this exact archive payload reference only
+        # infinite positions. Preserve the node and its transform for the rig.
+        omitted_node = None
+        omissions = []
+        if (model_dir.name == 'lodi2' and sha256(raw_model).hexdigest() ==
+                '5c352c773902b49a91d67610f35b3387a72b12364ccd517a50d290765f814717'):
+            handle = unwrap(root_val['children'][1])
+            omitted_node = unwrap(handle['children'][0])
+            omissions.append({
+                'node': 'ReKart/handle/ReToonRigid', 'faces': list(range(8)),
+                'reason': 'All nine source positions contain IEEE-754 infinity',
+            })
+
         # Load merged parameters (base param.xml + regional param@cn.xml)
         raw_params = load_merged_params(kart_dir, model_dir)
         second_rgb = parse_argb_rgb(raw_params.get('secondColor'))
@@ -744,7 +757,7 @@ def export_one_kart(job: dict) -> dict:
                 node['rotation'] = clean_float_list(q)
                 node['scale'] = clean_float_list(scl)
 
-            if nv.get('geometry'):
+            if nv.get('geometry') and nv is not omitted_node:
                 mi = add_rigid_mesh(unwrap(nv['geometry']), raw_name or cls_name)
                 if mi is not None:
                     node['mesh'] = mi
@@ -798,7 +811,7 @@ def export_one_kart(job: dict) -> dict:
 
         # Emit glTF animations (TRS) & kart_animations.json (visibility tracks)
         anim_sequences_json = {}
-        exported_seq_names = []
+        state_sequences = []
         bound_prs_channels = 0
         unbound_prs_channels = 0
         bound_vis_channels = 0
@@ -904,7 +917,7 @@ def export_one_kart(job: dict) -> dict:
                     'visibility': vis_tracks,
                 }
             if gltf_channels or vis_tracks or seq_has_nontrivial_vis:
-                exported_seq_names.append(seq_name)
+                state_sequences.append(seq_name)
 
         # Build rig metadata
         rider_mount = next((nm for raw_nm, cls_nm, nm, _ in direct_rekart_children if raw_nm == '' and cls_nm == 'Relement'), None)
@@ -940,11 +953,12 @@ def export_one_kart(job: dict) -> dict:
         states_map = {
             state: clip
             for state, clip in PRIMARY_STATES.items()
-            if clip in exported_seq_names
+            if clip in state_sequences
         }
 
         coerced_params = {k: coerce_param_value(v) for k, v in sorted(raw_params.items())}
-        extra_clips = [c for c in exported_seq_names if c not in PRIMARY_STATES.values()]
+        clip_names = [a['name'] for a in B.animations]
+        extra_clips = [c for c in clip_names if c not in PRIMARY_STATES.values()]
 
         gltf_doc = {
             'asset': {'version': '2.0', 'generator': 'kart-rider-web gf3044 export_karts'},
@@ -968,7 +982,7 @@ def export_one_kart(job: dict) -> dict:
         export_stats = {
             'nodes': len(B.nodes),
             'meshes': len(B.meshes),
-            'gltfAnimations': [a['name'] for a in B.animations],
+            'gltfAnimations': clip_names,
             'visibilitySequences': sorted(anim_sequences_json.keys()),
             'extraClips': extra_clips,
             'boundPrsChannels': bound_prs_channels,
@@ -1009,7 +1023,7 @@ def export_one_kart(job: dict) -> dict:
                 'timeMs': coerce_int(raw_params.get('TransformTime')),
                 'states': states_map,
             },
-            'animations': exported_seq_names,
+            'animations': clip_names,
             'textures': {
                 'body': f'/assets/karts/textures/{body_sha}.png' if body_sha else None,
                 'shadow': f'/assets/karts/textures/{shadow_sha}.png' if shadow_sha else None,
@@ -1017,6 +1031,10 @@ def export_one_kart(job: dict) -> dict:
             },
             'parameters': coerced_params,
         }
+
+        if omissions:
+            meta_doc['geometryOmissions'] = omissions
+            export_stats['geometryOmissions'] = omissions
 
         # Atomic write to target_dir
         target_dir.mkdir(parents=True, exist_ok=True)

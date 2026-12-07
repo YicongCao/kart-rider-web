@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "justice2",
+  "name": "justice2",
+  "source": {
+    "pack": "DataPack2_00010.rho5",
+    "path": "kart_/justice2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/fd172c9eaedfe5c64915b1b6e85152013596cff945a13f5235d5a89943962f34.png",
+    "shadow": "/assets/karts/textures/97c9d5c594b21ad27815a9bdfd4786480ffaa1199435f2f75491743534451733.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 70.0,
+    "CornerDrawFactor": 0.037,
+    "DragFactor": -0.04,
+    "DriftEscapeForce": 110,
+    "EnvMap": true,
+    "ForwardAccelForce": 60.0,
+    "SteerConstraint": 1.35
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "id": "solid14",
+  "name": "solid14",
+  "source": {
+    "pack": "DataPack2_00015.rho5",
+    "path": "kart_/solid14"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1c1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1c2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/c838904b6d94a552b8cf1c3e8d86bc4e0c0331be78821f8866bd2ee0c067961b.png",
+    "shadow": "/assets/karts/textures/18b2a275bbd7d97a1509c00fe7f53384e43922aa6b37c6115ebadc49d3a9197f.png",
+    "extras": {
+      "2.png": "/assets/karts/textures/7fcb60cbaced0aa9071bdadf1c4a5927585f0206e2fb1c6143e5f9441d973bd8.png",
+      "t012.png": "/assets/karts/textures/a2c3b31a43324b94d1c050e39114c9f469ae4a16829439854957bf42f03097bc.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "8soon",
+    "BoosterType0": "8soon",
+    "BoosterType1": "8soon",
+    "BoosterType2": "85main",
+    "BoosterType3": "85main",
+    "BoosterType4": "85sub",
+    "BoosterType5": "85sub",
+    "CornerDrawFactor": 0.065,
+    "DragFactor": -0.067,
+    "DriftEscapeForce": 800,
+    "EngineSound": "lodi4",
+    "FirePort0": "mod1a1",
+    "FirePort1": "mod1a2",
+    "FirePort2": "mod1a3",
+    "FirePort3": "mod1a4",
+    "ForwardAccelForce": 130.0,
+    "Port0": "mod1c1",
+    "Port1": "mod1c2",
+    "SteerConstraint": 2.4,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "UseTransformBooster": true,
+    "secondColor": "255 255 186 0",
+    "secondHighColor": "255 255 255 0"
+  }
+}

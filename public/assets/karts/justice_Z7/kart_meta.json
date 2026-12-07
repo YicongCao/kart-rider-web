@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "id": "justice_Z7",
+  "name": "justice_Z7",
+  "source": {
+    "pack": "DataPack2_00010.rho5",
+    "path": "kart_/justice_Z7"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.68,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/77047d034ab949e4a97aecd9235c4153b5ac1bbf8204d787f73a0be626be0363.png",
+    "shadow": "/assets/karts/textures/f5096224d99f1c9fd71f7cedd372e0682e7631d8f2187e440acf13b4eef211f7.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "zero5",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.068,
+    "DescBalance": 39,
+    "DescCornering": 3,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.2,
+    "DescStability": 40,
+    "DragFactor": -0.075,
+    "DriftEscapeForce": 1000,
+    "EngineSound": "cotton7",
+    "FirePort0": "mod1a3",
+    "ForwardAccelForce": 145.0,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1200,
+    "StartForwardAccelFactorItem": 1.2,
+    "SteerConstraint": 2.2,
+    "TailLampColor": "0 100 242 255",
+    "TailLampSize": 0.2,
+    "TransAccelFactor": 1.68,
+    "TransformTime": 700,
+    "UseTransformBooster": true
+  }
+}

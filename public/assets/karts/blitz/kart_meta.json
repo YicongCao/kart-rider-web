@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "id": "blitz",
+  "name": "blitz",
+  "source": {
+    "pack": "DataPack2_00006.rho5",
+    "path": "kart_/blitz"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b3",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.65,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/4c46ccc59002c2d3a6f7dba4a01d14a88bf57a21861772cc16920787a425f5b0.png",
+    "shadow": "/assets/karts/textures/c56add09b45a274f84942b24a80d8fce4d3aaa997340cb460832f2df64b4bd11.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 110.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.061,
+    "DescBalance": 35,
+    "DescCornering": 5,
+    "DescEnchantCap": 31,
+    "DescEngineGrade": 1,
+    "DescStability": 37,
+    "DragFactor": -0.075,
+    "DriftEscapeForce": 700,
+    "EngineSound": "cotton6",
+    "EnvMap": true,
+    "FirePort0": "mod1b1",
+    "FirePort1": "mod1b2",
+    "FirePort2": "mod1b3",
+    "ForwardAccelForce": 145.0,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "SteerConstraint": 2.22,
+    "TransAccelFactor": 1.65,
+    "UseTransformBooster": true
+  }
+}

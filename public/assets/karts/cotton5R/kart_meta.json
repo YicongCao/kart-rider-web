@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "id": "cotton5R",
+  "name": "cotton5R",
+  "source": {
+    "pack": "DataPack2_00007.rho5",
+    "path": "kart_/cotton5R",
+    "modelPath": "kart_/cotton5"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": 1.86,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/8c3ecb740275fb09cbcc69939b0631f23544a819f02b55103e89e6bb8f9c16c8.png",
+    "shadow": "/assets/karts/textures/af36d4e75fc29a57c0a8d6591162ca652c773d3d3c055c690c801a5a99e8d8fe.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostAccelFactor": 1.86,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.072,
+    "DescBalance": 53,
+    "DescCornering": 7.5,
+    "DescEnchantCap": 31,
+    "DescEngineGrade": 1,
+    "DescStability": 51,
+    "DragFactor": -0.083,
+    "DriftEscapeForce": 1790,
+    "DriftLeanFactor": -0.01,
+    "DriftMaxGauge": -680,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 150,
+    "NormalBoosterTime": -20,
+    "StartBoosterTimeSpeed": 1400,
+    "StartForwardAccelFactorSpeed": 1.7,
+    "SteerConstraint": 2.9,
+    "TeamBoosterTime": -150,
+    "TransAccelFactor": 1.86,
+    "addModelFolder": "cotton5",
+    "driftBoostMulAccelFactor": 1.31
+  }
+}

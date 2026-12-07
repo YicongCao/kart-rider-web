@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "id": "marathon16",
+  "name": "marathon16",
+  "source": {
+    "pack": "DataPack2_00011.rho5",
+    "path": "kart_/marathon16",
+    "modelPath": "kart_/marathon13"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1c1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1c2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a4",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2c1",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.795,
+    "timeMs": 220,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/731d13283666297c4c884f9bd02e67b7017de5e0aee1412a8c1ee1091e89b06b.png",
+    "shadow": "/assets/karts/textures/f45014113026c8e6d7f25b51dff8911a2b6558d9088643099cd16a85575cbd9a.png",
+    "extras": {
+      "2.png": "/assets/karts/textures/b63e55b2307c2b03667f70384226b10b5fb55af0989ce58f849497d820770d66.png",
+      "t012.png": "/assets/karts/textures/2527a472482ecb30ab34bdb9b83fc09fdf71afd69d39d65f7be5f598246283e2.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "8soon",
+    "BoosterType0": "8soon",
+    "BoosterType1": "8soon",
+    "BoosterType2": "8sub",
+    "BoosterType3": "8sub",
+    "BoosterType4": "8main",
+    "BoosterType5": "8main",
+    "BoosterType6": "8main",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.065,
+    "DescBalance": 48,
+    "DescCornering": 4,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.25,
+    "DescStability": 50,
+    "DragFactor": -0.067,
+    "DriftEscapeForce": 800,
+    "DriftGaguePreservePercent": 0.5,
+    "DriftMaxGauge": -600,
+    "EngineSound": "lodi4",
+    "EnvMap": true,
+    "FirePort0": "mod1a3",
+    "FirePort1": "mod1a4",
+    "FirePort2": "mod1a1",
+    "FirePort3": "mod1a2",
+    "FirePort4": "mod2c1",
+    "ForwardAccelForce": 130.0,
+    "NormalBoosterTime": 400,
+    "Port0": "mod1c1",
+    "Port1": "mod1c2",
+    "StartBoosterTimeSpeed": 1600,
+    "StartForwardAccelFactorSpeed": 1.7,
+    "SteerConstraint": 2.4,
+    "TachometerName": "ht",
+    "TachometerType": "Tacho1",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": 600,
+    "TransAccelFactor": 1.795,
+    "TransformTime": 220,
+    "UseTransformBooster": true,
+    "addModelFolder": "marathon13",
+    "boostGaugeName": "ht",
+    "itemSlotName": "ht",
+    "secondColor": "255 255 186 0",
+    "secondHighColor": "255 255 255 0"
+  }
+}

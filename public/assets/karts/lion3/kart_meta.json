@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "lion3",
+  "name": "lion3",
+  "source": {
+    "pack": "DataPack2_00010.rho5",
+    "path": "kart_/lion3"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/250bba006c22fd1f9c65bb67b40e17d5ca90cbd1643f29d659ca1933e11d9e0d.png",
+    "shadow": "/assets/karts/textures/a2835ed68fcf153345cf825bd8956a3feba876f908a0629508312df1897ec996.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 70.0,
+    "CornerDrawFactor": 0.03,
+    "DragFactor": -0.032,
+    "DriftEscapeForce": 80,
+    "ForwardAccelForce": 55.0,
+    "SteerConstraint": 0.75
+  }
+}

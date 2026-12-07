@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "marathon1",
+  "name": "marathon1",
+  "source": {
+    "pack": "DataPack2_00011.rho5",
+    "path": "kart_/marathon1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/37f373cce799d4ccc61b2711bb8b1291d21cb696392ceb20f9c57a5e305e3606.png",
+    "shadow": "/assets/karts/textures/0967c2e53978f8b6a7d1c349ffe519b5cacf960dce2e49239c277105cd40603c.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 50.0,
+    "DescBalance": 24,
+    "ForwardAccelForce": 10.0
+  }
+}

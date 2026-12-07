@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "id": "cotton17",
+  "name": "cotton17",
+  "source": {
+    "pack": "DataPack2_00007.rho5",
+    "path": "kart_/cotton17"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod3a",
+        "kind": "port"
+      },
+      {
+        "name": "mod3b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.68,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/3c393c0a77bf4317f0430fb9b2ec1a90670f920006dbfd2e2eee066aa1ddef56.png",
+    "shadow": "/assets/karts/textures/9244cf4fe8d1b36f0d66d05d793f7cb56aab0a3b9934798616d66fb061579253.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "zero5",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.07,
+    "DescBalance": 40,
+    "DescCornering": 4,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.2,
+    "DescStability": 39,
+    "DragFactor": -0.077,
+    "DriftEscapeForce": 900,
+    "DriftMaxGauge": -100,
+    "EngineSound": "cotton7",
+    "EnvMap": true,
+    "FirePort0": "mod4",
+    "ForwardAccelForce": 146.0,
+    "NormalBoosterTime": -50,
+    "Port0": "mod3a",
+    "Port1": "mod3b",
+    "StartBoosterTimeSpeed": 1200,
+    "StartForwardAccelFactorSpeed": 1.2,
+    "SteerConstraint": 2.15,
+    "TailLampColor": "255 255 100 100",
+    "TailLampSize": 0.4,
+    "TeamBoosterTime": -100,
+    "TransAccelFactor": 1.68,
+    "TransformTime": 700,
+    "UseTransformBooster": true
+  }
+}

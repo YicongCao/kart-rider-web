@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "id": "lockdown",
+  "name": "lockdown",
+  "source": {
+    "pack": "DataPack2_00010.rho5",
+    "path": "kart_/lockdown"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod3a",
+        "kind": "port"
+      },
+      {
+        "name": "mod3b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.83,
+    "timeMs": 100,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/ebe46ca4aac2bda437a9ae27cebd647ce82d43c239f7b1ffbfd8d48edbbc0a9e.png",
+    "shadow": "/assets/karts/textures/2644575eaea41f48b4fc61ad89417f70303e5eb95c5f80239b36bec19f011d35.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterAccelFactorItem": 1.62,
+    "BoosterBlur": true,
+    "BoosterType": "디셉티콘",
+    "BoosterType0": "디셉티콘",
+    "BoosterType1": "디셉티콘",
+    "BoosterWaveType": "디셉티콘",
+    "CornerDrawFactor": 0.066,
+    "DescBalance": 47,
+    "DescCornering": 7,
+    "DescEnchantCap": 30,
+    "DescEngineGrade": 1.25,
+    "DescStability": 47,
+    "DragFactor": -0.078,
+    "DriftEscapeForce": 1500,
+    "DriftGaguePreservePercent": 0.5,
+    "DriftMaxGauge": -600,
+    "EngineSound": "tf_sedan",
+    "ForwardAccelForce": 150.0,
+    "ItemSlotCapacity": 3,
+    "NormalBoosterTime": -100,
+    "Port0": "mod3a",
+    "Port1": "mod3b",
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1300,
+    "StartBoosterTimeSpeed": 1400,
+    "StartForwardAccelFactorItem": 1.7,
+    "StartForwardAccelFactorSpeed": 1.8,
+    "SteerConstraint": 2.4,
+    "TachometerName": "디셉티콘",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -200,
+    "TransAccelFactor": 1.83,
+    "TransformTime": 100,
+    "UseExtendedAfterBooster": true,
+    "UseTransformBooster": true,
+    "WheelFixed": true
+  }
+}

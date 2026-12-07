@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "id": "storm2",
+  "name": "storm2",
+  "source": {
+    "pack": "DataPack2_00016.rho5",
+    "path": "kart_/storm2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1c1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1c2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1d1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1d2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.62,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/1f94f7620dac7417aac862c9ddaccc0cb3d8e3314189c9e12e5af605e632cf4a.png",
+    "shadow": "/assets/karts/textures/d38e7404cb3561941d1e2e394c5c3160ee9f7078764b834d4f055fbded6bd4a6.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.061,
+    "DescBalance": 36,
+    "DescCornering": 6,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1,
+    "DescStability": 30,
+    "DragFactor": -0.072,
+    "DriftEscapeForce": 700,
+    "EngineSound": "cotton6",
+    "EnvMap": true,
+    "FirePort0": "mod1d1",
+    "FirePort1": "mod1d2",
+    "FirePort2": "mod2a",
+    "FirePort3": "mod2b",
+    "ForwardAccelForce": 145.0,
+    "Port0": "mod1c1",
+    "Port1": "mod1c2",
+    "SteerConstraint": 2.2,
+    "TransAccelFactor": 1.62,
+    "UseTransformBooster": true
+  }
+}

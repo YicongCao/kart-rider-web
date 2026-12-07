@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "practiceblack2",
+  "name": "practiceblack2",
+  "source": {
+    "pack": "DataPack2_00013.rho5",
+    "path": "kart_/practiceblack2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/c5078076e47968406b40cbf1d7d027815baf3579c5ee7ebaeb6de84b5ec24d13.png",
+    "shadow": "/assets/karts/textures/5d7c03795e3bde74dfc95ee24cd282fa1e0687db9f623b57377b4e51c3353eed.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 70.0,
+    "CornerDrawFactor": 0.025,
+    "DragFactor": -0.03,
+    "DriftEscapeForce": 80,
+    "ForwardAccelForce": 50.0,
+    "SteerConstraint": 0.75
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "id": "cotton11",
+  "name": "cotton11",
+  "source": {
+    "pack": "DataPack2_00007.rho5",
+    "path": "kart_/cotton11"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod3a",
+        "kind": "port"
+      },
+      {
+        "name": "mod3b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.68,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/4bec669a726670321870ba2d073b78278acfb085a0dc5c9821bf8188d2746ce5.png",
+    "shadow": "/assets/karts/textures/70fb07470de7a7e633bdd1e6be0d438e50959b542cc95363fd313beb98719a36.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostAccelFactor": 1.5,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "zero5",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.07,
+    "DescBalance": 34,
+    "DescCornering": 1,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.2,
+    "DescStability": 40,
+    "DragFactor": -0.075,
+    "DriftEscapeForce": 800,
+    "DriftMaxGauge": 0,
+    "EngineSound": "cotton7",
+    "EnvMap": 1,
+    "FirePort0": "mod4",
+    "ForwardAccelForce": 145.0,
+    "NormalBoosterTime": 0,
+    "Port0": "mod3a",
+    "Port1": "mod3b",
+    "StartBoosterTime": 1200,
+    "StartBoosterTimeSpeed": 1200,
+    "StartForwardAccelFactorSpeed": 1.2,
+    "SteerConstraint": 2.2,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.3,
+    "TransAccelFactor": 1.68,
+    "TransformTime": 700,
+    "UseTransformBooster": true
+  }
+}

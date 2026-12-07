@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "bike13",
+  "name": "bike13",
+  "source": {
+    "pack": "DataPack2_00005.rho5",
+    "path": "kart_/bike13"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/fb645d389003767f0cd15783f12c5f022681202bc781e37f0f03fa179e82b1ae.png",
+    "shadow": "/assets/karts/textures/9e720e7cb569882ad1f712e2efd3e9027ca305986ef6c74e8b343549c01aa78b.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 95.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.042,
+    "DragFactor": -0.055,
+    "DriftEscapeForce": 180,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 105.0,
+    "SteerConstraint": 1.7
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "id": "owl2",
+  "name": "owl2",
+  "source": {
+    "pack": "DataPack2_00012.rho5",
+    "path": "kart_/owl2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/1d0759a572f8ad4fee5f84cd4278961a01c3ffbe92d522f6a5ae266853d6e190.png",
+    "shadow": "/assets/karts/textures/ba1b3c740c7280b40a7c96a32cbecf2af8e72fda61ebaceca02d5e02dfcb2d15.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 95.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.045,
+    "DescBalance": 25,
+    "DescCornering": 1,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 28,
+    "DragFactor": -0.057,
+    "DriftEscapeForce": 180,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 100.0,
+    "SteerConstraint": 1.5
+  }
+}

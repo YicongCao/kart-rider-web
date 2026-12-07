@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "id": "jewelKart1",
+  "name": "jewelKart1",
+  "source": {
+    "pack": "DataPack2_00010.rho5",
+    "path": "kart_/jewelKart1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1b1",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.62,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/bc81fe99c17e843e05efdf6d645f89261fa8b350f63ffe9a951583be23aed5d6.png",
+    "shadow": "/assets/karts/textures/6c1577306114402190022dbf0aa99821cf6763470a9e33f30db2b28f4c36af60.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType2": "cotton6",
+    "BoosterType3": "zero5",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.062,
+    "DescBalance": 33,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 35,
+    "DragFactor": -0.0715,
+    "DriftEscapeForce": 600,
+    "EngineSound": "cotton6",
+    "EnvMap": true,
+    "FirePort1": "mod1b1",
+    "ForwardAccelForce": 140.0,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "StartBoosterTime": 1200,
+    "StartForwardAccelFactorSpeed": 1.6,
+    "SteerConstraint": 2,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.3,
+    "TransAccelFactor": 1.62,
+    "TransformTime": 700,
+    "UseTransformBooster": true
+  }
+}

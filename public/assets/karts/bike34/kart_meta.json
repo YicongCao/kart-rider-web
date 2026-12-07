@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "id": "bike34",
+  "name": "bike34",
+  "source": {
+    "pack": "DataPack2_00005.rho5",
+    "path": "kart_/bike34"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a",
+        "kind": "port"
+      },
+      {
+        "name": "mod1b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.67,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/5f584efb1e51738bf4ca98caa34ef724f4d17e6bb494d3697975f299b3f993c4.png",
+    "shadow": "/assets/karts/textures/75fa3a1fabec9355e80da8322105110209254ea7d42b6af0de9065ed7ab47be7.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "zeroplus",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.063,
+    "DescBalance": 47,
+    "DescCornering": 3,
+    "DescEnchantCap": 30,
+    "DescEngineGrade": 1.2,
+    "DescStability": 37,
+    "DragFactor": -0.075,
+    "DriftEscapeForce": 1000,
+    "DriftMaxGauge": -400,
+    "EngineSound": "cotton7",
+    "FirePort0": "mod2a",
+    "FirePort1": "mod2b",
+    "ForwardAccelForce": 145.0,
+    "ItemSlotCapacity": 3,
+    "NormalBoosterTime": -150,
+    "Port0": "mod1a",
+    "Port1": "mod1b",
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1200,
+    "StartForwardAccelFactorItem": 1.2,
+    "SteerConstraint": 3,
+    "TailLampColor": "0 253 43 253",
+    "TailLampSize": 0.3,
+    "TeamBoosterTime": -350,
+    "TransAccelFactor": 1.67,
+    "TransformTime": 700,
+    "UseTransformBooster": true,
+    "WheelFixed": true
+  }
+}

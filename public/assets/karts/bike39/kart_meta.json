@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "id": "bike39",
+  "name": "bike39",
+  "source": {
+    "pack": "DataPack2_00005.rho5",
+    "path": "kart_/bike39"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod3a",
+        "kind": "port"
+      },
+      {
+        "name": "mod3b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod4a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod4b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod6a",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/c89862df292d43dd558f982418e3d91bfa60e02b513bec8d78716b80475e130a.png",
+    "shadow": "/assets/karts/textures/a0122d337e4d0f90fc073609e7a99f477015db722f4aa3e638e4930c4f4da5a7.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "8soon",
+    "BoosterType0": "8soon",
+    "BoosterType1": "8soon",
+    "BoosterType2": "8sub",
+    "BoosterType3": "8sub",
+    "BoosterType4": "8main",
+    "CornerDrawFactor": 0.065,
+    "DragFactor": -0.067,
+    "DriftEscapeForce": 800,
+    "EngineSound": "lodi4",
+    "EnvMap": true,
+    "FirePort0": "mod4a",
+    "FirePort1": "mod4b",
+    "FirePort2": "mod6a",
+    "ForwardAccelForce": 130.0,
+    "Port0": "mod3a",
+    "Port1": "mod3b",
+    "SteerConstraint": 2.4,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "UseTransformBooster": true,
+    "motorcycleType": true
+  }
+}

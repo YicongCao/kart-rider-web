@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "curvy4",
+  "name": "curvy4",
+  "source": {
+    "pack": "DataPack2_00008.rho5",
+    "path": "kart_/curvy4"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/957844e4b936320587ba741e02f9616e6812b5ae9a1527554972f6c7fb80d88c.png",
+    "shadow": "/assets/karts/textures/07796f2036d4a907e786672fbdddbc1747ac0219cb65c4415edc26709381621e.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 110.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.055,
+    "DescCornering": 2,
+    "DescStability": 25,
+    "DragFactor": -0.063,
+    "DriftEscapeForce": 230,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 110.0,
+    "SteerConstraint": 1.8
+  }
+}

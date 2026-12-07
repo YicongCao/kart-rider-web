@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "id": "jeep5",
+  "name": "jeep5",
+  "source": {
+    "pack": "DataPack2_00010.rho5",
+    "path": "kart_/jeep5"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1c1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1c2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1b1",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/bc4d2e3cc38d3c3a41fe63f4228f4b97f31de56f9609ac9aa0c1a7d0b1273114.png",
+    "shadow": "/assets/karts/textures/e34cee53995fd1a11d6f689008ba7bc59c40b7630d7644d230dc4a9f451cb5c6.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType2": "zero5",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.071,
+    "DescBalance": 37,
+    "DescCornering": 5,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.2,
+    "DescStability": 38,
+    "DragFactor": -0.071,
+    "DriftEscapeForce": 700,
+    "EngineSound": "cotton7",
+    "FirePort0": "mod1b1",
+    "ForwardAccelForce": 140.0,
+    "Port0": "mod1c1",
+    "Port1": "mod1c2",
+    "StartBoosterTime": 1200,
+    "SteerConstraint": 2.3,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "UseTransformBooster": false
+  }
+}

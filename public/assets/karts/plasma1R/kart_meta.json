@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "id": "plasma1R",
+  "name": "plasma1R",
+  "source": {
+    "pack": "DataPack2_00018.rho5",
+    "path": "kart_/plasma1R"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": 1.867,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/d8a7942444c406d8a298f6992d776107487cbdb9320dbe1f55dee733512085de.png",
+    "shadow": "/assets/karts/textures/bb84199456a1d8ad53f7e3db294a80892b33e57d4ac5ef8b27fb763e1833115a.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostAccelFactor": 1.867,
+    "BoosterBlur": true,
+    "BoosterType": "plasma1",
+    "CornerDrawFactor": 0.076,
+    "DescBalance": 53,
+    "DescCornering": 7.5,
+    "DescEnchantCap": 31,
+    "DescEngineGrade": 1,
+    "DescStability": 51,
+    "DragFactor": -0.085,
+    "DriftEscapeForce": 2020,
+    "DriftLeanFactor": -0.01,
+    "DriftMaxGauge": -1100,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 150,
+    "NormalBoosterTime": -300,
+    "StartBoosterTimeSpeed": 1400,
+    "StartForwardAccelFactorSpeed": 1.8,
+    "SteerConstraint": 2.8,
+    "TeamBoosterTime": -600,
+    "TransAccelFactor": 1.867,
+    "driftBoostMulAccelFactor": 1.31
+  }
+}

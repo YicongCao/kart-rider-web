@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "pccafe1",
+  "name": "pccafe1",
+  "source": {
+    "pack": "DataPack2_00012.rho5",
+    "path": "kart_/pccafe1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/6055675ac1be00e329b6b5f14cf41055d2dd04b55d03e8c5b764df21d51cae95.png",
+    "shadow": "/assets/karts/textures/259762503c9a16a930a4bd133c4a75da64ab03793d59d5cb4c664ef614eba001.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 90.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.045,
+    "DragFactor": -0.051,
+    "DriftEscapeForce": 180,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 90.0,
+    "SteerConstraint": 1.65
+  }
+}

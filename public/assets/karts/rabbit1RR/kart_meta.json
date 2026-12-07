@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "id": "rabbit1RR",
+  "name": "rabbit1RR",
+  "source": {
+    "pack": "DataPack2_00014.rho5",
+    "path": "kart_/rabbit1RR",
+    "modelPath": "kart_/rabbit1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": 1.85,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/40206ee060ce1c1128fd8ecab033585d6ba52c7d798a57eaacdfa9e250546bdf.png",
+    "shadow": "/assets/karts/textures/ce2732fc69a7f7588ec39c8cdfc9de6657793e4a9c68b346203bd45e12ae203c.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostAccelFactor": 1.85,
+    "BoosterAccelFactorItem": 1.7,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.071,
+    "DescBalance": 53,
+    "DescCornering": 7.7,
+    "DescEnchantCap": 31,
+    "DescEngineGrade": 1,
+    "DescStability": 51,
+    "DragFactor": -0.081,
+    "DriftEscapeForce": 1500,
+    "DriftLeanFactor": -0.01,
+    "DriftMaxGauge": -300,
+    "EngineSound": "cotton6",
+    "ForwardAccelForce": 152,
+    "NormalBoosterTime": -200,
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1400,
+    "StartForwardAccelFactorItem": 1.65,
+    "SteerConstraint": 2.4,
+    "TeamBoosterTime": -500,
+    "TransAccelFactor": 1.85,
+    "UseExtendedAfterBooster": true,
+    "UseTransformBooster": false,
+    "addModelFolder": "rabbit1",
+    "driftBoostMulAccelFactor": 1.31
+  }
+}

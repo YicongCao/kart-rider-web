@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "prison2",
+  "name": "prison2",
+  "source": {
+    "pack": "DataPack2_00013.rho5",
+    "path": "kart_/prison2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/9dd373fa9583a3eda8c69fb8d4ad6244ef2b02dc480aaf1772289fa10c6b9739.png",
+    "shadow": "/assets/karts/textures/d8c17bf7d3d33084407fb42bee91133963e476c1213b30b8e0d0af8cf0ca59f4.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 75.0,
+    "BoosterType": "dragon1",
+    "CornerDrawFactor": 0.031,
+    "DescBalance": 25,
+    "DescCornering": 3,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 25,
+    "DragFactor": -0.051,
+    "DriftEscapeForce": 130,
+    "ForwardAccelForce": 75.0,
+    "SteerConstraint": 1.1
+  }
+}

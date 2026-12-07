@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "id": "jewelKart1R",
+  "name": "jewelKart1R",
+  "source": {
+    "pack": "DataPack2_00010.rho5",
+    "path": "kart_/jewelKart1R",
+    "modelPath": "kart_/jewelKart1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1b1",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.866,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/bc81fe99c17e843e05efdf6d645f89261fa8b350f63ffe9a951583be23aed5d6.png",
+    "shadow": "/assets/karts/textures/6c1577306114402190022dbf0aa99821cf6763470a9e33f30db2b28f4c36af60.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostAccelFactor": 1.866,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType2": "cotton6",
+    "BoosterType3": "zero5",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.074,
+    "DescBalance": 53,
+    "DescCornering": 7.7,
+    "DescEnchantCap": 31,
+    "DescEngineGrade": 1,
+    "DescStability": 51,
+    "DragFactor": -0.084,
+    "DriftEscapeForce": 1900,
+    "DriftLeanFactor": -0.01,
+    "DriftMaxGauge": -660,
+    "EngineSound": "cotton6",
+    "EnvMap": true,
+    "FirePort1": "mod1b1",
+    "ForwardAccelForce": 150,
+    "NormalBoosterTime": 10,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "StartBoosterTime": 1200,
+    "StartBoosterTimeSpeed": 1400,
+    "StartForwardAccelFactorSpeed": 1.8,
+    "SteerConstraint": 2.6,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.3,
+    "TeamBoosterTime": -100,
+    "TransAccelFactor": 1.866,
+    "TransformTime": 700,
+    "UseTransformBooster": true,
+    "addModelFolder": "jewelKart1",
+    "driftBoostMulAccelFactor": 1.31
+  }
+}

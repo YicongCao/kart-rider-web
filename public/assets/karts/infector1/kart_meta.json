@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "infector1",
+  "name": "infector1",
+  "source": {
+    "pack": "DataPack2_00010.rho5",
+    "path": "kart_/infector1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/f499ac4eed60da92fc586f7fa50100ac9aa822d5211584d8793bb316135b72f2.png",
+    "shadow": "/assets/karts/textures/cf9566b2454746ea8658661059a1ee4a75c960c23b4bff3cf03f038aab5aaca4.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 85.0,
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType2": "infector1",
+    "CornerDrawFactor": 0.033,
+    "DragFactor": -0.035,
+    "DriftEscapeForce": 130,
+    "ForwardAccelForce": 80.0,
+    "SteerConstraint": 1.375
+  }
+}

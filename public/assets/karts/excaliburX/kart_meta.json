@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "id": "excaliburX",
+  "name": "excaliburX",
+  "source": {
+    "pack": "DataPack2_00018.rho5",
+    "path": "kart_/excaliburX"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1b3",
+        "kind": "port"
+      },
+      {
+        "name": "mod1b4",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.852,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03",
+    "f04",
+    "f05",
+    "f06"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/5befb2680ed9b6f7bef39faf81153a561fb1ddcfbbc4f14985ca9cc7a59ae993.png",
+    "shadow": "/assets/karts/textures/0c0a6abecad4144b85780c910134e704550a8c0400fa17f74f099006a803adb3.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "9soon",
+    "BoosterType0": "10soon1",
+    "BoosterType1": "10soon1",
+    "BoosterType2": "10main1",
+    "BoosterType3": "10sub1",
+    "BoosterType4": "10sub1",
+    "BoosterType5": "10main",
+    "BoosterType6": "10main",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.072,
+    "DescBalance": 48,
+    "DescCornering": 7,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.35,
+    "DescStability": 50,
+    "DragFactor": -0.08,
+    "DriftEscapeForce": 1800,
+    "DriftGaguePreservePercent": 0.5,
+    "DriftLeanFactor": -0.01,
+    "DriftMaxGauge": -600,
+    "EngineSound": "X",
+    "FirePort0": "mod1a3",
+    "FirePort1": "mod1b1",
+    "FirePort2": "mod1b2",
+    "FirePort3": "mod1a1",
+    "FirePort4": "mod1a2",
+    "ForwardAccelForce": 150,
+    "NormalBoosterTime": -100,
+    "Port0": "mod1b3",
+    "Port1": "mod1b4",
+    "StartBoosterTimeSpeed": 1500,
+    "StartForwardAccelFactorSpeed": 1.7,
+    "SteerConstraint": 2.6,
+    "TachometerName": "dual",
+    "TachometerType": "XGenTacho",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -170,
+    "TransAccelFactor": 1.852,
+    "TransformTime": 700,
+    "UseTransformBooster": true,
+    "WheelFixed": true,
+    "antiCollideBalance": 0.9,
+    "autoChargeLowSpeed": 160,
+    "chargeBoostBySpeed": 350,
+    "draftMulAccelFactor": 1.1,
+    "draftTick": 2000,
+    "driftBoostEffectType": "driftBoost9",
+    "driftBoostMulAccelFactor": 1.31,
+    "driftBoostTick": 500,
+    "dualBoosterTickMax": 60,
+    "dualBoosterTickMin": 40,
+    "dualMulAccelFactor": 1.1,
+    "dualTransLowSpeed": 100
+  }
+}

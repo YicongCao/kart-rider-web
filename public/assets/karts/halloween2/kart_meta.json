@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "id": "halloween2",
+  "name": "halloween2",
+  "source": {
+    "pack": "DataPack2_00009.rho5",
+    "path": "kart_/halloween2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1b1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1b2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a4",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b1",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.6,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/9e2b2f34fc50a1c952baf2c5094e87f046d900987dbc8494dd79cda000965851.png",
+    "shadow": "/assets/karts/textures/78e55e6a2bb75843bd6fe8eb80b75316c53f9fb3a4e445e0929a28cae9d4ffcd.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 110.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.057,
+    "DescBalance": 30,
+    "DescCornering": 1,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1,
+    "DescStability": 28,
+    "DragFactor": -0.066,
+    "DriftEscapeForce": 500,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod2a1",
+    "FirePort1": "mod2a2",
+    "FirePort2": "mod2a3",
+    "FirePort3": "mod2a4",
+    "FirePort4": "mod2b1",
+    "ForwardAccelForce": 130.0,
+    "Port0": "mod1b1",
+    "Port1": "mod1b2",
+    "SteerConstraint": 2.3,
+    "TransAccelFactor": 1.6,
+    "UseTransformBooster": true
+  }
+}

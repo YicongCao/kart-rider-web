@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "protosix1",
+  "name": "protosix1",
+  "source": {
+    "pack": "DataPack2_00013.rho5",
+    "path": "kart_/protosix1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/67783b66d023b4051a43ee3ffb41e7996e904e44cef187d816765e507287e463.png",
+    "shadow": "/assets/karts/textures/036fbb381f919fc94438aacec2b8488abb0dc9e1be13bf5c6841953893933a32.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoosterBlur": true,
+    "BoosterType": "protosix1",
+    "CornerDrawFactor": 0.055,
+    "DescBalance": 30,
+    "DescCornering": 3,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1,
+    "DescStability": 30,
+    "DragFactor": -0.065,
+    "DriftEscapeForce": 800,
+    "EngineSound": "sigma",
+    "EnvMap": true,
+    "ForwardAccelForce": 130,
+    "SteerConstraint": 2.05
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "id": "acer1",
+  "name": "acer1",
+  "source": {
+    "pack": "DataPack2_00004.rho5",
+    "path": "kart_/acer1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2a",
+        "kind": "port"
+      },
+      {
+        "name": "mod2b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1c",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1d",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": 1.62,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/15def72380c24422b0655299b11cba2f3dbafdeddfb7f2d89c42170e148b8b59.png",
+    "shadow": "/assets/karts/textures/304889576234c10573d8fb9322df2cba1bf8b07867e03797665fe4a076e5f219.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.05,
+    "DescBalance": 35,
+    "DescCornering": 3,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 35,
+    "DragFactor": -0.07,
+    "DriftEscapeForce": 600,
+    "EngineSound": "cotton6",
+    "EnvMap": true,
+    "FirePort0": "mod1a",
+    "FirePort1": "mod1b",
+    "FirePort2": "mod1c",
+    "FirePort3": "mod1d",
+    "ForwardAccelForce": 140.0,
+    "Port0": "mod2a",
+    "Port1": "mod2b",
+    "SteerConstraint": 2.4,
+    "TransAccelFactor": 1.62
+  }
+}

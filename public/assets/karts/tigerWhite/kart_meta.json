@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "id": "tigerWhite",
+  "name": "tigerWhite",
+  "source": {
+    "pack": "DataPack2_00016.rho5",
+    "path": "kart_/tigerWhite",
+    "modelPath": "kart_/tiger"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1c1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1c2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a2",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.8,
+    "timeMs": 200,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/d7a4445906f332d4bf35ea75f6cdf0e2e84f281c055454ef231df62ce5db3968.png",
+    "shadow": "/assets/karts/textures/27da50d07b26a09a2b5ead2827061ccb03c5647b8b62d458941036913a460ce3.png",
+    "extras": {
+      "2.png": "/assets/karts/textures/49eb3834dbb14f260c1139629786319af894c28374ca4043639a716ded9c8b7b.png",
+      "t012.png": "/assets/karts/textures/885ca2a642315e74ca2abd8410d9bcb2dcae27609419c765de6be6e8485133bf.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterAccelFactorItem": 1.6,
+    "BoosterBlur": true,
+    "BoosterType": "8soon",
+    "BoosterType0": "8soon",
+    "BoosterType1": "8soon",
+    "BoosterType2": "85main",
+    "BoosterType3": "85sub",
+    "BoosterType4": "85sub",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.071,
+    "DescBalance": 50,
+    "DescCornering": 3,
+    "DescEnchantCap": 31,
+    "DescEngineGrade": 1.25,
+    "DescStability": 46,
+    "DragFactor": -0.078,
+    "DriftEscapeForce": 1600,
+    "DriftMaxGauge": -450,
+    "EngineSound": "cotton85",
+    "FirePort0": "mod2a3",
+    "FirePort1": "mod2a1",
+    "FirePort2": "mod2a2",
+    "ForwardAccelForce": 150.0,
+    "ItemSlotCapacity": 3,
+    "NormalBoosterTime": -100,
+    "Port0": "mod1c1",
+    "Port1": "mod1c2",
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1300,
+    "StartForwardAccelFactorItem": 1.7,
+    "SteerConstraint": 3.2,
+    "TachometerName": "ht",
+    "TachometerType": "Tacho1",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -200,
+    "TransAccelFactor": 1.8,
+    "TransformTime": 200,
+    "UseExtendedAfterBooster": true,
+    "UseTransformBooster": true,
+    "addModelFolder": "tiger",
+    "boostGaugeName": "ht",
+    "itemSlotName": "ht",
+    "secondColor": "255 243 243 243",
+    "secondHighColor": "255 255 255 255"
+  }
+}

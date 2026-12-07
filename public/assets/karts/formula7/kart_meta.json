@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "formula7",
+  "name": "formula7",
+  "source": {
+    "pack": "DataPack2_00009.rho5",
+    "path": "kart_/formula7"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/5b900fe2e54625ea89c182e5addc333986e988098825b8a895b5d4b52f6d4851.png",
+    "shadow": "/assets/karts/textures/cdc46e7b25912b7f1a5ffc6bc42a8e2ba1b779cd72be33d66c368f3bd5467dea.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 70.0,
+    "CornerDrawFactor": 0.037,
+    "DescBalance": 30,
+    "DescCornering": 2,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 30,
+    "DragFactor": -0.055,
+    "DriftEscapeForce": 110,
+    "ForwardAccelForce": 50.0,
+    "SteerConstraint": 1
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "snowMobile1",
+  "name": "snowMobile1",
+  "source": {
+    "pack": "DataPack2_00015.rho5",
+    "path": "kart_/snowMobile1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/251d82893025f918b160e6efbcb3a5c9ba22ed15d7f3d4a10bf04906f5428c92.png",
+    "shadow": "/assets/karts/textures/8452876225eb14543875df25a5e53d8796d5389b075de8f70cbb0826889cf7c7.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 90.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.043,
+    "DragFactor": -0.05,
+    "DriftEscapeForce": 160,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 95.0,
+    "SteerConstraint": 1.9
+  }
+}

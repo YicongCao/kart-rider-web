@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "id": "spike7_GT",
+  "name": "spike7_GT",
+  "source": {
+    "pack": "DataPack2_00015.rho5",
+    "path": "kart_/spike7_GT"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1c1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1c2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.85,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/3218b9b32329a8a74818df7149bf481b1006acc28456ed093f54bf882232699b.png",
+    "shadow": "/assets/karts/textures/7ff74426a6c3b1028c8799d1ad846a89725695ac5596675d140f8162bfbe5e39.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 120.0,
+    "BoostAccelFactor": 1.5,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "zero5",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.075,
+    "DescBalance": 38,
+    "DescCornering": 4,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.2,
+    "DescStability": 38,
+    "DragFactor": -0.073,
+    "DriftEscapeForce": 1000,
+    "EngineSound": "cotton7",
+    "FirePort0": "mod2a",
+    "ForwardAccelForce": 146.0,
+    "Port0": "mod1c1",
+    "Port1": "mod1c2",
+    "StartBoosterTime": 1200,
+    "StartForwardAccelFactorSpeed": 1.6,
+    "SteerConstraint": 2.25,
+    "TailLampColor": "0 100 242 255",
+    "TailLampSize": 0.3,
+    "TransAccelFactor": 1.85,
+    "TransformTime": 700,
+    "UseTransformBooster": true,
+    "WheelFixed": true
+  }
+}

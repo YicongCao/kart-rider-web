@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "id": "formula5",
+  "name": "formula5",
+  "source": {
+    "pack": "DataPack2_00009.rho5",
+    "path": "kart_/formula5"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2d1",
+        "kind": "port"
+      },
+      {
+        "name": "mod2d2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod5b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod5b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod5a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod5a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod6a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod6a1",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/cbf3dde6c095d6abea791ab738097eb11cbd8965d7ac0054deea9ffcba896de1.png",
+    "shadow": "/assets/karts/textures/287529805ab44b3282d55aefb5d939ee36274f88f740086155d2470db8d587c4.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 110.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.063,
+    "DescBalance": 30,
+    "DescCornering": 2,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 36,
+    "DragFactor": -0.075,
+    "DriftEscapeForce": 800,
+    "EngineSound": "formula1",
+    "EnvMap": false,
+    "FirePort0": "mod5b",
+    "FirePort1": "mod5b1",
+    "FirePort2": "mod5a",
+    "FirePort3": "mod5a1",
+    "FirePort4": "mod6a",
+    "FirePort5": "mod6a1",
+    "ForwardAccelForce": 140.0,
+    "Port0": "mod2d1",
+    "Port1": "mod2d2",
+    "SteerConstraint": 2.4,
+    "UseTransformBooster": true
+  }
+}

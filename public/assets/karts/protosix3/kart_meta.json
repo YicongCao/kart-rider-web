@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "id": "protosix3",
+  "name": "protosix3",
+  "source": {
+    "pack": "DataPack2_00013.rho5",
+    "path": "kart_/protosix3"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2a",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod3a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod4a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1c",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1d",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.62,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/fba1b2e9cbbaeccd54c321d9a9dc24816b9030ec7cd112b9cd8dd3b850733414.png",
+    "shadow": "/assets/karts/textures/91d83f965092272f000b621a0c5fb7bf2056347b0e29bcff93c0db09f2f238bd.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoosterBlur": true,
+    "BoosterType": "protosix1",
+    "BoosterType0": "protosix1",
+    "BoosterType2": "cotton6",
+    "BoosterType3": "cotton6",
+    "BoosterType4": "cotton6",
+    "BoosterType5": "cotton6",
+    "BoosterType6": "cotton6",
+    "BoosterType7": "cotton6",
+    "CornerDrawFactor": 0.064,
+    "DescBalance": 31,
+    "DescCornering": 3,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1,
+    "DescStability": 31,
+    "DragFactor": -0.073,
+    "DriftEscapeForce": 700,
+    "EngineSound": "cotton6",
+    "EnvMap": true,
+    "FirePort0": "mod3a",
+    "FirePort1": "mod4a",
+    "FirePort2": "mod1a",
+    "FirePort3": "mod1b",
+    "FirePort4": "mod1c",
+    "FirePort5": "mod1d",
+    "ForwardAccelForce": 140,
+    "Port0": "mod2a",
+    "SteerConstraint": 2.1,
+    "TransAccelFactor": 1.62,
+    "UseTransformBooster": true
+  }
+}

@@ -54,9 +54,7 @@
     }
   },
   "animations": [
-    "f00",
     "f01",
-    "f02",
     "f03"
   ],
   "textures": {

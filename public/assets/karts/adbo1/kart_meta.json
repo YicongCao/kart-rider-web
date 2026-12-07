@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "adbo1",
+  "name": "adbo1",
+  "source": {
+    "pack": "DataPack2_00004.rho5",
+    "path": "kart_/adbo1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/0831d25c672e8e0ddee59ba538260b2079daf4923540eaf5c1983d08e6a5e858.png",
+    "shadow": "/assets/karts/textures/432bf2706624b349d9382f812336807867ecc9dd86d5ecce15f110c0c22cf194.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoosterBlur": true,
+    "BoosterType": "adbo1",
+    "CornerDrawFactor": 0.065,
+    "DescBalance": 30,
+    "DescCornering": 3,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 20,
+    "DragFactor": -0.065,
+    "DriftEscapeForce": 500,
+    "EngineSound": "cheer",
+    "ForwardAccelForce": 130,
+    "SteerConstraint": 2.25
+  }
+}

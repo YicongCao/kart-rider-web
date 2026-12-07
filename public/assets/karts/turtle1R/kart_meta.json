@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "turtle1R",
+  "name": "turtle1R",
+  "source": {
+    "pack": "DataPack2_00016.rho5",
+    "path": "kart_/turtle1R",
+    "modelPath": "kart_/turtle1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/e2b94c069fd7f8c441d1ccf1eb9959922d3b9ee507db2c1e565427d4abbba0ef.png",
+    "shadow": "/assets/karts/textures/15e1cacae0ee1f9e0432fa7c6916548c6d47df408e492e5416e7f275d6f96bfd.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 50.0,
+    "BoosterType": "cnturtle1",
+    "CornerDrawFactor": 0.017,
+    "DragFactor": -0.025,
+    "DriftEscapeForce": 20,
+    "ForwardAccelForce": 20.0,
+    "SteerConstraint": 0.125,
+    "addModelFolder": "turtle1"
+  }
+}

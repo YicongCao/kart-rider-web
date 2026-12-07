@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "id": "bike19",
+  "name": "bike19",
+  "source": {
+    "pack": "DataPack2_00005.rho5",
+    "path": "kart_/bike19"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod4a",
+        "kind": "port"
+      },
+      {
+        "name": "mod4b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod5a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod5b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod6a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod6b",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.62,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/04fab635e213c5630f2671e5942592599464ead7537c1424faad4d4852caddeb.png",
+    "shadow": "/assets/karts/textures/06caf1d5d8441f864fe4eef1598e78a48ae659e5a9120c97ab165f1347f66cb4.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "plasma7",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.064,
+    "DescBalance": 37,
+    "DescCornering": 5,
+    "DescEnchantCap": 30,
+    "DescEngineGrade": 1,
+    "DescStability": 30,
+    "DragFactor": -0.071,
+    "DriftEscapeForce": 1100,
+    "DriftMaxGauge": -1500,
+    "EngineSound": "bike",
+    "EnvMap": true,
+    "FirePort0": "mod5a",
+    "FirePort1": "mod5b",
+    "FirePort2": "mod6a",
+    "FirePort3": "mod6b",
+    "ForwardAccelForce": 138.0,
+    "NormalBoosterTime": -200,
+    "Port0": "mod4a",
+    "Port1": "mod4b",
+    "SteerConstraint": 2.1,
+    "TachometerName": "bike",
+    "TachometerType": "Tacho1",
+    "TeamBoosterTime": -500,
+    "TransAccelFactor": 1.62,
+    "UseTransformBooster": true,
+    "motorcycleType": true
+  }
+}

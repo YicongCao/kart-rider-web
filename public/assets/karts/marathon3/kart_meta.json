@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "marathon3",
+  "name": "marathon3",
+  "source": {
+    "pack": "DataPack2_00011.rho5",
+    "path": "kart_/marathon3"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/80c9fc974ad9f022874f3012526d7fa916c148c68f5d54916bb3f2ce5ae6ce9f.png",
+    "shadow": "/assets/karts/textures/fa63c668409525c88068b14f02f7937422d045ada39cddc0826f81425345788f.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 60.0,
+    "CornerDrawFactor": 0.03,
+    "DragFactor": -0.04,
+    "DriftEscapeForce": 70,
+    "ForwardAccelForce": 30.0,
+    "SteerConstraint": 0.5
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "indust2",
+  "name": "indust2",
+  "source": {
+    "pack": "DataPack2_00010.rho5",
+    "path": "kart_/indust2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/cc5f75ad2477bdb8141db508282b81dbfd1c2b8fcb9247471aa739ea55df0907.png",
+    "shadow": "/assets/karts/textures/994208c59272ada3d10de56d182131c2bddbea4eb9bd810aee4e06d8c930b7ea.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 90.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.047,
+    "DragFactor": -0.05,
+    "DriftEscapeForce": 160,
+    "EngineSound": "pro",
+    "ExtWheelSpeed": 5,
+    "ExtWheelType": 0,
+    "ForwardAccelForce": 95.0,
+    "SteerConstraint": 1.85
+  }
+}

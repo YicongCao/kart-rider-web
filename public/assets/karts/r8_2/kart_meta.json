@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "id": "r8_2",
+  "name": "r8_2",
+  "source": {
+    "pack": "DataPack2_00014.rho5",
+    "path": "kart_/r8_2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod2a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.792,
+    "timeMs": 100,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/5bd7a9611a45c19a6f3e487b1f6d3cf79357f564cdb79ef795c53888bf887e4e.png",
+    "shadow": "/assets/karts/textures/7bae73481fb681c29ab6e9c6d2f5565d667b76985f91187badd87a7e88ca99c3.png",
+    "extras": {
+      "2.png": "/assets/karts/textures/010dcfdd276abb7063cd417bd576245571da0ecfc5567d1f57bb198283af9627.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "8soon_gold",
+    "BoosterType0": "8soon_gold",
+    "BoosterType1": "8soon_gold",
+    "BoosterType2": "8main_gold",
+    "BoosterType3": "8main_gold",
+    "BoosterType4": "8sub_gold",
+    "BoosterType5": "8sub_gold",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.065,
+    "DescBalance": 50,
+    "DescCornering": 8,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.25,
+    "DescStability": 50,
+    "DragFactor": -0.078,
+    "DriftEscapeForce": 2100,
+    "DriftGaguePreservePercent": 0.5,
+    "DriftMaxGauge": -600,
+    "EngineSound": "cotton85",
+    "EnvMap": true,
+    "FirePort0": "mod2b1",
+    "FirePort1": "mod2b2",
+    "FirePort2": "mod2a3",
+    "FirePort3": "mod2a4",
+    "ForwardAccelForce": 144.0,
+    "GripBrakeForce": 1000,
+    "NormalBoosterTime": -100,
+    "Port0": "mod2a1",
+    "Port1": "mod2a2",
+    "SlipBrakeForce": -200,
+    "StartBoosterTimeSpeed": 1250,
+    "StartForwardAccelFactorSpeed": 1.8,
+    "SteerConstraint": 2.8,
+    "TachometerName": "ht",
+    "TachometerType": "Tacho1",
+    "TailLampColor": "0 255 210 0",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -200,
+    "TransAccelFactor": 1.792,
+    "TransformTime": 100,
+    "UseTransformBooster": true,
+    "antiCollideBalance": 0.87,
+    "boostGaugeName": "ht",
+    "itemSlotName": "ht"
+  }
+}

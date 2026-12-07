@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "id": "jeep3",
+  "name": "jeep3",
+  "source": {
+    "pack": "DataPack2_00010.rho5",
+    "path": "kart_/jeep3"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/5e5059a12693cbe82440ac3a3ba4a2ac35c920c43257c34793d4b71110ef93cf.png",
+    "shadow": "/assets/karts/textures/e34cee53995fd1a11d6f689008ba7bc59c40b7630d7644d230dc4a9f451cb5c6.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 95.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.038,
+    "DescBalance": 25,
+    "DescCornering": 3,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 27,
+    "DragFactor": -0.063,
+    "DriftEscapeForce": 180,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 105.0,
+    "SteerConstraint": 1.2
+  }
+}

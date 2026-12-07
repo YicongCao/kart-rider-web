@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "id": "cotton35",
+  "name": "cotton35",
+  "source": {
+    "pack": "DataPack2_00007.rho5",
+    "path": "kart_/cotton35",
+    "modelPath": "kart_/cotton22"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1d1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1d2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/8ae9ee8e813bda9c9c6aff06721abb68f598c08a12089eab2ee3dca7cffc0ccd.png",
+    "shadow": "/assets/karts/textures/cb28b9d5dcc2468005e112a0c83ef7d98e061e0f642ee5c363bcfff9b153349b.png",
+    "extras": {
+      "2.png": "/assets/karts/textures/4aaec944648809b10929698c482359950cc90e2ad7655e6326f4c5cb10b7a26b.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "8soon",
+    "BoosterType0": "8soon",
+    "BoosterType1": "8soon",
+    "BoosterType2": "85main",
+    "BoosterType3": "85sub",
+    "BoosterType4": "85sub",
+    "CornerDrawFactor": 0.065,
+    "DragFactor": -0.067,
+    "DriftEscapeForce": 800,
+    "EngineSound": "cotton85",
+    "EnvMap": true,
+    "FirePort0": "mod1a2",
+    "FirePort1": "mod1a1",
+    "FirePort2": "mod1a3",
+    "ForwardAccelForce": 130.0,
+    "Port0": "mod1d1",
+    "Port1": "mod1d2",
+    "SteerConstraint": 2.4,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "UseTransformBooster": true,
+    "addModelFolder": "cotton22",
+    "secondColor": "255 58 174 25",
+    "secondHighColor": "255 156 255 0"
+  }
+}

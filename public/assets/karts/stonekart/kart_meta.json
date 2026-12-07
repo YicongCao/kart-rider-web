@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "id": "stonekart",
+  "name": "stonekart",
+  "source": {
+    "pack": "DataPack2_00016.rho5",
+    "path": "kart_/stonekart"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod6b",
+        "kind": "port"
+      },
+      {
+        "name": "mod6b1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod6a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod6a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod6b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod6b1",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.715,
+    "timeMs": 250,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/e6d6edb7e381fd0ef5abd57ecf47647b98150f85f84c5aa15a6fcf3bb628a32a.png",
+    "shadow": "/assets/karts/textures/d46cca52b434a0cd489943ab54c8452c29586a3e780f4642912b4317170a75dc.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterAccelFactorItem": 1.65,
+    "BoosterBlur": true,
+    "BoosterType": "8soon",
+    "BoosterType0": "8soon",
+    "BoosterType1": "8soon",
+    "BoosterType2": "85main",
+    "BoosterType3": "85main",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.07,
+    "DescBalance": 45,
+    "DescCornering": 3,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.25,
+    "DescStability": 45,
+    "DragFactor": -0.0785,
+    "DriftEscapeForce": 1400,
+    "DriftMaxGauge": -500,
+    "EngineSound": "cotton85",
+    "FirePort0": "mod6a",
+    "FirePort1": "mod6a1",
+    "FirePort2": "mod6b",
+    "FirePort3": "mod6b1",
+    "ForwardAccelForce": 146.0,
+    "NormalBoosterTime": -70,
+    "Port0": "mod6b",
+    "Port1": "mod6b1",
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1300,
+    "StartForwardAccelFactorItem": 1.7,
+    "SteerConstraint": 3.2,
+    "TachometerName": "ht",
+    "TachometerType": "Tacho1",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -200,
+    "TransAccelFactor": 1.715,
+    "TransformTime": 250,
+    "UseExtendedAfterBooster": true,
+    "UseTransformBooster": true,
+    "boostGaugeName": "ht",
+    "itemSlotName": "ht"
+  }
+}

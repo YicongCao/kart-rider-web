@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "id": "cube1",
+  "name": "cube1",
+  "source": {
+    "pack": "DataPack2_00008.rho5",
+    "path": "kart_/cube1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2a",
+        "kind": "port"
+      },
+      {
+        "name": "mod2b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2c",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2d",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.7,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/5ce0c6197f76e1454126f3cc135f65c51461e405480b460d37a72b0a8ef28933.png",
+    "shadow": "/assets/karts/textures/beb45fb7b8338950b0850463451ce5ac2493de51125092de41a8ba5518af75fa.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "zerosub",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType2": "zeroplus",
+    "BoosterType3": "zeroplus",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.071,
+    "DescBalance": 43,
+    "DescCornering": 10,
+    "DescEnchantCap": 30,
+    "DescEngineGrade": 1.2,
+    "DescStability": 41,
+    "DragFactor": -0.076,
+    "DriftEscapeForce": 1000,
+    "DriftMaxGauge": -500,
+    "EngineSound": "cotton7",
+    "EnvMap": true,
+    "FirePort0": "mod2c",
+    "FirePort1": "mod2d",
+    "ForwardAccelForce": 145.0,
+    "NormalBoosterTime": -150,
+    "Port0": "mod2a",
+    "Port1": "mod2b",
+    "StartBoosterTimeSpeed": 1200,
+    "StartForwardAccelFactorSpeed": 1.25,
+    "SteerConstraint": 2.3,
+    "TailLampColor": "0 255 170 220",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -350,
+    "TransAccelFactor": 1.7,
+    "TransformTime": 700,
+    "UseTransformBooster": true
+  }
+}

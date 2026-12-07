@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "id": "spike7",
+  "name": "spike7",
+  "source": {
+    "pack": "DataPack2_00015.rho5",
+    "path": "kart_/spike7"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1c",
+        "kind": "port"
+      },
+      {
+        "name": "mod1d",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.68,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/a8837fd558934964004e7f931fbd8367a25b0ad3b73cb412ce2dbf5e189fd1be.png",
+    "shadow": "/assets/karts/textures/b3a4c9a2e18299ccc309dacec3b43c21b3716fc7449b38ea70eb7b77a2f34101.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostAccelFactor": 1.5,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "zero5",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.071,
+    "DescBalance": 41,
+    "DescCornering": 3,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.2,
+    "DescStability": 40,
+    "DragFactor": -0.075,
+    "DriftEscapeForce": 1000,
+    "EngineSound": "cotton7",
+    "FirePort0": "mod2a",
+    "ForwardAccelForce": 143.0,
+    "Port0": "mod1c",
+    "Port1": "mod1d",
+    "StartBoosterTime": 1200,
+    "StartBoosterTimeSpeed": 1200,
+    "StartForwardAccelFactorSpeed": 1.2,
+    "SteerConstraint": 2.25,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.3,
+    "TransAccelFactor": 1.68,
+    "TransformTime": 700,
+    "UseTransformBooster": true,
+    "WheelFixed": true
+  }
+}

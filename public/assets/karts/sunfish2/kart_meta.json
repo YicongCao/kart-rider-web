@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "id": "sunfish2",
+  "name": "sunfish2",
+  "source": {
+    "pack": "DataPack2_00016.rho5",
+    "path": "kart_/sunfish2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2c1",
+        "kind": "port"
+      },
+      {
+        "name": "mod2c2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1c1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1c2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1d1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1d2",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.785,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/8aeecf879bf19508f7262172058d8b4270fe82514ca18f31cfc478b71959d952.png",
+    "shadow": "/assets/karts/textures/fafb5c43fd0e223a90f6bc1581dc433f60d07506d013554acf0988f04c063400.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterAccelFactorItem": 1.65,
+    "BoosterBlur": true,
+    "BoosterType": "9soon",
+    "BoosterType0": "9soon",
+    "BoosterType1": "9soon",
+    "BoosterType2": "9main",
+    "BoosterType3": "9main",
+    "BoosterType4": "9main",
+    "BoosterType5": "9main",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.07,
+    "DescBalance": 48,
+    "DescCornering": 7,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.35,
+    "DescStability": 50,
+    "DragFactor": -0.078,
+    "DriftEscapeForce": 1450,
+    "DriftGaguePreservePercent": 0.7,
+    "DriftLeanFactor": -0.01,
+    "DriftMaxGauge": -530,
+    "EngineSound": "9th",
+    "FirePort0": "mod1c1",
+    "FirePort1": "mod1c2",
+    "FirePort2": "mod1d1",
+    "FirePort3": "mod1d2",
+    "ForwardAccelForce": 145,
+    "NormalBoosterTime": -70,
+    "Port0": "mod2c1",
+    "Port1": "mod2c2",
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1400,
+    "StartBoosterTimeSpeed": 1350,
+    "StartForwardAccelFactorItem": 1.65,
+    "StartForwardAccelFactorSpeed": 1.8,
+    "SteerConstraint": 2.5,
+    "TachometerName": "nine",
+    "TachometerType": "NineTacho",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -160,
+    "TransAccelFactor": 1.785,
+    "TransformTime": 700,
+    "UseExtendedAfterBooster": true,
+    "UseTransformBooster": true,
+    "antiCollideBalance": 0.9,
+    "autoChargeLowSpeed": 100,
+    "chargeBoostBySpeed": 300,
+    "draftMulAccelFactor": 1.15,
+    "draftTick": 2000,
+    "driftBoostEffectType": "driftBoost9",
+    "driftBoostMulAccelFactor": 1.25,
+    "driftBoostTick": 500
+  }
+}

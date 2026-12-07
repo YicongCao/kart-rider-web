@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "id": "hover1",
+  "name": "hover1",
+  "source": {
+    "pack": "DataPack2_00009.rho5",
+    "path": "kart_/hover1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod3a",
+        "kind": "port"
+      },
+      {
+        "name": "mod3b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2c",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/d16174409c103938051b28285533a6d5c131ede873690dec9e2e1bdddd6b3df6.png",
+    "shadow": "/assets/karts/textures/8452876225eb14543875df25a5e53d8796d5389b075de8f70cbb0826889cf7c7.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 110.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.062,
+    "DescBalance": 30,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 37,
+    "DragFactor": -0.07,
+    "DriftEscapeForce": 500,
+    "EngineSound": "cotton6",
+    "ExtWheel1": "mod1",
+    "ExtWheelSpeed": 20,
+    "FirePort0": "mod2a",
+    "FirePort1": "mod2b",
+    "FirePort2": "mod2c",
+    "ForwardAccelForce": 135.0,
+    "Lamp0": "mod4a",
+    "Lamp1": "mod4b",
+    "Port0": "mod3a",
+    "Port1": "mod3b",
+    "SteerConstraint": 2.35
+  }
+}

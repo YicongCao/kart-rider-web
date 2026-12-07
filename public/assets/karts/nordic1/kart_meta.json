@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "nordic1",
+  "name": "nordic1",
+  "source": {
+    "pack": "DataPack2_00012.rho5",
+    "path": "kart_/nordic1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/2ba36b787d02ad00954e1f7287806a8aab06fe1e426233b79963ffde92d66a72.png",
+    "shadow": "/assets/karts/textures/dd94d19618f99e31026ebd25484db65467bbbbfca50f04ad2d5e8408ac488eeb.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 75.0,
+    "CornerDrawFactor": 0.035,
+    "DescBalance": 28,
+    "DragFactor": -0.03,
+    "DriftEscapeForce": 110,
+    "ForwardAccelForce": 60.0,
+    "SteerConstraint": 1.5
+  }
+}

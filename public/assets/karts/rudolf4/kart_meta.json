@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "id": "rudolf4",
+  "name": "rudolf4",
+  "source": {
+    "pack": "DataPack2_00014.rho5",
+    "path": "kart_/rudolf4"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod2a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.62,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/d0135c2815c8d8923ab13990230ed87f24ed1cd132a2f175e0b0da99a156c7be.png",
+    "shadow": "/assets/karts/textures/8dfdac1236e3e261ed0f532bfd4183859964edccfe7a06f00dc846c32c6f45a2.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.06,
+    "DescBalance": 33,
+    "DescCornering": 2,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 35,
+    "DragFactor": -0.07,
+    "DriftEscapeForce": 500,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod2b1",
+    "FirePort1": "mod2b2",
+    "FirePort2": "mod2b3",
+    "FirePort3": "mod2b4",
+    "ForwardAccelForce": 140.0,
+    "LampFlareType": "rudolf4",
+    "Port0": "mod2a1",
+    "Port1": "mod2a2",
+    "SteerConstraint": 2.3,
+    "TransAccelFactor": 1.62,
+    "UseTransformBooster": true
+  }
+}

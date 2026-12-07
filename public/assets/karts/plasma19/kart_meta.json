@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "id": "plasma19",
+  "name": "plasma19",
+  "source": {
+    "pack": "DataPack2_00013.rho5",
+    "path": "kart_/plasma19",
+    "modelPath": "kart_/plasma16"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2c1",
+        "kind": "port"
+      },
+      {
+        "name": "mod2c2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b3",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.772,
+    "timeMs": 100,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/785dbac8aad0dc4a04ee69235d5cd7991d32a1666d2573a358502438ac690dc6.png",
+    "shadow": "/assets/karts/textures/5e619194def232ccace7602fd6b1736bdf8dcf06b3b1eb7478c3b7f699cb9eef.png",
+    "extras": {
+      "2.png": "/assets/karts/textures/4baefec7dce369fd317796b585c4e4803fc1905bc2832291d229af0b1eeb7da3.png",
+      "t012.png": "/assets/karts/textures/688de9eb5b789ae0f112136e4f660624d0477d26309c7b5d566c16728bda2e3f.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "8soon",
+    "BoosterType0": "8soon",
+    "BoosterType1": "8soon",
+    "BoosterType2": "8main",
+    "BoosterType3": "8sub",
+    "BoosterType4": "8sub",
+    "CornerDrawFactor": 0.065,
+    "DescBalance": 50,
+    "DescCornering": 5,
+    "DescEnchantCap": 30,
+    "DescEngineGrade": 1.25,
+    "DescStability": 41,
+    "DragFactor": -0.067,
+    "DriftEscapeForce": 800,
+    "DriftGaguePreservePercent": 0.5,
+    "DriftMaxGauge": -1300,
+    "EngineSound": "lodi4",
+    "EnvMap": true,
+    "FirePort0": "mod2b1",
+    "FirePort1": "mod2b2",
+    "FirePort2": "mod2b3",
+    "ForwardAccelForce": 130.0,
+    "GripBrakeForce": 700,
+    "NormalBoosterTime": -250,
+    "Port0": "mod2c1",
+    "Port1": "mod2c2",
+    "StartBoosterTimeSpeed": 1300,
+    "StartForwardAccelFactorSpeed": 1.7,
+    "SteerConstraint": 2.4,
+    "TachometerName": "ht",
+    "TachometerType": "Tacho1",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -450,
+    "TransAccelFactor": 1.772,
+    "TransformTime": 100,
+    "UseTransformBooster": true,
+    "WheelFixed": true,
+    "addModelFolder": "plasma16",
+    "antiCollideBalance": 1.0,
+    "boostGaugeName": "ht",
+    "itemSlotName": "ht",
+    "secondColor": "0 232 39 6",
+    "secondHighColor": "255 255 255 255"
+  }
+}

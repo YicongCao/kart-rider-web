@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "id": "bike31",
+  "name": "bike31",
+  "source": {
+    "pack": "DataPack2_00005.rho5",
+    "path": "kart_/bike31"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod3a",
+        "kind": "port"
+      },
+      {
+        "name": "mod3b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod4a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod4b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod6a",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.789,
+    "timeMs": 200,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/5a4d9f67814d7e16fdf2340fa3a21fecc3db3b35f5449cb1702b8139df67d150.png",
+    "shadow": "/assets/karts/textures/0174f48c472b581af746a991afdbedf0d09f8c9d0cd65ec9a570a01d661bd4b0.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "8soon",
+    "BoosterType0": "8soon",
+    "BoosterType1": "8soon",
+    "BoosterType2": "8sub",
+    "BoosterType3": "8sub",
+    "BoosterType4": "8main",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.07,
+    "DescBalance": 43,
+    "DescCornering": 5,
+    "DescEnchantCap": 30,
+    "DescEngineGrade": 1.25,
+    "DescStability": 36,
+    "DragFactor": -0.079,
+    "DriftEscapeForce": 1650,
+    "DriftGaguePreservePercent": 0.5,
+    "DriftMaxGauge": -1500,
+    "EngineSound": "bike8",
+    "EnvMap": true,
+    "FirePort0": "mod4a",
+    "FirePort1": "mod4b",
+    "FirePort2": "mod6a",
+    "ForwardAccelForce": 148.0,
+    "NormalBoosterTime": -250,
+    "Port0": "mod3a",
+    "Port1": "mod3b",
+    "SpeedSlotCapacity": 3,
+    "StartBoosterTimeSpeed": 1200,
+    "StartForwardAccelFactorSpeed": 2.1,
+    "SteerConstraint": 2.7,
+    "TachometerName": "ht",
+    "TachometerType": "Tacho1",
+    "TailLampColor": "0 100 200 255",
+    "TailLampSize": 0.3,
+    "TeamBoosterTime": -550,
+    "TransAccelFactor": 1.789,
+    "TransformTime": 200,
+    "UseTransformBooster": true,
+    "WaveEffect": true,
+    "boostGaugeName": "ht",
+    "itemSlotName": "ht",
+    "motorcycleType": true
+  }
+}

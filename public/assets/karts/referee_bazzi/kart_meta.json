@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "id": "referee_bazzi",
+  "name": "referee_bazzi",
+  "source": {
+    "pack": "DataPack2_00018.rho5",
+    "path": "kart_/referee_bazzi"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.852,
+    "timeMs": 700,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/4493727928ec6524abea39e1e435901d466860076f994120a6eb9ce95ca8c1ce.png",
+    "shadow": "/assets/karts/textures/aa74ef9678558a34f39f5f21ce3ea0b2710303095177774391b3e6bc17b1ae97.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostBlurColor": "255 19 121 219",
+    "BoosterBlur": true,
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.072,
+    "DragFactor": -0.082,
+    "DriftEscapeForce": 1780,
+    "DriftGaguePreservePercent": 0.5,
+    "DriftLeanFactor": -0.01,
+    "DriftMaxGauge": -660,
+    "EngineSound": "X",
+    "ForwardAccelForce": 150,
+    "NormalBoosterTime": -80,
+    "StartBoosterTimeSpeed": 1500,
+    "StartForwardAccelFactorSpeed": 1.7,
+    "SteerConstraint": 2.5,
+    "TachometerName": "dual",
+    "TachometerType": "XGenTacho",
+    "TailLampColor": "255 255 222 0",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -150,
+    "TransAccelFactor": 1.852,
+    "TransformTime": 700,
+    "UseTransformBooster": true,
+    "antiCollideBalance": 0.9,
+    "autoChargeLowSpeed": 160,
+    "chargeBoostBySpeed": 350,
+    "draftMulAccelFactor": 1.1,
+    "draftTick": 2000,
+    "driftBoostEffectType": "driftBoost9",
+    "driftBoostMulAccelFactor": 1.31,
+    "driftBoostTick": 500,
+    "dualBoosterTickMax": 60,
+    "dualBoosterTickMin": 40,
+    "dualMulAccelFactor": 1.1,
+    "dualTransLowSpeed": 100
+  }
+}

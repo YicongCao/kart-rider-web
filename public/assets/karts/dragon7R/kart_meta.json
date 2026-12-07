@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "id": "dragon7R",
+  "name": "dragon7R",
+  "source": {
+    "pack": "DataPack2_00008.rho5",
+    "path": "kart_/dragon7R",
+    "modelPath": "kart_/dragon7"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2a",
+        "kind": "port"
+      },
+      {
+        "name": "mod2b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2c",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2d",
+        "kind": "fire"
+      },
+      {
+        "name": "mod3a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod3b",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": 1.85,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/f9223a4efefcee381b977453f737276a3f604839b1f315b76f8928cd7fde1179.png",
+    "shadow": "/assets/karts/textures/6212e717f2145129ce68598631a4a22f3668ade20631072399a72fb3d9db480a.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostAccelFactor": 1.85,
+    "BoosterAccelFactorItem": 1.8,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.071,
+    "DescBalance": 40,
+    "DescCornering": 4,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1.25,
+    "DescStability": 42,
+    "DragFactor": -0.081,
+    "DriftEscapeForce": 1500,
+    "DriftLeanFactor": -0.01,
+    "DriftMaxGauge": -300,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod2c",
+    "FirePort1": "mod2d",
+    "FirePort2": "mod3a",
+    "FirePort3": "mod3b",
+    "ForwardAccelForce": 152,
+    "ItemSlotCapacity": 3,
+    "NormalBoosterTime": -200,
+    "Port0": "mod2a",
+    "Port1": "mod2b",
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1400,
+    "StartForwardAccelFactorItem": 1.65,
+    "SteerConstraint": 2.5,
+    "TransAccelFactor": 1.85,
+    "UseExtendedAfterBooster": true,
+    "UseTransformBooster": false,
+    "addModelFolder": "dragon7",
+    "driftBoostMulAccelFactor": 1.31
+  }
+}

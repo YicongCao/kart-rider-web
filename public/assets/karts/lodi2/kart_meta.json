@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "id": "lodi2",
+  "name": "lodi2",
+  "source": {
+    "pack": "DataPack2_00010.rho5",
+    "path": "kart_/lodi2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/ba6d361a932c8b4354b854b9436ff434f6cdc4aa66e07299dfc107b46cfb05c1.png",
+    "shadow": "/assets/karts/textures/5f58ab0274b8e567a62002414d4a437426083de24df98591131216231432de7b.png",
+    "extras": {
+      "경극데칼.png": "/assets/karts/textures/5a65ed72f0616934bee5f6c75acb3b9a82c0a473ca223084f16d2a45f9ca3896.png",
+      "용데칼.png": "/assets/karts/textures/4c4c1e315221d7bed9add0105304a051cfb2a0e257337511c4e12c2404020c5a.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "CornerDrawFactor": 0.035,
+    "DescBalance": 30,
+    "DescCornering": 5,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1,
+    "DescStability": 30,
+    "DragFactor": -0.035,
+    "DriftEscapeForce": 130,
+    "EngineSound": "power",
+    "EnvMap": true,
+    "ForwardAccelForce": 70.0,
+    "SteerConstraint": 1.5
+  },
+  "geometryOmissions": [
+    {
+      "node": "ReKart/handle/ReToonRigid",
+      "faces": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "reason": "All nine source positions contain IEEE-754 infinity"
+    }
+  ]
+}

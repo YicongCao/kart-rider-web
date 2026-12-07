@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "id": "paragon4",
+  "name": "paragon4",
+  "source": {
+    "pack": "DataPack2_00012.rho5",
+    "path": "kart_/paragon4"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1c",
+        "kind": "port"
+      },
+      {
+        "name": "mod1b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.71,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/6e1531174c045839abbd15b80b66d51643357d8847da7a18f0e189a1dc89260d.png",
+    "shadow": "/assets/karts/textures/d4c5d39f9d6aa00b298132c7e7ac90b0818b988fe0d590c97eb15b2e159a2995.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType2": "zeroplus",
+    "BoosterType3": "zerosub",
+    "BoosterType4": "zerosub",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.07,
+    "DescBalance": 45,
+    "DescCornering": 6,
+    "DescEnchantCap": 31,
+    "DescEngineGrade": 1.2,
+    "DescStability": 45,
+    "DragFactor": -0.077,
+    "DriftEscapeForce": 1100,
+    "DriftMaxGauge": -100,
+    "EngineSound": "cotton7",
+    "EnvMap": true,
+    "FirePort0": "mod1a",
+    "FirePort1": "mod2a",
+    "FirePort2": "mod2b",
+    "ForwardAccelForce": 146.0,
+    "Port0": "mod1c",
+    "Port1": "mod1b",
+    "StartBoosterTimeSpeed": 1200,
+    "StartForwardAccelFactorSpeed": 1.2,
+    "SteerConstraint": 2.3,
+    "TailLampColor": "0 253 43 253",
+    "TailLampSize": 0.2,
+    "TransAccelFactor": 1.71,
+    "TransformTime": 700,
+    "UseTransformBooster": true
+  }
+}

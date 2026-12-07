@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "id": "marathon7",
+  "name": "marathon7",
+  "source": {
+    "pack": "DataPack2_00011.rho5",
+    "path": "kart_/marathon7"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2c1",
+        "kind": "port"
+      },
+      {
+        "name": "mod2c2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/39224a7ca7a4091dc8d2a95c73cb8bfbbe4dbd64615d181553f95dad15cf6cc6.png",
+    "shadow": "/assets/karts/textures/e1e2a371eab1aaff9e7d65e8c7efddf70469632644b9a6a9ab3c85ce31f7c81b.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.067,
+    "DescBalance": 30,
+    "DescCornering": 3,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 30,
+    "DragFactor": -0.075,
+    "DriftEscapeForce": 800,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod2a1",
+    "FirePort1": "mod2a2",
+    "FirePort2": "mod2a3",
+    "FirePort3": "mod2a4",
+    "ForwardAccelForce": 125.0,
+    "Port0": "mod2c1",
+    "Port1": "mod2c2",
+    "SteerConstraint": 2.35,
+    "UseTransformBooster": true
+  }
+}

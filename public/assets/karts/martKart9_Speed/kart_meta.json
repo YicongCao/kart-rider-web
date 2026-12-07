@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "id": "martKart9_Speed",
+  "name": "martKart9_Speed",
+  "source": {
+    "pack": "DataPack2_00011.rho5",
+    "path": "kart_/martKart9_Speed"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.846,
+    "timeMs": 700,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/3b5b9fdd97297c93236357e6985b407d908b9ebc10401f7b6f4e504d696c6d41.png",
+    "shadow": "/assets/karts/textures/e2e687fad54bed28148d6f2b4f628d51c3d81e375d1751fe03a1724a3eac2d02.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.07,
+    "DescBalance": 49,
+    "DescCornering": 8,
+    "DescEnchantCap": 30,
+    "DescEngineGrade": 1.36,
+    "DescStability": 50,
+    "DragFactor": -0.078,
+    "DriftEscapeForce": 1600,
+    "DriftGaguePreservePercent": 0.5,
+    "DriftLeanFactor": -0.01,
+    "DriftMaxGauge": -500,
+    "EngineSound": "9th",
+    "ForwardAccelForce": 152,
+    "NormalBoosterTime": -100,
+    "StartBoosterTimeSpeed": 1500,
+    "StartForwardAccelFactorSpeed": 1.65,
+    "SteerConstraint": 2.7,
+    "TachometerName": "nine",
+    "TachometerType": "NineTacho",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -180,
+    "TransAccelFactor": 1.846,
+    "TransformTime": 700,
+    "UseTransformBooster": true,
+    "antiCollideBalance": 0.92,
+    "autoChargeLowSpeed": 100,
+    "chargeBoostBySpeed": 300,
+    "draftMulAccelFactor": 1.15,
+    "draftTick": 2000,
+    "driftBoostEffectType": "driftBoost9",
+    "driftBoostMulAccelFactor": 1.25,
+    "driftBoostTick": 500
+  }
+}

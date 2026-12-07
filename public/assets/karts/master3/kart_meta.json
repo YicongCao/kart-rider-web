@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "master3",
+  "name": "master3",
+  "source": {
+    "pack": "DataPack2_00011.rho5",
+    "path": "kart_/master3"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/83d6e08709478b2b3bdf0c797c0374c0ff5d908334c9a2cb842419fced215c9e.png",
+    "shadow": "/assets/karts/textures/41e501da7e72f25dfdedb41e1b01c1a6705be6b578330fa7a8a0261d051ca894.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 90.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.045,
+    "DescBalance": 25,
+    "DescStability": 28,
+    "DragFactor": -0.05,
+    "DriftEscapeForce": 150,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 100.0,
+    "SteerConstraint": 1.75
+  }
+}

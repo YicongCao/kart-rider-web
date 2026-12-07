@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "id": "paragon2",
+  "name": "paragon2",
+  "source": {
+    "pack": "DataPack2_00012.rho5",
+    "path": "kart_/paragon2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2a",
+        "kind": "port"
+      },
+      {
+        "name": "mod2b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a4",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.62,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/b4bbaa20f356e8819c364de6d4a2445f82447031d8b28da2aae33e9d7c3b1772.png",
+    "shadow": "/assets/karts/textures/d8200e1e0f3a165939af8b69d6f64b52a4975ab74fb2114994835f53ae66ddbb.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.057,
+    "DescBalance": 33,
+    "DescCornering": 8,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1,
+    "DescStability": 33,
+    "DragFactor": -0.071,
+    "DriftEscapeForce": 600,
+    "EngineSound": "cotton6",
+    "EnvMap": true,
+    "FirePort0": "mod1a1",
+    "FirePort1": "mod1a2",
+    "FirePort2": "mod1a3",
+    "FirePort3": "mod1a4",
+    "FirePort4": "mod1b",
+    "ForwardAccelForce": 137.0,
+    "Port0": "mod2a",
+    "Port1": "mod2b",
+    "SteerConstraint": 1.9,
+    "TransAccelFactor": 1.62,
+    "UseTransformBooster": true
+  }
+}

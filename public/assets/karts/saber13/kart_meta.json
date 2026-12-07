@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "id": "saber13",
+  "name": "saber13",
+  "source": {
+    "pack": "DataPack2_00014.rho5",
+    "path": "kart_/saber13"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b2",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.85,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/b464e5023dcb5f460cfccfbe3f697b7aeceb19415c3c29ded7dd2921d9b4f74b.png",
+    "shadow": "/assets/karts/textures/5746dd8ae59d394a56d3952395fe333e6e88939df1cd6b473358e626fd9deeb6.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "cotton7",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType2": "cotton6",
+    "BoosterType3": "cotton6",
+    "BoosterType4": "zero5",
+    "BoosterType5": "plasma7",
+    "BoosterType6": "plasma7",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.072,
+    "DescBalance": 35,
+    "DescCornering": 7,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1.2,
+    "DescStability": 38,
+    "DragFactor": -0.072,
+    "DriftEscapeForce": 1100,
+    "DriftMaxGauge": -350,
+    "EngineSound": "cotton7",
+    "EnvMap": true,
+    "FirePort0": "mod2a1",
+    "FirePort1": "mod2a2",
+    "FirePort2": "mod2a3",
+    "FirePort3": "mod2b1",
+    "FirePort4": "mod2b2",
+    "ForwardAccelForce": 140.0,
+    "LampFlareType": "redHeadLamp",
+    "NormalBoosterTime": -150,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "StartBoosterTimeSpeed": 1200,
+    "StartForwardAccelFactorSpeed": 1.6,
+    "SteerConstraint": 2.2,
+    "TailLampColor": "0 255 246 0",
+    "TailLampSize": 0.3,
+    "TeamBoosterTime": -400,
+    "TransAccelFactor": 1.85,
+    "TransformTime": 700,
+    "UseTransformBooster": true
+  }
+}

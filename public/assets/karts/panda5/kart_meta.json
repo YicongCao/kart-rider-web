@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "id": "panda5",
+  "name": "panda5",
+  "source": {
+    "pack": "DataPack2_00012.rho5",
+    "path": "kart_/panda5"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod4a",
+        "kind": "port"
+      },
+      {
+        "name": "mod4b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2c",
+        "kind": "fire"
+      },
+      {
+        "name": "mod3a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod3b",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/8bd1da1b05fa905d8099d8c69b6a752716ea0d4b67681c3c850aa9f092d335ec.png",
+    "shadow": "/assets/karts/textures/34d56f79f36f6a0d1baaea36b68e27081f5a8f6a1d96fe71c6cf7667d92f6532.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.067,
+    "DescBalance": 36,
+    "DescCornering": 5,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1,
+    "DescStability": 33,
+    "DragFactor": -0.075,
+    "DriftEscapeForce": 800,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod2a",
+    "FirePort1": "mod2b",
+    "FirePort2": "mod2c",
+    "FirePort3": "mod3a",
+    "FirePort4": "mod3b",
+    "ForwardAccelForce": 145.0,
+    "Port0": "mod4a",
+    "Port1": "mod4b",
+    "SteerConstraint": 2,
+    "UseTransformBooster": true
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "bike15",
+  "name": "bike15",
+  "source": {
+    "pack": "DataPack2_00005.rho5",
+    "path": "kart_/bike15"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/047534c42323e8ef0a76922d79d63107587b166027fa622b7680069ad06a96a5.png",
+    "shadow": "/assets/karts/textures/c35f2781327324ded99119cb97b7ad498ba057b364f1eb5c06b51223f015ebcc.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.06,
+    "DragFactor": -0.06,
+    "DriftEscapeForce": 300,
+    "DriftMaxGauge": -750,
+    "EngineSound": "bike",
+    "EnvMap": true,
+    "ForwardAccelForce": 103.0,
+    "NormalBoosterTime": -200,
+    "SteerConstraint": 1.65,
+    "TachometerName": "bike",
+    "TachometerType": "Tacho1",
+    "TeamBoosterTime": -400,
+    "motorcycleType": true
+  }
+}

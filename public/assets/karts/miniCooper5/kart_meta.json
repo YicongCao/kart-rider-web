@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "id": "miniCooper5",
+  "name": "miniCooper5",
+  "source": {
+    "pack": "DataPack2_00011.rho5",
+    "path": "kart_/miniCooper5"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod3",
+        "kind": "port"
+      },
+      {
+        "name": "mod4",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod6a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod6b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod5a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod5b",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.65,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/84b9035439fb0f8dfcc93252b4656fafb2bd91891ad7a6fb53ae21d5a7109d17.png",
+    "shadow": "/assets/karts/textures/c469e300436df78c20a1d0a2f32e1c7e396462fd5c297c034fa64f6438191435.png",
+    "extras": {
+      "miniDecalA.png": "/assets/karts/textures/8181cf3b900ea47027b516aeb1e5fead2da091af69503407d1cee97395859396.png",
+      "miniDecalB.png": "/assets/karts/textures/7ce38fed276c8dfcac21dfd3c07e2cb73e1c9b58a949398afcf9cd64873bc0b5.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.061,
+    "DescBalance": 35,
+    "DescCornering": 4,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1,
+    "DescStability": 33,
+    "DragFactor": -0.074,
+    "DriftEscapeForce": 600,
+    "EngineSound": "minicooper2",
+    "EnvMap": true,
+    "FirePort0": "mod6a",
+    "FirePort1": "mod6b",
+    "FirePort2": "mod5a",
+    "FirePort3": "mod5b",
+    "ForwardAccelForce": 140,
+    "Port0": "mod3",
+    "Port1": "mod4",
+    "SteerConstraint": 2.3,
+    "TransAccelFactor": 1.65,
+    "UseTransformBooster": true
+  }
+}

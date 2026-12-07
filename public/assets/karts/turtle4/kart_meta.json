@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "id": "turtle4",
+  "name": "turtle4",
+  "source": {
+    "pack": "DataPack2_00016.rho5",
+    "path": "kart_/turtle4"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod5a",
+        "kind": "port"
+      },
+      {
+        "name": "mod5b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1c",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1d",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/0118c2358fe93fce0425e3555b9955da96d1b8e4a6dea9541922c111ff8e6203.png",
+    "shadow": "/assets/karts/textures/9806992d0149a63e629c10397197d7fa409428511709e676d6d8fb8c954117b9.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 95.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.068,
+    "DescBalance": 25,
+    "DescStability": 28,
+    "DragFactor": -0.072,
+    "DriftEscapeForce": 400,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod1a",
+    "FirePort1": "mod1b",
+    "FirePort2": "mod1c",
+    "FirePort3": "mod1d",
+    "ForwardAccelForce": 115.0,
+    "Port0": "mod5a",
+    "Port1": "mod5b",
+    "SteerConstraint": 2,
+    "UseTransformBooster": false
+  }
+}

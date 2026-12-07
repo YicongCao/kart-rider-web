@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "ktf2",
+  "name": "ktf2",
+  "source": {
+    "pack": "DataPack2_00010.rho5",
+    "path": "kart_/ktf2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/6334e9adc984e33c9a0f30ebdd43eaf81dfb44844c4c7477be80d71ad303de7c.png",
+    "shadow": "/assets/karts/textures/287529805ab44b3282d55aefb5d939ee36274f88f740086155d2470db8d587c4.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 80.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.047,
+    "DragFactor": -0.075,
+    "DriftEscapeForce": 130,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 80.0,
+    "SteerConstraint": 1.5
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "id": "rabbit2",
+  "name": "rabbit2",
+  "source": {
+    "pack": "DataPack2_00014.rho5",
+    "path": "kart_/rabbit2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod3",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod4",
+        "kind": "fire"
+      },
+      {
+        "name": "mod5",
+        "kind": "fire"
+      },
+      {
+        "name": "mod6",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.6,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/b103cfd3d490eda09cd1d6c487b8e68429c6aa7b8131d34a1ebb0522139fe0fb.png",
+    "shadow": "/assets/karts/textures/488f73d86ba9859bca33ff1cf362321b9e8aaa910ccc287cce81456a1973970b.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.068,
+    "DescBalance": 30,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 33,
+    "DragFactor": -0.068,
+    "DriftEscapeForce": 500,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod4",
+    "FirePort1": "mod5",
+    "FirePort2": "mod6",
+    "ForwardAccelForce": 130.0,
+    "Port0": "mod3",
+    "SteerConstraint": 2.35,
+    "TransAccelFactor": 1.6,
+    "UseTransformBooster": true
+  }
+}

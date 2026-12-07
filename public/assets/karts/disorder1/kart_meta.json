@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "id": "disorder1",
+  "name": "disorder1",
+  "source": {
+    "pack": "DataPack2_00008.rho5",
+    "path": "kart_/disorder1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod3",
+        "kind": "port"
+      },
+      {
+        "name": "mod4",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/0b286df9bf8b737fc0887b3b6ab4d45608b48401ef82edfd13806a770ab38772.png",
+    "shadow": "/assets/karts/textures/db61c8573eb7abf066b4e9c3dd3d5541b8d92ec29495dcb9d16513db7fefc687.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 90.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType2": "cotton6",
+    "BoosterType3": "cotton6",
+    "BoosterType4": "cotton6",
+    "BoosterType5": "cotton6",
+    "CornerDrawFactor": 0.045,
+    "DragFactor": -0.05,
+    "DriftEscapeForce": 150,
+    "EngineSound": "pro",
+    "EnvMap": 1,
+    "ForwardAccelForce": 100.0,
+    "Port0": "mod3",
+    "Port1": "mod4",
+    "SteerConstraint": 1.75
+  }
+}

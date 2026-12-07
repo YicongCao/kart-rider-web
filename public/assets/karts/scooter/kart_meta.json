@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "scooter",
+  "name": "scooter",
+  "source": {
+    "pack": "DataPack2_00014.rho5",
+    "path": "kart_/scooter"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/1245a71b8133176396d44ce08fa351d826bbed842e16c1d415977af04301b176.png",
+    "shadow": "/assets/karts/textures/8838e5a5ab29c5d1617cb520f24e73279e8308391b78cb27ab1cb52a28fd2427.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 95.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.045,
+    "DragFactor": -0.053,
+    "DriftEscapeForce": 180,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 105.0,
+    "SteerConstraint": 1.8
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "id": "bird2",
+  "name": "bird2",
+  "source": {
+    "pack": "DataPack2_00005.rho5",
+    "path": "kart_/bird2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1d1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1d2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a3",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.62,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/774588b6a1256a8d86ca49349d02d024f6476c580a290e4e60b90d7dd8fc6fba.png",
+    "shadow": "/assets/karts/textures/5b10f6add58e1757b7b6e5f1f0902266e53be75063741eb82cda7395871f47bc.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType2": "rainbow1",
+    "BoosterType3": "rainbow1",
+    "BoosterType4": "rainbow1",
+    "CornerDrawFactor": 0.061,
+    "DescBalance": 37,
+    "DescCornering": 5,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 38,
+    "DragFactor": -0.0715,
+    "DriftEscapeForce": 600,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod2a1",
+    "FirePort1": "mod2a2",
+    "FirePort2": "mod2a3",
+    "ForwardAccelForce": 140.0,
+    "Port0": "mod1d1",
+    "Port1": "mod1d2",
+    "SteerConstraint": 2.2,
+    "TransAccelFactor": 1.62,
+    "UseTransformBooster": true
+  }
+}

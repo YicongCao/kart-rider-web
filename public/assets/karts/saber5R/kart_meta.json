@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "saber5R",
+  "name": "saber5R",
+  "source": {
+    "pack": "DataPack2_00018.rho5",
+    "path": "kart_/saber5R"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": 1.86,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/c599a07555c0cf5f439f75a0766d62da7154e6a18ea62b4db27383e092c75df1.png",
+    "shadow": "/assets/karts/textures/6363bae3143080f23d5e5b8bc14bfd9fefe1ac93ea8086dedef41c375fb2b027.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostAccelFactor": 1.86,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.072,
+    "DescBalance": 53,
+    "DescCornering": 7.5,
+    "DescEnchantCap": 31,
+    "DescEngineGrade": 1,
+    "DescStability": 51,
+    "DragFactor": -0.083,
+    "DriftEscapeForce": 1800,
+    "DriftLeanFactor": -0.01,
+    "DriftMaxGauge": -660,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 150,
+    "NormalBoosterTime": -30,
+    "StartBoosterTimeSpeed": 1400,
+    "StartForwardAccelFactorSpeed": 1.7,
+    "SteerConstraint": 2.8,
+    "TeamBoosterTime": -150,
+    "TransAccelFactor": 1.86,
+    "driftBoostMulAccelFactor": 1.31
+  }
+}

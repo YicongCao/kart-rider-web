@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "id": "npc_f13",
+  "name": "npc_f13",
+  "source": {
+    "pack": "DataPack2_00012.rho5",
+    "path": "kart_/npc_f13"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1b",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1c",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/bcbf486b5f8c86e451fd85fad5379b9b4b0a9f61b52d450ffec942de10bc1df5.png",
+    "shadow": "/assets/karts/textures/22ea7a22bd1a78f68027a75470677eceef143c0701668d16449e83f10907dfa3.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "dark",
+    "BoosterType0": "dark",
+    "BoosterType1": "default",
+    "BoosterType2": "default",
+    "CornerDrawFactor": 0.065,
+    "DragFactor": -0.065,
+    "DriftEscapeForce": 800,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod1c",
+    "ForwardAccelForce": 120.0,
+    "Port0": "mod1b",
+    "Port1": "mod1a",
+    "SteerConstraint": 2.35,
+    "UseTransformBooster": true
+  }
+}

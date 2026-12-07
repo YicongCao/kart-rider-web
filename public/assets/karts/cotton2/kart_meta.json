@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "cotton2",
+  "name": "cotton2",
+  "source": {
+    "pack": "DataPack2_00007.rho5",
+    "path": "kart_/cotton2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/5959fe3577e5cefc3ba28691c92582bb483e3da3177ec0ea6c739723b29d18e8.png",
+    "shadow": "/assets/karts/textures/ef77cff67da1bd662089ee8dd950193754aa7c10ed8b83c72b8b709afe4a86ea.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 60.0,
+    "CornerDrawFactor": 0.015,
+    "DescStability": 30,
+    "DragFactor": -0.02,
+    "DriftEscapeForce": 20,
+    "ForwardAccelForce": 30.0,
+    "SteerConstraint": 0.25
+  }
+}

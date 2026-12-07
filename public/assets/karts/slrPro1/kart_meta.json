@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "slrPro1",
+  "name": "slrPro1",
+  "source": {
+    "pack": "DataPack2_00015.rho5",
+    "path": "kart_/slrPro1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/767ed5bc76ecaa298a5b3fa548edf1f187c827bf0611d6366804604f9577599a.png",
+    "shadow": "/assets/karts/textures/a7909f813b52b666d61b137fd34bb4d7fc517af2e7e6e962303dce7f6d36c3e7.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 120.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.045,
+    "DescCornering": 4,
+    "DescEnchantCap": 31,
+    "DragFactor": -0.065,
+    "DriftEscapeForce": 250,
+    "EngineSound": "pro",
+    "EnvMap": true,
+    "ForwardAccelForce": 120.0,
+    "SteerConstraint": 1.65
+  }
+}

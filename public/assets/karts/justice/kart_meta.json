@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "id": "justice",
+  "name": "justice",
+  "source": {
+    "pack": "DataPack2_00010.rho5",
+    "path": "kart_/justice"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2c1",
+        "kind": "port"
+      },
+      {
+        "name": "mod2c2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.6,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/98907499ff9aabe223af7e07d30d0ef8e01ce6ee218591e58c2daeb57bfa8a17.png",
+    "shadow": "/assets/karts/textures/a09aaeb816cd3d0775a40b20a9af6083fd3d2e4846c041fdf9a09a9e43e8cc06.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.068,
+    "DescBalance": 30,
+    "DescCornering": 3,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 30,
+    "DragFactor": -0.068,
+    "DriftEscapeForce": 500,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod2b",
+    "FirePort1": "mod2a1",
+    "FirePort2": "mod2a2",
+    "FirePort3": "mod2a3",
+    "FirePort4": "mod2a4",
+    "ForwardAccelForce": 130.0,
+    "Port0": "mod2c1",
+    "Port1": "mod2c2",
+    "SteerConstraint": 2.35,
+    "TransAccelFactor": 1.6,
+    "UseTransformBooster": true
+  }
+}

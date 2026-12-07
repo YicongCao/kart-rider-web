@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "id": "formula4",
+  "name": "formula4",
+  "source": {
+    "pack": "DataPack2_00009.rho5",
+    "path": "kart_/formula4"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/da3bc394a8e80ecf276207c7f89211ea9c9ba8ebb5f56868ffe2dd8113724075.png",
+    "shadow": "/assets/karts/textures/287529805ab44b3282d55aefb5d939ee36274f88f740086155d2470db8d587c4.png",
+    "extras": {
+      "1_id.png": "/assets/karts/textures/488faa31cc926bd656f135bdb7a87354f8924d1a4497accfc52b874e4132c18d.png",
+      "1_ru.png": "/assets/karts/textures/488faa31cc926bd656f135bdb7a87354f8924d1a4497accfc52b874e4132c18d.png",
+      "1_th.png": "/assets/karts/textures/dff2fb3e0f8876b6b1e4ee9aa9f9688c3e5b1ea5a280ba9a56fe34deb83aa260.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 85.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.04,
+    "DragFactor": -0.054,
+    "DriftEscapeForce": 150,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 85.0,
+    "SteerConstraint": 1.25
+  }
+}

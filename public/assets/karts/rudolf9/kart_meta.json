@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "id": "rudolf9",
+  "name": "rudolf9",
+  "source": {
+    "pack": "DataPack2_00014.rho5",
+    "path": "kart_/rudolf9"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2a3",
+        "kind": "port"
+      },
+      {
+        "name": "mod2a4",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b3",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.68,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/c03243c6ac0d2b801d5ca735c3021d7b14c205bdfa20b657db01a791ba1ca901.png",
+    "shadow": "/assets/karts/textures/8dfdac1236e3e261ed0f532bfd4183859964edccfe7a06f00dc846c32c6f45a2.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "zerosub",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType2": "zerosub",
+    "BoosterType3": "zerosub",
+    "BoosterType4": "zeroplus",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.067,
+    "DescBalance": 40,
+    "DescCornering": 4,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.25,
+    "DescStability": 42,
+    "DragFactor": -0.075,
+    "DriftEscapeForce": 900,
+    "EngineSound": "cotton7",
+    "FirePort0": "mod2a2",
+    "FirePort1": "mod2a1",
+    "FirePort2": "mod2b3",
+    "ForwardAccelForce": 145.0,
+    "Port0": "mod2a3",
+    "Port1": "mod2a4",
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1200,
+    "StartForwardAccelFactorItem": 1.25,
+    "SteerConstraint": 3.2,
+    "TailLampColor": "0 255 246 0",
+    "TailLampSize": 0.1,
+    "TransAccelFactor": 1.68,
+    "TransformTime": 700,
+    "UseTransformBooster": true
+  }
+}

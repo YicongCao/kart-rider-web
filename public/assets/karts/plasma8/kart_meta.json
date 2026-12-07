@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "id": "plasma8",
+  "name": "plasma8",
+  "source": {
+    "pack": "DataPack2_00013.rho5",
+    "path": "kart_/plasma8"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2d1",
+        "kind": "port"
+      },
+      {
+        "name": "mod2d2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2c",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.62,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/a0aa8a639a6af9d778f89bf142df19528cde43239e1cdfd5236260fc714e8555.png",
+    "shadow": "/assets/karts/textures/f59aed2346e19c8b01e46b7ee3ee29eded7fa4f599cf015c893ec93e0ea7ddea.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.06,
+    "DescBalance": 35,
+    "DescCornering": 2,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.1,
+    "DescStability": 30,
+    "DragFactor": -0.07,
+    "DriftEscapeForce": 800,
+    "DriftMaxGauge": -800,
+    "EngineSound": "cotton6",
+    "EnvMap": true,
+    "FirePort0": "mod2a2",
+    "FirePort1": "mod2a3",
+    "FirePort2": "mod2b",
+    "FirePort3": "mod2c",
+    "ForwardAccelForce": 135,
+    "NormalBoosterTime": -200,
+    "Port0": "mod2d1",
+    "Port1": "mod2d2",
+    "SteerConstraint": 2,
+    "TeamBoosterTime": -450,
+    "TransAccelFactor": 1.62,
+    "UseTransformBooster": true
+  }
+}
