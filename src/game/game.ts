@@ -1,8 +1,20 @@
 import { MathUtils, Vector3 } from "three";
-import type { RacePhase, TrackInfo, TrackRecord, Vec3 } from "../types";
+import type {
+  KartCatalogEntry,
+  KartTransformState,
+  RacePhase,
+  TrackInfo,
+  TrackRecord,
+  Vec3,
+} from "../types";
 import { AudioManager } from "./audio";
 import { ChaseCamera, type RouteGradeSample } from "./chase-camera";
 import { InputController } from "./input";
+import {
+  getSelectableKarts,
+  isSelectableKart,
+  loadKartCatalog,
+} from "./kart-catalog";
 import { KartView } from "./kart-view";
 import { RaceWorld } from "./world";
 import {
@@ -28,6 +40,9 @@ interface StoredRecords {
 interface DebugSnapshot {
   phase: RacePhase;
   track: string | null;
+  kart: string | null;
+  kartModelUrl: string | null;
+  transformState: KartTransformState;
   time: number;
   lap: number;
   speedKmh: number;
@@ -67,6 +82,7 @@ export class Game {
   private menuRoot: HTMLElement;
   private gameUiRoot: HTMLElement;
   private tracks: TrackInfo[] = [];
+  private karts: KartCatalogEntry[] = [];
   private records: StoredRecords = {};
   private menu: Menu;
   private hud: Hud;
@@ -77,7 +93,9 @@ export class Game {
   private vehicle: KartVehicle | null = null;
   private phase: RacePhase = "menu";
   private selectedTrackId = "";
+  private selectedKartId = "";
   private currentTrack: TrackInfo | null = null;
+  private currentKart: KartCatalogEntry | null = null;
   private routeForward: [number, number, number] = [0, 0, 1];
   private routeGrade: RouteGradeSample = { grade: 0, forwardX: 0, forwardZ: 1 };
   private lastFrame = 0;
@@ -122,9 +140,13 @@ export class Game {
       onToggleMute: () => this.toggleMute(),
       onFullscreen: () => void this.toggleFullscreen(),
     });
-    this.menu = new Menu(menuRoot, [], this.records, {
+    this.menu = new Menu(menuRoot, [], [], this.records, {
       onSelect: (trackId) => {
         this.selectedTrackId = trackId;
+        void this.audio.unlock();
+      },
+      onSelectKart: (kartId) => {
+        this.selectedKartId = kartId;
         void this.audio.unlock();
       },
       onStart: (trackId) => void this.startRace(trackId),
@@ -143,14 +165,25 @@ export class Game {
 
   async init() {
     this.records = this.readRecords();
-    const response = await fetch("/assets/tracks.json");
+    const [response, kartCatalog] = await Promise.all([
+      fetch("/assets/tracks.json"),
+      loadKartCatalog(),
+    ]);
     if (!response.ok) {
       throw new Error("无法读取赛道列表");
     }
     this.tracks = (await response.json()) as TrackInfo[];
-    this.menu = new Menu(this.menuRoot, this.tracks, this.records, {
+    this.karts = getSelectableKarts(kartCatalog);
+    if (this.karts.length === 0) {
+      throw new Error("没有可用的已导出车辆");
+    }
+    this.menu = new Menu(this.menuRoot, this.tracks, this.karts, this.records, {
       onSelect: (trackId) => {
         this.selectedTrackId = trackId;
+        void this.audio.unlock().then(() => this.audio.playMenu());
+      },
+      onSelectKart: (kartId) => {
+        this.selectedKartId = kartId;
         void this.audio.unlock().then(() => this.audio.playMenu());
       },
       onStart: (trackId) => void this.startRace(trackId),
@@ -161,6 +194,7 @@ export class Game {
     this.menu.setMuted(this.audio.isMuted());
     this.menu.show(this.selectedTrackId || this.tracks[0]?.id);
     this.selectedTrackId = this.menu.getSelectedId();
+    this.selectedKartId = this.menu.getSelectedKartId();
     this.hud.hide();
     this.exposeDebugApi();
   }
@@ -225,6 +259,8 @@ export class Game {
     if (!track) {
       return;
     }
+    const kartId = this.selectedKartId || this.menu.getSelectedKartId();
+    const kart = this.karts.find((candidate) => candidate.id === kartId);
     this.raceGeneration += 1;
     const generation = this.raceGeneration;
     this.selectedTrackId = trackId;
@@ -239,40 +275,63 @@ export class Game {
       this.input.bindTouch(this.hud.touchRoot ?? this.gameUiRoot);
     }
     this.hud.hide();
+    if (!isSelectableKart(kart)) {
+      this.phase = "menu";
+      this.hud.showLoadError(`所选车辆不可用 (${kartId || "unknown"})`);
+      return;
+    }
     void this.audio.unlock();
     this.audio.stopRace();
     this.audio.playRace(track.music);
     this.audio.sfx("click");
 
-    const canReuse =
+    const needTrackLoad = !(
       this.currentTrack?.id === track.id &&
       this.world.route !== null &&
+      this.world.track?.id === track.id
+    );
+    const needKartLoad = !(
       this.kartLoaded &&
-      this.world.track?.id === track.id;
+      this.currentKart?.id === kart.id &&
+      this.kartView.isLoadedFor(kart.id)
+    );
 
     try {
-      if (!canReuse) {
+      if (needTrackLoad || needKartLoad) {
         this.hud.showLoading(track);
-        let worldProgress = 0;
-        let kartProgress = this.kartLoaded ? 1 : 0;
+        let worldProgress = needTrackLoad ? 0 : 1;
+        let kartProgress = needKartLoad ? 0 : 1;
         const report = () => {
+          if (generation !== this.raceGeneration || this.phase !== "loading") return;
           const total = worldProgress * 0.82 + kartProgress * 0.18;
           this.hud.setLoadingProgress(total, total >= 0.99 ? "准备起跑" : "加载中");
         };
-        await Promise.all([
-          this.world.load(track, (progress, hint) => {
-            worldProgress = Math.max(worldProgress, progress);
-            this.hud.setLoadingProgress(worldProgress * 0.82 + kartProgress * 0.18, hint);
-          }),
-          this.kartView.load((progress) => {
-            kartProgress = progress;
-            report();
-          }),
-        ]);
+        const tasks: Array<Promise<void>> = [];
+        if (needTrackLoad) {
+          tasks.push(
+            this.world.load(track, (progress, hint) => {
+              if (generation !== this.raceGeneration || this.phase !== "loading") return;
+              worldProgress = Math.max(worldProgress, progress);
+              this.hud.setLoadingProgress(worldProgress * 0.82 + kartProgress * 0.18, hint);
+            }),
+          );
+        }
+        if (needKartLoad) {
+          this.kartLoaded = false;
+          this.currentKart = null;
+          tasks.push(
+            this.kartView.load(kart, (progress) => {
+              kartProgress = progress;
+              report();
+            }),
+          );
+        }
+        await Promise.all(tasks);
         if (generation !== this.raceGeneration) {
           return;
         }
         this.kartLoaded = true;
+        this.currentKart = kart;
         this.currentTrack = track;
         this.hud.setLoadingProgress(1, "准备起跑");
         await sleep(150);
@@ -282,9 +341,13 @@ export class Game {
       if (generation !== this.raceGeneration) {
         return;
       }
+      if (!this.kartView.isLoadedFor(kart.id)) {
+        this.kartLoaded = false;
+        this.currentKart = null;
+      }
       this.phase = "menu";
       this.hud.showLoadError(
-        error instanceof Error && error.message ? error.message : "赛道加载失败",
+        error instanceof Error && error.message ? error.message : "赛道或车辆加载失败",
       );
       this.audio.stopRace();
       this.audio.playMenu();
@@ -295,6 +358,7 @@ export class Game {
       return;
     }
     this.currentTrack = track;
+    this.currentKart = kart;
     this.beginSession(track);
     this.hud.hideLoading();
     this.hud.show(track);
@@ -818,6 +882,14 @@ export class Game {
     }
   }
 
+  private selectKart(kartId: string) {
+    if (!this.karts.some((entry) => entry.id === kartId)) {
+      throw new Error(`车辆 ${kartId} 不在已导出车辆列表中`);
+    }
+    this.selectedKartId = kartId;
+    this.menu.setSelectedKart(kartId);
+  }
+
   private exposeDebugApi() {
     const api = {
       snapshot: (): DebugSnapshot => {
@@ -825,6 +897,9 @@ export class Game {
         return {
           phase: this.phase,
           track: this.currentTrack?.id ?? null,
+          kart: this.currentKart?.id ?? null,
+          kartModelUrl: this.currentKart?.modelUrl ?? null,
+          transformState: this.kartView.animator?.state ?? "idle",
           time: state?.time ?? 0,
           lap: this.currentLap,
           speedKmh: state ? groundSpeed(state) * 3.6 : 0,
@@ -845,9 +920,14 @@ export class Game {
           suspension: state?.suspension ?? null,
         };
       },
-      startTrack: (id: string) => this.startRace(id),
+      startTrack: (id: string, kartId?: string) => {
+        if (kartId) this.selectKart(kartId);
+        return this.startRace(id);
+      },
+      selectKart: (id: string) => this.selectKart(id),
       quit: () => this.quitToMenu(),
       tracks: () => this.tracks.map((track) => track.id),
+      karts: () => this.karts.map((kart) => kart.id),
     };
     (window as Window & { kartGame?: typeof api }).kartGame = api;
     (window as Window & { __kartDebug?: unknown }).__kartDebug = {

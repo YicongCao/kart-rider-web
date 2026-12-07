@@ -7,6 +7,7 @@ import {
   Group,
   LinearFilter,
   LoadingManager,
+  type Material,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
@@ -15,17 +16,28 @@ import {
   RepeatWrapping,
   Scene,
   SRGBColorSpace,
+  type Texture,
   TextureLoader,
   Vector3,
 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { KartAnimator } from "./kart-animator";
+import { deriveKartAnimationsUrl, isSelectableKart } from "./kart-catalog";
 import { KartExhaust } from "./exhaust";
 import { localRaceAsset } from "./local-race-assets";
 import type { VehicleState } from "./vehicle";
-import type { RouteSample } from "../types";
+import type {
+  KartAnimationsData,
+  KartCatalogEntry,
+  KartMeta,
+  KartPortSpec,
+  RouteSample,
+} from "../types";
 
-const KART_URL = "/assets/karts/cotton1/kart.gltf";
 const CHARACTER_URL = "/assets/characters/dao/dao.gltf";
+const BOOSTER_EFFECT_URL = "/assets/effects/default-booster.glb";
+const WAVE_EFFECT_URL = "/assets/effects/default-wave.glb";
+const SMOKE_TEXTURE_URL = "/assets/effects/exhaust.png";
 const RIDER_CLIPS = {
   forward: "f40",
   steerLeft: "f41",
@@ -36,7 +48,37 @@ const RIDER_CLIPS = {
 const MAX_TRAIL_VERTICES = 4200;
 const REAR_TIRE_EDGES = [-0.76, -0.48, 0.48, 0.76];
 
-function makeMaterialShaderFlat(root: Group) {
+export interface KartRigDebugInfo {
+  kartId: string;
+  modelUrl: string;
+  metaUrl: string | null;
+  animationsUrl: string;
+  rootName: string | null;
+  riderMountName: string | null;
+  handleName: string | null;
+  wheelNames: string[];
+  ports: string[];
+  firePorts: string[];
+  hideCharacter: boolean;
+  linkCharacterId: string | number | null;
+  hasRider: boolean;
+  hasHandle: boolean;
+  wheelCount: number;
+  portCount: number;
+  warnings: string[];
+}
+
+interface WheelBinding {
+  mount: Object3D;
+  restHeight: number;
+  mesh: Mesh;
+  meshes: Mesh[];
+  isMountMesh: boolean;
+  steers: boolean;
+  suspensionIndex: number;
+}
+
+function makeMaterialShaderFlat(root: Object3D) {
   root.traverse((object) => {
     if (!(object instanceof Mesh)) {
       return;
@@ -57,6 +99,92 @@ function makeMaterialShaderFlat(root: Group) {
   });
 }
 
+function disposeObjectTree(root: Object3D) {
+  const geometries = new Set<BufferGeometry>();
+  const materials = new Set<Material>();
+  const textures = new Set<Texture>();
+  root.traverse((object) => {
+    if (!(object instanceof Mesh)) return;
+    if (object.geometry) geometries.add(object.geometry);
+    const list = Array.isArray(object.material) ? object.material : [object.material];
+    for (const material of list) {
+      if (!material) continue;
+      materials.add(material);
+      const textured = material as {
+        map?: Texture | null;
+        alphaMap?: Texture | null;
+        emissiveMap?: Texture | null;
+      };
+      if (textured.map) textures.add(textured.map);
+      if (textured.alphaMap) textures.add(textured.alphaMap);
+      if (textured.emissiveMap) textures.add(textured.emissiveMap);
+    }
+  });
+  for (const geometry of geometries) geometry.dispose();
+  for (const texture of textures) texture.dispose();
+  for (const material of materials) material.dispose();
+}
+
+function collectMeshes(node: Object3D | null | undefined): Mesh[] {
+  if (!node) return [];
+  if (node instanceof Mesh) return [node];
+  const meshes: Mesh[] = [];
+  node.traverse((child) => {
+    if (child instanceof Mesh) meshes.push(child);
+  });
+  return meshes;
+}
+
+function extractPortNames(entries?: Array<KartPortSpec | string> | null): string[] {
+  if (!Array.isArray(entries)) return [];
+  const names: string[] = [];
+  for (const entry of entries) {
+    const name = typeof entry === "string" ? entry : entry?.name;
+    if (typeof name === "string" && name.trim().length > 0) {
+      names.push(name.trim());
+    }
+  }
+  return names;
+}
+
+function findNode(root: Object3D, fallbackRoot: Object3D, name: string | null | undefined): Object3D | null {
+  if (!name) return null;
+  return root.getObjectByName(name) ?? (fallbackRoot !== root ? fallbackRoot.getObjectByName(name) ?? null : null);
+}
+
+function computeLocalPositionInAncestor(node: Object3D, ancestor: Object3D): Vector3 {
+  ancestor.updateWorldMatrix(true, true);
+  const worldPos = node.getWorldPosition(new Vector3());
+  const inverseAncestor = ancestor.matrixWorld.clone().invert();
+  return worldPos.applyMatrix4(inverseAncestor);
+}
+
+async function fetchOptionalJson<T>(url: string, label: string, kartId: string, optional: boolean): Promise<T | null> {
+  let response: Response;
+  try {
+    response = await fetch(url);
+  } catch (error) {
+    if (optional) return null;
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(`车辆 ${kartId} 加载 ${label} 失败 (${url}): ${detail}`);
+  }
+  const contentType = response.headers.get("content-type") ?? "";
+  if (response.status === 404 || (response.ok && contentType.includes("text/html"))) {
+    if (optional) return null;
+    throw new Error(`车辆 ${kartId} 缺少 ${label} (${url})`);
+  }
+  if (!response.ok) {
+    if (optional) return null;
+    throw new Error(`车辆 ${kartId} 读取 ${label} 失败 (${url}, HTTP ${response.status})`);
+  }
+  try {
+    return (await response.json()) as T;
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(`车辆 ${kartId} 解析 ${label} 失败 (${url}): ${detail}`);
+  }
+}
+
 export class KartView {
   readonly root = new Group();
   readonly model = new Group();
@@ -66,15 +194,23 @@ export class KartView {
   private mixer: AnimationMixer | null = null;
   private riderActions = new Map<string, AnimationAction>();
   private activeRiderAction: AnimationAction | null = null;
+  private kartAnimator: KartAnimator | null = null;
   private handle: Mesh | null = null;
-  private wheels: Array<{ mount: Object3D; restHeight: number; mesh: Mesh } | null> = [];
+  private handleTargets: Mesh[] = [];
+  private wheels: Array<WheelBinding | null> = [];
   private baseMatrices = new Map<Mesh, Matrix4>();
   private wheelSpin = 0;
   private visualSteer = 0;
   private loaded = false;
+  private currentKart: KartCatalogEntry | null = null;
+  private currentMeta: KartMeta | null = null;
+  private currentRigInfo: KartRigDebugInfo | null = null;
+  private loadGeneration = 0;
   private loadPromise: Promise<void> | null = null;
+  private loadingKartKey: string | null = null;
   private shadow: Mesh | null = null;
   private exhaust: KartExhaust | null = null;
+  private localTexturesLoaded = false;
   private roll = 0;
   private previousTread = REAR_TIRE_EDGES.map(() => new Vector3());
   private currentTread = REAR_TIRE_EDGES.map(() => new Vector3());
@@ -103,85 +239,359 @@ export class KartView {
     this.scene.add(this.root);
   }
 
-  async load(onProgress?: (progress: number) => void) {
-    if (this.loaded) {
+  get kart(): KartCatalogEntry | null {
+    return this.currentKart;
+  }
+
+  get meta(): KartMeta | null {
+    return this.currentMeta;
+  }
+
+  get animator(): KartAnimator | null {
+    return this.kartAnimator;
+  }
+
+  get rigInfo(): KartRigDebugInfo | null {
+    return this.currentRigInfo;
+  }
+
+  isLoadedFor(kartId: string): boolean {
+    return this.loaded && this.currentKart?.id === kartId;
+  }
+
+  async load(kart: KartCatalogEntry, onProgress?: (progress: number) => void): Promise<void> {
+    if (!isSelectableKart(kart)) {
+      const candidate = kart as Partial<KartCatalogEntry> | null | undefined;
+      const id = candidate?.id ?? "unknown";
+      const status = candidate?.status ?? "unknown";
+      const modelUrl = candidate?.modelUrl ?? "(missing)";
+      throw new Error(
+        `车辆 ${id} 不可加载（status=${status}, modelUrl=${modelUrl}）`,
+      );
+    }
+
+    const kartKey = `${kart.id}|${kart.modelUrl}|${kart.metaUrl ?? ""}`;
+    if (this.loaded && this.currentKart && `${this.currentKart.id}|${this.currentKart.modelUrl}|${this.currentKart.metaUrl ?? ""}` === kartKey) {
+      onProgress?.(1);
       return;
     }
-    if (this.loadPromise) {
+    if (this.loadPromise && this.loadingKartKey === kartKey) {
       return this.loadPromise;
     }
-    this.loadPromise = this.loadInternal(onProgress);
+
+    // Switching karts or reloading after error: immediately drop any prior model so a failed load
+    // can never leave a stale kart behind.
+    this.unloadKart();
+    this.loadGeneration += 1;
+    const generation = this.loadGeneration;
+    this.loadingKartKey = kartKey;
+
+    const task = this.loadInternal(kart, generation, onProgress);
+    this.loadPromise = task;
     try {
-      await this.loadPromise;
+      await task;
     } finally {
-      this.loadPromise = null;
+      if (this.loadPromise === task) {
+        this.loadPromise = null;
+        this.loadingKartKey = null;
+      }
     }
   }
 
-  private async loadInternal(onProgress?: (progress: number) => void) {
+  private async loadInternal(
+    kart: KartCatalogEntry,
+    generation: number,
+    onProgress?: (progress: number) => void,
+  ) {
+    const modelUrl = kart.modelUrl!;
+    const metaUrl = kart.metaUrl;
+    const animationsUrl = deriveKartAnimationsUrl(modelUrl);
+
     const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
+    if (generation !== this.loadGeneration) return;
+
+    let settled = false;
     const manager = new LoadingManager();
     manager.onProgress = (_url, loaded, total) => {
-      onProgress?.(total > 0 ? loaded / total : 0);
+      if (!settled && generation === this.loadGeneration) {
+        onProgress?.(total > 0 ? loaded / total : 0);
+      }
     };
     const loader = new GLTFLoader(manager);
-    const [kart, character, booster, wave, smoke] = await Promise.all([
-      loader.loadAsync(KART_URL),
-      loader.loadAsync(CHARACTER_URL),
-      loader.loadAsync("/assets/effects/default-booster.glb"),
-      loader.loadAsync("/assets/effects/default-wave.glb"),
-      new TextureLoader(manager).loadAsync("/assets/effects/exhaust.png"),
-    ]);
+    const textureLoader = new TextureLoader(manager);
 
-    const kartScene = this.prepareModel(kart, true);
-    const characterScene = this.prepareModel(character, false);
-    this.model.add(kartScene);
+    let kartGltf: GLTF | null = null;
+    let characterGltf: GLTF | null = null;
+    let boosterGltf: GLTF | null = null;
+    let waveGltf: GLTF | null = null;
+    let smokeTexture: Texture | null = null;
 
-    const rekart = kartScene.getObjectByName("ReKart");
-    const riderRoot = characterScene.getObjectByName("char_root");
-    // Both rigs use the kart's local Z-up axes. Mounting at the seat mesh
-    // origin drops the hands 0.349 units below their intended grip.
-    const riderMount = rekart?.children.find((child) => child.name === "Relement");
-    if (!rekart || !riderMount || !riderRoot) throw new Error("Cotton1/Dao rider attachment is missing");
-    riderMount.add(riderRoot);
-    this.rider = riderRoot;
-    this.mixer = new AnimationMixer(this.rider);
-    for (const name of Object.values(RIDER_CLIPS)) {
-      const clip = character.animations.find((animation) => animation.name === name);
-      if (!clip) continue;
-      const action = this.mixer.clipAction(clip);
-      action.weight = name === RIDER_CLIPS.forward ? 1 : 0;
-      this.riderActions.set(name, action);
+    const cleanupPendingAssets = () => {
+      if (kartGltf) disposeObjectTree(kartGltf.scene);
+      if (characterGltf) disposeObjectTree(characterGltf.scene);
+      if (boosterGltf) disposeObjectTree(boosterGltf.scene);
+      if (waveGltf) disposeObjectTree(waveGltf.scene);
+      smokeTexture?.dispose();
+    };
+
+    try {
+      const [meta, animationsData, loadedKart, loadedCharacter, loadedBooster, loadedWave, loadedSmoke] =
+        await Promise.all([
+          metaUrl ? fetchOptionalJson<KartMeta>(metaUrl, "kart_meta.json", kart.id, false) : Promise.resolve(null),
+          fetchOptionalJson<KartAnimationsData>(animationsUrl, "kart_animations.json", kart.id, true),
+          loader.loadAsync(modelUrl).catch((error: unknown) => {
+            const detail = error instanceof Error ? error.message : String(error);
+            throw new Error(`车辆 ${kart.id} 模型加载失败 (${modelUrl}): ${detail}`);
+          }),
+          kart.hideChar
+            ? Promise.resolve(null)
+            : loader.loadAsync(CHARACTER_URL).catch((error: unknown) => {
+                const detail = error instanceof Error ? error.message : String(error);
+                throw new Error(`车辆 ${kart.id} 车手模型加载失败 (${CHARACTER_URL}): ${detail}`);
+              }),
+          loader.loadAsync(BOOSTER_EFFECT_URL),
+          loader.loadAsync(WAVE_EFFECT_URL),
+          textureLoader.loadAsync(SMOKE_TEXTURE_URL),
+        ]);
+
+      kartGltf = loadedKart;
+      characterGltf = loadedCharacter;
+      boosterGltf = loadedBooster;
+      waveGltf = loadedWave;
+      smokeTexture = loadedSmoke;
+
+      if (generation !== this.loadGeneration) {
+        cleanupPendingAssets();
+        return;
+      }
+
+      const kartScene = this.prepareModel(kartGltf, true);
+      const rig = meta?.rig;
+      const warnings: string[] = [];
+
+      const rootName = rig && "root" in rig ? (rig.root ?? null) : "ReKart";
+      const rekartFound = rootName ? kartScene.getObjectByName(rootName) ?? null : null;
+      if (rootName && !rekartFound) {
+        warnings.push(`Root node "${rootName}" not found; using glTF scene root.`);
+      }
+      const rekart = rekartFound ?? kartScene;
+
+      this.model.add(kartScene);
+
+      const hideCharacter = Boolean(kart.hideChar || rig?.hideCharacter);
+      const riderMountName = rig && "riderMount" in rig ? (rig.riderMount ?? null) : "Relement";
+      if (!hideCharacter && characterGltf) {
+        const riderMount = findNode(rekart, kartScene, riderMountName);
+        const characterScene = this.prepareModel(characterGltf, false);
+        const riderRoot = characterScene.getObjectByName("char_root") ?? null;
+        if (riderMount && riderRoot) {
+          riderMount.add(riderRoot);
+          this.rider = riderRoot;
+          this.mixer = new AnimationMixer(this.rider);
+          for (const name of Object.values(RIDER_CLIPS)) {
+            const clip = characterGltf.animations.find((animation) => animation.name === name);
+            if (!clip) continue;
+            const action = this.mixer.clipAction(clip);
+            action.weight = name === RIDER_CLIPS.forward ? 1 : 0;
+            this.riderActions.set(name, action);
+          }
+          // Dispose any leftover unused siblings in characterScene outside riderRoot (normally none).
+          if (riderRoot !== characterScene) {
+            disposeObjectTree(characterScene);
+          }
+        } else {
+          warnings.push(
+            `Rider mount "${riderMountName ?? "(none)"}" or char_root missing; rider disabled.`,
+          );
+          disposeObjectTree(characterScene);
+        }
+      } else if (characterGltf) {
+        disposeObjectTree(characterGltf.scene);
+      }
+      characterGltf = null;
+
+      // Handle lookup (recursive)
+      const handleName = rig && "handle" in rig ? (rig.handle ?? null) : "handle";
+      const handleNode = findNode(rekart, kartScene, handleName);
+      this.handleTargets = collectMeshes(handleNode);
+      this.handle = this.handleTargets[0] ?? null;
+      if (handleName && !this.handle) {
+        warnings.push(`Handle node "${handleName}" missing; steering wheel visual disabled.`);
+      }
+
+      // Wheels lookup (recursive)
+      const wheelNames =
+        rig && "wheels" in rig
+          ? Array.isArray(rig.wheels)
+            ? rig.wheels.filter((name): name is string => typeof name === "string" && name.length > 0)
+            : []
+          : ["wheel0", "wheel1", "wheel2", "wheel3"];
+      this.wheels = wheelNames.map((name, index) => {
+        const mount = findNode(rekart, kartScene, name);
+        const meshes = collectMeshes(mount);
+        if (!mount || meshes.length === 0) {
+          warnings.push(`Wheel node "${name}" missing.`);
+          return null;
+        }
+        const localPos = computeLocalPositionInAncestor(mount, rekart);
+        const hasYOffset = Math.abs(localPos.y) > 1e-4;
+        const steers = hasYOffset ? localPos.y < 0 : index < 2;
+        const wheelMatch = /^wheel([0-3])$/i.exec(name);
+        const suspensionIndex = wheelMatch
+          ? Number(wheelMatch[1])
+          : hasYOffset
+            ? localPos.y < 0
+              ? localPos.x >= 0
+                ? 0
+                : 1
+              : localPos.x >= 0
+                ? 2
+                : 3
+            : index % 4;
+        return {
+          mount,
+          restHeight: mount.position.z,
+          mesh: meshes[0],
+          meshes,
+          isMountMesh: mount instanceof Mesh,
+          steers,
+          suspensionIndex,
+        };
+      });
+
+      const partMeshes = new Set<Mesh>();
+      for (const mesh of this.handleTargets) partMeshes.add(mesh);
+      for (const wheel of this.wheels) {
+        if (!wheel) continue;
+        for (const mesh of wheel.meshes) partMeshes.add(mesh);
+      }
+      for (const mesh of partMeshes) {
+        mesh.updateMatrix();
+        this.baseMatrices.set(mesh, mesh.matrix.clone());
+        mesh.matrixAutoUpdate = false;
+      }
+
+      // Exhaust ports: rig.ports (plus legacy cotton1 port0 fallback only)
+      const declaredPortNames =
+        rig && "ports" in rig
+          ? extractPortNames(rig.ports)
+          : kart.id === "cotton1"
+            ? ["port0"]
+            : [];
+      const candidatePortNames =
+        declaredPortNames.length === 0 && kart.id === "cotton1"
+          ? ["port0"]
+          : declaredPortNames;
+      const firePortNames = extractPortNames(rig?.firePorts);
+
+      const resolvedPorts: Object3D[] = [];
+      const seenPorts = new Set<Object3D>();
+      const resolvedPortNames: string[] = [];
+      for (const portName of candidatePortNames) {
+        const node = findNode(rekart, kartScene, portName);
+        if (node && !seenPorts.has(node)) {
+          seenPorts.add(node);
+          resolvedPorts.push(node);
+          resolvedPortNames.push(portName);
+        } else if (!node) {
+          warnings.push(`Exhaust port "${portName}" not found.`);
+        }
+      }
+
+      if (resolvedPorts.length > 0) {
+        this.exhaust = new KartExhaust(
+          resolvedPorts,
+          rekart,
+          boosterGltf,
+          waveGltf,
+          smokeTexture,
+          this.scene,
+          kartScene,
+        );
+        boosterGltf = null;
+        waveGltf = null;
+        smokeTexture = null;
+      } else {
+        const warning = `Kart "${kart.id}" has no valid exhaust ports; exhaust effects disabled.`;
+        warnings.push(warning);
+        console.warn(`[KartView] ${warning}`);
+        disposeObjectTree(boosterGltf.scene);
+        disposeObjectTree(waveGltf.scene);
+        smokeTexture.dispose();
+        boosterGltf = null;
+        waveGltf = null;
+        smokeTexture = null;
+      }
+
+      // Transform animator: applies f00 pose and visibility immediately on load.
+      this.kartAnimator = new KartAnimator(
+        kartScene,
+        kartGltf.animations,
+        meta,
+        animationsData,
+      );
+
+      if (!this.localTexturesLoaded) {
+        await Promise.all([
+          this.useLocalTexture("kart-shadow.png", this.shadow?.material as MeshBasicMaterial | undefined),
+          this.useLocalTexture("skidmark.png", this.trailMesh.material as MeshBasicMaterial, true),
+        ]);
+        if (generation !== this.loadGeneration) {
+          this.unloadKart();
+          return;
+        }
+        this.localTexturesLoaded = true;
+      }
+
+      this.currentKart = kart;
+      this.currentMeta = meta;
+      this.currentRigInfo = {
+        kartId: kart.id,
+        modelUrl,
+        metaUrl,
+        animationsUrl,
+        rootName,
+        riderMountName,
+        handleName,
+        wheelNames,
+        ports: resolvedPortNames,
+        firePorts: firePortNames,
+        hideCharacter,
+        linkCharacterId: kart.linkCharacterId ?? null,
+        hasRider: this.rider !== null,
+        hasHandle: this.handle !== null,
+        wheelCount: this.wheels.filter(Boolean).length,
+        portCount: resolvedPorts.length,
+        warnings,
+      };
+      this.loaded = true;
+      this.root.visible = true;
+      settled = true;
+      onProgress?.(1);
+    } catch (error) {
+      settled = true;
+      cleanupPendingAssets();
+      if (generation === this.loadGeneration) {
+        this.unloadKart();
+        if (error instanceof Error) {
+          const message = error.message.includes(kart.id)
+            ? error.message
+            : `车辆 ${kart.id} 加载失败 (${modelUrl}): ${error.message}`;
+          throw new Error(message);
+        }
+        throw new Error(`车辆 ${kart.id} 加载失败 (${modelUrl}): ${String(error)}`);
+      }
     }
-
-    const handleNode = rekart.children.find((child) => child.name === "handle");
-    this.handle = (handleNode?.children[0] as Mesh | undefined) ?? null;
-    this.wheels = ["wheel0", "wheel1", "wheel2", "wheel3"].map((name) => {
-      const mount = rekart.children.find((child) => child.name === name);
-      const mesh = mount?.children[0];
-      return mount && mesh instanceof Mesh ? { mount, restHeight: mount.position.z, mesh } : null;
-    });
-    for (const mesh of [this.handle, ...this.wheels.map((wheel) => wheel?.mesh)]) {
-      if (!mesh) continue;
-      mesh.updateMatrix();
-      this.baseMatrices.set(mesh, mesh.matrix.clone());
-      mesh.matrixAutoUpdate = false;
-    }
-
-    const exhaustPort = kartScene.getObjectByName("port0");
-    if (!exhaustPort) throw new Error("Cotton1 exhaust attachment is missing");
-    this.exhaust = new KartExhaust(exhaustPort, rekart, booster, wave, smoke, this.scene);
-    await Promise.all([
-      this.useLocalTexture("kart-shadow.png", this.shadow?.material as MeshBasicMaterial | undefined),
-      this.useLocalTexture("skidmark.png", this.trailMesh.material as MeshBasicMaterial, true),
-    ]);
-    this.loaded = true;
-    this.root.visible = true;
-    onProgress?.(1);
   }
 
-  update(state: VehicleState, dt: number, sample: RouteSample, steer = 0,
-    groundHeight?: (x: number, y: number, z: number) => number | null, snap = false) {
+  update(
+    state: VehicleState,
+    dt: number,
+    sample: RouteSample,
+    steer = 0,
+    groundHeight?: (x: number, y: number, z: number) => number | null,
+    snap = false,
+  ) {
     if (!this.loaded) {
       return;
     }
@@ -195,8 +605,10 @@ export class KartView {
     this.bodyBasis.makeBasis(this.bodyXAxis, this.roadNormal, this.bodyForward);
     this.root.quaternion.setFromRotationMatrix(this.bodyBasis);
 
-    const targetRoll = suspension?.grounded === false ? 0 :
-      Math.max(-0.11, Math.min(0.11, -state.lateralSpeed * 0.009));
+    const targetRoll =
+      suspension?.grounded === false
+        ? 0
+        : Math.max(-0.11, Math.min(0.11, -state.lateralSpeed * 0.009));
     this.roll = snap ? targetRoll : this.roll + (targetRoll - this.roll) * (1 - Math.exp(-8 * dt));
     this.model.rotation.x = -(suspension?.pitch ?? 0);
     this.model.rotation.z = this.roll + (suspension?.roll ?? 0);
@@ -216,6 +628,7 @@ export class KartView {
     const rollSpeed = Math.max(Math.abs(state.speed), state.drifting ? state.planarSpeed : 0);
     this.wheelSpin = (this.wheelSpin + rollSpeed * dt * 3.2) % (Math.PI * 2);
     this.updateSteeringParts(state, steer, dt, snap);
+    this.kartAnimator?.update(state.boosting, dt, snap);
 
     this.updateExhaust(state, dt);
     this.updateTrail(state, groundHeight);
@@ -234,6 +647,7 @@ export class KartView {
       this.updateRider(state, steer, dt, false);
     }
     this.updateSteeringParts(state, steer, dt, false);
+    this.kartAnimator?.update(state.boosting, dt, false);
     this.updateExhaust(state, dt);
   }
 
@@ -243,16 +657,28 @@ export class KartView {
       : this.visualSteer + (steer - this.visualSteer) * (1 - Math.exp(-20 * dt));
     const steerRotation = new Matrix4().makeRotationZ(-this.visualSteer * 0.62);
     const spinRotation = new Matrix4().makeRotationX(this.wheelSpin);
-    if (this.handle) {
-      this.applyPartRotation(this.handle, steerRotation);
+    for (const mesh of this.handleTargets) {
+      this.applyPartRotation(mesh, steerRotation);
     }
     const suspension = state.suspension;
-    this.wheels.forEach((wheel, index) => {
-      if (!wheel) return;
-      const rotation = index < 2 ? steerRotation.clone().multiply(spinRotation) : spinRotation;
-      wheel.mount.position.z = wheel.restHeight + (suspension?.travel[index] ?? 0);
-      this.applyPartRotation(wheel.mesh, rotation);
-    });
+    for (const wheel of this.wheels) {
+      if (!wheel) continue;
+      const rotation = wheel.steers ? steerRotation.clone().multiply(spinRotation) : spinRotation;
+      const travel = suspension?.travel[wheel.suspensionIndex] ?? 0;
+      if (wheel.isMountMesh) {
+        const base = this.baseMatrices.get(wheel.mesh);
+        if (base) {
+          wheel.mesh.matrix.copy(base).multiply(rotation);
+          wheel.mesh.matrix.elements[14] = base.elements[14] + travel;
+          wheel.mesh.matrixWorldNeedsUpdate = true;
+        }
+      } else {
+        wheel.mount.position.z = wheel.restHeight + travel;
+        for (const mesh of wheel.meshes) {
+          this.applyPartRotation(mesh, rotation);
+        }
+      }
+    }
   }
 
   updateExhaust(state: VehicleState, dt: number) {
@@ -261,6 +687,7 @@ export class KartView {
 
   resetTrail() {
     this.exhaust?.reset();
+    this.kartAnimator?.reset();
     this.trailStarted = false;
     this.trailVertexCount = 0;
     this.trailCursor = 0;
@@ -275,19 +702,21 @@ export class KartView {
   }
 
   private updateRider(state: VehicleState, steer: number, dt: number, snap = false) {
+    if (!this.mixer || !this.rider) return;
     let clip = RIDER_CLIPS.forward;
     const reversing =
       !state.drifting &&
       state.speed < -0.5 &&
       Math.abs(state.speed) > Math.abs(state.lateralSpeed);
     if (reversing) {
-      const keepLeft = steer === 0 && this.activeRiderAction?.getClip().name === RIDER_CLIPS.lookBackLeft;
+      const keepLeft =
+        steer === 0 && this.activeRiderAction?.getClip().name === RIDER_CLIPS.lookBackLeft;
       clip = steer < 0 || keepLeft ? RIDER_CLIPS.lookBackLeft : RIDER_CLIPS.lookBackRight;
     } else if (!state.drifting && steer !== 0) {
       clip = steer < 0 ? RIDER_CLIPS.steerLeft : RIDER_CLIPS.steerRight;
     }
     const next = this.riderActions.get(clip) ?? this.riderActions.get(RIDER_CLIPS.forward);
-    if (!next || !this.mixer) return;
+    if (!next) return;
 
     if (next !== this.activeRiderAction || snap) {
       next.reset().play();
@@ -307,7 +736,49 @@ export class KartView {
     this.mixer.update(dt);
   }
 
+  unloadKart() {
+    this.kartAnimator?.dispose();
+    this.kartAnimator = null;
+    if (this.mixer) {
+      this.mixer.stopAllAction();
+      if (this.rider) {
+        this.mixer.uncacheRoot(this.rider);
+      }
+    }
+    this.mixer = null;
+    this.rider = null;
+    this.riderActions.clear();
+    this.activeRiderAction = null;
+
+    this.exhaust?.dispose();
+    this.exhaust = null;
+
+    this.handle = null;
+    this.handleTargets = [];
+    this.wheels = [];
+    this.baseMatrices.clear();
+
+    for (const child of [...this.model.children]) {
+      this.model.remove(child);
+      disposeObjectTree(child);
+    }
+
+    this.loaded = false;
+    this.currentKart = null;
+    this.currentMeta = null;
+    this.currentRigInfo = null;
+    this.root.visible = false;
+    if (this.shadow) this.shadow.visible = false;
+    this.trailStarted = false;
+    this.trailVertexCount = 0;
+    this.trailCursor = 0;
+    this.trailDistance = 0;
+    this.trailGeometry.setDrawRange(0, 0);
+  }
+
   dispose() {
+    this.loadGeneration += 1;
+    this.unloadKart();
     this.scene.remove(this.root);
     this.scene.remove(this.trailMesh);
     if (this.shadow) {
@@ -321,17 +792,6 @@ export class KartView {
     const trailMaterial = this.trailMesh.material as MeshBasicMaterial;
     trailMaterial.map?.dispose();
     trailMaterial.dispose();
-    this.exhaust?.dispose();
-    this.root.traverse((object) => {
-      if (object instanceof Mesh) {
-        object.geometry.dispose();
-        const materials = Array.isArray(object.material) ? object.material : [object.material];
-        for (const material of materials) {
-          if (material instanceof MeshBasicMaterial && material.map) material.map.dispose();
-          material.dispose();
-        }
-      }
-    });
   }
 
   private prepareModel(gltf: GLTF, isKart: boolean) {
@@ -424,15 +884,20 @@ export class KartView {
     material.needsUpdate = true;
   }
 
-  private updateTrail(state: VehicleState, groundHeight?: (x: number, y: number, z: number) => number | null) {
+  private updateTrail(
+    state: VehicleState,
+    groundHeight?: (x: number, y: number, z: number) => number | null,
+  ) {
     if (!state.drifting || state.suspension?.grounded === false || state.planarSpeed < 4) {
       this.trailStarted = false;
       return;
     }
 
     for (const [index, edge] of REAR_TIRE_EDGES.entries()) {
-      const tread = this.currentTread[index].set(edge, 0, -0.50)
-        .applyQuaternion(this.root.quaternion).add(this.root.position);
+      const tread = this.currentTread[index]
+        .set(edge, 0, -0.5)
+        .applyQuaternion(this.root.quaternion)
+        .add(this.root.position);
       if (groundHeight) {
         const height = groundHeight(tread.x, state.y, tread.z);
         if (height === null) {

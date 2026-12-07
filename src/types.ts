@@ -90,3 +90,105 @@ export interface TrackRecord {
 }
 
 export type RacePhase = "menu" | "loading" | "countdown" | "racing" | "paused" | "finished";
+
+export type KartCatalogStatus =
+  | "exported"
+  | "assets_only"
+  | "missing_model"
+  | "unsupported";
+
+export interface KartCatalogEntry {
+  id: string;
+  name: string;
+  displayName: string;
+  itemId: number | null;
+  status: KartCatalogStatus;
+  reason: string | null;
+  grade: number | null;
+  engineGrade: number | null;
+  kartType: number | null;
+  subCat: number | null;
+  orgColorId: number | null;
+  baseKart: string | null;
+  addonId: string | null;
+  hideChar: boolean;
+  linkCharacterId: string | number | null;
+  modelUrl: string | null;
+  metaUrl: string | null;
+}
+
+export interface KartCatalogStats {
+  catalog: number;
+  exported: number;
+  missingModel: number;
+  assetsOnly: number;
+}
+
+export interface KartCatalog {
+  version: number;
+  source: string;
+  stats: KartCatalogStats;
+  karts: KartCatalogEntry[];
+}
+
+export interface KartPortSpec {
+  name: string;
+  kind?: string;
+}
+
+export interface KartRigMeta {
+  root?: string | null;
+  riderMount?: string | null;
+  handle?: string | null;
+  wheels?: Array<string | null>;
+  ports?: Array<KartPortSpec | string>;
+  firePorts?: Array<KartPortSpec | string>;
+  hideCharacter?: boolean;
+}
+
+export interface KartTransformStates {
+  idle?: string | null;
+  transformIn?: string | null;
+  boost?: string | null;
+  transformOut?: string | null;
+}
+
+export interface KartTransformMeta {
+  enabled?: boolean;
+  accelFactor?: number;
+  timeMs?: number;
+  states?: KartTransformStates;
+}
+
+export interface KartMeta {
+  version?: number;
+  id?: string;
+  name?: string;
+  source?: unknown;
+  rig?: KartRigMeta;
+  transform?: KartTransformMeta;
+  animations?: string[];
+  parameters?: Record<string, unknown>;
+}
+
+export interface KartVisibilityKey {
+  t: number;
+  visible: boolean;
+}
+
+export interface KartVisibilityTrack {
+  node: string;
+  keys: KartVisibilityKey[];
+}
+
+export interface KartSequenceAnimation {
+  durationMs: number;
+  visibility?: KartVisibilityTrack[];
+}
+
+export interface KartAnimationsData {
+  version?: number;
+  sequences?: Record<string, KartSequenceAnimation>;
+}
+
+export type KartTransformState = "idle" | "transformIn" | "boost" | "transformOut";
