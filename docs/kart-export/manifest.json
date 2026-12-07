@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "source": "GF3044 DataPack2 + etc_/itemTable.kml",
+  "partial": true,
+  "stats": {
+    "catalog": 5,
+    "exported": 5,
+    "missingModel": 0,
+    "assetsOnly": 0,
+    "unsupported": 0
+  },
+  "summary": {
+    "directModels": 5,
+    "inheritedAddModelFolder": 0,
+    "withAnimations": 3,
+    "withTransformBooster": 3,
+    "withExtraClipsF04F06": 1,
+    "boundPrsChannels": 96,
+    "unboundPrsChannels": 0,
+    "boundVisChannels": 93,
+    "unboundVisChannels": 0,
+    "failures": []
+  },
+  "karts": {
+    "cotton1": {
+      "status": "exported",
+      "inCatalog": true,
+      "itemId": 11,
+      "allItemIds": [
+        11
+      ],
+      "displayName": "棉花糖 C1",
+      "modelSource": "direct",
+      "reason": null,
+      "hasAssetDir": true,
+      "signature": "f6a92bae31621069",
+      "stats": {
+        "nodes": 15,
+        "meshes": 6,
+        "gltfAnimations": [],
+        "visibilitySequences": [],
+        "extraClips": [],
+        "boundPrsChannels": 0,
+        "unboundPrsChannels": 0,
+        "boundVisChannels": 0,
+        "unboundVisChannels": 0,
+        "unboundDetails": [],
+        "bodyTextureSha256": "08bdec41370dfef6c683a24f84924ac449dc3cb977c34576635ae39a297c456d",
+        "shadowTextureSha256": "727bf170b82724e275cac5e8f0580a8218a0fb2a9f3f1fafe1728e9a9a8a6e90",
+        "extraTextureCount": 0,
+        "binBytes": 43632
+      }
+    },
+    "megabox1": {
+      "status": "exported",
+      "inCatalog": true,
+      "itemId": 61,
+      "allItemIds": [
+        61
+      ],
+      "displayName": "megabox1",
+      "modelSource": "direct",
+      "reason": null,
+      "hasAssetDir": true,
+      "signature": "20ec1384231491f8",
+      "stats": {
+        "nodes": 16,
+        "meshes": 6,
+        "gltfAnimations": [],
+        "visibilitySequences": [],
+        "extraClips": [],
+        "boundPrsChannels": 0,
+        "unboundPrsChannels": 0,
+        "boundVisChannels": 0,
+        "unboundVisChannels": 0,
+        "unboundDetails": [],
+        "bodyTextureSha256": "ae29c8b025cfe46e5ee1b2b7a21dea9dd2bde45cf18e8201437a9974f74c22cd",
+        "shadowTextureSha256": "f42d31a531b830f3e292c3be9a164cca31deae7684aef199f68a8b0dd62eb3b7",
+        "extraTextureCount": 0,
+        "binBytes": 112644
+      }
+    },
+    "bike1": {
+      "status": "exported",
+      "inCatalog": true,
+      "itemId": 146,
+      "allItemIds": [
+        146
+      ],
+      "displayName": "bike1",
+      "modelSource": "direct",
+      "reason": null,
+      "hasAssetDir": true,
+      "signature": "4f1ab85e7eabb15a",
+      "stats": {
+        "nodes": 61,
+        "meshes": 21,
+        "gltfAnimations": [
+          "f00",
+          "f01",
+          "f02",
+          "f03"
+        ],
+        "visibilitySequences": [
+          "f00",
+          "f01",
+          "f02",
+          "f03"
+        ],
+        "extraClips": [],
+        "boundPrsChannels": 56,
+        "unboundPrsChannels": 0,
+        "boundVisChannels": 24,
+        "unboundVisChannels": 0,
+        "unboundDetails": [],
+        "bodyTextureSha256": "e0deda0bddf57fbd7033fca6c046edbdb9ffc634ac0732722b2622bb70e29125",
+        "shadowTextureSha256": "9e720e7cb569882ad1f712e2efd3e9027ca305986ef6c74e8b343549c01aa78b",
+        "extraTextureCount": 0,
+        "binBytes": 155368
+      }
+    },
+    "cotton19": {
+      "status": "exported",
+      "inCatalog": true,
+      "itemId": 624,
+      "allItemIds": [
+        624
+      ],
+      "displayName": "New棉花糖",
+      "modelSource": "direct",
+      "reason": null,
+      "hasAssetDir": true,
+      "signature": "1cdcd37913fc768b",
+      "stats": {
+        "nodes": 56,
+        "meshes": 17,
+        "gltfAnimations": [
+          "f01",
+          "f03"
+        ],
+        "visibilitySequences": [
+          "f00",
+          "f01",
+          "f02",
+          "f03"
+        ],
+        "extraClips": [],
+        "boundPrsChannels": 16,
+        "unboundPrsChannels": 0,
+        "boundVisChannels": 20,
+        "unboundVisChannels": 0,
+        "unboundDetails": [],
+        "bodyTextureSha256": "8ae9ee8e813bda9c9c6aff06721abb68f598c08a12089eab2ee3dca7cffc0ccd",
+        "shadowTextureSha256": "cb28b9d5dcc2468005e112a0c83ef7d98e061e0f642ee5c363bcfff9b153349b",
+        "extraTextureCount": 1,
+        "binBytes": 218056
+      }
+    },
+    "GstormXUN": {
+      "status": "exported",
+      "inCatalog": true,
+      "itemId": 1602,
+      "allItemIds": [
+        1602
+      ],
+      "displayName": "Gstorm 迅",
+      "modelSource": "direct",
+      "reason": null,
+      "hasAssetDir": true,
+      "signature": "c045b1c5821b5e1f",
+      "stats": {
+        "nodes": 66,
+        "meshes": 19,
+        "gltfAnimations": [
+          "f01",
+          "f03",
+          "f04",
+          "f05",
+          "f06"
+        ],
+        "visibilitySequences": [
+          "f00",
+          "f01",
+          "f02",
+          "f03",
+          "f04",
+          "f05",
+          "f06"
+        ],
+        "extraClips": [
+          "f04",
+          "f05",
+          "f06"
+        ],
+        "boundPrsChannels": 24,
+        "unboundPrsChannels": 0,
+        "boundVisChannels": 49,
+        "unboundVisChannels": 0,
+        "unboundDetails": [],
+        "bodyTextureSha256": "c86cf2a0d307fab9b958775e8fe0d9b06e28287ad16a6fae183a37eb0b29bd4c",
+        "shadowTextureSha256": "261873cad3a4730e9bc756624f74445e5103ecf78ab9f3eba33ec9f1e4e74217",
+        "extraTextureCount": 0,
+        "binBytes": 307768
+      }
+    }
+  }
+}
