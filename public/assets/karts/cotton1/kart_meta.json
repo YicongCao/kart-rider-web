@@ -1,1 +1,45 @@
-{"source": "unpacked/DataPack2_00007/kart_/cotton1/model.1s", "roads": [], "minimap": null, "start": null}
+{
+  "version": 1,
+  "id": "cotton1",
+  "name": "cotton1",
+  "source": {
+    "pack": "DataPack2_00007.rho5",
+    "path": "kart_/cotton1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/08bdec41370dfef6c683a24f84924ac449dc3cb977c34576635ae39a297c456d.png",
+    "shadow": "/assets/karts/textures/727bf170b82724e275cac5e8f0580a8218a0fb2a9f3f1fafe1728e9a9a8a6e90.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 50.0,
+    "DescStability": 30,
+    "ForwardAccelForce": 10.0
+  }
+}
