@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "id": "xyy3",
+  "name": "xyy3",
+  "source": {
+    "pack": "DataPack2_00017.rho5",
+    "path": "kart_/xyy3"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1b3",
+        "kind": "port"
+      },
+      {
+        "name": "mod1b4",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1b3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b4",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b2",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.68,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/76eb544bd22cd2050f285d3e48c0c17a554fa1e0f167f45a5ac6676812f83fa7.png",
+    "shadow": "/assets/karts/textures/f8e6d4f8cbe0d2227cb1ed4331d0944f6311f4e70ac2d0461a8b561b5b61f00a.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType2": "cotton6",
+    "BoosterType3": "cotton6",
+    "BoosterType4": "zero5",
+    "BoosterType5": "zero5",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.065,
+    "DescBalance": 37,
+    "DescCornering": 1,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.2,
+    "DescStability": 38,
+    "DragFactor": -0.074,
+    "DriftEscapeForce": 800,
+    "EngineSound": "cotton7",
+    "FirePort0": "mod1b3",
+    "FirePort1": "mod1b4",
+    "FirePort2": "mod1b1",
+    "FirePort3": "mod1b2",
+    "ForwardAccelForce": 143.0,
+    "Port0": "mod1b3",
+    "Port1": "mod1b4",
+    "StartBoosterTimeSpeed": 1200,
+    "StartForwardAccelFactorSpeed": 1.2,
+    "SteerConstraint": 2.3,
+    "TachometerName": "pylon",
+    "TachometerType": "Tacho1",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.3,
+    "TransAccelFactor": 1.68,
+    "TransformTime": 700,
+    "UseTransformBooster": true
+  }
+}

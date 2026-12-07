@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "id": "taiwan2",
+  "name": "taiwan2",
+  "source": {
+    "pack": "DataPack2_00016.rho5",
+    "path": "kart_/taiwan2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1c1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1c2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/80e145069da73ea047389bb6ee179ed19fb0391bbcc6638ca684e501d74609d5.png",
+    "shadow": "/assets/karts/textures/92f6cb808d69466df3e26fd4d50de9f659c048ce3d54f84c7e486f89734f0980.png",
+    "extras": {
+      "bear.png": "/assets/karts/textures/4623aa847eeeacbe9e1abcda1dd43b66b296b29473097cb2df0ef7809c18af07.png",
+      "hawk.png": "/assets/karts/textures/1d8dee1de7c5b6e12f34f49d6db1de0839a3a627c1f908f9137cb1e126567a93.png",
+      "ironmen.png": "/assets/karts/textures/4361b6408d6e1249c88ca68258d8705a55cf97c90304b4a24dd33899236c3b78.png",
+      "spider.png": "/assets/karts/textures/23d4d2a7d74f2f7d73283f2506ee2b7ab6e7190fee294cfb827b9f24b23ca764.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType2": "zero5",
+    "CornerDrawFactor": 0.063,
+    "DragFactor": -0.067,
+    "DriftEscapeForce": 850,
+    "EngineSound": "cotton6",
+    "EnvMap": true,
+    "FirePort0": "mod1a1",
+    "FirePort1": "mod1a2",
+    "FirePort2": "mod1a3",
+    "ForwardAccelForce": 145.0,
+    "Port0": "mod1c1",
+    "Port1": "mod1c2",
+    "SteerConstraint": 2.35,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.3,
+    "UseTransformBooster": true
+  }
+}

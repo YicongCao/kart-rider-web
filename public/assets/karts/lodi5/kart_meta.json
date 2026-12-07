@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "id": "lodi5",
+  "name": "lodi5",
+  "source": {
+    "pack": "DataPack2_00010.rho5",
+    "path": "kart_/lodi5"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1c1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1c2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1d1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1d2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.62,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/84dd029b12900a3c5b4eeb5b20c84f607f54dfbb9bab83cae6b024b4c364f507.png",
+    "shadow": "/assets/karts/textures/2e746ad1ac906be6f738276f4f20b4f591abaa2499e05471291cd02a5135ae50.png",
+    "extras": {
+      "infernal_devileye.png": "/assets/karts/textures/b77b9b7152d6d220be29a968cad1243e7e33b3a2c7893e24925cfbf3bbff820b.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.06,
+    "DescBalance": 40,
+    "DescCornering": 7,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1,
+    "DescStability": 30,
+    "DragFactor": -0.05,
+    "DriftEscapeForce": 600,
+    "EngineSound": "lodi4",
+    "EnvMap": true,
+    "FirePort0": "mod1d1",
+    "FirePort1": "mod1d2",
+    "FirePort2": "mod1a1",
+    "FirePort3": "mod1a2",
+    "FirePort4": "mod1a3",
+    "FirePort5": "mod1a4",
+    "ForwardAccelForce": 120.0,
+    "Port0": "mod1c1",
+    "Port1": "mod1c2",
+    "SteerConstraint": 2.2,
+    "TachometerName": "pylon",
+    "TachometerType": "Tacho1",
+    "TransAccelFactor": 1.62,
+    "UseTransformBooster": true
+  }
+}

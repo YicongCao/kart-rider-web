@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "id": "dimenter1",
+  "name": "dimenter1",
+  "source": {
+    "pack": "DataPack2_00008.rho5",
+    "path": "kart_/dimenter1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2a",
+        "kind": "port"
+      },
+      {
+        "name": "mod2b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2c",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2d1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2d2",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.62,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/d643d6d8d1392115e8814d0a2acf5840e5d521c8ab58a7409e098c6d4bf795e4.png",
+    "shadow": "/assets/karts/textures/4715c7d96147320942735f2c3b08d15e14a77189fc6505b8617927a495b76ba4.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "dimenter1",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.062,
+    "DescStability": 25,
+    "DragFactor": -0.071,
+    "DriftEscapeForce": 600,
+    "EngineSound": "dimenter1",
+    "EnvMap": true,
+    "FirePort0": "mod2c",
+    "FirePort1": "mod2d1",
+    "FirePort2": "mod2d2",
+    "ForwardAccelForce": 140.0,
+    "Port0": "mod2a",
+    "Port1": "mod2b",
+    "SteerConstraint": 2.1,
+    "TransAccelFactor": 1.62,
+    "UseTransformBooster": true
+  }
+}

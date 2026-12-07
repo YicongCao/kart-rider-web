@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "id": "superJuniorT1",
+  "name": "superJuniorT1",
+  "source": {
+    "pack": "DataPack2_00016.rho5",
+    "path": "kart_/superJuniorT1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod3a",
+        "kind": "port"
+      },
+      {
+        "name": "mod3b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2c",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2d",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/b879783ecdd0040fa452d5743e32ab40b76180b783d4c7b2146050aabd1365f5.png",
+    "shadow": "/assets/karts/textures/ec95def7e2b6fca0e39fd3b5073a3eccbad51619f29bdec3102d68af9aaa3b67.png",
+    "extras": {
+      "강인.png": "/assets/karts/textures/c1769220c635e8e706c5a8a27a0896fc89a3e0ae45822a56d2f9184cbea7cc59.png",
+      "성민.png": "/assets/karts/textures/a9ea545b839c1e5036ee4ab7c6ef90ce76a4aaaaefa574474e2db704edd42c65.png",
+      "신동.png": "/assets/karts/textures/5f33a86c24c6e8d9321fcac4904a5b8854ea4f58407eb8d274848066211caa10.png",
+      "은혁.png": "/assets/karts/textures/689e63bc37b142643ed01c299313bf501d1d83e8eee32b33e879413f3de92ee4.png",
+      "이특.png": "/assets/karts/textures/4a8d4ce1af603261cb1eea5cde1d39a3f1aa4dbd376411febf203ce229d686ca.png",
+      "희철.png": "/assets/karts/textures/c6ce7726b837aa97533ef70032e8e78ca1fc3cdf9c1d5e944fc01640219c7d23.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 110.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.065,
+    "DescBalance": 30,
+    "DescCornering": 2,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 35,
+    "DragFactor": -0.07,
+    "DriftEscapeForce": 400,
+    "EngineSound": "cotton6",
+    "EnvMap": true,
+    "FirePort0": "mod2a",
+    "FirePort1": "mod2b",
+    "FirePort2": "mod2c",
+    "FirePort3": "mod2d",
+    "ForwardAccelForce": 135.0,
+    "Port0": "mod3a",
+    "Port1": "mod3b",
+    "SteerConstraint": 2.1
+  }
+}

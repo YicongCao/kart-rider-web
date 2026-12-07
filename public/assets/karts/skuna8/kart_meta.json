@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "id": "skuna8",
+  "name": "skuna8",
+  "source": {
+    "pack": "DataPack2_00015.rho5",
+    "path": "kart_/skuna8"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a4",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a3",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/96d6bc2831922a2249daf2344370f9341ebe1aa00756cbf85f6fdb3c26cf6164.png",
+    "shadow": "/assets/karts/textures/4a8a2621f0310a52714c5599d7b69c849f2af59e9d6396c65fad7d736924f865.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "8soon",
+    "BoosterType0": "8soon",
+    "BoosterType1": "8soon",
+    "BoosterType2": "8sub",
+    "BoosterType3": "8sub",
+    "BoosterType4": "8main",
+    "CornerDrawFactor": 0.065,
+    "DragFactor": -0.067,
+    "DriftEscapeForce": 800,
+    "EngineSound": "lodi4",
+    "FirePort0": "mod1a1",
+    "FirePort1": "mod1a2",
+    "FirePort2": "mod1b",
+    "ForwardAccelForce": 130.0,
+    "Port0": "mod1a4",
+    "Port1": "mod1a3",
+    "SteerConstraint": 2.4,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "UseTransformBooster": true
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "id": "taegeukV1",
+  "name": "taegeukV1",
+  "source": {
+    "pack": "DataPack2_00004.rho5",
+    "path": "kart_/taegeukV1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a3",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a4",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1d2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1d1",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": 1.842,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03",
+    "f04",
+    "f05",
+    "f06"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/15738b6ae3ff2b67f51fd788a2963a0a477ab125bbf5dc214d4da8cc2c2c1a81.png",
+    "shadow": "/assets/karts/textures/ad5c5da4fe362b21c227ecd56eb0d0281a1974c572fadf07666b989cd625d0e1.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostBlurColor": "255 0 138 255",
+    "BoosterType": "11soon",
+    "BoosterType0": "11soon",
+    "BoosterType1": "11soon",
+    "BoosterType2": "11main1",
+    "BoosterType3": "11sub",
+    "BoosterType4": "11sub",
+    "BoosterType5": "11main2",
+    "CornerDrawFactor": 0.064,
+    "DescBalance": 48,
+    "DescCornering": 7,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.35,
+    "DescStability": 50,
+    "DragFactor": -0.0768,
+    "DriftEscapeForce": 1500,
+    "DriftGaguePreservePercent": 0.5,
+    "DriftLeanFactor": -0.005,
+    "DriftMaxGauge": -500,
+    "FirePort0": "mod1d2",
+    "FirePort1": "mod1a1",
+    "FirePort2": "mod1a2",
+    "FirePort3": "mod1d1",
+    "ForwardAccelForce": 147,
+    "NormalBoosterTime": -100,
+    "Port0": "mod1a3",
+    "Port1": "mod1a4",
+    "StartBoosterTimeSpeed": 1500,
+    "StartForwardAccelFactorSpeed": 1.65,
+    "SteerConstraint": 3,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -200,
+    "TransAccelFactor": 1.842,
+    "TransformTime": 700,
+    "antiCollideBalance": 0.92,
+    "autoChargeLowSpeed": 100,
+    "chargeBoostBySpeed": 300,
+    "draftMulAccelFactor": 1.15,
+    "draftTick": 2000,
+    "driftBoostMulAccelFactor": 1.15,
+    "driftBoostTick": 500
+  }
+}

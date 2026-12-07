@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "turtle3",
+  "name": "turtle3",
+  "source": {
+    "pack": "DataPack2_00016.rho5",
+    "path": "kart_/turtle3"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/d69c5e33a7c7b9ad2abf2f1cca6237b1c4a03ecd9bb02bdc96abfd86417212e7.png",
+    "shadow": "/assets/karts/textures/9806992d0149a63e629c10397197d7fa409428511709e676d6d8fb8c954117b9.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 80.0,
+    "BoosterBlur": true,
+    "BoosterType": "coke1",
+    "CornerDrawFactor": 0.047,
+    "DragFactor": -0.051,
+    "DriftEscapeForce": 150,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 80.0,
+    "SteerConstraint": 1.65
+  }
+}

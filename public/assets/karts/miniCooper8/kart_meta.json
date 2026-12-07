@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "id": "miniCooper8",
+  "name": "miniCooper8",
+  "source": {
+    "pack": "DataPack2_00011.rho5",
+    "path": "kart_/miniCooper8"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b2",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.62,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/dd8f8c5242a7cb9f09d03c5cdb6a4dc33b75c7e27620d98e679e6e40841ec652.png",
+    "shadow": "/assets/karts/textures/c469e300436df78c20a1d0a2f32e1c7e396462fd5c297c034fa64f6438191435.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.062,
+    "DescBalance": 35,
+    "DescCornering": 4,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1,
+    "DescStability": 33,
+    "DragFactor": -0.0725,
+    "DriftEscapeForce": 600,
+    "EngineSound": "minicooper2",
+    "EnvMap": true,
+    "FirePort0": "mod1b1",
+    "FirePort1": "mod1b2",
+    "ForwardAccelForce": 145.0,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "SteerConstraint": 2.3,
+    "TransAccelFactor": 1.62,
+    "UseTransformBooster": true
+  }
+}

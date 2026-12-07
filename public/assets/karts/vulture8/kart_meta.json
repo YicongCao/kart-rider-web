@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "id": "vulture8",
+  "name": "vulture8",
+  "source": {
+    "pack": "DataPack2_00017.rho5",
+    "path": "kart_/vulture8",
+    "modelPath": "kart_/vulture"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1c1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1c2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.77,
+    "timeMs": 100,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/59a70f3e00472af3850237ae26ba0f8620c5f9c73aa5a936b4ec795ea6c1afde.png",
+    "shadow": "/assets/karts/textures/11e373d2b405614d83ba97863c235f233cef7b9fb5e6bc4fb5e1b63f73723ff4.png",
+    "extras": {
+      "2.png": "/assets/karts/textures/e22cd1f9799c57dade53e045683e6cd9320234034b5b70f3d16f1cca631d2241.png",
+      "t012.png": "/assets/karts/textures/d0cdead3a974d33d0b0a40aca3f53016df53286981c49fcd33240c5e5dec3599.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "8soon",
+    "BoosterType0": "8soon",
+    "BoosterType1": "8soon",
+    "BoosterType2": "8main",
+    "BoosterType3": "8sub",
+    "BoosterType4": "8sub",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.073,
+    "DescBalance": 45,
+    "DescCornering": 9,
+    "DescEnchantCap": 31,
+    "DescEngineGrade": 1.25,
+    "DescStability": 40,
+    "DragFactor": -0.078,
+    "DriftEscapeForce": 1600,
+    "DriftGaguePreservePercent": 0.5,
+    "DriftMaxGauge": -430,
+    "EngineSound": "cotton8",
+    "EnvMap": true,
+    "FirePort0": "mod1a1",
+    "FirePort1": "mod1a2",
+    "FirePort2": "mod1a3",
+    "ForwardAccelForce": 146.0,
+    "NormalBoosterTime": -70,
+    "Port0": "mod1c1",
+    "Port1": "mod1c2",
+    "StartBoosterTimeSpeed": 1300,
+    "StartForwardAccelFactorSpeed": 1.7,
+    "SteerConstraint": 2.8,
+    "TachometerName": "ht",
+    "TachometerType": "Tacho1",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -200,
+    "TransAccelFactor": 1.77,
+    "TransformTime": 100,
+    "UseTransformBooster": true,
+    "WaveEffect": true,
+    "addModelFolder": "vulture",
+    "boostGaugeName": "ht",
+    "defaultSocket": 3,
+    "itemSlotName": "ht",
+    "secondColor": "255 0 0 0",
+    "secondHighColor": "255 100 100 100"
+  }
+}

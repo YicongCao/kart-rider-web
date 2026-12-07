@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "dragon1",
+  "name": "dragon1",
+  "source": {
+    "pack": "DataPack2_00008.rho5",
+    "path": "kart_/dragon1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/5a260b64972189a8fb4226c4016280d6d96e28bd22e6851b34994b94cdb14d6e.png",
+    "shadow": "/assets/karts/textures/fd4307eeb9e4da97229301933b266540c8f115b022eec3a2d4e75dcfb0e7655b.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 80.0,
+    "CornerDrawFactor": 0.037,
+    "DragFactor": -0.045,
+    "DriftEscapeForce": 150,
+    "ForwardAccelForce": 70.0,
+    "SteerConstraint": 1.125
+  }
+}

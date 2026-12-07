@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "school4",
+  "name": "school4",
+  "source": {
+    "pack": "DataPack2_00014.rho5",
+    "path": "kart_/school4"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/a593632e4770b7f2a55763160ddb01c38265a8639f86d382e76b786ad1cbc91c.png",
+    "shadow": "/assets/karts/textures/173e3510d00389dba424a2c17386b46ba73712617399a495a553d5fb1653e318.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 85.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.042,
+    "DragFactor": -0.046,
+    "DriftEscapeForce": 170,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 85.0,
+    "SteerConstraint": 1.2
+  }
+}

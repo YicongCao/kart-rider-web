@@ -11,6 +11,7 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 | `public/assets/tracks/desert/` | `track_desert_R01` | Track and skydome meshes to glTF; card, thumbnail, and minimap to PNG; BGM to Ogg Vorbis |
 | `public/assets/tracks/ice/` | `track_ice_R01` | Track and skydome meshes to glTF; card, thumbnail, and minimap to PNG; BGM to Ogg Vorbis |
 | `public/assets/characters/dao/` | `character_dao/model.1s` | Character mesh and textures to glTF |
+| `public/assets/karts/` | GF3044 `DataPack2_*.rho5` kart models, parameters, textures and sequences, `etc_/itemTable.kml` catalog and CN overrides | Per-kart source, model inheritance, exceptions and measurements in `docs/kart-export/manifest.json` and `docs/kart-export/all-karts.md` |
 | `public/assets/karts/cotton1/` | `DataPack2_00007/kart_/cotton1/model.1s` | Kart mesh and textures to glTF |
 | `public/assets/ui/` | KartRider 1.0 UI archive | PNG images |
 | `public/assets/ui/countdown/` | `stage_speedIndiGame.rho/s_03@cn.png` | Four 250×98 frames from the Chinese start-signal atlas, with their original alpha and alignment |

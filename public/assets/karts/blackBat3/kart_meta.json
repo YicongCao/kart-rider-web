@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "blackBat3",
+  "name": "blackBat3",
+  "source": {
+    "pack": "DataPack2_00006.rho5",
+    "path": "kart_/blackBat3"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/2c50d604187e8352600ce80cd66b8a7d6536c03f1471683a1c0598e7ed394314.png",
+    "shadow": "/assets/karts/textures/0bfaa1be5906afc90e97019e1f5af0b4720ff253dd2ae2f7a5dad215c23e20c1.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 90.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.042,
+    "DragFactor": -0.05,
+    "DriftEscapeForce": 150,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 95.0,
+    "SteerConstraint": 1.45
+  }
+}

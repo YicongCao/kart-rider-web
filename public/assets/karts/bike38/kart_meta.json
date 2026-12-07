@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "id": "bike38",
+  "name": "bike38",
+  "source": {
+    "pack": "DataPack2_00005.rho5",
+    "path": "kart_/bike38"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1b3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b4",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b2",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/38d6ff3216dc630569f89b49118e3dff26c60c3a67f6d5950a7d771735a8fc01.png",
+    "shadow": "/assets/karts/textures/8815b51ddaa6a56fafbd2bf1ea675857a903fbdcabdf517d6ef793616bc63871.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "8soon",
+    "BoosterType0": "8soon",
+    "BoosterType1": "8soon",
+    "BoosterType2": "8sub",
+    "BoosterType3": "8sub",
+    "BoosterType4": "8main",
+    "BoosterType5": "8main",
+    "CornerDrawFactor": 0.065,
+    "DragFactor": -0.067,
+    "DriftEscapeForce": 800,
+    "EngineSound": "lodi4",
+    "EnvMap": true,
+    "FirePort0": "mod1b3",
+    "FirePort1": "mod1b4",
+    "FirePort2": "mod1b1",
+    "FirePort3": "mod1b2",
+    "ForwardAccelForce": 130.0,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "SteerConstraint": 2.4,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "UseTransformBooster": true
+  }
+}

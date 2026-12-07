@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "id": "npc_r03",
+  "name": "npc_r03",
+  "source": {
+    "pack": "DataPack2_00012.rho5",
+    "path": "kart_/npc_r03"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a1",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/6aed3f87e4f98f32d46b5b3f638ddcf95b361df5250ce9fabc61403b90769625.png",
+    "shadow": "/assets/karts/textures/0e07bbe37036612a889684c8bec3d92bd8fa0c07b96a5ec9b4a0052a42fb6978.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "default",
+    "BoosterType0": "thief",
+    "CornerDrawFactor": 0.063,
+    "DragFactor": -0.067,
+    "DriftEscapeForce": 850,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod1a1",
+    "ForwardAccelForce": 145.0,
+    "Port0": "mod1a2",
+    "SteerConstraint": 2.35,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.3,
+    "UseTransformBooster": true
+  }
+}

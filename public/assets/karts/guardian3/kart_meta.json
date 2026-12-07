@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "guardian3",
+  "name": "guardian3",
+  "source": {
+    "pack": "DataPack2_00009.rho5",
+    "path": "kart_/guardian3"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/b86a0699a30da3bbeff773d9270293216beee5b6c2c9e04f2f34abd5f181a93c.png",
+    "shadow": "/assets/karts/textures/141edc4a5d6a5cad76972e99ed263131a79dfac12bd3660383a7ef925f128495.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 90.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.04,
+    "DescBalance": 25,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 25,
+    "DragFactor": -0.054,
+    "DriftEscapeForce": 140,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 105.0,
+    "SteerConstraint": 1.2
+  }
+}

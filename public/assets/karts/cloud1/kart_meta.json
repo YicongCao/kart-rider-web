@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "cloud1",
+  "name": "cloud1",
+  "source": {
+    "pack": "DataPack2_00007.rho5",
+    "path": "kart_/cloud1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/1c986db1936e18e934608564e5e8332f031beda6e7cad0fc33e83e9f73e1468a.png",
+    "shadow": "/assets/karts/textures/7838d7396f70394d2794988aeaaf6b139d15b42596127a99ec9f8c68d4f2c972.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 80.0,
+    "CornerDrawFactor": 0.038,
+    "DragFactor": -0.043,
+    "DriftEscapeForce": 130,
+    "ForwardAccelForce": 70.0,
+    "SteerConstraint": 1.3
+  }
+}

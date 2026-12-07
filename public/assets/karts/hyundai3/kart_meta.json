@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "id": "hyundai3",
+  "name": "hyundai3",
+  "source": {
+    "pack": "DataPack2_00009.rho5",
+    "path": "kart_/hyundai3"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod5",
+        "kind": "port"
+      },
+      {
+        "name": "mod6",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/3fed9d6973efdd7512b6118c1a7ec8c35081f5083dac48258243363376558c12.png",
+    "shadow": "/assets/karts/textures/18f85e256cb695cc069fe462ccddcbc5c074a50ac3c806c0b8919fafa1731280.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.06,
+    "DragFactor": -0.072,
+    "DriftEscapeForce": 600,
+    "EngineSound": "cotton6",
+    "EnvMap": true,
+    "FirePort0": "mod3",
+    "FirePort1": "mod4",
+    "ForwardAccelForce": 130.0,
+    "Port0": "mod5",
+    "Port1": "mod6",
+    "SteerConstraint": 2.37,
+    "UseTransformBooster": false
+  }
+}

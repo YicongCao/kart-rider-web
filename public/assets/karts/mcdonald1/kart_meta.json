@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "id": "mcdonald1",
+  "name": "mcdonald1",
+  "source": {
+    "pack": "DataPack2_00011.rho5",
+    "path": "kart_/mcdonald1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod5a",
+        "kind": "port"
+      },
+      {
+        "name": "mod5b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod6",
+        "kind": "fire"
+      },
+      {
+        "name": "mod6a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod6a1",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/f0eadb297a847b89249501d6369111a1a61d9d26522b3a657fd211782c38cc71.png",
+    "shadow": "/assets/karts/textures/eb7d8f44723296f17005557f8f4e9119163f1996e9cb9d8701e44915e37e2caf.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.06,
+    "DescBalance": 28,
+    "DescEnchantCap": 20,
+    "DescStability": 33,
+    "DragFactor": -0.07,
+    "DriftEscapeForce": 400,
+    "EngineSound": "pro",
+    "FirePort0": "mod6",
+    "FirePort1": "mod6a",
+    "FirePort2": "mod6a1",
+    "ForwardAccelForce": 130.0,
+    "Port0": "mod5a",
+    "Port1": "mod5b",
+    "SteerConstraint": 2.4
+  }
+}

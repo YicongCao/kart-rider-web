@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "id": "formula15",
+  "name": "formula15",
+  "source": {
+    "pack": "DataPack2_00009.rho5",
+    "path": "kart_/formula15"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1d1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1d2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1b4",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1c1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1c2",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/946f53fd7be06215802a0c20f3ea4ae7a09df35f32823d8a99bb899b21fa38a2.png",
+    "shadow": "/assets/karts/textures/820e046492ce21298ae8af0b64d6173133ccf69d6296cf0bf8dc9c4556356eee.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "default",
+    "BoosterType0": "8soon",
+    "BoosterType1": "8soon",
+    "BoosterType2": "8main",
+    "BoosterType3": "8sub",
+    "BoosterType4": "8sub",
+    "CornerDrawFactor": 0.063,
+    "DragFactor": -0.067,
+    "DriftEscapeForce": 850,
+    "EngineSound": "cotton6",
+    "EnvMap": true,
+    "FirePort0": "mod1b4",
+    "FirePort1": "mod1c1",
+    "FirePort2": "mod1c2",
+    "ForwardAccelForce": 145.0,
+    "Port0": "mod1d1",
+    "Port1": "mod1d2",
+    "SteerConstraint": 2.35,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "UseTransformBooster": true
+  }
+}

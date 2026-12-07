@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "id": "skuna7_pc",
+  "name": "skuna7_pc",
+  "source": {
+    "pack": "DataPack2_00015.rho5",
+    "path": "kart_/skuna7_pc"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod5a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod5b",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/b931dc1791bf1511ddd7ec426bbff43d0138ce3364cebf8988eae873cda8a4d4.png",
+    "shadow": "/assets/karts/textures/c5e1aeceaa68e73a68cfb271087fc07de6bd043fbedeb7045946db1b2cb51e27.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 120.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterType": "zero5",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.06,
+    "DescBalance": 35,
+    "DescCornering": 3,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1.2,
+    "DescStability": 37,
+    "DragFactor": -0.07,
+    "DriftEscapeForce": 600,
+    "EngineSound": "cotton7",
+    "FirePort0": "mod5a",
+    "FirePort1": "mod5b",
+    "ForwardAccelForce": 135.0,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "SteerConstraint": 2.3,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "UseTransformBooster": false,
+    "WheelFixed": true,
+    "WheelPosition": 0.8
+  }
+}

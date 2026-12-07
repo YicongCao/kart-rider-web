@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "id": "sprint",
+  "name": "sprint",
+  "source": {
+    "pack": "DataPack2_00015.rho5",
+    "path": "kart_/sprint"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1c1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1c2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.62,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/b59cbc94bf272392ffa38cf9860b2a8e799938bb2c5f08422ab7d87f4d9688e7.png",
+    "shadow": "/assets/karts/textures/bf00824e894ffdcfe4bbf42b39af0c6d57894a55bb37b45ebd09c429f0fa3e14.png",
+    "extras": {
+      "flameRound.png": "/assets/karts/textures/ac376c2f382ca3e960bc5448213a3e5ec848e23384cd5a85e52d0391f1087526.png",
+      "flameSkull.png": "/assets/karts/textures/9c15bb52b435fa3c48233ce122e46c51aa0e053cfa534f5662bcc5018a9a6bc0.png",
+      "stripeWing.png": "/assets/karts/textures/79f1257cef603a6bb6d9a04f05f561124ea83643e7bcba04fc9462754dca8419.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 110.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.063,
+    "DescBalance": 33,
+    "DescCornering": 4,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1,
+    "DescStability": 33,
+    "DragFactor": -0.07,
+    "DriftEscapeForce": 800,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod1a1",
+    "FirePort1": "mod1a2",
+    "FirePort2": "mod1a3",
+    "FirePort3": "mod1a4",
+    "ForwardAccelForce": 140.0,
+    "Port0": "mod1c1",
+    "Port1": "mod1c2",
+    "SteerConstraint": 2.2,
+    "TransAccelFactor": 1.62,
+    "UseTransformBooster": true
+  }
+}

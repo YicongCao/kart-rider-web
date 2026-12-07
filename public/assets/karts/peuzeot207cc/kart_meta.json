@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "id": "peuzeot207cc",
+  "name": "peuzeot207cc",
+  "source": {
+    "pack": "DataPack2_00013.rho5",
+    "path": "kart_/peuzeot207cc"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod6a",
+        "kind": "port"
+      },
+      {
+        "name": "mod6b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2c",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2d",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/ca257b08487aa1d8fecdd186b9bcba3301a0f7e217e3879bf494254f7ab9de88.png",
+    "shadow": "/assets/karts/textures/7e34c83a1bf95633912f6f9e808a53ad6b618fbed9e0c7d1a009422c92a25866.png",
+    "extras": {
+      "peugeot_flame2.png": "/assets/karts/textures/c89e57dd3bcd02db9804f3d6043f642a1b90014d526073888da1dd500f8e6578.png",
+      "peugeot_stripe.png": "/assets/karts/textures/49ab0489310bec845b5ad15848532b53d4608fe394594d2fc8a4e73e3736c37f.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.063,
+    "DescBalance": 30,
+    "DescCornering": 3,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 30,
+    "DragFactor": -0.067,
+    "DriftEscapeForce": 850,
+    "EngineSound": "cotton6",
+    "EnvMap": true,
+    "FirePort0": "mod2a",
+    "FirePort1": "mod2b",
+    "FirePort2": "mod2c",
+    "FirePort3": "mod2d",
+    "ForwardAccelForce": 145.0,
+    "Port0": "mod6a",
+    "Port1": "mod6b",
+    "SteerConstraint": 2.35,
+    "UseTransformBooster": true
+  }
+}

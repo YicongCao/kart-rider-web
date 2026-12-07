@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "id": "blackmouthAnglerR",
+  "name": "blackmouthAnglerR",
+  "source": {
+    "pack": "DataPack2_00006.rho5",
+    "path": "kart_/blackmouthAnglerR",
+    "modelPath": "kart_/blackmouthAngler"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.85,
+    "timeMs": 100,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/207d4fd05332611fc33d909c16857705a20f2fe9e025d1e8e9c5e31d46e0d8fa.png",
+    "shadow": "/assets/karts/textures/188f3239732faa8d669be60bafeb28e12aa7291f7767b2222a44cee85147bea0.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostAccelFactor": 1.85,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterAccelFactorItem": 1.7,
+    "BoosterBlur": true,
+    "BoosterType": "dimenter1",
+    "BoosterType0": "dimenter1",
+    "BoosterType1": "dimenter1",
+    "BoosterType2": "85main",
+    "BoosterType3": "85main",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.074,
+    "DescBalance": 49,
+    "DescCornering": 7.5,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.35,
+    "DescStability": 49,
+    "DragFactor": -0.081,
+    "DriftEscapeForce": 1500,
+    "DriftMaxGauge": -300,
+    "EngineSound": "cotton85",
+    "FirePort0": "mod1a3",
+    "FirePort1": "mod1a4",
+    "ForwardAccelForce": 152,
+    "ItemSlotCapacity": 3,
+    "NormalBoosterTime": -200,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1400,
+    "StartForwardAccelFactorItem": 1.65,
+    "SteerConstraint": 2.7,
+    "TachometerName": "ht",
+    "TachometerType": "Tacho1",
+    "TailLampColor": "255   0 180 230",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -500,
+    "TransAccelFactor": 1.85,
+    "TransformTime": 100,
+    "UseExtendedAfterBooster": true,
+    "UseTransformBooster": true,
+    "addModelFolder": "blackmouthAngler",
+    "boostGaugeName": "ht",
+    "itemSlotName": "ht"
+  }
+}

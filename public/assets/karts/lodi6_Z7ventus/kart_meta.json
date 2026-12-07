@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "id": "lodi6_Z7ventus",
+  "name": "lodi6_Z7ventus",
+  "source": {
+    "pack": "DataPack2_00010.rho5",
+    "path": "kart_/lodi6_Z7ventus"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.68,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/d5403768481d6b9a886a7c3328137168b6d66193f1654be8329fa9206db8b92b.png",
+    "shadow": "/assets/karts/textures/8ec139f400c82453f68c076a1befdcf745686374c6c878a4376e61d919172541.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 120.0,
+    "BoostAccelFactor": 1.4,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "zero5",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.07,
+    "DescBalance": 40,
+    "DescCornering": 6,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.2,
+    "DescStability": 37,
+    "DragFactor": -0.076,
+    "DriftEscapeForce": 900,
+    "EngineSound": "lodi4",
+    "EnvMap": true,
+    "FirePort0": "mod2a",
+    "ForwardAccelForce": 144.0,
+    "OnCharacterSize": 0.7,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "StartBoosterTime": 1200,
+    "StartBoosterTimeSpeed": 1200,
+    "StartForwardAccelFactorSpeed": 1.2,
+    "SteerConstraint": 2.3,
+    "TachometerName": "pylon",
+    "TachometerType": "Tacho1",
+    "TailLampColor": "0 100 242 255",
+    "TailLampSize": 0.3,
+    "TransAccelFactor": 1.68,
+    "TransformTime": 700,
+    "UseTransformBooster": true
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "id": "broom5",
+  "name": "broom5",
+  "source": {
+    "pack": "DataPack2_00006.rho5",
+    "path": "kart_/broom5"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a2",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.8,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/646ce360888e76a33a9c2d6afab00adc991035dad09e8814bfea06cd25031f3b.png",
+    "shadow": "/assets/karts/textures/0999f2f9a0ee30b9f6d65ecbd49913afb67915904c0c68da1e64638f227d103e.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterAccelFactorItem": 1.7,
+    "BoosterBlur": true,
+    "BoosterType": "9main",
+    "BoosterType0": "9soon",
+    "BoosterType1": "9main",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.07,
+    "DescBalance": 49,
+    "DescCornering": 8,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.36,
+    "DescStability": 50,
+    "DragFactor": -0.08,
+    "DriftEscapeForce": 1475,
+    "EngineSound": "9th",
+    "FirePort0": "mod1a2",
+    "ForwardAccelForce": 152,
+    "ItemSlotCapacity": 3,
+    "Port0": "mod1a1",
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1450,
+    "StartForwardAccelFactorItem": 1.7,
+    "SteerConstraint": 3,
+    "TachometerName": "nine",
+    "TachometerType": "NineTacho",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TransAccelFactor": 1.8,
+    "TransformTime": 700,
+    "UseExtendedAfterBooster": true,
+    "UseTransformBooster": true,
+    "autoChargeLowSpeed": 100,
+    "chargeBoostBySpeed": 325,
+    "draftMulAccelFactor": 1.15,
+    "draftTick": 2000,
+    "driftBoostEffectType": "driftBoost9",
+    "driftBoostMulAccelFactor": 1.275,
+    "driftBoostTick": 500
+  }
+}

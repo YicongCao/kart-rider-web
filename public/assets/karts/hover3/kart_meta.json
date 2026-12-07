@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "hover3",
+  "name": "hover3",
+  "source": {
+    "pack": "DataPack2_00009.rho5",
+    "path": "kart_/hover3"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/8c9b256a100ad074740cf95dbb810e834a8c27e82b31c4b2bd8da6a22fda6f9c.png",
+    "shadow": "/assets/karts/textures/8452876225eb14543875df25a5e53d8796d5389b075de8f70cbb0826889cf7c7.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 70.0,
+    "CornerDrawFactor": 0.03,
+    "DragFactor": -0.032,
+    "DriftEscapeForce": 80,
+    "ExtWheelSpeed": 20,
+    "ForwardAccelForce": 55.0,
+    "SteerConstraint": 0.75
+  }
+}

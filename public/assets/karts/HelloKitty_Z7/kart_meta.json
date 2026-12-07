@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "id": "HelloKitty_Z7",
+  "name": "HelloKitty_Z7",
+  "source": {
+    "pack": "DataPack2_00004.rho5",
+    "path": "kart_/HelloKitty_Z7"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2d",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.68,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/ad74bf6d40361310a7ba11ee9d0355ddad82fc7ac4ac736c7a2d5e2b5b789d3b.png",
+    "shadow": "/assets/karts/textures/13ee87ac4af0afa051a485b10d0557268b81c942ff3c5261233c250734ad9557.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "zero5",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType2": "zero5",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.061,
+    "DescBalance": 40,
+    "DescCornering": 3,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.2,
+    "DescStability": 38,
+    "DragFactor": -0.074,
+    "DriftEscapeForce": 700,
+    "EngineSound": "cotton7",
+    "FirePort0": "mod2d",
+    "ForwardAccelForce": 143.0,
+    "ItemSlotCapacity": 3,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1200,
+    "StartForwardAccelFactorItem": 1.2,
+    "SteerConstraint": 2.35,
+    "TailLampColor": "0 100 242 255",
+    "TailLampSize": 0.2,
+    "TransAccelFactor": 1.68,
+    "TransformTime": 700,
+    "UseTransformBooster": true,
+    "WheelFixed": true
+  }
+}

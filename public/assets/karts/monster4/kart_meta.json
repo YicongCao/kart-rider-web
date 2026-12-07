@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "monster4",
+  "name": "monster4",
+  "source": {
+    "pack": "DataPack2_00011.rho5",
+    "path": "kart_/monster4"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/fff4e4129946193afdf7c191dad77b198137f7dce0a5dc1e5c5d01fa1e298571.png",
+    "shadow": "/assets/karts/textures/a7909f813b52b666d61b137fd34bb4d7fc517af2e7e6e962303dce7f6d36c3e7.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 90.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.042,
+    "DragFactor": -0.05,
+    "DriftEscapeForce": 180,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 100.0,
+    "SteerConstraint": 1.8
+  }
+}

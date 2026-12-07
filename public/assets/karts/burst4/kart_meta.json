@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "burst4",
+  "name": "burst4",
+  "source": {
+    "pack": "DataPack2_00006.rho5",
+    "path": "kart_/burst4"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/19c95034c1a68d6dec81de480c061931f077b3736a8fcdc144e87660246ae8e7.png",
+    "shadow": "/assets/karts/textures/f094e404892d83059820978c8aebcb15f1054be96c85b9bb35f16eda3cb002f1.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 90.0,
+    "CornerDrawFactor": 0.03,
+    "DescBalance": 25,
+    "DescCornering": 2,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 25,
+    "DragFactor": -0.03,
+    "DriftEscapeForce": 130,
+    "ForwardAccelForce": 90.0,
+    "SteerConstraint": 1.5
+  }
+}

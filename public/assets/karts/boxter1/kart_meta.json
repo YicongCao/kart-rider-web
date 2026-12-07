@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "boxter1",
+  "name": "boxter1",
+  "source": {
+    "pack": "DataPack2_00006.rho5",
+    "path": "kart_/boxter1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/ddc4d4e740658ff8d1337779c2559d825b43e69bcb69e5f209a3d53d013955ea.png",
+    "shadow": "/assets/karts/textures/3a65ba7489cbb5a22d6593fc19ede9c4874deba37f75c3c6adf1aaa62baebbb2.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 85.0,
+    "CornerDrawFactor": 0.033,
+    "DragFactor": -0.05,
+    "DriftEscapeForce": 130,
+    "ForwardAccelForce": 80.0,
+    "SteerConstraint": 1
+  }
+}

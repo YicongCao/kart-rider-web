@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "id": "sweepi2",
+  "name": "sweepi2",
+  "source": {
+    "pack": "DataPack2_00016.rho5",
+    "path": "kart_/sweepi2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b3",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.6,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/79feddb10ffbca271a81b6e5726b874dd07e5094e6baaaad1cc3357344d13c78.png",
+    "shadow": "/assets/karts/textures/c09080db4a71d65239baa0e3db4c9680713080825c530660bf04db758cfba172.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 110.0,
+    "BoosterBlur": true,
+    "BoosterType": "heart",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.065,
+    "DescBalance": 30,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 33,
+    "DragFactor": -0.065,
+    "DriftEscapeForce": 500,
+    "EngineSound": "sweepi1",
+    "EnvMap": true,
+    "ExtWheel0": "mod4a",
+    "ExtWheelSpeed": 3,
+    "FirePort0": "mod1b1",
+    "FirePort1": "mod1b2",
+    "FirePort2": "mod1b3",
+    "ForwardAccelForce": 135.0,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "SteerConstraint": 2.25,
+    "TransAccelFactor": 1.6,
+    "UseTransformBooster": true
+  }
+}

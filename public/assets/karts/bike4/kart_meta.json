@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "id": "bike4",
+  "name": "bike4",
+  "source": {
+    "pack": "DataPack2_00005.rho5",
+    "path": "kart_/bike4"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod3",
+        "kind": "port"
+      },
+      {
+        "name": "mod4",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1c",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/74bd52305935d06031d49feef6bda85907802af2f8ac019538badfbcb24f6c72.png",
+    "shadow": "/assets/karts/textures/8838e5a5ab29c5d1617cb520f24e73279e8308391b78cb27ab1cb52a28fd2427.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.065,
+    "DescBalance": 28,
+    "DescCornering": 2,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 23,
+    "DragFactor": -0.068,
+    "DriftEscapeForce": 1200,
+    "DriftMaxGauge": -1550,
+    "EngineSound": "bike",
+    "FirePort0": "mod1a",
+    "FirePort1": "mod1b",
+    "FirePort2": "mod1c",
+    "ForwardAccelForce": 130.0,
+    "NormalBoosterTime": -200,
+    "Port0": "mod3",
+    "Port1": "mod4",
+    "SteerConstraint": 2.1,
+    "TachometerName": "bike",
+    "TachometerType": "Tacho1",
+    "TeamBoosterTime": -500,
+    "UseTransformBooster": false,
+    "motorcycleType": true
+  }
+}

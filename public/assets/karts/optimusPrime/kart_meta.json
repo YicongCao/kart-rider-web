@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "id": "optimusPrime",
+  "name": "optimusPrime",
+  "source": {
+    "pack": "DataPack2_00012.rho5",
+    "path": "kart_/optimusPrime"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2d1",
+        "kind": "port"
+      },
+      {
+        "name": "mod2d2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.822,
+    "timeMs": 100,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/f4256a0214a2efcafd680b658d5bc3561669099b794ea8db3ea8c5f128f36492.png",
+    "shadow": "/assets/karts/textures/0a0b3ca48c7d464f600bafdf5842e2f69c14e2f492c234c57e48a165f7e8f9d1.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "오토봇",
+    "BoosterType0": "오토봇",
+    "BoosterType1": "오토봇",
+    "BoosterType2": "오토봇",
+    "BoosterType3": "오토봇",
+    "BoosterType4": "오토봇",
+    "BoosterType5": "오토봇",
+    "BoosterWaveType": "오토봇",
+    "CornerDrawFactor": 0.078,
+    "DescBalance": 48,
+    "DescCornering": 7,
+    "DescEnchantCap": 30,
+    "DescEngineGrade": 1.25,
+    "DescStability": 52,
+    "DragFactor": -0.08,
+    "DriftEscapeForce": 1900,
+    "DriftGaguePreservePercent": 0.55,
+    "DriftMaxGauge": -600,
+    "EngineSound": "tf_truck",
+    "EnvMap": true,
+    "ForwardAccelForce": 150.0,
+    "NormalBoosterTime": 0,
+    "Port0": "mod2d1",
+    "Port1": "mod2d2",
+    "StartBoosterTimeSpeed": 1400,
+    "StartForwardAccelFactorSpeed": 1.8,
+    "SteerConstraint": 2.5,
+    "TachometerName": "오토봇",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -100,
+    "TransAccelFactor": 1.822,
+    "TransformTime": 100,
+    "UseTransformBooster": true,
+    "antiCollideBalance": 0.79
+  }
+}

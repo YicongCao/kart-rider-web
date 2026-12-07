@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "id": "miniCooper4",
+  "name": "miniCooper4",
+  "source": {
+    "pack": "DataPack2_00011.rho5",
+    "path": "kart_/miniCooper4"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/98df2f4b409510540169364b6d1f58fc33b0bc28b7b8892ab0032207e6c6495a.png",
+    "shadow": "/assets/karts/textures/c469e300436df78c20a1d0a2f32e1c7e396462fd5c297c034fa64f6438191435.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 90,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.05,
+    "DescBalance": 28,
+    "DescCornering": 3,
+    "DescEnchantCap": 25,
+    "DescStability": 31,
+    "DragFactor": -0.07,
+    "DriftEscapeForce": 250,
+    "EngineSound": "minicooper2",
+    "EnvMap": true,
+    "ForwardAccelForce": 100,
+    "SteerConstraint": 2.125
+  }
+}

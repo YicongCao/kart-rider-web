@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "rudolf8",
+  "name": "rudolf8",
+  "source": {
+    "pack": "DataPack2_00014.rho5",
+    "path": "kart_/rudolf8"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/bbfba751304aa166939ce066e4aa8dd74cffcbcc1918a496e9f4611ac68b9166.png",
+    "shadow": "/assets/karts/textures/6fab9247db91b95b824e859b78077ab9c21b1eb212b4aa86c63af01f164df070.png",
+    "extras": {}
+  },
+  "parameters": {}
+}

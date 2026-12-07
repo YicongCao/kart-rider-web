@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "id": "skullHeadDevil9",
+  "name": "skullHeadDevil9",
+  "source": {
+    "pack": "DataPack2_00015.rho5",
+    "path": "kart_/skullHeadDevil9"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2b1",
+        "kind": "port"
+      },
+      {
+        "name": "mod2b2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.81,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/c527ab0984f6d701f74d968214dfb610756960266caca07df0917f99ca18c51e.png",
+    "shadow": "/assets/karts/textures/0295849ed8f11489b2e0d1e3be401bb9b0bbd45017a392f676960f71ae1e45f0.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterAccelFactorItem": 1.7,
+    "BoosterBlur": true,
+    "BoosterType": "9soon",
+    "BoosterType0": "9soon",
+    "BoosterType1": "9soon",
+    "BoosterType2": "9main",
+    "BoosterType3": "9main",
+    "BoosterType4": "9main",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.072,
+    "DescBalance": 49,
+    "DescCornering": 8,
+    "DescEnchantCap": 30,
+    "DescEngineGrade": 1.36,
+    "DescStability": 49,
+    "DragFactor": -0.081,
+    "DriftEscapeForce": 1500,
+    "DriftLeanFactor": -0.01,
+    "EngineSound": "9th",
+    "FirePort0": "mod2a2",
+    "FirePort1": "mod2a3",
+    "FirePort2": "mod2a4",
+    "ForwardAccelForce": 152,
+    "ItemSlotCapacity": 3,
+    "Port0": "mod2b1",
+    "Port1": "mod2b2",
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1400,
+    "StartForwardAccelFactorItem": 1.8,
+    "SteerConstraint": 2.8,
+    "TachometerName": "nine",
+    "TachometerType": "NineTacho",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TransAccelFactor": 1.81,
+    "TransformTime": 700,
+    "UseExtendedAfterBooster": true,
+    "UseTransformBooster": true,
+    "autoChargeLowSpeed": 100,
+    "chargeBoostBySpeed": 350,
+    "draftMulAccelFactor": 1.15,
+    "draftTick": 2000,
+    "driftBoostEffectType": "driftBoost9",
+    "driftBoostMulAccelFactor": 1.3,
+    "driftBoostTick": 500
+  }
+}

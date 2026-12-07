@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "id": "formula2",
+  "name": "formula2",
+  "source": {
+    "pack": "DataPack2_00009.rho5",
+    "path": "kart_/formula2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod3a",
+        "kind": "port"
+      },
+      {
+        "name": "mod3b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/268bd452c080a745f6cddac3b5997f718e42bd54b5fcbf63003cfaa1ae9cb9da.png",
+    "shadow": "/assets/karts/textures/287529805ab44b3282d55aefb5d939ee36274f88f740086155d2470db8d587c4.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 110.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.062,
+    "DescBalance": 35,
+    "DescCornering": 2,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 38,
+    "DragFactor": -0.069,
+    "DriftEscapeForce": 800,
+    "EngineSound": "formula1",
+    "FirePort0": "mod2b1",
+    "FirePort1": "mod2b2",
+    "FirePort2": "mod2b3",
+    "FirePort3": "mod2b4",
+    "ForwardAccelForce": 138.0,
+    "Port0": "mod3a",
+    "Port1": "mod3b",
+    "SteerConstraint": 2.38,
+    "UseTransformBooster": true
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "shoe3",
+  "name": "shoe3",
+  "source": {
+    "pack": "DataPack2_00015.rho5",
+    "path": "kart_/shoe3"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/e93f6260f11fecdaa707fcd8fafdc5e60e1d754d4ae16e2075f67e8f6cebac5f.png",
+    "shadow": "/assets/karts/textures/574662af403610ead5c247a9a4c8745b02fa78a3d7d00689ba7edd619c02031e.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 95.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.043,
+    "DragFactor": -0.054,
+    "DriftEscapeForce": 160,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 100.0,
+    "SteerConstraint": 1.5
+  }
+}

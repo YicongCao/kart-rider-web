@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "peuzeot207cc2",
+  "name": "peuzeot207cc2",
+  "source": {
+    "pack": "DataPack2_00013.rho5",
+    "path": "kart_/peuzeot207cc2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/ca257b08487aa1d8fecdd186b9bcba3301a0f7e217e3879bf494254f7ab9de88.png",
+    "shadow": "/assets/karts/textures/7e34c83a1bf95633912f6f9e808a53ad6b618fbed9e0c7d1a009422c92a25866.png",
+    "extras": {
+      "peugeot_flame2.png": "/assets/karts/textures/c89e57dd3bcd02db9804f3d6043f642a1b90014d526073888da1dd500f8e6578.png",
+      "peugeot_stripe.png": "/assets/karts/textures/49ab0489310bec845b5ad15848532b53d4608fe394594d2fc8a4e73e3736c37f.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 80.0,
+    "CornerDrawFactor": 0.035,
+    "DescBalance": 25,
+    "DragFactor": -0.04,
+    "DriftEscapeForce": 130,
+    "ForwardAccelForce": 75.0,
+    "SteerConstraint": 1.3
+  }
+}

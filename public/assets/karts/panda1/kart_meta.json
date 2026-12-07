@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "panda1",
+  "name": "panda1",
+  "source": {
+    "pack": "DataPack2_00012.rho5",
+    "path": "kart_/panda1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/517f10811844d4484002f5b6b981b7f30ed395f65a0a7662807e30a0b88b0355.png",
+    "shadow": "/assets/karts/textures/34d56f79f36f6a0d1baaea36b68e27081f5a8f6a1d96fe71c6cf7667d92f6532.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 75.0,
+    "CornerDrawFactor": 0.027,
+    "DescBalance": 30,
+    "DescCornering": 3,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 28,
+    "DragFactor": -0.025,
+    "DriftEscapeForce": 60,
+    "ForwardAccelForce": 60.0,
+    "SteerConstraint": 0.75
+  }
+}

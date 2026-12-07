@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "pot1",
+  "name": "pot1",
+  "source": {
+    "pack": "DataPack2_00013.rho5",
+    "path": "kart_/pot1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/d3c4aa6a60f0720cb685ea9945209694ada8f4bafddcb53ce53b39c7b25b1467.png",
+    "shadow": "/assets/karts/textures/3c4d4af2335e285d1b3d239f000e5e2df658119e0450bf699e7d6b69aa660670.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 90.0,
+    "BoosterType": "pot1",
+    "CornerDrawFactor": 0.034,
+    "DescCornering": 1,
+    "DescEnchantCap": 20,
+    "DragFactor": -0.038,
+    "DriftEscapeForce": 120,
+    "EngineSound": "pot1",
+    "ForwardAccelForce": 65.0,
+    "SteerConstraint": 1.2
+  }
+}

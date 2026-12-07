@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "id": "darkWing2",
+  "name": "darkWing2",
+  "source": {
+    "pack": "DataPack2_00008.rho5",
+    "path": "kart_/darkWing2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a",
+        "kind": "port"
+      },
+      {
+        "name": "mod1b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2c",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2d",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.85,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/63dc91b5cfe18b6c2ca13d1ce740e3e6d1cbf623658bf21006f3c29d1af51518.png",
+    "shadow": "/assets/karts/textures/271d55003039b96d383c50c4a99d1bdac7785102670589b4763cba182c6b478f.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostAccelFactor": 1.5,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "zero5",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType2": "cotton6",
+    "BoosterType3": "cotton6",
+    "BoosterType4": "zero5",
+    "BoosterType5": "zero5",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.069,
+    "DescBalance": 35,
+    "DescCornering": 2,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.2,
+    "DescStability": 37,
+    "DragFactor": -0.073,
+    "DriftEscapeForce": 800,
+    "EngineSound": "cotton7",
+    "EnvMap": true,
+    "ExtWheelSpeed": 10,
+    "FirePort0": "mod2a",
+    "FirePort1": "mod2b",
+    "FirePort2": "mod2c",
+    "FirePort3": "mod2d",
+    "ForwardAccelForce": 143.0,
+    "Port0": "mod1a",
+    "Port1": "mod1b",
+    "StartBoosterTimeSpeed": 1200,
+    "StartForwardAccelFactorSpeed": 1.6,
+    "SteerConstraint": 2.3,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.3,
+    "TransAccelFactor": 1.85,
+    "TransformTime": 700,
+    "UseTransformBooster": true
+  }
+}

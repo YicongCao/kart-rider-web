@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "id": "HelloKitty_I",
+  "name": "HelloKitty_I",
+  "source": {
+    "pack": "DataPack2_00004.rho5",
+    "path": "kart_/HelloKitty_I"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a",
+        "kind": "port"
+      },
+      {
+        "name": "mod1b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/500129a053fcd34e9b3c62a7c1e24fa6ede7e930b52d870c6738c7b85f4452cb.png",
+    "shadow": "/assets/karts/textures/8838e5a5ab29c5d1617cb520f24e73279e8308391b78cb27ab1cb52a28fd2427.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 120.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "zero5",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.06,
+    "DescBalance": 35,
+    "DescCornering": 3,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.2,
+    "DescStability": 30,
+    "DragFactor": -0.065,
+    "DriftEscapeForce": 650,
+    "EngineSound": "cotton7",
+    "FirePort0": "mod2a",
+    "FirePort1": "mod2b",
+    "ForwardAccelForce": 130.0,
+    "Port0": "mod1a",
+    "Port1": "mod1b",
+    "SteerConstraint": 2.25,
+    "TailLampColor": "0 255 138 190",
+    "TailLampSize": 0.3,
+    "UseTransformBooster": false,
+    "WheelFixed": true
+  }
+}

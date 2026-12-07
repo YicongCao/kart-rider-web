@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "practice2",
+  "name": "practice2",
+  "source": {
+    "pack": "DataPack2_00013.rho5",
+    "path": "kart_/practice2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/73061480844f1571e1af5ef28535d44a419a6f3ce53faa3819020f38cdb033ae.png",
+    "shadow": "/assets/karts/textures/5d7c03795e3bde74dfc95ee24cd282fa1e0687db9f623b57377b4e51c3353eed.png",
+    "extras": {}
+  },
+  "parameters": {}
+}

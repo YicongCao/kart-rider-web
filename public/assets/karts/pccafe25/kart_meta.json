@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "id": "pccafe25",
+  "name": "pccafe25",
+  "source": {
+    "pack": "DataPack2_00012.rho5",
+    "path": "kart_/pccafe25"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b4",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/49b5691f32010e4e482f4c2862826523f4dff1ff587fdd810e49402eaaefab1e.png",
+    "shadow": "/assets/karts/textures/f783bef7640b1d67d64a6339c1623fc9d9b1cad44dfc41a509fee8386804a41f.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.065,
+    "DragFactor": -0.065,
+    "DriftEscapeForce": 500,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod1b1",
+    "FirePort1": "mod1b2",
+    "FirePort2": "mod1b3",
+    "FirePort3": "mod1b4",
+    "FirePort4": "mod1a3",
+    "FirePort5": "mod1a4",
+    "ForwardAccelForce": 130.0,
+    "ItemSlotCapacity": 3,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "SteerConstraint": 2.35,
+    "UseTransformBooster": false
+  }
+}

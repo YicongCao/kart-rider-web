@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "id": "blackBeatle",
+  "name": "blackBeatle",
+  "source": {
+    "pack": "DataPack2_00006.rho5",
+    "path": "kart_/blackBeatle"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1b1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1b2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1b3",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.855,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/ad49bd411666fdfde90399e5c4c17f25a714ac8a3fb7b32df396661952994196.png",
+    "shadow": "/assets/karts/textures/f4e30dc7b27de02dc6de03f27db27b4fd3ed441e97f4a23cb7d91a50b6fedef4.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "9soon",
+    "BoosterType0": "9soon",
+    "BoosterType1": "9soon",
+    "BoosterType2": "9main",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.074,
+    "DescBalance": 52,
+    "DescCornering": 8.5,
+    "DescEnchantCap": 31,
+    "DescEngineGrade": 1.41,
+    "DescStability": 51,
+    "DragFactor": -0.083,
+    "DriftEscapeForce": 2050,
+    "DriftGaguePreservePercent": 0.7,
+    "DriftLeanFactor": -0.01,
+    "DriftMaxGauge": -600,
+    "EngineSound": "9th",
+    "FirePort0": "mod1b3",
+    "ForwardAccelForce": 150,
+    "NormalBoosterTime": -20,
+    "Port0": "mod1b1",
+    "Port1": "mod1b2",
+    "StartBoosterTimeSpeed": 1350,
+    "StartForwardAccelFactorSpeed": 1.8,
+    "SteerConstraint": 3.4,
+    "TachometerName": "nine",
+    "TachometerType": "NineTacho",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -120,
+    "TransAccelFactor": 1.855,
+    "TransformTime": 700,
+    "UseTransformBooster": true,
+    "antiCollideBalance": 0.9,
+    "autoChargeLowSpeed": 100,
+    "chargeBoostBySpeed": 355,
+    "draftMulAccelFactor": 1.15,
+    "draftTick": 2000,
+    "driftBoostEffectType": "driftBoost9",
+    "driftBoostMulAccelFactor": 1.32,
+    "driftBoostTick": 500
+  }
+}

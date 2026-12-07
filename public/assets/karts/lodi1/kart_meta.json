@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "lodi1",
+  "name": "lodi1",
+  "source": {
+    "pack": "DataPack2_00010.rho5",
+    "path": "kart_/lodi1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/a028d369ba1526b7e9b39cbaf5ce136192d0452d8155ffe098e604ffefdc5d79.png",
+    "shadow": "/assets/karts/textures/af8ec0f8025534007b1408cd0fc9364b5d6a74fbc1d2001fac4941dab7c3af67.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 90.0,
+    "CornerDrawFactor": 0.025,
+    "DescBalance": 30,
+    "DescCornering": 5,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1,
+    "DescStability": 30,
+    "DragFactor": -0.025,
+    "DriftEscapeForce": 80,
+    "EnvMap": true,
+    "ForwardAccelForce": 50.0,
+    "SteerConstraint": 1
+  }
+}

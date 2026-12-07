@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "pig5",
+  "name": "pig5",
+  "source": {
+    "pack": "DataPack2_00013.rho5",
+    "path": "kart_/pig5"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/08e8a83d68ead0b336b98a5f317458182c616fcb7140cb3edc47b385b7a4f64d.png",
+    "shadow": "/assets/karts/textures/206c6439676e9fa9a582104f3cd272540843ceb2249f8eb41e551c08946c54ae.png",
+    "extras": {
+      "1_tw.png": "/assets/karts/textures/93486c3a31989df84ca401ca714f07897295df42e305520b9d9d162f138f0531.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 95.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.038,
+    "DragFactor": -0.063,
+    "DriftEscapeForce": 180,
+    "EngineSound": "pro",
+    "EnvMap": true,
+    "ForwardAccelForce": 105.0,
+    "SteerConstraint": 1.2
+  }
+}

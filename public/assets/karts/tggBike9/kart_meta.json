@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "id": "tggBike9",
+  "name": "tggBike9",
+  "source": {
+    "pack": "DataPack2_00016.rho5",
+    "path": "kart_/tggBike9"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a4",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.849,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/aca6def48f24b1b3dbbe57bf1f95e1f0c3a5dce1e4fe560e4c54dd0828dff1b4.png",
+    "shadow": "/assets/karts/textures/43f4b677c0392c19606c33ebb469c4f3b807a4f362ee4670284c01b190ae23ad.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "9soon",
+    "BoosterType0": "9soon",
+    "BoosterType1": "9soon",
+    "BoosterType2": "9main",
+    "BoosterType3": "9main",
+    "BoosterType4": "9soon",
+    "BoosterType5": "9soon",
+    "BoosterType6": "9soon",
+    "BoosterType7": "9soon",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.065,
+    "DescBalance": 49,
+    "DescCornering": 8,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.36,
+    "DescStability": 50,
+    "DragFactor": -0.08,
+    "DriftEscapeForce": 1450,
+    "DriftGaguePreservePercent": 0.5,
+    "DriftMaxGauge": -1250,
+    "EngineSound": "9th_bike",
+    "FirePort0": "mod1a3",
+    "FirePort1": "mod1a4",
+    "FirePort2": "mod1b1",
+    "FirePort3": "mod1b2",
+    "FirePort4": "mod1b3",
+    "FirePort5": "mod1b4",
+    "ForwardAccelForce": 154,
+    "NormalBoosterTime": -450,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "SpeedSlotCapacity": 3,
+    "StartBoosterTimeSpeed": 1450,
+    "StartForwardAccelFactorSpeed": 1.7,
+    "SteerConstraint": 2.7,
+    "TachometerName": "nine",
+    "TachometerType": "NineTacho",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -750,
+    "TransAccelFactor": 1.849,
+    "TransformTime": 700,
+    "UseTransformBooster": true,
+    "autoChargeLowSpeed": 100,
+    "chargeBoostBySpeed": 300,
+    "draftMulAccelFactor": 1.15,
+    "draftTick": 2000,
+    "driftBoostEffectType": "driftBoost9",
+    "driftBoostMulAccelFactor": 1.275,
+    "driftBoostTick": 500,
+    "motorcycleType": true
+  }
+}

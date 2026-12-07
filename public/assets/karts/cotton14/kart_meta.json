@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "id": "cotton14",
+  "name": "cotton14",
+  "source": {
+    "pack": "DataPack2_00007.rho5",
+    "path": "kart_/cotton14"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod3a",
+        "kind": "port"
+      },
+      {
+        "name": "mod3b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.68,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/8efc15f9da61ddb62d2f5ebf07dd3af1407d6f23695f61da045f041d0a2d5f78.png",
+    "shadow": "/assets/karts/textures/70fb07470de7a7e633bdd1e6be0d438e50959b542cc95363fd313beb98719a36.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostAccelFactor": 1.3,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "zero5",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.069,
+    "DescBalance": 34,
+    "DescCornering": 1,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1.2,
+    "DescStability": 40,
+    "DragFactor": -0.075,
+    "DriftEscapeForce": 800,
+    "EngineSound": "cotton7",
+    "FirePort0": "mod4",
+    "ForwardAccelForce": 145.0,
+    "Port0": "mod3a",
+    "Port1": "mod3b",
+    "StartBoosterTime": 1200,
+    "StartBoosterTimeSpeed": 1200,
+    "StartForwardAccelFactorSpeed": 1.2,
+    "SteerConstraint": 2.2,
+    "TailLampColor": "255 255 100 100",
+    "TailLampSize": 0.3,
+    "TransAccelFactor": 1.68,
+    "TransformTime": 700,
+    "UseTransformBooster": true
+  }
+}

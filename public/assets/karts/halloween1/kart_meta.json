@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "halloween1",
+  "name": "halloween1",
+  "source": {
+    "pack": "DataPack2_00009.rho5",
+    "path": "kart_/halloween1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/050029eb3ae591c77ff8472f53dbe7be5dbc753f569b1f0d1a2179d45c30a700.png",
+    "shadow": "/assets/karts/textures/78e55e6a2bb75843bd6fe8eb80b75316c53f9fb3a4e445e0929a28cae9d4ffcd.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 95.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.04,
+    "DragFactor": -0.06,
+    "DriftEscapeForce": 180,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 105.0,
+    "SteerConstraint": 1.4
+  }
+}

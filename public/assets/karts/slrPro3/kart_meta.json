@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "id": "slrPro3",
+  "name": "slrPro3",
+  "source": {
+    "pack": "DataPack2_00015.rho5",
+    "path": "kart_/slrPro3"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1c1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1c2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a2",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.71,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/c4d150da6f0c60d8cce0d9c4f94cd72295d17188748504cae020025037371787.png",
+    "shadow": "/assets/karts/textures/f58c9084c3e4b98c4bc5db1929d2c3eb07ad580e50b586fab9a9ab11f74033d9.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "zero5",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType2": "zero5",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.07,
+    "DescBalance": 38,
+    "DescCornering": 9,
+    "DescEnchantCap": 31,
+    "DescEngineGrade": 1.2,
+    "DescStability": 31,
+    "DragFactor": -0.073,
+    "DriftEscapeForce": 850,
+    "EngineSound": "cotton7",
+    "EnvMap": true,
+    "FirePort0": "mod1a2",
+    "ForwardAccelForce": 143.0,
+    "Port0": "mod1c1",
+    "Port1": "mod1c2",
+    "StartBoosterTimeSpeed": 1200,
+    "StartForwardAccelFactorSpeed": 1.2,
+    "SteerConstraint": 2.25,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.3,
+    "TransAccelFactor": 1.71,
+    "TransformTime": 700,
+    "UseTransformBooster": true
+  }
+}

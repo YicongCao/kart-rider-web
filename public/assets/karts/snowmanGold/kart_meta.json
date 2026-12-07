@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "id": "snowmanGold",
+  "name": "snowmanGold",
+  "source": {
+    "pack": "DataPack2_00015.rho5",
+    "path": "kart_/snowmanGold"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.84,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/da6b6ab394290a3cb1a7078dfc8b261fcf6380aad1570ac756edc5e3a17e59ed.png",
+    "shadow": "/assets/karts/textures/f83dc954c801cf1e4b112fa18c026df4bb29a386c72b9c7d16d9cb2162044339.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterAccelFactorItem": 1.65,
+    "BoosterBlur": true,
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.064,
+    "DescBalance": 48,
+    "DescCornering": 7,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.35,
+    "DescStability": 50,
+    "DragFactor": -0.078,
+    "DriftEscapeForce": 1450,
+    "DriftLeanFactor": -0.01,
+    "DriftMaxGauge": -480,
+    "EngineSound": "9th",
+    "ForwardAccelForce": 147,
+    "NormalBoosterTime": -120,
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1450,
+    "StartForwardAccelFactorItem": 1.65,
+    "SteerConstraint": 2.8,
+    "TachometerName": "nine",
+    "TachometerType": "NineTacho",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -220,
+    "TransAccelFactor": 1.84,
+    "TransformTime": 700,
+    "UseExtendedAfterBooster": true,
+    "UseTransformBooster": true,
+    "autoChargeLowSpeed": 100,
+    "chargeBoostBySpeed": 300,
+    "draftMulAccelFactor": 1.15,
+    "draftTick": 2000,
+    "driftBoostEffectType": "driftBoost9",
+    "driftBoostMulAccelFactor": 1.25,
+    "driftBoostTick": 500
+  }
+}

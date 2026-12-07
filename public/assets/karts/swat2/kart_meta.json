@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "id": "swat2",
+  "name": "swat2",
+  "source": {
+    "pack": "DataPack2_00016.rho5",
+    "path": "kart_/swat2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod3a",
+        "kind": "port"
+      },
+      {
+        "name": "mod3b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/ded5777c7c5c2e9ff82c69a8739f3c6a5e614a7ed8dfc9296e05c7e70ee2fe8e.png",
+    "shadow": "/assets/karts/textures/d1dc7e2f2898426cda5f6b20fb6a7687f0e3ff2e570e610960e2d8e84ec7f3af.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType2": "zero5",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.071,
+    "DescBalance": 36,
+    "DescCornering": 4,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.2,
+    "DescStability": 40,
+    "DragFactor": -0.071,
+    "DriftEscapeForce": 700,
+    "EngineSound": "cotton7",
+    "FirePort0": "mod1a",
+    "FirePort1": "mod2a",
+    "FirePort2": "mod2b",
+    "ForwardAccelForce": 140.0,
+    "Port0": "mod3a",
+    "Port1": "mod3b",
+    "StartBoosterTime": 1200,
+    "SteerConstraint": 2.3,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "UseTransformBooster": false
+  }
+}

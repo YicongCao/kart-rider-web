@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "id": "brutus3",
+  "name": "brutus3",
+  "source": {
+    "pack": "DataPack2_00006.rho5",
+    "path": "kart_/brutus3"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.68,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/9f52e47f0578e1600f37aa2ee603e84d793977bb58ed3adb47413712e61fae38.png",
+    "shadow": "/assets/karts/textures/760bc84d5cbf0e828a33d8c2d737f45ed47b0ec3b131898708cacaa01a468b23.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "zero5",
+    "BoosterType0": "brutus",
+    "BoosterType1": "brutus",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.064,
+    "DescBalance": 41,
+    "DescCornering": 4,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.2,
+    "DescStability": 34,
+    "DragFactor": -0.073,
+    "DriftEscapeForce": 850,
+    "EngineSound": "cotton7",
+    "FirePort0": "mod1a3",
+    "ForwardAccelForce": 140.0,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "StartBoosterTimeSpeed": 1200,
+    "StartForwardAccelFactorSpeed": 1.2,
+    "SteerConstraint": 2.1,
+    "TailLampColor": "0 100 242 255",
+    "TailLampSize": 0.3,
+    "TransAccelFactor": 1.68,
+    "TransformTime": 700,
+    "UseTransformBooster": true
+  }
+}

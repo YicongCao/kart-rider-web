@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "id": "darkWing1",
+  "name": "darkWing1",
+  "source": {
+    "pack": "DataPack2_00008.rho5",
+    "path": "kart_/darkWing1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a",
+        "kind": "port"
+      },
+      {
+        "name": "mod1b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2c",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2d",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.62,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/0dba40ab697ad87599d1c3656093e5b617c54392c595b88cce2471b03f7a887e.png",
+    "shadow": "/assets/karts/textures/271d55003039b96d383c50c4a99d1bdac7785102670589b4763cba182c6b478f.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.061,
+    "DescBalance": 35,
+    "DescCornering": 2,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1,
+    "DescStability": 37,
+    "DragFactor": -0.072,
+    "DriftEscapeForce": 500,
+    "EngineSound": "cotton6",
+    "EnvMap": true,
+    "ExtWheelSpeed": 10,
+    "FirePort0": "mod2a",
+    "FirePort1": "mod2b",
+    "FirePort2": "mod2c",
+    "FirePort3": "mod2d",
+    "ForwardAccelForce": 143.0,
+    "Port0": "mod1a",
+    "Port1": "mod1b",
+    "SteerConstraint": 2.25,
+    "TransAccelFactor": 1.62,
+    "UseTransformBooster": true
+  }
+}

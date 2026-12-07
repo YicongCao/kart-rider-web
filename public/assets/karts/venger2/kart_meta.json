@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "id": "venger2",
+  "name": "venger2",
+  "source": {
+    "pack": "DataPack2_00016.rho5",
+    "path": "kart_/venger2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a",
+        "kind": "port"
+      },
+      {
+        "name": "mod1b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1c",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2c",
+        "kind": "fire"
+      },
+      {
+        "name": "mod3a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod3b",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.62,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/51548b2544eafac228ab3b4780a0bf59354455efaa29faec653e73f7c5cc60cd.png",
+    "shadow": "/assets/karts/textures/b1e6c6bc4bd610b4a544177e4a0969ecf58cdc99c4c5e117a3827613be2f81c4.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 110.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.062,
+    "DescBalance": 30,
+    "DescCornering": 1,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 30,
+    "DragFactor": -0.071,
+    "DriftEscapeForce": 700,
+    "EngineSound": "cotton6",
+    "EnvMap": true,
+    "FirePort0": "mod1c",
+    "FirePort1": "mod2a",
+    "FirePort2": "mod2b",
+    "FirePort3": "mod2c",
+    "FirePort4": "mod3a",
+    "FirePort5": "mod3b",
+    "ForwardAccelForce": 140.0,
+    "Port0": "mod1a",
+    "Port1": "mod1b",
+    "SteerConstraint": 2.25,
+    "TransAccelFactor": 1.62,
+    "UseTransformBooster": true
+  }
+}

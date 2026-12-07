@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "npc_f1",
+  "name": "npc_f1",
+  "source": {
+    "pack": "DataPack2_00012.rho5",
+    "path": "kart_/npc_f1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/06211f77f36fe95fb223a8b97189c3284361a882a5d7633b56921e095957eb0d.png",
+    "shadow": "/assets/karts/textures/22ea7a22bd1a78f68027a75470677eceef143c0701668d16449e83f10907dfa3.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 70.0,
+    "CornerDrawFactor": 0.037,
+    "DragFactor": -0.055,
+    "DriftEscapeForce": 110,
+    "ForwardAccelForce": 50.0,
+    "SteerConstraint": 1
+  }
+}

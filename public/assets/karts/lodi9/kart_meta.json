@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "id": "lodi9",
+  "name": "lodi9",
+  "source": {
+    "pack": "DataPack2_00011.rho5",
+    "path": "kart_/lodi9"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/3ccb3929c2cec409558c6f6d2d617730813294db5a1c1da8ee8d176fcff16966.png",
+    "shadow": "/assets/karts/textures/696d7689c754835f424ae48f822707b7f4759c3938dd2e7d9006877788c469de.png",
+    "extras": {
+      "ferdi_flame.png": "/assets/karts/textures/2efafab8f6ed9c512814e8ef33520ba080f93519102fddd2b532902da69f8d2f.png",
+      "ferdi_panda.png": "/assets/karts/textures/d88721bcae7bed4b7a8cd0422ee5a9483037ddcd15843387caafc84e89c4568f.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 120,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.045,
+    "DescBalance": 30,
+    "DescCornering": 5,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1,
+    "DescStability": 31,
+    "DragFactor": -0.045,
+    "DriftEscapeForce": 150,
+    "EngineSound": "lodi3",
+    "EnvMap": true,
+    "ForwardAccelForce": 100,
+    "SteerConstraint": 2
+  }
+}

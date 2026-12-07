@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "id": "dangerZoneTaxiXUN",
+  "name": "dangerZoneTaxiXUN",
+  "source": {
+    "pack": "DataPack2_00020.rho5",
+    "path": "kart_/dangerZoneTaxiXUN"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1b3",
+        "kind": "port"
+      },
+      {
+        "name": "mod1b4",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.408,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03",
+    "f04",
+    "f05",
+    "f06"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/2459398ce1b8327911bc9f35aa16395eda647fd8f973799768390aefaf09ed0a.png",
+    "shadow": "/assets/karts/textures/f63159166d6c616bd4e2525eb5c4d0eea40d6237b8463038344992ae061f5b05.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostAccelFactor": 1.54,
+    "BoostBlurColor": "255 0 252 255",
+    "BoosterBlur": true,
+    "BoosterType": "12soon",
+    "BoosterType0": "12soon",
+    "BoosterType1": "12soon",
+    "BoosterType2": "12main1",
+    "BoosterType3": "12sub",
+    "BoosterType4": "12sub",
+    "BoosterType5": "12main2",
+    "BoosterType6": "12main2",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.072,
+    "DescBalance": 48,
+    "DescCornering": 7,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.35,
+    "DescStability": 50,
+    "DragFactor": -0.086,
+    "DriftEscapeForce": 1714,
+    "DriftGaguePreservePercent": 0.6,
+    "DriftLeanFactor": -0.01,
+    "DriftMaxGauge": -540,
+    "EngineSound": 12,
+    "FirePort0": "mod1a3",
+    "FirePort1": "mod1b1",
+    "FirePort2": "mod1b2",
+    "FirePort3": "mod1a1",
+    "FirePort4": "mod1a2",
+    "ForwardAccelForce": 154,
+    "NormalBoosterTime": 82,
+    "OnCharacterSize": 0.8,
+    "Port0": "mod1b3",
+    "Port1": "mod1b4",
+    "SpeedSlotCapacity": 2,
+    "StartBoosterTimeSpeed": 1500,
+    "StartForwardAccelFactorSpeed": 1.7,
+    "SteerConstraint": 2.56,
+    "TachometerName": "xun",
+    "TachometerType": "XunGenTacho",
+    "TailLampColor": "0 140 0 4",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -150,
+    "TransAccelFactor": 1.408,
+    "TransformTime": 700,
+    "UseTransformBooster": true,
+    "antiCollideBalance": 0.92,
+    "autoChargeLowSpeed": 120,
+    "chargeBoostBySpeed": 350,
+    "defaultBoosterType": 11,
+    "defaultEngineType": 11,
+    "defaultExceedType": 4,
+    "defaultHandleType": 11,
+    "defaultWheelType": 11,
+    "draftMulAccelFactor": 1.1,
+    "draftTick": 2000,
+    "driftBoostEffectType": "driftBoost9",
+    "driftBoostMulAccelFactor": 1.42,
+    "driftBoostTick": 500,
+    "dualBoosterTickMax": 30,
+    "dualBoosterTickMin": 20,
+    "dualMulAccelFactor": 1.07,
+    "dualTransLowSpeed": 100,
+    "useExtendedAfterBoosterMore": false,
+    "wallCollGaugeCooldownTime": 3.0,
+    "wallCollGaugeMaxVelLoss": 200,
+    "wallCollGaugeMinVelBound": 200,
+    "wallCollGaugeMinVelLoss": 50
+  }
+}

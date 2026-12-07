@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "id": "rabbit2R",
+  "name": "rabbit2R",
+  "source": {
+    "pack": "DataPack2_00014.rho5",
+    "path": "kart_/rabbit2R",
+    "modelPath": "kart_/rabbit2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod3",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod4",
+        "kind": "fire"
+      },
+      {
+        "name": "mod5",
+        "kind": "fire"
+      },
+      {
+        "name": "mod6",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.7,
+    "timeMs": 250,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/b103cfd3d490eda09cd1d6c487b8e68429c6aa7b8131d34a1ebb0522139fe0fb.png",
+    "shadow": "/assets/karts/textures/488f73d86ba9859bca33ff1cf362321b9e8aaa910ccc287cce81456a1973970b.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 110.0,
+    "BoosterAccelFactorItem": 1.6,
+    "BoosterBlur": true,
+    "BoosterType": "8main",
+    "BoosterType0": "8soon",
+    "BoosterType1": "8soon",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.065,
+    "DescBalance": 49,
+    "DescCornering": 4,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1.25,
+    "DescStability": 43,
+    "DragFactor": -0.076,
+    "DriftEscapeForce": 1000,
+    "EngineSound": "cotton8",
+    "FirePort0": "mod4",
+    "FirePort1": "mod5",
+    "FirePort2": "mod6",
+    "ForwardAccelForce": 145.0,
+    "Port0": "mod3",
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1200,
+    "StartForwardAccelFactorItem": 1.7,
+    "SteerConstraint": 2.35,
+    "TransAccelFactor": 1.7,
+    "TransformTime": 250,
+    "UseExtendedAfterBooster": true,
+    "UseTransformBooster": true,
+    "WaveEffect": true,
+    "addModelFolder": "rabbit2"
+  }
+}

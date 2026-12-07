@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "burst8",
+  "name": "burst8",
+  "source": {
+    "pack": "DataPack2_00006.rho5",
+    "path": "kart_/burst8"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/52657ce0010c72e1ac0f3372dfcf18f62e9da091af185777c78f208044e69427.png",
+    "shadow": "/assets/karts/textures/f094e404892d83059820978c8aebcb15f1054be96c85b9bb35f16eda3cb002f1.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 80.0,
+    "CornerDrawFactor": 0.035,
+    "DragFactor": -0.038,
+    "DriftEscapeForce": 110,
+    "ForwardAccelForce": 85.0,
+    "SteerConstraint": 1.25
+  }
+}

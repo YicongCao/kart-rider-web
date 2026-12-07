@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "id": "bobsleigh1",
+  "name": "bobsleigh1",
+  "source": {
+    "pack": "DataPack2_00006.rho5",
+    "path": "kart_/bobsleigh1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/ad5524e4d4d56bfde60ce82c8a409e2300cff5cf528aa6fd9791d21ebb63f85a.png",
+    "shadow": "/assets/karts/textures/63cba8ab4c13a4f6e24502e6ae343d186bc216704a37d7884c1d7aa9021a56ce.png",
+    "extras": {
+      "1_tw.png": "/assets/karts/textures/265054dbb571c8714a63d0d39ac401dcfed946f2a6c8913184fd75ff3b4a71fc.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType2": "zero5",
+    "BoosterType3": "cotton6",
+    "BoosterType4": "cotton6",
+    "CornerDrawFactor": 0.06,
+    "DescBalance": 37,
+    "DescCornering": 5,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1.2,
+    "DescStability": 38,
+    "DragFactor": -0.072,
+    "DriftEscapeForce": 450,
+    "EngineSound": "cotton7",
+    "EnvMap": true,
+    "FirePort0": "mod1b1",
+    "FirePort1": "mod1a3",
+    "FirePort2": "mod1a4",
+    "ForwardAccelForce": 145.0,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "SteerConstraint": 1.7,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.1,
+    "UseTransformBooster": false
+  }
+}

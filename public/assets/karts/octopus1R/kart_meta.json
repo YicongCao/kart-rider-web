@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "octopus1R",
+  "name": "octopus1R",
+  "source": {
+    "pack": "DataPack2_00012.rho5",
+    "path": "kart_/octopus1R",
+    "modelPath": "kart_/octopus1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/6d6e122300be5cc9996b041c5986891f1a007e7051ed61fee3c818ad8883500e.png",
+    "shadow": "/assets/karts/textures/6d19f5849f4541e550fe2fc715b32907a953896b868aec69a1d788528e1447af.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 60.0,
+    "CornerDrawFactor": 0.013,
+    "DragFactor": -0.025,
+    "DriftEscapeForce": 60,
+    "ForwardAccelForce": 30.0,
+    "SteerConstraint": 0.125,
+    "addModelFolder": "octopus1"
+  }
+}

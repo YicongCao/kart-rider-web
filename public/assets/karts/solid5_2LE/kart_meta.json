@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "solid5_2LE",
+  "name": "solid5_2LE",
+  "source": {
+    "pack": "DataPack2_00015.rho5",
+    "path": "kart_/solid5_2LE"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/9d1e006503f42592a79cda855f219df040c633da43fc876df380d6eae1b8fe64.png",
+    "shadow": "/assets/karts/textures/b9653b0f8ce010dee7f60a07d111c765b6bc9950c18b9491c161ecaa10752a87.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 85.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.047,
+    "DescBalance": 25,
+    "DescStability": 30,
+    "DragFactor": -0.049,
+    "DriftEscapeForce": 220,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 95.0,
+    "SteerConstraint": 1.6
+  }
+}

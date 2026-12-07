@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "id": "cotton7",
+  "name": "cotton7",
+  "source": {
+    "pack": "DataPack2_00008.rho5",
+    "path": "kart_/cotton7"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1c",
+        "kind": "port"
+      },
+      {
+        "name": "mod1d",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.65,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/9a557ecc6e810440ca192ee810b5ad126347ecac09e7a15086013dbb6a8c817f.png",
+    "shadow": "/assets/karts/textures/70fb07470de7a7e633bdd1e6be0d438e50959b542cc95363fd313beb98719a36.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.062,
+    "DescBalance": 30,
+    "DescCornering": 2,
+    "DescEnchantCap": 31,
+    "DescEngineGrade": 1,
+    "DescStability": 30,
+    "DragFactor": -0.072,
+    "DriftEscapeForce": 700,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod1a1",
+    "FirePort1": "mod1a2",
+    "FirePort2": "mod1a3",
+    "FirePort3": "mod2a",
+    "FirePort4": "mod2b",
+    "ForwardAccelForce": 140.0,
+    "Port0": "mod1c",
+    "Port1": "mod1d",
+    "SteerConstraint": 2.3,
+    "TransAccelFactor": 1.65,
+    "UseTransformBooster": true
+  }
+}

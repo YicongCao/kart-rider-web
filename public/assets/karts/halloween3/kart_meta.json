@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "id": "halloween3",
+  "name": "halloween3",
+  "source": {
+    "pack": "DataPack2_00009.rho5",
+    "path": "kart_/halloween3"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod5a",
+        "kind": "port"
+      },
+      {
+        "name": "mod5b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod6",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.68,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/e6329332c4e55e0c2c0811306a55434bc1d4f82f0948888792b05403603c6364.png",
+    "shadow": "/assets/karts/textures/70fb07470de7a7e633bdd1e6be0d438e50959b542cc95363fd313beb98719a36.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostAccelFactor": 1.5,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "zero5",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterType3": "cotton6",
+    "BoosterType4": "cotton6",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.064,
+    "DescBalance": 32,
+    "DescCornering": 1,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1.2,
+    "DescStability": 35,
+    "DragFactor": -0.075,
+    "DriftEscapeForce": 700,
+    "DriftMaxGauge": 0,
+    "EngineSound": "cotton7",
+    "EnvMap": true,
+    "ExtWheel0": "mod1a",
+    "ExtWheel1": "mod1b",
+    "ExtWheelSpeed": 5,
+    "FirePort0": "mod6",
+    "ForwardAccelForce": 142.0,
+    "NormalBoosterTime": 0,
+    "Port0": "mod5a",
+    "Port1": "mod5b",
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTime": 1200,
+    "StartBoosterTimeItem": 1200,
+    "StartForwardAccelFactorItem": 1.2,
+    "SteerConstraint": 2.6,
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.3,
+    "TransAccelFactor": 1.68,
+    "TransformTime": 700,
+    "UseTransformBooster": true
+  }
+}

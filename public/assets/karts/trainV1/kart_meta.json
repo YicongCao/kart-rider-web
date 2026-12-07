@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "id": "trainV1",
+  "name": "trainV1",
+  "source": {
+    "pack": "DataPack2_00017.rho5",
+    "path": "kart_/trainV1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2a3",
+        "kind": "port"
+      },
+      {
+        "name": "mod2a4",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b4",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1d2",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.8544,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03",
+    "f04",
+    "f05",
+    "f06"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/4379ade8722a3d14d6df2c9d8347fef41ad3068533875fcf7faeea380f6e6116.png",
+    "shadow": "/assets/karts/textures/dab89e2483e202b7371d6489c40876c016e13dd2fa65f249d4a7463ec6a5f534.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostBlurColor": "255 0 138 255",
+    "BoosterAccelFactorItem": 1.7,
+    "BoosterBlur": true,
+    "BoosterType": "11soon",
+    "BoosterType0": "11soon",
+    "BoosterType1": "11soon",
+    "BoosterType2": "11main1",
+    "BoosterType3": "11sub",
+    "BoosterType4": "11sub",
+    "BoosterType5": "11main2",
+    "BoosterType6": "11main2",
+    "BoosterType7": "infector1",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.074,
+    "DescBalance": 48,
+    "DescCornering": 7,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.35,
+    "DescStability": 50,
+    "DragFactor": -0.083,
+    "DriftEscapeForce": 1820,
+    "DriftGaguePreservePercent": 0.5,
+    "DriftLeanFactor": -0.01,
+    "DriftMaxGauge": -300,
+    "EngineSound": "V1",
+    "ExceedWaveType": "Exd_Wave_S",
+    "FirePort0": "mod2b1",
+    "FirePort1": "mod2b3",
+    "FirePort2": "mod2b4",
+    "FirePort3": "mod2a1",
+    "FirePort4": "mod2a2",
+    "FirePort5": "mod1d2",
+    "ForwardAccelForce": 154,
+    "ItemSlotCapacity": 3,
+    "NormalBoosterTime": -200,
+    "PartsTailLampLock": true,
+    "Port0": "mod2a3",
+    "Port1": "mod2a4",
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1550,
+    "StartBoosterTimeSpeed": 1500,
+    "StartForwardAccelFactorItem": 1.9,
+    "StartForwardAccelFactorSpeed": 1.65,
+    "SteerConstraint": 2.73,
+    "TachometerName": "v1_exceed",
+    "TachometerType": "V1GenTacho",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -500,
+    "TransAccelFactor": 1.8544,
+    "TransformTime": 700,
+    "UseTransformBooster": true,
+    "antiCollideBalance": 0.92,
+    "autoChargeLowSpeed": 160,
+    "chargeBoostBySpeed": 350,
+    "chargeInstAccelGaugeByBoost": 0.0,
+    "chargeInstAccelGaugeByGrip": 0.04,
+    "chargeInstAccelGaugeByWall": 0.15,
+    "draftMulAccelFactor": 1.1,
+    "draftTick": 2000,
+    "driftBoostEffectType": "driftBoost9",
+    "driftBoostMulAccelFactor": 1.31,
+    "driftBoostTick": 500,
+    "dualBoosterTickMax": 30,
+    "dualBoosterTickMin": 20,
+    "dualMulAccelFactor": 1.07,
+    "dualTransLowSpeed": 100,
+    "instAccelFactor": 1.3,
+    "instAccelGaugeCooldownTime": 3.0,
+    "instAccelGaugeLength": 1.0,
+    "instAccelGaugeMinUsable": 0.3,
+    "instAccelGaugeMinVelBound": 0,
+    "instAccelGaugeMinVelLoss": 50,
+    "useExtendedAfterBoosterMore": true,
+    "wallCollGaugeCooldownTime": 3.0,
+    "wallCollGaugeMaxVelLoss": 200,
+    "wallCollGaugeMinVelBound": 160,
+    "wallCollGaugeMinVelLoss": 50
+  }
+}

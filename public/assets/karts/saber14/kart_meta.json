@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "id": "saber14",
+  "name": "saber14",
+  "source": {
+    "pack": "DataPack2_00014.rho5",
+    "path": "kart_/saber14"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1d",
+        "kind": "port"
+      },
+      {
+        "name": "mod1d",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1c",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.77,
+    "timeMs": 100,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/61a9afecfbf6c6614944ecd11fb4c1cef98ae4776e4b1ea095762acd7d6c3188.png",
+    "shadow": "/assets/karts/textures/a4d64d9566a7981c9eeeff64f88ffae0f5c6929f46c944ccd836a6060a4714ef.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "8soon",
+    "BoosterType0": "8soon",
+    "BoosterType1": "8soon",
+    "BoosterType2": "8sub",
+    "BoosterType3": "8sub",
+    "BoosterType4": "8main",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.07,
+    "DescBalance": 45,
+    "DescCornering": 8,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.25,
+    "DescStability": 43,
+    "DragFactor": -0.078,
+    "DriftEscapeForce": 1800,
+    "DriftGaguePreservePercent": 0.5,
+    "DriftMaxGauge": -430,
+    "EngineSound": "cotton8",
+    "EnvMap": true,
+    "FirePort0": "mod1c",
+    "FirePort1": "mod1b",
+    "FirePort2": "mod1a",
+    "ForwardAccelForce": 147.0,
+    "NormalBoosterTime": -50,
+    "Port0": "mod1d",
+    "Port1": "mod1d",
+    "StartBoosterTimeSpeed": 1300,
+    "StartForwardAccelFactorSpeed": 1.7,
+    "SteerConstraint": 2.2,
+    "TachometerName": "ht",
+    "TachometerType": "Tacho1",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -100,
+    "TransAccelFactor": 1.77,
+    "TransformTime": 100,
+    "UseTransformBooster": true,
+    "WaveEffect": true,
+    "boostGaugeName": "ht",
+    "itemSlotName": "ht"
+  }
+}

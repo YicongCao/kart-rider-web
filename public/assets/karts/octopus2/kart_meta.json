@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "octopus2",
+  "name": "octopus2",
+  "source": {
+    "pack": "DataPack2_00012.rho5",
+    "path": "kart_/octopus2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/96fcf4bb7513a2a9da71c4dc1e7ef41a3cc040caed23d1a1e6f7c92ada791ede.png",
+    "shadow": "/assets/karts/textures/3d7ac79baf99f4cfd5a9948e329ec3c36db8c9b538d2f9d5be065ebefaf1ed70.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 90.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.045,
+    "DescBalance": 25,
+    "DescStability": 28,
+    "DragFactor": -0.05,
+    "DriftEscapeForce": 150,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 100.0,
+    "SteerConstraint": 1.1
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "id": "solid6",
+  "name": "solid6",
+  "source": {
+    "pack": "DataPack2_00015.rho5",
+    "path": "kart_/solid6"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod2a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2a4",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.62,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/c8c61d618a80337cf64035b4bef028d17e8bd0720f339ff2c2f65d273557ec66.png",
+    "shadow": "/assets/karts/textures/b9653b0f8ce010dee7f60a07d111c765b6bc9950c18b9491c161ecaa10752a87.png",
+    "extras": {
+      "flameRound.png": "/assets/karts/textures/ea80fdfbee9b56272b847d80f4b9924ac7eef592c33c3056cf5afde123cb1404.png",
+      "flameSkull.png": "/assets/karts/textures/ed31458a824e6894c211f4c9179d74dbdd4fcb4e68e8ca878624fcf483f159c4.png",
+      "stripeWing.png": "/assets/karts/textures/829936ec47bb398dc0497ee7c1c3d4deb57e085e6bb3ca4535ec3a1875ea7266.png",
+      "솔리드SR데칼.png": "/assets/karts/textures/b33bccc40327ca3efe5f27afeed8d7a827d610ddf62cb548bc167493fa883c12.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.057,
+    "DescBalance": 30,
+    "DescStability": 35,
+    "DragFactor": -0.07,
+    "DriftEscapeForce": 650,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod2a3",
+    "FirePort1": "mod2a4",
+    "FirePort2": "mod2b1",
+    "FirePort3": "mod2b2",
+    "FirePort4": "mod2b3",
+    "FirePort5": "mod2b4",
+    "ForwardAccelForce": 135.0,
+    "Port0": "mod2a1",
+    "Port1": "mod2a2",
+    "SteerConstraint": 2.25,
+    "TransAccelFactor": 1.62,
+    "UseTransformBooster": true
+  }
+}

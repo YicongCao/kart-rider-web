@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "id": "chicken2",
+  "name": "chicken2",
+  "source": {
+    "pack": "DataPack2_00007.rho5",
+    "path": "kart_/chicken2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod4a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod4b1",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.715,
+    "timeMs": 200,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/4dcdab0b130baa8e3990ad4e08d13246df55d0f7c34260c03366c26d4a601fa4.png",
+    "shadow": "/assets/karts/textures/bbe6a2d925ff3e9f548279c39f71e3ce40fc3a08f5676b91a26b06460907d33f.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterAccelFactorItem": 1.65,
+    "BoosterBlur": true,
+    "BoosterType": "8soon_gold",
+    "BoosterType0": "8soon_gold",
+    "BoosterType1": "8soon_gold",
+    "BoosterType2": "85main",
+    "BoosterType3": "85main",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.07,
+    "DescBalance": 45,
+    "DescCornering": 5,
+    "DescEnchantCap": 30,
+    "DescEngineGrade": 1.25,
+    "DescStability": 41,
+    "DragFactor": -0.08,
+    "DriftEscapeForce": 1200,
+    "DriftMaxGauge": -550,
+    "EngineSound": "chicken1",
+    "FirePort0": "mod4a1",
+    "FirePort1": "mod4b1",
+    "ForwardAccelForce": 147.0,
+    "ItemSlotCapacity": 3,
+    "NormalBoosterTime": 0,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1300,
+    "StartForwardAccelFactorItem": 1.7,
+    "SteerConstraint": 3.2,
+    "TachometerName": "ht",
+    "TachometerType": "Tacho1",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": 100,
+    "TransAccelFactor": 1.715,
+    "TransformTime": 200,
+    "UseExtendedAfterBooster": true,
+    "UseTransformBooster": true,
+    "boostGaugeName": "ht",
+    "itemSlotName": "ht"
+  }
+}

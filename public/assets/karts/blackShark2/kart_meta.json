@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "id": "blackShark2",
+  "name": "blackShark2",
+  "source": {
+    "pack": "DataPack2_00006.rho5",
+    "path": "kart_/blackShark2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod4a",
+        "kind": "port"
+      },
+      {
+        "name": "mod4b",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod5",
+        "kind": "fire"
+      },
+      {
+        "name": "mod6",
+        "kind": "fire"
+      },
+      {
+        "name": "mod5a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod5b",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/560517d1d1a3150a9e8b5925389bc0c4c035139adec3f3572c5a428ba8af1b33.png",
+    "shadow": "/assets/karts/textures/09fc46a24ccd77e525c270b58c44716e1c4010787a507fef9cdef9f2c86973a3.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.065,
+    "DescBalance": 35,
+    "DescCornering": 4,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1,
+    "DescStability": 30,
+    "DragFactor": -0.075,
+    "DriftEscapeForce": 700,
+    "EngineSound": "cotton6",
+    "EnvMap": true,
+    "FirePort0": "mod5",
+    "FirePort1": "mod6",
+    "FirePort2": "mod5a",
+    "FirePort3": "mod5b",
+    "ForwardAccelForce": 140.0,
+    "Port0": "mod4a",
+    "Port1": "mod4b",
+    "SteerConstraint": 2.3,
+    "UseTransformBooster": false
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "wolverine",
+  "name": "wolverine",
+  "source": {
+    "pack": "DataPack2_00017.rho5",
+    "path": "kart_/wolverine"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/4493727928ec6524abea39e1e435901d466860076f994120a6eb9ce95ca8c1ce.png",
+    "shadow": "/assets/karts/textures/669b6bc50698ac66a3b627c10371980b683c948a5576eed8c50b04efa4a35507.png",
+    "extras": {}
+  },
+  "parameters": {}
+}

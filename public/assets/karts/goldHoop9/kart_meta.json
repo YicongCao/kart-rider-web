@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "id": "goldHoop9",
+  "name": "goldHoop9",
+  "source": {
+    "pack": "DataPack2_00009.rho5",
+    "path": "kart_/goldHoop9"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [],
+    "firePorts": [
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.845,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/b3c1a9f48353c23a62ad9897abb12b26e4fff1af05127d9785e1279d4439f900.png",
+    "shadow": "/assets/karts/textures/a34864b2625ca7125046d22b85d0229997143e056ebb6b4ab21fc44b44ecfffe.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "9soon",
+    "BoosterType0": "9soon",
+    "BoosterType1": "9soon",
+    "BoosterType2": "9main",
+    "BoosterType3": "9main",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.068,
+    "DescBalance": 49,
+    "DescCornering": 8,
+    "DescEnchantCap": 30,
+    "DescEngineGrade": 1.365,
+    "DescStability": 50,
+    "DragFactor": -0.08,
+    "DriftEscapeForce": 1600,
+    "DriftGaguePreservePercent": 0.5,
+    "DriftMaxGauge": -580,
+    "EngineSound": "9th",
+    "FirePort0": "mod1a3",
+    "FirePort1": "mod1a4",
+    "ForwardAccelForce": 152,
+    "NormalBoosterTime": -90,
+    "OnCharacterSize": 0.6,
+    "StartBoosterTimeSpeed": 1500,
+    "StartForwardAccelFactorSpeed": 1.65,
+    "SteerConstraint": 3.1,
+    "TachometerName": "nine",
+    "TachometerType": "NineTacho",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -180,
+    "TransAccelFactor": 1.845,
+    "TransformTime": 700,
+    "UseTransformBooster": true,
+    "WheelFixed": true,
+    "autoChargeLowSpeed": 100,
+    "chargeBoostBySpeed": 300,
+    "draftMulAccelFactor": 1.15,
+    "draftTick": 2000,
+    "driftBoostEffectType": "driftBoost9",
+    "driftBoostMulAccelFactor": 1.25,
+    "driftBoostTick": 500,
+    "isWheelOutline": true
+  }
+}

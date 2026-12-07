@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "battle2",
+  "name": "battle2",
+  "source": {
+    "pack": "DataPack2_00005.rho5",
+    "path": "kart_/battle2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/3bc112c3a8ab3979bbc6c45c8834579d52eecf56e7e5bfd7337b54a60d6db653.png",
+    "shadow": "/assets/karts/textures/f6007b20482286a31afb593d9bc2e71987494bc7ead24959ec310bd472050c83.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 85.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.041,
+    "DragFactor": -0.048,
+    "DriftEscapeForce": 160,
+    "EngineSound": "pro",
+    "ExtWheelSpeed": 200,
+    "ForwardAccelForce": 90.0,
+    "SpecialSlotCapacity": 2,
+    "SteerConstraint": 1.4
+  }
+}

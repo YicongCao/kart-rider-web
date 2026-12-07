@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "toyota1",
+  "name": "toyota1",
+  "source": {
+    "pack": "DataPack2_00016.rho5",
+    "path": "kart_/toyota1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/f3ca9d54097a0b692a4aa6d62b780dd9e4bd9dd5ea2e3425e53b79abbec9b0e6.png",
+    "shadow": "/assets/karts/textures/ae167303369eaf40a0360b6913e890b0576170edd818360caaed357e783831e5.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 90.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.042,
+    "DragFactor": -0.05,
+    "DriftEscapeForce": 180,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 100.0,
+    "SteerConstraint": 1.8
+  }
+}

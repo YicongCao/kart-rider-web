@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "id": "chimera1_pc",
+  "name": "chimera1_pc",
+  "source": {
+    "pack": "DataPack2_00007.rho5",
+    "path": "kart_/chimera1_pc"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/4aa28f1c9439a42d9ee866e717c517b9f5ddb0f55c7f637e078e66215a0d8bd2.png",
+    "shadow": "/assets/karts/textures/646df70093b5234a8643914aae9ed4d080d467dfc86be90c241b6ebf4d3ad151.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.062,
+    "DescBalance": 28,
+    "DescCornering": 3,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 35,
+    "DragFactor": -0.069,
+    "DriftEscapeForce": 600,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod1b1",
+    "FirePort1": "mod1b2",
+    "FirePort2": "mod1b3",
+    "FirePort3": "mod1b4",
+    "ForwardAccelForce": 138,
+    "ItemSlotCapacity": 3,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "SteerConstraint": 2.3,
+    "UseTransformBooster": false
+  }
+}

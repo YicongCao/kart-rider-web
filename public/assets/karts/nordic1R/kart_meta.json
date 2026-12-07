@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "id": "nordic1R",
+  "name": "nordic1R",
+  "source": {
+    "pack": "DataPack2_00012.rho5",
+    "path": "kart_/nordic1R",
+    "modelPath": "kart_/nordic1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.7,
+    "timeMs": 250,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/2ba36b787d02ad00954e1f7287806a8aab06fe1e426233b79963ffde92d66a72.png",
+    "shadow": "/assets/karts/textures/dd94d19618f99e31026ebd25484db65467bbbbfca50f04ad2d5e8408ac488eeb.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterAccelFactorItem": 1.6,
+    "BoosterType": "8main",
+    "BoosterType0": "8soon",
+    "BoosterType1": "8soon",
+    "BoosterType2": "8main",
+    "BoosterType3": "8main",
+    "CornerDrawFactor": 0.062,
+    "DescBalance": 44,
+    "DescCornering": 4,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1.25,
+    "DescStability": 38,
+    "DragFactor": -0.076,
+    "DriftEscapeForce": 1000,
+    "EngineSound": "cotton8",
+    "ForwardAccelForce": 146.0,
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1200,
+    "StartForwardAccelFactorItem": 1.7,
+    "SteerConstraint": 2.7,
+    "TransAccelFactor": 1.7,
+    "TransformTime": 250,
+    "UseExtendedAfterBooster": true,
+    "UseTransformBooster": true,
+    "WaveEffect": true,
+    "addModelFolder": "nordic1"
+  }
+}

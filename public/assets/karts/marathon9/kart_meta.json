@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "marathon9",
+  "name": "marathon9",
+  "source": {
+    "pack": "DataPack2_00011.rho5",
+    "path": "kart_/marathon9"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/44037568c1dd91d7509f78517762c0d8e3a589ed13e8bbae6adb1a84f7049a78.png",
+    "shadow": "/assets/karts/textures/0ed837cf7e7dc6a9b72dc49a293245b986e5bb6778c3c6805b1c6a27e609770d.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.04,
+    "DescBalance": 24,
+    "DragFactor": -0.046,
+    "DriftEscapeForce": 150,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 110.0,
+    "SteerConstraint": 1.85
+  }
+}

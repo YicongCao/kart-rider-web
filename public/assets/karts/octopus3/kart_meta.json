@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "id": "octopus3",
+  "name": "octopus3",
+  "source": {
+    "pack": "DataPack2_00012.rho5",
+    "path": "kart_/octopus3"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1b1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1b2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1b3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1b4",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1c1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1c2",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.62,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/50dcd196962eb515453cc4814aabde890eab10d85554b7fb05705dab3b4f6638.png",
+    "shadow": "/assets/karts/textures/2d40220af6817f85420c7d1351fc2f6def41989a97ab83d36c8e79a8f9c78aff.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.063,
+    "DescBalance": 30,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 32,
+    "DragFactor": -0.072,
+    "DriftEscapeForce": 500,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod1b3",
+    "FirePort1": "mod1b4",
+    "FirePort2": "mod1c1",
+    "FirePort3": "mod1c2",
+    "ForwardAccelForce": 140.0,
+    "Port0": "mod1b1",
+    "Port1": "mod1b2",
+    "SteerConstraint": 2.25,
+    "TransAccelFactor": 1.62,
+    "UseTransformBooster": true
+  }
+}

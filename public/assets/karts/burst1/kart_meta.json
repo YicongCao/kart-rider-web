@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "burst1",
+  "name": "burst1",
+  "source": {
+    "pack": "DataPack2_00006.rho5",
+    "path": "kart_/burst1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/097babd99624a2637a337ff45aa0f63b87790a6b23318a61bb3b1befd865fbfc.png",
+    "shadow": "/assets/karts/textures/2be7f6d765f6e8a947f135e997d0fd412a578bbb3debfbc4ccba159c7a03a7ce.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 50.0,
+    "DescBalance": 20,
+    "DescCornering": 1,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1,
+    "DescStability": 20,
+    "ForwardAccelForce": 10.0
+  }
+}

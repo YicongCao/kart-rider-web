@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "id": "saber6R",
+  "name": "saber6R",
+  "source": {
+    "pack": "DataPack2_00018.rho5",
+    "path": "kart_/saber6R"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2c1",
+        "kind": "port"
+      },
+      {
+        "name": "mod2c2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b2",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b4",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.867,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/6fb8be272e8c0de8891202e79bb4fb8c7a45e6a9734f79091f0dedf1b544aad5.png",
+    "shadow": "/assets/karts/textures/6363bae3143080f23d5e5b8bc14bfd9fefe1ac93ea8086dedef41c375fb2b027.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostAccelFactor": 1.867,
+    "BoosterBlur": true,
+    "BoosterType": "cotton6",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "CornerDrawFactor": 0.076,
+    "DescBalance": 53,
+    "DescCornering": 7.5,
+    "DescEnchantCap": 31,
+    "DescEngineGrade": 1,
+    "DescStability": 51,
+    "DragFactor": -0.085,
+    "DriftEscapeForce": 2040,
+    "DriftLeanFactor": -0.01,
+    "DriftMaxGauge": -680,
+    "EngineSound": "cotton6",
+    "FirePort0": "mod2b1",
+    "FirePort1": "mod2b2",
+    "FirePort2": "mod2b3",
+    "FirePort3": "mod2b4",
+    "ForwardAccelForce": 150,
+    "NormalBoosterTime": -20,
+    "Port0": "mod2c1",
+    "Port1": "mod2c2",
+    "StartBoosterTimeSpeed": 1400,
+    "StartForwardAccelFactorSpeed": 1.8,
+    "SteerConstraint": 2.9,
+    "TeamBoosterTime": -120,
+    "TransAccelFactor": 1.867,
+    "UseTransformBooster": true,
+    "driftBoostMulAccelFactor": 1.31
+  }
+}

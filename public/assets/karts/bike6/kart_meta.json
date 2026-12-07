@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "bike6",
+  "name": "bike6",
+  "source": {
+    "pack": "DataPack2_00005.rho5",
+    "path": "kart_/bike6"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/430853392dc4059e54ff7b82a92960b537aacee90a8b6c79ef55faa7e62c32ea.png",
+    "shadow": "/assets/karts/textures/8decc096005146ec3edb5f2bee7804c23469ed74e479a55272de930e1a592bb2.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 80.0,
+    "CornerDrawFactor": 0.033,
+    "DragFactor": -0.042,
+    "DriftEscapeForce": 130,
+    "ForwardAccelForce": 75.0,
+    "SteerConstraint": 1.25
+  }
+}

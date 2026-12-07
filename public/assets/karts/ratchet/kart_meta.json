@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "id": "ratchet",
+  "name": "ratchet",
+  "source": {
+    "pack": "DataPack2_00014.rho5",
+    "path": "kart_/ratchet"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.721,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/749f6df6bb84c752a053aac5cb6df2cbf8f6cf1de11783b9a390ef64af519aa4.png",
+    "shadow": "/assets/karts/textures/8fda70234e19f488b9daabb5a84e4a3d129dced6484f9c67eb3f0e58f5afdda7.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterAccelFactorItem": 1.65,
+    "BoosterBlur": true,
+    "BoosterType": "오토봇",
+    "BoosterType0": "오토봇",
+    "BoosterType1": "오토봇",
+    "BoosterWaveType": "오토봇",
+    "CornerDrawFactor": 0.07,
+    "DescBalance": 48,
+    "DescCornering": 7,
+    "DescEnchantCap": 30,
+    "DescEngineGrade": 1.35,
+    "DescStability": 50,
+    "DragFactor": -0.0782,
+    "DriftEscapeForce": 1450,
+    "DriftLeanFactor": -0.005,
+    "EngineSound": "9th",
+    "ForwardAccelForce": 149,
+    "ItemSlotCapacity": 3,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1470,
+    "StartForwardAccelFactorItem": 1.7,
+    "SteerConstraint": 2.9,
+    "TachometerName": "nine오토봇",
+    "TachometerType": "NineTacho",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TransAccelFactor": 1.721,
+    "UseExtendedAfterBooster": true,
+    "UseTransformBooster": true,
+    "WheelFixed": true,
+    "autoChargeLowSpeed": 100,
+    "chargeBoostBySpeed": 300,
+    "draftMulAccelFactor": 1.15,
+    "draftTick": 2000,
+    "driftBoostEffectType": "driftBoost9",
+    "driftBoostMulAccelFactor": 1.25,
+    "driftBoostTick": 500,
+    "isTransformAutoCharge": false
+  }
+}

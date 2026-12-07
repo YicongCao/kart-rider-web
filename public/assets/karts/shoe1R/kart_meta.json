@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "id": "shoe1R",
+  "name": "shoe1R",
+  "source": {
+    "pack": "DataPack2_00015.rho5",
+    "path": "kart_/shoe1R",
+    "modelPath": "kart_/shoe1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a3",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a4",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.7,
+    "timeMs": 250,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f00",
+    "f01",
+    "f02",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/05fd1adea63e131b6a57a1c2ae79a06a612f0504a5f6cacd7789a3e1cc81ca9c.png",
+    "shadow": "/assets/karts/textures/574662af403610ead5c247a9a4c8745b02fa78a3d7d00689ba7edd619c02031e.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoosterAccelFactorItem": 1.6,
+    "BoosterBlur": true,
+    "BoosterType": "8main",
+    "BoosterType0": "8soon",
+    "BoosterType1": "8soon",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.063,
+    "DescBalance": 35,
+    "DescCornering": 5,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1.25,
+    "DescStability": 42,
+    "DragFactor": -0.075,
+    "DriftEscapeForce": 1000,
+    "EngineSound": "cotton8",
+    "FirePort0": "mod1a1",
+    "FirePort1": "mod1a2",
+    "ForwardAccelForce": 141.0,
+    "Port0": "mod1a3",
+    "Port1": "mod1a4",
+    "SpecialSlotCapacity": 2,
+    "StartBoosterTimeItem": 1200,
+    "StartForwardAccelFactorItem": 1.7,
+    "SteerConstraint": 2.35,
+    "TransAccelFactor": 1.7,
+    "TransformTime": 250,
+    "UseExtendedAfterBooster": true,
+    "UseTransformBooster": true,
+    "WaveEffect": true,
+    "addModelFolder": "shoe1"
+  }
+}

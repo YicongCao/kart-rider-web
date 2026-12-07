@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "id": "solid12",
+  "name": "solid12",
+  "source": {
+    "pack": "DataPack2_00015.rho5",
+    "path": "kart_/solid12"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.68,
+    "timeMs": 700,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/c41a84e4b1e533f7cdafffb0a858ab65f007f44ce6f0e6ee5d71ece8789ff5e9.png",
+    "shadow": "/assets/karts/textures/5f9bb287b8b7b9e8c45862500f9f7a1f5731d792505999759343a618d879f877.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "zeroplus",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.07,
+    "DescBalance": 40,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1.2,
+    "DescStability": 45,
+    "DragFactor": -0.076,
+    "DriftEscapeForce": 900,
+    "DriftMaxGauge": -400,
+    "EngineSound": "cotton7",
+    "FirePort0": "mod1a3",
+    "ForwardAccelForce": 145.0,
+    "NormalBoosterTime": -150,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "StartBoosterTimeSpeed": 1200,
+    "StartForwardAccelFactorSpeed": 1.2,
+    "SteerConstraint": 2.1,
+    "TailLampColor": "0 255 246 0",
+    "TailLampSize": 0.4,
+    "TeamBoosterTime": -350,
+    "TransAccelFactor": 1.68,
+    "TransformTime": 700,
+    "UseTransformBooster": true
+  }
+}

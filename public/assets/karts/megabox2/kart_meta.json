@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "megabox2",
+  "name": "megabox2",
+  "source": {
+    "pack": "DataPack2_00011.rho5",
+    "path": "kart_/megabox2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/3d6a01f6d50e63dd3fe5594468702d41296a821e6b9d7c83a834a1c41316c751.png",
+    "shadow": "/assets/karts/textures/f42d31a531b830f3e292c3be9a164cca31deae7684aef199f68a8b0dd62eb3b7.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 85.0,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.043,
+    "DescBalance": 28,
+    "DragFactor": -0.045,
+    "DriftEscapeForce": 200,
+    "EngineSound": "pro",
+    "ForwardAccelForce": 95.0,
+    "SteerConstraint": 1.9
+  }
+}

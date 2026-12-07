@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "id": "250gtBlueB",
+  "name": "250gtBlueB",
+  "source": {
+    "pack": "DataPack2_00004.rho5",
+    "path": "kart_/250gtBlueB",
+    "modelPath": "kart_/250gtN"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod2a2",
+        "kind": "port"
+      },
+      {
+        "name": "mod2a3",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod2a1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b1",
+        "kind": "fire"
+      },
+      {
+        "name": "mod2b2",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.745,
+    "timeMs": 100,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/87f75530236275bd7aee705dda58e2b35ebcf1470ca1ba715353793b372e0ecb.png",
+    "shadow": "/assets/karts/textures/797585163ff67aee652c0966ba515dac0e460fb103851df6a9b7f825ca212fa6.png",
+    "extras": {
+      "2.png": "/assets/karts/textures/b0e6fe4310064e6eb1e052dec83e85a1f2306308b378a4d2d45f412f538ea162.png"
+    }
+  },
+  "parameters": {
+    "BackwardAccelForce": 100.0,
+    "BoostBlurColor": "255 77 77 77",
+    "BoosterBlur": true,
+    "BoosterType": "8soon",
+    "BoosterType0": "8soon",
+    "BoosterType1": "8soon",
+    "BoosterType2": "8main",
+    "BoosterType3": "8sub",
+    "BoosterType4": "8sub",
+    "BoosterWaveType": "boost8",
+    "CornerDrawFactor": 0.065,
+    "DescBalance": 47,
+    "DescCornering": 6,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.25,
+    "DescStability": 50,
+    "DragFactor": -0.067,
+    "DriftEscapeForce": 800,
+    "DriftGaguePreservePercent": 0.5,
+    "DriftMaxGauge": -600,
+    "EngineSound": "lodi4",
+    "EnvMap": true,
+    "FirePort0": "mod2a1",
+    "FirePort1": "mod2b1",
+    "FirePort2": "mod2b2",
+    "ForwardAccelForce": 130.0,
+    "GripBrakeForce": 1000,
+    "NormalBoosterTime": -70,
+    "Port0": "mod2a2",
+    "Port1": "mod2a3",
+    "SlipBrakeForce": -200,
+    "StartBoosterTimeSpeed": 1300,
+    "StartForwardAccelFactorSpeed": 1.7,
+    "SteerConstraint": 2.4,
+    "TachometerName": "ht",
+    "TachometerType": "Tacho1",
+    "TailLampColor": "0 255 100 100",
+    "TailLampSize": 0.2,
+    "TeamBoosterTime": -200,
+    "TransAccelFactor": 1.745,
+    "TransformTime": 100,
+    "UseTransformBooster": true,
+    "addModelFolder": "250gtN",
+    "boostGaugeName": "ht",
+    "itemSlotName": "ht",
+    "secondColor": "255 16 43 94",
+    "secondHighColor": "255 93 133 218"
+  }
+}

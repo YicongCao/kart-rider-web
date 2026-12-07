@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "id": "plasma_goldenEXV",
+  "name": "plasma_goldenEXV",
+  "source": {
+    "pack": "DataPack2_00013.rho5",
+    "path": "kart_/plasma_goldenEXV"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "mod1a1",
+        "kind": "port"
+      },
+      {
+        "name": "mod1a2",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [
+      {
+        "name": "mod1a3",
+        "kind": "fire"
+      },
+      {
+        "name": "mod1a4",
+        "kind": "fire"
+      },
+      {
+        "name": "mod6a",
+        "kind": "fire"
+      },
+      {
+        "name": "mod6b",
+        "kind": "fire"
+      }
+    ],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": true,
+    "accelFactor": 1.66,
+    "timeMs": null,
+    "states": {
+      "idle": "f00",
+      "transformIn": "f01",
+      "boost": "f02",
+      "transformOut": "f03"
+    }
+  },
+  "animations": [
+    "f01",
+    "f03"
+  ],
+  "textures": {
+    "body": "/assets/karts/textures/bad6fffeba25d8844a9b017cb152d716d3e47be628fc014ebecdcc300acfa6c3.png",
+    "shadow": "/assets/karts/textures/2e13864a2fe83de3441e4de99e8e5626b137312507c0fefe15f73cd84f6fa228.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoosterBlur": true,
+    "BoosterType": "plasma7",
+    "BoosterType0": "default",
+    "BoosterType1": "default",
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.066,
+    "DescBalance": 42,
+    "DescCornering": 7,
+    "DescEnchantCap": 25,
+    "DescEngineGrade": 1.2,
+    "DescStability": 43,
+    "DragFactor": -0.072,
+    "DriftEscapeForce": 1000,
+    "DriftMaxGauge": -1000,
+    "EngineSound": "cotton6",
+    "EnvMap": true,
+    "FirePort0": "mod1a3",
+    "FirePort1": "mod1a4",
+    "FirePort2": "mod6a",
+    "FirePort3": "mod6b",
+    "ForwardAccelForce": 140,
+    "NormalBoosterTime": -150,
+    "Port0": "mod1a1",
+    "Port1": "mod1a2",
+    "StartBoosterTimeSpeed": 1200,
+    "StartForwardAccelFactorSpeed": 1.2,
+    "SteerConstraint": 2.15,
+    "TeamBoosterTime": -400,
+    "TransAccelFactor": 1.66,
+    "UseTransformBooster": true
+  }
+}

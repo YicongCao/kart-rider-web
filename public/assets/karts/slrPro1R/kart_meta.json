@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "id": "slrPro1R",
+  "name": "slrPro1R",
+  "source": {
+    "pack": "DataPack2_00015.rho5",
+    "path": "kart_/slrPro1R",
+    "modelPath": "kart_/slrPro1"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": 1.867,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/767ed5bc76ecaa298a5b3fa548edf1f187c827bf0611d6366804604f9577599a.png",
+    "shadow": "/assets/karts/textures/a7909f813b52b666d61b137fd34bb4d7fc517af2e7e6e962303dce7f6d36c3e7.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoostAccelFactor": 1.867,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.076,
+    "DescBalance": 53,
+    "DescCornering": 7.5,
+    "DescEnchantCap": 31,
+    "DescEngineGrade": 1,
+    "DescStability": 51,
+    "DragFactor": -0.085,
+    "DriftEscapeForce": 2030,
+    "DriftLeanFactor": -0.01,
+    "DriftMaxGauge": -670,
+    "EngineSound": "pro",
+    "EnvMap": true,
+    "ForwardAccelForce": 150,
+    "NormalBoosterTime": -50,
+    "StartBoosterTimeSpeed": 1400,
+    "StartForwardAccelFactorSpeed": 1.8,
+    "SteerConstraint": 2.98,
+    "TeamBoosterTime": -130,
+    "TransAccelFactor": 1.867,
+    "addModelFolder": "slrPro1",
+    "driftBoostMulAccelFactor": 1.31
+  }
+}

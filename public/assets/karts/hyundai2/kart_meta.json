@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "hyundai2",
+  "name": "hyundai2",
+  "source": {
+    "pack": "DataPack2_00009.rho5",
+    "path": "kart_/hyundai2"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/1e0c13fe0f2a6f7e4181ea1cb53eb8bf186e0c04ce349babbf14488928bf7e10.png",
+    "shadow": "/assets/karts/textures/ec95def7e2b6fca0e39fd3b5073a3eccbad51619f29bdec3102d68af9aaa3b67.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 100,
+    "BoosterBlur": true,
+    "CornerDrawFactor": 0.06,
+    "DragFactor": -0.065,
+    "DriftEscapeForce": 800,
+    "EngineSound": "sigma",
+    "EnvMap": true,
+    "ForwardAccelForce": 130,
+    "SteerConstraint": 2.5
+  }
+}

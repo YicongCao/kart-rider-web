@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "rabbit3",
+  "name": "rabbit3",
+  "source": {
+    "pack": "DataPack2_00014.rho5",
+    "path": "kart_/rabbit3"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/6ecd2799abdee3e4b1fe07cba34ed2cf79131bbc55b061e1664e51bbe5e0e80f.png",
+    "shadow": "/assets/karts/textures/ce2732fc69a7f7588ec39c8cdfc9de6657793e4a9c68b346203bd45e12ae203c.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 80.0,
+    "CornerDrawFactor": 0.032,
+    "DragFactor": -0.035,
+    "DriftEscapeForce": 110,
+    "ForwardAccelForce": 70.0,
+    "SteerConstraint": 1.3
+  }
+}

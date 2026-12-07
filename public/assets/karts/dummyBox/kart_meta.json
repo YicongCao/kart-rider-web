@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "dummyBox",
+  "name": "dummyBox",
+  "source": {
+    "pack": "DataPack2_00008.rho5",
+    "path": "kart_/dummyBox"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/b15504a2228fee9e2c330a5974df236e12d1713faff9450f9a2487b7c183eb6a.png",
+    "shadow": "/assets/karts/textures/1b49b212717baa093dbd8b2af79af01f4afe6be4617a38bf4cff076567adfa2b.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 70.0,
+    "CornerDrawFactor": 0.04,
+    "DragFactor": -0.05,
+    "DriftEscapeForce": 110,
+    "ForwardAccelForce": 50.0,
+    "SteerConstraint": 1
+  }
+}

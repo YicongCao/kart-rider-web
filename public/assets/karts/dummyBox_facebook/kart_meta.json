@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "id": "dummyBox_facebook",
+  "name": "dummyBox_facebook",
+  "source": {
+    "pack": "DataPack2_00008.rho5",
+    "path": "kart_/dummyBox_facebook"
+  },
+  "rig": {
+    "root": "ReKart",
+    "riderMount": "Relement",
+    "handle": "handle",
+    "wheels": [
+      "wheel0",
+      "wheel1",
+      "wheel2",
+      "wheel3"
+    ],
+    "ports": [
+      {
+        "name": "port0",
+        "kind": "port"
+      },
+      {
+        "name": "port1",
+        "kind": "port"
+      }
+    ],
+    "firePorts": [],
+    "hideCharacter": false
+  },
+  "transform": {
+    "enabled": false,
+    "accelFactor": null,
+    "timeMs": null,
+    "states": {}
+  },
+  "animations": [],
+  "textures": {
+    "body": "/assets/karts/textures/b15504a2228fee9e2c330a5974df236e12d1713faff9450f9a2487b7c183eb6a.png",
+    "shadow": "/assets/karts/textures/1b49b212717baa093dbd8b2af79af01f4afe6be4617a38bf4cff076567adfa2b.png",
+    "extras": {}
+  },
+  "parameters": {
+    "BackwardAccelForce": 8000,
+    "BoostAccelFactor": 0.8,
+    "BoosterAccelFactorItem": 0.8,
+    "BoosterBlur": true,
+    "BoosterWaveType": "effect_zero",
+    "CornerDrawFactor": 0.07,
+    "DescBalance": 40,
+    "DescCornering": 4,
+    "DescEnchantCap": 20,
+    "DescEngineGrade": 1.25,
+    "DescStability": 40,
+    "DragFactor": -0.07,
+    "DriftEscapeForce": 1500,
+    "DriftMaxGauge": -2500,
+    "EnvMap": true,
+    "ForwardAccelForce": 150,
+    "ItemSlotCapacity": 3,
+    "NormalBoosterTime": 200,
+    "StartBoosterTimeSpeed": 2500,
+    "StartForwardAccelFactorSpeed": 1.2,
+    "SteerConstraint": 2.25,
+    "TeamBoosterTime": 300,
+    "WaveEffect": true,
+    "antiCollideBalance": 1.7
+  }
+}
