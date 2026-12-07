@@ -335,34 +335,54 @@ export class KartView {
     };
 
     try {
-      const [meta, animationsData, loadedKart, loadedCharacter, loadedBooster, loadedWave, loadedSmoke] =
-        await Promise.all([
-          metaUrl ? fetchOptionalJson<KartMeta>(metaUrl, "kart_meta.json", kart.id, false) : Promise.resolve(null),
-          fetchOptionalJson<KartAnimationsData>(animationsUrl, "kart_animations.json", kart.id, true),
-          loader.loadAsync(modelUrl).catch((error: unknown) => {
-            const detail = error instanceof Error ? error.message : String(error);
-            throw new Error(`车辆 ${kart.id} 模型加载失败 (${modelUrl}): ${detail}`);
-          }),
-          kart.hideChar
-            ? Promise.resolve(null)
-            : loader.loadAsync(CHARACTER_URL).catch((error: unknown) => {
-                const detail = error instanceof Error ? error.message : String(error);
-                throw new Error(`车辆 ${kart.id} 车手模型加载失败 (${CHARACTER_URL}): ${detail}`);
-              }),
-          loader.loadAsync(BOOSTER_EFFECT_URL),
-          loader.loadAsync(WAVE_EFFECT_URL),
-          textureLoader.loadAsync(SMOKE_TEXTURE_URL),
-        ]);
-
-      kartGltf = loadedKart;
-      characterGltf = loadedCharacter;
-      boosterGltf = loadedBooster;
-      waveGltf = loadedWave;
-      smokeTexture = loadedSmoke;
+      const pending = [
+        metaUrl ? fetchOptionalJson<KartMeta>(metaUrl, "kart_meta.json", kart.id, false) : Promise.resolve(null),
+        fetchOptionalJson<KartAnimationsData>(animationsUrl, "kart_animations.json", kart.id, true),
+        loader.loadAsync(modelUrl).catch((error: unknown) => {
+          const detail = error instanceof Error ? error.message : String(error);
+          throw new Error(`车辆 ${kart.id} 模型加载失败 (${modelUrl}): ${detail}`);
+        }),
+        kart.hideChar
+          ? Promise.resolve(null)
+          : loader.loadAsync(CHARACTER_URL).catch((error: unknown) => {
+              const detail = error instanceof Error ? error.message : String(error);
+              throw new Error(`车辆 ${kart.id} 车手模型加载失败 (${CHARACTER_URL}): ${detail}`);
+            }),
+        loader.loadAsync(BOOSTER_EFFECT_URL),
+        loader.loadAsync(WAVE_EFFECT_URL),
+        textureLoader.loadAsync(SMOKE_TEXTURE_URL),
+      ] as const;
+      const [metaResult, visibilityResult, model, character, booster, wave, smoke] =
+        await Promise.allSettled(pending);
+      kartGltf = model.status === "fulfilled" ? model.value : null;
+      characterGltf = character.status === "fulfilled" ? character.value : null;
+      boosterGltf = booster.status === "fulfilled" ? booster.value : null;
+      waveGltf = wave.status === "fulfilled" ? wave.value : null;
+      smokeTexture = smoke.status === "fulfilled" ? smoke.value : null;
+      for (const result of [metaResult, visibilityResult, model, character, booster, wave, smoke]) {
+        if (result.status === "rejected") throw result.reason;
+      }
+      const meta = metaResult.status === "fulfilled" ? metaResult.value : null;
+      const animationsData = visibilityResult.status === "fulfilled" ? visibilityResult.value : null;
+      if (!kartGltf || !boosterGltf || !waveGltf || !smokeTexture) {
+        throw new Error(`车辆 ${kart.id} 资源不完整`);
+      }
 
       if (generation !== this.loadGeneration) {
         cleanupPendingAssets();
         return;
+      }
+
+      if (!this.localTexturesLoaded) {
+        await Promise.all([
+          this.useLocalTexture(generation, "kart-shadow.png", this.shadow?.material as MeshBasicMaterial | undefined),
+          this.useLocalTexture(generation, "skidmark.png", this.trailMesh.material as MeshBasicMaterial, true),
+        ]);
+        if (generation !== this.loadGeneration) {
+          cleanupPendingAssets();
+          return;
+        }
+        this.localTexturesLoaded = true;
       }
 
       const kartScene = this.prepareModel(kartGltf, true);
@@ -376,7 +396,9 @@ export class KartView {
       }
       const rekart = rekartFound ?? kartScene;
 
+      const kartClips = kartGltf.animations;
       this.model.add(kartScene);
+      kartGltf = null;
 
       const hideCharacter = Boolean(kart.hideChar || rig?.hideCharacter);
       const riderMountName = rig && "riderMount" in rig ? (rig.riderMount ?? null) : "Relement";
@@ -484,23 +506,21 @@ export class KartView {
           : declaredPortNames;
       const firePortNames = extractPortNames(rig?.firePorts);
 
-      const resolvedPorts: Object3D[] = [];
-      const seenPorts = new Set<Object3D>();
-      const resolvedPortNames: string[] = [];
-      for (const portName of candidatePortNames) {
-        const node = findNode(rekart, kartScene, portName);
-        if (node && !seenPorts.has(node)) {
-          seenPorts.add(node);
-          resolvedPorts.push(node);
-          resolvedPortNames.push(portName);
-        } else if (!node) {
-          warnings.push(`Exhaust port "${portName}" not found.`);
+      const resolvePorts = (names: string[]) => {
+        const ports = new Set<Object3D>();
+        for (const name of names) {
+          const node = findNode(rekart, kartScene, name);
+          if (node) ports.add(node);
+          else warnings.push(`Exhaust port "${name}" not found.`);
         }
-      }
-
-      if (resolvedPorts.length > 0) {
+        return [...ports];
+      };
+      const resolvedPorts = resolvePorts(candidatePortNames);
+      const firePorts = resolvePorts(firePortNames);
+      if (resolvedPorts.length || firePorts.length) {
         this.exhaust = new KartExhaust(
           resolvedPorts,
+          firePorts,
           rekart,
           boosterGltf,
           waveGltf,
@@ -526,22 +546,10 @@ export class KartView {
       // Transform animator: applies f00 pose and visibility immediately on load.
       this.kartAnimator = new KartAnimator(
         kartScene,
-        kartGltf.animations,
+        kartClips,
         meta,
         animationsData,
       );
-
-      if (!this.localTexturesLoaded) {
-        await Promise.all([
-          this.useLocalTexture("kart-shadow.png", this.shadow?.material as MeshBasicMaterial | undefined),
-          this.useLocalTexture("skidmark.png", this.trailMesh.material as MeshBasicMaterial, true),
-        ]);
-        if (generation !== this.loadGeneration) {
-          this.unloadKart();
-          return;
-        }
-        this.localTexturesLoaded = true;
-      }
 
       this.currentKart = kart;
       this.currentMeta = meta;
@@ -554,8 +562,8 @@ export class KartView {
         riderMountName,
         handleName,
         wheelNames,
-        ports: resolvedPortNames,
-        firePorts: firePortNames,
+        ports: resolvedPorts.map(port => port.name),
+        firePorts: firePorts.map(port => port.name),
         hideCharacter,
         linkCharacterId: kart.linkCharacterId ?? null,
         hasRider: this.rider !== null,
@@ -871,11 +879,15 @@ export class KartView {
     return mesh;
   }
 
-  private async useLocalTexture(file: string, material?: MeshBasicMaterial, repeat = false) {
+  private async useLocalTexture(generation: number, file: string, material?: MeshBasicMaterial, repeat = false) {
     const path = await localRaceAsset(file);
     if (!path || !material) return;
     const texture = await new TextureLoader().loadAsync(path).catch(() => null);
     if (!texture) return;
+    if (generation !== this.loadGeneration) {
+      texture.dispose();
+      return;
+    }
     texture.colorSpace = SRGBColorSpace;
     if (repeat) texture.wrapT = RepeatWrapping;
     material.map?.dispose();

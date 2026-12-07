@@ -11,7 +11,6 @@ import {
 import type {
   KartAnimationsData,
   KartMeta,
-  KartSequenceAnimation,
   KartTransformState,
 } from "../types";
 
@@ -56,29 +55,6 @@ const DEFAULT_STATES: Record<KartTransformState, string> = {
   boost: "f02",
   transformOut: "f03",
 };
-
-function detectVisibilityKeyScale(sequences: Record<string, KartSequenceAnimation>): number {
-  let sawMilliseconds = false;
-  let sawFractionalSeconds = false;
-  for (const sequence of Object.values(sequences)) {
-    const durationSec = Math.max(0, (sequence.durationMs ?? 0) / 1000);
-    for (const track of sequence.visibility ?? []) {
-      for (const key of track.keys ?? []) {
-        if (!Number.isFinite(key.t) || key.t <= 0) continue;
-        if (durationSec > 0 && key.t > durationSec * 1.05) {
-          sawMilliseconds = true;
-        } else if (key.t > 10) {
-          sawMilliseconds = true;
-        } else if (!Number.isInteger(key.t) && (durationSec === 0 || key.t <= durationSec * 1.05)) {
-          sawFractionalSeconds = true;
-        }
-      }
-    }
-  }
-  if (sawMilliseconds) return 0.001;
-  if (sawFractionalSeconds) return 1;
-  return 0.001;
-}
 
 function evaluateVisibilityKeys(
   keys: readonly NormalizedVisibilityKey[],
@@ -181,7 +157,6 @@ export class KartAnimator {
     }
 
     const rawSequences = animationsData?.sequences ?? {};
-    const timeScale = detectVisibilityKeyScale(rawSequences);
     for (const [name, sequence] of Object.entries(rawSequences)) {
       if (!sequence || typeof sequence !== "object") continue;
       const durationSec =
@@ -205,7 +180,7 @@ export class KartAnimator {
               Number.isFinite(key.t) &&
               typeof key.visible === "boolean",
           )
-          .map((key) => ({ tSec: Math.max(0, key.t * timeScale), visible: key.visible }))
+          .map((key) => ({ tSec: Math.max(0, key.t), visible: key.visible }))
           .sort((a, b) => a.tSec - b.tSec);
         visibility.push({ nodeName: track.node, node, keys });
       }
@@ -276,11 +251,13 @@ export class KartAnimator {
       return;
     }
 
+    // Finish each authored transition before changing direction. A drift mini
+    // can end before f01 reaches the pose where f03 starts.
     if (boosting) {
-      if (this.currentState === "idle" || this.currentState === "transformOut") {
+      if (this.currentState === "idle") {
         this.enterState("transformIn", false);
       }
-    } else if (this.currentState === "boost" || this.currentState === "transformIn") {
+    } else if (this.currentState === "boost") {
       this.enterState("transformOut", false);
     }
 
@@ -315,22 +292,10 @@ export class KartAnimator {
     const sequence = seqName ? this.sequences.get(seqName) ?? null : null;
     const isOneShot = state === "transformIn" || state === "transformOut";
 
-    if (!clip && !sequence) {
-      if (!initial || this.enabled) {
-        this.recordWarning(
-          `State "${state}" sequence "${seqName ?? "(none)"}" has no clip or visibility track; keeping previous pose.`,
-        );
-      }
-      if (isOneShot) {
-        const nextState: KartTransformState = state === "transformIn" ? "boost" : "idle";
-        this.enterState(nextState, false);
-      } else {
-        if (this.activeAction) {
-          this.activeAction.paused = true;
-        }
-        this.activeSequenceName = null;
-      }
-      return;
+    if (!clip && !sequence && (!initial || this.enabled)) {
+      this.recordWarning(
+        `State "${state}" sequence "${seqName ?? "(none)"}" has no clip or visibility track; keeping previous pose.`,
+      );
     }
 
     if (action && clip) {
@@ -355,13 +320,9 @@ export class KartAnimator {
 
     const clipDuration = clip?.duration ?? 0;
     const seqDuration = sequence?.durationSec ?? 0;
-    const measuredDuration = Math.max(clipDuration, seqDuration);
-    this.activeDurationSec =
-      measuredDuration > 0
-        ? measuredDuration
-        : isOneShot
-          ? this.fallbackTransformDurationSec
-          : 0;
+    this.activeDurationSec = isOneShot
+      ? clip?.duration ?? (seqDuration || this.fallbackTransformDurationSec)
+      : seqDuration || clipDuration;
 
     // Evaluate mixer first, then apply visibility tracks so visibility always wins.
     this.mixer.update(0);

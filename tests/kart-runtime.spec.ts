@@ -105,13 +105,13 @@ function buildSyntheticTransformRig() {
         ],
       },
       f01: {
-        durationMs: 200,
+        durationMs: 1000,
         visibility: [
           {
             node: "mod1b1",
             keys: [
               { t: 0, visible: false },
-              { t: 50, visible: true },
+              { t: 0.05, visible: true },
             ],
           },
         ],
@@ -127,7 +127,7 @@ function buildSyntheticTransformRig() {
             node: "mod1b1",
             keys: [
               { t: 0, visible: true },
-              { t: 150, visible: false },
+              { t: 0.15, visible: false },
             ],
           },
         ],
@@ -475,6 +475,39 @@ test.describe("Kart catalog & KartAnimator unit tests", () => {
     animator.dispose();
   });
 
+  test("visibility keys at one whole second keep their authored time", () => {
+    const { root, mod1b1, meta } = buildSyntheticTransformRig();
+    const animator = new KartAnimator(root, [], meta, {
+      sequences: { f00: { durationMs: 2000, visibility: [{
+        node: "mod1b1", keys: [{ t: 0, visible: false }, { t: 1, visible: true }],
+      }] } },
+    });
+    animator.update(false, 0.5);
+    expect(mod1b1.visible).toBe(false);
+    animator.update(false, 0.5);
+    expect(mod1b1.visible).toBe(true);
+    animator.dispose();
+  });
+
+  test("missing transition clips use visibility duration, then transform.timeMs", () => {
+    const { root, mod1b1, meta } = buildSyntheticTransformRig();
+    const animator = new KartAnimator(root, [], meta, {
+      sequences: { f01: { durationMs: 350, visibility: [{
+        node: "absent", keys: [{ t: 0, visible: false }],
+      }] } },
+    });
+    animator.update(true, 0.3);
+    expect(animator.state).toBe("transformIn");
+    animator.update(true, 0.06);
+    expect(animator.state).toBe("boost");
+    animator.update(false, 0.19);
+    expect(animator.state).toBe("transformOut");
+    animator.update(false, 0.02);
+    expect(animator.state).toBe("idle");
+    expect(mod1b1.position.z).toBe(0);
+    animator.dispose();
+  });
+
   test("KartAnimator keeps previous valid pose when a state clip is absent and keeps non-transform karts idle", () => {
     const { root, mod1b1, clips, meta, animationsData } = buildSyntheticTransformRig();
     // Remove f02 (boost) clip and visibility track.
@@ -544,6 +577,9 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
       includeTransform: false,
       portNames: ["port_a"],
     });
+
+    const oddWheel = hideCharGltf.nodes.find(node => node.name === "wheel0")!;
+    oddWheel.name = "front_roller";
 
     const specialKarts: KartCatalogEntry[] = [
       {
@@ -776,7 +812,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
                   node: "mod1b1",
                   keys: [
                     { t: 0, visible: false },
-                    { t: 40, visible: true },
+                    { t: 0.04, visible: true },
                   ],
                 },
               ],
@@ -792,7 +828,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
                   node: "mod1b1",
                   keys: [
                     { t: 0, visible: true },
-                    { t: 100, visible: false },
+                    { t: 0.1, visible: false },
                   ],
                 },
               ],
@@ -844,7 +880,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
             root: "ReKart",
             riderMount: "Relement",
             handle: "handle",
-            wheels: ["wheel0", "wheel1", "wheel2", "wheel3"],
+            wheels: ["front_roller", "wheel1", "wheel2", "wheel3"],
             ports: [{ name: "port_a", kind: "port" }],
             hideCharacter: true,
           },
@@ -913,7 +949,11 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
       await expect(page.locator("[data-kart-id]")).toHaveCount(0);
       await expect(page.locator("[data-no-matches]")).toBeVisible();
 
-      // Filter by grade + search for cotton19_fixture and select it.
+      for (const query of ["棉花糖 PRO", "分级5", "类型2"]) {
+        await page.locator("[data-kart-search]").fill(query);
+        await expect(page.locator('[data-kart-id="cotton19_fixture"]')).toBeVisible();
+      }
+      // Search by id and select the result.
       await page.locator("[data-kart-search]").fill("cotton19_fixture");
       await expect(page.locator('[data-kart-id="cotton19_fixture"]')).toBeVisible();
       await page.locator('[data-kart-id="cotton19_fixture"]').click();
@@ -1043,13 +1083,25 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
           riderNull: kartView.rider === null,
         };
       });
+      expect(hideCharInfo.rigInfo.wheelNames).toContain("front_roller");
+      expect(hideCharInfo.rigInfo.wheelCount).toBe(4);
       expect(hideCharInfo.riderNull).toBe(true);
       expect(hideCharInfo.rigInfo.hideCharacter).toBe(true);
       expect(hideCharInfo.rigInfo.hasRider).toBe(false);
       expect(hideCharInfo.rigInfo.linkCharacterId).toBe("special_char_7");
 
-      // 5. Switch to broken_kart: must show error containing kart id & modelUrl, NOT reuse old model or cotton1.
-      await page.evaluate(() => (window as any).kartGame.quit());
+      // Observe the outgoing model and its smoke while loading a broken replacement.
+      await page.evaluate(() => {
+        const { kartView } = (window as any).__kartDebug;
+        const mesh = kartView.handle;
+        const puff = kartView.exhaust.emitters[0].puffs[0].sprite;
+        const released = { geometry: false, material: false, smoke: false };
+        mesh.geometry.addEventListener("dispose", () => { released.geometry = true; });
+        mesh.material.addEventListener("dispose", () => { released.material = true; });
+        puff.material.map.addEventListener("dispose", () => { released.smoke = true; });
+        (window as any).outgoingKart = { released, puff };
+        (window as any).kartGame.quit();
+      });
       await page.locator('[data-menu-action="karts"]').first().click();
       await page.locator("[data-kart-search]").fill("broken_kart");
       await page.locator('[data-kart-id="broken_kart"]').click();
@@ -1065,52 +1117,44 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
         kart: (window as any).__kartDebug.kartView.kart,
         modelChildren: (window as any).__kartDebug.kartView.model.children.length,
       }));
+      expect(await page.evaluate(() => {
+        const { released, puff } = (window as any).outgoingKart;
+        return { ...released, detached: puff.parent === null };
+      })).toEqual({ geometry: true, material: true, smoke: true, detached: true });
       expect(afterErrorState.kart).toBeNull();
       expect(afterErrorState.modelChildren).toBe(0);
 
       // 6. Concurrent load race: slow first load must not overwrite faster second load.
-      await page.route("**/assets/karts/slow_race_kart/kart.gltf", async (route) => {
-        await new Promise((resolve) => setTimeout(resolve, 250));
+      let releaseModel!: () => void;
+      const gate = new Promise<void>(resolve => { releaseModel = resolve; });
+      const slowPath = "/assets/karts/slow_race_kart/kart.gltf";
+      await page.route(`**${slowPath}`, async route => {
+        await gate;
         await route.fulfill({
           contentType: "model/gltf+json",
-          body: JSON.stringify(
-            createSyntheticKartGltf({ includeHandle: false, includeWheels: false, portNames: [] }),
-          ),
+          body: JSON.stringify(createSyntheticKartGltf({})),
         });
       });
+      const requested = page.waitForRequest(req => new URL(req.url()).pathname === slowPath);
+      await page.evaluate(path => {
+        const { kartView, game } = (window as any).__kartDebug;
+        const original = game.karts.find((kart: KartCatalogEntry) => kart.id === "cotton1");
+        (window as any).loadingSlowKart = kartView.load({
+          ...original, id: "slow_race_kart", modelUrl: path, metaUrl: null, hideChar: true,
+        });
+      }, slowPath);
+      try {
+        await requested;
+        await page.evaluate(async () => {
+          const { kartView, game } = (window as any).__kartDebug;
+          await kartView.load(game.karts.find((kart: KartCatalogEntry) => kart.id === "cotton1"));
+        });
+      } finally {
+        releaseModel();
+      }
       const raceResult = await page.evaluate(async () => {
+        await (window as any).loadingSlowKart;
         const { kartView } = (window as any).__kartDebug;
-        const slowEntry = {
-          id: "slow_race_kart",
-          name: "slow_race_kart",
-          displayName: "Slow",
-          itemId: null,
-          status: "exported",
-          reason: null,
-          grade: 1,
-          engineGrade: 1,
-          kartType: 1,
-          subCat: 1,
-          orgColorId: 1,
-          baseKart: null,
-          addonId: null,
-          hideChar: true,
-          linkCharacterId: null,
-          modelUrl: "/assets/karts/slow_race_kart/kart.gltf",
-          metaUrl: null,
-        };
-        const fastEntry = {
-          ...slowEntry,
-          id: "cotton1",
-          name: "cotton1",
-          displayName: "棉花糖 C1",
-          hideChar: false,
-          modelUrl: "/assets/karts/cotton1/kart.gltf",
-          metaUrl: "/assets/karts/cotton1/kart_meta.json",
-        };
-        const p1 = kartView.load(slowEntry);
-        const p2 = kartView.load(fastEntry);
-        await Promise.all([p1, p2]);
         return {
           loadedId: kartView.kart?.id ?? null,
           modelChildren: kartView.model.children.length,
@@ -1125,6 +1169,160 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
 
       expect(pageErrors).toEqual([]);
       await page.close();
+    } finally {
+      await browser?.close();
+      await vite.close();
+    }
+  });
+
+  test("exported karts load through the room and drive their authored rigs and effects", async ({}, testInfo) => {
+    test.setTimeout(180_000);
+    const vite = await createServer({ logLevel: "silent", server: { host: "127.0.0.1", port: PORT + 2, strictPort: true, hmr: false } });
+    let browser: Browser | undefined;
+    try {
+      await vite.listen();
+      browser = await chromium.launch({ executablePath: chromeExecutable(), args: ["--ignore-gpu-blocklist"] });
+      const page = await browser.newPage();
+      const errors: string[] = [];
+      page.on("pageerror", error => errors.push(error.message));
+      await page.goto(vite.resolvedUrls!.local[0]);
+      await page.locator('[data-menu-action="room"]').first().click();
+      for (const id of ["cotton1", "cotton19", "megabox1", "bike1", "GstormXUN"]) {
+        await page.locator('[data-menu-action="karts"]').first().click();
+        await page.locator('[data-kart-search]').fill(id);
+        await page.locator(`[data-kart-id="${id}"]`).click();
+        await page.locator('[data-menu-action="apply"]').click();
+        const path = `/assets/karts/${id}/kart.gltf`;
+        const response = page.waitForResponse(res => new URL(res.url()).pathname === path);
+        await page.locator('[data-menu-action="start"]').click();
+        expect((await response).ok()).toBe(true);
+        await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "countdown");
+        const result = await page.evaluate((id) => {
+          const { kartView, game } = (window as any).__kartDebug;
+          const { vehicle } = game;
+          const { exhaust, animator } = kartView;
+          const step = 0.002;
+          const drive = (input: Record<string, number | boolean>) => {
+            vehicle.step(step, input);
+            const state = vehicle.state;
+            game.updateRace(state, step);
+            return state;
+          };
+          game.updateGrid(10);
+          const grid = vehicle.state;
+          vehicle.resetPose(grid.x, grid.y, grid.z, grid.yaw, 28);
+          for (let i = 0; i < 100; i++) drive({});
+          const names = ["mod1b1", "mod1b2", "mod1b3", "mod1b4", "mod1c1", "mod3", "mod3a", "mod3b"];
+          function pose() {
+            return names.map(name => {
+              const node = kartView.model.getObjectByName(name);
+              return { name, p: node.position.toArray(), q: node.quaternion.toArray(), s: node.scale.toArray(), visible: node.visible };
+            });
+          }
+          const flames = exhaust.flames.map((flame: any) => flame.root.parent.name);
+          const ports = exhaust.emitters.map((emitter: any) => emitter.port.name);
+          const smokeSprites = exhaust.emitters.flatMap((emitter: any) => emitter.puffs.map((puff: any) => puff.sprite));
+          const sceneSprites = kartView.scene.children.filter((child: any) => child.isSprite);
+          exhaust.reset();
+          kartView.updateExhaust(vehicle.state, step);
+          const smokePerPort = exhaust.emitters.map((emitter: any) =>
+            emitter.puffs.filter((puff: any) => puff.sprite.visible).length);
+
+          // Use the same fixed-step vehicle inputs and race presenter as the frame loop.
+          // Record just the state boundaries and plateau, including the short drift pulse.
+          const images: Record<string, string> = {};
+          function recordBoost(kind: string) {
+            const samples: Array<{state: string, frame: number, clip: string, nodes: ReturnType<typeof pose>, fireVisible: boolean, smokePortVisible: boolean}> = [];
+            let fired = false;
+            let previous = "";
+            for (let frame = 1; frame < 2500; frame++) {
+              const state = drive({ throttle: 1, boost: kind === "nitro" && frame === 1 });
+              if (frame === 1) fired = state.boosting && state.boostKind === kind;
+              if (animator.state !== previous || frame === 400) {
+                if (kind === "nitro" && animator.state !== previous) {
+                  game.world.render();
+                  images[animator.state] = game.world.renderer.domElement.toDataURL("image/jpeg", 0.85).split(",")[1];
+                }
+                samples.push({ state: animator.state, frame, clip: animator.getDebugState().activeClip, nodes: pose(),
+                  fireVisible: kartView.model.getObjectByName("mod1a1").visible,
+                  smokePortVisible: kartView.model.getObjectByName("mod1d1").visible });
+              }
+              previous = animator.state;
+              if (animator.state === "idle") break;
+            }
+            return { fired, samples };
+          }
+          const initial = id === "cotton19" ? pose() : [];
+          for (let i = 0; i < 45; i++) drive({ throttle: 1, steer: 1, drift: true });
+          for (let i = 0; i < 1000 && vehicle.state.drifting; i++) drive({ throttle: 1, steer: -1 });
+          drive({});
+          const trailVertices = kartView.trailGeometry.drawRange.count;
+          let drift, nitro;
+          if (id === "cotton19") {
+            drift = recordBoost("drift");
+            vehicle.resetPose(grid.x, grid.y, grid.z, grid.yaw, 12);
+            drive({});
+            vehicle.n2oChargesValue = 1;
+            nitro = recordBoost("nitro");
+          }
+          return { images, rig: kartView.rigInfo, initial, drift, nitro, ports, flames, smokePerPort, trailVertices,
+            uniqueSmokePool: new Set(smokeSprites).size === sceneSprites.length && sceneSprites.every((s: any) => smokeSprites.includes(s)),
+            waveInstances: exhaust.wave.root.parent.children.filter((node: any) => node.name === exhaust.wave.root.name).length,
+            shadowVisible: kartView.shadow.visible };
+        }, id);
+        const { images, ...trace } = result;
+        for (const [name, image] of Object.entries(images)) {
+          await testInfo.attach(`${id}-${name}`, { body: Buffer.from(image, "base64"), contentType: "image/jpeg" });
+        }
+        await testInfo.attach(`${id}-race`, { body: JSON.stringify(trace), contentType: "application/json" });
+        expect(result.rig.kartId).toBe(id);
+        expect(result.rig.modelUrl).toBe(path);
+        expect(result.rig.hasRider).toBe(true);
+        expect(result.rig.hasHandle).toBe(true);
+        expect(result.rig.wheelCount).toBe(4);
+        expect(result.ports).toEqual(result.rig.ports);
+        expect(result.ports.length).toBe(id === "cotton1" ? 1 : 2);
+        expect(result.flames).toEqual(result.rig.firePorts.length ? result.rig.firePorts : result.ports);
+        expect(result.waveInstances).toBe(1);
+        expect(result.uniqueSmokePool).toBe(true);
+        expect(result.smokePerPort).toEqual(result.ports.map(() => 1));
+        expect(result.shadowVisible).toBe(true);
+        expect(result.trailVertices).toBeGreaterThan(0);
+        if (id === "cotton19") {
+          expect(result.nitro).toBeDefined();
+          expect(result.drift).toBeDefined();
+        }
+        for (const run of [result.nitro, result.drift]) {
+          if (!run) continue;
+          expect(run.fired).toBe(true);
+          const states = run.samples.filter((sample, index, all) => !index || sample.state !== all[index - 1].state);
+          expect(states.map(s => s.state)).toEqual(["transformIn", "boost", "transformOut", "idle"]);
+          const [, boost, out, idle] = states;
+          expect(boost.frame * 0.002).toBeCloseTo(0.566, 2);
+          expect((idle.frame - out.frame + 1) * 0.002).toBeCloseTo(1, 2);
+          expect(boost.fireVisible).toBe(true);
+          expect(boost.smokePortVisible).toBe(false);
+          expect(idle.fireVisible).toBe(false);
+          expect(idle.smokePortVisible).toBe(true);
+          for (const [index, node] of boost.nodes.entries()) {
+            const original = result.initial[index];
+            expect(node).not.toEqual(original);
+            expect(node.visible).toBe(original.visible);
+            const hold = run.samples.find(s => s.frame === 400 && s.state === "boost");
+            if (hold && boost.clip === "f01") expect(hold.nodes[index]).toEqual(node);
+            // First f03 frame starts at the extended pose. The last frame is close
+            // to rest (the source leaves ~3% residual scale on mod1b1/mod1b2).
+            for (const prop of ["p", "q", "s"] as const) {
+              node[prop].forEach((value: number, axis: number) => {
+                expect(Math.abs(out.nodes[index][prop][axis] - value)).toBeLessThan(0.08);
+                expect(Math.abs(idle.nodes[index][prop][axis] - original[prop][axis])).toBeLessThan(0.04);
+              });
+            }
+          }
+        }
+        await page.evaluate(() => (window as any).kartGame.quit());
+      }
+      expect(errors).toEqual([]);
     } finally {
       await browser?.close();
       await vite.close();

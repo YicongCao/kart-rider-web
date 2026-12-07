@@ -35,7 +35,6 @@ interface ExhaustPuff {
 
 interface PortEmitter {
   port: Object3D;
-  booster: BoosterEffect;
   puffs: ExhaustPuff[];
   lastPort: Vector3;
   portPosition: Vector3;
@@ -152,11 +151,13 @@ class BoosterEffect {
 
 export class KartExhaust {
   private readonly emitters: PortEmitter[] = [];
+  private readonly flames: BoosterEffect[] = [];
   private readonly wave: BoosterEffect | null;
   private ignition = -1;
 
   constructor(
     ports: Object3D[],
+    firePorts: Object3D[],
     body: Object3D,
     booster: GLTF,
     wave: GLTF,
@@ -164,19 +165,21 @@ export class KartExhaust {
     scene: Scene,
     private readonly visibilityRoot?: Object3D,
   ) {
-    const validPorts = ports.filter((port): port is Object3D => Boolean(port));
-    if (validPorts.length === 0) {
+    const flamePorts = firePorts.length ? firePorts : ports;
+    if (flamePorts.length === 0) {
       this.wave = null;
       return;
     }
 
     this.wave = new BoosterEffect(body, wave.scene, wave.animations[0]);
     smoke.colorSpace = SRGBColorSpace;
-    const puffsPerPort = validPorts.length <= 2 ? 10 : Math.max(4, Math.floor(24 / validPorts.length));
+    const puffsPerPort = ports.length <= 2 ? 10 : Math.max(4, Math.floor(24 / ports.length));
 
-    validPorts.forEach((port, index) => {
+    flamePorts.forEach((port, index) => {
       const effectRoot = index === 0 ? booster.scene : cloneEffectRoot(booster.scene);
-      const boosterEffect = new BoosterEffect(port, effectRoot, booster.animations[0]);
+      this.flames.push(new BoosterEffect(port, effectRoot, booster.animations[0]));
+    });
+    for (const port of ports) {
       const puffs: ExhaustPuff[] = [];
       for (let i = 0; i < puffsPerPort; i += 1) {
         const sprite = new Sprite(
@@ -200,7 +203,6 @@ export class KartExhaust {
       }
       this.emitters.push({
         port,
-        booster: boosterEffect,
         puffs,
         lastPort: new Vector3(),
         portPosition: new Vector3(),
@@ -208,7 +210,7 @@ export class KartExhaust {
         nextEmission: 0,
         puffIndex: 0,
       });
-    });
+    }
   }
 
   get portCount(): number {
@@ -216,11 +218,9 @@ export class KartExhaust {
   }
 
   update(state: VehicleState, dt: number) {
-    if (this.emitters.length === 0) return;
-
     const lit = state.boostKind !== "none";
-    for (const emitter of this.emitters) {
-      emitter.booster.root.visible = lit;
+    for (const flame of this.flames) {
+      flame.root.visible = lit;
     }
     if (this.wave) {
       this.wave.root.visible = lit;
@@ -228,8 +228,8 @@ export class KartExhaust {
     if (lit) {
       const restart = state.boostCount !== this.ignition;
       this.ignition = state.boostCount;
-      for (const emitter of this.emitters) {
-        emitter.booster.sample(state.boostElapsed, restart);
+      for (const flame of this.flames) {
+        flame.sample(state.boostElapsed, restart);
       }
       this.wave?.sample(state.boostElapsed, restart);
       if (restart) this.resetSmoke();
@@ -296,8 +296,8 @@ export class KartExhaust {
   }
 
   reset() {
-    for (const emitter of this.emitters) {
-      emitter.booster.root.visible = false;
+    for (const flame of this.flames) {
+      flame.root.visible = false;
     }
     if (this.wave) {
       this.wave.root.visible = false;
@@ -319,9 +319,11 @@ export class KartExhaust {
     const materials = new Set<Material>();
     const textures = new Set<Texture>();
 
+    for (const flame of this.flames) {
+      collectDisposableResources(flame.root, geometries, materials, textures);
+      flame.dispose();
+    }
     for (const emitter of this.emitters) {
-      collectDisposableResources(emitter.booster.root, geometries, materials, textures);
-      emitter.booster.dispose();
       for (const { sprite } of emitter.puffs) {
         sprite.removeFromParent();
         sprite.material.dispose();
