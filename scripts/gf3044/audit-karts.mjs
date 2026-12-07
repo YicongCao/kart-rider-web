@@ -345,7 +345,13 @@ function verifyCotton19Transform(gltf, animJson) {
       restDiff = Math.max(restDiff, Math.abs(obj.matrix.elements[i] - rest.elements[i]));
       boostDiff = Math.max(boostDiff, Math.abs(obj.matrix.elements[i] - boost.elements[i]));
     }
-    // Original cotton19 f03.1s ends mod1b1/mod1b2 with a slight authored settle overshoot (scale=1.0302, rx=-0.061 rad -> diff~0.063).
+    // Scale and local X rotation at the 1000 ms keys of the original f03.1s.
+    if (name === 'mod1b1' || name === 'mod1b2') {
+      for (const value of obj.scale.toArray()) assert(Math.abs(value - 1.0302209854125977) < 1e-6, `${name}: f03 final scale`);
+      const halfAngle = -0.06107080355286598 / 2;
+      const dot = obj.quaternion.x * Math.sin(halfAngle) + obj.quaternion.w * Math.cos(halfAngle);
+      assert(Math.abs(Math.abs(dot) - 1) < 1e-7, `${name}: f03 final rotation`);
+    }
     assert(
       restDiff < 0.08 && boostDiff > 0.1,
       `cotton19 f03 did not retract ${name} back toward rest (restDiff=${restDiff}, boostDiff=${boostDiff})`,
