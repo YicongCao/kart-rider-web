@@ -55,6 +55,59 @@ test("010 the projected menu grid supports an idle kart through the recovery int
   expect(kart.state.y).toBeCloseTo(height!, 2);
 });
 
+test("011 the canal bridge supports the car from its entrance to the far road", async () => {
+  const { collision } = await loadTrack("village_I04");
+  const control = (await loadTrackUncached("village_I04", undefined, withoutNode("village_I04", 148))).collision;
+  const z = -481.0595;
+  for (const [x, hint] of [[205.4, 17.5], [229.3, 19.1], [253.3, 18.6], [265.2, 16.9]]) {
+    const deck = collision.groundHeight(x, hint, z);
+    expect(deck).toBeGreaterThan(15.84);
+    expect(collision.sweepGround(x, 25, z, x, 15.84, z)?.y).toBeCloseTo(deck!, 5);
+    expect(control.groundHeight(x, hint, z)).toBeNull();
+    expect(collision.sweepGround(x, 15.75, z, x, 7, z)).toBeNull();
+  }
+  const kart = new KartVehicle({
+    position: { x: 185, y: 15.8463, z },
+    yaw: Math.PI / 2,
+    speed: 22,
+    groundHeightAt: (x, z, _progress, hint, ceiling) => collision.groundHeight(x, hint, z, ceiling),
+    wallContactAt: collision.queryWall.bind(collision),
+    sweepGround: collision.sweepGround.bind(collision),
+  });
+  let peak = kart.state.y;
+  let bottom = peak;
+  for (let step = 0; step < 3000 && kart.state.x < 282; step++) {
+    kart.step(.002, { throttle: 1 });
+    peak = Math.max(peak, kart.state.y);
+    bottom = Math.min(bottom, kart.state.y);
+  }
+  expect(kart.state.x).toBeGreaterThanOrEqual(282);
+  expect(peak).toBeGreaterThan(18.8);
+  expect(bottom).toBeGreaterThan(15);
+  expect(kart.state.suspension?.grounded).toBe(true);
+  expect(kart.state.collisionCount).toBe(0);
+});
+
+for (const { issue, node, begin, end } of [
+  { issue: "012", node: 514, begin: [149.618, -286.852], end: [167.731, -308.174] },
+  { issue: "013", node: 518, begin: [534.44, -663.07], end: [551.583, -679.909] },
+]) {
+  test(`${issue} the ice wall intercepts the audited path before the fall`, async () => {
+    const { collision } = await loadTrack("ice_I03");
+    const control = (await loadTrackUncached("ice_I03", undefined, withoutNode("ice_I03", node))).collision;
+    const dx = end[0] - begin[0];
+    const dz = end[1] - begin[1];
+    const yaw = Math.atan2(dx, dz);
+    const points = Array.from({ length: 101 }, (_, step) => [begin[0] + dx * step / 100, begin[1] + dz * step / 100]);
+    const contact = points.find(([x, z]) => wallDepth(collision, x, 20, z, yaw) !== null);
+    expect(contact).toBeDefined();
+    const [x, z] = contact!;
+    expect(collision.groundHeight(x, 20, z)).toBeCloseTo(20, 2);
+    expect(wallDepth(control, x, 20, z, yaw)).toBeNull();
+    expect(collision.groundHeight(end[0], 20, end[1], 20.2)).toBeNull();
+  });
+}
+
 // Reset and deck have different vertices. The sweep first visits the deck in
 // a different grid cell from its eventual intersection with the reset mask.
 test("a reset masks only its own footprint on the coplanar deck", () => {
@@ -216,5 +269,5 @@ test("all published supplements construct against their actual scene meshes", as
       for (const row of rows) polygons += row.clips?.length ?? 0;
     }
   }
-  expect(polygons).toBe(868);
+  expect(polygons).toBe(900);
 });

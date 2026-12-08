@@ -517,6 +517,13 @@ export class KartView {
       };
       const resolvedPorts = resolvePorts(candidatePortNames);
       const firePorts = resolvePorts(firePortNames);
+      if ((kart.grade === 4 || kart.grade === 5) && firePortNames.length === 0 && resolvedPorts.length) {
+        const additionalPorts = ["fire0", "fire1"].flatMap(name => {
+          const node = findNode(rekart, kartScene, name);
+          return node ? [node] : [];
+        });
+        if (additionalPorts.length) firePorts.push(...new Set([...resolvedPorts, ...additionalPorts]));
+      }
       if (resolvedPorts.length || firePorts.length) {
         this.exhaust = new KartExhaust(
           resolvedPorts,
@@ -526,7 +533,7 @@ export class KartView {
           waveGltf,
           smokeTexture,
           this.scene,
-          kartScene,
+          { visibilityRoot: kartScene, nitroOnlyTransform: kart.grade === 6 && meta?.transform?.enabled === true },
         );
         boosterGltf = null;
         waveGltf = null;
@@ -636,7 +643,7 @@ export class KartView {
     const rollSpeed = Math.max(Math.abs(state.speed), state.drifting ? state.planarSpeed : 0);
     this.wheelSpin = (this.wheelSpin + rollSpeed * dt * 3.2) % (Math.PI * 2);
     this.updateSteeringParts(state, steer, dt, snap);
-    this.kartAnimator?.update(state.boosting, dt, snap);
+    this.updateTransform(state, dt, snap);
 
     this.updateExhaust(state, dt);
     this.updateTrail(state, groundHeight);
@@ -655,7 +662,7 @@ export class KartView {
       this.updateRider(state, steer, dt, false);
     }
     this.updateSteeringParts(state, steer, dt, false);
-    this.kartAnimator?.update(state.boosting, dt, false);
+    this.updateTransform(state, dt, false);
     this.updateExhaust(state, dt);
   }
 
@@ -689,8 +696,13 @@ export class KartView {
     }
   }
 
+  private updateTransform(state: VehicleState, dt: number, snap: boolean) {
+    const transform = this.currentKart?.grade === 6 ? state.boostKind === "nitro" : state.boosting;
+    this.kartAnimator?.update(transform, dt, snap);
+  }
+
   updateExhaust(state: VehicleState, dt: number) {
-    if (this.root.visible) this.exhaust?.update(state, dt);
+    if (this.root.visible) this.exhaust?.update(state, dt, this.kartAnimator?.state === "boost");
   }
 
   resetTrail() {

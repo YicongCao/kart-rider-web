@@ -132,7 +132,7 @@ test("nitro flashes at the gauge and slot, and lap and finish cues use the race 
       await positionOnLap(page, .96);
       await positionOnLap(page, .02);
       await expect(result).toBeHidden();
-      await capture("finish", "比赛完成");
+      await capture("finish", "完成");
       await expect(nitroReady).toBeHidden();
       await expect(itemTip).toBeHidden();
       await expect(result).toBeVisible();

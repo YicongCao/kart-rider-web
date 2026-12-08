@@ -41,7 +41,9 @@ GF3044 的 307 个赛道包中，221 个能在 `track_common.rho/trackLocale@cn.
 
 清单刻意区分 `assets: exported` 与可进入计时赛的 `status: exported`。仅资产地图不造闭环，`meta.json` 不声明不存在的路线。`separate_finish` 表示原配置有独立终点（也可能仅最后一圈使用）；`unsupported_course_gap` 表示有指定路段，但无法验证所有接缝；`invalid_course` 记录缺少的路段或重名检查门。竞技场和 Boss 不按圈赛处理。
 
-`src/game/collision-mesh-ranges.json` 大小为 **157,073 B**，SHA-256 为 `546f1d6fad4a41797e72a6313575b56bdd7309f6709002339f6a8009f8b3fc7b`。索引引用纹理对象上声明的 `road` 属性和独立驾驶审计定位的静态三角面。180 张比赛地图中，14 张有新增地面或墙，128 张仅排除复位面，38 张无补充索引。月光之城 #656 和 WKC #1850 两个手工 MASK 树牌按发布 UV 与 PNG 的 5×5 纹素保守规则裁出 744 和 124 个多边形。默认车身在两处透明空白均无接触，在三处可见树体均命中；移除各自源节点后这些接触消失。原版树体代理形状、其他主题的障碍行为和 14 个待确认候选仍未验证。[逐点坐标与生成规则](track-export/collision-format.md)
+`src/game/collision-mesh-ranges.json` 大小为 **160,300 B**，SHA-256 为 `e21215bb8815ea386c60dc255e3fc883dbaf10e464584a9b3d6114f991bab773`。180 张比赛地图中，16 张有补充地面或墙，126 张仅排除复位面，38 张无补充索引。运河使用既有网格的 32 个桥面三角形，企鹅岛使用两处可见冰壁的 6 个侧面。月光之城 #656 和 WKC #1850 分别保留 744 和 124 个按 alpha 裁剪的多边形。原版树体代理形状、其他主题的障碍行为和 14 个待确认候选仍待验证。[逐点坐标与生成规则](track-export/collision-format.md)
+
+SR 的 N₂O 光柱由 Web 运行时代码生成。完赛提示使用系统字体和 Web 样式。
 
 ### 本地重建
 

@@ -7,7 +7,7 @@ export const GRID_SIGNALS = ["开始", "1", "2", "3"] as const;
 
 const RACE_CALLOUTS = {
   "last-lap": { text: "最后一圈", duration: 1750 },
-  finish: { text: "比赛完成", duration: null },
+  finish: { text: "完成", duration: null },
 } as const;
 
 type RaceCallout = keyof typeof RACE_CALLOUTS;
@@ -487,7 +487,6 @@ export class Hud {
     const { text, duration } = RACE_CALLOUTS[kind];
     const art = document.createElement("span");
     art.className = "race-callout-art";
-    art.dataset.word = text;
     art.textContent = text;
     art.setAttribute("aria-hidden", "true");
     callout.querySelector(".race-callout-art")?.remove();

@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 from collision_evidence import accessor, export, properties
-from collision_alpha import clipped_polygons, texture_rectangles
+from collision_alpha import clipped_polygons, texture_alpha, texture_rectangles
 
 # These materials have road-tagged, physically inspected solid examples. Require
 # the tag on each instance; the same textures also occur on other render nodes.
@@ -118,7 +118,7 @@ def build_course(track, source, folder, exceptions, stats):
             emit(row, 'reset', valid, f"road:{row['propertyId']}")
             return
         if manual:
-            if (tex != manual['texture'] or roads or
+            if (tex != manual['texture'] or bool(roads) != manual.get('road', False) or surface or
                     material.get('alphaMode', 'OPAQUE') != manual.get('alphaMode', 'OPAQUE')):
                 raise ValueError(f'{track} source changed for {manual}')
             # Bounds only select complete original faces, with tolerance for the
@@ -126,7 +126,11 @@ def build_course(track, source, folder, exceptions, stats):
             x0,z0,x1,z1 = manual['xz']
             inside = ((points[:,:,0] >= x0-.11) & (points[:,:,0] <= x1+.11) &
                       (points[:,:,2] >= z0-.11) & (points[:,:,2] <= z1+.11)).all(axis=1)
+            if 'minY' in manual:
+                inside &= (points[:,:,1] >= manual['minY']).all(axis=1)
             masks = {'ground': valid & inside & floor, 'wall': valid & inside & ~floor}
+            if 'kind' in manual:
+                masks = {manual['kind']: masks[manual['kind']]}
         elif tex in GRID_TEXTURES:
             eligible = valid & floor
             triangles = points[eligible]
@@ -151,7 +155,11 @@ def build_course(track, source, folder, exceptions, stats):
                     or pbr.get('baseColorFactor', [1]*4)[3] != 1 or 'COLOR_0' in prim['attributes']):
                 raise ValueError(f'{track} #{node}: unsupported texture alpha inputs')
             uri = gl['images'][texture['source']]['uri']
-            rects = texture_rectangles(folder.parent/'textures', uri, material.get('alphaCutoff', .5))
+            texture_dir = folder.parent/'textures'
+            fully_opaque = manual.get('fullyOpaque', False)
+            if fully_opaque and not np.all(texture_alpha(texture_dir, uri) == 255):
+                raise ValueError(f'{track} #{node}: expected fully opaque alpha for {uri}')
+            rects = () if fully_opaque else texture_rectangles(texture_dir, uri, material.get('alphaCutoff', .5))
             uv_id = prim['attributes'].get('TEXCOORD_0')
             location = f"{track} / mesh {row['mesh']} / node {node}"
             try:
@@ -169,7 +177,7 @@ def build_course(track, source, folder, exceptions, stats):
                     if not np.isfinite(uv[face]).all():
                         raise ValueError(f'{location} / first {first} / TEXCOORD_0 accessor {uv_id}: non-finite UV')
                     try:
-                        polygons = clipped_polygons(uv[face], rects)
+                        polygons = [[0, 0, 1, 0, 0, 1]] if fully_opaque else clipped_polygons(uv[face], rects)
                     except ValueError as exc:
                         raise ValueError(f'{location} / first {first} / TEXCOORD_0 accessor {uv_id}: {exc}') from exc
                     if polygons:

@@ -29,7 +29,7 @@ class RuntimeCollisionIndexTest(unittest.TestCase):
         self.assertEqual(exported, set(expected))
         self.assertEqual(set(index), {track for track, counts in expected.items() if any(counts)})
         self.assertEqual(sum(not any(c) for c in expected.values()), 38)
-        self.assertEqual(sum(g == w == 0 and r > 0 for g, w, r in expected.values()), 128)
+        self.assertEqual(sum(g == w == 0 and r > 0 for g, w, r in expected.values()), 126)
         used = defaultdict(set)
         for track in sorted(exported):
             with self.subTest(track=track):
@@ -156,6 +156,12 @@ class RuntimeCollisionIndexTest(unittest.TestCase):
                         self.assertLessEqual(weights.sum(axis=1).max(), 1 + 1e-9)
                         u, v = weights.T
                         self.assertGreater((u * np.roll(v, -1) - v * np.roll(u, -1)).sum(), 0)
+                        if row['source'] == 'COL-011':
+                            self.assertEqual(poly, [0, 0, 1, 0, 0, 1])
+                            self.assertEqual(int(alpha.min()), 255)
+                            self.assertTrue(np.isfinite([a, b, c]).all())
+                            polygons[track, row['node']] += 1
+                            continue
                         # Use the exact binary64 UV and serialized weights so even a
                         # sub-texel excursion includes its outside bilinear neighbour.
                         bounds = []
@@ -171,4 +177,4 @@ class RuntimeCollisionIndexTest(unittest.TestCase):
                         self.assertTrue(0 <= x0 <= x1 < w and 0 <= y0 <= y1 < h)
                         self.assertGreaterEqual(alpha[y0:y1+1, x0:x1+1].min(), mat['alphaCutoff'] * 255)
                         polygons[track, row['node']] += 1
-        self.assertEqual(polygons, {('moonhill_I02', 656): 744, ('wkc_R01', 1850): 124})
+        self.assertEqual(polygons, {('moonhill_I02', 656): 744, ('wkc_R01', 1850): 124, ('village_I04', 148): 32})

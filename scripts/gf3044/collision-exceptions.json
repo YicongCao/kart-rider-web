@@ -19,5 +19,12 @@
   ],
   "gold_I04": [
     {"issue":"COL-009","s":221,"lat":-15.5,"node":780,"texture":"ad_fence_c","xz":[430.1,-877.5,430.9,-869.2]}
+  ],
+  "village_I04": [
+    {"issue":"COL-011","node":148,"texture":"v_bridge01","road":true,"alphaMode":"MASK","fullyOpaque":true,"kind":"ground","xz":[194.2,-497.35,272.7,-464.25],"minY":15.83}
+  ],
+  "ice_I03": [
+    {"issue":"COL-012","node":514,"texture":"ice_p_F","road":true,"kind":"wall","xz":[162.4,-333.45,172.48,-258.45]},
+    {"issue":"COL-013","node":518,"texture":"ice_p_F_1","road":true,"kind":"wall","xz":[524.07,-680.5,574.2,-674.53]}
   ]
 }

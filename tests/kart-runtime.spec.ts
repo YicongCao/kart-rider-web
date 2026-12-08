@@ -1187,7 +1187,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
       page.on("pageerror", error => errors.push(error.message));
       await page.goto(vite.resolvedUrls!.local[0]);
       await page.locator('[data-menu-action="room"]').first().click();
-      for (const id of ["cotton1", "cotton19", "megabox1", "bike1", "GstormXUN"]) {
+      for (const id of ["cotton1", "cotton4", "cotton5", "cotton6", "cotton19", "megabox1", "bike1", "GstormXUN"]) {
         await page.locator('[data-menu-action="karts"]').first().click();
         await page.locator('[data-kart-search]').fill(id);
         await page.locator(`[data-kart-id="${id}"]`).click();
@@ -1265,7 +1265,42 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
             vehicle.n2oChargesValue = 1;
             nitro = recordBoost("nitro");
           }
+          const readExhaust = () => ({
+            transform: animator.state,
+            boost: vehicle.state.boostKind,
+            flames: exhaust.flames.filter((flame: any) => flame.root.visible).map((flame: any) => flame.root.parent.name),
+            jets: exhaust.lightJets.filter((jet: any) => jet.root.visible).map((jet: any) => jet.port.name),
+          });
+          const capture = (name: string) => {
+            game.world.render();
+            images[name] = game.world.renderer.domElement.toDataURL("image/jpeg", 0.85).split(",")[1];
+          };
+          let srMini, srNitro, srEnd, fourPort;
+          if (id === "cotton6" || id === "bike1") {
+            drive({ throttle: 1 });
+            for (let frame = 0; frame < 90; frame++) drive({ throttle: 1 });
+            srMini = readExhaust();
+            if (id === "cotton6") capture("sr-mini");
+            vehicle.resetPose(grid.x, grid.y, grid.z, grid.yaw, 12);
+            drive({});
+            vehicle.n2oChargesValue = 1;
+            drive({ throttle: 1, boost: true });
+            for (let frame = 0; frame < 1300 && animator.state !== "boost"; frame++) drive({ throttle: 1 });
+            srNitro = readExhaust();
+            if (id === "cotton6") capture("sr-nitro");
+            for (let frame = 0; frame < 3200 && animator.state !== "idle"; frame++) drive({});
+            srEnd = readExhaust();
+          } else if (id === "cotton4" || id === "cotton5") {
+            vehicle.resetPose(grid.x, grid.y, grid.z, grid.yaw, 12);
+            drive({});
+            vehicle.n2oChargesValue = 1;
+            drive({ throttle: 1, boost: true });
+            for (let frame = 0; frame < 100; frame++) drive({ throttle: 1 });
+            fourPort = readExhaust();
+            if (id === "cotton4") capture("four-port");
+          }
           return { images, rig: kartView.rigInfo, initial, drift, nitro, ports, flames, smokePerPort, trailVertices,
+            srMini, srNitro, srEnd, fourPort,
             uniqueSmokePool: new Set(smokeSprites).size === sceneSprites.length && sceneSprites.every((s: any) => smokeSprites.includes(s)),
             waveInstances: exhaust.wave.root.parent.children.filter((node: any) => node.name === exhaust.wave.root.name).length,
             shadowVisible: kartView.shadow.visible };
@@ -1282,7 +1317,17 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
         expect(result.rig.wheelCount).toBe(4);
         expect(result.ports).toEqual(result.rig.ports);
         expect(result.ports.length).toBe(id === "cotton1" ? 1 : 2);
-        expect(result.flames).toEqual(result.rig.firePorts.length ? result.rig.firePorts : result.ports);
+        const sr = id === "cotton6" || id === "bike1";
+        expect(result.flames).toEqual(!sr && result.rig.firePorts.length ? result.rig.firePorts : result.ports);
+        if (sr) {
+          expect(result.srMini).toEqual({ transform: "idle", boost: "drift", flames: result.ports, jets: [] });
+          expect(result.srNitro).toEqual({ transform: "boost", boost: "nitro", flames: [], jets: result.rig.firePorts });
+          expect(result.srEnd).toEqual({ transform: "idle", boost: "none", flames: [], jets: [] });
+        }
+        if (id === "cotton4" || id === "cotton5") {
+          expect(result.fourPort).toEqual({ transform: "idle", boost: "nitro",
+            flames: ["port0", "port1", "fire0", "fire1"], jets: [] });
+        }
         expect(result.waveInstances).toBe(1);
         expect(result.uniqueSmokePool).toBe(true);
         expect(result.smokePerPort).toEqual(result.ports.map(() => 1));

@@ -38,7 +38,7 @@ def opaque_rectangles(alpha, cutoff, step=4):
 
 
 @lru_cache(maxsize=16)
-def texture_rectangles(texture_dir, uri, cutoff):
+def texture_alpha(texture_dir, uri):
     filename = Path(uri).name
     if uri != '../textures/' + filename or not filename.endswith('.png'):
         raise ValueError(f'unsupported GF3044 texture URI: {uri}')
@@ -46,7 +46,12 @@ def texture_rectangles(texture_dir, uri, cutoff):
     if sha256(data).hexdigest() + '.png' != filename:
         raise ValueError(f'published texture checksum mismatch: {filename}')
     with Image.open(io.BytesIO(data)) as im:
-        return opaque_rectangles(np.array(im.convert('RGBA'))[:, :, 3], cutoff * 255)
+        return np.array(im.convert('RGBA'))[:, :, 3]
+
+
+@lru_cache(maxsize=16)
+def texture_rectangles(texture_dir, uri, cutoff):
+    return opaque_rectangles(texture_alpha(texture_dir, uri), cutoff * 255)
 
 
 def normalized_weights(weights):

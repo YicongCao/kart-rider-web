@@ -4,10 +4,11 @@ import {
   AnimationClip,
   AnimationMixer,
   type BufferGeometry,
-  type Group,
+  CylinderGeometry,
+  Group,
   type Material,
   Mesh,
-  type MeshBasicMaterial,
+  MeshBasicMaterial,
   NumberKeyframeTrack,
   type Object3D,
   type Scene,
@@ -43,8 +44,40 @@ interface PortEmitter {
   puffIndex: number;
 }
 
+interface LightJet {
+  port: Object3D;
+  root: Group;
+}
+
+interface KartExhaustOptions {
+  visibilityRoot?: Object3D;
+  nitroOnlyTransform?: boolean;
+}
+
 const SMOKE_ALPHA = 125 / 255;
 const SMOKE_LIFETIME = 0.24;
+
+function createLightJets(ports: Object3D[]): LightJet[] {
+  if (!ports.length) return [];
+  const geometry = new CylinderGeometry(0.19, 0.012, 1.8, 16, 1, true);
+  geometry.translate(0, -0.9, 0);
+  const material = { blending: AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false };
+  const outerMaterial = new MeshBasicMaterial({ ...material, color: 0x3e8dff, opacity: 0.58 });
+  const coreMaterial = new MeshBasicMaterial({ ...material, color: 0xdbfaff, opacity: 0.92 });
+  return ports.map(port => {
+    const root = new Group();
+    root.name = "nitro-light-jet";
+    root.visible = false;
+    const outer = new Mesh(geometry, outerMaterial);
+    outer.renderOrder = 5;
+    const core = new Mesh(geometry, coreMaterial);
+    core.scale.set(0.45, 0.72, 0.45);
+    core.renderOrder = 6;
+    root.add(outer, core);
+    port.add(root);
+    return { port, root };
+  });
+}
 
 function cloneEffectRoot(source: Group): Group {
   const cloned = source.clone(true);
@@ -152,6 +185,9 @@ class BoosterEffect {
 export class KartExhaust {
   private readonly emitters: PortEmitter[] = [];
   private readonly flames: BoosterEffect[] = [];
+  private readonly lightJets: LightJet[];
+  private readonly boosterRoot: Group;
+  private readonly waveRoot: Group;
   private readonly wave: BoosterEffect | null;
   private ignition = -1;
 
@@ -163,10 +199,14 @@ export class KartExhaust {
     wave: GLTF,
     private readonly smoke: Texture,
     scene: Scene,
-    private readonly visibilityRoot?: Object3D,
+    private readonly options: KartExhaustOptions = {},
   ) {
-    const flamePorts = firePorts.length ? firePorts : ports;
-    if (flamePorts.length === 0) {
+    this.boosterRoot = booster.scene;
+    this.waveRoot = wave.scene;
+    const boostPorts = firePorts.length ? firePorts : ports;
+    const flamePorts = options.nitroOnlyTransform ? ports : boostPorts;
+    this.lightJets = options.nitroOnlyTransform ? createLightJets(boostPorts) : [];
+    if (flamePorts.length === 0 && this.lightJets.length === 0) {
       this.wave = null;
       return;
     }
@@ -217,10 +257,15 @@ export class KartExhaust {
     return this.emitters.length;
   }
 
-  update(state: VehicleState, dt: number) {
+  update(state: VehicleState, dt: number, transformed = false) {
     const lit = state.boostKind !== "none";
+    const jetsLit = state.boostKind === "nitro" && transformed && this.lightJets.length > 0;
     for (const flame of this.flames) {
-      flame.root.visible = lit;
+      flame.root.visible = lit && !jetsLit;
+    }
+    for (const { root, port } of this.lightJets) {
+      root.visible = jetsLit && isPortVisible(port, this.options.visibilityRoot);
+      if (root.visible) root.scale.y = 1 + 0.11 * Math.sin(state.boostElapsed * 39);
     }
     if (this.wave) {
       this.wave.root.visible = lit;
@@ -228,9 +273,7 @@ export class KartExhaust {
     if (lit) {
       const restart = state.boostCount !== this.ignition;
       this.ignition = state.boostCount;
-      for (const flame of this.flames) {
-        flame.sample(state.boostElapsed, restart);
-      }
+      if (!jetsLit) for (const flame of this.flames) flame.sample(state.boostElapsed, restart);
       this.wave?.sample(state.boostElapsed, restart);
       if (restart) this.resetSmoke();
       return;
@@ -245,7 +288,7 @@ export class KartExhaust {
       for (const puff of emitter.puffs) {
         if (puff.sprite.visible) this.advancePuff(puff, dt);
       }
-      if (!isPortVisible(emitter.port, this.visibilityRoot)) {
+      if (!isPortVisible(emitter.port, this.options.visibilityRoot)) {
         emitter.hasLastPort = false;
         continue;
       }
@@ -299,6 +342,7 @@ export class KartExhaust {
     for (const flame of this.flames) {
       flame.root.visible = false;
     }
+    for (const { root } of this.lightJets) root.visible = false;
     if (this.wave) {
       this.wave.root.visible = false;
     }
@@ -319,9 +363,15 @@ export class KartExhaust {
     const materials = new Set<Material>();
     const textures = new Set<Texture>();
 
+    collectDisposableResources(this.boosterRoot, geometries, materials, textures);
+    collectDisposableResources(this.waveRoot, geometries, materials, textures);
     for (const flame of this.flames) {
       collectDisposableResources(flame.root, geometries, materials, textures);
       flame.dispose();
+    }
+    for (const { root } of this.lightJets) {
+      collectDisposableResources(root, geometries, materials, textures);
+      root.removeFromParent();
     }
     for (const emitter of this.emitters) {
       for (const { sprite } of emitter.puffs) {
