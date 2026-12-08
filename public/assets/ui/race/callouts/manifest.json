@@ -1,0 +1,692 @@
+{
+  "version": 1,
+  "clientBuild": "KartRider GF3044",
+  "bmlAndSceneSources": {
+    "action2d@cn.bml": {
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalEntryPath": "action2d@cn.bml",
+      "bytes": 16996,
+      "sha256": "28a2752f731123577dd4b08be9cfce9495d8e03fbd2ffd88ebc78ea68c65c61e"
+    },
+    "action.bml": {
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalEntryPath": "action.bml",
+      "bytes": 938,
+      "sha256": "77c2ca046051eafad9ef4a52e760903c0b1da04b7d7035fea45c43114da5bac3"
+    },
+    "pop.bml": {
+      "sourceRho": "gui_winmation.rho",
+      "originalEntryPath": "pop.bml",
+      "bytes": 320,
+      "sha256": "bcf9f70df8ac497c49f6c9757bb8d5a136464de48a5c8669db51f9a312f6c0fa"
+    },
+    "start.bml": {
+      "sourceRho": "gui_winmation.rho",
+      "originalEntryPath": "start.bml",
+      "bytes": 1366,
+      "sha256": "a5f9f451be700d1ace3ad9443901c345f4711cf3168af5d9e87b29ce8b9b13c3"
+    },
+    "count.bml": {
+      "sourceRho": "gui_winmation.rho",
+      "originalEntryPath": "count.bml",
+      "bytes": 3276,
+      "sha256": "bc8548681c9d8b06c47b0ebeeee0721eb2245c5d482d73ca63c7f34943e15d83"
+    },
+    "count2.bml": {
+      "sourceRho": "gui_winmation.rho",
+      "originalEntryPath": "count2.bml",
+      "bytes": 6516,
+      "sha256": "70b87a0b80e1099e3b9390642f3da22ae43b655c8dbba2721c66a7fe15c24c00"
+    },
+    "wrongway.1s": {
+      "sourceRho": "stage_common.rho",
+      "originalEntryPath": "action/wrongway.1s",
+      "bytes": 1525,
+      "sha256": "8b748f09ff4158e3299cb9e09f6823d9e94d421f95d04003207d8c2f053e0c34"
+    }
+  },
+  "rawAtlases": [
+    {
+      "webPath": "/assets/ui/race/callouts/action2d_atlas1_cn.png",
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalEntryPath": "2d_1S_통합@cn.png",
+      "bytes": 121455,
+      "sha256": "2abf09c50b35dda9d56511caaa7ac8394d5c0b8cdb3f23d5d2f1b04d33b3cf69",
+      "width": 512,
+      "height": 512,
+      "mode": "RGBA",
+      "hasAlpha": true,
+      "purpose": "Race end/result 2D art atlas (比赛结束, 未完成, 平局, 完成, 胜利)"
+    },
+    {
+      "webPath": "/assets/ui/race/callouts/action2d_atlas2_cn.png",
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalEntryPath": "2d_1S_통합2@cn.png",
+      "bytes": 87633,
+      "sha256": "af67c78c5ff58486a4e72a0fecdd28631b38d2a7f04a07c51433ad435a8ccdc6",
+      "width": 512,
+      "height": 512,
+      "mode": "RGBA",
+      "hasAlpha": true,
+      "purpose": "Lap & record 2D art atlas (新纪录, 最后一圈, 第二圈, 第三圈, 第四圈)"
+    },
+    {
+      "webPath": "/assets/ui/race/callouts/action2d_atlas3_cn.png",
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalEntryPath": "2d_1S_통합3@cn.png",
+      "bytes": 106145,
+      "sha256": "54bbc650a45b9744203fdf845a666ced54785a4b91710b0bdf50a487974730bd",
+      "width": 512,
+      "height": 512,
+      "mode": "RGBA",
+      "hasAlpha": true,
+      "purpose": "Extended lap & flag victory 2D art atlas (第五圈, 金旗战, 胜利, 开始)"
+    },
+    {
+      "webPath": "/assets/ui/race/callouts/action2d_countdown_cn.png",
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalEntryPath": "s_03@cn.png",
+      "bytes": 27653,
+      "sha256": "6ac8e4c8df9982fc58da8cafde2f98e1f06296500e921abda92df79e79b32797",
+      "width": 250,
+      "height": 392,
+      "mode": "RGBA",
+      "hasAlpha": true,
+      "purpose": "Start grid countdown 4-frame vertical strip (3, 2, 1, 开始; 250x98 per frame)"
+    },
+    {
+      "webPath": "/assets/ui/race/callouts/action2d_finish_count10.png",
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalEntryPath": "digit_count@zz.png",
+      "bytes": 35015,
+      "sha256": "0846417c60aefdb49210b4de6e585a034efca0f4d2e892aa665e3407a2635fc1",
+      "width": 480,
+      "height": 252,
+      "mode": "RGBA",
+      "hasAlpha": true,
+      "purpose": "10-second finish countdown digit sheet (10..1; 120x84 per frame)"
+    },
+    {
+      "webPath": "/assets/ui/race/callouts/action2d_finish_count20.png",
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalEntryPath": "digit_count2@zz.png",
+      "bytes": 69037,
+      "sha256": "45cfde4db4d9ee1b0f1e7de1c0e025d83712e9692bc8ff04914fa0fbf562f40d",
+      "width": 480,
+      "height": 420,
+      "mode": "RGBA",
+      "hasAlpha": true,
+      "purpose": "20-second finish countdown digit sheet (20..1; 120x84 per frame)"
+    },
+    {
+      "webPath": "/assets/ui/race/callouts/wrongway_restricted_area.png",
+      "sourceRho": "stage_common.rho",
+      "originalEntryPath": "action/restricted area.png",
+      "bytes": 4512,
+      "sha256": "115e81ea9e085f9dfcd5bbb9e641a711959dd4d1099a85c92ceff1da766c00eb",
+      "width": 128,
+      "height": 128,
+      "mode": "RGBA",
+      "hasAlpha": true,
+      "purpose": "Wrong-way no-entry emblem referenced by stage_common.rho/action/wrongway.1s"
+    }
+  ],
+  "exactUvRectSlices": [
+    {
+      "webPath": "/assets/ui/race/callouts/slices/finallap.png",
+      "bmlControlWindow": "finallap@zz",
+      "textZh": "最后一圈",
+      "sourceAtlas": "/assets/ui/race/callouts/action2d_atlas2_cn.png",
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalAtlasEntry": "2d_1S_통합2@cn.png",
+      "uvRect": [
+        0,
+        109,
+        363,
+        204
+      ],
+      "windowSize": [
+        363,
+        95
+      ],
+      "alphaBbox": [
+        54,
+        13,
+        309,
+        81
+      ],
+      "align": "center",
+      "adjust": [
+        0,
+        -230
+      ],
+      "timingMs": {
+        "fadeInLength": 100,
+        "showLength": 700,
+        "fadeOutLength": 300
+      },
+      "panelAnimPack": "pop",
+      "bytes": 8077,
+      "sha256": "58b1af7e7bc91dc212e07b397c908134be3d52bd0c0cb0ed0b37a1a269822ce2"
+    },
+    {
+      "webPath": "/assets/ui/race/callouts/slices/finish.png",
+      "bmlControlWindow": "finish@zz / clear@zz",
+      "textZh": "完成",
+      "sourceAtlas": "/assets/ui/race/callouts/action2d_atlas1_cn.png",
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalAtlasEntry": "2d_1S_통합@cn.png",
+      "uvRect": [
+        0,
+        322,
+        210,
+        432
+      ],
+      "windowSize": [
+        210,
+        110
+      ],
+      "alphaBbox": [
+        0,
+        0,
+        210,
+        110
+      ],
+      "align": "center",
+      "adjust": [
+        0,
+        -80
+      ],
+      "timingMs": {
+        "fadeInLength": 100,
+        "showLength": 700,
+        "fadeOutLength": 300
+      },
+      "panelAnimPack": "pop",
+      "bytes": 22068,
+      "sha256": "5028d03ae0606d6ab4b36e5a072005cd78d5cf8dd898d8d1974de946869ec703"
+    },
+    {
+      "webPath": "/assets/ui/race/callouts/slices/raceover.png",
+      "bmlControlWindow": "raceover@zz",
+      "textZh": "比赛结束",
+      "sourceAtlas": "/assets/ui/race/callouts/action2d_atlas1_cn.png",
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalAtlasEntry": "2d_1S_통합@cn.png",
+      "uvRect": [
+        0,
+        0,
+        374,
+        106
+      ],
+      "windowSize": [
+        374,
+        106
+      ],
+      "alphaBbox": [
+        0,
+        0,
+        374,
+        106
+      ],
+      "align": "center",
+      "adjust": [
+        0,
+        -80
+      ],
+      "timingMs": {
+        "fadeInLength": 100,
+        "showLength": 2700,
+        "fadeOutLength": 350
+      },
+      "panelAnimPack": "pop",
+      "bytes": 26020,
+      "sha256": "1c524bdc91150222d1fb781b1eed98cbd8a37d2092eb67582d50268fe20445da"
+    },
+    {
+      "webPath": "/assets/ui/race/callouts/slices/retire.png",
+      "bmlControlWindow": "retire@zz",
+      "textZh": "未完成",
+      "sourceAtlas": "/assets/ui/race/callouts/action2d_atlas1_cn.png",
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalAtlasEntry": "2d_1S_통합@cn.png",
+      "uvRect": [
+        0,
+        106,
+        292,
+        216
+      ],
+      "windowSize": [
+        292,
+        110
+      ],
+      "alphaBbox": [
+        0,
+        0,
+        292,
+        110
+      ],
+      "align": "center",
+      "adjust": [
+        0,
+        -80
+      ],
+      "timingMs": {
+        "fadeInLength": 100,
+        "showLength": 2700,
+        "fadeOutLength": 350
+      },
+      "panelAnimPack": "pop",
+      "bytes": 19925,
+      "sha256": "931d030508edb48e0e38270272dd1533a675e8133ed9d1224b37a1a6a984cb82"
+    },
+    {
+      "webPath": "/assets/ui/race/callouts/slices/winner.png",
+      "bmlControlWindow": "winner@zz",
+      "textZh": "胜利",
+      "sourceAtlas": "/assets/ui/race/callouts/action2d_atlas1_cn.png",
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalAtlasEntry": "2d_1S_통합@cn.png",
+      "uvRect": [
+        210,
+        322,
+        420,
+        432
+      ],
+      "windowSize": [
+        210,
+        110
+      ],
+      "alphaBbox": [
+        0,
+        1,
+        210,
+        110
+      ],
+      "align": "center",
+      "adjust": [
+        0,
+        -80
+      ],
+      "timingMs": {
+        "fadeInLength": 100,
+        "showLength": 700,
+        "fadeOutLength": 1000
+      },
+      "panelAnimPack": "pop",
+      "bytes": 18961,
+      "sha256": "1f67032a8f83d9f7cac05f9d0cff453caaa7beda6b57db242067594f7fc29efb"
+    },
+    {
+      "webPath": "/assets/ui/race/callouts/slices/newrecord.png",
+      "bmlControlWindow": "newRecord@zz",
+      "textZh": "新纪录",
+      "sourceAtlas": "/assets/ui/race/callouts/action2d_atlas2_cn.png",
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalAtlasEntry": "2d_1S_통합2@cn.png",
+      "uvRect": [
+        0,
+        0,
+        297,
+        109
+      ],
+      "windowSize": [
+        297,
+        109
+      ],
+      "alphaBbox": [
+        0,
+        0,
+        297,
+        109
+      ],
+      "align": "center",
+      "adjust": [
+        0,
+        -140
+      ],
+      "timingMs": {
+        "fadeInLength": 100,
+        "showLength": 2700,
+        "fadeOutLength": 12000
+      },
+      "panelAnimPack": "pop",
+      "bytes": 32184,
+      "sha256": "691ae798705d8d8fa4c28becf2a17c370c4cc7d6bc99190e8635dcd21d281591"
+    },
+    {
+      "webPath": "/assets/ui/race/callouts/slices/lap2.png",
+      "bmlControlWindow": "2lap@zz",
+      "textZh": "第二圈",
+      "sourceAtlas": "/assets/ui/race/callouts/action2d_atlas2_cn.png",
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalAtlasEntry": "2d_1S_통합2@cn.png",
+      "uvRect": [
+        0,
+        204,
+        286,
+        300
+      ],
+      "windowSize": [
+        286,
+        96
+      ],
+      "alphaBbox": [
+        43,
+        13,
+        243,
+        80
+      ],
+      "align": "center",
+      "adjust": [
+        0,
+        -230
+      ],
+      "timingMs": {
+        "fadeInLength": 100,
+        "showLength": 700,
+        "fadeOutLength": 300
+      },
+      "panelAnimPack": "pop",
+      "bytes": 6764,
+      "sha256": "df14384654e3fb19dd8243f6ab7f9c420f9e6b5d73dc3a2e8a0c3cdf0fd9661a"
+    },
+    {
+      "webPath": "/assets/ui/race/callouts/slices/lap3.png",
+      "bmlControlWindow": "3lap@zz",
+      "textZh": "第三圈",
+      "sourceAtlas": "/assets/ui/race/callouts/action2d_atlas2_cn.png",
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalAtlasEntry": "2d_1S_통합2@cn.png",
+      "uvRect": [
+        0,
+        300,
+        286,
+        396
+      ],
+      "windowSize": [
+        286,
+        96
+      ],
+      "alphaBbox": [
+        43,
+        13,
+        243,
+        80
+      ],
+      "align": "center",
+      "adjust": [
+        0,
+        -230
+      ],
+      "timingMs": {
+        "fadeInLength": 100,
+        "showLength": 700,
+        "fadeOutLength": 300
+      },
+      "panelAnimPack": "pop",
+      "bytes": 7029,
+      "sha256": "cdbd59887b2198a08c7bc2d2d89884f0949c7672c3f7830b70fa1ab3a8de3d4d"
+    },
+    {
+      "webPath": "/assets/ui/race/callouts/slices/lap4.png",
+      "bmlControlWindow": "4lap@zz",
+      "textZh": "第四圈",
+      "sourceAtlas": "/assets/ui/race/callouts/action2d_atlas2_cn.png",
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalAtlasEntry": "2d_1S_통합2@cn.png",
+      "uvRect": [
+        0,
+        396,
+        286,
+        492
+      ],
+      "windowSize": [
+        286,
+        96
+      ],
+      "alphaBbox": [
+        43,
+        13,
+        243,
+        80
+      ],
+      "align": "center",
+      "adjust": [
+        0,
+        -230
+      ],
+      "timingMs": {
+        "fadeInLength": 100,
+        "showLength": 700,
+        "fadeOutLength": 300
+      },
+      "panelAnimPack": "pop",
+      "bytes": 8120,
+      "sha256": "a5185fa1e4d9cf366e15f6917e259d039f4fc851174f83158044efcf7957d01f"
+    },
+    {
+      "webPath": "/assets/ui/race/callouts/slices/lap5.png",
+      "bmlControlWindow": "5lap@zz",
+      "textZh": "第五圈",
+      "sourceAtlas": "/assets/ui/race/callouts/action2d_atlas3_cn.png",
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalAtlasEntry": "2d_1S_통합3@cn.png",
+      "uvRect": [
+        0,
+        0,
+        286,
+        96
+      ],
+      "windowSize": [
+        286,
+        96
+      ],
+      "alphaBbox": [
+        43,
+        13,
+        243,
+        80
+      ],
+      "align": "center",
+      "adjust": [
+        0,
+        -230
+      ],
+      "timingMs": {
+        "fadeInLength": 100,
+        "showLength": 700,
+        "fadeOutLength": 300
+      },
+      "panelAnimPack": "pop",
+      "bytes": 10302,
+      "sha256": "921672c3c0bcfa4a7409bb4a16839ad7124d67c4171cf8f1f5d48755a2cc86f9"
+    },
+    {
+      "webPath": "/assets/ui/race/callouts/slices/flag_draw.png",
+      "bmlControlWindow": "flag_draw@zz",
+      "textZh": "平局",
+      "sourceAtlas": "/assets/ui/race/callouts/action2d_atlas1_cn.png",
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalAtlasEntry": "2d_1S_통합@cn.png",
+      "uvRect": [
+        0,
+        216,
+        193,
+        322
+      ],
+      "windowSize": [
+        193,
+        106
+      ],
+      "alphaBbox": [
+        0,
+        0,
+        193,
+        106
+      ],
+      "align": "center",
+      "adjust": [
+        0,
+        -80
+      ],
+      "timingMs": {
+        "fadeInLength": 100,
+        "showLength": 2700,
+        "fadeOutLength": 350
+      },
+      "panelAnimPack": "pop",
+      "bytes": 10604,
+      "sha256": "814d87af9c67fa50bd98708292d63102674f2daf842e97cd8a7cf039cecc7beb"
+    },
+    {
+      "webPath": "/assets/ui/race/callouts/slices/goldenflag_start.png",
+      "bmlControlWindow": "goldenflag_start@zz",
+      "textZh": "金旗战",
+      "sourceAtlas": "/assets/ui/race/callouts/action2d_atlas3_cn.png",
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalAtlasEntry": "2d_1S_통합3@cn.png",
+      "uvRect": [
+        0,
+        96,
+        298,
+        206
+      ],
+      "windowSize": [
+        298,
+        110
+      ],
+      "alphaBbox": [
+        0,
+        0,
+        298,
+        110
+      ],
+      "align": "center",
+      "adjust": [
+        0,
+        -80
+      ],
+      "timingMs": {
+        "fadeInLength": 100,
+        "showLength": 2700,
+        "fadeOutLength": 350
+      },
+      "panelAnimPack": "pop",
+      "bytes": 32862,
+      "sha256": "ddc0bbddf0d657d9b785bab8fa98c48a92801fd0f173616c43c6e6920456acf5"
+    },
+    {
+      "webPath": "/assets/ui/race/callouts/slices/victory.png",
+      "bmlControlWindow": "victory@zz",
+      "textZh": "胜利 (金旗战)",
+      "sourceAtlas": "/assets/ui/race/callouts/action2d_atlas3_cn.png",
+      "sourceRho": "stage_speedIndiGame.rho",
+      "originalAtlasEntry": "2d_1S_통합3@cn.png",
+      "uvRect": [
+        298,
+        96,
+        508,
+        206
+      ],
+      "windowSize": [
+        210,
+        110
+      ],
+      "alphaBbox": [
+        0,
+        1,
+        210,
+        110
+      ],
+      "align": "center",
+      "adjust": [
+        0,
+        -80
+      ],
+      "timingMs": {
+        "fadeInLength": 100,
+        "showLength": 2700,
+        "fadeOutLength": 350
+      },
+      "panelAnimPack": "pop",
+      "bytes": 18961,
+      "sha256": "1f67032a8f83d9f7cac05f9d0cff453caaa7beda6b57db242067594f7fc29efb"
+    }
+  ],
+  "panelAnimPacks": {
+    "pop": {
+      "source": "gui_winmation.rho/pop.bml",
+      "scaleKeyframesMs": [
+        [
+          0,
+          0.0
+        ],
+        [
+          100,
+          1.0
+        ]
+      ]
+    },
+    "start": {
+      "source": "gui_winmation.rho/start.bml",
+      "autoScrollTickMs": 1000,
+      "frames": [
+        "3",
+        "2",
+        "1",
+        "开始"
+      ],
+      "scaleKeyframesMs": [
+        [
+          0,
+          0.0
+        ],
+        [
+          100,
+          1.0
+        ],
+        [
+          1000,
+          1.0
+        ],
+        [
+          1001,
+          0.0
+        ],
+        [
+          1100,
+          1.0
+        ],
+        [
+          2000,
+          1.0
+        ],
+        [
+          2001,
+          0.0
+        ],
+        [
+          2100,
+          1.0
+        ],
+        [
+          3000,
+          1.0
+        ],
+        [
+          3001,
+          0.0
+        ],
+        [
+          3100,
+          1.0
+        ],
+        [
+          4000,
+          1.0
+        ]
+      ]
+    }
+  }
+}
