@@ -689,11 +689,11 @@
 
 .trial-inventory-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: minmax(72px, auto);
+  grid-template-columns: repeat(3, minmax(0, 152px));
   align-content: start;
+  justify-content: center;
   min-height: 248px;
-  gap: 6px;
+  gap: 8px;
   padding: 6px;
   border-radius: 5px;
   background: #e2e9df;
@@ -701,19 +701,40 @@
 
 .trial-picker .trial-item {
   display: grid;
-  align-content: center;
-  gap: 4px;
-  padding: 6px 8px;
+  grid-template-areas: "name" "portrait" "id";
+  grid-template-rows: auto 1fr auto;
+  gap: 3px;
+  padding: 3px 7px;
   text-align: left;
 }
 
+.inventory-card-portrait {
+  position: relative;
+  grid-area: portrait;
+  place-self: center;
+  inline-size: 84%;
+  aspect-ratio: 136 / 100;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.inventory-card-portrait > :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
 .trial-item strong {
+  grid-area: name;
   font-size: 13px;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
 .trial-item small {
+  grid-area: id;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

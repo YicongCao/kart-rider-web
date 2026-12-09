@@ -47,6 +47,8 @@
 
 产品部以物品类别和 ID 核对 `etc_/itemTable@cn.xml` 的覆盖，用有效的 `name` 定位资源目录，并在 `zeta_/cn/shop/data/item.kml` 用同一键查国服名称。`3/82 cotton6`、`3/1512 shefferV1`、`1/469 bongyeom`、`1/2 dao` 均沿用基础目录。地区覆盖的对照样本有 `3/583` 的 `jetski1` → `aegis1` 与 `1/56` 的 `contender` → `contender_cn`。四件的材质样本及入口四图哈希见[菜单清单](../../public/assets/ui/gf3044/menu/manifest.json)。
 
+卡片渲染器可在 `button[data-kart-id]` 和 `button[data-character-id]` 下查找位于名称之前的直接子节点 `.inventory-card-portrait[aria-hidden="true"]`。图片区透明，视觉上位于名称栏下方，保持 136∶100 比例并随卡宽缩放。`img` 或 `canvas` 作为直接子节点可填满槽位，按钮接收鼠标和触控事件。搜索、分页和分类切换会重建结果节点，图片及渲染生命周期由独立的卡片渲染器管理。
+
 ## 原图来源交接
 
 当前 Web 入口、房间和弹窗在 [`src/ui/menu.ts`](../../src/ui/menu.ts)，样式在 [`src/ui/menu.css`](../../src/ui/menu.css)。入口控件为 `[data-menu-action="room"]`，房间的三个操作分别为 `start`、`karts`、`tracks`。选图由 `openTrackPicker` 和 `trackOption` 生成，库存由 `openEquipment` 生成，二者使用 `createDialog`。整车预览的画布与模型生命周期位于 [`src/ui/equipment-preview.ts`](../../src/ui/equipment-preview.ts)。

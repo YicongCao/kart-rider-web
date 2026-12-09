@@ -73,6 +73,12 @@ test("equipment drafts share a preview and commit together with keyboard focus r
     await expect(dialog.locator("[data-kart-count]")).toHaveText("1424 / 1424");
     const rows = dialog.locator("[data-kart-id]");
     await expect(rows).toHaveCount(9);
+    await expect(rows.locator("> .inventory-card-portrait[aria-hidden=true] + strong")).toHaveCount(9);
+    const portrait = rows.first().locator(".inventory-card-portrait");
+    await expect(portrait).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(portrait).toHaveCSS("pointer-events", "none");
+    const portraitBox = (await portrait.boundingBox())!;
+    expect(portraitBox.width / portraitBox.height).toBeCloseTo(1.36);
     const inventoryLayout = await dialog.evaluate((element) => {
       const preview = element.querySelector("[data-draft-preview]")!.getBoundingClientRect();
       const catalog = element.querySelector(".trial-inventory-catalog")!.getBoundingClientRect();
@@ -98,6 +104,7 @@ test("equipment drafts share a preview and commit together with keyboard focus r
     await page.keyboard.press("Enter");
     await dialog.getByRole("button", { name: "角色", exact: true }).click();
     await expect(dialog.locator("[data-character-id=unavailable]")).toHaveCount(0);
+    await expect(dialog.locator("[data-character-id=test-rider] > .inventory-card-portrait[aria-hidden=true] + strong")).toBeVisible();
     await dialog.locator("[data-character-id=test-rider]").click();
     await expect(dialog.locator('[data-equipment-preview][data-preview-state="ready"]')).toBeVisible();
     await expect(dialog.locator("[data-current-kart-name]")).toContainText("棉花糖SR");
@@ -271,7 +278,15 @@ test("narrow menu renders saved best-run counters and isolates records by speed"
     const dialog = page.getByRole("dialog", { name: "我的物品" });
     await expect(dialog.getByRole("button", { name: "确定" })).toBeInViewport();
     await dialog.getByRole("searchbox", { name: "搜索车辆" }).fill("cotton6");
-    await dialog.locator("[data-kart-id=cotton6]").tap();
+    const kart = dialog.locator("[data-kart-id=cotton6]");
+    const card = (await kart.boundingBox())!;
+    const portrait = (await kart.locator(".inventory-card-portrait").boundingBox())!;
+    expect(portrait.width / portrait.height).toBeCloseTo(1.36);
+    await kart.tap({ position: {
+      x: portrait.x - card.x + portrait.width / 2,
+      y: portrait.y - card.y + portrait.height / 2,
+    } });
+    await expect(kart).toHaveAttribute("aria-pressed", "true");
     await dialog.getByRole("button", { name: "取消" }).tap();
     await expect(action(page, "karts")).toBeFocused();
     const frame = await page.locator(".trial-menu").evaluate((element) => ({ scroll: element.scrollWidth, width: element.clientWidth }));

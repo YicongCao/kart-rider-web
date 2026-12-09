@@ -612,13 +612,13 @@ export class Menu {
       }
       results.innerHTML = groups.join("");
       this.scrollToTrackPage(results, view.page);
-    } else if (isKartTab) {
-      results.innerHTML = karts.slice(start, end).map((kart) => `<button type="button" class="trial-item" data-kart-id="${escape(kart.id)}">
-        <strong>${escape(displayName(kart))}</strong><small>${escape(kart.id)}</small>
-      </button>`).join("");
     } else {
-      results.innerHTML = characters.slice(start, end).map((character) => `<button type="button" class="trial-item" data-character-id="${escape(character.id)}">
-        <strong>${escape(displayName(character))}</strong><small>${escape(character.id)}</small>
+      const items = isKartTab ? karts : characters;
+      const idAttribute = isKartTab ? "data-kart-id" : "data-character-id";
+      results.innerHTML = items.slice(start, end).map((item) => `<button type="button" class="trial-item" ${idAttribute}="${escape(item.id)}">
+        <span class="inventory-card-portrait" aria-hidden="true"></span>
+        <strong>${escape(displayName(item))}</strong>
+        <small>${escape(item.id)}</small>
       </button>`).join("");
     }
     const empty = isTrackPicker && picker.theme === FAVORITES && !query ? "暂无星标赛道" :
