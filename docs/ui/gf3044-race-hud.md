@@ -21,14 +21,28 @@
 
 ## 与场景和练习房的接口
 
-正常发车和重开共用 `Hud.show(track, session)`。比赛初始化传入 `kartId`、`nitroCapacity`、`targetLaps`、车辆的 `TachometerName` 和所选速档。只有复古韩服 L3（`kr-retro-l3`）启用指针。其余速档按车辆元数据选择 V1 或经典位图。`InputController` 派发 `M`，`Game` 在比赛进行且页面可见时调用 `Hud.toggleMap()`，地图按钮共用同一移动逻辑。发车倒数期间地图按钮禁用。
+正常发车和重开共用 `Hud.show(track, session)`。比赛初始化传入 `kartId`、`nitroCapacity`、`targetLaps`、车辆的 `TachometerName` 和所选速档。复古韩服 L3（`kr-retro-l3`）使用韩服指针盘。国服速档按车辆元数据选择专用仪表、V1 或经典位图。`InputController` 派发 `M`，`Game` 在比赛进行且页面可见时调用 `Hud.toggleMap()`，地图按钮共用同一移动逻辑。发车倒数期间地图按钮禁用。
 
 国服城镇运河实机跑完三圈，刀锋 V1 首条纪录为 `07′59″13`，撞击 17 次，使用氮气 0 次。`33-native-finish-sequence.jpg` 记录了冲线后在车旁短时出现的新纪录和计时，以及随后自动回练习房的顺序。`32-canal-end-live.png` 能读到房间更新后的赛道纪录、车辆和统计，F5 可以继续开赛。进房与装备过程见 `20`–`28`。[练习赛结算和纪录作用域](gf3044-race-transitions.md)
 
 补拍的普通完赛 `37-retained-record.png` 显示本次 `02:08:34` 与保留纪录 `01:46:41`，撞击和用氮均为 0。此前的房间纪录可在 `36-clean-finished-room.png` 核对。
 
+## 按车加载的仪表
+
+国服练习赛从车辆元数据读取 `parameters.TachometerName`。具有 `ht`、`bike`、`angel`、`pylon`、`cotton`、`nine`、`nine_lodi` 或 `dual` 的 578 辆可选车按名称加载对应面板。前五种使用 BML 提供的针轴、速度刻度和图集字距。两种 nine 仪表共用排版逻辑，各自读取原包底盘和数字。专用仪表在氮气生效时切换对应图层，起跑加速仍触发现有 HUD 喷光。结算时隐藏仪表，回房或更换车辆时释放画布和贴图监听。
+
+23 张原始 PNG 共 437,459 字节。可用以下命令对照安装包的 BML 和每个 PNG 的 SHA-256 复查。[车型清单与原包条目](../../public/assets/ui/gf3044/skins/manifest.json)
+
+```sh
+python3 -I scripts/gf3044/export_ui.py --archives "$GF3044_ARCHIVES" \
+  --manifest public/assets/ui/gf3044/skins/manifest.json --check
+```
+
+`dual` 当前绘制二维数字、氮气指示和静态图层，三维底盘变形仍需读取 Play1SPanel。`xun`、`Xun` 和独立阵营皮肤的完整渲染配置待核，这些车使用经典读数。韩服复古 L3 继续使用参考录像的指针布局。
+
 ## 核验范围
 
 - 用仓库的 `rho5_unpack.read_table` 和 `extract_payload` 在内存核对来源条目。经典速度数字、底盘、灯列和两态字标与上一阶段缓存逐字节相同。`속도_num.png` 为 14,180 B，SHA-256 为 `55fab9f34720b973f924064eaa5a112f313e7fa48d8eb64a5ae30747ccf0ac6a`。
 - 浏览器从练习房选车、选图并按 F5 进入。验收覆盖 1024×768、1270×720 和 390×844，检查经典 `000`、`149` 的原字图、19 灯位、V1 无前导零与三槽、键盘与触摸加速、地图、暂停及静音。三态地图在每种窗口连按六次，并检查长按、触摸按钮和右上计时的位置。城镇运河的三圈分母从发车起显示，复古 L3 的方向键加速、指针、结算及再次 F5 有独立场景覆盖。
-- 待确认项包括高车速的原生灯数阈值、排名头像选择规则和其他车型的专用仪表。刀锋 V1 的 Exceed 充能、`Space/X` 提示和撞击状态纹理有原生证据，当前 Web 比赛状态仅提供普通氮气和碰撞反馈。
+- 专用仪表用例在同页从房间以 `cotton15` 和 `proto9` 先后 F5，核对响应的七张原图、实际加速读数及返房时的仪表释放。
+- 高车速的原生灯数阈值、排名头像选择规则和专用仪表的实机逐帧对照仍待补证。刀锋 V1 的 Exceed 充能、`Space/X` 提示和撞击状态纹理有原生证据，当前 Web 比赛状态仅提供普通氮气和碰撞反馈。

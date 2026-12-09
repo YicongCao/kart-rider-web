@@ -1,3 +1,4 @@
+import { mountKartInstrument, type KartInstrument } from "./kart-instrument";
 import "./race-hud.css";
 import "./practice-transitions.css";
 import type { SpeedChannelId } from "../game/kart-tuning";
@@ -44,7 +45,7 @@ const MAP_ANCHORS = [
 ] as const;
 
 type RaceCallout = keyof typeof RACE_CALLOUTS;
-type Instrument = "classic" | "v1" | "retro";
+type Instrument = "classic" | "v1" | "retro" | "skin";
 
 export interface RaceHudSession {
   kartId: string | null;
@@ -130,6 +131,8 @@ export class Hud {
   private mapAnchor = 0;
   private mapPosition = { x: 128, y: 128, heading: 0 };
   private instrument: Instrument = "classic";
+  private skinName = "";
+  private skin: KartInstrument | null = null;
   private targetLaps = 2;
   private nitroCapacity = 2;
   private lastSpeed = -1;
@@ -253,6 +256,8 @@ export class Hud {
           </div>
         </div>
 
+        <div class="race-kart-skin" data-skin-host></div>
+
         <div class="race-utility">
           <div class="race-actions">
             <button type="button" data-hud-action="pause" aria-label="暂停" title="暂停（Esc）">${pauseIcon}</button>
@@ -342,11 +347,17 @@ export class Hud {
   }
 
   show(track: TrackInfo, session: RaceHudSession) {
-    if (session.speedChannel === "kr-retro-l3") {
-      this.instrument = "retro";
-    } else {
-      this.instrument = String(session.tachometerName ?? "").toLowerCase() === "v1_exceed" ? "v1" : "classic";
+    const retro = session.speedChannel === "kr-retro-l3";
+    const name = !retro && typeof session.tachometerName === "string" ? session.tachometerName.toLowerCase() : "";
+    if (name !== this.skinName) {
+      this.skin?.dispose();
+      const host = this.query("[data-skin-host]");
+      this.skin = name && host ? mountKartInstrument(host, name) : null;
+      this.skinName = name;
     }
+    if (retro) this.instrument = "retro";
+    else if (this.skin) this.instrument = "skin";
+    else this.instrument = name === "v1_exceed" ? "v1" : "classic";
     this.setNitroCapacity(session.nitroCapacity);
 
     this.track = track;
@@ -387,6 +398,9 @@ export class Hud {
   }
 
   hide() {
+    this.skin?.dispose();
+    this.skin = null;
+    this.skinName = "";
     this.query(".hud")?.classList.add("is-hidden");
     this.root.classList.remove("hud-active");
     this.hideAll();
@@ -419,6 +433,7 @@ export class Hud {
 
   setSpeed(kilometersPerHour: number) {
     const finiteSpeed = Number.isFinite(kilometersPerHour) ? kilometersPerHour : 0;
+    this.skin?.setSpeed(finiteSpeed);
     const speed = Math.max(0, Math.min(999, Math.round(finiteSpeed)));
     if (this.instrument === "retro") {
       const angle = speedometerAngle(finiteSpeed).toFixed(1);
@@ -469,7 +484,8 @@ export class Hud {
     if (fill) fill.style.transform = `scaleX(${active ? Math.max(0, Math.min(1, charge)) : 0})`;
   }
 
-  setBoost(active: boolean) {
+  setBoost(active: boolean, nitro = false) {
+    this.skin?.setBoost(nitro);
     const hud = this.query(".hud");
     hud?.classList.toggle("is-boosting", active);
   }

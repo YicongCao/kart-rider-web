@@ -67,6 +67,8 @@ export function mountKartInstrument(host: HTMLElement, name: string): KartInstru
   const root = doc.createElement("div");
   root.dataset.kartInstrument = name;
   root.dataset.textureState = "loading";
+  root.style.setProperty("--skin-width", String(skin.size[0]));
+  root.style.setProperty("--skin-height", String(skin.size[1]));
   root.setAttribute("role", "img");
   root.style.pointerEvents = "none";
 

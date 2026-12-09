@@ -38,7 +38,7 @@ async function enterRace(page: Page, url: string, kartId: string, trackId: strin
   await page.locator("[data-kart-search]").fill(kartId);
   await page.locator(`[data-kart-id="${kartId}"]`).click();
   await page.locator('[data-menu-action="apply"]').click();
-  await page.locator('.p-course[data-menu-action="tracks"]').click();
+  await page.locator('[data-menu-action="tracks"]:visible').first().click();
   await page.locator("[data-search]").fill(trackId);
   await page.locator(`[data-track-id="${trackId}"]`).click();
   await page.locator('[data-menu-action="apply"]').click();
@@ -68,15 +68,18 @@ let vite: ViteDevServer;
 let browser: Browser;
 
 test.beforeAll(async () => {
-  vite = await createServer({ logLevel: "silent", server: { host: "127.0.0.1", port: 5194, hmr: false } });
+  vite = await createServer({
+    logLevel: "silent",
+    optimizeDeps: { noDiscovery: true, include: [] },
+    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
+  });
   await vite.listen();
   browser = await chromium.launch({ executablePath: chromeExecutable(), args: ["--ignore-gpu-blocklist"] });
 });
 
 test.afterAll(async () => {
   test.setTimeout(60_000);
-  await browser?.close();
-  await vite?.close();
+  await Promise.all([browser?.close(), vite?.close()]);
 });
 
 const viewports = [
@@ -498,3 +501,114 @@ for (const viewport of viewports) {
     }
   });
 }
+
+test("practice equipment selects the native instrument and releases it on return", async ({}, testInfo) => {
+  test.setTimeout(140_000);
+  const page = await browser.newPage({ viewport: { width: 1024, height: 768 }, reducedMotion: "reduce" });
+  try {
+    const errors: string[] = [];
+    const textures = new Map<string, number>();
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("response", response => {
+      const path = new URL(response.url()).pathname;
+      if (path.startsWith("/assets/ui/gf3044/skins/") && path.endsWith(".png")) {
+        textures.set(path, response.status());
+      }
+    });
+    const hud = page.locator(".race-hud");
+    const pause = page.getByRole("dialog", { name: "菜单", exact: true });
+    const room = page.locator('[data-screen="room"]');
+    const inventory = page.getByRole("dialog", { name: "我的物品" });
+    const speedChannel = page.getByLabel("速度频道");
+    const instruments = page.locator("[data-kart-instrument]");
+    const snapshot = () => page.evaluate(() => (window as any).kartGame.snapshot());
+    const waitForRacing = () => page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "racing");
+
+    await enterRace(page, vite.resolvedUrls!.local[0], "cotton15", "village_I04");
+    for (const [kart, skin] of [["cotton15", "ht"], ["proto9", "nine"]] as const) {
+      if (kart === "proto9") {
+        await room.locator('[data-menu-action="karts"]').click();
+        await inventory.getByRole("searchbox", { name: "搜索车辆" }).fill(kart);
+        await inventory.locator(`[data-kart-id="${kart}"]`).click();
+        await inventory.getByRole("button", { name: "确定" }).click();
+        await speedChannel.selectOption("cn-s4");
+        await page.keyboard.press("F5");
+      }
+      const instrument = instruments.and(page.locator(`[data-kart-instrument="${skin}"]`));
+      await expect(instrument).toHaveAttribute("data-texture-state", "ready");
+      await waitForRacing();
+      const canvas = instrument.locator("canvas");
+      await expect(canvas).toBeVisible();
+      await expect(instruments).toHaveCount(1);
+      expect(await snapshot()).toMatchObject({
+        track: "village_I04", kart, totalLaps: 3, speedChannel: skin === "ht" ? "cn-s7" : "cn-s4",
+      });
+      await expect(page.locator("[data-total-laps]")).toHaveText("3");
+      await expect(hud).toHaveAttribute("data-instrument", "skin");
+      await page.keyboard.down("ArrowUp");
+      try {
+        await expect.poll(async () => Number((await instrument.getAttribute("aria-label"))?.match(/\d+/)?.[0])).toBeGreaterThan(15);
+      } finally {
+        await page.keyboard.up("ArrowUp");
+      }
+      const responses = [...textures].filter(([path]) => path.includes(`/skins/${skin}/`));
+      const expectedTextures = skin === "ht" ? ["ht@zz.png"]
+        : ["icon1_1.png", "icon2_1.png", "number1.png", "number2.png", "tachoBG_1.png", "tachoBG_2.png"];
+      expect(responses.map(([path]) => decodeURIComponent(path.split("/").pop()!)).sort()).toEqual(expectedTextures);
+      expect(responses.every(([, status]) => status === 200)).toBe(true);
+      await saveShot(page, testInfo, `${kart}-${skin}`);
+      if (skin === "ht") {
+        // Probe only the boost icon pixels. The speed digits and needle move independently.
+        const idleIcon = await canvas.evaluate((element: HTMLCanvasElement) => {
+          const context = element.getContext("2d")!;
+          const readIcon = () => btoa(String.fromCharCode(...context.getImageData(203, 10, 52, 12).data));
+          const game = (window as any).__kartDebug.game;
+          const idle = readIcon();
+          game.updateRace({ ...game.vehicle.state, boostKind: "start" }, 0);
+          return { pixels: idle, startKeepsIcon: readIcon() === idle, startGlows: document.querySelector(".race-hud")!.classList.contains("is-boosting") };
+        });
+        expect(idleIcon).toMatchObject({ startKeepsIcon: true, startGlows: true });
+        await page.evaluate(() => {
+          const { vehicle } = (window as any).__kartDebug.game;
+          vehicle.committedGauge = vehicle.configuration.driftMaxGauge;
+        });
+        await expect.poll(async () => (await snapshot()).n2oCharges).toBeGreaterThan(0);
+        await page.keyboard.down("ArrowUp");
+        await page.keyboard.down("Control");
+        try {
+          await expect.poll(async () => (await snapshot()).boostKind).toBe("nitro");
+          const nitroIcon = await canvas.evaluate((element: HTMLCanvasElement) =>
+            btoa(String.fromCharCode(...element.getContext("2d")!.getImageData(203, 10, 52, 12).data)));
+          expect(nitroIcon === idleIcon.pixels).toBe(false);
+        } finally {
+          await page.keyboard.up("Control");
+          await page.keyboard.up("ArrowUp");
+        }
+        await page.keyboard.press("Escape");
+        await pause.getByRole("button", { name: "菜单，返回练习房" }).click();
+      } else {
+        await page.keyboard.press("Escape");
+        await pause.getByRole("button", { name: "重新开始" }).click();
+        await waitForRacing();
+        expect(await snapshot()).toMatchObject({ kart: "proto9", speedChannel: "cn-s4", totalLaps: 3 });
+        await expect(canvas).toBeVisible();
+        await expect(instruments).toHaveCount(1);
+        await page.evaluate(() => (window as any).__kartDebug.game.finishRace(128_340));
+        await expect(instrument).toBeHidden();
+        await expect(page.getByRole("region", { name: "比赛结果" })).toBeVisible();
+      }
+      await expect(room.locator('[data-menu-action="start"]')).toBeVisible({ timeout: 15_000 });
+      await expect(instruments).toHaveCount(0);
+    }
+    await speedChannel.selectOption("kr-retro-l3");
+    await page.keyboard.press("F5");
+    await waitForRacing();
+    expect(await snapshot()).toMatchObject({ kart: "proto9", speedChannel: "kr-retro-l3", totalLaps: 3 });
+    await expect(hud).toHaveAttribute("data-instrument", "retro");
+    await expect(page.locator("[data-tacho-needle]")).toBeVisible();
+    await expect(instruments).toHaveCount(0);
+    expect(errors).toEqual([]);
+  } finally {
+    await page.close();
+  }
+});

@@ -5,16 +5,32 @@ import hashlib
 import json
 from io import BytesIO
 from pathlib import Path
+import sys
 
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rho5_unpack import extract_payload, read_table
+
+
+def package_entries(spec):
+    if "packages" in spec:
+        return spec["packages"]
+    # Instrument inventories also describe unavailable skins and the BML controls.
+    packages = {}
+    for skin in spec["skins"].values():
+        if control := skin.get("control"):
+            packages.setdefault(control["archive"], []).append(control)
+    for entry in spec["entries"]:
+        output = Path(entry["output"]).relative_to("public/assets/ui/gf3044/skins")
+        packages.setdefault(entry["archive"], []).append({**entry, "output": str(output)})
+    return packages
 
 
 def export_ui(archives, manifest, check=False):
     spec = json.loads(manifest.read_text(encoding="utf-8"))
     outputs = set()
-    for package, assets in spec["packages"].items():
+    for package, assets in package_entries(spec).items():
         if Path(package).name != package or not package.endswith(".rho5"):
             raise ValueError(f"Invalid archive name {package!r}")
         archive = (archives / package).read_bytes()
@@ -27,10 +43,14 @@ def export_ui(archives, manifest, check=False):
             if "output" not in asset:
                 continue  # Control definitions establish the meaning and coordinates of the images.
             filename = asset["output"]
-            if Path(filename).name != filename or not filename.endswith(".png") or filename in outputs:
+            relative = Path(filename)
+            if (relative.is_absolute() or ".." in relative.parts or relative.suffix != ".png" or
+                    filename in outputs or not (manifest.parent / relative).resolve().is_relative_to(manifest.parent.resolve())):
                 raise ValueError(f"Invalid or duplicate output {filename!r}")
             outputs.add(filename)
-            target = manifest.parent / filename
+            target = manifest.parent / relative
+            if not check:
+                target.parent.mkdir(parents=True, exist_ok=True)
             with Image.open(BytesIO(raw)) as sheet:
                 rect = asset.get("crop")
                 if rect is None:
