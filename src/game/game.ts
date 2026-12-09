@@ -198,7 +198,7 @@ export class Game {
     menuRoot.addEventListener("click", this.onRoomInteract, true);
     menuRoot.addEventListener("change", this.clearLoadError, true);
     this.menu = this.createMenu();
-    window.addEventListener("pointerdown", this.unlockAudio, { once: true });
+    window.addEventListener("pointerdown", this.unlockAudio);
     document.addEventListener("visibilitychange", () => {
       this.lastFrame = performance.now();
       if (document.hidden && this.phase === "racing") {
@@ -625,7 +625,7 @@ export class Game {
     this.vehicle.setStartAt(0);
     this.vehicle.primeThrottleHeld(this.input.snapshot().throttle);
     this.hud.showCountdown("开始");
-    this.audio.sfx("start");
+    this.audio.sfx("click");
   }
 
   private updateRace(state: VehicleState, delta: number) {
@@ -1104,6 +1104,7 @@ export class Game {
   };
 
   private unlockAudio = () => {
+    if (this.audio.isUnlocked()) return;
     void this.audio.unlock().then(() => {
       if (this.phase === "menu") this.audio.playMenu();
     });
