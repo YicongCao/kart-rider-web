@@ -68,10 +68,15 @@ const oracleCsv = join(
   repo, "experiments", "gf3044-drivetrain", "native-oracle",
   "native-results.csv",
 );
-const telemetryPath = join(
-  repo, "..", "..", "work", "playtests", "BV1aXfJBREz6", "camera-study",
-  "web-downhill-early", "telemetry.json",
-);
+const telemetryRel = [
+  "work", "playtests", "BV1aXfJBREz6", "camera-study", "web-downhill-early",
+  "telemetry.json",
+];
+/* Main checkout keeps work/ next to the repo; worktrees live one level deeper. */
+const telemetryCandidates = [
+  join(repo, "..", ...telemetryRel),
+  join(repo, "..", "..", ...telemetryRel),
+];
 const KARTS_ROOT = path.resolve(process.cwd(), "public/assets/karts");
 
 function chromeExecutable() {
@@ -197,7 +202,7 @@ test("kernel reproduces the native oracle CSV on every recorded state", async ()
   const candidates = [
     join(repo, "work", "playtests", "BV1aXfJBREz6", "camera-study",
       "web-downhill-early", "telemetry.json"),
-    telemetryPath,
+    ...telemetryCandidates,
   ];
   const fixture = candidates.find((candidate) => existsSync(candidate));
   expect(fixture, "downhill telemetry fixture must exist").toBeTruthy();
