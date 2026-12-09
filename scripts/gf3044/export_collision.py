@@ -1,4 +1,4 @@
-"""Build the reviewed GF3044 static triangle index from the race catalog and original scenes."""
+"""Rebuild the shared GF3044 static triangle index for legacy RHO courses."""
 import argparse
 from collections import Counter, defaultdict
 import json
@@ -10,6 +10,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+EXCEPTIONS_PATH = HERE/'collision-exceptions.json'
 sys.path.insert(0, str(HERE))
 from collision_evidence import accessor, export, properties
 from collision_alpha import clipped_polygons, texture_alpha, texture_rectangles
@@ -210,17 +211,18 @@ def main():
     parser.add_argument('--output', type=Path, default=ROOT/'src/game/collision-mesh-ranges.json')
     args = parser.parse_args()
     tracks = json.loads((ROOT/'docs/track-export/manifest.json').read_bytes())['tracks']
-    exceptions = json.loads((HERE/'collision-exceptions.json').read_bytes())
+    other_sources = {track for track, row in tracks.items() if row.get('sourceFormat', 'rho') != 'rho'}
+    exceptions = json.loads(EXCEPTIONS_PATH.read_bytes())
     result = {}
     stats = dict(roadParts=0, roadTriangles=0, movables=Counter())
     for track, row in sorted(tracks.items()):
-        if row['status'] != 'exported':
+        if track in other_sources or row['status'] != 'exported':
             continue
         source = args.unpacked/('track_'+row['source'])/'track.1s'
         meshes = build_course(track, source, ROOT/'public/assets/tracks'/track, exceptions.get(track, []), stats)
         if meshes:
             result[track] = meshes
-    if exceptions.keys() - result.keys():
+    if exceptions.keys() - other_sources - result.keys():
         raise ValueError('audit references an unpublished course')
     # One line per mesh, so changes to unrelated tracks remain easy to review.
     lines = []

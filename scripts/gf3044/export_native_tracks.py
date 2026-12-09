@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Convert locally supplied RHO5 track inputs through the existing track exporter."""
 import argparse
+from collections import Counter
 from contextlib import ExitStack
 from filecmp import cmp
 from hashlib import sha256
@@ -48,6 +49,24 @@ def native_row(track_id, config, locale):
             'gameType': config.get('gameType'), 'laps': laps, 'theme': track_id.split('_', 1)[0]}
 
 
+def embed_collision(track_id, source, course):
+    from export_collision import EXCEPTIONS_PATH, build_course
+
+    exceptions = load(EXCEPTIONS_PATH).get(track_id, [])
+    stats = dict(roadParts=0, roadTriangles=0, movables=Counter())
+    meshes = build_course(track_id, source, course, exceptions, stats)
+    if not meshes:
+        return
+    path = course / 'track.gltf'
+    gltf = load(path)
+    extras = gltf.setdefault('extras', {})
+    if not isinstance(extras, dict):
+        raise ValueError('track.gltf root extras must be an object to embed collision ranges')
+    extras['gf3044Collision'] = meshes
+    # publish_one can hard-link the cached glTF into staging. Replace that link.
+    dump(path, gltf)
+
+
 def convert_one(track_id, inputs, signature, sound, staged, report):
     row = native_row(track_id, inputs.config.get(track_id, {}), inputs.locale[track_id])
     report.update(name=row['name'], source=row['folder'], sourceId=row['folder'],
@@ -61,11 +80,14 @@ def convert_one(track_id, inputs, signature, sound, staged, report):
         raise ValueError(error)
     report['stage'] = 'publish'
     entry = publish_one(track_id, row, inputs.cache, staged, report, media=media)
-    report.pop('stage')
     if entry is None:
         report.update(status='assets_only', reason=report['route']['explanation'])
     else:
+        report['stage'] = 'collision'
+        source = inputs.cache / 'unpacked' / f"track_{row['folder']}" / 'track.1s'
+        embed_collision(track_id, source, staged / 'tracks' / track_id)
         report['status'] = 'exported'
+    report.pop('stage')
     return entry
 
 

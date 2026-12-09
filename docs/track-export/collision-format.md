@@ -68,6 +68,10 @@ npm test -- tests/gf3044-collision.spec.ts
 node scripts/audit-gf3044-collision.mjs http://127.0.0.1:5173/
 ```
 
+`export_collision.py` 重建清单中旧 RHO 赛道的共用索引。有闭环的原生 RHO5 赛道由
+`export_native_tracks.py` 使用同一构建器，将非空补充索引写入各自 `track.gltf` 的根
+`extras.gf3044Collision`。运行时将这个可选对象作为补充索引的最后一级来源，并按相同规则校验网格、区间和裁剪。
+
 下文的原型实验和“现有 Web”记录均为接入前基线。
 
 ## 归档边界与负证据
