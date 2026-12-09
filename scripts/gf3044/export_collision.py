@@ -11,6 +11,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 EXCEPTIONS_PATH = HERE/'collision-exceptions.json'
+NATIVE_EXCEPTIONS_PATH = HERE/'native-collision-exceptions.json'
 sys.path.insert(0, str(HERE))
 from collision_evidence import accessor, export, properties
 from collision_alpha import clipped_polygons, texture_alpha, texture_rectangles
@@ -39,6 +40,12 @@ def alpha_blended(path):
             if slot and slot['value'].get('className') == 'AlphaProperty':
                 return bool(slot['value']['blendEnable'])
     return False
+
+
+def authored_ground(roads):
+    return any(not (road['children'] or road['text'].strip()) and
+               all(a['name'] == 'surface' and a['value'].strip().casefold() == 'bcharge'
+                   for a in road['attributes']) for road in roads)
 
 
 def nearest_grid_seed(triangles, grid, first_indices):
@@ -105,16 +112,14 @@ def build_course(track, source, folder, exceptions, stats, *, source_format='rho
         surface = {a['value'].strip().casefold() for r in roads for a in r['attributes'] if a['name'] == 'surface'}
         reset = bool(surface & RESET)
         tex = row['texture']
-        if not (manual or reset or tex in SOLID_TEXTURES | GRID_TEXTURES):
+        opaque = material.get('alphaMode', 'OPAQUE') == 'OPAQUE'
+        legacy_material = opaque and not surface and tex in SOLID_TEXTURES | GRID_TEXTURES
+        if not (manual or reset or legacy_material):
             # Source blending can be flattened to OPAQUE by the scene exporter.
-            if (source_format != 'rho5' or alpha_blended(path) or not any(
-                    not (r['attributes'] or r['children'] or r['text'].strip()) for r in roads)):
+            if (source_format != 'rho5' or not opaque or surface - {'bcharge'} or
+                    not authored_ground(roads) or alpha_blended(path)):
                 return
         if not reset and (belongs_to_movable or not static_path(path)):
-            return
-        # Reset is an exclusion even for water/transparent art. Only explicitly
-        # reviewed static meshes can opt a masked texture into the solid index.
-        if not (reset or manual) and (surface or material.get('alphaMode', 'OPAQUE') != 'OPAQUE'):
             return
         points = pos[ix].astype(np.float64).reshape(-1, 3, 3)[:, :, [0, 2, 1]]
         points[:, :, 2] *= -1
@@ -129,10 +134,15 @@ def build_course(track, source, folder, exceptions, stats, *, source_format='rho
                 used.add(node)
             emit(row, 'reset', valid, f"road:{row['propertyId']}")
             return
+        proxy = manual and manual.get('collisionProxy', False)
         if manual:
             if (tex != manual['texture'] or bool(roads) != manual.get('road', False) or surface or
                     material.get('alphaMode', 'OPAQUE') != manual.get('alphaMode', 'OPAQUE')):
                 raise ValueError(f'{track} source changed for {manual}')
+            if proxy and (source_format != 'rho5' or manual.get('kind') != 'ground' or
+                          material.get('alphaMode') != 'MASK' or row['propertyId'] != manual['propertyId'] or
+                          not authored_ground(roads) or alpha_blended(path)):
+                raise ValueError(f'{track} #{node}: source changed for collision proxy')
             # Bounds only select complete original faces, with tolerance for the
             # audit's one-decimal coordinates. The bounds never become geometry.
             x0,z0,x1,z1 = manual['xz']
@@ -143,7 +153,7 @@ def build_course(track, source, folder, exceptions, stats, *, source_format='rho
             masks = {'ground': valid & inside & floor, 'wall': valid & inside & ~floor}
             if 'kind' in manual:
                 masks = {manual['kind']: masks[manual['kind']]}
-        elif tex in GRID_TEXTURES:
+        elif legacy_material and tex in GRID_TEXTURES:
             eligible = valid & floor
             triangles = points[eligible]
             first_indices = row['firstIndex'] + 3 * np.flatnonzero(eligible)
@@ -156,7 +166,7 @@ def build_course(track, source, folder, exceptions, stats, *, source_format='rho
             return
         else:
             masks = {'ground': valid & floor}
-            if tex in SOLID_TEXTURES:
+            if legacy_material:
                 masks['wall'] = valid & ~floor
         if manual and manual.get('alphaMode') == 'MASK':
             # Never fall back to the full render plane for an unsupported material.
@@ -171,9 +181,13 @@ def build_course(track, source, folder, exceptions, stats, *, source_format='rho
             uri = gl['images'][texture['source']]['uri']
             texture_dir = folder.parent/'textures'
             fully_opaque = manual.get('fullyOpaque', False)
+            cutoff = material.get('alphaCutoff', .5)
             if fully_opaque and not np.all(texture_alpha(texture_dir, uri) == 255):
                 raise ValueError(f'{track} #{node}: expected fully opaque alpha for {uri}')
-            rects = () if fully_opaque else texture_rectangles(texture_dir, uri, material.get('alphaCutoff', .5))
+            if proxy and (cutoff <= 0 or not np.all(texture_alpha(texture_dir, uri) == 0)):
+                raise ValueError(f'{track} #{node}: expected fully transparent alpha for collision proxy {uri}')
+            full_faces = fully_opaque or proxy
+            rects = () if full_faces else texture_rectangles(texture_dir, uri, cutoff)
             uv_id = prim['attributes'].get('TEXCOORD_0')
             location = f"{track} / mesh {row['mesh']} / node {node}"
             try:
@@ -191,7 +205,7 @@ def build_course(track, source, folder, exceptions, stats, *, source_format='rho
                     if not np.isfinite(uv[face]).all():
                         raise ValueError(f'{location} / first {first} / TEXCOORD_0 accessor {uv_id}: non-finite UV')
                     try:
-                        polygons = [[0, 0, 1, 0, 0, 1]] if fully_opaque else clipped_polygons(uv[face], rects)
+                        polygons = [[0, 0, 1, 0, 0, 1]] if full_faces else clipped_polygons(uv[face], rects)
                     except ValueError as exc:
                         raise ValueError(f'{location} / first {first} / TEXCOORD_0 accessor {uv_id}: {exc}') from exc
                     if polygons:

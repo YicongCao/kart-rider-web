@@ -252,7 +252,8 @@ class ExportBoundaryTest(unittest.TestCase):
                 # First face covers the grid, second shares a full XYZ edge.
                 pos = np.array([[0,0,height], [1,0,height], [0,-1,height], [1,-1,height]])
                 row = dict(node=[node], mesh=node, firstIndex=0, propertyId=90+node, texture=texture, road=roads)
-                gl = {'textures': [{'source': 0}], 'meshes': [{'primitives': [{'attributes': {}}]}]*(node+1)}
+                gl = {'textures': [{'source': 0}], 'images': [{'uri': '../textures/fixture.png'}],
+                      'meshes': [{'primitives': [{'attributes': {'TEXCOORD_0': 0}}]}]*(node+1)}
                 path, moving = scene_states.get(node, ([], False))
                 visit_part(row, path, pos, np.array([0,1,2,1,3,2]), material, moving, gl, b'')
             return {'movables': []}
@@ -268,6 +269,7 @@ class ExportBoundaryTest(unittest.TestCase):
         empty = dict(attributes=[], children=[], text='')
         reset = {**empty, 'attributes': [{'name': 'surface', 'value': 'reset'}]}
         other_surface = {**empty, 'attributes': [{'name': 'surface', 'value': 'unknown'}]}
+        bcharge = {**empty, 'attributes': [{'name': 'surface', 'value': 'bcharge'}]}
         fragments = [
             (0, 0, 'deck', [empty], {}),
             (1, 0, 'deck', [], {}),
@@ -279,6 +281,7 @@ class ExportBoundaryTest(unittest.TestCase):
             (7, 0, 'deck', [empty], {}),
             (8, 0, 'deck', [empty, reset], {'alphaMode': 'MASK'}),
             (9, 0, 'deck', [empty, other_surface], {}),
+            (10, 0, 'deck', [bcharge], {}),
         ]
         static = dict(nodeEnabled=1, className='Relement', slots=[], additionalProperty=None)
         blend = {'value': {'className': 'AlphaProperty', 'blendEnable': 1}}
@@ -292,10 +295,35 @@ class ExportBoundaryTest(unittest.TestCase):
             7: ([{**static, 'className': 'ReBillboard'}], False),
         }
         resets = {8: [dict(first=0, count=6, kind='reset', node=8, source='road:98')]}
-        ground = {0: [dict(first=0, count=6, kind='ground', node=0, source='road:90')]}
+        ground = {0: [dict(first=0, count=6, kind='ground', node=0, source='road:90')],
+                  10: [dict(first=0, count=6, kind='ground', node=10, source='road:100')]}
         self.assertEqual(self.course(fragments, scene_states=scene_states), resets)
         self.assertEqual(self.course(fragments, source_format='rho5', scene_states=scene_states),
                          {**ground, **resets})
+
+    def test_reviewed_native_proxy_requires_fully_transparent_texture_and_original_road_property(self):
+        road = dict(attributes=[], children=[], text='')
+        material = dict(alphaMode='MASK', pbrMetallicRoughness={'baseColorTexture': {'index': 0}},
+                        extensions={'KHR_materials_unlit': {}})
+        fragments = [(0, 0, 'proxy', [road], material)]
+        reviewed = dict(node=0, issue='road:90', texture='proxy', road=True, propertyId=90,
+                        alphaMode='MASK', collisionProxy=True, kind='ground', xz=[0, 0, 1, 1])
+        self.assertEqual(self.course(fragments, source_format='rho5'), {})
+        uv = np.array([[0,0], [1,0], [0,1], [1,1]])
+        with (patch('export_collision.texture_alpha', return_value=np.zeros((2, 2), dtype=np.uint8)),
+              patch('export_collision.accessor', return_value=uv),
+              patch('export_collision.texture_rectangles') as rectangles):
+            rows = self.course(fragments, [reviewed], source_format='rho5')[0]
+            self.assertEqual(rows, [dict(first=first, count=3, kind='ground', node=0, source='road:90',
+                                         clips=[[0,0,1,0,0,1]]) for first in (0, 3)])
+            rectangles.assert_not_called()
+        with patch('export_collision.texture_alpha', return_value=np.array([[0, 255]], dtype=np.uint8)):
+            with self.assertRaisesRegex(ValueError, 'expected fully transparent alpha'):
+                self.course(fragments, [reviewed], source_format='rho5')
+        with self.assertRaisesRegex(ValueError, 'source changed for collision proxy'):
+            self.course(fragments, [{**reviewed, 'propertyId': 89}], source_format='rho5')
+        with self.assertRaisesRegex(ValueError, 'source changed for collision proxy'):
+            self.course(fragments, [reviewed])
 
     def test_choose_one_grid_seed_across_all_source_fragments(self):
         fragments = [(i, y, 'house_oj_t_63', [{'attributes': []}], {}) for i, y in [(0,.1),(1,0.)]]
