@@ -1,0 +1,3 @@
+# total writes matched: 2
+00406cd3: mov word ptr [ebx + 0x614], dx   ; off +0x614
+00406d43: mov word ptr [ebx + 0x640], dx   ; off +0x640

@@ -6,31 +6,77 @@
  * and non-browser callers never touch the `?url` asset import.
  */
 import gf3044WasmUrl from "../../experiments/gf3044-core/gf3044-core.wasm?url";
+import gf3044DrivetrainWasmUrl from "../../experiments/gf3044-drivetrain/gf3044-drivetrain.wasm?url";
 import {
   setSharedGf3044Kernel,
   type Gf3044WasmModule,
 } from "./gf3044-wasm-kernel";
+import {
+  setSharedGf3044Drivetrain,
+  type Gf3044DrivetrainModule,
+} from "./gf3044-wasm-drivetrain";
 
 let pending: Promise<void> | null = null;
 
-/** Idempotent install of the shared kernel module. */
+/**
+ * Idempotent install of the shared kernel module. A failed attempt clears
+ * the cached promise so the next call can retry.
+ */
 export function installSharedGf3044Kernel(): Promise<void> {
-  pending ??= (async () => {
-    const response = await fetch(gf3044WasmUrl);
-    if (!response.ok) {
-      throw new Error(
-        `gf3044 kernel fetch failed: ${response.status} ${response.statusText}`,
-      );
-    }
-    const bytes = await response.arrayBuffer();
-    const { instance } = await WebAssembly.instantiate(bytes);
-    const module: Gf3044WasmModule = {
-      memory: new DataView(
-        (instance.exports.memory as WebAssembly.Memory).buffer,
-      ),
-      run: instance.exports.gf3044A39040Surface0 as (ptr: number) => number,
-    };
-    setSharedGf3044Kernel(module);
-  })();
+  if (!pending) {
+    pending = (async () => {
+      const response = await fetch(gf3044WasmUrl);
+      if (!response.ok) {
+        throw new Error(
+          `gf3044 kernel fetch failed: ${response.status} ${response.statusText}`,
+        );
+      }
+      const bytes = await response.arrayBuffer();
+      const { instance } = await WebAssembly.instantiate(bytes);
+      const module: Gf3044WasmModule = {
+        memory: new DataView(
+          (instance.exports.memory as WebAssembly.Memory).buffer,
+        ),
+        run: instance.exports.gf3044A39040Surface0 as (ptr: number) => number,
+      };
+      setSharedGf3044Kernel(module);
+    })();
+    pending.catch(() => {
+      pending = null;
+    });
+  }
   return pending;
+}
+
+let pendingDrivetrain: Promise<void> | null = null;
+
+/**
+ * Idempotent install of the shared A387C0 drivetrain module. A failed
+ * attempt clears the cached promise so the next call can retry (same
+ * retry contract as the lateral kernel).
+ */
+export function installSharedGf3044Drivetrain(): Promise<void> {
+  if (!pendingDrivetrain) {
+    pendingDrivetrain = (async () => {
+      const response = await fetch(gf3044DrivetrainWasmUrl);
+      if (!response.ok) {
+        throw new Error(
+          `gf3044 drivetrain fetch failed: ${response.status} ${response.statusText}`,
+        );
+      }
+      const bytes = await response.arrayBuffer();
+      const { instance } = await WebAssembly.instantiate(bytes);
+      const module: Gf3044DrivetrainModule = {
+        memory: new DataView(
+          (instance.exports.memory as WebAssembly.Memory).buffer,
+        ),
+        run: instance.exports.gf3044A387C0Drivetrain as (ptr: number) => number,
+      };
+      setSharedGf3044Drivetrain(module);
+    })();
+    pendingDrivetrain.catch(() => {
+      pendingDrivetrain = null;
+    });
+  }
+  return pendingDrivetrain;
 }

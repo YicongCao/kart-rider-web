@@ -1,4 +1,19 @@
 import { MathUtils, Vector3 } from "three";
+
+/**
+ * Runtime experiment switch (off by default): `?gf3044WasmKernel=1` enables
+ * the GF3044 0xA39040 WASM force kernel for A/B runs and smoke tests. The
+ * default tuning path is untouched when the parameter is absent.
+ */
+const GF3044_WASM_KERNEL_QUERY =
+  typeof window !== "undefined" &&
+  new URLSearchParams(window.location.search).get("gf3044WasmKernel") === "1";
+/** P2 switch: A387C0 longitudinal drivetrain kernel only (A/B isolation). */
+const GF3044_WASM_DRIVETRAIN_QUERY =
+  typeof window !== "undefined" &&
+  new URLSearchParams(window.location.search).get("gf3044WasmDrivetrain") ===
+    "1";
+
 import type {
   CharacterCatalog,
   KartCatalogEntry,
@@ -556,7 +571,11 @@ export class Game {
       position: { x: start.p[0], y: startHeight, z: start.p[2] },
       yaw,
       speed: 0,
-      tuning: this.currentTuning.tuning,
+      tuning: GF3044_WASM_KERNEL_QUERY
+        ? { ...this.currentTuning.tuning, gf3044WasmKernel: true }
+        : GF3044_WASM_DRIVETRAIN_QUERY
+          ? { ...this.currentTuning.tuning, gf3044WasmDrivetrain: true }
+        : this.currentTuning.tuning,
       startAtSeconds: 0,
       route: localSampler,
       sweepGround: collision.sweepGround.bind(collision),

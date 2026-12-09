@@ -57,6 +57,12 @@ import {
   getSharedGf3044Kernel,
   type Gf3044KernelLateralResult,
 } from "./gf3044-wasm-kernel";
+import {
+  getSharedGf3044Drivetrain,
+  stepGf3044Drivetrain,
+  type Gf3044DrivetrainModule,
+  type Gf3044DrivetrainResult,
+} from "./gf3044-wasm-drivetrain";
 
 export const FIXED_STEP_SECONDS = 0.002;
 /** Planar speed below which post-finish coasting comes to a full park (m/s). */
@@ -67,7 +73,9 @@ const GF3044_REVERSE_SPEED = 0.5;
 const GF3044_REVERSE_DELAY_SECONDS = Math.fround(0.2);
 const GF3044_STOP_LATERAL_SPEED = Math.fround(0.2);
 const GF3044_BRAKE_ALIGNMENT = Math.fround(0.8);
-let gf3044KernelInstallRequested = false;
+/** Last lazy-install attempt (ms); failed installs retry after a pause. */
+let gf3044KernelInstallAttemptAt = -Infinity;
+const GF3044_KERNEL_INSTALL_RETRY_MS = 2000;
 
 export type DriftPhase = "none" | "trigger" | "active" | "decay";
 export type BoostKind = "none" | "start" | "drift" | "nitro";
@@ -205,6 +213,14 @@ export interface VehicleTuning {
    * is bit-for-bit identical to the previous releases.
    */
   gf3044WasmKernel?: boolean;
+  /**
+   * Runtime experiment switch (default off): replace the TS drive/brake/
+   * reverse terms with the GF3044 `0xA387C0` WASM drivetrain kernel while
+   * `gf3044RoadForces` is enabled. Unsupported phases (drift/slip/boost,
+   * airborne, finish coast) fall back to the TS terms. When off, behaviour
+   * is bit-for-bit identical to the previous releases.
+   */
+  gf3044WasmDrivetrain?: boolean;
   /** Chassis half extents used for support, independent of the wall proxy. */
   supportDimensions?: SupportDimensions;
   driftEscapeForce: number;
@@ -917,8 +933,9 @@ export class KartVehicle {
     if (this.configuration.gf3044WasmKernel !== true) return null;
     const shared = getSharedGf3044Kernel();
     if (!shared) {
-      if (!gf3044KernelInstallRequested) {
-        gf3044KernelInstallRequested = true;
+      if (performance.now() - gf3044KernelInstallAttemptAt >
+          GF3044_KERNEL_INSTALL_RETRY_MS) {
+        gf3044KernelInstallAttemptAt = performance.now();
         void import("./gf3044-wasm-browser")
           .then((loader) => loader.installSharedGf3044Kernel())
           .catch(() => {});
@@ -927,6 +944,32 @@ export class KartVehicle {
     }
     this.gf3044Kernel ??= new Gf3044VehicleKernel(shared);
     return this.gf3044Kernel;
+  }
+
+  /**
+   * Resolve the A387C0 drivetrain WASM module for this substep. Shares the
+   * lazy-install throttle with the lateral kernel; a failed fetch retries
+   * after the same pause instead of being lost (P2-D fix).
+   */
+  private gf3044DrivetrainForSubstep(): Gf3044DrivetrainModule | null {
+    if (
+      this.configuration.gf3044WasmKernel !== true &&
+      this.configuration.gf3044WasmDrivetrain !== true
+    ) {
+      return null;
+    }
+    const shared = getSharedGf3044Drivetrain();
+    if (!shared) {
+      if (performance.now() - gf3044KernelInstallAttemptAt >
+          GF3044_KERNEL_INSTALL_RETRY_MS) {
+        gf3044KernelInstallAttemptAt = performance.now();
+        void import("./gf3044-wasm-browser")
+          .then((loader) => loader.installSharedGf3044Drivetrain())
+          .catch(() => {});
+      }
+      return null;
+    }
+    return shared;
   }
 
   /**
@@ -1088,6 +1131,10 @@ export class KartVehicle {
     const gf3044RoadForces = spec.gf3044RoadForces === true;
     const wasmKernel = this.gf3044KernelForSubstep();
     const useWasmKernel = wasmKernel !== null && grounded;
+    /* P2-D: the A387C0 drivetrain stays behind its own switch so the
+       `gf3044WasmKernel` A/B isolates the A39040 lateral kernel alone. */
+    const useWasmDrivetrain =
+      gf3044RoadForces && spec.gf3044WasmDrivetrain === true;
     const assistDriftExit = spec.assistDriftExit ?? true;
     let speed = this.planarSpeedValue;
     const linearVelocity = {
@@ -1220,14 +1267,60 @@ export class KartVehicle {
       ? spec.driftEscapeForce
       : spec.forwardAccel;
     const driveContact = boostActive ? 1 : (gf3044RoadForces ? Number(grounded) : rearContact);
-    const tractionForce =
-      driveForce * throttle * boostMultiplier * accelerationMultiplier *
-      driveContact;
     let bodyForwardForce = 0;
+    const axes = bodyAxes(this.orientation);
+    const normal = this.suspension?.groundNormal(this.yawValue) ?? WORLD_UP;
+    // Ordinary traction follows the road tangent recovered at B53610.
+    const traction = crossVec3(axes.right, normal);
+    // P2 wiring: the A387C0 WASM drivetrain replaces the TS drive / brake /
+    // reverse-recovery terms when the experiment switch is on and the
+    // kernel module has been installed. Drift/slip/boost phases, coasting
+    // to a finish and airborne states fall back to the TS terms below.
+    let wasmDrive: Gf3044DrivetrainResult | null = null;
+    if (useWasmDrivetrain && grounded && !finishCoast &&
+        !this.driftExitSteering) {
+      const drivetrain = this.gf3044DrivetrainForSubstep();
+      if (drivetrain) {
+        const driveN = boostActive
+          ? driveForce * boostMultiplier * driveContact
+          : driveForce * driveContact;
+        wasmDrive = stepGf3044Drivetrain(drivetrain, {
+          dt: partialStep,
+          throttle,
+          brake,
+          forwardVelocity: this.forwardSpeed,
+          lateralVelocity: this.lateralVelocity,
+          worldSpeed: gf3044RoadForces ? worldSpeed : speed,
+          mass: spec.mass,
+          accelerationMultiplier,
+          driveForceN: driveN,
+          brakeForceN: spec.backwardAccel,
+          gripBrake: spec.gripBrake,
+          slipBrake: spec.slipBrake,
+          right: axes.right,
+          normal,
+          forwardDir: axes.forward,
+          velocity: linearVelocity,
+          grounded,
+          reverseReadySeconds: this.reverseReadySeconds,
+          driftInputActive: this.driftState.inputActive,
+          slipDetected: previousSlip,
+          boostActive,
+          boostMultiplier,
+        });
+        if (wasmDrive) {
+          this.reverseReadySeconds = wasmDrive.reverseReadySeconds;
+        }
+      }
+    }
+    const tractionForce = wasmDrive
+      ? 0
+      : driveForce * throttle * boostMultiplier * accelerationMultiplier *
+        driveContact;
     // P3563 B53610 restores forward travel once the kart has rotated past
     // zero while the accelerator is held. The restoring force is weight times
     // speed; outside a drift the native path caps the speed term at 5 m/s.
-    if (throttleDown && this.forwardSpeed < 0) {
+    if (!wasmDrive && throttleDown && this.forwardSpeed < 0) {
       const recoveryMagnitude = gf3044RoadForces ? worldSpeed : speed;
       const automaticSlip = gf3044RoadForces ? previousSlip : this.driftState.slipDetected;
       const recoverySpeed =
@@ -1236,12 +1329,10 @@ export class KartVehicle {
           : Math.min(recoveryMagnitude, spec.driftStopSpeed);
       bodyForwardForce += recoverySpeed * spec.mass * 9.8;
     }
-    const axes = bodyAxes(this.orientation);
-    const normal = this.suspension?.groundNormal(this.yawValue) ?? WORLD_UP;
-    // Ordinary traction follows the road tangent recovered at B53610.
-    const traction = crossVec3(axes.right, normal);
     let brakeForce = NO_FORCE;
-    if (finishCoast) {
+    if (wasmDrive) {
+      brakeForce = NO_FORCE;
+    } else if (finishCoast) {
       if (grounded && speed > 1e-6) {
         const alignment = this.forwardSpeed / speed;
         const magnitude = alignment > GF3044_BRAKE_ALIGNMENT
@@ -1298,15 +1389,18 @@ export class KartVehicle {
       driveZ += (courseZ * catchDrive - courseX * catchTurn - driveZ) * courseAmount;
     }
     const linearForce = {
-      x: driveX + support.force.x + brakeForce.x,
+      x: driveX + support.force.x + brakeForce.x +
+        (wasmDrive ? wasmDrive.force.x : 0),
       y:
         axes.right.y * lateralForce +
         traction.y * tractionForce +
         axes.forward.y * bodyForwardForce +
         support.force.y +
         brakeForce.y +
+        (wasmDrive ? wasmDrive.force.y : 0) +
         ORIGINAL_WORLD_GRAVITY * spec.mass,
-      z: driveZ + support.force.z + brakeForce.z,
+      z: driveZ + support.force.z + brakeForce.z +
+        (wasmDrive ? wasmDrive.force.z : 0),
     };
     const drag = computeDrag(
       linearVelocity,
