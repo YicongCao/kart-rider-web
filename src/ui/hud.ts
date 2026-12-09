@@ -1,6 +1,7 @@
 import "./race-hud.css";
-import type { TrackInfo } from "../types";
+import { RETRO_DIAL, speedometerAngle } from "./retro-speedometer";
 import { localRaceAsset } from "../game/local-race-assets";
+import type { TrackInfo } from "../types";
 import { formatTime } from "../util/format";
 
 export const GRID_SIGNALS = ["开始", "1", "2", "3"] as const;
@@ -30,8 +31,9 @@ const NEW_RECORD_ART = {
   height: 70,
 } as const;
 
-const SPEED_SEGMENTS = 12;
-const KMH_PER_SEGMENT = 20;
+const SPEED_SEGMENTS = 19;
+// Native captures put the eighth light at about 147 km/h and the tenth at 184.
+const SPEED_SCALE_KMH = 350;
 const MAX_NITRO_SLOTS = 4;
 const MAP_ANCHORS = [
   { position: "inner-right", label: "小地图位于内侧右方" },
@@ -40,12 +42,14 @@ const MAP_ANCHORS = [
 ] as const;
 
 type RaceCallout = keyof typeof RACE_CALLOUTS;
-type Instrument = "classic" | "v1" | "standard";
+type Instrument = "classic" | "v1" | "retro";
 
 export interface RaceHudSession {
   kartId?: string | null;
   nitroCapacity?: number;
   targetLaps?: number;
+  tachometerName?: unknown;
+  speedChannel?: string;
 }
 
 interface RaceHudSnapshot {
@@ -83,7 +87,7 @@ const pauseIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v1
 const speakerIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg>`;
 const mutedIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m16 9 5 5m0-5-5 5"/></svg>`;
 const fullscreenIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>`;
-const driverIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20a8 6 0 0 1 16 0Z"/></svg>`;
+
 
 function raceClock(milliseconds: number) {
   const hundredths = Math.max(0, Math.floor(milliseconds / 10));
@@ -108,10 +112,22 @@ function setArtTime(element: HTMLElement | null, text: string) {
   element.dataset.value = text;
 }
 
-function instrumentForKart(kartId: string | null): Instrument {
-  if (kartId === "cotton6") return "classic";
-  if (kartId === "shefferV1") return "v1";
-  return "standard";
+// Keep a real text node per character. Only cells whose glyph changes repaint.
+function setGlyphRun(element: HTMLElement | null, text: string, alphabet = "0123456789:") {
+  if (!element || element.dataset.value === text && element.dataset.alphabet === alphabet) return;
+  element.dataset.value = text;
+  element.dataset.alphabet = alphabet;
+  if (element.childElementCount !== text.length) {
+    element.replaceChildren(...Array.from(text, () => document.createElement("i")));
+  }
+  for (let i = 0; i < text.length; i++) {
+    const cell = element.children[i] as HTMLElement;
+    const index = String(alphabet.indexOf(text[i]));
+    if (cell.dataset.index === index && cell.textContent === text[i]) continue;
+    cell.textContent = text[i];
+    cell.dataset.index = index;
+    cell.style.setProperty("--glyph", index);
+  }
 }
 
 export class Hud {
@@ -125,7 +141,8 @@ export class Hud {
   private track: TrackInfo | null = null;
   private mapAnchor = 0;
   private mapPosition = { x: 128, y: 128, heading: 0 };
-  private instrument: Instrument = "standard";
+  private instrument: Instrument = "classic";
+  private instrumentKartId: string | null = null;
   private targetLaps = 2;
   private nitroCapacity = 2;
   private readCapacityOnGaugeUpdate = false;
@@ -139,10 +156,14 @@ export class Hud {
 
   mount() {
     this.mountMarkup();
-    void localRaceAsset("minimap-arrow.png").then((url) => {
+    void localRaceAsset("minimap-arrow.png").then(url => {
       const image = this.query<SVGImageElement>("[data-map-arrow-art]");
       if (!image || !url) return;
-      image.addEventListener("load", () => image.parentElement?.classList.add("has-arrow-art"), { once: true });
+      image.addEventListener("error", () => {
+        image.setAttribute("href", "/assets/ui/gf3044/hud/minimap_arrow_self.png");
+        image.parentElement?.classList.remove("custom-arrow");
+      }, { once: true });
+      image.parentElement?.classList.add("custom-arrow");
       image.setAttribute("href", url);
     });
   }
@@ -153,7 +174,7 @@ export class Hud {
 
   private mountMarkup() {
     this.root.innerHTML = `
-      <section class="hud race-hud is-hidden" aria-label="比赛信息" data-instrument="standard">
+      <section class="hud race-hud is-hidden" aria-label="比赛信息" data-instrument="classic">
         <div class="race-slots" role="group" aria-label="氮气槽">
           ${Array.from({ length: MAX_NITRO_SLOTS }, (_, index) => {
             const slot = MAX_NITRO_SLOTS - index - 1;
@@ -161,16 +182,17 @@ export class Hud {
           }).join("")}
           <span class="race-nitro-ready" data-nitro-ready role="status" hidden>氮气就绪</span>
         </div>
-        <div class="race-item-tip" data-item-tip hidden><span>漂移集气 · Ctrl 加速</span><small>漂移集气 · 点按氮气</small></div>
+
+        <div class="race-item-tip" data-item-tip hidden>在设置中可以关闭道具说明</div>
         <div class="race-standing" role="group" aria-label="当前排名">
-          <div class="race-place"><span>名次</span><b>1</b><small>/ 1</small></div>
-          <ol class="race-driver"><li>${driverIcon}<span>车手</span></li></ol>
+          <div class="race-place" role="img" aria-label="第 1 名，共 1 位车手"><i></i></div>
+          <div class="race-driver"><i aria-hidden="true"></i><span>车手</span></div>
         </div>
 
         <div class="race-score">
           <div class="race-lap">
-            <span>圈数</span>
-            <span class="race-lap-value"><b data-lap>1</b><small>/ <span data-total-laps>2</span></small></span>
+            <span class="sr-only">圈数</span>
+            <span class="race-lap-value"><b data-lap></b><small><span class="sr-only">/</span><span data-total-laps></span></small></span>
           </div>
           <div class="race-clock"><span>比赛时间</span><strong data-race-time></strong></div>
           <div class="race-clock"><span>最佳单圈</span><strong data-best-lap></strong></div>
@@ -191,10 +213,11 @@ export class Hud {
                 <g data-minimap-road><rect width="256" height="256" mask="url(#race-minimap-mask)" /></g>
               </svg>
             </div>
-            <svg class="race-map-arrow" data-minimap-marker viewBox="0 0 62 47" aria-hidden="true">
-              <path d="m31 3 27 40-27-10L4 43Z" fill="#ffd233" stroke="#181206" stroke-width="3.5" stroke-linejoin="round"/>
-              <path d="m31 6 22 33-22-8Z" fill="#e59c0c"/>
-              <image data-map-arrow-art width="62" height="47" />
+            <svg class="race-map-arrow" data-minimap-marker viewBox="0 0 64 64" aria-hidden="true">
+              <defs><filter id="race-marker-color" color-interpolation-filters="sRGB">
+                <feColorMatrix type="matrix" values="1 0 0 0 0  0 .16 0 0 0  0 0 .035 0 0  0 0 0 1 0"/>
+              </filter></defs>
+              <image data-map-arrow-art href="/assets/ui/gf3044/hud/minimap_arrow_self.png" width="64" height="64" />
             </svg>
           </div>
           <dl class="race-map-stats" data-race-stats>
@@ -233,11 +256,15 @@ export class Hud {
         </div>
 
         <div class="race-tacho" data-tacho role="group" aria-label="时速">
+          ${RETRO_DIAL}
+          <div class="race-tacho-plate" aria-hidden="true"></div>
+          <div class="race-tacho-detail" aria-hidden="true"></div>
+          <div class="race-v1-exceed" aria-hidden="true"></div>
           <div class="race-speed-scale" data-speed-scale aria-hidden="true">
             ${"<i></i>".repeat(SPEED_SEGMENTS)}
           </div>
           <div class="race-speed">
-            <strong data-speed>0</strong><span class="race-speed-unit">km/h</span>
+            <strong data-speed>0</strong><span class="sr-only">km/h</span>
           </div>
         </div>
 
@@ -342,7 +369,13 @@ export class Hud {
       : undefined;
     const kartId = session.kartId === undefined ? snapshot?.kart : session.kartId;
     const matchingSnapshot = snapshot?.kart === kartId ? snapshot : undefined;
-    this.instrument = instrumentForKart(kartId ?? null);
+    if (session.speedChannel === "kr-retro-l3") {
+      this.instrument = "retro";
+      this.instrumentKartId = kartId ?? null;
+    } else if (session.speedChannel !== undefined || session.tachometerName !== undefined || this.instrumentKartId !== (kartId ?? null)) {
+      this.instrument = String(session.tachometerName ?? "").toLowerCase() === "v1_exceed" ? "v1" : "classic";
+      this.instrumentKartId = kartId ?? null;
+    }
     const capacity = session.nitroCapacity ?? matchingSnapshot?.tuning?.n2oCapacity;
     this.setNitroCapacity(capacity ?? (this.instrument === "v1" ? 3 : 2));
     this.readCapacityOnGaugeUpdate = matchingSnapshot !== undefined && capacity === undefined;
@@ -393,17 +426,17 @@ export class Hud {
   setLap(lap: number, total = this.targetLaps) {
     if (Number.isInteger(total) && total > 0) this.targetLaps = total;
     const activeLap = Number.isFinite(lap) ? Math.trunc(lap) : 1;
-    this.setText("[data-lap]", String(Math.max(1, Math.min(this.targetLaps, activeLap))));
-    this.setText("[data-total-laps]", String(this.targetLaps));
+    setGlyphRun(this.query("[data-lap]"), String(Math.max(1, Math.min(this.targetLaps, activeLap))));
+    setGlyphRun(this.query("[data-total-laps]"), String(this.targetLaps));
   }
 
   setTime(milliseconds: number, racing = true) {
-    this.setText("[data-race-time]", raceClock(milliseconds));
+    setGlyphRun(this.query("[data-race-time]"), raceClock(milliseconds));
     this.query("[data-item-tip]")?.toggleAttribute("hidden", !(racing && milliseconds > 0 && milliseconds < 8000));
   }
 
   setBestLap(milliseconds: number | null) {
-    this.setText("[data-best-lap]", raceClock(milliseconds ?? 0));
+    setGlyphRun(this.query("[data-best-lap]"), raceClock(milliseconds ?? 0));
   }
 
   setRaceCounts(collisions: number, boosts: number) {
@@ -417,15 +450,20 @@ export class Hud {
 
   setSpeed(kilometersPerHour: number) {
     const speed = Number.isFinite(kilometersPerHour) ? Math.max(0, Math.min(999, Math.round(kilometersPerHour))) : 0;
+    if (this.instrument === "retro" && Number.isFinite(kilometersPerHour)) {
+      const angle = speedometerAngle(kilometersPerHour).toFixed(1);
+      this.query("[data-tacho-needle]")?.setAttribute("transform", `rotate(${angle} 80 80)`);
+    }
     if (speed === this.lastSpeed) return;
     this.lastSpeed = speed;
     const digits = String(speed);
-    this.setText("[data-speed]", this.instrument === "classic" ? digits.padStart(3, "0") : digits);
+    setGlyphRun(this.query("[data-speed]"), this.instrument === "classic" ? digits.padStart(3, "0") : digits,
+      this.instrument === "classic" ? "0123456789" : "1234567890");
     this.query("[data-tacho]")?.classList.toggle("is-moving", speed > 0);
     if (this.instrument !== "classic") return;
 
     const scale = this.query("[data-speed-scale]");
-    const segments = Math.min(SPEED_SEGMENTS, Math.floor(speed / KMH_PER_SEGMENT));
+    const segments = Math.min(SPEED_SEGMENTS, Math.floor(speed * SPEED_SEGMENTS / SPEED_SCALE_KMH));
     scale?.querySelectorAll("i").forEach((segment, index) => segment.classList.toggle("is-lit", index < segments));
   }
 

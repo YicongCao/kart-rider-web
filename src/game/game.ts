@@ -386,7 +386,7 @@ export class Game {
     this.currentKart = kart;
     this.beginSession(track);
     this.hud.hideLoading();
-    this.hud.show(track);
+    this.hud.show(track, { tachometerName: this.kartView.meta?.parameters?.TachometerName, speedChannel: this.selectedSpeedChannelId });
     this.hud.setMuted(this.audio.isMuted());
     this.kartView.setVisible(true);
     this.resetRaceState(track);
@@ -841,7 +841,7 @@ export class Game {
     if (!track) {
       return;
     }
-    this.hud.show(track);
+    this.hud.show(track, { tachometerName: this.kartView.meta?.parameters?.TachometerName, speedChannel: this.selectedSpeedChannelId });
     this.kartView.resetTrail();
     this.kartView.setVisible(true);
     this.hud.setSpeed(0);

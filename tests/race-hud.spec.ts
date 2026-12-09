@@ -282,7 +282,7 @@ test("kart-specific telemetry, playable HUD controls, countdown, and race callou
       const scale = page.locator("[data-speed-scale]");
       if (v1) await expect(scale).toBeHidden();
       else await expect(scale).toBeVisible();
-      for (const [sample, segments] of [[0, 0], [5, 0], [79, 3], [149, 7], [193, 9], [200, 10], [242, 12], [40, 2]] as const) {
+      for (const [sample, segments] of [[0, 0], [5, 0], [79, 4], [149, 8], [193, 10], [200, 10], [242, 13], [40, 2]] as const) {
         await page.evaluate((kmh) => (window as any).__kartDebug.game.hud.setSpeed(kmh), sample);
         await expect(speed).toHaveText(String(sample).padStart(v1 ? 1 : 3, "0"));
         if (!v1) await expect(scale.locator(".is-lit")).toHaveCount(segments);
@@ -312,7 +312,12 @@ test("kart-specific telemetry, playable HUD controls, countdown, and race callou
       await expect(lapTarget).toHaveText(v1 ? "3" : "2");
       await expect(page.getByRole("meter", { name: "漂移集气" })).toHaveAttribute("aria-valuenow", "72");
       await expect(speedometer).toHaveCSS("pointer-events", "none");
-      await expect(speedometer).toHaveCSS("border-top-color", "rgb(133, 221, 251)");
+      await expect(speed.locator("i").first()).toHaveCSS("background-image", v1 ? /tacho_v1_number_1/ : /speed_num/);
+      if (!v1 && viewport.width === 1024) {
+        const digit = await mustBox(speed.locator("i").first());
+        expect([digit.x, digit.y, digit.width, digit.height]).toEqual([854, 680, 38, 44]);
+        expect((await mustBox(speed.locator("i").nth(1))).x - digit.x).toBe(34);
+      }
       await mapToggle.click();
       await expect(map).toHaveAttribute("data-map-anchor", "inner-left");
       await saveShot(page, testInfo, `${view}-racing-hud`);

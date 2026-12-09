@@ -133,11 +133,10 @@ test("nitro flashes at the gauge and slot, and lap and finish cues use the race 
       await expect(callout).toBeHidden();
       await expect(nitroFlash).toHaveCSS("opacity", "0");
       const slotBounds = (await activeSlot.boundingBox())!;
-      const readyBounds = (await nitroReady.boundingBox())!;
-      expect(readyBounds.y).toBeGreaterThanOrEqual(slotBounds.y + slotBounds.height);
-      expect(readyBounds.x).toBeGreaterThanOrEqual(0);
-      expect(readyBounds.x + readyBounds.width).toBeLessThan(viewport.width);
-      expect(readyBounds.x + readyBounds.width / 2).toBeCloseTo(slotBounds.x + slotBounds.width / 2, 0);
+      const icon = await activeSlot.evaluate(element => getComputedStyle(element, "::after").backgroundImage);
+      expect(icon).toContain("gf3044/hud/item6.png");
+      expect(slotBounds.x).toBeGreaterThanOrEqual(0);
+      expect(slotBounds.x + slotBounds.width).toBeLessThan(viewport.width);
       await testInfo.attach(`${viewport.width}-nitro`, { body: await page.screenshot(), contentType: "image/png" });
 
       await page.keyboard.down("ArrowUp");
