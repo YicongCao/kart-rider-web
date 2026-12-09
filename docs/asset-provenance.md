@@ -62,6 +62,32 @@ node scripts/audit-tracks.mjs
 
 可用 `--ids factory_R01 jurassic_R01` 增量处理单图，`--prepare-only` 只解包，`--scenes-only` 只准备场景缓存。源码、主题贴图库或解析规则变化时重新验证缓存。已变更的源包需使用新的缓存目录。原四图不重导。
 
+### 本地 RHO5 输入
+
+使用包含 NumPy 和 Pillow 的 Python 3.10+ 解释器运行 `export_native_tracks.py`。
+`--archives` 指向四个编号赛道包所在目录。贴图按场景目录、配置指定主题、
+逻辑 ID 主题和公共主题查找，并在有 `theme_00000.rho5` 时按需缓存其中引用的
+图件。`--sound-data` 可指向单独提供 `sound_bgm_*.rho` 的目录，默认使用归档目录。
+
+```sh
+python3 -B scripts/gf3044/export_native_tracks.py \
+  --archives /path/to/local-rho5 \
+  --sound-data /path/to/local-sound \
+  --cache /path/to/isolated-cache \
+  --assets /path/to/stage/public/assets \
+  --ids example_R01
+node scripts/audit-tracks.mjs /path/to/stage/public/assets
+```
+
+`--ids` 接收逻辑 ID。`track@zz.bml` 的 `folder` 决定场景目录并写为 `sourceId`，
+原生 `laps` 随赛道元数据保留。目录为 `public/assets` 时沿用同项目的
+`docs/track-export/manifest.json`。独立资产目录使用目录内的 `manifest.json`。
+
+省略 `--ids` 时处理所有可写入的有名条目。新入口保护既有目录、旧四图别名和
+既有清单行。成功的 RHO5 条目可重复发布。转换失败会返回非零状态。已成功的条目
+会保留上次产物，并记录 `lastFailure`。独立终点等未建立闭环的条目按 `assets_only`
+记录。旧 RHO 输入继续使用 `export_tracks.py --data`。
+
 ## 比赛画面素材审查
 
 | 画面元素 | 当前来源 |
