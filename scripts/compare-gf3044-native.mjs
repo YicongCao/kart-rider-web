@@ -4,7 +4,7 @@
  * and print a timestamp-aligned speedometer & state comparison table.
  *
  * Usage:
- *   node scripts/compare-gf3044-native.mjs [port]
+ *   node scripts/compare-gf3044-native.mjs [port] [bend1|linked|<fixture-path>]
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -12,9 +12,14 @@ import { chromium } from "playwright";
 import { createServer } from "vite";
 
 const port = Number(process.argv[2] ?? 5198);
+const fixtureArg = process.argv[3] ?? "bend1";
+const FIXTURE_ALIASES = {
+  bend1: "tests/fixtures/gf3044-village-cotton6-s7.json",
+  linked: "tests/fixtures/gf3044-village-cotton6-s7-linked.json",
+};
 const fixturePath = path.resolve(
   process.cwd(),
-  "tests/fixtures/gf3044-village-cotton6-s7.json",
+  FIXTURE_ALIASES[fixtureArg] ?? fixtureArg,
 );
 const fixture = JSON.parse(readFileSync(fixturePath, "utf8"));
 

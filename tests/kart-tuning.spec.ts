@@ -516,36 +516,28 @@ function chromeExecutable() {
   ].find((candidate): candidate is string => !!candidate && existsSync(candidate));
 }
 
-test("GF3044 native village_R01 cotton6 cn-s7 exact-key replay stays within ±5 km/h pre-collision and records post-6.65s divergence", async () => {
-  interface NativeSample {
-    request: number;
-    before: number;
-    after: number;
-    nativeKmh: number;
-    phase: string;
-  }
-  interface NativeFixture {
-    car: string;
-    track: string;
-    channel: SpeedChannelId;
-    perfectStartBoost: boolean;
-    keys: [number, string, number][];
-    samples: NativeSample[];
-  }
+interface NativeReplaySample {
+  request: number;
+  before: number;
+  after: number;
+  nativeKmh: number;
+  phase: string;
+}
 
-  const fixturePath = path.resolve(
-    process.cwd(),
-    "tests/fixtures/gf3044-village-cotton6-s7.json",
-  );
-  const fixture = JSON.parse(readFileSync(fixturePath, "utf8")) as NativeFixture;
-  expect(fixture.car).toBe("cotton6");
-  expect(fixture.track).toBe("village");
-  expect(fixture.channel).toBe("cn-s7");
-  expect(fixture.perfectStartBoost).toBe(false);
+interface NativeReplayFixture {
+  car: string;
+  track: string;
+  channel: SpeedChannelId;
+  perfectStartBoost: boolean;
+  keys: [number, string, number][];
+  samples: NativeReplaySample[];
+}
 
+async function replayNativeFixture(fixtureRelPath: string) {
+  const fixturePath = path.resolve(process.cwd(), fixtureRelPath);
+  const fixture = JSON.parse(readFileSync(fixturePath, "utf8")) as NativeReplayFixture;
   const track = await loadTrack(fixture.track);
   const resolved = resolveKartTuning(fixture.channel, fixture.car, loadKartMeta(fixture.car));
-  expect(resolved.source).toBe("channel+kart-parameters");
 
   const start = track.route.points[0];
   const yaw0 = Math.atan2(start.f[0], start.f[2]);
@@ -596,6 +588,7 @@ test("GF3044 native village_R01 cotton6 cn-s7 exact-key replay stays within ±5 
     nativeKmh: s.nativeKmh,
     phase: s.phase,
     webKmhBefore: NaN,
+    webKmhMid: NaN,
     webKmhMin: Infinity,
     webKmhMax: -Infinity,
     progressM: 0,
@@ -608,7 +601,8 @@ test("GF3044 native village_R01 cotton6 cn-s7 exact-key replay stays within ±5 
 
   let firstCollisionTime: number | null = null;
   let prevColl = 0;
-  const totalSteps = Math.round(9.1 / FIXED_STEP_SECONDS);
+  const maxAfter = Math.max(...activeSamples.map((s) => s.after));
+  const totalSteps = Math.round((maxAfter + 0.05) / FIXED_STEP_SECONDS);
 
   for (let step = 0; step <= totalSteps; step++) {
     const t = step * FIXED_STEP_SECONDS;
@@ -629,6 +623,7 @@ test("GF3044 native village_R01 cotton6 cn-s7 exact-key replay stays within ±5 
 
     const kmh = Math.hypot(vehicle.state.speed, vehicle.state.lateralSpeed) * 3.6;
     for (const row of results) {
+      const mid = (row.before + row.after) / 2;
       if (Number.isNaN(row.webKmhBefore) && t >= row.before - 1e-9) {
         row.webKmhBefore = Number(kmh.toFixed(2));
         row.progressM = Number(vehicle.state.progress.toFixed(2));
@@ -637,6 +632,9 @@ test("GF3044 native village_R01 cotton6 cn-s7 exact-key replay stays within ±5 
         row.n2oCharges = vehicle.state.n2oCharges;
         row.boostKind = vehicle.state.boostKind;
         row.gauge = Number(vehicle.state.gauge.toFixed(3));
+      }
+      if (Number.isNaN(row.webKmhMid) && t >= mid - 1e-9) {
+        row.webKmhMid = Number(kmh.toFixed(2));
       }
       if (t >= row.before - 1e-9 && t <= row.after + 1e-9) {
         if (kmh < row.webKmhMin) row.webKmhMin = Number(kmh.toFixed(2));
@@ -660,6 +658,19 @@ test("GF3044 native village_R01 cotton6 cn-s7 exact-key replay stays within ±5 
       }
     }
   }
+
+  return { fixture, resolved, results, firstCollisionTime };
+}
+
+test("GF3044 native village_R01 cotton6 cn-s7 exact-key replay stays within ±5 km/h pre-collision and records post-6.65s divergence", async () => {
+  const { fixture, resolved, results, firstCollisionTime } = await replayNativeFixture(
+    "tests/fixtures/gf3044-village-cotton6-s7.json",
+  );
+  expect(fixture.car).toBe("cotton6");
+  expect(fixture.track).toBe("village");
+  expect(fixture.channel).toBe("cn-s7");
+  expect(fixture.perfectStartBoost).toBe(false);
+  expect(resolved.source).toBe("channel+kart-parameters");
 
   // All 14 pre-collision samples (0.50 s .. 6.65 s) stay within ±5 km/h of GF3044 native HUD.
   const preCollision = results.filter((r) => r.phase !== "post-collision");
@@ -694,6 +705,66 @@ test("GF3044 native village_R01 cotton6 cn-s7 exact-key replay stays within ±5 
       at665: results.find((r) => r.request === 6.65),
       at700,
       at800,
+    }),
+  );
+});
+
+test("GF3044 second independent linked capture matches straight/entry and preserves pre-collision exit-recovery residuals", async () => {
+  const { fixture, resolved, results, firstCollisionTime } = await replayNativeFixture(
+    "tests/fixtures/gf3044-village-cotton6-s7-linked.json",
+  );
+  expect(fixture.car).toBe("cotton6");
+  expect(fixture.track).toBe("village");
+  expect(fixture.channel).toBe("cn-s7");
+  expect(fixture.perfectStartBoost).toBe(false);
+  expect(resolved.source).toBe("channel+kart-parameters");
+
+  // Straight and bend-1 entry (1.0 .. 6.3 s) stay within ±5 km/h with zero collisions.
+  for (const t of [1, 3, 5, 5.6, 5.85, 6.1, 6.3]) {
+    const row = results.find((r) => r.request === t)!;
+    expect(Math.abs(row.webKmhMid - row.nativeKmh), `linked speed at t=${t}s`).toBeLessThanOrEqual(5);
+    expect(row.collisions).toBe(0);
+  }
+
+  // Preserved pre-collision handling residuals (intentionally not tuned away):
+  // - 6.50 s mid-drift countersteer dip: ~169.42 vs 176 km/h (-6.58 km/h)
+  // - 8.00 s post-exit recovery before any wall hit: ~153.05 vs 142 km/h (+11.05 km/h, coll=0, boost=none)
+  const at650 = results.find((r) => r.request === 6.5)!;
+  const at750 = results.find((r) => r.request === 7.5)!;
+  const at800 = results.find((r) => r.request === 8.0)!;
+  const at850 = results.find((r) => r.request === 8.5)!;
+  const at900 = results.find((r) => r.request === 9.0)!;
+  const at950 = results.find((r) => r.request === 9.5)!;
+  const at990 = results.find((r) => r.request === 9.9)!;
+
+  expect(at650.collisions).toBe(0);
+  expect(at650.webKmhMid - at650.nativeKmh).toBeLessThan(-5);
+  expect(Math.abs(at750.webKmhMid - at750.nativeKmh)).toBeLessThanOrEqual(3);
+  expect(at800.collisions).toBe(0);
+  expect(at800.boostKind).toBe("none");
+  expect(at800.webKmhMid).toBeCloseTo(153.05, 1);
+  expect(at800.webKmhMid - at800.nativeKmh).toBeGreaterThan(8);
+  expect(at850.collisions).toBe(0);
+  expect(at900.collisions).toBe(0);
+  expect(at950.collisions).toBe(0);
+
+  // Native hits tunnel-arch pillar before 9.90 s (14 km/h); Web clears arch (coll=0) and hits bend-2 outer wall ~11.23 s.
+  expect(at990.collisions).toBe(0);
+  expect(at990.webKmhMid - at990.nativeKmh).toBeGreaterThan(150);
+  expect(firstCollisionTime).not.toBeNull();
+  expect(firstCollisionTime!).toBeGreaterThan(11.0);
+
+  console.log(
+    "GF3044_NATIVE_COTTON6_LINKED_REPLAY",
+    JSON.stringify({
+      firstWebCollisionSeconds: firstCollisionTime,
+      at650: { native: at650.nativeKmh, webMid: at650.webKmhMid, delta: Number((at650.webKmhMid - at650.nativeKmh).toFixed(2)) },
+      at750: { native: at750.nativeKmh, webMid: at750.webKmhMid, delta: Number((at750.webKmhMid - at750.nativeKmh).toFixed(2)) },
+      at800: { native: at800.nativeKmh, webMid: at800.webKmhMid, delta: Number((at800.webKmhMid - at800.nativeKmh).toFixed(2)), coll: at800.collisions, boost: at800.boostKind },
+      at850: { native: at850.nativeKmh, webMid: at850.webKmhMid, delta: Number((at850.webKmhMid - at850.nativeKmh).toFixed(2)) },
+      at900: { native: at900.nativeKmh, webMid: at900.webKmhMid, delta: Number((at900.webKmhMid - at900.nativeKmh).toFixed(2)) },
+      at950: { native: at950.nativeKmh, webMid: at950.webKmhMid, delta: Number((at950.webKmhMid - at950.nativeKmh).toFixed(2)) },
+      at990: { native: at990.nativeKmh, webMid: at990.webKmhMid, coll: at990.collisions },
     }),
   );
 });
