@@ -10,6 +10,7 @@
 3. `docs/asset-provenance.md` 与 `docs/track-export/manifest.json`：资产来源、
    217 图状态和 37 张仅资产图的原因。
 4. `docs/handling.md`：漂移/物理证据边界。
+5. [GF3044 移植范围与验收清单](docs/product/gf3044-port-scope.md)。
 
 不要重新从零扫描 309 个 RHO 包或重写解析器；先查现有脚本、文档和测试。
 

@@ -54,6 +54,7 @@ The game expects converted assets under `public/assets/`. They are not downloade
 
 - [GF3044 resource and binary architecture](docs/kartrider-gf3044-resource-format.md)
 - [Porting workflow and lessons](docs/kartrider-gf3044-porting-playbook.md)
+- [GF3044 port scope and acceptance status](docs/product/gf3044-port-scope.md)
 
 ## Controls
 
