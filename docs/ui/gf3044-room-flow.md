@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 计时赛 → 练习计时赛 | `07`、`08`、`09`。房间关闭回到计时赛入口。 | 打开练习房。房间返回按钮或 Esc 回到入口，并把焦点放回练习按钮。 |
 | 选择赛道 | `03`、`18`–`20`，`selectTrackEx@zz.bml` 的主题、赛道列表和确认/取消。 | 打开当前赛道所在的主题和页面。桌面视口显示五列两行，滚动和分页浏览同一结果集。搜索可跨主题按名称和 ID 查询。星标本地保存。选择后确认，Esc 或取消回到打开按钮。 |
-| 我的物品 → 卡丁车／角色 | `04`–`06`、`21`–`26`，`selectItemEx@zz.bml` 的分类、分页和确定/取消。 | 桌面左侧显示整车预览，右侧每页三列三行。同一个选装草案跨分类保留。物品单击或键盘激活更新预览。一次「确定」写入两个 ID，并通知运行时。关闭、取消、Esc 丢弃草案。 |
+| 我的物品 → 卡丁车／角色 | `04`–`06`、`21`–`26`。`myGarageDialog@cn.bml` 声明左侧整车预览、右侧三列三行和确定/取消。`selectItemEx@zz.bml` 描述另一处带显式上一页、下一页按钮的物品选择器。 | 桌面左侧显示整车预览，右侧每页三列三行。同一个选装草案跨分类保留。物品单击或键盘激活更新预览。一次「确定」写入两个 ID，并通知运行时。关闭、取消、Esc 丢弃草案。 |
 | 设置 → 开始 | `02`、`09`、`26`–`28`，`mq_window@cn.bml` 的 `S7`、`S4`、`indiBoosterBtn`。 | 标准速度使用 `cn-s7`，无限使用 `cn-s4`，加速模式为个人赛。旧 `kr-retro-l3` 在「复古设置」中继续读写自身成绩和设置。房间可点开始或按 F5。 |
 | 返回房间／重开 | `27`–`28`、`32`–`38`。同一房间可再次 F5。 | 过场通过 `Menu.hide()`／`Menu.show(trackId)` 保留房间状态。菜单关闭、`inert` 或 `aria-busy` 时放弃热键处理。Esc 在选择对话框内仅取消当前草案。发生加载错误时，重试使用发车时的赛道、车辆、车手和速度。 |
 
@@ -39,13 +39,30 @@
 | 练习房 | `stage_00000.rho5/stage/timeAttackReady/mq_window@cn.bml` 的标题、房间操作、速度频道和加速设置。 | 右侧面板展示当前赛道。练习目标和奖励依赖独立运行时数据。开始、物品、选图使用原图四态，并保留可访问名称与独立键盘焦点。 |
 | 计时赛入口 | `stage_00000.rho5/stage/mainMenu/mq_window@cn.bml` 的 `timeAttack_train` 指向 `btn_timeAttack01_`，四态位于 `zeta_cn_stage.rho/mainMenu/btn_timeAttack01_{1..4}.png`，每张 335×78。 | 复核四图 SHA-256。普通态在 `07` 的 `(157, 204)` 处有 16,594 个不透明像素逐一匹配。Web 入口采用 CSS 计时图形与控件样式。 |
 | 选择赛道 | `dialog2_00000.rho5/dialog2/selectTrackEx/` 的 `selectTrackEx@zz.bml`、`themeTemplate.bml`、`trackThumbCard@zz.bml` 和 `trackSelect_img_mainBG.png`。已有 Web 卡图和缩略图来自赛道目录。 | 主题图集与 `themeSelect_btn_slot_*` 已定位，Web 筛选行使用文字。Web 提供星标、主题与搜索，原机道具筛选、随机及 AI 标记仅有控件证据。 |
-| 我的物品 | `dialog2_00000.rho5/dialog2/selectItemEx/selectItemEx@zz.bml` 的 `itemCatTab`、`itemList`、`prevPage`、`nextPage`、`OK`、`Cancel`。 | 已检查 `item`、`stuff`、`stuff2`、`zeta`、`etc` 和对应模型目录，棉花糖 SR、刀锋 V1、凤炎、皮蛋四件的成品货品位图未找到。物品格显示既有名称与 ID。 |
+| 我的物品 | `dialog_00000.rho5` 的 `dialog/garageDialog/myGarageDialog@cn.bml`，配合 `gui_00000.rho5` 的 `gui/windowTemplate/garageCard@cn.bml`。 | 已检查 `item`、`stuff`、`stuff2`、`zeta`、`etc` 和对应模型目录，棉花糖 SR、刀锋 V1、凤炎、皮蛋四件的成品货品位图未找到。物品格显示既有名称与 ID。 |
 | 装备组合 | `kart_00000.rho5/kart_/cotton6/model.1s`、`kart_00000.rho5/kart_/shefferV1/model.1s` 与 `DataPack2_00007.rho5`、`DataPack2_00002.rho5` 同目录车模逐字节一致。两车手来自 `character_00000.rho5/character/{bongyeom,dao}/model.1s`。 | 整车沿用已有 glTF 与中性驾姿。实机 `21`、`22`、`25` 可见凤炎卡片的站姿和起跳。`05`、`24`、`40` 中刀锋 V1 的卡片图区域相同，左侧组合随选装变化。 |
 | 大厅场景 | `myRoom_00000.rho5` 的国服 `myRoom/*_main_cn/` 多个候选。 | 本轮未确认当前节庆实际世界资源绑定。房间和选装在各自的局部预览绘制，用户资料和原机截图不作为背景。 |
 
 实时预览根据车模 `rig.riderMount`（旧车缺该字段时用 `Relement`）挂接整副车手场景、蒙皮和骨架，采样 `f40` 首帧。明确隐藏车手时只展示车。缺挂点、无 `f40` 或资源失败时显示车和局部预览状态。新草案接管预览，过期加载释放资源。`Game.init` 用 `setCharacters(entries)` 注入目录，用 `setSelectedCharacter(id, { persist: false })` 同步存档或目录默认项。玩家确认时，`Menu` 写入两项装备并调用类型化 `onSelectCharacter`。预览经 `loadCharacterPreview(id)` 复用比赛的 `loadCharacterModel(entry)`，分别持有各自的模型实例。
 
 产品部以物品类别和 ID 核对 `etc_/itemTable@cn.xml` 的覆盖，用有效的 `name` 定位资源目录，并在 `zeta_/cn/shop/data/item.kml` 用同一键查国服名称。`3/82 cotton6`、`3/1512 shefferV1`、`1/469 bongyeom`、`1/2 dao` 均沿用基础目录。地区覆盖的对照样本有 `3/583` 的 `jetski1` → `aegis1` 与 `1/56` 的 `contender` → `contender_cn`。四件的材质样本及入口四图哈希见[菜单清单](../../public/assets/ui/gf3044/menu/manifest.json)。
+
+## 原图来源交接
+
+当前 Web 入口、房间和弹窗在 [`src/ui/menu.ts`](../../src/ui/menu.ts)，样式在 [`src/ui/menu.css`](../../src/ui/menu.css)。入口控件为 `[data-menu-action="room"]`，房间的三个操作分别为 `start`、`karts`、`tracks`。选图由 `openTrackPicker` 和 `trackOption` 生成，库存由 `openEquipment` 生成，二者使用 `createDialog`。整车预览的画布与模型生命周期位于 [`src/ui/equipment-preview.ts`](../../src/ui/equipment-preview.ts)。
+
+| 区域 | 归档内原始条目与核验 |
+| --- | --- |
+| 练习入口 | `zeta_cn_stage.rho` 的 `mainMenu/btn_timeAttack01_{1..4}.png`。编号 1–4 依次为普通、悬停、按下、禁用。直接读取原包复核四图尺寸和 SHA-256，均为 335×78。普通态在实机 `07` 的 `(157, 204)` 处全部 16,594 个不透明像素与原包逐一匹配。完整哈希见[菜单清单](../../public/assets/ui/gf3044/menu/manifest.json)。 |
+| 练习房 | `stage_00000.rho5` 的 `stage/timeAttackReady/`。`d32cc8984fb59ebac57d6419b9c90fe3be6554ca` 中的 `public/assets/ui/gf3044/practice-room/manifest.json` 给出 31 张 PNG 和 4 个 BML 的源条目及 SHA-256。全部直接从原包复核，31 张 PNG 与该提交中的文件逐字节一致。同提交的 `docs/ui/gf3044-practice-room-assets.md` 给出 1024×768 实机定位。 |
+| 选图窗 | `dialog2_00000.rho5` 的 `dialog2/selectTrackEx/`。`selectTrackEx@zz.bml` 的 `ImageBoard` 指向 `trackSelect_img_mainBG.png`（842×463）。`trackThumbCard@zz.bml` 关联 `trackthumbcard{1..4}@zz.png`（普通态 160×130）、`trackSelect_img_levelBG.png`（134×16）及 `trackSelect_btn_thumbcardFavorite_{1..4}.png`。主题槽位与收藏页签分别来自 `themeSelect_btn_slot_{1..4}.png` 和 `favTrSelect_btn_slot_{1..4}.png`。 |
+| 国服库存窗 | `dialog_00000.rho5` 的 `dialog/garageDialog/myGarageDialog@cn.bml`。792×595 的逻辑窗口引用 `CaptionDialog`，左右区分别使用 `GrayPanel`，标题区的分类槽使用 `TabBoxBlack`。这三个定义在 `gui_00000.rho5` 的 `gui/monocoque/frame.bml`，前两个用 `frame01.png`，分类槽用 `frame06_3.png`。整车底板是 `dialog/garageDialog/img_playerBG2.png`（228×243），其上是 228×248 的 `GaragePreview`。 |
+| 国服库存卡 | `gui_00000.rho5` 的 `gui/windowTemplate/garageCard@cn.bml`。`GarageCard` 逻辑尺寸 152×130，引用 `카트슬롯_기본.png`、`카트슬롯_선택2.png`（均为 304×130）和可选的 `itemSlot_select.png`（154×132）。同目录有 `favoriteItem_{1..4}.png`、`itemRoom_img_lock{1..4}.png`、`지우기{1..4}.png`。这些是卡框与状态图标。底图不同区域的运行时选择规则仍待核对。 |
+| 独立物品选择器 | `dialog2_00000.rho5` 的 `dialog2/selectItemEx/selectItemEx@zz.bml` 声明三列两行，并使用 `BulletLeftButton`、`BulletRightButton`。两枚翻页控件的四态来自 `gui/monocoque/frame01.png`。`dialog2/selectItemEx/` 下的 `kart_{1..4}.png`、`character_{1..4}.png` 是分类图元候选。实机 `04`–`06` 的分类栏走 `myGarageDialog@cn.bml`，这组候选图的实机绑定仍待核验。 |
+
+`d32cc898` 的三个主操作使用 `btn_gameStart_{1..4}@cn.png`、`btn_myItem_{1..4}@cn.png`、`btn_myItem_trackSelect_{1..4}@cn.png`。房间底图、角标、纪录和设置分别是 `timeAttack_main_bg.png`、`timeAttack_main_bgText.png`、`timeAttack_main_trackInfoCover1.png`、`timeAttack_main_setupBG1.png`。标准速度和个人赛图标分别使用 `timeAttack_main_iconMode0.png`、`timeAttack_main_iconBooster0.png`。两侧设置按钮的四态、幻影图标和四张练习目标图在同一清单中。幻影、练习目标及奖励仍依赖上游数据。
+
+`GaragePreview` 是整车预览节点。右侧 `GarageCard` 的 `shopItemContainer` 矩形为 `(8,24)–(144,124)`，BML 未给它声明静态纹理或渲染器。实机 `22` 到 `25`，凤炎在同一卡内从站姿变为上跳。实机 `05` 到 `24`，刀锋 V1 卡内 `(586,250)–(663,305)` 的 4,235 个像素完全一致，同时左侧整车改变。现有证据分别确认了可动的车手卡和独立于整车预览的车图。车手卡的动画是实时 3D、预渲染帧或其他实现，以及车辆图的来源，仍需要客户端运行时证据。
 
 ## 定向复验
 
