@@ -17,6 +17,7 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 | `public/assets/ui/countdown/` | GF3044 `stage_00000.rho5/stage/speedIndiGame/s_03@cn.png` | Four 169×77 RGBA frames from the Chinese start-signal atlas |
 | `public/assets/ui/race/callouts/slices/` | GF3044 `stage/speedIndiGame/2d_1S_통합@cn.png` | Last lap, finish and new record, cut at the UV rectangles in the race and time-trial BMLs. [Source hashes and rectangles](playtests/l3-cotton-sr/implementation.md) |
 | `public/assets/ui/race/` | `gui_tachometer/v1_exceed/` | Original speedometer plates, digits and indicators |
+| `public/assets/ui/gf3044/menu/` | GF3044 `gui_00000.rho5`, `stage_00000.rho5`, `zeta_cn_stage.rho` | 62 PNG controls and cards, including practice entry four-state, window frames, theme icons, difficulty lamps and track-picker panels. [Source hashes and rectangles](../public/assets/ui/gf3044/menu/manifest.json) |
 | `public/assets/ui/race/n2o_solo*.png` | P3563 `stage_speedIndiGame.rho/boostGauge.bml` | Original 198×26 solo nitro bar, 146×12 fill, 8×22 marker and full-bar highlight |
 | `public/assets/ui/race/item6.png`, `slot.png` | P3563 `item.rho/slot/` | Original N₂O item card and the 72×72 / 92×92 Ctrl slot frames from `slot_template.bml` |
 | `public/assets/ui/race/laptime_*.png`, `time_num.png` | P3563 `stage_speedIndiGame.rho` | Chinese race-time, best-lap and best-of-session labels plus the 198×22 numeric atlas used by the race clocks |
@@ -95,4 +96,4 @@ No license is granted here to redistribute the converted game assets. Use them o
 
 ## GF3044 练习计时赛菜单
 
-计时赛入口、房间、选图和装备界面用可访问的 HTML 控件与响应式样式。窗框、计时图标、按钮四态和 3D 背板由 CSS 绘制。赛道卡图、缩略图与装备预览读取已有目录。库存卡片使用目录中的本地化名称和 ID。[菜单来源清单](../public/assets/ui/gf3044/menu/manifest.json) [实机证据与菜单路径](ui/gf3044-room-flow.md)
+计时赛入口、房间、选图、库存和装备界面用可访问的 HTML 控件与响应式样式。窗框、计时图标、按钮四态、主题图标、难度灯和卡框从 GF3044 原包导出为 PNG；3D 背板由场景渲染。赛道卡图、缩略图与装备预览读取已有目录。库存卡片使用目录中的本地化名称和 ID，并挂载真实车手/车辆模型。原包条目与 62 张 PNG 的 SHA-256 见[菜单来源清单](../public/assets/ui/gf3044/menu/manifest.json)，实机证据与交互路径见[菜单流程](ui/gf3044-room-flow.md)。
