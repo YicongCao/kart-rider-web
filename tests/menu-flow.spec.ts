@@ -412,3 +412,36 @@ test("a failed rider launch keeps the chosen room card, retries that equipment a
     await page.close();
   }
 });
+
+test("practice uses the native CN controls and the selected track's offline objectives", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  try {
+    await page.goto(url);
+    const entry = action(page, "room");
+    await expect(entry).toHaveCSS("background-image", /practice\/entry-1\.png/);
+    expect(await entry.boundingBox()).toMatchObject({ x: 157, y: 204, width: 335, height: 78 });
+    await entry.hover();
+    await expect(entry).toHaveCSS("background-image", /practice\/entry-2\.png/);
+    await page.mouse.down();
+    await expect(entry).toHaveCSS("background-image", /practice\/entry-3\.png/);
+    await page.mouse.up();
+    const room = page.locator(".trial-room");
+    await expect(room).toBeVisible();
+    expect(await room.locator(".trial-stage").boundingBox()).toEqual({ x: 42, y: 126, width: 940, height: 349 });
+    expect(await action(page, "start").boundingBox()).toEqual({ x: 787, y: 480, width: 196, height: 64 });
+    await expect(room.locator(".practice-objectives li")).toHaveCount(3);
+    await expect(room.getByText("【安全】撞击次数50次以内")).toBeVisible();
+    await action(page, "tracks").click();
+    const dialog = page.getByRole("dialog", { name: "选择赛道" });
+    await expect(dialog).toHaveCSS("background-image", /tracks\/panel\.png/);
+    await dialog.getByRole("searchbox").fill("village_I04");
+    await dialog.locator("[data-track-id=village_I04]").click();
+    await dialog.getByRole("button", { name: "确认" }).click();
+    await expect(room.getByText("【安全】撞击次数40次以内")).toBeVisible();
+    await expect(room.locator(".mission-count")).toHaveText(["0 / 1", "0 / 5", "0 / 3"]);
+    await room.getByRole("button", { name: "无限", exact: true }).click();
+    await expect(page.getByLabel("速度频道")).toHaveValue("cn-s4");
+  } finally {
+    await page.close();
+  }
+});

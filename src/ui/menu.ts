@@ -1,11 +1,10 @@
-/// <reference types="vite/client" />
 import "./menu.css";
+import missionTargets from "./practice-missions.json";
 import { isSelectableCharacter, readPersistedCharacterId, writePersistedCharacterId } from "../game/character-catalog";
 import type { CharacterModel } from "../game/character-model";
 import { isSelectableKart } from "../game/kart-catalog";
 import { DEFAULT_SPEED_CHANNEL_ID, raceRecordKey, type SpeedChannelId } from "../game/kart-tuning";
 import type { CharacterCatalogEntry, KartCatalogEntry, TrackInfo, TrackRecord } from "../types";
-import { formatDistance } from "../util/format";
 import { EquipmentPreview } from "./equipment-preview";
 import { InventoryPortraits } from "./inventory-portraits";
 
@@ -55,8 +54,12 @@ const ROOM_SPEED_LABELS: Partial<Record<SpeedChannelId, string>> = {
   "cn-s4": "无限",
   "kr-retro-l3": "韩服复古 L3",
 };
-const ROOM_ART = "/assets/ui/gf3044/practice-room";
-const availableRoomArt = new Set(Object.keys(import.meta.glob("/public/assets/ui/gf3044/practice-room/*.png")));
+const MENU_ART = "/assets/ui/gf3044/menu";
+const THEME_ICONS = new Set([
+  "beach", "brodi", "castle", "china", "desert", "factory", "fairy", "forest",
+  "gold", "ice", "jurassic", "mechanic", "mine", "moonhill", "nemo", "northeu",
+  "nymph", "pirate", "steam", "sword", "tomb", "village", "wkc", "world",
+]);
 
 function readSetting(key: string): string | null {
   try {
@@ -112,6 +115,31 @@ function filterOptions(values: Array<number | null>, label: string, unknown: str
   return `<option value="all">全部${label}</option>${options.join("")}`;
 }
 
+function themeIcon(trackId: string) {
+  const theme = trackId.split("_")[0];
+  return `${MENU_ART}/themes/${THEME_ICONS.has(theme) ? theme : "random"}.png`;
+}
+
+function practiceObjectives(trackId: string) {
+  const rules = (missionTargets as Record<string, number[]>)[trackId];
+  if (!rules) return "";
+  const [finishes, nitros, safeRuns, maxCollisions] = rules;
+  const rows = [
+    ["【练习】完成赛道", finishes],
+    ["【飞驰】使用加速器道具（完成时累积）", nitros],
+    [`【安全】撞击次数${maxCollisions}次以内`, safeRuns],
+  ] as const;
+  return rows.map(([title, target]) => `<li><strong>${title}</strong>
+    <span>1阶段</span><span class="mission-count"><b>0</b> / ${target}</span></li>`).join("");
+}
+
+function difficultyBadge(level: number) {
+  const lamps = Array.from({ length: 6 }, (_, index) =>
+    index < level ? '<i class="on"></i>' : "<i></i>",
+  ).join("");
+  return `<span class="track-difficulty" aria-label="难度 ${level}"><span>难度</span>${lamps}</span>`;
+}
+
 function recordRow(label: string, value: string | number | null | undefined) {
   return `<div><dt>${label}</dt><dd>${value == null ? "—" : escape(String(value))}</dd></div>`;
 }
@@ -125,29 +153,6 @@ function formatRoomRecord(milliseconds: number | null | undefined) {
   return `${minutes}′${seconds}″${fraction}`;
 }
 
-function roomArt(file: string) {
-  const url = `${ROOM_ART}/${file}.png`;
-  return availableRoomArt.has(`/public${url}`) ? url : "";
-}
-
-function roomButtonArt(group: "start" | "tracks" | "inventory") {
-  const variants = [1, 2, 3, 4].map((index) => roomArt(`${group}-${index}`));
-  if (!variants.every(Boolean)) return "";
-  const states = ["normal", "hover", "active", "disabled"];
-  const style = variants.map((url, index) => `--room-${states[index]}:url('${url}')`).join(";");
-  return `data-room-art="${group}" style="${style}"`;
-}
-
-function roomIcon(name: "speed-icon" | "booster-icon") {
-  const url = roomArt(name);
-  return url ? `<img class="trial-setting-icon" src="${url}" alt="">` : "";
-}
-
-function roomPanelArt(file: "record-panel" | "options-panel") {
-  const url = roomArt(file);
-  return url ? `style="--trial-panel-art: url('${url}')"` : "";
-}
-
 function equipmentNames(kart: KartCatalogEntry | undefined, character: CharacterCatalogEntry | undefined) {
   return `<dl class="trial-equipment-names">
     <div><dt>卡丁车</dt><dd data-current-kart-name>${kart ? escape(displayName(kart)) : "未选择"}</dd></div>
@@ -156,9 +161,7 @@ function equipmentNames(kart: KartCatalogEntry | undefined, character: Character
 }
 
 function previewMarkup(kart: KartCatalogEntry | undefined, character: CharacterCatalogEntry | undefined) {
-  const background = roomArt("room-bg");
-  const paint = background ? `style="--trial-preview-art: url('${background}')"` : "";
-  return `<div class="trial-preview" data-equipment-preview ${paint}>
+  return `<div class="trial-preview" data-equipment-preview>
     <span class="trial-preview-status" data-preview-status role="status"></span>
   </div>
   ${equipmentNames(kart, character)}`;
@@ -368,10 +371,15 @@ export class Menu {
       <header class="trial-header">
         ${home ? '<h1 tabindex="-1" data-arrival>计时赛</h1>' : `
           <div class="trial-heading">
-            <button type="button" class="trial-back" data-menu-action="home" aria-label="返回计时赛菜单">‹</button>
+            <button type="button" class="trial-back" data-menu-action="home" aria-label="返回计时赛菜单">×</button>
             <h1 tabindex="-1" data-arrival>练习计时赛</h1>
           </div>`}
         <div class="trial-tools">
+          ${home ? "" : `<select id="trial-speed-channel" data-speed-channel aria-label="速度频道">
+            <option value="cn-s7" ${this.channel === "cn-s7" ? "selected" : ""}>标准速度</option>
+            <option value="cn-s4" ${this.channel === "cn-s4" ? "selected" : ""}>无限</option>
+            <optgroup label="复古设置"><option value="kr-retro-l3" ${this.channel === "kr-retro-l3" ? "selected" : ""}>韩服复古 L3</option></optgroup>
+          </select>`}
           <button type="button" data-menu-action="mute"></button>
           <button type="button" data-menu-action="fullscreen">全屏</button>
         </div>
@@ -385,15 +393,10 @@ export class Menu {
   private renderHome(track: TrackInfo, kart: KartCatalogEntry | undefined, character: CharacterCatalogEntry | undefined) {
     return `<div class="trial-home">
       <section class="trial-modes" aria-label="计时赛模式">
-        <button type="button" class="trial-primary trial-practice" data-menu-action="room">
-          <span class="trial-clock-mark" aria-hidden="true"></span>
-          <span>练习计时赛</span>
-          <span aria-hidden="true">→</span>
-        </button>
-        <dl class="trial-unavailable">
-          ${recordRow("排位计时赛", "需排行服务")}
-          ${recordRow("竞争排位赛", "暂未开放")}
-        </dl>
+        <img class="trial-mode-tab" src="${MENU_ART}/practice/tab.png" alt="计时赛">
+        <button type="button" class="trial-practice" data-menu-action="room" aria-label="练习计时赛"></button>
+        <img class="trial-disabled-mode" src="${MENU_ART}/practice/ranked.png" alt="排位计时赛（离线不可用）">
+        <img class="trial-disabled-mode" src="${MENU_ART}/practice/competitive.png" alt="竞争排位赛（暂未开放）">
       </section>
       <section class="trial-panel trial-resume" aria-label="当前练习设置">
         ${this.trackCard(track)}
@@ -407,10 +410,10 @@ export class Menu {
 
   private trackCard(track: TrackInfo) {
     const media = `<img src="/assets/${escape(track.card)}" alt="" fetchpriority="high">
-      <span class="trial-course-label"><strong>${escape(track.name)}</strong></span>`;
-    return this.page === "room" ? `<div class="p-course trial-course">${media}</div>` :
+      <span class="trial-course-label" style="--theme-icon:url('${themeIcon(track.id)}')"><strong>${escape(track.name)}</strong></span>`;
+    return this.page === "room" ? `<section class="p-course trial-course" aria-label="当前赛道">${media}${difficultyBadge(track.difficulty)}</section>` :
       `<button type="button" class="p-course trial-course" data-menu-action="tracks" aria-label="选择赛道，当前 ${escape(track.name)}">
-        ${media}<span class="trial-course-arrow" aria-hidden="true">↗</span>
+        ${media}
       </button>`;
   }
 
@@ -421,46 +424,41 @@ export class Menu {
     const recordKart = run ? this.findKart(run.kartId) : undefined;
     return `<div class="trial-room">
       <div class="trial-stage">
-        <section class="trial-equipment" aria-label="当前装备">
-          ${previewMarkup(kart, character)}
+        <section class="trial-equipment" aria-label="当前装备">${previewMarkup(kart, character)}</section>
+        <section class="practice-objectives" aria-label="练习目标">
+          <ul>${practiceObjectives(track.id)}</ul>
         </section>
-        <section class="trial-current-track" aria-label="当前赛道">
-          ${this.trackCard(track)}
-          <dl class="trial-track-meta">
-            ${recordRow("难度", track.difficulty)}
-            ${recordRow("单圈距离", formatDistance(track.length))}
+      </div>
+      <section class="trial-panel trial-records" aria-label="当前赛道及纪录">
+        ${this.trackCard(track)}
+        <div class="practice-record-values">
+          <h2>目前记录</h2>
+          <dl>
+            ${recordRow("行驶设定", bestTime ? `${ROOM_SPEED_LABELS[this.channel]} · 个人赛` : null)}
+            <div><dt>最高纪录</dt><dd data-room-record="time">${bestTime ?? "—"}</dd></div>
+            ${recordRow("卡丁车", recordKart ? displayName(recordKart) : run?.kartId)}
+            ${recordRow("撞击次数", run?.collisionCount)}
+            ${recordRow("加速次数", run?.nitroCount)}
           </dl>
-        </section>
-      </div>
-      <div class="trial-room-actions">
-        <button type="button" class="trial-primary trial-start" data-menu-action="start" aria-keyshortcuts="F5" ${roomButtonArt("start")} ${kart ? "" : "disabled"}>
-          <span>开始 <kbd>F5</kbd></span>
-        </button>
-        <button type="button" data-menu-action="karts" ${roomButtonArt("inventory")}><span>我的物品</span></button>
-        <button type="button" data-menu-action="tracks" aria-label="选择赛道，当前 ${escape(track.name)}" ${roomButtonArt("tracks")}><span>选择赛道</span></button>
-      </div>
-      <section class="trial-panel trial-records" ${roomPanelArt("record-panel")}>
-        <h2>目前记录</h2>
-        <dl>
-          <div><dt>最高纪录</dt><dd data-room-record="time">${bestTime ?? "—"}</dd></div>
-          ${recordRow("行驶设定", bestTime ? `${ROOM_SPEED_LABELS[this.channel]} · 个人赛` : null)}
-          ${recordRow("卡丁车", recordKart ? displayName(recordKart) : run?.kartId)}
-          ${recordRow("撞击次数", run?.collisionCount)}
-          ${recordRow("加速次数", run?.nitroCount)}
-        </dl>
+        </div>
       </section>
-      <section class="trial-panel trial-settings" aria-labelledby="trial-settings-title" ${roomPanelArt("options-panel")}>
+      <section class="trial-panel trial-settings" aria-labelledby="trial-settings-title">
         <h2 id="trial-settings-title">设置</h2>
-        <label for="trial-speed-channel">${roomIcon("speed-icon")}速度频道</label>
-        <select id="trial-speed-channel" data-speed-channel>
-          <option value="cn-s7" ${this.channel === "cn-s7" ? "selected" : ""}>标准速度</option>
-          <option value="cn-s4" ${this.channel === "cn-s4" ? "selected" : ""}>无限</option>
-          <optgroup label="复古设置">
-            <option value="kr-retro-l3" ${this.channel === "kr-retro-l3" ? "selected" : ""}>韩服复古 L3</option>
-          </optgroup>
-        </select>
-        <span>${roomIcon("booster-icon")}加速模式</span><strong>个人赛</strong>
+        <div class="practice-setting practice-speed">
+          <span>速度</span>
+          <div class="practice-switch" role="group" aria-label="国服速度">
+            <button type="button" data-room-speed="cn-s7" aria-pressed="${this.channel === "cn-s7"}">标准</button>
+            <button type="button" data-room-speed="cn-s4" aria-pressed="${this.channel === "cn-s4"}">无限</button>
+          </div>
+        </div>
+        <div class="practice-setting practice-booster"><span>加速模式</span><strong>个人赛</strong></div>
+        <div class="practice-setting practice-ghost"><span>我的幻影</span><strong>无纪录</strong></div>
       </section>
+      <div class="trial-room-actions">
+        <button type="button" class="trial-start" data-menu-action="start" aria-label="开始 F5" aria-keyshortcuts="F5" ${kart ? "" : "disabled"}></button>
+        <button type="button" data-menu-action="karts" aria-label="我的物品"></button>
+        <button type="button" data-menu-action="tracks" aria-label="选择赛道，当前 ${escape(track.name)}"></button>
+      </div>
     </div>`;
   }
 
@@ -499,9 +497,12 @@ export class Menu {
     const picker: TrackPicker = {
       kind: "tracks", dialog, opener, theme, draftId: this.selectedId, query: "", page: 0,
     };
-    const themeButton = (value: string, label: string) => `<button type="button" data-theme="${escape(value)}" aria-pressed="${value === theme}">${escape(label)}</button>`;
+    const iconByTheme = new Map(this.tracks.map((track) => [track.theme, themeIcon(track.id)]));
+    const themeButton = (value: string, label: string) => `<button type="button" data-theme="${escape(value)}" aria-pressed="${value === theme}">
+      ${value === FAVORITES ? "" : `<img alt="" src="${iconByTheme.get(value) ?? themeIcon("")}">`}
+      <span>${escape(label)}</span></button>`;
     dialog.querySelector("[data-picker-body]")!.innerHTML = `<nav class="trial-tabs trial-themes" aria-label="赛道主题">
-      ${themeButton("", "全部赛道")}${themeButton(FAVORITES, "星标赛道")}${themes.map((entry) => themeButton(entry, entry)).join("")}
+      ${themeButton(FAVORITES, "星标赛道")}${themeButton("", "全部赛道")}${themes.map((entry) => themeButton(entry, entry)).join("")}
     </nav>
     <div class="trial-picker-toolbar">
       <input data-search type="search" aria-label="搜索全部赛道" placeholder="赛道名称或编号" autofocus>
@@ -663,6 +664,7 @@ export class Menu {
     return `<div class="trial-track-option">
       <button type="button" data-track-id="${escape(track.id)}">
         <img src="/assets/${escape(track.thumb)}" width="222" height="130" loading="lazy" decoding="async" alt="">
+        ${difficultyBadge(track.difficulty)}
         <strong>${escape(track.name)}</strong>
       </button>
       <button class="trial-favorite" type="button" data-favorite-id="${escape(track.id)}"
@@ -762,6 +764,14 @@ export class Menu {
         this.syncEquipmentPreview(picker);
         return;
       }
+    }
+    const channel = button.dataset.roomSpeed ?? null;
+    if (isRoomChannel(channel)) {
+      this.channel = channel;
+      saveSetting(CHANNEL_STORAGE_KEY, channel);
+      this.render();
+      this.view?.querySelector<HTMLElement>(`[data-room-speed="${channel}"]`)?.focus({ preventScroll: true });
+      return;
     }
     const action = button.dataset.menuAction;
     if (action === "home" || action === "room") this.navigate(action);

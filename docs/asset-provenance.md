@@ -20,6 +20,7 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 | `public/assets/ui/race/callouts/slices/` | GF3044 `stage/speedIndiGame/2d_1S_통합@cn.png` | Last lap, finish and new record, cut at the UV rectangles in the race and time-trial BMLs. [Source hashes and rectangles](playtests/l3-cotton-sr/implementation.md) |
 | `public/assets/ui/race/` | `gui_tachometer/v1_exceed/` | Original speedometer plates, digits and indicators |
 | `public/assets/ui/gf3044/fonts/` | GF3044 `gui_00000.rho5/gui/font/nsimsun_9.bmh` + `.bmx` | 12 px CN bitmap subset rebuilt as regular and bold WOFF2; source and output hashes in the [font manifest](../public/assets/ui/gf3044/fonts/manifest.json) |
+| `public/assets/ui/gf3044/menu/` | GF3044 `gui_00000.rho5`, `stage_00000.rho5`, `zeta_cn_stage.rho` | 62 PNG controls and cards, including practice entry four-state, window frames, theme icons, difficulty lamps and track-picker panels. [Source hashes and rectangles](../public/assets/ui/gf3044/menu/manifest.json) |
 | `public/assets/ui/race/n2o_solo*.png` | P3563 `stage_speedIndiGame.rho/boostGauge.bml` | Original 198×26 solo nitro bar, 146×12 fill, 8×22 marker and full-bar highlight |
 | `public/assets/ui/race/item6.png`, `slot.png` | P3563 `item.rho/slot/` | Original N₂O item card and the 72×72 / 92×92 Ctrl slot frames from `slot_template.bml` |
 | `public/assets/ui/race/laptime_*.png`, `time_num.png` | P3563 `stage_speedIndiGame.rho` | Chinese race-time, best-lap and best-of-session labels plus the 198×22 numeric atlas used by the race clocks |
@@ -104,4 +105,4 @@ No license is granted here to redistribute the converted game assets. Use them o
 
 ## GF3044 练习计时赛菜单
 
-计时赛入口、房间、选图和装备界面用可访问的 HTML 控件与响应式样式。练习房的三枚操作按钮四态、预览背景、纪录和设置底板沿用 `stage_00000.rho5/stage/timeAttackReady` 的原图。房间资源目录保存 31 张源图及逐图哈希。赛道卡图和缩略图由赛道目录提供。物品候选用国服模型和动作绘制卡片，装备组合用同一套车辆与车手模型采样中性驾驶姿势。[菜单来源清单](../public/assets/ui/gf3044/menu/manifest.json) [实机证据与菜单路径](ui/gf3044-room-flow.md)
+计时赛入口、房间、选图、库存和装备界面用可访问的 HTML 控件与响应式样式。窗框、计时图标、按钮四态、主题图标、难度灯和卡框从 GF3044 原包导出为 62 张 PNG；练习房操作按钮四态、预览背景、任务板、纪录和设置底板沿用 `stage_00000.rho5/stage/timeAttackReady` 的 31 张原图。赛道卡图、缩略图由赛道目录提供；物品候选用国服模型和动作绘制卡片，装备组合用同一套车辆与车手模型采样中性驾驶姿势。原包条目与逐图 SHA-256 见[菜单来源清单](../public/assets/ui/gf3044/menu/manifest.json)与[练习房资源清单](../public/assets/ui/gf3044/practice-room/manifest.json)，实机证据与交互路径见[菜单流程](ui/gf3044-room-flow.md)。

@@ -1,4 +1,4 @@
-"""Rebuild a GF3044 CN interface's PNGs from the RHO5 entries in its manifest."""
+"""Rebuild a GF3044 CN interface's PNGs from the archived entries in its manifest."""
 
 import argparse
 import hashlib
@@ -11,6 +11,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rho5_unpack import extract_payload, read_table
+from rho_extract import RhoArchive
 
 
 def package_entries(spec):
@@ -27,17 +28,31 @@ def package_entries(spec):
     return packages
 
 
+def archive_reader(path):
+    if path.suffix == ".rho":
+        archive = RhoArchive(path)
+        entries = {entry["path"]: entry for entry in archive.entries()}
+
+        def read(name):
+            entry = entries[name]
+            return archive.read_entry(entry["index"], entry["key"], entry["size"])
+
+        return read
+    data = path.read_bytes()
+    entries = {entry["path"]: entry for entry in read_table(data, path.name, "CN")}
+    return lambda name: extract_payload(data, entries[name], "CN")
+
+
 def export_ui(archives, manifest, check=False):
     spec = json.loads(manifest.read_text(encoding="utf-8"))
     outputs = set()
     for package, assets in package_entries(spec).items():
-        if Path(package).name != package or not package.endswith(".rho5"):
+        if Path(package).name != package or Path(package).suffix not in {".rho", ".rho5"}:
             raise ValueError(f"Invalid archive name {package!r}")
-        archive = (archives / package).read_bytes()
-        entries = {entry["path"]: entry for entry in read_table(archive, package, "CN")}
+        read = archive_reader(archives / package)
         for asset in assets:
             name = asset["entry"]
-            raw = extract_payload(archive, entries[name], "CN")
+            raw = read(name)
             if hashlib.sha256(raw).hexdigest() != asset["sha256"]:
                 raise ValueError(f"Source checksum mismatch for {package}/{name}")
             if "output" not in asset:
@@ -78,7 +93,7 @@ def export_ui(archives, manifest, check=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archives", type=Path, required=True, help="Directory containing GF3044 CN RHO5 archives")
+    parser.add_argument("--archives", type=Path, required=True, help="Directory containing GF3044 CN RHO and RHO5 archives")
     parser.add_argument("--manifest", type=Path, required=True, help="Recipe stored beside its output PNGs")
     parser.add_argument("--check", action="store_true", help="Compare existing output with the original resources")
     args = parser.parse_args()
