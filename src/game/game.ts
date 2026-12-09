@@ -555,7 +555,7 @@ export class Game {
     this.hud.setSpeed(groundSpeed(state) * 3.6);
     this.hud.setGauge(state.gauge, state.n2oCharges);
     this.hud.setDrift(state.drifting, state.gauge);
-    this.hud.setBoost(state.boostKind === "start" || state.boostKind === "nitro");
+    this.hud.setBoost(state.boostKind === "start" || state.boostKind === "nitro", state.boostKind === "nitro");
 
     this.updateMinimap(state);
 

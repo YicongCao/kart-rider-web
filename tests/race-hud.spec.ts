@@ -38,7 +38,7 @@ async function enterRace(page: Page, url: string, kartId: string, trackId: strin
   await page.locator("[data-kart-search]").fill(kartId);
   await page.locator(`[data-kart-id="${kartId}"]`).click();
   await page.locator('[data-menu-action="apply"]').click();
-  await page.locator('.p-course[data-menu-action="tracks"]').click();
+  await page.locator('[data-menu-action="tracks"]:visible').first().click();
   await page.locator("[data-search]").fill(trackId);
   await page.locator(`[data-track-id="${trackId}"]`).click();
   await page.locator('[data-menu-action="apply"]').click();
@@ -544,6 +544,61 @@ test("kart-specific telemetry, playable HUD controls, countdown, and race callou
       await page.evaluate(() => (window as any).kartGame.quit());
       await page.close();
     }
+  } finally {
+    await browser?.close();
+    await vite.close();
+  }
+});
+
+test("practice equipment selects the native instrument and releases it on return", async () => {
+  test.setTimeout(140_000);
+  const vite = await createServer({ logLevel: "silent", server: { host: "127.0.0.1", port: 0, hmr: false } });
+  let browser: Browser | undefined;
+  try {
+    await vite.listen();
+    browser = await chromium.launch({ executablePath: chromeExecutable(), args: ["--ignore-gpu-blocklist"] });
+    const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+    const errors: string[] = [];
+    const textures = new Map<string, number>();
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("response", response => {
+      const path = new URL(response.url()).pathname;
+      if (path.startsWith("/assets/ui/gf3044/skins/") && path.endsWith(".png")) {
+        textures.set(path, response.status());
+      }
+    });
+
+    await enterRace(page, vite.resolvedUrls!.local[0], "cotton15", "village");
+    for (const [kart, skin] of [["cotton15", "ht"], ["proto9", "nine"]] as const) {
+      if (kart === "proto9") {
+        await page.locator('[data-menu-action="karts"]:visible').first().click();
+        await page.locator("[data-kart-search]:visible").fill(kart);
+        await page.locator(`[data-kart-id="${kart}"]:visible`).click();
+        await page.locator('[data-menu-action="apply"]:visible').click();
+        await page.keyboard.press("F5");
+      }
+      const instrument = page.locator(`[data-kart-instrument="${skin}"]`);
+      await expect(instrument).toHaveAttribute("data-texture-state", "ready");
+      await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "racing");
+      await expect(instrument.locator("canvas")).toBeVisible();
+      await expect(page.locator("[data-kart-instrument]")).toHaveCount(1);
+      await page.keyboard.down("ArrowUp");
+      try {
+        await expect.poll(async () => Number((await instrument.getAttribute("aria-label"))?.match(/\d+/)?.[0])).toBeGreaterThan(15);
+      } finally {
+        await page.keyboard.up("ArrowUp");
+      }
+      const responses = [...textures].filter(([path]) => path.includes(`/skins/${skin}/`));
+      const expectedTextures = skin === "ht" ? ["ht@zz.png"]
+        : ["icon1_1.png", "icon2_1.png", "number1.png", "number2.png", "tachoBG_1.png", "tachoBG_2.png"];
+      expect(responses.map(([path]) => decodeURIComponent(path.split("/").pop()!)).sort()).toEqual(expectedTextures);
+      expect(responses.every(([, status]) => status === 200)).toBe(true);
+      await page.keyboard.press("Escape");
+      await page.locator('[data-pause-overlay] [data-modal-action="quit"]:visible').click();
+      await expect(page.locator("[data-kart-instrument]")).toHaveCount(0);
+      await expect(page.locator('[data-menu-action="start"]:visible').first()).toBeVisible();
+    }
+    expect(errors).toEqual([]);
   } finally {
     await browser?.close();
     await vite.close();
