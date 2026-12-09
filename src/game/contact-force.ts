@@ -15,6 +15,16 @@ export const ORIGINAL_REST_COMPRESSION = 0.5;
 /** B52240 reads these race-kart dimensions and the wheel inset separately. */
 export const ORIGINAL_SUPPORT_HALF_WIDTH = 0.7667911648750305;
 export const ORIGINAL_SUPPORT_HALF_LENGTH = 0.8172281980514526;
+export interface SupportDimensions {
+  readonly halfWidth: number;
+  readonly halfLength: number;
+}
+
+export const ORIGINAL_SUPPORT_DIMENSIONS: SupportDimensions = {
+  halfWidth: ORIGINAL_SUPPORT_HALF_WIDTH,
+  halfLength: ORIGINAL_SUPPORT_HALF_LENGTH,
+};
+
 export const ORIGINAL_SUPPORT_PROBE_INSET = 0.8;
 /** Chassis centre of mass above the wheel contact patch, in metres. */
 export const ORIGINAL_CONTACT_HEIGHT = 0.5;
@@ -58,6 +68,7 @@ export function computeOriginalSupportForces(
   samples: readonly WheelSupportSample[],
   previousCompressions: readonly number[],
   deltaSeconds: number,
+  { halfWidth, halfLength } = ORIGINAL_SUPPORT_DIMENSIONS,
 ): SupportForceOutput {
   const force = { x: 0, y: 0, z: 0 };
   const torque = { x: 0, y: 0, z: 0 };
@@ -92,8 +103,8 @@ export function computeOriginalSupportForces(
     force.z += wheelForce.z;
     // Native local axes are [right, forward, up]. Support torque has no yaw
     // component; the Web roll axis is +Z, opposite the native +forward axis.
-    torque.x += -torqueScale * ORIGINAL_SUPPORT_HALF_LENGTH * signForward;
-    torque.z += torqueScale * ORIGINAL_SUPPORT_HALF_WIDTH * signRight;
+    torque.x += -torqueScale * halfLength * signForward;
+    torque.z += torqueScale * halfWidth * signRight;
   }
   return { force, torque };
 }

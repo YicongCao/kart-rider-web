@@ -17,6 +17,8 @@ const fixturePath = path.resolve(
   process.argv[3] ?? "tests/fixtures/gf3044-village-cotton6-s7.json",
 );
 const fixture = JSON.parse(readFileSync(fixturePath, "utf8"));
+const trackId = fixture.track === "village_R01" ? "village" : fixture.track;
+const kartId = fixture.car ?? fixture.kart;
 
 function chromeExecutable() {
   const candidates = [
@@ -43,7 +45,7 @@ const KEY_CODE_MAP = {
 
 const vite = await createServer({
   root: process.cwd(),
-  server: { host: "127.0.0.1", port, strictPort: true },
+  server: { host: "127.0.0.1", port, strictPort: true, hmr: false },
   logLevel: "error",
 });
 let browser;
@@ -54,22 +56,30 @@ try {
     args: ["--ignore-gpu-blocklist"],
   });
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(vite.resolvedUrls.local[0], { waitUntil: "domcontentloaded" });
-  await page.waitForFunction(() => Boolean(window.kartGame), null, { timeout: 20000 });
-  await page.evaluate(
-    ([track, car, channel]) => window.kartGame.startTrack(track, car, channel),
-    [fixture.track, fixture.car, fixture.channel],
-  );
+  await page.locator('[data-menu-action="room"]').first().click();
+  await page.locator('[data-menu-action="tracks"]').first().click();
+  await page.locator(`[data-track-id="${trackId}"]`).click();
+  await page.locator('[data-menu-action="apply"]').click();
+  await page.locator('[data-menu-action="karts"]').first().click();
+  await page.locator("[data-kart-search]").fill(kartId);
+  await page.locator(`[data-kart-id="${kartId}"]`).click();
+  await page.locator('[data-menu-action="apply"]').click();
+  await page.getByLabel("速度频道").selectOption(fixture.channel);
+  await page.locator('[data-menu-action="start"]').click();
   await page.waitForFunction(
-    () => window.kartGame.snapshot().phase === "racing",
+    () => window.kartGame.snapshot().phase === "racing" && window.kartGame.snapshot().time > 0.35,
     null,
     { timeout: 30000 },
   );
 
-  // Stay stationary past startBoostWindow (0.1 s) so no perfect start boost fires.
-  await page.waitForTimeout(350);
-
   const init = await page.evaluate(() => window.kartGame.snapshot());
+  if (fixture.perfectStartBoost || init.track !== trackId || init.kart !== kartId ||
+      init.speedChannel !== fixture.channel || init.speedKmh > 0.01) {
+    throw new Error(`Expected the selected room race stationary after GO, got ${JSON.stringify(init)}`);
+  }
   console.log(
     "Production entry:",
     JSON.stringify({
@@ -81,14 +91,15 @@ try {
       dragFactor: init.tuning?.dragFactor,
       driftEscapeForce: init.tuning?.driftEscapeForce,
       nitroBoostAccelFactor: init.tuning?.nitroBoostAccelFactor,
+      supportDimensions: init.tuning?.supportDimensions,
     }),
   );
 
   const samples = fixture.samples.filter((s) => s.request >= 0);
   const actions = [
     ...fixture.keys.map(([t, key, down]) => ({ t, kind: "key", key, down })),
-    ...samples.map((sample) => ({ t: sample.request, kind: "sample", sample })),
-  ].sort((a, b) => a.t - b.t || (a.kind === "key" ? -1 : 1));
+    ...samples.map((sample) => ({ t: (sample.before + sample.after) / 2, kind: "sample", sample })),
+  ].sort((a, b) => a.t - b.t || Number(a.kind === "sample") - Number(b.kind === "sample"));
 
   const t0 = performance.now();
   const rows = [];
@@ -120,8 +131,9 @@ try {
       rows.push({
         req: act.sample.request,
         actualT,
+        capture: [act.sample.before, act.sample.after],
         nativeKmh: act.sample.nativeKmh,
-        phase: act.sample.phase,
+        phase: act.sample.phase ?? "",
         ...st,
       });
     }
@@ -132,7 +144,7 @@ try {
   }
 
   console.log(
-    "\nreq(s) | act(s) | Native | WebKmh | Err    | <=5? | s(m)   | lat(m) | drift   | boost | n2o | coll | phase",
+    "\nreq(s) | act(s) | Native | WebKmh | Err    | <=5? | s(m)   | lat(m) | drift   | boost | n2o | coll | native capture (s) | phase",
   );
   let firstFail = null;
   for (const r of rows) {
@@ -140,10 +152,11 @@ try {
     const ok = Math.abs(err) <= 5;
     if (!ok && !firstFail) firstFail = { ...r, err };
     console.log(
-      `${r.req.toFixed(2).padStart(6)} | ${r.actualT.toFixed(3).padStart(6)} | ${String(r.nativeKmh).padStart(6)} | ${r.speedKmh.toFixed(1).padStart(6)} | ${(err >= 0 ? "+" : "") + err.toFixed(1).padStart(5)} | ${ok ? "PASS" : "FAIL"} | ${r.progress.toFixed(1).padStart(6)} | ${r.lateralOffset.toFixed(2).padStart(6)} | ${r.driftPhase.padEnd(7)} | ${r.boostKind.padEnd(5)} | ${String(r.n2oCharges).padStart(3)} | ${String(r.collisionCount).padStart(4)} | ${r.phase}`,
+      `${r.req.toFixed(2).padStart(6)} | ${r.actualT.toFixed(3).padStart(6)} | ${String(r.nativeKmh).padStart(6)} | ${r.speedKmh.toFixed(1).padStart(6)} | ${(err >= 0 ? "+" : "") + err.toFixed(1).padStart(5)} | ${ok ? "PASS" : "FAIL"} | ${r.progress.toFixed(1).padStart(6)} | ${r.lateralOffset.toFixed(2).padStart(6)} | ${r.driftPhase.padEnd(7)} | ${r.boostKind.padEnd(5)} | ${String(r.n2oCharges).padStart(3)} | ${String(r.collisionCount).padStart(4)} | ${r.capture.map((t) => t.toFixed(3)).join(" – ")} | ${r.phase}`,
     );
   }
   console.log("\nFirst >5 km/h divergence:", firstFail);
+  if (errors.length) throw new Error(`Browser errors: ${errors.join(", ")}`);
 } finally {
   await browser?.close();
   await vite.close();

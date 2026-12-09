@@ -16,10 +16,10 @@ import { KartSuspension, WHEEL_OFFSETS } from "./suspension";
 import {
   computeOriginalSupportForces,
   ORIGINAL_REST_COMPRESSION,
-  ORIGINAL_SUPPORT_HALF_LENGTH,
-  ORIGINAL_SUPPORT_HALF_WIDTH,
+  ORIGINAL_SUPPORT_DIMENSIONS,
   ORIGINAL_SUPPORT_PROBE_INSET,
   ORIGINAL_WHEEL_SIGNS,
+  type SupportDimensions,
   type WheelSupportSample,
 } from "./contact-force";
 import {
@@ -93,6 +93,8 @@ export interface VehicleState {
   lateralSpeed: number;
   /** World-space planar speed magnitude in m/s. */
   planarSpeed: number;
+  /** World-space velocity magnitude in m/s, including vertical motion. */
+  worldSpeed: number;
   /** Physical chassis roll around its local forward axis, in radians. */
   roll: number;
   /** Body-local yaw rate in rad/s. */
@@ -176,6 +178,10 @@ export interface VehicleTuning {
    * "filtered" exists for replaying experiments that need the grip angle.
    */
   heldDriftSteer: "filtered" | "maximum";
+  /** Legacy Web countersteer assistance after a manual drift. */
+  assistDriftExit?: boolean;
+  /** Chassis half extents used for support, independent of the wall proxy. */
+  supportDimensions?: SupportDimensions;
   driftEscapeForce: number;
   driftLeanFactor: number;
   steerLeanFactor: number;
@@ -679,6 +685,7 @@ export class KartVehicle {
       speed: this.forwardSpeed,
       lateralSpeed: this.lateralVelocity,
       planarSpeed: this.planarSpeedValue,
+      worldSpeed: Math.hypot(this.planarSpeedValue, this.verticalSpeed),
       roll: rollFromOrientation(this.orientation),
       yawRate: this.yawRate,
       rollRate: this.angularVelocity.z,
@@ -883,6 +890,7 @@ export class KartVehicle {
       : 1;
 
     const spec = this.configuration;
+    const assistDriftExit = spec.assistDriftExit ?? true;
     let speed = this.planarSpeedValue;
     const previousPhase = this.driftPhaseValue;
     // B53610 selects traction before B53F80 updates slip for the tires.
@@ -891,7 +899,8 @@ export class KartVehicle {
     const driftReleaseEdge = !driftHeld && this.previousDriftHeld;
 
     if (driftReleaseEdge) {
-      if (grounded && this.driftState.inputActive && this.driftState.entryWasForward) {
+      if (assistDriftExit && grounded &&
+          this.driftState.inputActive && this.driftState.entryWasForward) {
         this.driftExitSteering = {
           acceptUntil: this.elapsedSeconds + DRIFT_EXIT_HANDOFF_SECONDS,
           direction: 0,
@@ -957,7 +966,9 @@ export class KartVehicle {
         forwardInput: throttle,
         previousSteerAngleRad: this.previousSteerAngle,
         driftInputActive: this.driftState.inputActive,
-        driftRecovery: this.driftState.lingerTimer > 0 ? 1 : this.driftExitSteering?.steerWeight,
+        driftRecovery: assistDriftExit
+          ? (this.driftState.lingerTimer > 0 ? 1 : this.driftExitSteering?.steerWeight)
+          : undefined,
         mode: lateralMode,
       },
     );
@@ -1185,9 +1196,10 @@ export class KartVehicle {
     const samples: WheelSupportSample[] = [];
     const normalProjection = dotVec3(axes.up, normal);
     const bodyY = this.y + this.supportDisplacement;
+    const dimensions = this.configuration.supportDimensions ?? ORIGINAL_SUPPORT_DIMENSIONS;
     for (const [side, end] of ORIGINAL_WHEEL_SIGNS) {
-      const right = side * ORIGINAL_SUPPORT_HALF_WIDTH * ORIGINAL_SUPPORT_PROBE_INSET;
-      const forward = end * ORIGINAL_SUPPORT_HALF_LENGTH * ORIGINAL_SUPPORT_PROBE_INSET;
+      const right = side * dimensions.halfWidth * ORIGINAL_SUPPORT_PROBE_INSET;
+      const forward = end * dimensions.halfLength * ORIGINAL_SUPPORT_PROBE_INSET;
       const wheelX = this.x + axes.right.x * right + axes.forward.x * forward;
       const wheelZ = this.z + axes.right.z * right + axes.forward.z * forward;
       const wheelY = bodyY + axes.right.y * right + axes.forward.y * forward;
@@ -1225,6 +1237,7 @@ export class KartVehicle {
       samples,
       this.supportCompressions,
       FIXED_STEP_SECONDS,
+      dimensions,
     );
     this.supportCompressions = samples.map(sample => sample.compression);
     return support;
