@@ -1,6 +1,6 @@
 import { localRaceAsset } from "./local-race-assets";
 
-type SoundName = "click" | "start" | "countdown" | "booster" | "boostDrift" | "collide" | "crash" | "finish";
+type SoundName = "click" | "start" | "countdown" | "booster" | "boostStart" | "boostDrift" | "finalLap" | "collide" | "crash" | "finish";
 
 const AUDIO_BASE = "/assets/audio";
 
@@ -11,12 +11,16 @@ export class AudioManager {
   private menuMusic = this.createLoop(`${AUDIO_BASE}/menu.ogg`, 0);
   private raceMusic = this.createLoop("", 0);
   private engine = this.createLoop(`${AUDIO_BASE}/engine.ogg`, 0);
+  private engineBank = "common";
   private drift = this.createLoop(`${AUDIO_BASE}/drift.ogg`, 0);
   private sounds = new Map<SoundName, string>([
     ["click", `${AUDIO_BASE}/click.ogg`],
     ["start", `${AUDIO_BASE}/start.ogg`],
     ["countdown", `${AUDIO_BASE}/countdown.ogg`],
     ["booster", `${AUDIO_BASE}/booster.ogg`],
+    ["boostStart", `${AUDIO_BASE}/booster.ogg`],
+    ["finalLap", `${AUDIO_BASE}/final-lap.flac`],
+    ["finish", `${AUDIO_BASE}/race-finish.flac`],
     ["boostDrift", `${AUDIO_BASE}/boosterDrift.ogg`],
     ["collide", `${AUDIO_BASE}/collide.ogg`],
     ["crash", `${AUDIO_BASE}/crash.ogg`],
@@ -27,7 +31,7 @@ export class AudioManager {
     engine: 0,
     drift: 0,
   };
-  private voices = new Map<SoundName, HTMLAudioElement[]>();
+  private voices = new Map<string, HTMLAudioElement[]>();
   private loopsStarting = new WeakSet<HTMLAudioElement>();
   private raceCuesPrepared = false;
 
@@ -53,7 +57,20 @@ export class AudioManager {
     for (const audio of [this.menuMusic, this.raceMusic, this.engine, this.drift]) {
       audio.muted = muted;
     }
+    for (const pool of this.voices.values()) {
+      for (const audio of pool) audio.muted = muted;
+    }
     return this.muted;
+  }
+
+  setKartEngine(engineSound: unknown) {
+    const bank = engineSound === "cotton6" ? "cotton6" : "common";
+    if (bank === this.engineBank) return;
+    this.engineBank = bank;
+    this.engine.pause();
+    const base = bank === "common" ? AUDIO_BASE : `${AUDIO_BASE}/cotton6`;
+    this.engine.src = bank === "common" ? `${base}/engine.ogg` : `${base}/motor.ogg`;
+    this.sounds.set("booster", `${base}/booster.ogg`);
   }
 
   toggleMute() {
@@ -101,6 +118,9 @@ export class AudioManager {
     this.raceMusic.pause();
     this.engine.pause();
     this.drift.pause();
+    for (const pool of this.voices.values()) {
+      for (const audio of pool) audio.pause();
+    }
   }
 
   update(delta: number, speed: number, throttle: boolean, drifting: boolean, boosting: boolean) {
@@ -140,15 +160,16 @@ export class AudioManager {
     if (!source || !this.unlocked) {
       return;
     }
-    const voices = this.voices.get(name) ?? [];
+    const voices = this.voices.get(source) ?? [];
     let audio = voices.find(voice => voice.ended || voice.paused);
     if (!audio) {
       audio = new Audio(source);
       voices.push(audio);
-      this.voices.set(name, voices);
+      this.voices.set(source, voices);
     }
     if (audio.currentTime !== 0) audio.currentTime = 0;
-    audio.volume = this.muted ? 0 : 0.58;
+    audio.muted = this.muted;
+    audio.volume = 0.58;
     void this.safePlay(audio);
   }
 

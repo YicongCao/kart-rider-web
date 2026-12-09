@@ -24,6 +24,8 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 | `public/assets/effects/default-wave.glb` | P3563 `effect.rho/boosterWave/effect.1s` and its textures | Original chassis-level air trails visible on either side of the kart during a boost |
 | `public/assets/effects/exhaust.png`, `boost-blur-mask.png` | P3563 `effect.rho/exhaust/exhaust.png`, `boosterBlur/blurMask.png` | Original exhaust puff sprite and screen-space radial blur mask |
 | `public/assets/audio/booster.ogg`, `boosterDrift.ogg` | P3563 `sound_fx_kart.rho/engine_common/` | Cotton C1 uses the common bank for boost sounds. The archive supplies identical audio for `boosterStart.ogg` and `booster.ogg`, and a separate cue for drift boosts |
+| `public/assets/audio/cotton6/{motor,booster}.ogg` | GF3044 `sound_00000.rho5/sound/fx/kart/engine_cotton6/` | 原始 Ogg 字节。按车辆 `EngineSound` 选用引擎循环和个人氮气声，小喷与起步仍取通用声库。 |
+| `public/assets/audio/{final-lap,race-finish}.flac` | GF3044 `sound_00000.rho5/sound/fx/etc/{final_lab,race_over}.flac` | 原始 FLAC 字节，分别在进入最后一圈和冲线时各触发一次。`final_lab` 为包内拼写。 |
 | `public/assets/audio/` | KartRider 1.0 sound archive | Ogg Vorbis |
 
 ## GF3044 赛道
@@ -66,7 +68,7 @@ node scripts/audit-tracks.mjs
 | 小地图 | 全图和局部地图均使用已导出的原版 PNG，车标按赛道 `ToMinimap` 数据定位。可提供本地授权箭头图。 |
 | 广告牌与缺失材质 | 保留 glTF 自带贴图。缺贴图的 `ad_*` 从本地授权素材目录加载。缺失的广告面和导出器生成的灰色占位面不绘制。 |
 | 赛道粒子、车底阴影和轮胎拖痕 | 优先加载本地授权贴图，缺省由 Web 运行时生成。喷气、加速气浪、尾气贴图与加速模糊遮罩的来源见上表。 |
-| 撞击与完赛反馈 | 已导出的红色碰撞码表图层用于短时碰撞反馈。正向碰撞速度达到 10 m/s 时播放 `crash.ogg`，其余碰撞播放 `collide.ogg`。可提供本地授权的完赛音效。 |
+| 撞击与完赛反馈 | 已导出的红色碰撞码表图层用于短时碰撞反馈。正向碰撞速度达到 10 m/s 时播放 `crash.ogg`，其余碰撞播放 `collide.ogg`。本地 `finish.ogg` 可覆盖随包的完赛音效。 |
 | 暂停、声音、全屏和底栏导航 | Web 控件使用 SVG 图标。码表、集气条、道具槽、计时钟、每圈成绩和起跑倒计时使用上表列出的资源。 |
 
 ### 本地素材入口
@@ -77,7 +79,7 @@ node scripts/audit-tracks.mjs
 ["item-slot.png", "minimap-arrow.png", "kart-shadow.png", "skidmark.png", "finish.ogg", "tracks/village/ads/ad_start.png", "tracks/village/particle.png"]
 ```
 
-箭头 PNG 以朝上为初始方向。阴影、拖痕和粒子 PNG 使用透明背景。广告文件名对应 glTF 材质名。未列出的广告面保持透明。其他未列出的文件使用缺省素材，完赛不播放单独音效。
+箭头 PNG 以朝上为初始方向。阴影、拖痕和粒子 PNG 使用透明背景。广告文件名对应 glTF 材质名。未列出的广告面保持透明。其他未列出的文件使用随包素材。
 
 ## Font
 

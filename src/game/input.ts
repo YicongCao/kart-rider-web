@@ -211,6 +211,7 @@ export class InputController {
     } else if (event.code === "KeyM") {
       this.actionHandler("mute");
     } else if (event.code === "Enter") {
+      event.preventDefault();
       this.actionHandler("confirm");
     }
   };

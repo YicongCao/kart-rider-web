@@ -31,7 +31,16 @@ const TOTAL_LAPS = 2;
 const RECORD_KEY = "kart-rider-remake.records.v1";
 const GRID_INTRO_SECONDS = 3.6;
 const START_SIGNAL_SECONDS = 1.3;
-const FINISH_CALLOUT_MS = 1450;
+// Visible seconds after the line. The final three seconds leave time to read the result.
+const FINISH_GAP_AT = 2;
+const FINISH_TIMES_AT = 3;
+const FINISH_RESULT_AT = 6;
+
+interface FinishPlayback {
+  elapsed: number;
+  stage: "finish" | "gap" | "times" | "result";
+  result: RaceResult;
+}
 
 interface StoredRecords {
   [trackId: string]: TrackRecord;
@@ -121,7 +130,8 @@ export class Game {
   private countdownBeat = 0;
   private chaseCamera = new ChaseCamera();
   private cameraTarget = new Vector3();
-  private pendingResult: { showAt: number; result: RaceResult } | null = null;
+  private finishPlayback: FinishPlayback | null = null;
+  private readonly reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   private debug = false;
 
   constructor(canvas: HTMLCanvasElement, menuRoot: HTMLElement, gameUiRoot: HTMLElement) {
@@ -137,6 +147,7 @@ export class Game {
       onRestart: () => void this.restart(),
       onQuit: () => this.quitToMenu(),
       onRetry: () => void this.startRace(this.selectedTrackId),
+      onSkipFinish: () => this.showFinishResult(),
       onToggleMute: () => this.toggleMute(),
       onFullscreen: () => void this.toggleFullscreen(),
     });
@@ -223,12 +234,10 @@ export class Game {
         });
       });
       this.updateRace(vehicle.state, rawDelta);
-    } else if (this.phase === "paused" || this.phase === "finished") {
+    } else if (this.phase === "finished") {
+      if (!document.hidden) this.updateFinish(elapsed, rawDelta);
+    } else if (this.phase === "paused") {
       this.audio.update(rawDelta, 0, false, false, false);
-      if (this.phase === "finished" && this.pendingResult && now >= this.pendingResult.showAt) {
-        this.hud.showResult(this.pendingResult.result);
-        this.pendingResult = null;
-      }
     } else if (this.phase === "countdown" && this.vehicle) {
       this.audio.update(rawDelta, 0, false, false, false);
       // Keep beats in real time on slower GPUs, while still presenting each number after a stall.
@@ -265,6 +274,7 @@ export class Game {
     const generation = this.raceGeneration;
     this.selectedTrackId = trackId;
     this.phase = "loading";
+    this.finishPlayback = null;
     this.input.releaseAll();
     (document.activeElement as HTMLElement | null)?.blur();
     this.world.update(0);
@@ -380,6 +390,7 @@ export class Game {
     if (!route || !collision) {
       return;
     }
+    this.audio.setKartEngine(this.kartView.meta?.parameters?.EngineSound);
     const start = route.points[0];
     const yaw = Math.atan2(start.f[0], start.f[2]);
     const localSampler = {
@@ -413,7 +424,7 @@ export class Game {
       groundHeightAt: (x, z, _progress, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
       surfaceAt,
     });
-    this.pendingResult = null;
+    this.finishPlayback = null;
     this.lapStartTime = 0;
     this.laps = [];
     this.currentLap = 0;
@@ -423,7 +434,7 @@ export class Game {
     this.previousCollisionCount = 0;
     this.routeForward = [start.f[0], start.f[1], start.f[2]];
     this.wrongWay = false;
-    this.hud.setLap(1, TOTAL_LAPS);
+    this.hud.setLap(0, TOTAL_LAPS);
     this.hud.setTime(0);
     this.hud.setGauge(0, 0);
     this.hud.setDrift(false, 0);
@@ -466,6 +477,7 @@ export class Game {
       return;
     }
     this.phase = "racing";
+    this.hud.setLap(1, TOTAL_LAPS);
     this.vehicle.setStartAt(0);
     this.vehicle.primeThrottleHeld(this.input.snapshot().throttle);
     this.hud.showCountdown("开始");
@@ -535,9 +547,11 @@ export class Game {
     }
 
     if (state.boostCount > this.previousBoostCount) {
-      this.audio.sfx(state.lastBoostKind === "drift" ? "boostDrift" : "booster");
       if (state.lastBoostKind === "start") {
+        this.audio.sfx("boostStart");
         this.hud.notice("完美起步", 1300);
+      } else {
+        this.audio.sfx(state.lastBoostKind === "drift" ? "boostDrift" : "booster");
       }
       this.hud.setRaceCounts(state.collisionCount, state.nitroCount);
     }
@@ -591,7 +605,10 @@ export class Game {
         lapTime * 1000,
         lapTime <= this.bestLap,
       );
-      if (this.currentLap === TOTAL_LAPS - 1) this.hud.showFinalLap();
+      if (this.currentLap === TOTAL_LAPS - 1) {
+        this.hud.showFinalLap();
+        this.audio.sfx("finalLap");
+      }
     }
   }
 
@@ -604,7 +621,7 @@ export class Game {
   }
 
   private updateGridCamera(state: VehicleState, progress: number) {
-    if (progress >= 1) {
+    if (progress >= 1 || this.reducedMotion.matches) {
       this.updateChaseCamera(0, state, true);
       return;
     }
@@ -683,7 +700,7 @@ export class Game {
   }
 
   private finishRace(timeMs: number) {
-    if (!this.currentTrack || !this.vehicle) {
+    if (this.phase !== "racing" || !this.currentTrack || !this.vehicle) {
       return;
     }
     this.phase = "finished";
@@ -716,7 +733,58 @@ export class Game {
     this.hud.setTime(timeMs, false);
     this.hud.setBoost(false);
     this.hud.showFinish();
-    this.pendingResult = { showAt: performance.now() + FINISH_CALLOUT_MS, result };
+    this.finishPlayback = { result, elapsed: 0, stage: "finish" };
+    if (!this.reducedMotion.matches) this.updateFinishCamera(this.vehicle.state, 0);
+  }
+
+  private updateFinish(elapsed: number, delta: number) {
+    const playback = this.finishPlayback;
+    if (!playback || playback.stage === "result") {
+      this.audio.update(delta, 0, false, false, false);
+      return;
+    }
+    playback.elapsed += elapsed;
+    const { vehicle, world } = this;
+    const route = world.route;
+    // Coast on the actual road. The results and lap gates have already been sealed.
+    if (vehicle && route && !this.reducedMotion.matches) {
+      const desiredYaw = Math.atan2(this.routeForward[0], this.routeForward[2]);
+      const steer = MathUtils.clamp(normalizeAngle(desiredYaw - vehicle.state.yaw), -0.65, 0.65);
+      const state = vehicle.step(delta, { steer });
+      const sample = route.query(state.x, state.z, this.routeHint, state.y);
+      this.routeHint = sample.index;
+      this.routeForward = sample.forward;
+      this.kartView.update(state, delta, sample, -steer, world.collision?.groundHeight.bind(world.collision));
+      this.updateFinishCamera(state, playback.elapsed);
+      this.audio.update(delta, groundSpeed(state), false, false, false);
+    } else {
+      this.audio.update(delta, 0, false, false, false);
+    }
+    if (playback.elapsed >= FINISH_RESULT_AT) {
+      this.showFinishResult();
+    } else if (playback.elapsed >= FINISH_TIMES_AT && playback.stage !== "times") {
+      playback.stage = "times";
+      this.hud.showFinishTimes(playback.result);
+    } else if (playback.elapsed >= FINISH_GAP_AT && playback.stage === "finish") {
+      playback.stage = "gap";
+      this.hud.showFinishGap();
+    }
+  }
+
+  private updateFinishCamera(state: VehicleState, elapsed: number) {
+    const arc = MathUtils.smootherstep(elapsed, 0, FINISH_RESULT_AT);
+    const fov = MathUtils.radToDeg(2 * Math.atan(
+      Math.tan(MathUtils.degToRad(45 / 2)) * Math.max(1, 0.76 / this.world.camera.aspect),
+    ));
+    this.placeCamera(state, state.yaw + MathUtils.lerp(1.9, 3.55, arc),
+      MathUtils.lerp(6.8, 7.5, arc), MathUtils.lerp(2.5, 1.85, arc), state.yaw, 0.18, fov, 0.77);
+  }
+
+  private showFinishResult() {
+    const playback = this.finishPlayback;
+    if (this.phase !== "finished" || !playback || playback.stage === "result") return;
+    playback.stage = "result";
+    this.hud.showResult(playback.result);
   }
 
   private pause() {
@@ -758,12 +826,13 @@ export class Game {
     this.hud.setBoost(false);
     this.hud.setGauge(0, 0);
     this.resetRaceState(track);
+    this.audio.stopRace();
     this.audio.playRace(track.music);
   }
 
   private quitToMenu() {
     this.raceGeneration += 1;
-    this.pendingResult = null;
+    this.finishPlayback = null;
     this.phase = "menu";
     this.input.releaseAll();
     this.hud.hide();
@@ -832,8 +901,9 @@ export class Game {
     } else if (action === "confirm") {
       if (this.phase === "menu") {
         this.menu.confirm();
-      } else if (this.phase === "finished" && !this.pendingResult) {
-        void this.restart();
+      } else if (this.phase === "finished") {
+        if (this.finishPlayback?.stage === "result") void this.restart();
+        else this.showFinishResult();
       } else if (this.phase === "paused") {
         this.resume();
       }
@@ -900,7 +970,7 @@ export class Game {
           kart: this.currentKart?.id ?? null,
           kartModelUrl: this.currentKart?.modelUrl ?? null,
           transformState: this.kartView.animator?.state ?? "idle",
-          time: state?.time ?? 0,
+          time: this.finishPlayback ? this.finishPlayback.result.totalTime / 1000 : state?.time ?? 0,
           lap: this.currentLap,
           speedKmh: state ? groundSpeed(state) * 3.6 : 0,
           gauge: state?.gauge ?? 0,
