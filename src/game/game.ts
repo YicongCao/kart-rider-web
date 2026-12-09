@@ -18,9 +18,18 @@ import {
 import { KartView } from "./kart-view";
 import { RaceWorld } from "./world";
 import {
+  DEFAULT_SPEED_CHANNEL_ID,
+  isSpeedChannelId,
+  resolveKartTuning,
+  SPEED_CHANNEL_IDS,
+  type ResolvedKartTuning,
+  type SpeedChannelId,
+} from "./kart-tuning";
+import {
   FIXED_STEP_SECONDS,
   KartVehicle,
   type VehicleState,
+  type VehicleTuning,
 } from "./vehicle";
 import { automaticRecoveryIndex, courseRecoveryDelay } from "./course-recovery";
 import { trackSurface } from "./track-surface";
@@ -42,6 +51,9 @@ interface DebugSnapshot {
   track: string | null;
   kart: string | null;
   kartModelUrl: string | null;
+  speedChannel: SpeedChannelId;
+  tuningSource: ResolvedKartTuning["source"] | null;
+  tuning: VehicleTuning | null;
   transformState: KartTransformState;
   time: number;
   lap: number;
@@ -94,8 +106,10 @@ export class Game {
   private phase: RacePhase = "menu";
   private selectedTrackId = "";
   private selectedKartId = "";
+  private selectedSpeedChannelId: SpeedChannelId = DEFAULT_SPEED_CHANNEL_ID;
   private currentTrack: TrackInfo | null = null;
   private currentKart: KartCatalogEntry | null = null;
+  private currentTuning: ResolvedKartTuning | null = null;
   private routeForward: [number, number, number] = [0, 0, 1];
   private routeGrade: RouteGradeSample = { grade: 0, forwardX: 0, forwardZ: 1 };
   private lastFrame = 0;
@@ -402,10 +416,16 @@ export class Game {
     };
     const surfaceAt = () => trackSurface(track.id);
     const startHeight = collision.groundHeight(start.p[0], start.p[1], start.p[2]) ?? start.p[1];
+    this.currentTuning = resolveKartTuning(
+      this.selectedSpeedChannelId,
+      this.currentKart?.id ?? null,
+      this.kartView.meta,
+    );
     this.vehicle = new KartVehicle({
       position: { x: start.p[0], y: startHeight, z: start.p[2] },
       yaw,
       speed: 0,
+      tuning: this.currentTuning.tuning,
       startAtSeconds: 0,
       route: localSampler,
       sweepGround: collision.sweepGround.bind(collision),
@@ -890,6 +910,13 @@ export class Game {
     this.menu.setSelectedKart(kartId);
   }
 
+  private setSpeedChannel(channelId: string) {
+    if (!isSpeedChannelId(channelId)) {
+      throw new Error(`未知频道 ${channelId}，可选频道: ${SPEED_CHANNEL_IDS.join(", ")}`);
+    }
+    this.selectedSpeedChannelId = channelId;
+  }
+
   private exposeDebugApi() {
     const api = {
       snapshot: (): DebugSnapshot => {
@@ -899,6 +926,9 @@ export class Game {
           track: this.currentTrack?.id ?? null,
           kart: this.currentKart?.id ?? null,
           kartModelUrl: this.currentKart?.modelUrl ?? null,
+          speedChannel: this.currentTuning?.channelId ?? this.selectedSpeedChannelId,
+          tuningSource: this.currentTuning?.source ?? null,
+          tuning: this.vehicle ? { ...this.vehicle.tuning } : null,
           transformState: this.kartView.animator?.state ?? "idle",
           time: state?.time ?? 0,
           lap: this.currentLap,
@@ -920,11 +950,14 @@ export class Game {
           suspension: state?.suspension ?? null,
         };
       },
-      startTrack: (id: string, kartId?: string) => {
+      startTrack: (id: string, kartId?: string, channelId?: string) => {
         if (kartId) this.selectKart(kartId);
+        if (channelId) this.setSpeedChannel(channelId);
         return this.startRace(id);
       },
       selectKart: (id: string) => this.selectKart(id),
+      setSpeedChannel: (channelId: string) => this.setSpeedChannel(channelId),
+      speedChannels: () => [...SPEED_CHANNEL_IDS],
       quit: () => this.quitToMenu(),
       tracks: () => this.tracks.map((track) => track.id),
       karts: () => this.karts.map((kart) => kart.id),

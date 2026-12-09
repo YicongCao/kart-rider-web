@@ -152,6 +152,12 @@ export interface VehicleTuning {
   airFriction: number;
   dragFactor: number;
   boostAccelFactor: number;
+  /**
+   * Optional N2O (`boostKind === "nitro"`) acceleration multiplier for
+   * transforming karts (`UseTransformBooster` + `TransAccelFactor`). When
+   * omitted, N2O and drift mini-boost both use `boostAccelFactor`.
+   */
+  nitroBoostAccelFactor?: number;
   startBoostAccelFactor: number;
   steerConstraint: number;
   maxSteerDeg: number;
@@ -871,7 +877,9 @@ export class KartVehicle {
     const boostMultiplier = boostActive
       ? this.boostKind === "start"
         ? this.configuration.startBoostAccelFactor
-        : this.configuration.boostAccelFactor
+        : this.boostKind === "nitro"
+          ? (this.configuration.nitroBoostAccelFactor ?? this.configuration.boostAccelFactor)
+          : this.configuration.boostAccelFactor
       : 1;
 
     const spec = this.configuration;
