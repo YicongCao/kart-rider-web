@@ -468,3 +468,13 @@ stamp、缺少 `ToRoad` 或原 `course` 声明独立终点。`blocked` 和
 首批 `village_R14`、`castle_R02` 和 `village_I15` 的 `sourceId` 均与逻辑 ID
 相同，原生圈数依次为 2、2、3。产品组 `original/03` 和 `original/19` 记录了
 `village_I15` 在原机练习选图列表可见。
+
+去掉 `--ids` 可复核 124 项差集。四包索引与产品组的 7,168 条目录记录一致，
+124 份主场景和 124 份天空均通过严格 EOF。52 个 `speed` 和 49 个 `item` 中，
+80 个为 `scene_checked`，21 个有源数据问题。报告另列了 5 个零圈 `death`
+和 18 个原生封锁且缺少圈赛配置的 ID。
+
+21 个问题条目中，12 个声明独立终点，11 个在主场景同目录下缺标准缩略图，
+部分条目同时命中这两项。`desert_R05` 保留 `sourceId=desert_I02` 和五圈配置，
+其 `track.1s` 的 `course` 引用了缺失的 `RoadObj04`、`RoadObj08` 和 `RoadObj09`。
+`mine_I06` 的卡图以包内实际拼写 `xt_trackCard.PNG` 记录。

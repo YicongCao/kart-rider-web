@@ -138,11 +138,19 @@ def audit_track(track_id, config, locale, scenes, indexes, archives):
                 reasons.append('track.course declares a separate final gate.')
         row['images'] = {}
         for name in IMAGE_NAMES:
-            entry = siblings.get(f'{folder}/{name}')
+            path = f'{folder}/{name}'
+            entry = siblings.get(path)
+            if entry is None:
+                case_matches = [item for candidate, item in siblings.items()
+                                if candidate.casefold() == path.casefold()]
+                if len(case_matches) > 1:
+                    reasons.append(f'{archive} has ambiguous case variants of {path}.')
+                    continue
+                entry = next(iter(case_matches), None)
             if entry:
                 row['images'][name] = entry_receipt(entry)
             else:
-                reasons.append(f'{archive} lacks {folder}/{name}.')
+                reasons.append(f'{archive} lacks {path}.')
     if reasons and status == 'scene_checked':
         row['status'] = 'source_issue'
     return row
