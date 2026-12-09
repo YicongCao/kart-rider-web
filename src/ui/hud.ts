@@ -184,7 +184,7 @@ export class Hud {
 
         <div class="race-map" data-race-map>
           <div class="race-map-window">
-            <button type="button" class="race-map-switch" data-hud-action="map" aria-label="全图模式" aria-pressed="false" title="切换局部地图或全图">M</button>
+            <button type="button" class="race-map-switch" data-hud-action="map" aria-label="全图模式" aria-pressed="false" aria-keyshortcuts="M" title="切换局部地图或全图">M</button>
             <div class="race-map-road">
               <svg data-minimap viewBox="0 0 256 256" preserveAspectRatio="none" role="img" aria-label="">
                 <defs>
@@ -294,7 +294,7 @@ export class Hud {
         <div class="race-utility">
           <div class="race-actions">
             <button type="button" data-hud-action="pause" aria-label="暂停" title="暂停（Esc）">${pauseIcon}</button>
-            <button type="button" data-hud-action="mute" aria-label="静音" title="声音（M）">${speakerIcon}</button>
+            <button type="button" data-hud-action="mute" aria-label="静音" aria-keyshortcuts="Alt+M" title="声音（Alt+M）">${speakerIcon}</button>
             <button type="button" data-hud-action="fullscreen" aria-label="全屏" title="全屏">${fullscreenIcon}</button>
           </div>
           <details class="race-stats-drawer" data-race-stats>
@@ -564,6 +564,19 @@ export class Hud {
     this.drawMap(marker);
   }
 
+  toggleMap() {
+    const button = this.query('[data-hud-action="map"]');
+    if (!button?.getClientRects().length || button.matches(":disabled") ||
+        button.closest("[inert]") || getComputedStyle(button).visibility !== "visible") return false;
+
+    this.overview = !this.overview;
+    this.query("[data-race-map]")?.classList.toggle("is-overview", this.overview);
+    button.setAttribute("aria-pressed", String(this.overview));
+    const marker = this.query<SVGSVGElement>("[data-minimap-marker]");
+    if (marker) this.drawMap(marker);
+    return true;
+  }
+
   private drawMap(marker: SVGSVGElement) {
     const { x, y, heading } = this.mapPosition;
     const gridHeading = this.track?.startYaw ?? 0;
@@ -829,11 +842,7 @@ export class Hud {
 
     const hudAction = target.closest<HTMLElement>("[data-hud-action]")?.dataset.hudAction;
     if (hudAction === "map") {
-      this.overview = !this.overview;
-      this.query("[data-race-map]")?.classList.toggle("is-overview", this.overview);
-      this.query('[data-hud-action="map"]')?.setAttribute("aria-pressed", String(this.overview));
-      const marker = this.query<SVGSVGElement>("[data-minimap-marker]");
-      if (marker) this.drawMap(marker);
+      this.toggleMap();
       return;
     }
     if (hudAction === "pause") {

@@ -8,7 +8,7 @@ import type {
 } from "../types";
 import { AudioManager } from "./audio";
 import { ChaseCamera, type RouteGradeSample } from "./chase-camera";
-import { InputController } from "./input";
+import { InputController, type GameAction } from "./input";
 import {
   getSelectableKarts,
   isSelectableKart,
@@ -948,14 +948,17 @@ export class Game {
     this.hud.notice("重置", 900, "warn");
   }
 
-  private onAction = (action: "pause" | "reset" | "mute" | "confirm") => {
+  private onAction = (action: GameAction) => {
     if (action === "pause") {
       if (this.phase === "racing") this.pause();
       else if (this.phase === "paused") this.resume();
     } else if (action === "reset") {
       this.resetVehicle();
+    } else if (action === "map") {
+      return this.phase === "racing" && !document.hidden && this.hud.toggleMap();
     } else if (action === "mute") {
       this.toggleMute();
+      return true;
     } else if (action === "confirm") {
       if (this.phase === "menu") {
         this.menu.confirm();

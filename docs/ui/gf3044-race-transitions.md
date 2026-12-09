@@ -12,6 +12,8 @@
 
 `stage/timeAttack/stage.bml` 给出比赛资源搜索目录，`stage/timeAttack/mq_window@cn.bml` 中的 `메뉴` 面板以 `100/255` 黑色覆盖画面。居中的 `CaptionDialog` 为 230×160，窗框按 `gui/monocoque/frame.bml` 的上 41、左右 18、下 13 像素做九宫格。按钮使用正常、指向、按下和禁用四种源图。Web 使用模态对话框约束键盘焦点。Esc 和关闭键恢复驾驶，重新开始沿用当前赛道、已加载车手和车辆及本场速度频道。
 
+比赛进行中可用 M 操作小地图，每次按放触发一次。Alt+M 和声音按钮切换静音。暂停、发车倒数、完赛和回房期间，裸 M 保持地图与声音状态。`InputController` 统一派发键盘动作，`Game` 按比赛状态调用 `Hud.toggleMap()`，与地图按钮共用操作。
+
 | 暂停窗口元素 | 1024×768 实机位置（左、上） | 资源与实机核验 |
 | --- | --- | --- |
 | 窗框 | 397, 304 | `frame01.png` 的 37×55 切片拉伸到 230×160，窗框边缘不透明样本平均每通道偏差 1.15/255 |
@@ -46,7 +48,7 @@
 | `village_I04` | `village_I04` | 3 | `RoadObj01`，`start` 到 `end` |
 | `mine_S03` | `mine_S03` | Web 兼容规则为 2 | 8 段，末段 `RoadObj01` 的 `path01start` 到 `end` |
 
-184 张可开赛图中，原表匹配 183 张，单圈 2 张、两圈 68 张、三圈 113 张。`mine_S03` 在国服中文表标记 `blocked=true`，圈数表没有它的条目，独立映射保留 `null`。四张既有公共 ID `village`、`forest`、`desert`、`ice` 对应国服 `village_R01`、`forest_R02`、`desert_R01`、`ice_R01`，均为两圈。产品独立交叉表位于 `814c2527:docs/product/gf3044-port-scope.md` 的「184 项原生双表核对」。
+184 张可开赛图中，原表匹配 183 张，单圈 2 张、两圈 68 张、三圈 113 张。`mine_S03` 在国服中文表标记 `blocked=true`，圈数表没有它的条目，独立映射保留 `null`。四张既有公共 ID `village`、`forest`、`desert`、`ice` 对应国服 `village_R01`、`forest_R02`、`desert_R01`、`ice_R01`，均为两圈。产品独立交叉表位于 `536c416f:docs/product/gf3044-port-scope.md` 的「184 项原生双表核对」。
 
 倒数、开跑、末圈、完赛和重开共用活动比赛的总圈数。待发 HUD 按实机显示 `1/N`，计时和已完成圈数均为零。过线前需在本圈向前经过赛道中部，逆向越线会取消本次过门资格。末圈提示在多圈比赛驶入最后一圈时触发。
 

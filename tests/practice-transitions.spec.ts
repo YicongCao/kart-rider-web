@@ -139,6 +139,13 @@ for (const viewport of [{ width: 1024, height: 768 }, { width: 390, height: 844 
       const restart = dialog.getByRole("button", { name: "重新开始" });
       const quit = dialog.getByRole("button", { name: "菜单，返回练习房" });
       const pauseGame = () => touch ? pause.tap() : page.keyboard.press("Escape");
+      const map = page.locator("[data-race-map]");
+      const mapToggle = map.locator('[data-hud-action="map"]');
+      const mapState = () => map.evaluate(element => ({
+        anchor: element.getAttribute("data-map-anchor"),
+        overview: element.classList.contains("is-overview"),
+      }));
+      const mute = page.locator('[data-hud-action="mute"]');
       if (touch) await start.tap();
       else await start.click();
       await waitForPhase(page, "racing");
@@ -147,6 +154,15 @@ for (const viewport of [{ width: 1024, height: 768 }, { width: 390, height: 844 
       await page.keyboard.up("ArrowUp");
       await pauseGame();
       await expect(dialog).toBeVisible();
+      await expect(resume).toBeFocused();
+      const pausedMap = await mapState();
+      await expect(mute).toHaveAttribute("aria-label", "静音");
+      await page.keyboard.press("m");
+      expect(await mapState()).toEqual(pausedMap);
+      await expect(mute).toHaveAttribute("aria-label", "静音");
+      await page.keyboard.press("Alt+m");
+      expect(await mapState()).toEqual(pausedMap);
+      await expect(mute).toHaveAttribute("aria-label", "开启声音");
       await expect(resume).toBeFocused();
       expect(await dialog.boundingBox()).toEqual({
         x: (viewport.width - 230) / 2, y: (viewport.height - 160) / 2, width: 230, height: 160,
@@ -175,6 +191,30 @@ for (const viewport of [{ width: 1024, height: 768 }, { width: 390, height: 844 
       else await page.keyboard.press("Escape");
       await waitForPhase(page, "racing");
       await expect(dialog).toBeHidden();
+      await expect(mapToggle).toHaveAttribute("aria-keyshortcuts", "M");
+      await expect(mute).toHaveAttribute("aria-keyshortcuts", "Alt+M");
+      await page.keyboard.press("Shift+m");
+      expect(await mapState()).toEqual(pausedMap);
+      await map.evaluate(element => element.setAttribute("inert", ""));
+      await page.keyboard.press("m");
+      expect(await mapState()).toEqual(pausedMap);
+      await map.evaluate(element => element.removeAttribute("inert"));
+      await page.keyboard.down("m");
+      const movedMap = await mapState();
+      expect(movedMap).not.toEqual(pausedMap);
+      await page.keyboard.down("m");
+      await page.keyboard.up("m");
+      expect(await mapState()).toEqual(movedMap);
+      await expect(mute).toHaveAccessibleName("开启声音");
+      if (touch) {
+        await mapToggle.tap();
+        await mute.tap();
+      } else {
+        await mapToggle.click();
+        await mute.click();
+      }
+      expect(await mapState()).not.toEqual(movedMap);
+      await expect(mute).toHaveAccessibleName("静音");
 
       await pauseGame();
       if (touch) await restart.tap();
@@ -184,6 +224,10 @@ for (const viewport of [{ width: 1024, height: 768 }, { width: 390, height: 844 
         await page.keyboard.press("Enter");
       }
       await waitForPhase(page, "countdown");
+      const gridMap = await mapState();
+      await page.keyboard.press("m");
+      expect(await mapState()).toEqual(gridMap);
+      await expect(mute).toHaveAttribute("aria-label", "静音");
       expect(await page.evaluate(() => (window as any).kartGame.snapshot())).toMatchObject({
         track: paused.track, kart: paused.kart, speedChannel: paused.speedChannel, time: 0, lap: 0, totalLaps: 2,
       });
@@ -197,6 +241,9 @@ for (const viewport of [{ width: 1024, height: 768 }, { width: 390, height: 844 
       await expect(start).toBeFocused();
       await expect(dialog).toBeHidden();
       await expect(menu).toHaveJSProperty("inert", false);
+      await page.keyboard.press("m");
+      expect(await mapState()).toEqual(gridMap);
+      await expect(mute).toHaveAttribute("aria-label", "静音");
       await page.keyboard.press("F5");
       await waitForPhase(page, "countdown");
       await expect(page.locator("[data-loading]")).toBeHidden();
