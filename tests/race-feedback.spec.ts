@@ -69,7 +69,7 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
     browser = await chromium.launch({ executablePath: chromeExecutable(), args: ["--ignore-gpu-blocklist"] });
     const scenarios = [
       { viewport: { width: 1024, height: 768 }, id: "village_I04", laps: 3, touch: false },
-      { viewport: { width: 1280, height: 720 }, id: "village", laps: 2, touch: false },
+      { viewport: { width: 1270, height: 720 }, id: "village", laps: 2, touch: false },
       { viewport: { width: 390, height: 844 }, id: "village_R03", laps: 1, touch: true },
     ];
     for (const { viewport, id, laps, touch } of scenarios) {
@@ -120,6 +120,7 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
       if (channel === "kr-retro-l3") {
         const motor = await page.evaluate(() => (window as any).__kartDebug.game.audio.engine.src);
         expect(new URL(motor).pathname).toBe("/assets/audio/cotton6/motor.ogg");
+        await expect(page.locator(".race-hud")).toHaveAttribute("data-instrument", "retro");
       }
       await waitForPhase(page, "racing");
       await expect(page.locator("[data-lap]")).toHaveText("1");
@@ -127,6 +128,15 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
       const activeSlot = page.locator('[data-item-slot="0"]');
       const ready = page.locator("[data-nitro-ready]");
 
+      if (channel === "kr-retro-l3") {
+        const needle = page.locator("[data-tacho-needle]");
+        await expect(needle).toBeVisible({ timeout: 15000 });
+        await expect(needle).toHaveAttribute("transform", "rotate(-180.0 80 80)");
+        await page.keyboard.down("ArrowUp");
+        await expect(needle).not.toHaveAttribute("transform", "rotate(-180.0 80 80)");
+        await page.keyboard.up("ArrowUp");
+        await testInfo.attach("1270x720-kr-retro-l3", { body: await page.screenshot(), contentType: "image/png" });
+      }
       if (laps === 1) {
         // Back over the line from the grid, then drive forward over it again.
         await positionOnLap(page, .96);
@@ -144,6 +154,11 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
         await expect(ready).toBeVisible();
         await expect(ready).toHaveRole("status");
         await expect(activeSlot).toHaveAttribute("aria-label", "氮气已就绪");
+        const icon = await activeSlot.evaluate(element => getComputedStyle(element, "::after").backgroundImage);
+        expect(icon).toContain("gf3044/hud/item6.png");
+        const slotBounds = (await activeSlot.boundingBox())!;
+        expect(slotBounds.x).toBeGreaterThanOrEqual(0);
+        expect(slotBounds.x + slotBounds.width).toBeLessThan(viewport.width);
         await page.keyboard.down("ArrowUp");
         await page.keyboard.down("Control");
         await page.waitForFunction(() => (window as any).kartGame.snapshot().nitroCount === 1);
@@ -214,6 +229,7 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
       await expect(page.locator("[data-finish-stage]")).toBeHidden();
       await expect(activeSlot).toHaveAttribute("aria-label", "空道具栏");
       expect(await snapshot()).toMatchObject({ track: id, kart: "cotton6", speedChannel: channel, nitroCount: 0 });
+      await expect(page.locator(".race-hud")).toHaveAttribute("data-instrument", channel === "kr-retro-l3" ? "retro" : "classic");
       if (laps === 3) {
         // A slower run can still improve the independent lap record. Its finish
         // counters are visible while the earlier total-time PB retains its details.

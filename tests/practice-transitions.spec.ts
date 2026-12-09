@@ -132,6 +132,13 @@ for (const viewport of [{ width: 1024, height: 768 }, { width: 390, height: 844 
       await openRoom(page);
       const menu = page.locator("#menu-root");
       const room = page.locator('[data-screen="room"]');
+      const kartId = touch ? "cotton6" : "shefferV1";
+      const speedChannel = touch ? "kr-retro-l3" : "cn-s7";
+      if (touch) await room.getByLabel("速度频道").selectOption(speedChannel);
+      await room.locator('[data-menu-action="karts"]').first().click();
+      await page.locator("[data-kart-search]").fill(kartId);
+      await page.locator(`[data-kart-id="${kartId}"]`).click();
+      await page.locator('[data-menu-action="apply"]').click();
       const start = room.locator('[data-menu-action="start"]');
       const pause = page.getByRole("button", { name: "暂停", exact: true });
       const dialog = page.getByRole("dialog", { name: "菜单", exact: true });
@@ -142,9 +149,12 @@ for (const viewport of [{ width: 1024, height: 768 }, { width: 390, height: 844 
       const map = page.locator("[data-race-map]");
       const mapToggle = map.locator('[data-hud-action="map"]');
       const mute = page.locator('[data-hud-action="mute"]');
+      const hud = page.locator(".race-hud");
       if (touch) await start.tap();
       else await start.click();
       await waitForPhase(page, "racing");
+      await expect(hud).toHaveAttribute("data-instrument", touch ? "retro" : "v1");
+      await expect(hud.locator("[data-item-slot]:visible")).toHaveCount(touch ? 2 : 3);
       await page.keyboard.down("ArrowUp");
       await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 7);
       await page.keyboard.up("ArrowUp");
@@ -220,13 +230,15 @@ for (const viewport of [{ width: 1024, height: 768 }, { width: 390, height: 844 
         await page.keyboard.press("Enter");
       }
       await waitForPhase(page, "countdown");
+      await expect(hud).toHaveAttribute("data-instrument", touch ? "retro" : "v1");
+      await expect(hud.locator("[data-item-slot]:visible")).toHaveCount(touch ? 2 : 3);
       await expect(mapToggle).toBeDisabled();
       await page.keyboard.press("F5");
       await page.keyboard.press("m");
       await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
       await expect(mute).toHaveAttribute("aria-label", "静音");
       expect(await page.evaluate(() => (window as any).kartGame.snapshot())).toMatchObject({
-        track: paused.track, kart: paused.kart, speedChannel: paused.speedChannel, time: 0, lap: 0, totalLaps: 2,
+        track: paused.track, kart: kartId, speedChannel, time: 0, lap: 0, totalLaps: 2,
       });
       expect(routeRequests).toBe(1);
       await expect(dialog).toBeHidden();

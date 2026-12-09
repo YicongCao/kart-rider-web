@@ -525,6 +525,8 @@ export class Game {
       kartId: this.currentKart?.id ?? null,
       nitroCapacity: this.currentTuning.tuning.n2oCapacity,
       targetLaps: this.lapRule.laps,
+      tachometerName: this.kartView.meta?.parameters?.TachometerName,
+      speedChannel: this.selectedSpeedChannelId,
     });
     this.hud.setMuted(this.audio.isMuted());
     this.kartView.resetTrail();

@@ -4,7 +4,7 @@
     "width": 1024,
     "height": 768
   },
-  "purpose": "Local source evidence for a visually distinct Web racing HUD.",
+  "purpose": "Native CN HUD controls, glyph sheets, gauge layers and placements used for the Web time trial.",
   "archives": {
     "gui_00000.rho5": {
       "bytes": 25203712,

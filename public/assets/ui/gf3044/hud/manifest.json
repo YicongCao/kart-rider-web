@@ -1,0 +1,275 @@
+{
+  "source": "GF3044 CN Classic",
+  "packages": {
+    "stage_00000.rho5": [
+      {
+        "entry": "stage/speedIndiGame/tachometer.bml",
+        "sha256": "4897b62d695c13c745f59dc096b761631688699e379ccbb8f44dac659d9778d3"
+      },
+      {
+        "entry": "stage/speedIndiGame/boostGauge.bml",
+        "sha256": "d4d88812d4be54a7c02f9f29c6b0f6e1c8116a427a788b54807dc90c8d7be819"
+      },
+      {
+        "entry": "stage/speedIndiGame/rankBoard.bml",
+        "sha256": "a2ecef7f6bb76c494005d55d02baf210b11d43af8f69c1ae3f321065ad14fc99"
+      },
+      {
+        "entry": "stage/speedIndiGame/ranklist_mySpot.bml",
+        "sha256": "f5ec7c0b740c41bc8ea9cc2972e5977e5e3a966a6fa1374ef6f1ea9c3edca847"
+      },
+      {
+        "entry": "stage/speedIndiGame/timeInfo.bml",
+        "sha256": "c15ac35c157d6e560aa51c63e03adc3e91346201a3b5f4d5e2c5b42f20ca5048"
+      },
+      {
+        "entry": "stage/speedIndiGame/screenui.bml",
+        "sha256": "b858f3a6494b7014d9572664d6b3d594f6f1cb55ef5a17955d2e67cf2267b8e7"
+      },
+      {
+        "entry": "stage/timeAttack/mq_window@cn.bml",
+        "sha256": "82dba9db806792e0bc19c069e0f9fae8bc94f18225a5d7c8cbd4c24aeaa042f1"
+      },
+      {
+        "entry": "stage/speedIndiGame/action2d@cn.bml",
+        "sha256": "8b02827f587020cae2b7e6e13b686fe4a35d02b61766fcc3a231feeb24c36423"
+      },
+      {
+        "entry": "stage/speedIndiGame/tacho.png",
+        "sha256": "0abd8caa356b4ce4e78d2a2bf965aa45b3ad74931682b806415316c5613516fb",
+        "output": "tacho.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/tacho_light.png",
+        "sha256": "efbc9d4ba6e59325dabd86f14004ec3c4bf40d962038f5c63f092445b16f78d1",
+        "output": "tacho_light.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/속도_num.png",
+        "sha256": "55fab9f34720b973f924064eaa5a112f313e7fa48d8eb64a5ae30747ccf0ac6a",
+        "output": "speed_num.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/bgp_01.png",
+        "sha256": "f0da2797516b166a3bb13bfd5051dc1dfb63bd123f4b196f4f84a675da4d29c5",
+        "output": "bgp_01.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/bgp_02.png",
+        "sha256": "869c243cf28cfa50c5d80d46bdd8006e98d89e7ba2806eb4ef3e2f0b3ac73efa",
+        "output": "bgp_02.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/big_num.png",
+        "sha256": "3de4eda4eac5d1838b2185959ae7b722716b3c52eaeff386eaa24c481d4f2633",
+        "output": "big_num.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/small_num.png",
+        "sha256": "1fa9641bf21508e53fdaca1037360cbeb1958f9ae220415c5383e5af67966799",
+        "output": "small_num.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/st.png",
+        "sha256": "c5d407c205d7d96776ee8b56784c1d1ccd90601591546f75a1997065b503d714",
+        "output": "st.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/diagonal.png",
+        "sha256": "b0aa762f3ff74b0c0bf385eb9c160f49960f72c44a32bcd7ab640e1bacbe44d2",
+        "output": "diagonal.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/laptime_line.png",
+        "sha256": "974c4e59133b308de0d1140ec77df76a0bde5ff72fc0141ebba327de8c8571df",
+        "output": "laptime_line.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/내순위표시.png",
+        "sha256": "f8619a6c6ee168dbc20f7a7f6697042a2a3b933970ec4d04864ebfabca2ba314",
+        "output": "rank_self_bg.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/rank_slot_observer.png",
+        "sha256": "da05915e4763a74d7f6eefaae17ec0b63951aca4c9cb41e73db720e66819e031",
+        "output": "rank_slot_frame.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/rank_slot_observer2.png",
+        "sha256": "63972cb39ecbbedaf6c5ac5e9f081c29a5dbea9d79e810baccc5ca7b4d9ffc61",
+        "output": "rank_slot_fill.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/digit_rank_basic.png",
+        "sha256": "2be81ac1410446550ed69a7a05e2862ca4649736bac219beff2414fcc3a2dbd6",
+        "output": "digit_rank_basic.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/laptime_time@cn.png",
+        "sha256": "abdc5326d41fff1550ceea18df2b06b3b4340b10c5e0e5cdc7467221440a6efb",
+        "output": "laptime_time.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/laptime_best@cn.png",
+        "sha256": "3afed3e8dd7b0cf712775b1026251845304177c724d23a0f878b1a6d590c88e0",
+        "output": "laptime_best.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/laptime_lap@cn.png",
+        "sha256": "fcd4549c017cf8085c73d7e38863f3503fa28172f9d3b4ed35f0a043b8ef4451",
+        "output": "laptime_lap.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/time_num.png",
+        "sha256": "09737a3bfb2bdbac5d8cc42c2e02fff96822497db50d2b09d61c46e95310d94b",
+        "output": "time_num.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/n2o_solo.png",
+        "sha256": "d8929d9855ab9990bb253e5c59ea6059a77d2236e2fe74bab13d173614dc7b96",
+        "output": "n2o_solo.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/n2o_solo_bar.png",
+        "sha256": "4017136a9fe6cf20d9127959f9f6f1251cd87d4bb826c193ab319ffc8392b42c",
+        "output": "n2o_solo_bar.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/n2o_solo_full.png",
+        "sha256": "3931895852a30a333c00cf6c609fa3dcb0247cf6228035292832aa70632c4e12",
+        "output": "n2o_solo_full.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/n2o_solo_marker.png",
+        "sha256": "bad781cda1329c3ed0dd06d043d08b50a54ff50c678a4df72f66a9307c8e3d0d",
+        "output": "n2o_solo_marker.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/미니맵빨강자신.png",
+        "sha256": "5a89bd0a1bba2595699dffae4ed9d8a182de3b6d9b2810b6e7d8d8bae8a0c10c",
+        "output": "minimap_arrow_self.png"
+      },
+      {
+        "entry": "stage/timeAttack/timeAttack_ingame_infoBoxBG.png",
+        "sha256": "a82b3b6ce1ca0a471ca581da594b7c2aa0d2115493830829c96b5ab6ba94f818",
+        "output": "timeattack_infobox_bg.png"
+      }
+    ],
+    "item_00000.rho5": [
+      {
+        "entry": "item/slot/slot_frameResource.bml",
+        "sha256": "6cce4a2c279821f1ee7cba7e99ee83693884fd1ff0986198ec84d39977873521"
+      },
+      {
+        "entry": "item/slot/slot.png",
+        "sha256": "c20902f058bfedf16a5bcc9927017d68a7b3b247f61fe669e8647673c85c99f8",
+        "output": "slot.png"
+      },
+      {
+        "entry": "item/slot/item6.png",
+        "sha256": "fb0c0d4e9c25a4d07fec5540c80cf84c614a445d62f102f7f2420c26d23e9b34",
+        "output": "item6.png"
+      },
+      {
+        "entry": "item/slot/slot_v1.png",
+        "sha256": "a23dae9251d7de6a743652451bfc4a42dd386755c5055581dd367131499497ad",
+        "output": "slot_v1.png"
+      }
+    ],
+    "gui_00000.rho5": [
+      {
+        "entry": "gui/font/font@cn.bml",
+        "sha256": "52e80b3f72d5e3af0ecb74028f139112845f7949d09a34bb29837639fcced31a"
+      },
+      {
+        "entry": "gui/tachometer/v1_exceed/tacho.bml",
+        "sha256": "40482e0d86f6a45a9866da9d8f5a60830b785dbcecfd0b3bf496a95db6003ac5"
+      },
+      {
+        "entry": "gui/tachometer/v1_exceed/tacho_v1_baseBG_1.png",
+        "sha256": "8b3c245923cdcc597e720ef8c98bfebeeaa206d3cb2cdc90a4fcd9072e9fd8ff",
+        "output": "tacho_v1_baseBG_1.png"
+      },
+      {
+        "entry": "gui/tachometer/v1_exceed/tacho_v1_number_1.png",
+        "sha256": "d02c0fe0ca2ae7ba793ac8fa422be9fabc7bfc9c4b2f6ea79724590d6e9c5fb9",
+        "output": "tacho_v1_number_1.png"
+      },
+      {
+        "entry": "gui/tachometer/v1_exceed/tacho_v1_number_2.png",
+        "sha256": "6df9d2c097c98e5be58bfc95ac83a644c9eb5761dedbe1d2bd0d46bbf5d98564",
+        "output": "tacho_v1_number_2.png"
+      },
+      {
+        "entry": "gui/tachometer/v1_exceed/tacho_v1_icon_Auto_1.png",
+        "sha256": "e7d885e5366a7795877da2ea08ed091e09cb2aab7162894bca2d46a85a628af3",
+        "output": "tacho_v1_icon_Auto_1.png"
+      },
+      {
+        "entry": "gui/tachometer/v1_exceed/tacho_v1_icon_boost_01.png",
+        "sha256": "5b4b1f23f327c536acd2fca68cecc01461914fcea35666bb6dd596434e404ef9",
+        "output": "tacho_v1_icon_boost_01.png"
+      },
+      {
+        "entry": "gui/tachometer/v1_exceed/tacho_v1_icon_boost_02.png",
+        "sha256": "1498f39bf284fc63c3afcff6108e5590834c6f386b420f036adbd3d4f013e15a",
+        "output": "tacho_v1_icon_boost_02.png"
+      },
+      {
+        "entry": "gui/tachometer/v1_exceed/tacho_v1_icon_draft_1.png",
+        "sha256": "a2f3c618e0632a2f41fc998481837e6a0617a5cef8245fc407c7b870504b5b03",
+        "output": "tacho_v1_icon_draft_1.png"
+      },
+      {
+        "entry": "gui/tachometer/v1_exceed/tacho_v1_crushBG_1.png",
+        "sha256": "f83d805c016943fbf80f3d38954d3c64e27e3899d12d5f06cfb513b2d027ee9b",
+        "output": "tacho_v1_crushBG_1.png"
+      },
+      {
+        "entry": "gui/tachometer/v1_exceed/tacho_v1_soloBoosterBG.png",
+        "sha256": "d03c3c37cc12d18f6f08b5a512ae192a5fac994203e1b49dba3e272a69b0819a",
+        "output": "tacho_v1_soloBoosterBG.png"
+      },
+      {
+        "entry": "gui/tachometer/v1_exceed/tacho_v1_soloBooster_1.png",
+        "sha256": "1ae7fd37b4f4d9ab65885e06e3d2a864d66c6672fb95cf0badbba96fdebc0650",
+        "output": "tacho_v1_soloBooster_1.png"
+      },
+      {
+        "entry": "gui/tachometer/v1_exceed/tacho_v1_soloBooster_2.png",
+        "sha256": "f094baed84d092a99e70a62b8b97e6662e59d01c19d7fe07efe9d6d0e56f58ea",
+        "output": "tacho_v1_soloBooster_2.png"
+      },
+      {
+        "entry": "gui/tachometer/v1_exceed/taho_v1_soloMarker.png",
+        "sha256": "74631b682a88198c35d5ff37f652fd5124b333c46afaaccbef35c934aea893f8",
+        "output": "taho_v1_soloMarker.png"
+      },
+      {
+        "entry": "gui/tachometer/v1_exceed/tacho_v1_exeedBoosterBG.png",
+        "sha256": "d6db59cd52b11c8f1fe2ee265dfd932eefcd0caa231d2b247d98db1883e968da",
+        "output": "tacho_v1_exeedBoosterBG.png"
+      },
+      {
+        "entry": "gui/tachometer/v1_exceed/tacho_v1_exeedIcon_1.png",
+        "sha256": "ea62eb1b63436732925d18290b23513f71339f9aa0911ed8762d2779a50ee7c7",
+        "output": "tacho_v1_exeedIcon_1.png"
+      },
+      {
+        "entry": "gui/tachometer/v1_exceed/tacho_v1_keyX_1.png",
+        "sha256": "a66f226d969b944edb106b4d8726ea107a4eb2228c36c4b0921d348c886e52dc",
+        "output": "tacho_v1_keyX_1.png"
+      },
+      {
+        "entry": "gui/tachometer/v1_exceed/tacho_v1_keySpace_1.png",
+        "sha256": "410209f63f5122a4a4c610441bb8297632c1097cdeb5988c5b1986019be01a52",
+        "output": "tacho_v1_keySpace_1.png"
+      },
+      {
+        "entry": "gui/tachometer/v1_exceed/taho_v1_exeedMarker.png",
+        "sha256": "42968564a06d7c704b5b0c44d1491eff4d5f7f85e1f9d146a4004541e9bb0f22",
+        "output": "taho_v1_exeedMarker.png"
+      }
+    ]
+  }
+}

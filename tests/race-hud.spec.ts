@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer } from "vite";
+import { createServer, type ViteDevServer } from "vite";
 
 function chromeExecutable() {
   return [
@@ -64,32 +64,42 @@ async function saveShot(page: Page, testInfo: { attach: (name: string, options: 
   }
 }
 
-test("kart-specific telemetry, three minimap positions, and practice results", async ({}, testInfo) => {
-  test.setTimeout(180_000);
-  const vite = await createServer({ logLevel: "silent", server: { host: "127.0.0.1", port: 5194, hmr: false } });
-  let browser: Browser | undefined;
-  try {
-    await vite.listen();
-    browser = await chromium.launch({ executablePath: chromeExecutable(), args: ["--ignore-gpu-blocklist"] });
-    const baseUrl = vite.resolvedUrls!.local[0];
+let vite: ViteDevServer;
+let browser: Browser;
 
-    const viewports = [
-      { width: 1024, height: 768, mobile: false, kartId: "cotton6", trackId: "village" },
-      { width: 1280, height: 720, mobile: false, kartId: "shefferV1", trackId: "village_I04" },
-      { width: 390, height: 844, mobile: true, kartId: "cotton6", trackId: "village" },
-    ];
+test.beforeAll(async () => {
+  vite = await createServer({ logLevel: "silent", server: { host: "127.0.0.1", port: 5194, hmr: false } });
+  await vite.listen();
+  browser = await chromium.launch({ executablePath: chromeExecutable(), args: ["--ignore-gpu-blocklist"] });
+});
 
-    for (const viewport of viewports) {
-      const page = await browser.newPage({
-        viewport: { width: viewport.width, height: viewport.height },
-        hasTouch: viewport.mobile,
-        reducedMotion: "no-preference",
-      });
+test.afterAll(async () => {
+  test.setTimeout(60_000);
+  await browser?.close();
+  await vite?.close();
+});
+
+const viewports = [
+  { width: 1024, height: 768, mobile: false, kartId: "cotton6", trackId: "village" },
+  { width: 1270, height: 720, mobile: false, kartId: "shefferV1", trackId: "village_I04" },
+  { width: 390, height: 844, mobile: true, kartId: "cotton6", trackId: "village" },
+  { width: 390, height: 844, mobile: true, kartId: "shefferV1", trackId: "village_I04" },
+];
+
+for (const viewport of viewports) {
+  test(`kart HUD, minimap and practice results at ${viewport.width}×${viewport.height} with ${viewport.kartId}`, async ({}, testInfo) => {
+    test.setTimeout(120_000);
+    const page = await browser.newPage({
+      viewport: { width: viewport.width, height: viewport.height },
+      hasTouch: viewport.mobile,
+      reducedMotion: "no-preference",
+    });
+    try {
       page.setDefaultTimeout(15_000);
-      await enterRace(page, baseUrl, viewport.kartId, viewport.trackId);
+      await enterRace(page, vite.resolvedUrls!.local[0], viewport.kartId, viewport.trackId);
 
       const v1 = viewport.kartId === "shefferV1";
-      const view = `${viewport.width}x${viewport.height}`;
+      const view = `${viewport.width}x${viewport.height}-${v1 ? "v1" : "sr"}`;
       const gridCard = page.locator("[data-grid-preview]");
       const speedometer = page.locator("[data-tacho]");
       const speed = page.locator("[data-speed]");
@@ -102,6 +112,7 @@ test("kart-specific telemetry, three minimap positions, and practice results", a
       const mute = page.locator('[data-hud-action="mute"]');
       await expect(page.locator(".race-hud")).toHaveAttribute("data-instrument", v1 ? "v1" : "classic");
       await expect(slot).toHaveCount(v1 ? 3 : 2);
+      await expect(slot.first()).toHaveCSS("background-image", v1 ? /\/slot_v1\.png/ : /\/slot\.png/);
       await expect(lap).toHaveText("1");
       await expect(lapTarget).toHaveText(String(targetLaps));
       await expect(gridCard).toBeVisible();
@@ -112,7 +123,7 @@ test("kart-specific telemetry, three minimap positions, and practice results", a
       const previewBox = await mustBox(gridCard);
       expect(previewBox.x).toBeGreaterThan(viewport.width / 2);
       expect(previewBox.y + previewBox.height).toBeLessThanOrEqual(viewport.height);
-      await saveShot(page, testInfo, `${view}-grid-${v1 ? "v1" : "sr"}`);
+      await saveShot(page, testInfo, `${view}-grid`);
 
       const countdownLayer = page.locator("[data-countdown-layer]");
       await expect(countdownLayer).toHaveRole("status");
@@ -142,8 +153,10 @@ test("kart-specific telemetry, three minimap positions, and practice results", a
       await expect(gridCard).toBeHidden();
       await expect(countdownLayer).toBeHidden();
       await expect(mapToggle).toBeEnabled();
+      await expect(speedometer.locator(".race-tacho-dial")).toBeHidden();
 
       const slotsBox = await mustBox(page.locator(".race-slots"));
+      const standingBox = await mustBox(page.locator(".race-standing"));
       const scoreBox = await mustBox(page.locator(".race-score"));
       const mapBox = await mustBox(page.locator("[data-race-map]"));
       const nitroBox = await mustBox(page.locator("[data-nitro-shell]"));
@@ -197,13 +210,15 @@ test("kart-specific telemetry, three minimap positions, and practice results", a
           expect(await mustBox(page.locator(".race-score"))).toEqual(scoreBox);
           expect(frame.x).toBeGreaterThanOrEqual(0);
           expect(frame.x + frame.width).toBeLessThanOrEqual(viewport.width);
-          expect(overlaps(await mustBox(map), tachoBox)).toBe(false);
+          const currentMapBox = await mustBox(map);
+          expect(overlaps(currentMapBox, tachoBox)).toBe(false);
+          expect(overlaps(currentMapBox, standingBox)).toBe(false);
           if (anchor === "inner-left") expect(frame.x).toBeLessThan(initialMapBox.x);
           if (anchor === "outer-right") expect(frame.x).toBeGreaterThan(initialMapBox.x);
           if (viewport.width === 1024 && viewport.height === 768) {
             expect(frame).toEqual({ x, y, width: 180, height: 180 });
-            if (cycle === 0) await saveShot(page, testInfo, `${view}-sr-map-${anchor}`);
           }
+          if (cycle === 0) await saveShot(page, testInfo, `${view}-map-${anchor}`);
         }
       }
 
@@ -291,23 +306,34 @@ test("kart-specific telemetry, three minimap positions, and practice results", a
 
       const scale = page.locator("[data-speed-scale]");
       if (v1) await expect(scale).toBeHidden();
-      else await expect(scale).toBeVisible();
-      for (const [sample, segments] of [[0, 0], [5, 0], [79, 3], [149, 7], [193, 9], [200, 10], [242, 12], [40, 2]] as const) {
+      else {
+        await expect(scale).toBeVisible();
+        await expect(scale.locator("i")).toHaveCount(19);
+        await expect(scale.locator("i").first()).toHaveCSS("background-image", /\/tacho_light\.png/);
+      }
+      for (const [sample, segments] of [[0, 0], [5, 0], [79, 4], [149, 8], [193, 10], [200, 10], [242, 13], [350, 19], [40, 2]] as const) {
         await page.evaluate((kmh) => (window as any).__kartDebug.game.hud.setSpeed(kmh), sample);
-        await expect(speed).toHaveText(String(sample).padStart(v1 ? 1 : 3, "0"));
+        const digits = String(sample).padStart(v1 ? 1 : 3, "0");
+        await expect(speed).toHaveText(digits);
+        const cells = speed.locator("i");
+        await expect(cells).toHaveCount(digits.length);
+        if (sample === 0 || sample === 149) {
+          await expect(cells.first()).toHaveCSS("background-image", v1 ? /\/tacho_v1_number_1\.png/ : /\/speed_num\.png/);
+          const indices = await cells.evaluateAll(glyphs => glyphs.map(glyph => glyph.getAttribute("data-index")));
+          const alphabet = v1 ? "1234567890" : "0123456789";
+          expect(indices).toEqual(Array.from(digits, digit => String(alphabet.indexOf(digit))));
+        }
         if (!v1) await expect(scale.locator(".is-lit")).toHaveCount(segments);
-        if (sample === 0 && !viewport.mobile) {
-          if (v1) await page.setViewportSize({ width: 1024, height: 768 });
+        if (sample === 0) {
           await page.evaluate((laps) => {
             const hud = (window as any).__kartDebug.game.hud;
             hud.setBoost(false);
             hud.setGauge(0, 0);
             hud.setLap(1, laps);
           }, targetLaps);
-          await saveShot(page, testInfo, `1024x768-${v1 ? "v1" : "sr"}-parking`);
-          if (v1) await page.setViewportSize({ width: viewport.width, height: viewport.height });
-        } else if (sample === 149 && !viewport.mobile) {
-          await saveShot(page, testInfo, `${view}-${v1 ? "v1" : "sr"}-149`);
+          await saveShot(page, testInfo, `${view}-parking`);
+        } else if (sample === 149) {
+          await saveShot(page, testInfo, `${view}-149`);
         }
       }
 
@@ -322,7 +348,11 @@ test("kart-specific telemetry, three minimap positions, and practice results", a
       await expect(lapTarget).toHaveText(String(targetLaps));
       await expect(page.getByRole("meter", { name: "漂移集气" })).toHaveAttribute("aria-valuenow", "72");
       await expect(speedometer).toHaveCSS("pointer-events", "none");
-      await expect(speedometer).toHaveCSS("border-top-color", "rgb(133, 221, 251)");
+      if (!v1 && viewport.width === 1024) {
+        const digit = await mustBox(speed.locator("i").first());
+        expect([digit.x, digit.y, digit.width, digit.height]).toEqual([854, 680, 38, 44]);
+        expect((await mustBox(speed.locator("i").nth(1))).x - digit.x).toBe(34);
+      }
       await expect(map).toHaveAttribute("data-map-anchor", "inner-left");
       await saveShot(page, testInfo, `${view}-racing-hud`);
 
@@ -366,7 +396,7 @@ test("kart-specific telemetry, three minimap positions, and practice results", a
       expect(finalLapBox.x + finalLapBox.width).toBeLessThan(viewport.width);
       const centerY = (finalLapBox.y + finalLapBox.height / 2) / viewport.height;
       expect(Math.abs(centerY - 0.30)).toBeLessThanOrEqual(0.03);
-      await saveShot(page, testInfo, `${viewport.width}x${viewport.height}-final-lap`);
+      await saveShot(page, testInfo, `${view}-final-lap`);
       // Confirm ~1.1s auto-hide
       await expect(callout).toBeHidden({ timeout: 2000 });
 
@@ -384,7 +414,7 @@ test("kart-specific telemetry, three minimap positions, and practice results", a
       const finishImg = callout.locator("img.race-callout-art");
       await expect(finishImg).toBeVisible();
       await expect(finishImg).toHaveAttribute("src", "/assets/ui/race/callouts/slices/finish.png");
-      await saveShot(page, testInfo, `${viewport.width}x${viewport.height}-finish`);
+      await saveShot(page, testInfo, `${view}-finish`);
 
       await page.evaluate(() => (window as any).__kartDebug.game.hud.hideFinishCallout());
       await expect(callout).toBeHidden();
@@ -417,7 +447,7 @@ test("kart-specific telemetry, three minimap positions, and practice results", a
       expect(await mustBox(glyph)).toMatchObject({ width: 15, height: 17 });
       await expect(glyph).toHaveCSS("background-image", /race-dialogs\/time-digits\.png/);
       await expect(times.locator("button")).toHaveCount(0);
-      await saveShot(page, testInfo, `${viewport.width}x${viewport.height}-finish-newrecord`);
+      await saveShot(page, testInfo, `${view}-finish-newrecord`);
 
       const normalResult = { ...recordResult, totalTime: 128_340, collisionCount: 0, isRecord: false };
       await page.evaluate((result) => (window as any).__kartDebug.game.hud.showFinishTimes(result), normalResult);
@@ -427,7 +457,7 @@ test("kart-specific telemetry, three minimap positions, and practice results", a
       await expect(times.getByRole("status")).toHaveText(
         "比赛时间 02:08:34，最佳单圈栏显示整场最佳纪录 01:46:41，撞击 0 次，氮气使用 0 次",
       );
-      await saveShot(page, testInfo, `${viewport.width}x${viewport.height}-finish-normal`);
+      await saveShot(page, testInfo, `${view}-finish-normal`);
 
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.evaluate((result) => (window as any).__kartDebug.game.hud.showFinishTimes(result), recordResult);
@@ -442,6 +472,8 @@ test("kart-specific telemetry, three minimap positions, and practice results", a
           kartId: game.currentKart.id,
           nitroCapacity: game.currentTuning.tuning.n2oCapacity,
           targetLaps: laps,
+          tachometerName: game.kartView.meta?.parameters?.TachometerName,
+          speedChannel: game.currentTuning.channelId,
         });
         game.hud.setGridPreview(false);
       }, targetLaps);
@@ -461,11 +493,8 @@ test("kart-specific telemetry, three minimap positions, and practice results", a
       await expect(page.locator("[data-finish-stage]")).toBeHidden();
       await expect(page.locator(".hud")).toBeHidden();
 
-      await page.evaluate(() => (window as any).kartGame.quit());
+    } finally {
       await page.close();
     }
-  } finally {
-    await browser?.close();
-    await vite.close();
-  }
-});
+  });
+}
