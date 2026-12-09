@@ -43,7 +43,10 @@ def unpack(data, cache, stem):
 
 
 def track_table(path):
-    data = path.read_bytes()
+    return parse_track_table(path.read_bytes(), path.name)
+
+
+def parse_track_table(data, name):
     pos = 0
 
     def word():
@@ -74,7 +77,7 @@ def track_table(path):
 
     node()
     if pos != len(data):
-        raise ValueError(f'{path.name}: trailing bytes')
+        raise ValueError(f'{name}: trailing bytes')
     return rows
 
 

@@ -164,12 +164,16 @@ def ok(name_lower: str):
 def read_header(raw: bytes, name: str, region: str = 'CN'):
     name_l = name.lower()
     h_off, t_off = ok(name_l)
+    if len(raw) < t_off:
+        raise ValueError(f'{name}: truncated archive header')
     head = uk(raw[h_off:h_off + 9], ak(name_l, RU[region]))
     checksum = int.from_bytes(head[0:4], 'little')
     version = head[4]
     file_count = int.from_bytes(head[5:9], 'little')
-    assert version == 2, f'{name}: version {version}'
-    assert checksum == (version + file_count) & M32, f'{name}: header checksum mismatch'
+    if version != 2:
+        raise ValueError(f'{name}: version {version}')
+    if checksum != (version + file_count) & M32:
+        raise ValueError(f'{name}: header checksum mismatch')
     return file_count, t_off
 
 
@@ -177,7 +181,11 @@ def parse_table(table: bytes, file_count: int):
     entries = []
     pos = 0
     for _ in range(file_count):
+        if pos + 4 > len(table):
+            raise EOFError('truncated RHO5 directory entry')
         path_len = int.from_bytes(table[pos:pos + 4], 'little'); pos += 4
+        if pos + path_len * 2 + 36 > len(table):
+            raise EOFError('truncated RHO5 directory entry')
         path = table[pos:pos + path_len * 2].decode('utf-16-le'); pos += path_len * 2
         checksum = int.from_bytes(table[pos:pos + 4], 'little'); pos += 4
         flags = int.from_bytes(table[pos:pos + 4], 'little'); pos += 4
@@ -196,15 +204,17 @@ def parse_table(table: bytes, file_count: int):
 def read_table(raw: bytes, name: str, region: str = 'CN'):
     name_l = name.lower()
     file_count, t_off = read_header(raw, name, region)
-    size = min(len(raw) - t_off, max(0x40 * 0x400, file_count * 0xC0 + 0x400))
+    available = len(raw) - t_off
+    size = min(available, max(0x40 * 0x400, file_count * 0xC0 + 0x400))
     while True:
         table = uk(raw[t_off:t_off + size], ck(name_l, RU[region]))
         try:
             entries, pos = parse_table(table, file_count)
             break
-        except (IndexError, UnicodeDecodeError):
-            size = min(size * 2, len(raw) - t_off)
-            continue
+        except EOFError as error:
+            if size == available:
+                raise ValueError(f'{name}: {error}') from error
+            size = min(size * 2, available)
     data_begin = ((t_off + pos + 0x3FF) // 0x400) * 0x400
     for e in entries:
         e['payloadStart'] = data_begin + e['offsetBlocks'] * 0x400
@@ -212,7 +222,11 @@ def read_table(raw: bytes, name: str, region: str = 'CN'):
 
 
 def extract_payload(raw: bytes, entry: dict, region: str = 'CN') -> bytes:
-    data = raw[entry['payloadStart']:entry['payloadStart'] + entry['compressedSize']]
+    start = entry['payloadStart']
+    end = start + entry['compressedSize']
+    if end > len(raw):
+        raise ValueError(f"{entry['path']}: truncated payload")
+    data = raw[start:end]
     key = lk(entry['md5'], RU[region], entry['path'])
     flags = entry['pipelineFlags']
     if flags & 4:
@@ -222,6 +236,8 @@ def extract_payload(raw: bytes, entry: dict, region: str = 'CN') -> bytes:
         data = uk(data, key)
     if flags & 1:
         data = zlib.decompress(data)
-    assert len(data) == entry['decompressedSize']
-    assert hashlib.md5(data).digest() == entry['md5']
+    if len(data) != entry['decompressedSize']:
+        raise ValueError(f"{entry['path']}: payload size mismatch")
+    if hashlib.md5(data).digest() != entry['md5']:
+        raise ValueError(f"{entry['path']}: payload checksum mismatch")
     return data

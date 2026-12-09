@@ -439,3 +439,32 @@ node scripts/audit-tracks.mjs
 | [`docs/asset-provenance.md`](asset-provenance.md) | 资产来源与导出边界 |
 | [`docs/handling.md`](handling.md) | 漂移/物理证据边界 |
 | [`docs/track-export/manifest.json`](track-export/manifest.json) | 217 图逐项状态 |
+
+## 9. 原生 RHO5 赛道来源审计
+
+[`audit_native_tracks.py`](../scripts/gf3044/audit_native_tracks.py) 以只读方式打开
+指定 GF3044 的 `track_00000.rho5` 至 `track_00003.rho5`。它读取两张原生 BML
+表和 `track/`、`track_/` 的归档目录，可与产品组已有的四份目录 JSON 核对。
+默认审计原生有名 ID 与现有资产清单的差集。`--ids` 可以复核指定原生 ID。
+
+```sh
+python3 -BI scripts/gf3044/audit_native_tracks.py \
+  --archives /path/to/gf3044-ui/archives \
+  --inventory /path/to/gf3044-ui/inventory \
+  --ids village_R14 castle_R02 village_I15
+```
+
+[来源审计报告](track-export/native-source-audit.json) 的 `tracks` 键是逻辑 ID。
+`sourceId` 取自 `track@zz.bml` 的 `folder`，缺省为逻辑 ID。`gameType` 和
+`laps` 取自同一张表，`null` 表示字段缺失。归档和配置表有 SHA-256。图件条目
+记录包内路径、原始长度和目录表给出的 MD5。
+
+`scene_checked` 表示主场景和天空通过负载校验与严格 EOF，且审计未发现所查的
+源文件或配置缺项。`source_issue` 的 `reasons` 记录具体问题，例如未知 class
+stamp、缺少 `ToRoad` 或原 `course` 声明独立终点。`blocked` 和
+`unsupported_mode` 记录原生封锁和非圈赛模式。`startDummies` 是原始对象名，
+用于定位证据。闭环连续性、碰撞、菜单发车和计圈仍需单独验证。
+
+首批 `village_R14`、`castle_R02` 和 `village_I15` 的 `sourceId` 均与逻辑 ID
+相同，原生圈数依次为 2、2、3。产品组 `original/03` 和 `original/19` 记录了
+`village_I15` 在原机练习选图列表可见。
