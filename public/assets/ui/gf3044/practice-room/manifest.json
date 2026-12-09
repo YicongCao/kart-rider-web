@@ -1,0 +1,178 @@
+{
+  "client": "GF3044 CN",
+  "packages": {
+    "stage_00000.rho5": [
+      {
+        "entry": "stage/timeAttackReady/stage.bml",
+        "sha256": "60d544abd2946dbbb72783974fe704f9870841d991201436bfbdacf2670fa7da"
+      },
+      {
+        "entry": "stage/timeAttackReady/mq_window@cn.bml",
+        "sha256": "7b5315554e3fc4cc3c848d9762150c58b3dd777a7d769b6b8605459ab65d40d2"
+      },
+      {
+        "entry": "stage/timeAttackReady/trainingMissionTemplate.bml",
+        "sha256": "e0bafdccdb1a49af5ef40175ab3d3551d5e7dbef03da47bbe440cd4df44145c4"
+      },
+      {
+        "entry": "stage/timeAttackReady/stage_stringBag.bml",
+        "sha256": "da231d387cc2973af2b1183b5e81bea21abbdcae46bf4b3f315b9d226b590378"
+      },
+      {
+        "entry": "stage/timeAttackReady/timeAttack_main_bg.png",
+        "sha256": "694f6d4549c4875a1902cf7e73788b77c822f14fea6c29796640a262fbd52b23",
+        "output": "room-bg.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/timeAttack_main_bgText.png",
+        "sha256": "ea6827f3bef508664fcbfceac59b4858bdeebe4e268dc17602a9d889156467f2",
+        "output": "room-mark.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/timeAttack_main_trackInfoCover1.png",
+        "sha256": "dbbfdbb9b6fad66d1a28f4868a24836ba0b50f2c8689c21138f1aefce9599972",
+        "output": "record-panel.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/timeAttack_main_setupBG1.png",
+        "sha256": "46fcbc71e136d68f23a9be845e5e79454f0cbbea705efaf84d24e537756ef31d",
+        "output": "options-panel.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/timeAttack_main_normalSlotBG.png",
+        "sha256": "1ce3a5a0d7d14536dfb5d2415d416011ed66f141ccda65761f2f6a32c4b473e7",
+        "output": "mission-panel.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/timeAttack_main_normalTitle@cn.png",
+        "sha256": "241a7e61da560e2e039375fbd8913eb45a2caf6f4fb24a527bb073fc69a2c31f",
+        "output": "mission-title.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/timeAttack_main_slotNormalBG.png",
+        "sha256": "5bbc3060825b98841e63c79814da72a9070215ef1276e4a58882fe28b1d5f6fb",
+        "output": "mission-row.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/timeAttack_main_slotGageBar.png",
+        "sha256": "3dae1fdb1f8c38ad86ef936e0c2410e1489d096429565bbb2cc1ddcc32afa544",
+        "output": "mission-bar.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/timeAttack_main_iconMode0.png",
+        "sha256": "2c96a64738aa642d0c3b408835a9ecbb6db6dde9b7d9ddf5e4f96d05d6c1e030",
+        "output": "speed-icon.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/timeAttack_main_iconBooster0.png",
+        "sha256": "435004cf17eba2548d6716889f92bd4a6aa714a7ddcd71942c3afd3f5af86ea7",
+        "output": "booster-icon.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/timeAttack_main_iconGhost1.png",
+        "sha256": "e195897299ac5889f44a3956c0440b80a600b1ea9a70577558f0bbaaf30f9521",
+        "output": "ghost-icon.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/btn_gameStart_1@cn.png",
+        "sha256": "16681588d97d359c565b4c322569bce95566a5ab8614e162b180f16b3463e870",
+        "output": "start-1.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/btn_gameStart_2@cn.png",
+        "sha256": "a8709201858baec1ed1030f569ae488f075832ecb95ae1b8a5a226aef37566e4",
+        "output": "start-2.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/btn_gameStart_3@cn.png",
+        "sha256": "7debeef27949bdf5218336656a4f1669df7629dfabad9defa9668efbb639a6c3",
+        "output": "start-3.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/btn_gameStart_4@cn.png",
+        "sha256": "1e79a9e99f98c20b95feb26551bce9cc17b22928486c6431a5257dabb5c10759",
+        "output": "start-4.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/btn_myItem_1@cn.png",
+        "sha256": "bf991b365e8e202c113bc11b2236f0f1486b6c9181baa0d6f35aac38fc5d6026",
+        "output": "inventory-1.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/btn_myItem_2@cn.png",
+        "sha256": "b793bec94358e33cb893a1e354c4c0cf15b8a582ace39dcd215a79bb5780656e",
+        "output": "inventory-2.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/btn_myItem_3@cn.png",
+        "sha256": "24c026f82e5b86b4c7c20c3cafb7685e1fadb34215a38e9c0031ca7fb00d2b5a",
+        "output": "inventory-3.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/btn_myItem_4@cn.png",
+        "sha256": "69867abf1ab245e903b481f24158497d639afc6412f96ad73561af6aec795e38",
+        "output": "inventory-4.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/btn_myItem_trackSelect_1@cn.png",
+        "sha256": "d84118b4fcb2890b620c6ed519993a5c63eacc663662e19a39f889485c15385b",
+        "output": "tracks-1.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/btn_myItem_trackSelect_2@cn.png",
+        "sha256": "6359f8430029be42863c33ec84d91d1e377df557172f569e6af969068d5901ce",
+        "output": "tracks-2.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/btn_myItem_trackSelect_3@cn.png",
+        "sha256": "2384786e40cb8a7b149926cab5af8430b220a7943d5fae6235a86834aacbeb7d",
+        "output": "tracks-3.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/btn_myItem_trackSelect_4@cn.png",
+        "sha256": "9ae482042a9e3dce46250830bdd20cb873da9bb14a9f14f52e582cc3e92407fa",
+        "output": "tracks-4.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/timeAttack_main_btnOptionLeft_1.png",
+        "sha256": "26f3601c1d755ee4fd57ecdde301c89ccad18a3d2c365c28957e2b316524b7d2",
+        "output": "option-left-1.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/timeAttack_main_btnOptionLeft_2.png",
+        "sha256": "3cc1fc154d2d757d3c0aaec44a583fdcfdf378829f28d8301beaf11df9e9d949",
+        "output": "option-left-2.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/timeAttack_main_btnOptionLeft_3.png",
+        "sha256": "b7dd221a7c1923693b18fc0e49e4627fa53c1b9677b7632100b085c3355a06b0",
+        "output": "option-left-3.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/timeAttack_main_btnOptionLeft_4.png",
+        "sha256": "e7490a2e2739ff83c3ecd84aea4b03c39965cb18d5da076437d23f3cd9dc3011",
+        "output": "option-left-4.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/timeAttack_main_btnOptionRight_1.png",
+        "sha256": "6f456bbde9f2206997a428193a37963a1ec58b1d6941f8d1dc0b360e96ad9d5e",
+        "output": "option-right-1.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/timeAttack_main_btnOptionRight_2.png",
+        "sha256": "78f3c8c0bde906bcbf6cc78643536b836224fbfecb1c493670fa48ddb0c62cd5",
+        "output": "option-right-2.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/timeAttack_main_btnOptionRight_3.png",
+        "sha256": "ca65867a5dc31122352f2761e240c889dbc4b431839ca9fe0934d1d104dc76e4",
+        "output": "option-right-3.png"
+      },
+      {
+        "entry": "stage/timeAttackReady/timeAttack_main_btnOptionRight_4.png",
+        "sha256": "9b953c751038b2a463a61d517e5593303b9471a896de5b16bcdfbce5732dc9de",
+        "output": "option-right-4.png"
+      }
+    ]
+  }
+}
