@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { chromium, type Browser, type Page } from "playwright";
+import type { Page } from "playwright";
 import { expect, test } from "playwright/test";
 import { createServer, type ViteDevServer } from "vite";
 
@@ -12,26 +12,30 @@ const bundledFonts = "**/assets/ui/gf3044/fonts/*.woff2";
 const recordCount = ".trial-records dl > div:nth-child(4) dd";
 const hitCount = "[data-hit-count]";
 
+const executablePath = [
+  process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+].find((path) => path && existsSync(path));
+
 let server: ViteDevServer;
-let browser: Browser;
 let url: string;
 
+test.use({ launchOptions: { executablePath, args: ["--ignore-gpu-blocklist"] } });
+
 test.beforeAll(async () => {
-  server = await createServer({ logLevel: "silent", server: { host: "127.0.0.1", port: 0, hmr: false } });
+  server = await createServer({
+    logLevel: "silent",
+    optimizeDeps: { noDiscovery: true, include: [] },
+    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
+  });
   await server.listen();
   url = server.resolvedUrls!.local[0];
-  const executablePath = [
-    process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
-    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    "/usr/bin/google-chrome",
-    "/usr/bin/chromium",
-  ].find((path) => path && existsSync(path));
-  browser = await chromium.launch({ executablePath, args: ["--ignore-gpu-blocklist"] });
 });
 
 test.afterAll(async () => {
   test.setTimeout(60_000);
-  await browser?.close();
   server?.httpServer?.closeAllConnections();
   await server?.close();
 });
@@ -78,7 +82,7 @@ async function saveShot(page: Page, name: string) {
 }
 
 for (const width of [1024, 390]) {
-  test(`room and live HUD render the supplied bitmap face at ${width}px`, async () => {
+  test(`room and live HUD render the supplied bitmap face at ${width}px`, async ({ browser }) => {
     test.setTimeout(90_000);
     const mobile = width === 390;
     const page = await browser.newPage({
@@ -139,7 +143,7 @@ for (const width of [1024, 390]) {
   });
 }
 
-test("missing or invalid font files keep the original HTML text visible", async () => {
+test("missing or invalid font files keep the original HTML text visible", async ({ browser }) => {
   for (const state of ["absent", "bad-file"] as const) {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     const fontRequests = new Set<string>();
@@ -172,7 +176,7 @@ test("missing or invalid font files keep the original HTML text visible", async 
   }
 });
 
-test("the repository font loads when no local override is installed", async () => {
+test("the repository font loads when no local override is installed", async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   const fontRequests = new Set<string>();
   page.on("response", (response) => {
@@ -190,7 +194,7 @@ test("the repository font loads when no local override is installed", async () =
   }
 });
 
-test("the published CN bitmap fonts render race labels and records without a local installation", async () => {
+test("the published CN bitmap fonts render race labels and records without a local installation", async ({ browser }) => {
   test.setTimeout(60_000);
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   try {
