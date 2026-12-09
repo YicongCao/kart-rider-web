@@ -6,13 +6,37 @@ import { formatTime } from "../util/format";
 export const GRID_SIGNALS = ["开始", "1", "2", "3"] as const;
 
 const RACE_CALLOUTS = {
-  "last-lap": { text: "最后一圈", duration: 1750 },
-  finish: { text: "完成", duration: null },
+  "last-lap": {
+    text: "最后一圈",
+    duration: 1100,
+    exitLeadMs: 260,
+    src: "/assets/ui/race/callouts/slices/finallap.png",
+    width: 363,
+    height: 95,
+  },
+  finish: {
+    text: "完成",
+    duration: null,
+    exitLeadMs: 0,
+    src: "/assets/ui/race/callouts/slices/finish.png",
+    width: 210,
+    height: 110,
+  },
 } as const;
+
+const NEW_RECORD_ART = {
+  src: "/assets/ui/race/callouts/slices/newrecord.png",
+  width: 297,
+  height: 109,
+} as const;
+
+const TACHO_MAX_KMH = 360;
+const TACHO_MIN_ANGLE = -180;
+const TACHO_SWEEP_DEG = 270;
 
 type RaceCallout = keyof typeof RACE_CALLOUTS;
 
-interface HudActions {
+export interface HudActions {
   onPause: () => void;
   onResume: () => void;
   onRestart: () => void;
@@ -20,6 +44,7 @@ interface HudActions {
   onRetry: () => void;
   onToggleMute: () => boolean;
   onFullscreen: () => void;
+  onSkipFinish?: () => void;
 }
 
 export interface RaceResult {
@@ -59,17 +84,46 @@ function setArtTime(element: HTMLElement | null, text: string) {
   element.dataset.value = text;
 }
 
+function speedometerAngle(kilometersPerHour: number) {
+  const clamped = Math.max(0, Math.min(TACHO_MAX_KMH, kilometersPerHour));
+  return TACHO_MIN_ANGLE + (clamped / TACHO_MAX_KMH) * TACHO_SWEEP_DEG;
+}
+
+function buildDialTicks() {
+  const ticks: string[] = [];
+  for (let kmh = 0; kmh <= TACHO_MAX_KMH; kmh += 15) {
+    const major = kmh % 60 === 0;
+    const medium = !major && kmh % 30 === 0;
+    const angle = speedometerAngle(kmh);
+    const radians = (angle * Math.PI) / 180;
+    const outer = 58;
+    const inner = major ? 50 : medium ? 52.5 : 54.5;
+    const x1 = (80 + Math.sin(radians) * inner).toFixed(1);
+    const y1 = (80 - Math.cos(radians) * inner).toFixed(1);
+    const x2 = (80 + Math.sin(radians) * outer).toFixed(1);
+    const y2 = (80 - Math.cos(radians) * outer).toFixed(1);
+    const cls = kmh >= 300 ? "tacho-tick is-red" : major ? "tacho-tick is-major" : "tacho-tick";
+    ticks.push(`<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" />`);
+  }
+  return ticks.join("");
+}
+
+const DIAL_TICKS_SVG = buildDialTicks();
+
 export class Hud {
   private root: HTMLElement;
   private actions: HudActions;
   private noticeTimer = 0;
   private calloutTimer = 0;
+  private calloutExitTimer = 0;
   private nitroAnimations: Animation[] = [];
   private impactTimer = 0;
   private track: TrackInfo | null = null;
   private overview = false;
   private mapPosition = { x: 128, y: 128, heading: 0 };
   private lastSpeed = -1;
+  private lastNeedleSpeed = -1;
+  private finishing = false;
 
   constructor(root: HTMLElement, actions: HudActions) {
     this.root = root;
@@ -105,10 +159,14 @@ export class Hud {
         </div>
 
         <div class="race-score">
-          <div class="race-lap" aria-label="圈数"><b data-lap>1</b><small>/<span data-total-laps>2</span></small></div>
+          <div class="race-lap" aria-label="圈数">
+            <span class="race-score-tag" aria-hidden="true">LAPS</span>
+            <span class="race-lap-value"><b data-lap>1</b><small>/<span data-total-laps>2</span></small></span>
+          </div>
           <div class="race-clock"><img src="/assets/ui/race/laptime_time.png" width="84" height="22" alt="比赛时间"><strong data-race-time class="race-art-time"></strong></div>
           <div class="race-clock"><img src="/assets/ui/race/laptime_best.png" width="84" height="22" alt="最佳单圈"><strong data-best-lap class="race-art-time"></strong></div>
         </div>
+
         <div class="race-map" data-race-map>
           <div class="race-map-window">
             <button type="button" class="race-map-switch" data-hud-action="map" aria-label="全图模式" aria-pressed="false" title="切换局部地图或全图">M</button>
@@ -123,12 +181,11 @@ export class Hud {
               </svg>
             </div>
             <svg class="race-map-arrow" data-minimap-marker viewBox="0 0 62 47" aria-hidden="true">
-              <path d="m31 2 28 42-28-11L3 44Z" fill="#b9290b" stroke="#100a08" stroke-width="3" stroke-linejoin="round"/>
-              <path d="m31 5 24 35-24-10Z" fill="#812008"/>
+              <path d="m31 3 27 40-27-10L4 43Z" fill="#ffd233" stroke="#181206" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="m31 6 22 33-22-8Z" fill="#e59c0c"/>
               <image data-map-arrow-art width="62" height="47" />
             </svg>
           </div>
-          <div class="race-map-stats"><span>撞击</span><b data-hit-count>0 次</b><span>加速</span><b data-boost-count>0 次</b></div>
         </div>
 
         <div class="grid-preview is-hidden" data-grid-preview>
@@ -145,6 +202,7 @@ export class Hud {
           </div>
           <div class="race-notice" data-race-notice></div>
         </div>
+
         <div class="race-instruments">
           <div class="race-nitro" data-nitro-shell role="meter" aria-label="氮气" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <div class="race-nitro-fill" data-nitro-fill></div>
@@ -152,21 +210,82 @@ export class Hud {
             <div class="race-nitro-full" data-nitro-full></div>
             <div class="race-nitro-flash" data-nitro-flash aria-hidden="true"></div>
           </div>
-          <div class="race-tacho" data-tacho>
-            <img class="race-impact" src="/assets/ui/tacho_v1_crushBG_2.png" alt="">
-            <div class="race-tacho-label">SHIFT</div>
-            <div class="race-slip" data-drift-status><i data-slip-fill></i></div>
-            <div class="race-boost-keys"><kbd>SPACE</kbd><kbd>CTRL</kbd></div>
+          <div class="race-slip" data-drift-status aria-hidden="true"><i data-slip-fill></i></div>
+        </div>
+
+        <div class="race-tacho" data-tacho data-speed-angle="-180">
+          <svg class="race-tacho-dial" viewBox="0 0 160 160" aria-hidden="true">
+            <defs>
+              <radialGradient id="tacho-face-grad" cx="48%" cy="42%" r="58%">
+                <stop offset="0%" stop-color="#3f4b5a" stop-opacity="0.92"/>
+                <stop offset="68%" stop-color="#1d2532" stop-opacity="0.94"/>
+                <stop offset="100%" stop-color="#0d131c" stop-opacity="0.97"/>
+              </radialGradient>
+              <linearGradient id="tacho-rim-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f7fbff"/>
+                <stop offset="45%" stop-color="#b4c3d4"/>
+                <stop offset="100%" stop-color="#607185"/>
+              </linearGradient>
+              <linearGradient id="tacho-arc-cool" x1="50%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#eef5fc"/>
+                <stop offset="100%" stop-color="#6aa6f7"/>
+              </linearGradient>
+              <linearGradient id="tacho-arc-mid" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#5d9af5"/>
+                <stop offset="100%" stop-color="#3f62df"/>
+              </linearGradient>
+              <linearGradient id="tacho-arc-red" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff7436"/>
+                <stop offset="100%" stop-color="#dc1d26"/>
+              </linearGradient>
+              <radialGradient id="tacho-hub-grad" cx="38%" cy="34%" r="65%">
+                <stop offset="0%" stop-color="#ff9988"/>
+                <stop offset="52%" stop-color="#d82018"/>
+                <stop offset="100%" stop-color="#680908"/>
+              </radialGradient>
+            </defs>
+            <circle cx="80" cy="80" r="76" fill="#0d1520" stroke="url(#tacho-rim-grad)" stroke-width="4.5"/>
+            <circle cx="80" cy="80" r="70" fill="url(#tacho-face-grad)"/>
+            <path d="M 80 144 A 64 64 0 0 1 16 80" fill="none" stroke="url(#tacho-arc-cool)" stroke-width="10" stroke-linecap="butt"/>
+            <path d="M 16 80 A 64 64 0 0 1 80 16" fill="none" stroke="url(#tacho-arc-mid)" stroke-width="10" stroke-linecap="butt"/>
+            <path d="M 80 16 A 64 64 0 0 1 125.25 34.75" fill="none" stroke="#5372e6" stroke-width="10" stroke-linecap="butt"/>
+            <path d="M 125.25 34.75 A 64 64 0 0 1 144 80" fill="none" stroke="url(#tacho-arc-red)" stroke-width="10" stroke-linecap="butt"/>
+            <circle cx="80" cy="80" r="59" fill="none" stroke="#0c121b" stroke-width="2"/>
+            <g class="tacho-ticks">${DIAL_TICKS_SVG}</g>
+            <g class="tacho-scale-labels" fill="#e6eff7" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central">
+              <text x="80" y="121">0</text>
+              <text x="51" y="109">60</text>
+              <text x="41" y="80">120</text>
+              <text x="52" y="52">180</text>
+              <text x="80" y="40">240</text>
+              <text x="108" y="52">300</text>
+            </g>
+            <g class="race-tacho-needle" data-tacho-needle transform="rotate(-180 80 80)">
+              <polygon points="80,14 84.5,82 80,93 75.5,82" fill="#f7fbff" stroke="#101824" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="80" y1="20" x2="80" y2="78" stroke="#ff5c38" stroke-width="1.4" stroke-linecap="round"/>
+            </g>
+            <circle cx="80" cy="80" r="14" fill="#131922" stroke="#8596aa" stroke-width="2"/>
+            <circle cx="80" cy="80" r="8.5" fill="url(#tacho-hub-grad)"/>
+            <circle class="race-tacho-impact-ring" cx="80" cy="80" r="73" fill="none" stroke="#ff3838" stroke-width="6"/>
+          </svg>
+          <div class="race-speed-plate">
+            <span class="race-speed-unit" aria-hidden="true">km/h</span>
             <div class="race-speed" aria-label="时速">
               <strong data-speed>0</strong><span aria-hidden="true" data-speed-digits><i></i><i></i><i></i></span>
             </div>
-            <div class="race-tacho-icons" aria-hidden="true"><i></i><i></i><i></i></div>
           </div>
         </div>
-        <div class="race-actions">
-          <button type="button" data-hud-action="pause" aria-label="暂停" title="暂停（Esc）">${pauseIcon}</button>
-          <button type="button" data-hud-action="mute" aria-label="静音" title="声音（M）">${speakerIcon}</button>
-          <button type="button" data-hud-action="fullscreen" aria-label="全屏" title="全屏">${fullscreenIcon}</button>
+
+        <div class="race-utility">
+          <div class="race-actions">
+            <button type="button" data-hud-action="pause" aria-label="暂停" title="暂停（Esc）">${pauseIcon}</button>
+            <button type="button" data-hud-action="mute" aria-label="静音" title="声音（M）">${speakerIcon}</button>
+            <button type="button" data-hud-action="fullscreen" aria-label="全屏" title="全屏">${fullscreenIcon}</button>
+          </div>
+          <details class="race-stats-drawer" data-race-stats>
+            <summary aria-label="展开练习统计">统计</summary>
+            <div class="race-map-stats"><span>撞击</span><b data-hit-count>0 次</b><span>加速</span><b data-boost-count>0 次</b></div>
+          </details>
         </div>
 
         <div class="touch-controls" data-touch-controls>
@@ -180,6 +299,28 @@ export class Hud {
             <button type="button" class="touch-mini" data-control="brake">刹车</button>
             <button type="button" class="touch-throttle" data-control="throttle">加速</button>
           </div>
+        </div>
+
+        <div class="finish-stage" data-finish-stage hidden>
+          <div class="finish-bar finish-bar-top" aria-hidden="true"></div>
+          <div class="finish-bar finish-bar-bottom" aria-hidden="true"></div>
+          <div class="finish-times" data-finish-times hidden role="status" aria-live="polite" aria-atomic="true">
+            <span class="sr-only" data-finish-times-status></span>
+            <div class="finish-newrecord" data-finish-newrecord hidden>
+              <img class="finish-newrecord-art" src="${NEW_RECORD_ART.src}" width="${NEW_RECORD_ART.width}" height="${NEW_RECORD_ART.height}" alt="" aria-hidden="true">
+            </div>
+            <dl class="finish-time-rows" data-finish-time-rows>
+              <div class="finish-time-row" data-finish-best-row>
+                <dt class="finish-time-key">BEST<span class="sr-only"> 最佳纪录</span></dt>
+                <dd class="finish-time-val" data-finish-best></dd>
+              </div>
+              <div class="finish-time-row" data-finish-total-row>
+                <dt class="finish-time-key">TIME<span class="sr-only"> 本次成绩</span></dt>
+                <dd class="finish-time-val" data-finish-total></dd>
+              </div>
+            </dl>
+          </div>
+          <button type="button" class="finish-skip" data-finish-skip aria-label="跳过完赛演出">跳过</button>
         </div>
       </section>
 
@@ -235,6 +376,7 @@ export class Hud {
 
   show(track: TrackInfo) {
     this.track = track;
+    this.clearFinishStage();
     const hud = this.query(".hud");
     hud?.classList.remove("is-hidden");
     this.root.classList.add("hud-active");
@@ -244,6 +386,8 @@ export class Hud {
     this.overview = false;
     this.query("[data-race-map]")?.classList.remove("is-overview");
     this.query('[data-hud-action="map"]')?.setAttribute("aria-pressed", "false");
+    const statsDrawer = this.query<HTMLDetailsElement>("[data-race-stats]");
+    if (statsDrawer) statsDrawer.open = false;
     const gridCard = this.query<HTMLImageElement>("[data-grid-card]");
     if (gridCard) gridCard.src = `/assets/${track.card}`;
     const difficulty = this.query("[data-grid-difficulty]");
@@ -260,6 +404,7 @@ export class Hud {
     this.setBestLap(null);
     this.setRaceCounts(0, 0);
     this.lastSpeed = -1;
+    this.lastNeedleSpeed = -1;
     this.setSpeed(0);
     this.clearImpact();
     this.clearRaceFeedback();
@@ -278,7 +423,7 @@ export class Hud {
   }
 
   setLap(lap: number, total: number) {
-    this.setText("[data-lap]", String(Math.min(total, lap)));
+    this.setText("[data-lap]", String(Math.max(0, Math.min(total, lap))));
     this.setText("[data-total-laps]", String(total));
   }
 
@@ -291,7 +436,7 @@ export class Hud {
       } else {
         for (let index = 0; index < text.length; index++) {
           if (text[index] !== clock.dataset.value?.[index]) {
-            (clock.children[index] as HTMLElement).dataset.glyph = text[index];
+            (clock.children[index] as HTMLElement).dataset.glyph = text[index] === ":" ? "10" : text[index];
           }
         }
         clock.dataset.value = text;
@@ -317,12 +462,24 @@ export class Hud {
   }
 
   setSpeed(kilometersPerHour: number) {
-    const speed = Math.max(0, Math.min(999, Math.round(kilometersPerHour)));
+    const clampedContinuous = Math.max(0, Math.min(999, Number.isFinite(kilometersPerHour) ? kilometersPerHour : 0));
+    const dial = this.query<HTMLElement>("[data-tacho]");
+    if (Math.abs(clampedContinuous - this.lastNeedleSpeed) >= 0.1 || this.lastNeedleSpeed < 0) {
+      this.lastNeedleSpeed = clampedContinuous;
+      const angle = speedometerAngle(clampedContinuous);
+      const roundedAngle = Number(angle.toFixed(1));
+      if (dial) {
+        dial.dataset.speedAngle = String(roundedAngle);
+        dial.style.setProperty("--needle-angle", `${roundedAngle}deg`);
+      }
+      this.query<SVGGElement>("[data-tacho-needle]")?.setAttribute("transform", `rotate(${roundedAngle} 80 80)`);
+    }
+
+    const speed = Math.max(0, Math.min(999, Math.round(clampedContinuous)));
     if (speed === this.lastSpeed) return;
     this.lastSpeed = speed;
     const digits = String(speed);
     this.setText("[data-speed]", digits);
-    const dial = this.query("[data-tacho]");
     dial?.classList.toggle("is-moving", speed > 0);
     dial?.classList.toggle("is-fast", speed >= 160);
     this.query("[data-speed-digits]")?.querySelectorAll("i").forEach((sprite, index) => {
@@ -477,31 +634,144 @@ export class Hud {
     this.clearRaceFeedback();
     this.hideCountdown();
     this.setWrongWay(false);
+    this.setGridPreview(false);
+    this.enterFinishStage();
+    this.hideFinishTimes();
     this.showRaceCallout("finish");
   }
 
+  showFinishGap() {
+    this.hideCountdown();
+    this.setWrongWay(false);
+    this.setGridPreview(false);
+    this.enterFinishStage();
+    this.hideRaceCallout();
+    this.hideFinishTimes();
+  }
+
+  showFinishTimes(result: RaceResult) {
+    this.hideCountdown();
+    this.setWrongWay(false);
+    this.setGridPreview(false);
+    this.enterFinishStage();
+    this.hideRaceCallout();
+
+    const times = this.query<HTMLElement>("[data-finish-times]");
+    const newRecord = this.query<HTMLElement>("[data-finish-newrecord]");
+    const bestEl = this.query<HTMLElement>("[data-finish-best]");
+    const totalEl = this.query<HTMLElement>("[data-finish-total]");
+    if (!times) return;
+
+    const totalText = raceClock(result.totalTime);
+    const bestMs = result.isRecord ? result.totalTime : (result.previousBest ?? result.totalTime);
+    const bestText = raceClock(bestMs);
+
+    times.dataset.record = result.isRecord ? "true" : "false";
+    if (newRecord) newRecord.hidden = !result.isRecord;
+    if (bestEl) {
+      bestEl.dataset.value = bestText;
+      bestEl.innerHTML = `<span class="sr-only">${bestText}</span><span class="race-art-time finish-art-time" aria-hidden="true">${artTimeMarkup(bestText)}</span>`;
+    }
+    if (totalEl) {
+      totalEl.dataset.value = totalText;
+      totalEl.innerHTML = `<span class="sr-only">${totalText}</span><span class="race-art-time finish-art-time" aria-hidden="true">${artTimeMarkup(totalText)}</span>`;
+    }
+    this.setText(
+      "[data-finish-times-status]",
+      result.isRecord
+        ? `新纪录，最佳纪录 ${bestText}，本次成绩 ${totalText}`
+        : `完赛成绩，最佳纪录 ${bestText}，本次成绩 ${totalText}`,
+    );
+    times.hidden = false;
+  }
+
+  private enterFinishStage() {
+    const hud = this.query(".hud");
+    hud?.classList.add("is-finishing");
+    this.touchRoot?.setAttribute("inert", "");
+    const stage = this.query<HTMLElement>("[data-finish-stage]");
+    if (stage) stage.hidden = false;
+    if (!this.finishing) {
+      this.finishing = true;
+      window.addEventListener("keydown", this.onFinishKeyDown);
+    }
+  }
+
+  private hideFinishTimes() {
+    const times = this.query<HTMLElement>("[data-finish-times]");
+    if (times) {
+      times.hidden = true;
+      delete times.dataset.record;
+    }
+    const newRecord = this.query<HTMLElement>("[data-finish-newrecord]");
+    if (newRecord) newRecord.hidden = true;
+    this.setText("[data-finish-times-status]", "");
+  }
+
+  private clearFinishStage() {
+    if (this.finishing) {
+      this.finishing = false;
+      window.removeEventListener("keydown", this.onFinishKeyDown);
+    }
+    this.query(".hud")?.classList.remove("is-finishing");
+    this.touchRoot?.removeAttribute("inert");
+    const stage = this.query<HTMLElement>("[data-finish-stage]");
+    if (stage) stage.hidden = true;
+    this.hideFinishTimes();
+    this.hideRaceCallout();
+  }
+
+  private triggerSkipFinish() {
+    if (!this.finishing) return;
+    this.actions.onSkipFinish?.();
+  }
+
+  private onFinishKeyDown = (event: KeyboardEvent) => {
+    if (!this.finishing || event.repeat) return;
+    if (event.key !== "Enter" && event.key !== " " && event.key !== "Escape") return;
+    const target = event.target as HTMLElement | null;
+    // Let the skip button handle its own click activation cleanly without firing twice.
+    if (target?.closest("[data-finish-skip]") && (event.key === "Enter" || event.key === " ")) return;
+    event.preventDefault();
+    this.triggerSkipFinish();
+  };
+
   private showRaceCallout(kind: RaceCallout) {
     const callout = this.query("[data-race-callout]");
-    if (!callout || callout.dataset.kind === "finish") return;
+    if (!callout || (callout.dataset.kind === "finish" && kind !== "finish")) return;
     window.clearTimeout(this.calloutTimer);
-    const { text, duration } = RACE_CALLOUTS[kind];
-    const art = document.createElement("span");
+    window.clearTimeout(this.calloutExitTimer);
+    const spec = RACE_CALLOUTS[kind];
+    const art = document.createElement("img");
     art.className = "race-callout-art";
-    art.textContent = text;
+    art.src = spec.src;
+    art.width = spec.width;
+    art.height = spec.height;
+    art.alt = "";
     art.setAttribute("aria-hidden", "true");
     callout.querySelector(".race-callout-art")?.remove();
+    callout.classList.remove("is-exiting");
     callout.append(art);
     callout.dataset.kind = kind;
     callout.hidden = false;
-    this.setText("[data-race-callout-label]", text);
-    if (duration !== null) this.calloutTimer = window.setTimeout(() => this.hideRaceCallout(), duration);
+    this.setText("[data-race-callout-label]", spec.text);
+    if (spec.duration !== null) {
+      if (spec.exitLeadMs > 0 && spec.duration > spec.exitLeadMs) {
+        this.calloutExitTimer = window.setTimeout(() => {
+          callout.classList.add("is-exiting");
+        }, spec.duration - spec.exitLeadMs);
+      }
+      this.calloutTimer = window.setTimeout(() => this.hideRaceCallout(), spec.duration);
+    }
   }
 
   private hideRaceCallout() {
     window.clearTimeout(this.calloutTimer);
+    window.clearTimeout(this.calloutExitTimer);
     const callout = this.query("[data-race-callout]");
     if (!callout) return;
     callout.hidden = true;
+    callout.classList.remove("is-exiting");
     delete callout.dataset.kind;
     this.setText("[data-race-callout-label]", "");
   }
@@ -582,7 +852,7 @@ export class Hud {
   }
 
   showResult(result: RaceResult) {
-    this.hideRaceCallout();
+    this.clearFinishStage();
     this.hidePause();
     this.query("[data-result-overlay]")?.classList.remove("is-hidden");
     this.query(".hud")?.setAttribute("inert", "");
@@ -619,6 +889,7 @@ export class Hud {
   }
 
   private hideAll() {
+    this.clearFinishStage();
     this.clearImpact();
     this.clearRaceFeedback();
     for (const selector of [
@@ -633,6 +904,11 @@ export class Hud {
 
   private onClick = (event: MouseEvent) => {
     const target = event.target as HTMLElement;
+    if (target.closest("[data-finish-skip]") || target.closest("[data-finish-stage]")) {
+      this.triggerSkipFinish();
+      return;
+    }
+
     const hudAction = target.closest<HTMLElement>("[data-hud-action]")?.dataset.hudAction;
     if (hudAction === "map") {
       this.overview = !this.overview;
