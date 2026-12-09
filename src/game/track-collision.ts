@@ -43,6 +43,16 @@ interface SourceRange {
 export type CourseCollisionRanges = Record<string, SourceRange[]>;
 const authored = sourceRanges as Record<string, CourseCollisionRanges>;
 
+function embeddedRanges(gltf: GLTF, trackId: string): CourseCollisionRanges | undefined {
+  const extras = gltf.parser.json.extras as { gf3044Collision?: unknown } | undefined;
+  if (!extras || typeof extras !== "object" || !Object.hasOwn(extras, "gf3044Collision")) return;
+  const ranges = extras.gf3044Collision;
+  if (!ranges || typeof ranges !== "object" || Array.isArray(ranges)) {
+    throw new Error(`Invalid collision supplement ${trackId}`);
+  }
+  return ranges as CourseCollisionRanges;
+}
+
 const floatBits = new DataView(new ArrayBuffer(8));
 
 // Every finite binary64 is an integer multiple of 2^-1074. The common
@@ -59,6 +69,9 @@ function exactCoordinate(value: number): bigint {
 function validateRanges(rows: SourceRange[], count: number, masked: boolean, location: string) {
   let end = 0;
   for (const row of rows) {
+    if (!row || typeof row !== "object" || Array.isArray(row)) {
+      throw new Error(`Invalid collision range ${location}`);
+    }
     const { first, kind, clips } = row;
     if (!Number.isSafeInteger(first) || !Number.isSafeInteger(row.count) || first < end ||
         first % 3 !== 0 || row.count <= 0 || row.count % 3 !== 0 || first + row.count > count ||
@@ -126,9 +139,10 @@ export class TrackCollision {
   private readonly localBox = new Box3();
   private queryId = 0;
 
-  constructor(gltf: GLTF, trackId: string, supplement = authored[trackId]) {
-    const rangesByMesh = tracks[trackId];
-    const additions = rangesByMesh ? undefined : supplement;
+  constructor(gltf: GLTF, trackId: string,
+    supplement = Object.hasOwn(authored, trackId) ? authored[trackId] : undefined) {
+    const rangesByMesh = Object.hasOwn(tracks, trackId) ? tracks[trackId] : undefined;
+    const additions = rangesByMesh ? undefined : supplement ?? embeddedRanges(gltf, trackId);
     // A reset-only or scenery-only sidecar cannot supply the course road deck.
     if (!rangesByMesh && !gltf.parser.json.meshes.some((m: { extras?: { roadRanges?: number[][] } }) => m.extras?.roadRanges?.length)) {
       throw new Error(`赛道缺少碰撞网格 ${trackId}`);
