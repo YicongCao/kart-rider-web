@@ -33,6 +33,7 @@ import {
   type SpeedChannelId,
 } from "./kart-tuning";
 import {
+  FINISH_STOP_SPEED,
   FIXED_STEP_SECONDS,
   KartVehicle,
   type VehicleState,
@@ -61,6 +62,7 @@ interface FinishPlayback {
   elapsed: number;
   stage: "callout" | "camera" | "stats";
   result: RaceResult;
+  parked: boolean;
 }
 
 interface RaceSelection {
@@ -102,6 +104,8 @@ interface DebugSnapshot {
   lapProgress: number;
   driftPhase: VehicleState["driftPhase"];
   suspension: VehicleState["suspension"];
+  finishParked: boolean;
+  headlampsLit: boolean;
 }
 
 function normalizeAngle(value: number) {
@@ -600,7 +604,8 @@ export class Game {
 
   private updateGrid(delta: number) {
     if (!this.vehicle) return;
-    this.kartView.updateGrid(this.vehicle.state, delta, this.input.snapshot().steer);
+    const { steer, throttle } = this.input.snapshot();
+    this.kartView.updateGrid(this.vehicle.state, delta, steer, throttle);
     this.gridElapsed += delta;
     const remaining = GRID_INTRO_SECONDS + 3 - this.gridElapsed;
     this.updateGridCamera(this.vehicle.state, Math.min(1, this.gridElapsed / GRID_INTRO_SECONDS));
@@ -659,8 +664,16 @@ export class Game {
     }
     this.routeForward = sample.forward;
     this.routeGrade = route.sampleGrade(sample);
-    this.kartView.update(state, delta, sample, this.input.snapshot().steer,
-      this.world.collision?.groundHeight.bind(this.world.collision));
+    const { steer, throttle } = this.input.snapshot();
+    this.kartView.update(
+      state,
+      delta,
+      sample,
+      steer,
+      this.world.collision?.groundHeight.bind(this.world.collision),
+      false,
+      throttle,
+    );
     this.updateChaseCamera(delta, state);
     if (this.countdownBeat && state.time >= START_SIGNAL_SECONDS) {
       this.hud.hideCountdown();
@@ -846,6 +859,7 @@ export class Game {
     }
     this.phase = "finished";
     this.input.releaseAll();
+    this.kartView.setHeadlamps(false);
     this.audio.sfx("finish");
     const channel = this.currentTuning?.channelId ?? this.selectedSpeedChannelId;
     const key = practiceRecordKey(this.currentTrack.id, channel, this.lapRule.laps);
@@ -872,21 +886,90 @@ export class Game {
     writePracticeRecords(this.records);
     this.roomRecordsChanged = true;
 
+    this.vehicle.beginFinishCoast();
+    const initialState = this.vehicle.state;
+    const parked =
+      (initialState.suspension?.grounded ?? true) &&
+      groundSpeed(initialState) <= FINISH_STOP_SPEED;
+    if (parked) {
+      this.vehicle.stepFinishCoast(0, 0);
+    }
+
     this.hud.setTime(timeMs, false);
     this.hud.setBoost(false);
     this.hud.showFinish();
-    this.finishPlayback = { result, elapsed: 0, stage: "callout" };
+    this.finishPlayback = { result, elapsed: 0, stage: "callout", parked };
     if (!this.reducedMotion.matches) this.updateFinishCamera(this.vehicle.state, 0);
+  }
+
+  private computeFinishCoastSteer(state: VehicleState): number {
+    const route = this.world.route;
+    if (route && route.points.length > 0) {
+      const sample = route.query(state.x, state.z, this.routeHint, state.y);
+      let targetIndex = sample.index;
+      let lookahead = 0;
+      const maxSteps = Math.min(route.points.length, 24);
+      for (let step = 0; step < maxSteps && lookahead < 12; step++) {
+        if (targetIndex === route.warpIndex) break;
+        const current = route.pointAt(targetIndex);
+        const nextIndex = (targetIndex + 1) % route.points.length;
+        const next = route.pointAt(nextIndex);
+        lookahead += Math.hypot(next.p[0] - current.p[0], next.p[2] - current.p[2]);
+        targetIndex = nextIndex;
+      }
+      const target = route.pointAt(targetIndex);
+      const dx = target.p[0] - state.x;
+      const dz = target.p[2] - state.z;
+      if (dx * dx + dz * dz > 1e-4) {
+        const desiredYaw = Math.atan2(dx, dz);
+        return MathUtils.clamp(normalizeAngle(desiredYaw - state.yaw), -0.65, 0.65);
+      }
+    }
+    const desiredYaw = Math.atan2(this.routeForward[0], this.routeForward[2]);
+    return MathUtils.clamp(normalizeAngle(desiredYaw - state.yaw), -0.65, 0.65);
   }
 
   private updateFinish(elapsed: number, delta: number) {
     const playback = this.finishPlayback;
     if (!playback) return;
     playback.elapsed += Math.min(1, elapsed);
-    this.audio.update(delta, 0, false, false, false);
-    if (this.vehicle && !this.reducedMotion.matches) {
-      this.updateFinishCamera(this.vehicle.state, playback.elapsed);
+    this.kartView.setHeadlamps(false);
+
+    const { vehicle, world } = this;
+    const route = world.route;
+    if (vehicle) {
+      if (!playback.parked) {
+        const coastSteer = this.computeFinishCoastSteer(vehicle.state);
+        const { state, parked } = vehicle.stepFinishCoast(delta, coastSteer);
+        playback.parked = parked;
+        if (route) {
+          const sample = route.query(state.x, state.z, this.routeHint, state.y);
+          this.routeHint = sample.index;
+          this.routeForward = sample.forward;
+          this.routeGrade = route.sampleGrade(sample);
+          this.kartView.update(
+            state,
+            delta,
+            sample,
+            coastSteer,
+            world.collision?.groundHeight.bind(world.collision),
+            false,
+            false,
+          );
+        }
+        this.updateMinimap(state);
+        this.audio.update(delta, groundSpeed(state), false, false, false);
+      } else {
+        this.kartView.updateGrid(vehicle.state, delta, this.input.snapshot().steer, false);
+        this.audio.update(delta, 0, false, false, false);
+      }
+      if (!this.reducedMotion.matches) {
+        this.updateFinishCamera(vehicle.state, playback.elapsed);
+      }
+    } else {
+      this.audio.update(delta, 0, false, false, false);
     }
+
     if (playback.stage === "stats") {
       if (playback.elapsed >= FINISH_ROOM_AT) this.quitToMenu();
     } else if (playback.elapsed >= FINISH_STATS_AT) {
@@ -913,6 +996,7 @@ export class Game {
     }
     this.phase = "paused";
     this.input.releaseAll();
+    this.kartView.setHeadlamps(false);
     this.hud.showPause();
   }
 
@@ -1101,6 +1185,8 @@ export class Game {
           lapProgress: state?.lapProgress ?? 0,
           driftPhase: state?.driftPhase ?? "none",
           suspension: state?.suspension ?? null,
+          finishParked: this.finishPlayback?.parked ?? false,
+          headlampsLit: this.kartView.headlampsLit,
         };
       },
       startTrack: (id: string, kartId?: string, channelId?: string, characterId?: string) => {

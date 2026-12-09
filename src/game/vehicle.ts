@@ -53,6 +53,8 @@ import {
 } from "./original-kinematics";
 
 export const FIXED_STEP_SECONDS = 0.002;
+/** Planar speed below which post-finish coasting comes to a full park (m/s). */
+export const FINISH_STOP_SPEED = 0.4;
 const WORLD_UP: Vec3 = { x: 0, y: 1, z: 0 };
 const NO_FORCE: Vec3 = { x: 0, y: 0, z: 0 };
 const GF3044_REVERSE_SPEED = 0.5;
@@ -794,6 +796,78 @@ export class KartVehicle {
   }
 
   /**
+   * Release active drive/boost/drift inputs on crossing the finish line while
+   * preserving momentum so the kart can coast to a natural stop on the track.
+   */
+  beginFinishCoast(): void {
+    this.endBoost();
+    this.miniBoostWindowUntil = -Infinity;
+    this.driftExitSteering = null;
+    setOriginalDriftInput(this.driftState, false, this.forwardSpeed);
+    this.reverseReadySeconds = 0;
+    this.previousThrottleDown = false;
+    this.previousDriftHeld = false;
+    this.previousBoostDown = false;
+  }
+
+  /**
+   * Coast without engine drive after finishing until grounded planar speed
+   * drops to `stopSpeed` (m/s). Uses the existing physical aerodynamic drag
+   * and non-reversing braking forces, keeping suspension and wall contacts
+   * active without mutating race timers, laps, or collision/boost counts.
+   */
+  stepFinishCoast(
+    deltaSeconds: number,
+    steer = 0,
+    stopSpeed = FINISH_STOP_SPEED,
+  ): { state: VehicleState; parked: boolean } {
+    const threshold = Math.max(0, finiteOr(stopSpeed, FINISH_STOP_SPEED));
+    if ((this.suspension?.grounded ?? true) && this.planarSpeedValue <= threshold) {
+      this.park();
+      return { state: this.state, parked: true };
+    }
+    if (!Number.isFinite(deltaSeconds) || deltaSeconds <= 0) {
+      return { state: this.state, parked: false };
+    }
+
+    this.accumulatorSeconds += Math.min(deltaSeconds, 0.25);
+    const epsilon = FIXED_STEP_SECONDS * 1e-6;
+    const coastInput: VehicleInput = { steer };
+    while (this.accumulatorSeconds + epsilon >= FIXED_STEP_SECONDS) {
+      this.substep(coastInput, true);
+      this.accumulatorSeconds -= FIXED_STEP_SECONDS;
+      if (this.accumulatorSeconds < 0 && this.accumulatorSeconds > -epsilon) {
+        this.accumulatorSeconds = 0;
+      }
+      if ((this.suspension?.grounded ?? true) && this.planarSpeedValue <= threshold) {
+        this.park();
+        return { state: this.state, parked: true };
+      }
+    }
+    return { state: this.state, parked: false };
+  }
+
+  private park(): void {
+    this.velocityX = 0;
+    this.velocityZ = 0;
+    this.forwardSpeed = 0;
+    this.lateralVelocity = 0;
+    this.planarSpeedValue = 0;
+    this.orientation = quatFromYaw(this.yawValue);
+    this.angularVelocity = { x: 0, y: 0, z: 0 };
+    this.yawRate = 0;
+    this.supportSpeed = 0;
+    this.driftPhaseValue = "none";
+    this.driftExitSteering = null;
+    this.driftState = createOriginalDriftState();
+    this.driftGaugeElapsed = 0;
+    this.driftStartSeconds = -Infinity;
+    this.previousSteerAngle = 0;
+    this.reverseReadySeconds = 0;
+    this.accumulatorSeconds = 0;
+  }
+
+  /**
    * Advance the simulation. Input is sampled once per fixed 2 ms substep, so
    * controller results are independent of the caller's render frame rate.
    * Returns the post-step state.
@@ -807,7 +881,7 @@ export class KartVehicle {
     this.accumulatorSeconds += Math.min(deltaSeconds, 0.25);
     const epsilon = FIXED_STEP_SECONDS * 1e-6;
     while (this.accumulatorSeconds + epsilon >= FIXED_STEP_SECONDS) {
-      this.substep(input);
+      this.substep(input, false);
       this.accumulatorSeconds -= FIXED_STEP_SECONDS;
       if (this.accumulatorSeconds < 0 && this.accumulatorSeconds > -epsilon) {
         this.accumulatorSeconds = 0;
@@ -816,14 +890,14 @@ export class KartVehicle {
     return this.state;
   }
 
-  private substep(input: VehicleInput): void {
+  private substep(input: VehicleInput, finishCoast = false): void {
     const partialStep = FIXED_STEP_SECONDS;
     this.syncBodyVelocity();
-    const throttle = clamp(finiteOr(input.throttle, 0), 0, 1);
-    const brake = clamp(finiteOr(input.brake, 0), 0, 1);
+    const throttle = finishCoast ? 0 : clamp(finiteOr(input.throttle, 0), 0, 1);
+    const brake = finishCoast ? 0 : clamp(finiteOr(input.brake, 0), 0, 1);
     const steerTarget = clamp(finiteOr(input.steer, 0), -1, 1);
-    const driftHeld = input.drift === true;
-    const boostHeld = input.boost === true;
+    const driftHeld = finishCoast ? false : input.drift === true;
+    const boostHeld = finishCoast ? false : input.boost === true;
     const throttleDown = throttle > 0.01;
     const throttleEdge = throttleDown && !this.previousThrottleDown;
     const boostEdge = boostHeld && !this.previousBoostDown;
@@ -844,9 +918,11 @@ export class KartVehicle {
       0,
       finiteOr(surface.driftGauge, 1),
     );
-    const boostCharge = Math.max(0, finiteOr(surface.boostCharge, 0));
+    const boostCharge = finishCoast ? 0 : Math.max(0, finiteOr(surface.boostCharge, 0));
 
-    this.updateGaugeInventory();
+    if (!finishCoast) {
+      this.updateGaugeInventory();
+    }
 
     if (boostCharge > 0) {
       this.committedGauge = Math.min(
@@ -863,19 +939,26 @@ export class KartVehicle {
       this.miniBoostWindowUntil = -Infinity;
     }
 
-    if (
-      throttleEdge &&
-      !this.startBoostConsumed &&
+    const inStartWindow =
+      !finishCoast &&
       this.startAtSecondsValue !== null &&
-      this.boostRemainingValue <= 0 &&
       Math.abs(this.elapsedSeconds - this.startAtSecondsValue) <=
-        this.configuration.startBoostWindow + 1e-9
+        this.configuration.startBoostWindow + 1e-9;
+    let startBoostTriggered = false;
+    if (
+      throttleDown &&
+      driftHeld &&
+      !this.startBoostConsumed &&
+      inStartWindow &&
+      this.boostRemainingValue <= 0
     ) {
       this.startBoostConsumed = true;
       this.beginBoost("start", this.configuration.startBoostDuration);
+      startBoostTriggered = true;
     }
 
     if (
+      !finishCoast &&
       boostEdge &&
       throttleDown &&
       (this.boostKind === "none" || this.boostKind === "drift") &&
@@ -884,7 +967,7 @@ export class KartVehicle {
       this.n2oChargesValue--;
       this.nitroCount++;
       this.beginBoost("nitro", this.configuration.boostDuration);
-    } else if (throttleEdge && this.boostKind === "none" &&
+    } else if (!finishCoast && throttleEdge && this.boostKind === "none" &&
                this.elapsedSeconds < this.miniBoostWindowUntil) {
       this.miniBoostWindowUntil = -Infinity;
       this.miniBoostCount++;
@@ -929,7 +1012,7 @@ export class KartVehicle {
       setOriginalDriftInput(this.driftState, false, this.forwardSpeed);
     }
     if (grounded) {
-      if (driftPressEdge) {
+      if (driftPressEdge && !startBoostTriggered && !(inStartWindow && throttleDown)) {
         setOriginalDriftInput(this.driftState, true, this.forwardSpeed);
         if (this.driftState.triggerActive) {
           this.driftStartSeconds = this.elapsedSeconds;
@@ -1049,7 +1132,22 @@ export class KartVehicle {
     // Ordinary traction follows the road tangent recovered at B53610.
     const traction = crossVec3(axes.right, normal);
     let brakeForce = NO_FORCE;
-    if (grounded && gf3044RoadForces) {
+    if (finishCoast) {
+      if (grounded && speed > 1e-6) {
+        const alignment = this.forwardSpeed / speed;
+        const magnitude = alignment > GF3044_BRAKE_ALIGNMENT
+          ? spec.gripBrake
+          : spec.slipBrake;
+        // Never reverse velocity on a single substep while coasting to a stop.
+        const maxRetardForce = (speed * spec.mass) / partialStep;
+        const applied = Math.min(magnitude, maxRetardForce);
+        brakeForce = {
+          x: -(this.velocityX / speed) * applied,
+          y: 0,
+          z: -(this.velocityZ / speed) * applied,
+        };
+      }
+    } else if (grounded && gf3044RoadForces) {
       brakeForce = this.gf3044BrakeForce(
         throttle, brake, linearVelocity, axes.up, traction, accelerationMultiplier, partialStep,
       );
@@ -1184,6 +1282,7 @@ export class KartVehicle {
     }
 
     if (
+      !finishCoast &&
       previousPhase !== "none" &&
       this.driftPhaseValue === "none" &&
       grounded
@@ -1202,7 +1301,7 @@ export class KartVehicle {
       this.yawRate = 0;
     }
 
-    if (grounded && this.driftPhaseValue !== "none") {
+    if (!finishCoast && grounded && this.driftPhaseValue !== "none") {
       this.fillDriftGauge(
         driftGaugeMultiplier * tireContact,
         partialStep,
@@ -1210,7 +1309,7 @@ export class KartVehicle {
       this.updateGaugeInventory();
     }
 
-    this.updateRoute(steerTarget, previousX, previousZ);
+    this.updateRoute(steerTarget, previousX, previousZ, !finishCoast);
     // KartSuspension supplies the ballistic height and speed during flight.
     if (this.suspension && !this.suspension.grounded) {
       this.supportDisplacement = 0;
@@ -1228,7 +1327,9 @@ export class KartVehicle {
       }
     }
 
-    this.elapsedSeconds += partialStep;
+    if (!finishCoast) {
+      this.elapsedSeconds += partialStep;
+    }
     this.previousThrottleDown = throttleDown;
     this.previousDriftHeld = driftHeld;
     this.previousBoostDown = boostHeld;
@@ -1436,7 +1537,12 @@ export class KartVehicle {
     this.pendingGauge = 0;
   }
 
-  private updateRoute(steer: number, previousX: number, previousZ: number): void {
+  private updateRoute(
+    steer: number,
+    previousX: number,
+    previousZ: number,
+    recordStats = true,
+  ): void {
     if (this.wallContactAt) {
       const { vehicleHalfWidth, vehicleHalfLength, collisionCenterForward } = this.configuration;
       const offsetX = Math.sin(this.yawValue) * collisionCenterForward;
@@ -1447,7 +1553,7 @@ export class KartVehicle {
           this.x + offsetX, this.y, this.z + offsetZ, this.yawValue, vehicleHalfWidth, vehicleHalfLength,
         );
         if (!contact || !(contact.depth > 0)) break;
-        this.resolveWallContact(contact, steer);
+        this.resolveWallContact(contact, steer, recordStats);
       }
     }
 
@@ -1484,6 +1590,7 @@ export class KartVehicle {
       this.lateralOffsetValue = sample.lateral;
 
       if (
+        recordStats &&
         this.previousRouteProgress !== null &&
         this.routeValue.length > 1e-9
       ) {
@@ -1512,7 +1619,7 @@ export class KartVehicle {
             normalX: -side * sample.rightX,
             normalZ: -side * sample.rightZ,
             depth,
-          }, steer);
+          }, steer, recordStats);
           this.lateralOffsetValue = side * limit;
         }
       }
@@ -1527,7 +1634,11 @@ export class KartVehicle {
     }
   }
 
-  private resolveWallContact({ normalX, normalZ, depth }: TrackWallContact, steer: number): void {
+  private resolveWallContact(
+    { normalX, normalZ, depth }: TrackWallContact,
+    steer: number,
+    recordStats = true,
+  ): void {
     this.x += normalX * depth;
     this.z += normalZ * depth;
 
@@ -1541,7 +1652,7 @@ export class KartVehicle {
     );
     if (closingSpeed <= 0) return;
 
-    if (closingSpeed > 2.5 && this.elapsedSeconds - this.lastImpact > 0.45) {
+    if (recordStats && closingSpeed > 2.5 && this.elapsedSeconds - this.lastImpact > 0.45) {
       this.collisionCount++;
       this.impactSpeed = closingSpeed;
       this.lastImpact = this.elapsedSeconds;
