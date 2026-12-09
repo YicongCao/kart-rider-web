@@ -361,6 +361,7 @@ export function updateOriginalDriftSlip(
     state.triggerActive = false;
     state.inputActive = false;
     state.slipDetected = false;
+    state.entryWasForward = false;
     state.triggerTimer = 0;
     state.lingerTimer = 0;
     return;

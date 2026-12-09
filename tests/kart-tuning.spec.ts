@@ -204,12 +204,15 @@ test("cotton1 S7 synthesis matches GF3044 KartSpec <id11> and replays the P3563 
   expect(c1.tuning.boostAccelFactor).toBe(1.494);
   expect(c1.tuning.nitroBoostAccelFactor).toBe(1.494);
 
-  // Replay the recorded P3563 Cotton C1 mini-boost speedometer curve (65 -> 107 km/h).
-  const kart = new KartVehicle({ speed: 72 / 3.6, tuning: c1.tuning });
-  drive(kart, 80, { steer: 1, drift: true });
+  // Replay the recorded P3563 Cotton C1 mini-boost speedometer curve (65 -> 107 km/h)
+  // after a drift that genuinely enters and exits GF3044 automatic slip and
+  // straightens out inside the 0.5 s mini-boost window.
+  const kart = new KartVehicle({ speed: 114 / 3.6, tuning: c1.tuning });
+  drive(kart, 380, { steer: 1, drift: true });
   for (let elapsed = 0; elapsed < 2000 && kart.state.drifting; elapsed += 2) {
     kart.step(0.002, { steer: -1 });
   }
+  drive(kart, 350, {});
   expect(kart.state.drifting).toBe(false);
   expect(Math.abs(Math.hypot(kart.state.speed, kart.state.lateralSpeed) * 3.6 - 65)).toBeLessThan(1);
 
@@ -326,8 +329,9 @@ test("cotton6 applies TransAccelFactor only to N2O while mini-boost uses regular
   // Same starting speed (40 m/s): compare N2O vs mini-boost on cotton6.
   const srNitro = new KartVehicle({ speed: 40, initialN2oCharges: 1, tuning: sr });
   const srMini = new KartVehicle({ speed: 40, tuning: sr });
-  // Arm a mini-boost opportunity cleanly, then reset to identical speed 40 m/s for exact force comparison.
-  drive(srMini, 80, { throttle: 1, steer: 1, drift: true });
+  // Arm a mini-boost opportunity cleanly via automatic slip recovery, then reset
+  // to identical speed 40 m/s for exact force comparison.
+  drive(srMini, 360, { throttle: 1, steer: 1, drift: true });
   for (let i = 0; i < 1000 && srMini.state.drifting; i++) srMini.step(0.002, { throttle: 1, steer: -1 });
   const beforeMini = srMini.physicsSnapshot;
   srMini.restorePhysicsSnapshot({
@@ -407,6 +411,53 @@ test("GF3044 automatic slip uses speed projected into the chassis plane", () => 
   expect(kart.step(FIXED_STEP_SECONDS).driftPhase).toBe("none");
   kart.restorePhysicsSnapshot({ ...pose, velocity: { x: 32, y: 0, z: 3 } });
   expect(kart.step(FIXED_STEP_SECONDS).driftPhase).toBe("active");
+});
+
+test("GF3044 evaluates the tires and traction when either axle still has road support", () => {
+  const { tuning } = resolveKartTuning("cn-s7", "cotton6", loadKartMeta("cotton6"));
+  const dt = FIXED_STEP_SECONDS;
+  const fullRoad = new KartVehicle({ speed: 30, tuning, groundHeightAt: () => 0 });
+  const rearOnly = new KartVehicle({ speed: 30, tuning, groundHeightAt: (_, z) => z <= 0.3 ? 0 : null });
+  const frontOnly = new KartVehicle({ speed: 30, tuning, groundHeightAt: (_, z) => z >= -0.3 ? 0 : null });
+
+  fullRoad.step(dt);
+  expect(rearOnly.step(dt).suspension).toMatchObject({ grounded: true, frontContact: 0, rearContact: 1 });
+  expect(frontOnly.step(dt).suspension).toMatchObject({ grounded: true, frontContact: 1, rearContact: 0 });
+
+  const input = { throttle: 1, steer: 1 };
+  const full = fullRoad.step(dt, input);
+  const rearOnlyStep = rearOnly.step(dt, input);
+  const frontOnlyStep = frontOnly.step(dt, input);
+  expect(full.yawRate).toBeGreaterThan(0);
+  expect(rearOnlyStep.yawRate).toBeCloseTo(full.yawRate, 5);
+  // A 1-substep support pitch shifts frontOnly planarSpeed by ~1e-5 m/s, while
+  // losing rear traction would drop speed by forwardAccel * dt / mass (~0.0456 m/s).
+  expect(frontOnlyStep.planarSpeed).toBeCloseTo(full.planarSpeed, 4);
+  expect(frontOnlyStep.planarSpeed).toBeGreaterThan(30);
+});
+
+test("GF3044 arms mini-boost only on leaving automatic slip, not on linger-only Shift taps", () => {
+  const { tuning } = resolveKartTuning("cn-s7", "cotton6", loadKartMeta("cotton6"));
+
+  // Short Shift tap: linger expires without ever entering automatic slip -> no mini-boost.
+  const lingerOnly = new KartVehicle({ speed: 40, tuning });
+  drive(lingerOnly, 120, { throttle: 1, steer: 1, drift: true });
+  for (let i = 0; i < 600 && lingerOnly.state.drifting; i++) {
+    lingerOnly.step(FIXED_STEP_SECONDS, { throttle: 1, steer: -1 });
+  }
+  expect(lingerOnly.state.drifting).toBe(false);
+  drive(lingerOnly, 20, { throttle: 0 });
+  expect(drive(lingerOnly, 10, { throttle: 1 }).boostKind).toBe("none");
+
+  // Full drift that enters and exits automatic slip -> arms the 0.5 s mini-boost window.
+  const autoSlip = new KartVehicle({ speed: 40, tuning });
+  drive(autoSlip, 360, { throttle: 1, steer: 1, drift: true });
+  for (let i = 0; i < 1000 && autoSlip.state.drifting; i++) {
+    autoSlip.step(FIXED_STEP_SECONDS, { throttle: 1, steer: -1 });
+  }
+  expect(autoSlip.state.drifting).toBe(false);
+  drive(autoSlip, 20, { throttle: 0 });
+  expect(drive(autoSlip, 10, { throttle: 1 }).boostKind).toBe("drift");
 });
 
 test("same-input village straight, first right bend, and reverse second bend produce deterministic replay numbers", async () => {

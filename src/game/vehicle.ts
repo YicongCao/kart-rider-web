@@ -186,7 +186,7 @@ export interface VehicleTuning {
   heldDriftSteer: "filtered" | "maximum";
   /** Legacy Web countersteer assistance after a manual drift. */
   assistDriftExit?: boolean;
-  /** Use the ordinary-road longitudinal and slip rules from GF3044. */
+  /** Use the ordinary-road traction, tire and slip rules from GF3044. */
   gf3044RoadForces?: boolean;
   /** Chassis half extents used for support, independent of the wall proxy. */
   supportDimensions?: SupportDimensions;
@@ -936,6 +936,9 @@ export class KartVehicle {
           this.driftGaugeElapsed = 0;
         }
       }
+      // GF3044 A39303–A39347 records whether manual drift or automatic slip was
+      // active before clearing +0xA7C and re-evaluating automatic slip.
+      const wasActiveOrSlipping = this.driftState.inputActive || previousSlip;
       updateOriginalDriftSlip(
         this.driftState,
         gf3044RoadForces
@@ -944,6 +947,21 @@ export class KartVehicle {
         this.forwardSpeed,
         this.lateralVelocity,
       );
+      // GF3044 A3AB67–A3AC32 only arms the 0.5 s mini-boost window (+0xAD0)
+      // when leaving active drift/automatic slip with +0xADC set and no window
+      // already open; expiring linger without entering slip never arms a mini.
+      if (
+        gf3044RoadForces &&
+        this.driftState.entryWasForward &&
+        wasActiveOrSlipping &&
+        !this.driftState.inputActive &&
+        !this.driftState.slipDetected &&
+        this.elapsedSeconds >= this.miniBoostWindowUntil
+      ) {
+        this.miniBoostWindowUntil =
+          this.elapsedSeconds + this.configuration.miniBoostWindow;
+        this.driftState.entryWasForward = this.forwardSpeed > 0;
+      }
     }
 
     const lateralMode: OriginalLateralMode = grounded
@@ -995,9 +1013,13 @@ export class KartVehicle {
     );
     this.previousSteerAngle = lateral.nextPreviousSteerAngleRad;
 
-    const contactGrip = grounded ? gripMultiplier : 0;
-    const frontForce = lateral.frontForce * frontContact * contactGrip;
-    const rearForce = lateral.rearForce * rearContact * contactGrip;
+    const contactGrip = gripMultiplier;
+    // GF3044 A34B40 gates both tire forces on road support as a whole.
+    // A39040 applies the axle coefficients without per-wheel contact scaling.
+    const frontGrip = gf3044RoadForces ? contactGrip : frontContact * contactGrip;
+    const rearGrip = gf3044RoadForces ? contactGrip : rearContact * contactGrip;
+    const frontForce = lateral.frontForce * frontGrip;
+    const rearForce = lateral.rearForce * rearGrip;
     const lateralForce = frontForce + rearForce;
 
     // Original longitudinal force replacement: only automatic slip uses the
@@ -1005,7 +1027,7 @@ export class KartVehicle {
     const driveForce = previousSlip
       ? spec.driftEscapeForce
       : spec.forwardAccel;
-    const driveContact = boostActive ? 1 : rearContact;
+    const driveContact = boostActive ? 1 : (gf3044RoadForces ? Number(grounded) : rearContact);
     const tractionForce =
       driveForce * throttle * boostMultiplier * accelerationMultiplier *
       driveContact;
@@ -1353,12 +1375,15 @@ export class KartVehicle {
   }
 
   private completeDrift(): void {
-    if (this.driftState.entryWasForward) {
+    const gf3044RoadForces = this.configuration.gf3044RoadForces === true;
+    if (!gf3044RoadForces && this.driftState.entryWasForward) {
       this.miniBoostWindowUntil =
         this.elapsedSeconds + this.configuration.miniBoostWindow;
     }
+    const nextEntryWasForward = gf3044RoadForces && this.driftState.entryWasForward;
     const catchSteering = this.driftExitSteering?.catchWeight ? this.driftExitSteering : null;
     this.finishDrift();
+    this.driftState.entryWasForward = nextEntryWasForward;
     this.driftExitSteering = catchSteering;
   }
 
@@ -1521,6 +1546,12 @@ export class KartVehicle {
       this.impactSpeed = closingSpeed;
       this.lastImpact = this.elapsedSeconds;
       this.pendingGauge *= this.configuration.driftGaugePreserveOnImpact;
+      if (
+        this.configuration.gf3044RoadForces === true &&
+        this.configuration.driftGaugePreserveOnImpact === 0
+      ) {
+        this.driftState.entryWasForward = false;
+      }
     }
     // A resting contact removes only the inward speed. A real impact rebounds;
     // the component along the face is preserved in either case.
