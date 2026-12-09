@@ -854,6 +854,7 @@ export class Hud {
   showResult(result: RaceResult) {
     this.clearFinishStage();
     this.hidePause();
+    this.query(".hud")?.classList.add("is-hidden");
     this.query("[data-result-overlay]")?.classList.remove("is-hidden");
     this.query(".hud")?.setAttribute("inert", "");
     this.query('[data-result-overlay] [data-modal-action="restart"]')?.focus();

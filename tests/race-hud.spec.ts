@@ -371,6 +371,8 @@ test("classic race HUD, analog speedometer, GF3044 callouts, and finish choreogr
       await expect(callout).toBeHidden();
       const resultOverlay = page.locator("[data-result-overlay]");
       await expect(resultOverlay).toBeVisible();
+      await expect(page.locator("[data-tacho]")).toBeHidden();
+      await expect(page.locator("[data-race-map]")).toBeHidden();
       await expect(resultOverlay.locator('[data-modal-action="restart"]')).toBeVisible();
       await expect(resultOverlay.locator('[data-modal-action="quit"]')).toBeVisible();
 

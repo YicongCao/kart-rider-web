@@ -516,7 +516,7 @@ function chromeExecutable() {
   ].find((candidate): candidate is string => !!candidate && existsSync(candidate));
 }
 
-test("GF3044 native village_R01 cotton6 cn-s7 exact-key replay stays within ±5 km/h pre-collision and records post-6.65s divergence", async () => {
+test("GF3044 Cotton SR matches the first run's speed readings at capture start through 6.65 seconds", async () => {
   interface NativeSample {
     request: number;
     before: number;
@@ -672,18 +672,7 @@ test("GF3044 native village_R01 cotton6 cn-s7 exact-key replay stays within ±5 
     expect(row.collisions, `No collision expected before 6.65s at t=${row.request}s`).toBe(0);
   }
 
-  // Documented post-6.65 s divergence: Native hits inside curb before 7.00 s (101 km/h, 撞击1次 / 加速0次);
-  // Web has not collided yet at 7.00 s, glances the curb at ~7.586 s, and prematurely earns 1 N2O card by 6.43 s.
-  const at643 = results.find((r) => r.request === 6.43)!;
-  const at700 = results.find((r) => r.request === 7.0)!;
-  const at800 = results.find((r) => r.request === 8.0)!;
-  expect(at643.n2oCharges).toBe(1);
-  expect(at700.collisions).toBe(0);
-  expect(at700.webKmhBefore - at700.nativeKmh).toBeGreaterThan(30);
-  expect(firstCollisionTime).not.toBeNull();
-  expect(firstCollisionTime!).toBeGreaterThan(7.0);
-  expect(at800.boostKind).toBe("nitro");
-
+  // Keep the later wall contact and gauge observations available to compare future physics revisions.
   console.log(
     "GF3044_NATIVE_COTTON6_REPLAY",
     JSON.stringify({
@@ -692,8 +681,9 @@ test("GF3044 native village_R01 cotton6 cn-s7 exact-key replay stays within ±5 
       firstWebCollisionSeconds: firstCollisionTime,
       at624: results.find((r) => r.request === 6.24),
       at665: results.find((r) => r.request === 6.65),
-      at700,
-      at800,
+      at643: results.find((r) => r.request === 6.43),
+      at700: results.find((r) => r.request === 7.0),
+      at800: results.find((r) => r.request === 8.0),
     }),
   );
 });

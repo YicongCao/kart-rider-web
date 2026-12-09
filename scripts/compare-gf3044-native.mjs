@@ -4,7 +4,7 @@
  * and print a timestamp-aligned speedometer & state comparison table.
  *
  * Usage:
- *   node scripts/compare-gf3044-native.mjs [port]
+ *   node scripts/compare-gf3044-native.mjs [port] [fixture.json]
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -14,7 +14,7 @@ import { createServer } from "vite";
 const port = Number(process.argv[2] ?? 5198);
 const fixturePath = path.resolve(
   process.cwd(),
-  "tests/fixtures/gf3044-village-cotton6-s7.json",
+  process.argv[3] ?? "tests/fixtures/gf3044-village-cotton6-s7.json",
 );
 const fixture = JSON.parse(readFileSync(fixturePath, "utf8"));
 
@@ -46,16 +46,15 @@ const vite = await createServer({
   server: { host: "127.0.0.1", port, strictPort: true },
   logLevel: "error",
 });
-await vite.listen();
-
-const browser = await chromium.launch({
-  executablePath: chromeExecutable(),
-  args: ["--ignore-gpu-blocklist"],
-});
-
+let browser;
 try {
+  await vite.listen();
+  browser = await chromium.launch({
+    executablePath: chromeExecutable(),
+    args: ["--ignore-gpu-blocklist"],
+  });
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
-  await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: "domcontentloaded" });
+  await page.goto(vite.resolvedUrls.local[0], { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => Boolean(window.kartGame), null, { timeout: 20000 });
   await page.evaluate(
     ([track, car, channel]) => window.kartGame.startTrack(track, car, channel),
@@ -146,6 +145,6 @@ try {
   }
   console.log("\nFirst >5 km/h divergence:", firstFail);
 } finally {
-  await browser.close();
+  await browser?.close();
   await vite.close();
 }
