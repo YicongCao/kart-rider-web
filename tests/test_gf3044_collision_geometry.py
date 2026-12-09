@@ -244,21 +244,58 @@ class StartGridTest(unittest.TestCase):
 
 
 class ExportBoundaryTest(unittest.TestCase):
-    def course(self, fragments, exceptions=()):
+    def course(self, fragments, exceptions=(), *, source_format='rho', scene_states=None):
+        scene_states = scene_states or {}
+
         def scene(_source, _gltf, *, visit_part):
             for node, height, texture, roads, material in fragments:
                 # First face covers the grid, second shares a full XYZ edge.
                 pos = np.array([[0,0,height], [1,0,height], [0,-1,height], [1,-1,height]])
                 row = dict(node=[node], mesh=node, firstIndex=0, propertyId=90+node, texture=texture, road=roads)
                 gl = {'textures': [{'source': 0}], 'meshes': [{'primitives': [{'attributes': {}}]}]*(node+1)}
-                visit_part(row, [], pos, np.array([0,1,2,1,3,2]), material, False, gl, b'')
+                path, moving = scene_states.get(node, ([], False))
+                visit_part(row, path, pos, np.array([0,1,2,1,3,2]), material, moving, gl, b'')
             return {'movables': []}
 
         with TemporaryDirectory() as temp, patch('export_collision.export', scene):
             folder = Path(temp)
             (folder/'route.json').write_text('{"points":[{"p":[0.1,0,0.1]}]}')
             return build_course('sample', None, folder, exceptions,
-                                dict(movables=Counter(), roadParts=0, roadTriangles=0))
+                                dict(movables=Counter(), roadParts=0, roadTriangles=0),
+                                source_format=source_format)
+
+    def test_only_native_courses_admit_static_opaque_empty_road_declarations(self):
+        empty = dict(attributes=[], children=[], text='')
+        reset = {**empty, 'attributes': [{'name': 'surface', 'value': 'reset'}]}
+        other_surface = {**empty, 'attributes': [{'name': 'surface', 'value': 'unknown'}]}
+        fragments = [
+            (0, 0, 'deck', [empty], {}),
+            (1, 0, 'deck', [], {}),
+            (2, 0, 'deck', [empty], {'alphaMode': 'MASK'}),
+            (3, 0, 'deck', [empty], {}),
+            (4, 0, 'deck', [empty], {}),
+            (5, 0, 'deck', [empty], {}),
+            (6, 0, 'deck', [empty], {}),
+            (7, 0, 'deck', [empty], {}),
+            (8, 0, 'deck', [empty, reset], {'alphaMode': 'MASK'}),
+            (9, 0, 'deck', [empty, other_surface], {}),
+        ]
+        static = dict(nodeEnabled=1, className='Relement', slots=[], additionalProperty=None)
+        blend = {'value': {'className': 'AlphaProperty', 'blendEnable': 1}}
+        moving = {'value': {'base': {}}}
+        item = {'value': {'children': [{'name': 'object'}]}}
+        scene_states = {
+            3: ([{**static, 'slots': [blend]}, static], False),
+            4: ([], True),
+            5: ([{**static, 'slots': [moving]}, static], False),
+            6: ([{**static, 'additionalProperty': item}], False),
+            7: ([{**static, 'className': 'ReBillboard'}], False),
+        }
+        resets = {8: [dict(first=0, count=6, kind='reset', node=8, source='road:98')]}
+        ground = {0: [dict(first=0, count=6, kind='ground', node=0, source='road:90')]}
+        self.assertEqual(self.course(fragments, scene_states=scene_states), resets)
+        self.assertEqual(self.course(fragments, source_format='rho5', scene_states=scene_states),
+                         {**ground, **resets})
 
     def test_choose_one_grid_seed_across_all_source_fragments(self):
         fragments = [(i, y, 'house_oj_t_63', [{'attributes': []}], {}) for i, y in [(0,.1),(1,0.)]]

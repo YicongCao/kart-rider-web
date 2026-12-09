@@ -114,12 +114,12 @@ def png(color):
     return result.getvalue()
 
 
-def mesh(name, texture, positions, indices, *, node_id=1, surface=None):
+def mesh(name, texture, positions, indices, *, node_id=1, road=None):
     typed_id = 3 * node_id
     road_property = b'\0'
-    if surface is not None:
+    if road is not None:
         road_property = (pack('BHH', 1, 0x27AA, typed_id + 2)
-                         + bml('properties', children=(bml('road', {'surface': surface}),)))
+                         + bml('properties', children=(bml('road', road),)))
     texture_slot = obj(0x1A790496, node_id + 1, pack('IBHH', 0, 1, 0x27AA, typed_id)
                        + text(texture) + bytes(6 * 4 + 5 + 4 + 1) + road_property)
     vertex_data = (
@@ -133,7 +133,7 @@ def mesh(name, texture, positions, indices, *, node_id=1, surface=None):
                + pack('fHH', 0, 0x27AA, typed_id + 1) + vertex_data)
 
 
-def original_course(separate_finish=False, *, include_reset=False):
+def original_course(separate_finish=False, *, include_reset=False, include_bridge=False):
     angles = [index * tau / 32 for index in range(32)]
     positions = [(radius * cos(angle), radius * sin(angle), 0)
                  for angle in angles for radius in (56, 24)]
@@ -153,11 +153,16 @@ def original_course(separate_finish=False, *, include_reset=False):
         bounds['final'] = 'detour_finish'
     course = bml('config', children=(bml('course', children=(bml('road', bounds),)),))
     rule = obj(0x1953044C, 5, text('track') + pack('BHH', 1, 0x27AA, 2) + course)
-    scene = mesh('RoadOval', 'local road', positions, indices)
+    children = [mesh('RoadOval', 'local road', positions, indices)]
     if include_reset:
-        reset = mesh('ResetEdge', 'local road', ((-53, 0, 0), (-49, -3, 0), (-49, 3, 0)),
-                     (0, 1, 2), node_id=6, surface='reset')
-        scene = obj(0x0E07033C, 8, node('scene', (scene, reset)))
+        children.append(mesh('ResetEdge', 'local road', ((-53, 0, 0), (-49, -3, 0), (-49, 3, 0)),
+                             (0, 1, 2), node_id=6, road={'surface': 'reset'}))
+    if include_bridge:
+        children.append(mesh('BridgeDeck', 'local deck', ((58, 0, 0), (66, 0, 0), (58, 8, 0), (58, 0, 4)),
+                             (0, 1, 2, 0, 3, 1), node_id=9, road={}))
+        children.append(mesh('DeckTrim', 'local deck', ((58, 0, 2), (66, 0, 2), (58, 8, 2)),
+                             (0, 1, 2), node_id=11))
+    scene = children[0] if len(children) == 1 else obj(0x0E07033C, 8, node('scene', children))
     return track(scene, (road, minimap, rule))
 
 
@@ -178,7 +183,7 @@ class NativeExportTest(unittest.TestCase):
         audio_fixture(self.audio / 'sound_bgm_shape.rho')
         self.write_archives()
 
-    def write_archives(self, damaged=False, *, include_reset=True):
+    def write_archives(self, damaged=False, *, include_reset=True, include_bridge=False):
         rows = [
             {'id': 'shape_R01', 'folder': 'shape_Source', 'gameType': 'speed',
              'laps': '2', 'texTheme': 'absent|warm'},
@@ -193,7 +198,7 @@ class NativeExportTest(unittest.TestCase):
         rho5_fixture(self.archives / 'track_00001.rho5', {'track/shape_R01/xt_trackCard.PNG': self.localized})
         contents = {}
         for prefix, separate in (('track_/shape_Source', False), ('track/shape_I02', True)):
-            course = original_course(separate, include_reset=include_reset)
+            course = original_course(separate, include_reset=include_reset, include_bridge=include_bridge)
             contents.update({
                 f'{prefix}/track.1s': course + (b'\0' if damaged and not separate else b''),
                 f'{prefix}/skydome.1s': mesh('Sky', 'local sky', ((0, 0, 0), (12, 0, 0), (0, 12, 0)), (0, 1, 2)),
@@ -201,6 +206,7 @@ class NativeExportTest(unittest.TestCase):
                 f'{prefix}/xt_trackThumb.png': self.local,
                 f'{prefix}/xt_minimap.png': self.local,
                 f'{prefix}/texture/local_road.png': self.local,
+                f'{prefix}/texture/local_deck.png': self.local,
             })
         rho5_fixture(self.archives / 'track_00002.rho5', contents)
         rho5_fixture(self.archives / 'track_00003.rho5', {})
@@ -259,6 +265,19 @@ class NativeExportTest(unittest.TestCase):
         repeat = self.cli('shape_I02', 'shape_R01')
         self.assertEqual(repeat.returncode, 0, repeat.stderr)
         self.assertEqual([path.read_bytes() for path in published], previous)
+
+    def test_cli_indexes_only_the_authored_deck_face_within_a_shared_material(self):
+        self.write_archives(include_bridge=True)
+        result = self.cli('shape_R01')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        course = self.assets / 'tracks/shape_R01'
+        gltf = exporter.load(course / 'track.gltf')
+        deck = gltf['meshes'][1]
+        primitive, = deck['primitives']
+        self.assertEqual(gltf['materials'][primitive['material']]['name'], 'local deck')
+        self.assertEqual(gltf['accessors'][primitive['indices']]['count'], 9)
+        expected = {'first': 0, 'count': 3, 'kind': 'ground', 'node': 9, 'source': 'road:29'}
+        self.assertEqual(gltf['extras']['gf3044Collision'], {'0': [RESET_RANGE], '1': [expected]})
 
     def test_collision_preserves_other_root_extras_and_omits_an_empty_index(self):
         initial = self.cli('shape_R01')
