@@ -13,6 +13,7 @@ import {
   createLegacyDaoCatalog,
   getSelectableCharacters,
   isSelectableCharacter,
+  loadCharacterCatalog,
   readPersistedCharacterId,
   writePersistedCharacterId,
 } from "./character-catalog";
@@ -202,7 +203,7 @@ export class Game {
     this.animationFrame = requestAnimationFrame(this.frame);
   }
 
-  async init(characterCatalog: CharacterCatalog | Promise<CharacterCatalog> = this.characterCatalog) {
+  async init(characterCatalog: CharacterCatalog | Promise<CharacterCatalog> = loadCharacterCatalog()) {
     this.records = this.readRecords();
     const [response, kartCatalog, characters] = await Promise.all([
       fetch("/assets/tracks.json"),
@@ -1081,9 +1082,10 @@ export class Game {
           suspension: state?.suspension ?? null,
         };
       },
-      startTrack: (id: string, kartId?: string, channelId?: string) => {
+      startTrack: (id: string, kartId?: string, channelId?: string, characterId?: string) => {
         if (kartId) this.selectKart(kartId);
         if (channelId) this.setSpeedChannel(channelId);
+        if (characterId) this.selectCharacter(characterId);
         return this.startRace(id);
       },
       selectKart: (id: string) => this.selectKart(id),
@@ -1094,6 +1096,8 @@ export class Game {
       tracks: () => this.tracks.map((track) => track.id),
       karts: () => this.karts.map((kart) => kart.id),
       characters: () => getSelectableCharacters(this.characterCatalog).map((entry) => entry.id),
+      characterCatalog: () => getSelectableCharacters(this.characterCatalog).map((entry) => ({ ...entry })),
+      selectedCharacter: () => this.getSelectedCharacterId(),
     };
     (window as Window & { kartGame?: typeof api }).kartGame = api;
     (window as Window & { __kartDebug?: unknown }).__kartDebug = {

@@ -1,8 +1,6 @@
 # 计时赛车手资产接口
 
-应用可以把自有车手目录作为 `CharacterCatalog` 传给 `Game.init`。
-`loadCharacterCatalog(url)` 返回的 Promise 也可以直接传入。未配置目录时，
-`Game.init()` 沿用基线车手和 `/assets/characters/dao/dao.gltf`。
+生产入口 `Game.init()` 加载 `/assets/characters/index.json`。国服物品表的 469 行按角色 ID 合并为 460 项，其中 395 人可选择，64 项缺模型，`invisible` 是隐身占位项。新手的默认人物为皮蛋 `dao`。显式传入 `CharacterCatalog` 或 `loadCharacterCatalog(url)` 返回的 Promise 可以使用另一份目录。
 
 菜单用 `getSelectableCharacters(catalog)` 获取可选项。每个可选项有唯一 `id`、
 `status: "exported"` 和 `modelUrl`。菜单通过 `game.getSelectedCharacterId()` 读取当前选择。
@@ -25,6 +23,17 @@
 `characterModelUrl`。后两项由实际挂载结果给出，隐藏车手或加载失败时为空。
 
 ## 验证
+
+`node scripts/gf3044/audit-characters.mjs` 用 Chromium 和生产加载器逐人加载材质、纹理、骨架和五套驾姿。检查包括蒙皮权重、动作绑定、采样后的骨骼与顶点以及内容哈希。395 人共含 1,178,628 个蒙皮顶点。个人和公用驾驶动作按导出内容共享为 221 份 GLB，身体和脸部贴图共享为 691 份 PNG。目录中的 `previewUrl` 指向脸部 UV；装备合成预览使用整车、整副骨架及 `f40` 驾姿。[逐角色来源与缺项原因](manifest.json)
+
+重建使用国服安装中的三个归档。导出器先在临时目录完成解析、生成和校验，再发布模型与目录。独立样本可以在另一个输出目录中复现。
+
+```sh
+python3 scripts/gf3044/export_characters.py \
+  --character-rho5 "$GF3044_RHO5_DIR/character_00000.rho5" \
+  --etc-rho5 "$GF3044_RHO5_DIR/etc_00000.rho5" \
+  --zeta-rho5 "$GF3044_RHO5_DIR/zeta_00000.rho5"
+```
 
 `tests/character-runtime.spec.ts` 在浏览器内生成两副原创蒙皮模型与贴图，用同一个外部
 动作文件，通过正常房间入口进入计时赛。测试覆盖加载、动作、轮转、资源释放、重入、
