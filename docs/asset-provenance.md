@@ -14,7 +14,8 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 | `public/assets/karts/` | GF3044 `DataPack2_*.rho5` kart models, parameters, textures and sequences, `etc_/itemTable.kml` catalog and CN overrides | Per-kart source, model inheritance, exceptions and measurements in `docs/kart-export/manifest.json` and `docs/kart-export/all-karts.md` |
 | `public/assets/karts/cotton1/` | `DataPack2_00007/kart_/cotton1/model.1s` | Kart mesh and textures to glTF |
 | `public/assets/ui/` | KartRider 1.0 UI archive | PNG images |
-| `public/assets/ui/countdown/` | `stage_speedIndiGame.rho/s_03@cn.png` | Four 250×98 frames from the Chinese start-signal atlas, with their original alpha and alignment |
+| `public/assets/ui/countdown/` | GF3044 `stage_00000.rho5/stage/speedIndiGame/s_03@cn.png` | Four 169×77 RGBA frames from the Chinese start-signal atlas |
+| `public/assets/ui/race/callouts/slices/` | GF3044 `stage/speedIndiGame/2d_1S_통합@cn.png` | Last lap, finish and new record, cut at the UV rectangles in the race and time-trial BMLs. [Source hashes and rectangles](playtests/l3-cotton-sr/implementation.md) |
 | `public/assets/ui/race/` | `gui_tachometer/v1_exceed/` | Original speedometer plates, digits and indicators |
 | `public/assets/ui/race/n2o_solo*.png` | P3563 `stage_speedIndiGame.rho/boostGauge.bml` | Original 198×26 solo nitro bar, 146×12 fill, 8×22 marker and full-bar highlight |
 | `public/assets/ui/race/item6.png`, `slot.png` | P3563 `item.rho/slot/` | Original N₂O item card and the 72×72 / 92×92 Ctrl slot frames from `slot_template.bml` |
@@ -22,6 +23,7 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 | `public/assets/ui/lobby/` | P3563 `myRoom.rho/2026_Face-lift_main` tomb courtyard and local field captures of the lobby, time-trial menus and practice room | Projected courtyard scenery, rider, kart and menu illustrations exported to WebP |
 | `public/assets/effects/default-booster.glb` | P3563 `effect.rho/booster/default/booster.1s` and its atlases | Six animated meshes for the orange Cotton C1 exhaust jet, attached to its original left-hand port |
 | `public/assets/effects/default-wave.glb` | P3563 `effect.rho/boosterWave/effect.1s` and its textures | Original chassis-level air trails visible on either side of the kart during a boost |
+| `public/assets/effects/sr/sr-cotton6-{booster,flare}.glb` | GF3044 `effect.rho/booster/cotton6/` and `boosterFlare/cotton6/` | Personal short jet and camera-facing glow, sampled on the kart's visible transform ports. [Model, texture and source hashes](../public/assets/effects/sr/manifest.json) |
 | `public/assets/effects/exhaust.png`, `boost-blur-mask.png` | P3563 `effect.rho/exhaust/exhaust.png`, `boosterBlur/blurMask.png` | Original exhaust puff sprite and screen-space radial blur mask |
 | `public/assets/audio/booster.ogg`, `boosterDrift.ogg` | P3563 `sound_fx_kart.rho/engine_common/` | Cotton C1 uses the common bank for boost sounds. The archive supplies identical audio for `boosterStart.ogg` and `booster.ogg`, and a separate cue for drift boosts |
 | `public/assets/audio/cotton6/{motor,booster}.ogg` | GF3044 `sound_00000.rho5/sound/fx/kart/engine_cotton6/` | 原始 Ogg 字节。按车辆 `EngineSound` 选用引擎循环和个人氮气声，小喷与起步仍取通用声库。 |
@@ -45,7 +47,7 @@ GF3044 的 307 个赛道包中，221 个能在 `track_common.rho/trackLocale@cn.
 
 `src/game/collision-mesh-ranges.json` 大小为 **160,300 B**，SHA-256 为 `e21215bb8815ea386c60dc255e3fc883dbaf10e464584a9b3d6114f991bab773`。180 张比赛地图中，16 张有补充地面或墙，126 张仅排除复位面，38 张无补充索引。运河使用既有网格的 32 个桥面三角形，企鹅岛使用两处可见冰壁的 6 个侧面。月光之城 #656 和 WKC #1850 分别保留 744 和 124 个按 alpha 裁剪的多边形。原版树体代理形状、其他主题的障碍行为和 14 个待确认候选仍待验证。[逐点坐标与生成规则](track-export/collision-format.md)
 
-SR 的 N₂O 光柱由 Web 运行时代码生成。完赛提示使用系统字体和 Web 样式。
+棉花糖 SR 的个人氮气从车模的五个变形挂点采样光焰；小喷沿用两个普通排气口。末圈、完赛和破纪录提示使用 GF3044 中文图集，读屏提示随比赛事件更新。
 
 ### 本地重建
 

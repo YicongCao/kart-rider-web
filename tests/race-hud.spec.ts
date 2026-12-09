@@ -217,7 +217,8 @@ test("classic race HUD, analog speedometer, GF3044 callouts, and finish choreogr
       const finalLapBox = await mustBox(callout);
       expect(finalLapBox.x).toBeGreaterThan(0);
       expect(finalLapBox.x + finalLapBox.width).toBeLessThan(viewport.width);
-      expect(finalLapBox.y + finalLapBox.height / 2).toBeLessThan(viewport.height * 0.34);
+      const centerY = (finalLapBox.y + finalLapBox.height / 2) / viewport.height;
+      expect(Math.abs(centerY - 0.30)).toBeLessThanOrEqual(0.03);
       await saveShot(page, testInfo, `${viewport.width}x${viewport.height}-final-lap`);
       // Confirm ~1.1s auto-hide
       await expect(callout).toBeHidden({ timeout: 2000 });
