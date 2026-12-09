@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { chromium, type Browser, type Page } from "playwright";
+import type { Page } from "playwright";
 import { expect, test } from "playwright/test";
 import { createServer, type ViteDevServer } from "vite";
 
@@ -12,8 +12,9 @@ const chrome = [
 ].find((path): path is string => !!path && existsSync(path));
 
 let server: ViteDevServer;
-let browser: Browser;
 function baseUrl() { return server.resolvedUrls!.local[0]; }
+
+test.use({ launchOptions: { executablePath: chrome, args: ["--ignore-gpu-blocklist"] } });
 
 async function waitForPhase(page: Page, phase: string) {
   await page.waitForFunction((phase) => (window as any).kartGame.snapshot().phase === phase, phase);
@@ -32,17 +33,20 @@ async function chooseTrack(page: Page, track: string) {
 }
 
 test.beforeAll(async () => {
-  server = await createServer({ logLevel: "silent", server: { host: "127.0.0.1", port: 0, hmr: false, watch: null } });
+  server = await createServer({
+    logLevel: "silent",
+    optimizeDeps: { noDiscovery: true, include: [] },
+    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
+  });
   await server.listen();
-  browser = await chromium.launch({ executablePath: chrome, args: ["--ignore-gpu-blocklist"] });
 });
 
 test.afterAll(async () => {
   test.setTimeout(60_000);
-  await Promise.all([server?.close(), browser?.close()]);
+  await server?.close();
 });
 
-test("slow launch keeps the room, ignores repeated F5 and stale work, and retries a failed selection", async ({}, testInfo) => {
+test("slow launch keeps the room, ignores repeated F5 and stale work, and retries a failed selection", async ({ browser }, testInfo) => {
   test.setTimeout(120_000);
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   let releaseOriginal = () => {};
@@ -120,7 +124,7 @@ test("slow launch keeps the room, ignores repeated F5 and stale work, and retrie
 });
 
 for (const viewport of [{ width: 1024, height: 768 }, { width: 390, height: 844 }]) {
-  test(`pause menu resumes, restarts and returns to the room at ${viewport.width}×${viewport.height}`, async ({}, testInfo) => {
+  test(`pause menu resumes, restarts and returns to the room at ${viewport.width}×${viewport.height}`, async ({ browser }, testInfo) => {
     test.setTimeout(120_000);
     const touch = viewport.width < 500;
     const page = await browser.newPage({ viewport, hasTouch: touch });

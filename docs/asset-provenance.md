@@ -12,6 +12,7 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 | `public/assets/tracks/ice/` | `track_ice_R01` | Track and skydome meshes to glTF; card, thumbnail, and minimap to PNG; BGM to Ogg Vorbis |
 | `public/assets/characters/dao/dao.gltf` | `character_dao/model.1s` | Original single-rider Web asset |
 | `public/assets/characters/index.json` and `<id>/character.gltf` | GF3044 `character_00000.rho5` models, skins and five driving clips, `etc_00000.rho5` catalogs, `zeta_00000.rho5` CN names | 395 selectable riders from 460 source entries, with shared content-addressed PNGs and animation bundles. [Rider format and rebuild](character-export/runtime.md) |
+| `public/assets/characters/inventory/` | GF3044 `character_00000.rho5` standing `f00.1s` and 凤炎 `f02.1s` | 395 riders, 228 shared GLBs. Inventory renders these poses against the published skinned models. [Card evidence and rebuild](ui/gf3044-inventory-portraits.md) |
 | `public/assets/karts/` | GF3044 `DataPack2_*.rho5` kart models, parameters, textures and sequences, `etc_/itemTable.kml` catalog and CN overrides | Per-kart source, model inheritance, exceptions and measurements in `docs/kart-export/manifest.json` and `docs/kart-export/all-karts.md` |
 | `public/assets/karts/cotton1/` | `DataPack2_00007/kart_/cotton1/model.1s` | Kart mesh and textures to glTF |
 | `public/assets/ui/` | KartRider 1.0 UI archive | PNG images |
@@ -100,4 +101,4 @@ No license is granted here to redistribute the converted game assets. Use them o
 
 ## GF3044 练习计时赛菜单
 
-房间、选图和装备界面用可访问的 HTML 控件与响应式样式。赛道媒体与装备预览读取已有目录。房间素材分支提供 `stage_00000.rho5/stage/timeAttackReady` 的按钮四态、背景、面板和设置图标，通过稳定 URL 接入。[菜单来源清单](../public/assets/ui/gf3044/menu/manifest.json) [原机证据与菜单路径](ui/gf3044-room-flow.md)
+计时赛入口、房间、选图和装备界面用可访问的 HTML 控件与响应式样式。练习房的三枚操作按钮四态、预览背景、纪录和设置底板沿用 `stage_00000.rho5/stage/timeAttackReady` 的原图。房间资源目录保存 31 张源图及逐图哈希。赛道卡图和缩略图由赛道目录提供。物品候选用国服模型和动作绘制卡片，装备组合用同一套车辆与车手模型采样中性驾驶姿势。[菜单来源清单](../public/assets/ui/gf3044/menu/manifest.json) [实机证据与菜单路径](ui/gf3044-room-flow.md)
