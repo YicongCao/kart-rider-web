@@ -72,6 +72,10 @@ node scripts/audit-gf3044-collision.mjs http://127.0.0.1:5173/
 `export_native_tracks.py` 使用同一构建器，将非空补充索引写入各自 `track.gltf` 的根
 `extras.gf3044Collision`。运行时将这个可选对象作为补充索引的最后一级来源，并按相同规则校验网格、区间和裁剪。
 
+原生 RHO5 可从有效纹理实例的空 `<road/>` 补充静态地面。构建器按原三角面的法线选择
+地面区间，排除源 `AlphaProperty` 开启混合或 glTF 材质启用透明的片段。复位面、
+起跑区网格和已审核的墙面沿用各自的规则。
+
 下文的原型实验和“现有 Web”记录均为接入前基线。
 
 ## 归档边界与负证据

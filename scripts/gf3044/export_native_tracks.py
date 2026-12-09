@@ -54,7 +54,7 @@ def embed_collision(track_id, source, course):
 
     exceptions = load(EXCEPTIONS_PATH).get(track_id, [])
     stats = dict(roadParts=0, roadTriangles=0, movables=Counter())
-    meshes = build_course(track_id, source, course, exceptions, stats)
+    meshes = build_course(track_id, source, course, exceptions, stats, source_format='rho5')
     if not meshes:
         return
     path = course / 'track.gltf'

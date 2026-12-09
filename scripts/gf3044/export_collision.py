@@ -33,6 +33,14 @@ def static_path(path):
     return True
 
 
+def alpha_blended(path):
+    for node in reversed(path):
+        for slot in reversed(node['slots']):
+            if slot and slot['value'].get('className') == 'AlphaProperty':
+                return bool(slot['value']['blendEnable'])
+    return False
+
+
 def nearest_grid_seed(triangles, grid, first_indices):
     # Only admit a reviewed start surface at the route's actual height and XZ.
     relative = triangles - grid
@@ -70,7 +78,7 @@ def connected_faces(triangles, seed):
     return admitted
 
 
-def build_course(track, source, folder, exceptions, stats):
+def build_course(track, source, folder, exceptions, stats, *, source_format='rho'):
     grid = json.loads((folder/'route.json').read_bytes())['points'][0]['p']
     reviewed = {e['node']: e for e in exceptions}
     used = set()
@@ -98,7 +106,10 @@ def build_course(track, source, folder, exceptions, stats):
         reset = bool(surface & RESET)
         tex = row['texture']
         if not (manual or reset or tex in SOLID_TEXTURES | GRID_TEXTURES):
-            return
+            # Source blending can be flattened to OPAQUE by the scene exporter.
+            if (source_format != 'rho5' or alpha_blended(path) or not any(
+                    not (r['attributes'] or r['children'] or r['text'].strip()) for r in roads)):
+                return
         if not reset and (belongs_to_movable or not static_path(path)):
             return
         # Reset is an exclusion even for water/transparent art. Only explicitly
@@ -144,7 +155,9 @@ def build_course(track, source, folder, exceptions, stats):
                     grid_candidate = key, row, eligible, triangles, seed
             return
         else:
-            masks = {'ground': valid & floor, 'wall': valid & ~floor}
+            masks = {'ground': valid & floor}
+            if tex in SOLID_TEXTURES:
+                masks['wall'] = valid & ~floor
         if manual and manual.get('alphaMode') == 'MASK':
             # Never fall back to the full render plane for an unsupported material.
             pbr = material['pbrMetallicRoughness']
