@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { chromium, type Browser, type Page } from "playwright";
+import type { Page } from "playwright";
 import { expect, test } from "playwright/test";
 import { createServer, type ViteDevServer } from "vite";
 
@@ -9,9 +9,17 @@ const characterKey = "kart-rider-remake.menu-character.v1";
 const channelKey = "kart-rider-remake.menu-channel.v1";
 const practiceRecordsKey = "kart-rider-remake.records.v2";
 
+const executablePath = [
+  process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+].find((path) => path && existsSync(path));
+
 let vite: ViteDevServer;
-let browser: Browser;
 let url: string;
+
+test.use({ launchOptions: { executablePath, args: ["--ignore-gpu-blocklist"] } });
 
 test.beforeAll(async () => {
   vite = await createServer({
@@ -21,23 +29,11 @@ test.beforeAll(async () => {
   });
   await vite.listen();
   url = vite.resolvedUrls!.local[0];
-  const executablePath = [
-    process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
-    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    "/usr/bin/google-chrome",
-    "/usr/bin/chromium",
-  ].find((path) => path && existsSync(path));
-  browser = await chromium.launch({ executablePath, args: ["--ignore-gpu-blocklist"] });
 });
 
 test.afterAll(async () => {
-  // Playwright allows Chromium 30 seconds to exit before terminating it.
   test.setTimeout(60_000);
-  try {
-    await browser?.close();
-  } finally {
-    await vite?.close();
-  }
+  await vite?.close();
 });
 
 function action(page: Page, name: string) {
@@ -59,7 +55,7 @@ async function expectCanalCard(page: Page) {
   await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBeGreaterThan(0);
 }
 
-test("equipment drafts share a preview and commit together with keyboard focus restored", async () => {
+test("equipment drafts share a preview and commit together with keyboard focus restored", async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
@@ -79,6 +75,12 @@ test("equipment drafts share a preview and commit together with keyboard focus r
     await expect(dialog.locator("[data-kart-count]")).toHaveText("1424 / 1424");
     const rows = dialog.locator("[data-kart-id]");
     await expect(rows).toHaveCount(9);
+    await expect(rows.locator("> .inventory-card-portrait[aria-hidden=true] + strong")).toHaveCount(9);
+    const portrait = rows.first().locator(".inventory-card-portrait");
+    await expect(portrait).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(portrait).toHaveCSS("pointer-events", "none");
+    const portraitBox = (await portrait.boundingBox())!;
+    expect(portraitBox.width / portraitBox.height).toBeCloseTo(1.36);
     const inventoryLayout = await dialog.evaluate((element) => {
       const preview = element.querySelector("[data-draft-preview]")!.getBoundingClientRect();
       const catalog = element.querySelector(".trial-inventory-catalog")!.getBoundingClientRect();
@@ -105,8 +107,15 @@ test("equipment drafts share a preview and commit together with keyboard focus r
     await dialog.getByRole("button", { name: "角色", exact: true }).click();
     await expect(dialog.locator("[data-character-count]")).toHaveText("395 / 395");
     const riderSearch = dialog.getByRole("searchbox", { name: "搜索车手" });
+    await riderSearch.fill("invisible");
+    await expect(dialog.locator("[data-character-id=invisible]")).toHaveCount(0);
+    await expect(dialog.locator("[data-no-matches]")).toHaveText("没有可用车手");
+    await expect(dialog.getByRole("button", { name: "确定" })).toBeDisabled();
     await riderSearch.fill("bongyeom");
-    await dialog.locator("[data-character-id=bongyeom]").click();
+    const rider = dialog.getByRole("button", { name: /凤炎.*bongyeom/ });
+    await expect(rider).toHaveAttribute("data-character-id", "bongyeom");
+    await expect(rider.locator("> .inventory-card-portrait[aria-hidden=true] + strong")).toBeVisible();
+    await rider.click();
     await expect(dialog.locator('[data-equipment-preview][data-preview-state="ready"]')).toBeVisible();
     await expect(dialog.locator("[data-current-kart-name]")).toContainText("棉花糖SR");
     await expect(dialog.locator("[data-current-character-name]")).toContainText("凤炎");
@@ -141,7 +150,7 @@ test("equipment drafts share a preview and commit together with keyboard focus r
   }
 });
 
-test("track paging, speed, F5, real race restart and return keep the room selection", async () => {
+test("track paging, speed, F5, real race restart and return keep the room selection", async ({ browser }) => {
   test.setTimeout(90_000);
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   const errors: string[] = [];
@@ -249,7 +258,7 @@ test("track paging, speed, F5, real race restart and return keep the room select
   }
 });
 
-test("narrow menu renders saved best-run counters and isolates records by speed", async () => {
+test("narrow menu renders saved best-run counters and isolates records by speed", async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   try {
     await page.addInitScript(({ trackKey, practiceRecordsKey }) => {
@@ -298,7 +307,15 @@ test("narrow menu renders saved best-run counters and isolates records by speed"
     const dialog = page.getByRole("dialog", { name: "我的物品" });
     await expect(dialog.getByRole("button", { name: "确定" })).toBeInViewport();
     await dialog.getByRole("searchbox", { name: "搜索车辆" }).fill("cotton6");
-    await dialog.locator("[data-kart-id=cotton6]").tap();
+    const kart = dialog.locator("[data-kart-id=cotton6]");
+    const card = (await kart.boundingBox())!;
+    const portrait = (await kart.locator(".inventory-card-portrait").boundingBox())!;
+    expect(portrait.width / portrait.height).toBeCloseTo(1.36);
+    await kart.tap({ position: {
+      x: portrait.x - card.x + portrait.width / 2,
+      y: portrait.y - card.y + portrait.height / 2,
+    } });
+    await expect(kart).toHaveAttribute("aria-pressed", "true");
     await dialog.getByRole("button", { name: "取消" }).tap();
     await expect(action(page, "karts")).toBeFocused();
     const frame = await page.locator(".trial-menu").evaluate((element) => ({ scroll: element.scrollWidth, width: element.clientWidth }));
@@ -308,7 +325,7 @@ test("narrow menu renders saved best-run counters and isolates records by speed"
   }
 });
 
-test("a failed rider launch keeps the chosen room card and retries that equipment", async () => {
+test("a failed rider launch keeps the chosen room card and retries that equipment", async ({ browser }) => {
   test.setTimeout(45_000);
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   const riderUrl = "**/assets/characters/bongyeom/character.gltf";
