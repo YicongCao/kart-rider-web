@@ -132,9 +132,9 @@ test("missing or invalid font files keep the original HTML text visible", async 
     });
     try {
       await configureFont(page, state);
+      await page.route("**/assets/ui/gf3044/fonts/*.woff2", (route) => route.fulfill({ status: 404, body: "" }));
       await openRoom(page);
-      if (state === "bad-file") await expect.poll(() => fontRequests.size).toBe(2);
-      else expect(fontRequests.size).toBe(0);
+      await expect.poll(() => fontRequests.size).toBe(state === "bad-file" ? 4 : 2);
       await expect(page.locator(record).first()).toBeVisible();
       await expect(page.locator(record).first()).not.toHaveCSS("font-family", /BitmapUi12/);
       await expect(page.locator("html")).not.toHaveAttribute("data-bitmap-ui-font", "");
@@ -142,5 +142,30 @@ test("missing or invalid font files keep the original HTML text visible", async 
     } finally {
       await page.close();
     }
+  }
+});
+
+test("the published CN bitmap fonts render race labels and records without a local installation", async () => {
+  const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  try {
+    await openRoom(page);
+    const inspect = await page.context().newCDPSession(page);
+    await inspect.send("DOM.enable");
+    await inspect.send("CSS.enable");
+    const family = async (selector: string) => {
+      const { root } = await inspect.send("DOM.getDocument");
+      const { nodeId } = await inspect.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+      return (await inspect.send("CSS.getPlatformFontsForNode", { nodeId })).fonts.map(font => font.familyName);
+    };
+    await expect(page.locator("html")).toHaveAttribute("data-bitmap-ui-bold-font", "");
+    expect(await family(record)).toEqual(["GF3044 CN Small"]);
+    await page.keyboard.press("F5");
+    await expect(page.locator(hitCount)).toBeVisible({ timeout: 30000 });
+    await page.evaluate(() => document.fonts.ready);
+    expect(await family(driver)).toEqual(["GF3044 CN Small"]);
+    expect(await family(hitCount)).toEqual(["GF3044 CN Small"]);
+    await saveShot(page, "native-small-text");
+  } finally {
+    await page.close();
   }
 });

@@ -2,6 +2,22 @@
 
 本分支基于 `0124311d334c05373c8256dca9a48a9453d7c718`。变化限定在 HUD 名称栏、小地图统计和练习房纪录数值与标签。码表、圈数和比赛时钟仍使用各自的专用图集。源条目、尺寸、SHA-256 和实机前景像素核对记录见[来源清单](gf3044-small-ui-font-sources.json)。
 
+## 已发布字体
+
+`public/assets/ui/gf3044/fonts/` 保存从原包重建的两套 12 px 子集字面，浏览器默认加载它们；`public/local-assets/` 仍可作为本地授权覆盖。两个字面都包含本界面实际使用的 1,144 个字符，内部家族名为 `GF3044 CN Small`，常规面 400、粗体面 700。
+
+| 文件 | 字节 | SHA-256 |
+| --- | ---: | --- |
+| `ui-bitmap-12.woff2` | 33,324 | `6fd519ff66fe508a7a802b5c4620b6c587db355dbf9da2e44b86533e2748005f` |
+| `ui-bitmap-12-bold.woff2` | 29,760 | `23e3a680f39f1d5f60f946f9c2f565c63b5426049a99ea6e41dff427726284ab` |
+
+重建命令在已授权的 GF3044 原始包目录上执行，`--check` 会逐字节核对发布文件和清单哈希：
+
+```sh
+/tmp/gf3044-font-venv/bin/python -IB scripts/gf3044/export_ui_font.py \
+  --archives /path/to/gf3044-ui/archives --check
+```
+
 ## 原包核验
 
 `gui_00000.rho5/gui/font/font@cn.bml` 将 `default` 指向 `nsimsun_9.bmh` 和 `nsimsun_9.bmx`，`bold` 是该字面的 `BoldFilterFont`，`outline` 是其 `OutlineFilterFont`。
@@ -18,7 +34,7 @@ BMH 以小端 `<HIII>` 开头，实测值为 `191, 12, 12, 1`。偏移 14 开始
 
 ## Web 发布契约
 
-把有权使用的 WOFF2 放在 `public/local-assets/`，并在同目录 `race-assets.json` 的现有数组中增列文件名。可独立提供两个文件。
+默认使用仓库内已经按原包重建的 WOFF2。若本地需要替换为另一份授权字面，可把文件放在 `public/local-assets/`，并在同目录 `race-assets.json` 的现有数组中增列文件名；本地覆盖加载失败时自动回退到仓库内置文件。
 
 | 文件 | 使用表面 |
 | --- | --- |
@@ -38,7 +54,7 @@ python3 -m venv /tmp/bitmap-ui-venv
   tests/fixtures/ui-bitmap-sample.json /tmp/ui-bitmap-sample.woff2
 ```
 
-合成样本只供测试。受控样本在 Chrome 158.0.8127.108、DPR 1、12 CSS px、`geometricPrecision` 下，193 个前景和 4,127 个背景像素与作者位矩阵完全一致。精确重建客户端视觉仍需在授权字体加载后复验基线、描边和各控件实际设备像素对齐。非整数设备像素比和触控尺寸的字形暂按浏览器缩放验收。
+合成样本只用于测试位图到 WOFF2 的构建链路。真实 `nsimsun_9` 子集已在 Chrome 158.0.8127.108、DPR 1、12 CSS px、`geometricPrecision` 下通过平台字形查询，房卡纪录、HUD 名称和地图计数都实际绘制为 `GF3044 CN Small`。非整数设备像素比和触控尺寸的字形暂按浏览器缩放验收。
 
 ## 浏览器验收
 
@@ -49,4 +65,4 @@ npm run build
 git diff --check
 ```
 
-测试只在浏览器路由里提供合成 WOFF2。检查房卡纪录、通过 F5 实际发车后的名称和计数、触控开始与移动小地图，并用 Chromium 的平台字形查询验证实际绘制字体和缺字回退。另覆盖字体未登记和字体请求收到 HTML 的情形。1024×768 和 390×844 的房卡及比赛屏截图写入仓外，文件名见来源清单。
+测试分两部分：一部分在浏览器路由里提供合成 WOFF2，验证构建链路和回退；另一部分不安装本地字体，直接加载仓库内真实字体，检查房卡纪录、通过 F5 实际发车后的名称和计数、触控开始与移动小地图，并用 Chromium 的平台字形查询确认实际绘制为 `GF3044 CN Small`。另覆盖字体未登记和字体请求收到 HTML 的情形。1024×768 和 390×844 的房卡及比赛屏截图写入仓外，文件名见来源清单。

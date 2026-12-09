@@ -1,16 +1,17 @@
 import { localRaceAsset } from "../game/local-race-assets";
 
-async function loadFace(file: string, family: string, readyAttribute: string) {
-  const url = await localRaceAsset(file);
-  if (!url) return;
-
-  try {
-    const font = new FontFace(family, `url("${url}") format("woff2")`, { weight: "700" });
-    await font.load();
-    document.fonts.add(font);
-    document.documentElement.setAttribute(readyAttribute, "");
-  } catch {
-    // The HUD and room keep their default text face if the optional file fails.
+async function loadFace(file: string, family: string, attribute: string) {
+  const bundled = "/assets/ui/gf3044/fonts/" + file;
+  const override = await localRaceAsset(file);
+  for (const url of override ? [override, bundled] : [bundled]) {
+    try {
+      const font = await new FontFace(family, 'url("' + url + '") format("woff2")', { weight: "700" }).load();
+      document.fonts.add(font);
+      document.documentElement.setAttribute(attribute, "");
+      return;
+    } catch {
+      // A failed override can use the bundled face. HTML remains readable during loading.
+    }
   }
 }
 

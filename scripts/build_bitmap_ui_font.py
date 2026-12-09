@@ -32,7 +32,7 @@ def draw_rows(rows, ascent):
     return pen.glyph(), (pixels * UNITS_PER_PIXEL, left_bearing * UNITS_PER_PIXEL)
 
 
-def build_font(source, output):
+def build_font(source, output, *, family="Bitmap UI", bold=True):
     height, ascent, bitmaps = (source[key] for key in ("height", "ascent", "glyphs"))
     if type(height) is not int or type(ascent) is not int or not 1 <= ascent <= height <= 64:
         raise ValueError("expected integer metrics with 1 <= ascent <= height <= 64")
@@ -63,20 +63,21 @@ def build_font(source, output):
     builder.setupGlyf(glyphs)
     builder.setupHorizontalMetrics(metrics)
     builder.setupHorizontalHeader(ascent=ascender, descent=descender, lineGap=0)
+    style = "Bold" if bold else "Regular"
     builder.setupNameTable({
-        "familyName": "Bitmap UI",
-        "styleName": "Bold",
-        "fullName": "Bitmap UI Bold",
-        "psName": "BitmapUI-Bold",
-        "uniqueFontIdentifier": "Bitmap UI Bold",
+        "familyName": family,
+        "styleName": style,
+        "fullName": f"{family} {style}",
+        "psName": f"{family.replace(' ', '')}-{style}",
+        "uniqueFontIdentifier": f"{family} {style}",
     })
     builder.setupOS2(
-        version=4, usWeightClass=700, fsSelection=(1 << 7) | (1 << 5),
+        version=4, usWeightClass=700 if bold else 400, fsSelection=(1 << 7) | (1 << (5 if bold else 6)),
         sTypoAscender=ascender, sTypoDescender=descender, sTypoLineGap=0,
         usWinAscent=ascender, usWinDescent=-descender,
     )
     builder.setupPost()
-    builder.font["head"].macStyle = 1
+    builder.font["head"].macStyle = int(bold)
     builder.font["head"].created = builder.font["head"].modified = 2082844800
     builder.font.recalcTimestamp = False
     builder.font.flavor = "woff2"
