@@ -124,6 +124,7 @@ test("kart-specific telemetry, playable HUD controls, countdown, and race callou
         await expect(countdownLayer.locator("[data-countdown]")).toHaveText(signal);
         const signalImg = countdownLayer.locator(`img[data-signal="${signal}"]`);
         await expect(signalImg).toBeVisible();
+        await signalImg.evaluate((img: HTMLImageElement) => img.decode());
         const signalDims = await signalImg.evaluate((img: HTMLImageElement) => ({
           w: img.naturalWidth,
           h: img.naturalHeight,
@@ -337,6 +338,7 @@ test("kart-specific telemetry, playable HUD controls, countdown, and race callou
       await expect(callout.locator("[data-race-callout-label]")).toHaveText("最后一圈");
       const finalLapImg = callout.locator("img.race-callout-art");
       await expect(finalLapImg).toBeVisible();
+      await finalLapImg.evaluate((img: HTMLImageElement) => img.decode());
       const finalLapCheck = await finalLapImg.evaluate((img: HTMLImageElement) => {
         const style = getComputedStyle(img.parentElement!);
         return {
@@ -392,6 +394,7 @@ test("kart-specific telemetry, playable HUD controls, countdown, and race callou
       await expect(callout.locator("[data-race-callout-label]")).toHaveText("完成");
       const finishImg = callout.locator("img.race-callout-art");
       await expect(finishImg).toBeVisible();
+      await finishImg.evaluate((img: HTMLImageElement) => img.decode());
       const finishInfo = await finishImg.evaluate((img: HTMLImageElement) => ({
         src: img.getAttribute("src"),
         w: img.naturalWidth,
@@ -441,6 +444,7 @@ test("kart-specific telemetry, playable HUD controls, countdown, and race callou
       await expect(finishTimes).toBeVisible();
       await expect(finishTimes).toHaveRole("status");
       const newRecordImg = page.locator("[data-finish-newrecord] img");
+      await newRecordImg.evaluate((img: HTMLImageElement) => img.decode());
       await expect(newRecordImg).toBeVisible();
       expect(await newRecordImg.evaluate((img: HTMLImageElement) => ({
         src: img.getAttribute("src"),
