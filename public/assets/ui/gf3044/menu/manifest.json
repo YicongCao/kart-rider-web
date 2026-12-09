@@ -25,22 +25,45 @@
     {
       "archive": "stage_00000.rho5",
       "entries": ["stage/timeAttackReady/stage.bml", "stage/timeAttackReady/mq_window@cn.bml"],
-      "use": "practice room actions, speed choices and record fields"
+      "use": "practice room actions, speed choices and record fields",
+      "referenceCommit": "d32cc8984fb59ebac57d6419b9c90fe3be6554ca",
+      "referenceManifest": "public/assets/ui/gf3044/practice-room/manifest.json",
+      "verifiedReferenceImages": 31
     },
     {
       "archive": "dialog2_00000.rho5",
       "entries": ["dialog2/selectTrackEx/selectTrackEx@zz.bml", "dialog2/selectTrackEx/themeTemplate.bml", "dialog2/selectTrackEx/trackThumbCard@zz.bml", "dialog2/selectTrackEx/config@cn.bml"],
-      "use": "track selection, themes and favorites"
+      "use": "track selection, themes and favorites",
+      "verifiedPanel": {
+        "entry": "dialog2/selectTrackEx/trackSelect_img_mainBG.png",
+        "pixels": [842, 463],
+        "sha256": "4594e160d14dcabd96fde849e1b53c74868c3e193a135414649cefd5fe7ed89f"
+      }
     },
     {
       "archive": "dialog2_00000.rho5",
       "entries": ["dialog2/selectItemEx/selectItemEx@zz.bml", "dialog2/selectItemEx/tabTemplate.bml", "dialog2/selectItemEx/catTemplate@zz.bml"],
-      "use": "equipment categories, pagination and draft confirmation"
+      "use": "separate equipment selection dialog with explicit previous and next buttons"
+    },
+    {
+      "archive": "dialog_00000.rho5",
+      "entries": ["dialog/garageDialog/myGarageDialog@cn.bml", "dialog/garageDialog/tabTemplate.bml", "dialog/garageDialog/subTabTemplate.bml"],
+      "use": "CN inventory with three-column grid and separate GaragePreview",
+      "verifiedPreviewBackdrop": {
+        "entry": "dialog/garageDialog/img_playerBG2.png",
+        "pixels": [228, 243],
+        "sha256": "e452a351cada304b0e489facdc9ce31807d175a1d38e9946b1514e6bb888b795"
+      }
     },
     {
       "archive": "gui_00000.rho5",
-      "entries": ["gui/window/menu/menu@cn.bml", "gui/window/menu/tray@cn.bml", "gui/monocoque/frame.bml", "gui/monocoque/frame01.png"],
-      "use": "menu and dialog reference"
+      "entries": ["gui/window/menu/menu@cn.bml", "gui/window/menu/tray@cn.bml", "gui/monocoque/frame.bml", "gui/monocoque/frame01.png", "gui/monocoque/frame06_3.png", "gui/windowTemplate/garageCard@cn.bml"],
+      "use": "menu, dialog and CN inventory card templates",
+      "verifiedDialogAtlas": {
+        "entry": "gui/monocoque/frame01.png",
+        "pixels": [256, 256],
+        "sha256": "8617846920f4bedda82d9b13d6d9ca7a4c09286e9e1123e518774f5dddaba67a"
+      }
     },
     {
       "archive": "zeta_00000.rho5",
