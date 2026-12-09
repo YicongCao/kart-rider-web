@@ -1,5 +1,6 @@
 import { MathUtils, Vector3 } from "three";
 import type {
+  CharacterCatalog,
   KartCatalogEntry,
   KartTransformState,
   RacePhase,
@@ -8,6 +9,13 @@ import type {
   Vec3,
 } from "../types";
 import { AudioManager } from "./audio";
+import {
+  createLegacyDaoCatalog,
+  getSelectableCharacters,
+  isSelectableCharacter,
+  readPersistedCharacterId,
+  writePersistedCharacterId,
+} from "./character-catalog";
 import { ChaseCamera, type RouteGradeSample } from "./chase-camera";
 import { InputController } from "./input";
 import {
@@ -61,6 +69,9 @@ interface DebugSnapshot {
   track: string | null;
   kart: string | null;
   kartModelUrl: string | null;
+  selectedCharacterId: string;
+  characterId: string | null;
+  characterModelUrl: string | null;
   speedChannel: SpeedChannelId;
   tuningSource: ResolvedKartTuning["source"] | null;
   tuning: VehicleTuning | null;
@@ -105,6 +116,7 @@ export class Game {
   private gameUiRoot: HTMLElement;
   private tracks: TrackInfo[] = [];
   private karts: KartCatalogEntry[] = [];
+  private characterCatalog = createLegacyDaoCatalog();
   private records: StoredRecords = {};
   private menu: Menu;
   private hud: Hud;
@@ -116,6 +128,7 @@ export class Game {
   private phase: RacePhase = "menu";
   private selectedTrackId = "";
   private selectedKartId = "";
+  private selectedCharacterId = this.characterCatalog.defaultCharacterId;
   private selectedSpeedChannelId: SpeedChannelId = DEFAULT_SPEED_CHANNEL_ID;
   private currentTrack: TrackInfo | null = null;
   private currentKart: KartCatalogEntry | null = null;
@@ -189,11 +202,12 @@ export class Game {
     this.animationFrame = requestAnimationFrame(this.frame);
   }
 
-  async init() {
+  async init(characterCatalog: CharacterCatalog | Promise<CharacterCatalog> = this.characterCatalog) {
     this.records = this.readRecords();
-    const [response, kartCatalog] = await Promise.all([
+    const [response, kartCatalog, characters] = await Promise.all([
       fetch("/assets/tracks.json"),
       loadKartCatalog(),
+      characterCatalog,
     ]);
     if (!response.ok) {
       throw new Error("无法读取赛道列表");
@@ -202,6 +216,15 @@ export class Game {
     this.karts = getSelectableKarts(kartCatalog);
     if (this.karts.length === 0) {
       throw new Error("没有可用的已导出车辆");
+    }
+    this.characterCatalog = characters;
+    this.selectedCharacterId = readPersistedCharacterId(
+      characters.characters,
+      undefined,
+      characters.defaultCharacterId,
+    );
+    if (!this.selectedCharacterId) {
+      throw new Error("没有可用的人物");
     }
     this.menu = new Menu(this.menuRoot, this.tracks, this.karts, this.records, {
       onSelect: (trackId) => {
@@ -223,6 +246,19 @@ export class Game {
     this.selectedKartId = this.menu.getSelectedKartId();
     this.hud.hide();
     this.exposeDebugApi();
+  }
+
+  getSelectedCharacterId(): string {
+    return this.selectedCharacterId;
+  }
+
+  selectCharacter(id: string): void {
+    const character = this.characterCatalog.characters.find((entry) => entry.id === id);
+    if (!isSelectableCharacter(character)) {
+      throw new Error(`人物 ${id} 不可用`);
+    }
+    this.selectedCharacterId = character.id;
+    writePersistedCharacterId(character.id);
   }
 
   private frame = (now: number) => {
@@ -285,6 +321,7 @@ export class Game {
     }
     const kartId = this.selectedKartId || this.menu.getSelectedKartId();
     const kart = this.karts.find((candidate) => candidate.id === kartId);
+    const character = this.characterCatalog.characters.find((entry) => entry.id === this.selectedCharacterId);
     this.raceGeneration += 1;
     const generation = this.raceGeneration;
     this.selectedTrackId = trackId;
@@ -305,6 +342,11 @@ export class Game {
       this.hud.showLoadError(`所选车辆不可用 (${kartId || "unknown"})`);
       return;
     }
+    if (!isSelectableCharacter(character)) {
+      this.phase = "menu";
+      this.hud.showLoadError(`所选人物不可用 (${this.selectedCharacterId})`);
+      return;
+    }
     void this.audio.unlock();
     this.audio.stopRace();
     this.audio.playRace(track.music);
@@ -318,7 +360,7 @@ export class Game {
     const needKartLoad = !(
       this.kartLoaded &&
       this.currentKart?.id === kart.id &&
-      this.kartView.isLoadedFor(kart.id)
+      this.kartView.isLoadedFor(kart.id, character.id)
     );
 
     try {
@@ -348,25 +390,27 @@ export class Game {
             this.kartView.load(kart, (progress) => {
               kartProgress = progress;
               report();
-            }),
+            }, character),
           );
         }
-        await Promise.all(tasks);
+        const results = await Promise.allSettled(tasks);
         if (generation !== this.raceGeneration) {
           return;
+        }
+        for (const result of results) {
+          if (result.status === "rejected") throw result.reason;
         }
         this.kartLoaded = true;
         this.currentKart = kart;
         this.currentTrack = track;
         this.hud.setLoadingProgress(1, "准备起跑");
         await sleep(150);
-        this.hud.hideLoading();
       }
     } catch (error) {
       if (generation !== this.raceGeneration) {
         return;
       }
-      if (!this.kartView.isLoadedFor(kart.id)) {
+      if (!this.kartView.isLoadedFor(kart.id, character.id)) {
         this.kartLoaded = false;
         this.currentKart = null;
       }
@@ -855,6 +899,9 @@ export class Game {
   private quitToMenu() {
     this.raceGeneration += 1;
     this.finishPlayback = null;
+    if (this.phase === "loading" && !this.kartLoaded) {
+      this.kartView.unloadKart();
+    }
     this.phase = "menu";
     this.input.releaseAll();
     this.hud.hide();
@@ -912,10 +959,14 @@ export class Game {
     this.hud.notice("重置", 900, "warn");
   }
 
-  private onAction = (action: "pause" | "reset" | "mute" | "confirm") => {
+  private onAction = (action: "pause" | "reset" | "mute" | "confirm", event: KeyboardEvent) => {
     if (action === "pause") {
       if (this.phase === "racing") this.pause();
       else if (this.phase === "paused") this.resume();
+      else if (this.phase === "menu" && this.menuRoot.classList.contains("is-hidden")) {
+        event.preventDefault();
+        this.quitToMenu();
+      }
     } else if (action === "reset") {
       this.resetVehicle();
     } else if (action === "mute") {
@@ -1003,6 +1054,9 @@ export class Game {
           track: this.currentTrack?.id ?? null,
           kart: this.currentKart?.id ?? null,
           kartModelUrl: this.currentKart?.modelUrl ?? null,
+          selectedCharacterId: this.selectedCharacterId,
+          characterId: this.kartView.rigInfo?.characterId ?? null,
+          characterModelUrl: this.kartView.rigInfo?.characterModelUrl ?? null,
           speedChannel: this.currentTuning?.channelId ?? this.selectedSpeedChannelId,
           tuningSource: this.currentTuning?.source ?? null,
           tuning: this.vehicle ? { ...this.vehicle.tuning } : null,
@@ -1033,11 +1087,13 @@ export class Game {
         return this.startRace(id);
       },
       selectKart: (id: string) => this.selectKart(id),
+      selectCharacter: (id: string) => this.selectCharacter(id),
       setSpeedChannel: (channelId: string) => this.setSpeedChannel(channelId),
       speedChannels: () => [...SPEED_CHANNEL_IDS],
       quit: () => this.quitToMenu(),
       tracks: () => this.tracks.map((track) => track.id),
       karts: () => this.karts.map((kart) => kart.id),
+      characters: () => getSelectableCharacters(this.characterCatalog).map((entry) => entry.id),
     };
     (window as Window & { kartGame?: typeof api }).kartGame = api;
     (window as Window & { __kartDebug?: unknown }).__kartDebug = {

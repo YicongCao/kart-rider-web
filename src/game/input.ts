@@ -1,6 +1,7 @@
 import type { KartInput } from "../types";
 
 type GameAction = "pause" | "reset" | "mute" | "confirm";
+type ActionHandler = (action: GameAction, event: KeyboardEvent) => void;
 
 type SteeringDirection = -1 | 0 | 1;
 
@@ -66,13 +67,13 @@ export class InputController {
     drift: false,
     boost: false,
   };
-  private actionHandler: (action: GameAction) => void;
+  private actionHandler: ActionHandler;
   private touchRoot: HTMLElement | null = null;
   private sampled = this.snapshot();
   private sampledSince = -Infinity;
   private changes: { at: number; keys: KartInput }[] = [];
 
-  constructor(actionHandler: (action: GameAction) => void) {
+  constructor(actionHandler: ActionHandler) {
     this.actionHandler = actionHandler;
     window.addEventListener("keydown", this.onKeyDown, { passive: false });
     window.addEventListener("keyup", this.onKeyUp);
@@ -205,14 +206,14 @@ export class InputController {
       return;
     }
     if (event.code === "Escape" || event.code === "KeyP") {
-      this.actionHandler("pause");
+      this.actionHandler("pause", event);
     } else if (event.code === "KeyR") {
-      this.actionHandler("reset");
+      this.actionHandler("reset", event);
     } else if (event.code === "KeyM") {
-      this.actionHandler("mute");
+      this.actionHandler("mute", event);
     } else if (event.code === "Enter") {
       event.preventDefault();
-      this.actionHandler("confirm");
+      this.actionHandler("confirm", event);
     }
   };
 

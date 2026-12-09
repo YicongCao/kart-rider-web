@@ -192,3 +192,79 @@ export interface KartAnimationsData {
 }
 
 export type KartTransformState = "idle" | "transformIn" | "boost" | "transformOut";
+
+export type CharacterCatalogStatus =
+  | "exported"
+  | "assets_only"
+  | "missing_model"
+  | "unsupported";
+
+export interface CharacterCatalogEntry {
+  id: string;
+  name: string;
+  displayName: string;
+  itemId: number | null;
+  status: CharacterCatalogStatus;
+  reason: string | null;
+  orgColorId: number | null;
+  primaryColor: string | null;
+  goggleType: string | null;
+  sound: string | null;
+  isDefaultStarter: boolean;
+  isClassicBase: boolean;
+  modelUrl: string | null;
+  metaUrl: string | null;
+  animationsUrl: string | null;
+  previewUrl: string | null;
+}
+
+export interface CharacterCatalogStats {
+  catalog: number;
+  exported: number;
+  missingModel: number;
+  assetsOnly: number;
+  unsupported: number;
+}
+
+export interface CharacterCatalog {
+  version: number;
+  source: string;
+  defaultCharacterId: string;
+  stats: CharacterCatalogStats;
+  characters: CharacterCatalogEntry[];
+}
+
+export interface CharacterRigMeta {
+  root?: string;
+  skeletonRoot?: string;
+  bones?: number;
+  meshes?: string[];
+  boundsMin?: Vec3;
+  boundsMax?: Vec3;
+}
+
+export interface CharacterMeta {
+  version?: number;
+  id?: string;
+  name?: string;
+  displayName?: string;
+  itemId?: number | null;
+  allItemIds?: number[];
+  orgColorId?: number | null;
+  primaryColor?: string | null;
+  goggleType?: string | null;
+  sound?: string | null;
+  rig?: CharacterRigMeta;
+  textures?: {
+    body?: string | null;
+    face?: string | null;
+    faceMode?: string | null;
+  };
+  animations?: {
+    bundleHash?: string | null;
+    url?: string | null;
+    clips?: string[];
+    owners?: Record<string, string>;
+  };
+  source?: unknown;
+}
