@@ -1,0 +1,331 @@
+import { existsSync } from "node:fs";
+import { chromium, type Browser, type Page } from "playwright";
+import { expect, test } from "playwright/test";
+import { createServer, type ViteDevServer } from "vite";
+
+const trackKey = "kart-rider-remake.menu-track.v1";
+const kartKey = "kart-rider-remake.menu-kart.v1";
+const characterKey = "kart-rider-remake.menu-character.v1";
+const channelKey = "kart-rider-remake.menu-channel.v1";
+const practiceRecordsKey = "kart-rider-remake.records.v2";
+
+let vite: ViteDevServer;
+let browser: Browser;
+let url: string;
+
+test.beforeAll(async () => {
+  vite = await createServer({
+    logLevel: "silent",
+    optimizeDeps: { noDiscovery: true, include: [] },
+    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
+  });
+  await vite.listen();
+  url = vite.resolvedUrls!.local[0];
+  const executablePath = [
+    process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium",
+  ].find((path) => path && existsSync(path));
+  browser = await chromium.launch({ executablePath, args: ["--ignore-gpu-blocklist"] });
+});
+
+test.afterAll(async () => {
+  // Playwright allows Chromium 30 seconds to exit before terminating it.
+  test.setTimeout(60_000);
+  try {
+    await browser?.close();
+  } finally {
+    await vite?.close();
+  }
+});
+
+function action(page: Page, name: string) {
+  return page.locator(`[data-menu-action="${name}"]`);
+}
+
+async function openRoom(page: Page) {
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await action(page, "room").click();
+  await expect(page.getByRole("heading", { name: "练习计时赛" })).toBeFocused();
+}
+
+test("equipment drafts share a preview and commit together with keyboard focus restored", async () => {
+  const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  try {
+    await openRoom(page);
+    const selection = () => page.evaluate(({ kartKey, characterKey }) => ({
+      kart: localStorage.getItem(kartKey),
+      rider: localStorage.getItem(characterKey),
+      current: (window as any).kartGame.selectedCharacter(),
+    }), { kartKey, characterKey });
+    const dialog = page.getByRole("dialog", { name: "我的物品" });
+    const equipped = page.locator("[data-screen=room]");
+    const openInventory = action(page, "karts");
+    await openInventory.click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("searchbox", { name: "搜索车辆" })).toBeFocused();
+    await expect(dialog.locator("[data-kart-count]")).toHaveText("1424 / 1424");
+    const rows = dialog.locator("[data-kart-id]");
+    expect(await rows.count()).toBeLessThan(49);
+    const first = await rows.first().getAttribute("data-kart-id");
+    await dialog.getByRole("button", { name: "下一页" }).click();
+    await expect(rows.first()).not.toHaveAttribute("data-kart-id", first!);
+    await dialog.getByRole("button", { name: "上一页" }).click();
+    await expect(rows.first()).toHaveAttribute("data-kart-id", first!);
+    const search = dialog.getByRole("searchbox", { name: "搜索车辆" });
+    await search.fill("unavailable-vehicle-id");
+    await expect(dialog.getByRole("button", { name: "确定" })).toBeDisabled();
+    await search.fill("cotton6");
+    await search.press("ArrowDown");
+    await expect(dialog.locator("[data-kart-id=cotton6]")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await dialog.getByRole("button", { name: "角色", exact: true }).click();
+    await expect(dialog.locator("[data-character-count]")).toHaveText("395 / 395");
+    const riderSearch = dialog.getByRole("searchbox", { name: "搜索车手" });
+    await riderSearch.fill("bongyeom");
+    await dialog.locator("[data-character-id=bongyeom]").click();
+    await expect(dialog.locator('[data-equipment-preview][data-preview-state="ready"]')).toBeVisible();
+    await expect(dialog.locator("[data-current-kart-name]")).toContainText("棉花糖SR");
+    await expect(dialog.locator("[data-current-character-name]")).toContainText("凤炎");
+    expect(await selection()).toEqual({ kart: null, rider: null, current: "dao" });
+    await page.keyboard.press("F5");
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(openInventory).toBeFocused();
+    await expect(equipped.locator("[data-current-kart-name]")).toContainText("C1");
+    await expect(equipped.locator("[data-current-character-name]")).toHaveText("皮蛋");
+    expect(await selection()).toEqual({ kart: null, rider: null, current: "dao" });
+
+    await openInventory.click();
+    await search.fill("棉花糖 SR");
+    await dialog.locator("[data-kart-id=cotton6]").click();
+    await dialog.getByRole("button", { name: "角色", exact: true }).click();
+    await riderSearch.fill("bongyeom");
+    await dialog.locator("[data-character-id=bongyeom]").click();
+    await dialog.getByRole("button", { name: "确定" }).press("Enter");
+    await expect(openInventory).toBeFocused();
+    await expect(equipped.locator("[data-current-character-name]")).toContainText("凤炎");
+    expect(await selection()).toEqual({ kart: "cotton6", rider: "bongyeom", current: "bongyeom" });
+    await page.reload();
+    await action(page, "room").click();
+    await expect(equipped.locator("[data-current-kart-name]")).toContainText("棉花糖SR");
+    await expect(equipped.locator("[data-current-character-name]")).toContainText("凤炎");
+    await expect(equipped.locator('[data-equipment-preview][data-preview-state="ready"] canvas')).toBeVisible();
+    expect(pageErrors).toEqual([]);
+  } finally {
+    await page.close();
+  }
+});
+
+test("track paging and F5 mount the selected canal equipment across restart, return and kart change", async ({}, testInfo) => {
+  test.setTimeout(90_000);
+  const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  try {
+    // Pass requests through to Vite and disable browser caching so race loads
+    // are observable even after the room preview has used the same models.
+    await page.route("**/*.gltf", (route) => route.continue());
+    await openRoom(page);
+    const trackPicker = page.getByRole("dialog", { name: "选择赛道" });
+    await action(page, "tracks").click();
+    const themes = trackPicker.getByRole("navigation", { name: "赛道主题" });
+    await themes.getByRole("button", { name: "全部赛道", exact: true }).click();
+    await expect(trackPicker.locator("[data-track-count]")).toHaveText("184 / 184");
+    await expect(trackPicker.locator("[data-track-id]")).toHaveCount(12);
+    await trackPicker.getByRole("button", { name: "下一页" }).click();
+    await expect(trackPicker.locator("[data-page-label]")).toHaveText("2 / 16");
+    await themes.getByRole("button", { name: "森林", exact: true }).click();
+    const search = trackPicker.getByRole("searchbox");
+    await search.fill("VILLAGE_I04");
+    const canal = trackPicker.locator("[data-track-id=village_I04]");
+    await expect(canal).toBeVisible();
+    await expect(trackPicker.getByRole("button", { name: "确认" })).toBeDisabled();
+    await canal.click();
+    await trackPicker.getByRole("button", { name: "取消" }).click();
+    await expect(action(page, "tracks")).toBeFocused();
+    await expect(action(page, "tracks")).toHaveAccessibleName(/城镇高速公路/);
+    await action(page, "tracks").click();
+    await search.fill("城镇 运河");
+    await canal.click();
+    await trackPicker.getByRole("button", { name: "确认" }).click();
+    await expect(action(page, "tracks")).toHaveAccessibleName(/城镇 运河/);
+    await expect(action(page, "tracks").locator("img")).toHaveAttribute("src", "/assets/tracks/village_I04/card.png");
+
+    await page.keyboard.press("Escape");
+    await action(page, "room").click();
+    await expect(action(page, "tracks")).toHaveAccessibleName(/城镇 运河/);
+    await action(page, "karts").click();
+    const inventory = page.getByRole("dialog", { name: "我的物品" });
+    const kartSearch = inventory.getByRole("searchbox", { name: "搜索车辆" });
+    const acceptEquipment = inventory.getByRole("button", { name: "确定" });
+    await kartSearch.fill("shefferV1");
+    await inventory.locator("[data-kart-id=shefferV1]").click();
+    await inventory.getByRole("button", { name: "角色", exact: true }).click();
+    await inventory.getByRole("searchbox", { name: "搜索车手" }).fill("bongyeom");
+    await inventory.locator("[data-character-id=bongyeom]").click();
+    await acceptEquipment.click();
+    const speed = page.getByLabel("速度频道");
+    await speed.selectOption("cn-s4");
+    await expect(speed).toBeFocused();
+    await expect(speed.locator('optgroup[label="复古设置"] option')).toHaveAttribute("value", "kr-retro-l3");
+    const hud = page.locator(".hud");
+    const riderUrl = "/assets/characters/bongyeom/character.gltf";
+
+    async function startCanal(kart: string, instrument: "v1" | "classic") {
+      await expect(page.locator('[data-equipment-preview][data-preview-state="ready"] canvas')).toBeVisible();
+      const kartUrl = `/assets/karts/${kart}/kart.gltf`;
+      const [kartModel, riderModel] = await Promise.all([
+        page.waitForResponse(`**${kartUrl}`),
+        page.waitForResponse(`**${riderUrl}`),
+        page.keyboard.press("F5"),
+      ]);
+      expect(kartModel.ok()).toBe(true);
+      expect(riderModel.ok()).toBe(true);
+      await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "racing");
+      expect(await page.evaluate(() => (window as any).kartGame.snapshot())).toMatchObject({
+        track: "village_I04", kart, kartModelUrl: kartUrl, speedChannel: "cn-s4", totalLaps: 3,
+        characterId: "bongyeom", characterModelUrl: riderUrl,
+      });
+      const rig = await page.evaluate(() => {
+        const { kartView } = (window as any).__kartDebug;
+        let skinnedMeshes = 0;
+        kartView.rider.traverse((node: any) => { if (node.isSkinnedMesh && node.skeleton.bones.length) skinnedMeshes++; });
+        return {
+          skinnedMeshes,
+          wheelCount: kartView.rigInfo.wheelCount,
+          riderMount: kartView.rider.parent?.name,
+          forward: kartView.activeRiderAction?.getClip().name,
+        };
+      });
+      expect(rig).toMatchObject({ wheelCount: 4, riderMount: "Relement", forward: "f40" });
+      expect(rig.skinnedMeshes).toBeGreaterThan(0);
+      await expect(hud).toHaveAttribute("data-instrument", instrument);
+      await testInfo.attach(`${kart}-bongyeom-canal`, { body: await page.screenshot(), contentType: "image/png" });
+    }
+
+    await startCanal("shefferV1", "v1");
+    await page.keyboard.down("ArrowUp");
+    await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 5);
+    await page.keyboard.up("ArrowUp");
+    await page.keyboard.press("Escape");
+    const pause = page.locator("[data-pause-overlay]");
+    await pause.locator('[data-modal-action="restart"]').click();
+    await page.waitForFunction(() => ["countdown", "racing"].includes((window as any).kartGame.snapshot().phase));
+    await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "racing");
+    await expect(hud).toHaveAttribute("data-instrument", "v1");
+    expect(await page.evaluate(() => (window as any).kartGame.snapshot())).toMatchObject({
+      track: "village_I04", kart: "shefferV1", characterId: "bongyeom", totalLaps: 3,
+    });
+    await page.keyboard.press("Escape");
+    await pause.locator('[data-modal-action="quit"]').click();
+    await expect(page.locator("[data-screen=room] :focus")).toHaveCount(1);
+    await expect(action(page, "tracks")).toHaveAccessibleName(/城镇 运河/);
+    await expect(speed).toHaveValue("cn-s4");
+    await expect(page.locator("[data-current-kart-name]")).toHaveText("刀锋 V1");
+    await action(page, "karts").click();
+    await kartSearch.fill("cotton6");
+    await inventory.locator("[data-kart-id=cotton6]").click();
+    await acceptEquipment.click();
+    await expect(page.locator("[data-current-kart-name]")).toContainText("棉花糖SR");
+    await expect(page.locator("[data-current-character-name]")).toContainText("凤炎");
+    await startCanal("cotton6", "classic");
+    await page.keyboard.press("Escape");
+    await pause.locator('[data-modal-action="quit"]').click();
+    await page.keyboard.press("Escape");
+    await expect(action(page, "room")).toBeFocused();
+    expect(await page.evaluate(({ trackKey, channelKey }) => [localStorage.getItem(trackKey), localStorage.getItem(channelKey)],
+      { trackKey, channelKey })).toEqual(["village_I04", "cn-s4"]);
+    expect(errors).toEqual([]);
+  } finally {
+    await page.close();
+  }
+});
+
+test("narrow menu renders saved best-run counters and isolates records by speed", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  try {
+    await page.addInitScript(({ trackKey, practiceRecordsKey }) => {
+      localStorage.setItem(trackKey, "village_I04");
+      const records = {
+        village_I04: {
+          bestTime: 106_410,
+          bestLap: 31_020,
+          runs: 3,
+          bestRun: { laps: 3, kartId: "shefferV1", collisionCount: 0, nitroCount: 0 },
+        },
+        "cn-s4/village_I04": { bestTime: 128_340, bestLap: 40_000, runs: 1 },
+      };
+      localStorage.setItem(practiceRecordsKey, JSON.stringify(
+        Object.fromEntries(Object.entries(records).map(([key, record]) => [`3/${key}`, record])),
+      ));
+    }, { trackKey, practiceRecordsKey });
+    await openRoom(page);
+    const record = page.locator(".trial-records");
+    await expect(record.getByText("01′46″41")).toBeVisible();
+    await expect(record.getByText("刀锋 V1")).toBeVisible();
+    await expect(record.getByText("0", { exact: true })).toHaveCount(2);
+    await expect(record.getByText("00′31″02")).toHaveCount(0);
+    await page.getByLabel("速度频道").selectOption("cn-s4");
+    await expect(record.getByText("02′08″34")).toBeVisible();
+    await expect(record.getByText("—", { exact: true })).toHaveCount(3);
+    await page.getByLabel("速度频道").selectOption("cn-s7");
+    await expect(record.getByText("01′46″41")).toBeVisible();
+
+    await action(page, "karts").tap();
+    const dialog = page.getByRole("dialog", { name: "我的物品" });
+    await expect(dialog.getByRole("button", { name: "确定" })).toBeInViewport();
+    await dialog.getByRole("searchbox", { name: "搜索车辆" }).fill("cotton6");
+    await dialog.locator("[data-kart-id=cotton6]").tap();
+    await dialog.getByRole("button", { name: "取消" }).tap();
+    await expect(action(page, "karts")).toBeFocused();
+    const frame = await page.locator(".trial-menu").evaluate((element) => ({ scroll: element.scrollWidth, width: element.clientWidth }));
+    expect(frame.scroll).toBe(frame.width);
+  } finally {
+    await page.close();
+  }
+});
+
+test("a failed rider launch keeps the chosen room card and retries that equipment", async () => {
+  test.setTimeout(45_000);
+  const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  const riderUrl = "**/assets/characters/bongyeom/character.gltf";
+  try {
+    await openRoom(page);
+    await action(page, "tracks").click();
+    const tracks = page.getByRole("dialog", { name: "选择赛道" });
+    await tracks.getByRole("searchbox").fill("village_I04");
+    await tracks.locator("[data-track-id=village_I04]").click();
+    await tracks.getByRole("button", { name: "确认" }).click();
+    await action(page, "karts").click();
+    const equipment = page.getByRole("dialog", { name: "我的物品" });
+    await equipment.getByRole("button", { name: "角色", exact: true }).click();
+    await equipment.getByRole("searchbox", { name: "搜索车手" }).fill("bongyeom");
+    await equipment.locator("[data-character-id=bongyeom]").click();
+    await equipment.getByRole("button", { name: "确定" }).click();
+    await expect(page.locator('[data-equipment-preview][data-preview-state="ready"]')).toBeVisible();
+
+    await page.route(riderUrl, (route) => route.fulfill({ status: 503 }));
+    await page.keyboard.press("F5");
+    await expect(page.getByRole("alert")).toContainText("bongyeom");
+    const card = action(page, "tracks");
+    await expect(card).toBeVisible();
+    await expect(card.locator("img")).toHaveAttribute("src", "/assets/tracks/village_I04/card.png");
+    await expect(page.locator("[data-current-character-name]")).toContainText("凤炎");
+    await page.unroute(riderUrl);
+    await page.getByRole("button", { name: "重试" }).click();
+    await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "racing");
+    expect(await page.evaluate(() => (window as any).kartGame.snapshot())).toMatchObject({
+      track: "village_I04", kart: "cotton1", characterId: "bongyeom", totalLaps: 3,
+    });
+    await page.keyboard.press("Escape");
+    await page.locator('[data-pause-overlay] [data-modal-action="quit"]').click();
+    await expect(card).toBeVisible();
+  } finally {
+    await page.close();
+  }
+});

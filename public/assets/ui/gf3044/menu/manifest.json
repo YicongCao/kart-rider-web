@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "clientReference": "GF3044 CN",
+  "menuImplementation": "src/ui/menu.ts",
+  "layout": "src/ui/menu.css",
+  "references": [
+    {
+      "archive": "stage_00000.rho5",
+      "entries": ["stage/mainMenu/stage@cn.bml", "stage/mainMenu/mq_window@cn.bml"],
+      "use": "time trial mode route and availability"
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entries": ["stage/timeAttackReady/stage.bml", "stage/timeAttackReady/mq_window@cn.bml"],
+      "use": "practice room actions, speed choices and record fields"
+    },
+    {
+      "archive": "dialog2_00000.rho5",
+      "entries": ["dialog2/selectTrackEx/selectTrackEx@zz.bml", "dialog2/selectTrackEx/themeTemplate.bml", "dialog2/selectTrackEx/trackThumbCard@zz.bml", "dialog2/selectTrackEx/config@cn.bml"],
+      "use": "track selection, themes and favorites"
+    },
+    {
+      "archive": "dialog2_00000.rho5",
+      "entries": ["dialog2/selectItemEx/selectItemEx@zz.bml", "dialog2/selectItemEx/tabTemplate.bml", "dialog2/selectItemEx/catTemplate@zz.bml"],
+      "use": "equipment categories, pagination and draft confirmation"
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entries": ["gui/window/menu/menu@cn.bml", "gui/window/menu/tray@cn.bml", "gui/monocoque/frame.bml", "gui/monocoque/frame01.png"],
+      "use": "menu and dialog reference"
+    },
+    {
+      "archive": "zeta_00000.rho5",
+      "entries": ["zeta_/cn/content/channel.xml", "zeta_/cn/content/class.xml"],
+      "use": "CN speed channel mapping"
+    }
+  ],
+  "roomArt": {
+    "root": "/assets/ui/gf3044/practice-room/",
+    "upstreamManifest": "../practice-room/manifest.json",
+    "upstreamCommit": "d32cc8984fb59ebac57d6419b9c90fe3be6554ca",
+    "sources": [
+      { "entry": "stage/timeAttackReady/btn_gameStart_{1..4}@cn.png", "files": "start-{1..4}.png", "use": "start button" },
+      { "entry": "stage/timeAttackReady/btn_myItem_{1..4}@cn.png", "files": "inventory-{1..4}.png", "use": "equipment opener" },
+      { "entry": "stage/timeAttackReady/btn_myItem_trackSelect_{1..4}@cn.png", "files": "tracks-{1..4}.png", "use": "track opener" },
+      { "entry": "stage/timeAttackReady/timeAttack_main_bg.png", "files": "room-bg.png", "use": "room and inventory preview backdrop" },
+      { "entry": "stage/timeAttackReady/timeAttack_main_trackInfoCover1.png", "files": "record-panel.png", "use": "record panel surface" },
+      { "entry": "stage/timeAttackReady/timeAttack_main_setupBG1.png", "files": "options-panel.png", "use": "settings panel surface" },
+      { "entry": "stage/timeAttackReady/timeAttack_main_iconMode0.png", "files": "speed-icon.png", "use": "speed setting icon" },
+      { "entry": "stage/timeAttackReady/timeAttack_main_iconBooster0.png", "files": "booster-icon.png", "use": "acceleration mode icon" }
+    ]
+  },
+  "catalogs": {
+    "tracks": "/assets/tracks.json",
+    "karts": "/assets/karts/index.json",
+    "characters": "/assets/characters/index.json"
+  },
+  "exportedMenuImages": []
+}

@@ -916,7 +916,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
     );
   }
 
-  test("menu search/batching/persistence, kart switching, transform animation, missing rig, hideChar, load errors & race", async () => {
+  test("menu search/paging/persistence, kart switching, transform animation, missing rig, hideChar, load errors & race", async () => {
     test.setTimeout(180_000);
     const vite = await createServer({
       logLevel: "silent",
@@ -943,16 +943,19 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
       await page.goto(vite.resolvedUrls!.local[0]);
       await page.waitForFunction(() => Boolean((window as any).kartGame));
 
-      // 1. Open kart picker: verify exported-only + batched DOM (< 60 nodes, NOT 1320).
+      // 1. Open kart picker: verify exported-only and bounded pages.
       await page.locator('[data-menu-action="karts"]').first().click();
       await expect(page.locator("[data-kart-count]")).toHaveText("1320 / 1320");
-      const initialRendered = await page.locator("[data-kart-id]").count();
-      expect(initialRendered).toBeGreaterThan(0);
-      expect(initialRendered).toBeLessThanOrEqual(60);
+      const items = page.locator("[data-kart-id]");
+      const firstKart = await items.first().getAttribute("data-kart-id");
+      const pageSize = await items.count();
+      expect(pageSize).toBeGreaterThan(0);
+      expect(pageSize).toBeLessThanOrEqual(60);
 
-      // Clicking load-more appends next batch.
+      // Next page replaces the window of rows without growing the DOM.
       await page.locator('[data-menu-action="more-karts"]').click();
-      expect(await page.locator("[data-kart-id]").count()).toBeGreaterThan(initialRendered);
+      await expect(items).toHaveCount(pageSize);
+      await expect(items.first()).not.toHaveAttribute("data-kart-id", firstKart!);
 
       // Non-exported kart must not appear even when searched explicitly.
       await page.locator("[data-kart-search]").fill("not_selectable");

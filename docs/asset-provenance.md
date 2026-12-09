@@ -10,7 +10,8 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 | `public/assets/tracks/forest/` | `track_forest_R02` | Track and skydome meshes to glTF; card, thumbnail, and minimap to PNG; BGM to Ogg Vorbis |
 | `public/assets/tracks/desert/` | `track_desert_R01` | Track and skydome meshes to glTF; card, thumbnail, and minimap to PNG; BGM to Ogg Vorbis |
 | `public/assets/tracks/ice/` | `track_ice_R01` | Track and skydome meshes to glTF; card, thumbnail, and minimap to PNG; BGM to Ogg Vorbis |
-| `public/assets/characters/dao/` | `character_dao/model.1s` | Character mesh and textures to glTF |
+| `public/assets/characters/dao/dao.gltf` | `character_dao/model.1s` | Original single-rider Web asset |
+| `public/assets/characters/index.json` and `<id>/character.gltf` | GF3044 `character_00000.rho5` models, skins and five driving clips, `etc_00000.rho5` catalogs, `zeta_00000.rho5` CN names | 395 selectable riders from 460 source entries, with shared content-addressed PNGs and animation bundles. [Rider format and rebuild](character-export/runtime.md) |
 | `public/assets/karts/` | GF3044 `DataPack2_*.rho5` kart models, parameters, textures and sequences, `etc_/itemTable.kml` catalog and CN overrides | Per-kart source, model inheritance, exceptions and measurements in `docs/kart-export/manifest.json` and `docs/kart-export/all-karts.md` |
 | `public/assets/karts/cotton1/` | `DataPack2_00007/kart_/cotton1/model.1s` | Kart mesh and textures to glTF |
 | `public/assets/ui/` | KartRider 1.0 UI archive | PNG images |
@@ -95,3 +96,7 @@ GF3044 国服实机帧、车参、HUD 资源条目与 Web 接入范围见[国服
 KartRider, its characters, karts, tracks, music, artwork, logos, and related marks remain the property of Nexon and their respective rights holders, including Tiancity in relevant markets. This project is unofficial and is not affiliated with or endorsed by either company.
 
 No license is granted here to redistribute the converted game assets. Use them only with assets you are entitled to use and in compliance with the terms that apply to your copy of the game.
+
+## GF3044 练习计时赛菜单
+
+房间、选图和装备界面用可访问的 HTML 控件与响应式样式。赛道媒体与装备预览读取已有目录。房间素材分支提供 `stage_00000.rho5/stage/timeAttackReady` 的按钮四态、背景、面板和设置图标，通过稳定 URL 接入。[菜单来源清单](../public/assets/ui/gf3044/menu/manifest.json) [原机证据与菜单路径](ui/gf3044-room-flow.md)

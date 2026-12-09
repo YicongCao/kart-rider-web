@@ -3,7 +3,6 @@ import { chromium, type Browser, type Page } from "playwright";
 import { expect, test } from "playwright/test";
 import { createServer } from "vite";
 import { PRACTICE_RECORDS_KEY, practiceLapRule } from "../src/game/practice-records";
-import { formatTime } from "../src/util/format";
 
 function chromeExecutable() {
   return [
@@ -60,6 +59,11 @@ function timeText(ms: number) {
     .map(part => String(part).padStart(2, "0")).join(":");
 }
 
+function roomTime(ms: number) {
+  const [minutes, seconds, hundredths] = timeText(ms).split(":");
+  return `${minutes}′${seconds}″${hundredths}`;
+}
+
 test("room starts use GF3044 lap counts and return with the correct PB and vehicle statistics", async ({}, testInfo) => {
   test.setTimeout(180_000);
   const vite = await createServer({ logLevel: "silent", server: { host: "127.0.0.1", port: 5190, hmr: false } });
@@ -105,7 +109,8 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
       await page.locator('[data-kart-id="cotton6"]').click();
       await page.locator('[data-menu-action="apply"]').click();
       const room = page.locator('[data-screen="room"]');
-      await expect(room.getByText(formatTime(legacy.bestTime), { exact: true })).toHaveCount(laps === 2 ? 1 : 0);
+      const roomRecord = room.locator('[data-room-record="time"]');
+      await expect(roomRecord).toHaveText(laps === 2 ? roomTime(legacy.bestTime) : "—");
       const start = page.locator(startSelector);
       if (touch) await start.tap();
       else await page.keyboard.press("F5");
@@ -216,7 +221,7 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
         expect(saved.bestRun).toBeUndefined();
       }
       expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), LEGACY_KEY)).toEqual(legacyRecords);
-      await expect(room.getByText(formatTime(saved.bestTime), { exact: true }).first()).toBeVisible();
+      await expect(roomRecord).toHaveText(roomTime(saved.bestTime));
       const paths: string[] = await page.evaluate(() => (window as any).playedSounds);
       expect(paths.filter(path => path === "/assets/audio/final-lap.flac")).toHaveLength(laps === 1 ? 0 : 1);
       expect(paths.filter(path => path === "/assets/audio/race-finish.flac")).toHaveLength(1);
@@ -248,7 +253,7 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
         expect(after.bestLap).toBeCloseTo(18_340, -2);
         await page.reload();
         await page.locator('[data-menu-action="room"]').first().click();
-        await expect(room.getByText(formatTime(saved.bestTime), { exact: true }).first()).toBeVisible();
+        await expect(roomRecord).toHaveText(roomTime(saved.bestTime));
       }
       await page.close();
     }
