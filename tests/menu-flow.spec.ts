@@ -1,0 +1,240 @@
+import { existsSync } from "node:fs";
+import { chromium, type Browser, type Page } from "playwright";
+import { expect, test } from "playwright/test";
+import { createServer, type ViteDevServer } from "vite";
+
+const trackKey = "kart-rider-remake.menu-track.v1";
+const kartKey = "kart-rider-remake.menu-kart.v1";
+const characterKey = "kart-rider-remake.menu-character.v1";
+const channelKey = "kart-rider-remake.menu-channel.v1";
+const recordsKey = "kart-rider-remake.records.v1";
+const practiceRecordsKey = "kart-rider-remake.records.v2";
+const dao = { id: "dao", name: "dao", displayName: "皮蛋", status: "exported", modelUrl: "/assets/characters/dao/dao.gltf" };
+const alternate = { ...dao, id: "test-rider", displayName: "测试车手" };
+
+let vite: ViteDevServer;
+let browser: Browser;
+let url: string;
+
+test.beforeAll(async () => {
+  vite = await createServer({ logLevel: "silent", server: { host: "127.0.0.1", port: 0, hmr: false } });
+  await vite.listen();
+  url = vite.resolvedUrls!.local[0];
+  const executablePath = [
+    process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium",
+  ].find((path) => path && existsSync(path));
+  browser = await chromium.launch({ executablePath, args: ["--ignore-gpu-blocklist"] });
+});
+
+test.afterAll(async () => {
+  await browser?.close();
+  await vite?.close();
+});
+
+function action(page: Page, name: string) {
+  return page.locator(`[data-menu-action="${name}"]`);
+}
+
+async function openRoom(page: Page) {
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await action(page, "room").click();
+  await expect(page.getByRole("heading", { name: "练习计时赛" })).toBeFocused();
+}
+
+async function injectCharacters(page: Page) {
+  await page.evaluate(({ dao, alternate }) => {
+    const { menu } = (window as any).__kartDebug.game;
+    menu.setCharacters([dao, alternate, { ...alternate, id: "unavailable", status: "assets_only" }]);
+  }, { dao, alternate });
+}
+
+test("equipment drafts share a preview and commit together with keyboard focus restored", async () => {
+  const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  try {
+    await openRoom(page);
+    await injectCharacters(page);
+    await page.evaluate(() => {
+      const { menu } = (window as any).__kartDebug.game;
+      const notifications: unknown[] = [];
+      (window as any).characterNotifications = notifications;
+      menu.actions.onSelectCharacter = (id: string) => {
+        notifications.push([id, menu.getSelectedKartId(), menu.getSelectedCharacterId()]);
+      };
+    });
+    const dialog = page.getByRole("dialog", { name: "我的物品" });
+    const equipped = page.locator("[data-screen=room]");
+    const openInventory = action(page, "karts");
+    await openInventory.click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("searchbox", { name: "搜索车辆" })).toBeFocused();
+    await expect(dialog.locator("[data-kart-count]")).toHaveText("1424 / 1424");
+    const rows = dialog.locator("[data-kart-id]");
+    expect(await rows.count()).toBeLessThan(49);
+    const first = await rows.first().getAttribute("data-kart-id");
+    await dialog.getByRole("button", { name: "下一页" }).click();
+    await expect(rows.first()).not.toHaveAttribute("data-kart-id", first!);
+    await dialog.getByRole("button", { name: "上一页" }).click();
+    await expect(rows.first()).toHaveAttribute("data-kart-id", first!);
+    const search = dialog.getByRole("searchbox", { name: "搜索车辆" });
+    await search.fill("unavailable-vehicle-id");
+    await expect(dialog.getByRole("button", { name: "确定" })).toBeDisabled();
+    await search.fill("cotton6");
+    await search.press("ArrowDown");
+    await expect(dialog.locator("[data-kart-id=cotton6]")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await dialog.getByRole("button", { name: "角色", exact: true }).click();
+    await expect(dialog.locator("[data-character-id=unavailable]")).toHaveCount(0);
+    await dialog.locator("[data-character-id=test-rider]").click();
+    await expect(dialog.locator('[data-equipment-preview][data-preview-state="ready"]')).toBeVisible();
+    await expect(dialog.locator("[data-current-kart-name]")).toContainText("棉花糖SR");
+    await expect(dialog.locator("[data-current-character-name]")).toHaveText("测试车手");
+    expect(await page.evaluate(({ kartKey, characterKey }) => [
+      localStorage.getItem(kartKey), localStorage.getItem(characterKey), (window as any).characterNotifications,
+    ], { kartKey, characterKey })).toEqual([null, null, []]);
+    await page.keyboard.press("F5");
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(openInventory).toBeFocused();
+    await expect(equipped.locator("[data-current-kart-name]")).toContainText("C1");
+    await expect(equipped.locator("[data-current-character-name]")).toHaveText("皮蛋");
+
+    await openInventory.click();
+    await search.fill("棉花糖 SR");
+    await dialog.locator("[data-kart-id=cotton6]").click();
+    await dialog.getByRole("button", { name: "角色", exact: true }).click();
+    await dialog.locator("[data-character-id=test-rider]").click();
+    await dialog.getByRole("button", { name: "确定" }).press("Enter");
+    await expect(openInventory).toBeFocused();
+    await expect(equipped.locator("[data-current-character-name]")).toHaveText("测试车手");
+    expect(await page.evaluate(({ kartKey, characterKey }) => [
+      localStorage.getItem(kartKey), localStorage.getItem(characterKey), (window as any).characterNotifications,
+    ], { kartKey, characterKey })).toEqual(["cotton6", "test-rider", [["test-rider", "cotton6", "test-rider"]]]);
+    await page.reload();
+    await action(page, "room").click();
+    await injectCharacters(page);
+    await expect(equipped.locator("[data-current-kart-name]")).toContainText("棉花糖SR");
+    await expect(equipped.locator("[data-current-character-name]")).toHaveText("测试车手");
+  } finally {
+    await page.close();
+  }
+});
+
+test("track paging, speed, F5, real race restart and return keep the room selection", async () => {
+  test.setTimeout(90_000);
+  const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  try {
+    await openRoom(page);
+    const trackPicker = page.getByRole("dialog", { name: "选择赛道" });
+    await action(page, "tracks").click();
+    const themes = trackPicker.getByRole("navigation", { name: "赛道主题" });
+    await themes.getByRole("button", { name: "全部赛道", exact: true }).click();
+    await expect(trackPicker.locator("[data-track-count]")).toHaveText("184 / 184");
+    await expect(trackPicker.locator("[data-track-id]")).toHaveCount(12);
+    await trackPicker.getByRole("button", { name: "下一页" }).click();
+    await expect(trackPicker.locator("[data-page-label]")).toHaveText("2 / 16");
+    await themes.getByRole("button", { name: "森林", exact: true }).click();
+    const search = trackPicker.getByRole("searchbox");
+    await search.fill("VILLAGE_I04");
+    const canal = trackPicker.locator("[data-track-id=village_I04]");
+    await expect(canal).toBeVisible();
+    await expect(trackPicker.getByRole("button", { name: "确认" })).toBeDisabled();
+    await canal.click();
+    await trackPicker.getByRole("button", { name: "取消" }).click();
+    await expect(action(page, "tracks")).toBeFocused();
+    await expect(action(page, "tracks")).toHaveAccessibleName(/城镇高速公路/);
+    await action(page, "tracks").click();
+    await search.fill("城镇 运河");
+    await canal.click();
+    await trackPicker.getByRole("button", { name: "确认" }).click();
+    await expect(action(page, "tracks")).toHaveAccessibleName(/城镇 运河/);
+
+    await action(page, "karts").click();
+    const inventory = page.getByRole("dialog", { name: "我的物品" });
+    await inventory.getByRole("searchbox", { name: "搜索车辆" }).fill("cotton6");
+    await inventory.locator("[data-kart-id=cotton6]").click();
+    await inventory.getByRole("button", { name: "确定" }).click();
+    const speed = page.getByLabel("速度频道");
+    await speed.selectOption("cn-s4");
+    await expect(speed).toBeFocused();
+    await expect(speed.locator('optgroup[label="复古设置"] option')).toHaveAttribute("value", "kr-retro-l3");
+
+    // Game owns loading, running, pause and restart. The test only reads its state.
+    await page.keyboard.press("F5");
+    await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "racing");
+    expect(await page.evaluate(() => (window as any).kartGame.snapshot())).toMatchObject({
+      track: "village_I04", kart: "cotton6", speedChannel: "cn-s4",
+    });
+    await page.keyboard.down("ArrowUp");
+    await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 5);
+    await page.keyboard.up("ArrowUp");
+    await page.keyboard.press("Escape");
+    const pause = page.locator("[data-pause-overlay]");
+    await pause.locator('[data-modal-action="restart"]').click();
+    await page.waitForFunction(() => ["countdown", "racing"].includes((window as any).kartGame.snapshot().phase));
+    await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "racing");
+    await page.keyboard.press("Escape");
+    await pause.locator('[data-modal-action="quit"]').click();
+    await expect(page.locator("[data-screen=room] :focus")).toHaveCount(1);
+    await expect(action(page, "tracks")).toHaveAccessibleName(/城镇 运河/);
+    await expect(speed).toHaveValue("cn-s4");
+    await expect(page.locator("[data-current-kart-name]")).toContainText("棉花糖SR");
+    await page.keyboard.press("Escape");
+    await expect(action(page, "room")).toBeFocused();
+    expect(await page.evaluate(({ trackKey, channelKey }) => [localStorage.getItem(trackKey), localStorage.getItem(channelKey)],
+      { trackKey, channelKey })).toEqual(["village_I04", "cn-s4"]);
+    expect(errors).toEqual([]);
+  } finally {
+    await page.close();
+  }
+});
+
+test("narrow menu renders saved best-run counters and isolates records by speed", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  try {
+    await page.addInitScript(({ trackKey, recordsKey, practiceRecordsKey }) => {
+      localStorage.setItem(trackKey, "village_I04");
+      const records = {
+        village_I04: {
+          bestTime: 106_410,
+          bestLap: 31_020,
+          runs: 3,
+          bestRun: { laps: 3, kartId: "shefferV1", collisionCount: 0, nitroCount: 0 },
+        },
+        "cn-s4/village_I04": { bestTime: 128_340, bestLap: 40_000, runs: 1 },
+      };
+      localStorage.setItem(recordsKey, JSON.stringify(records));
+      localStorage.setItem(practiceRecordsKey, JSON.stringify(
+        Object.fromEntries(Object.entries(records).map(([key, record]) => [`3/${key}`, record])),
+      ));
+    }, { trackKey, recordsKey, practiceRecordsKey });
+    await openRoom(page);
+    const record = page.locator(".trial-records");
+    await expect(record.getByText("01′46″41")).toBeVisible();
+    await expect(record.getByText("刀锋 V1")).toBeVisible();
+    await expect(record.getByText("0", { exact: true })).toHaveCount(2);
+    await expect(record.getByText("00′31″02")).toHaveCount(0);
+    await page.getByLabel("速度频道").selectOption("cn-s4");
+    await expect(record.getByText("02′08″34")).toBeVisible();
+    await expect(record.getByText("—", { exact: true })).toHaveCount(3);
+    await page.getByLabel("速度频道").selectOption("cn-s7");
+    await expect(record.getByText("01′46″41")).toBeVisible();
+
+    await action(page, "karts").tap();
+    const dialog = page.getByRole("dialog", { name: "我的物品" });
+    await expect(dialog.getByRole("button", { name: "确定" })).toBeInViewport();
+    await dialog.getByRole("searchbox", { name: "搜索车辆" }).fill("cotton6");
+    await dialog.locator("[data-kart-id=cotton6]").tap();
+    await dialog.getByRole("button", { name: "取消" }).tap();
+    await expect(action(page, "karts")).toBeFocused();
+    const frame = await page.locator(".trial-menu").evaluate((element) => ({ scroll: element.scrollWidth, width: element.clientWidth }));
+    expect(frame.scroll).toBe(frame.width);
+  } finally {
+    await page.close();
+  }
+});

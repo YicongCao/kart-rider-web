@@ -92,3 +92,7 @@ node scripts/audit-tracks.mjs
 KartRider, its characters, karts, tracks, music, artwork, logos, and related marks remain the property of Nexon and their respective rights holders, including Tiancity in relevant markets. This project is unofficial and is not affiliated with or endorsed by either company.
 
 No license is granted here to redistribute the converted game assets. Use them only with assets you are entitled to use and in compliance with the terms that apply to your copy of the game.
+
+## GF3044 练习计时赛菜单
+
+房间、选图和装备界面用可访问的 HTML 控件与响应式样式。赛道媒体与装备预览读取已有目录。房间素材分支提供 `stage_00000.rho5/stage/timeAttackReady` 的按钮四态、背景、面板和设置图标，通过稳定 URL 接入。[菜单来源清单](../public/assets/ui/gf3044/menu/manifest.json) [原机证据与菜单路径](ui/gf3044-room-flow.md)
