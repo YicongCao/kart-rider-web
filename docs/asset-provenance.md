@@ -95,4 +95,4 @@ No license is granted here to redistribute the converted game assets. Use them o
 
 ## GF3044 练习计时赛菜单
 
-房间、选图和装备界面用可访问的 HTML 控件与响应式样式。赛道媒体与装备预览读取已有目录。房间素材分支提供 `stage_00000.rho5/stage/timeAttackReady` 的按钮四态、背景、面板和设置图标，通过稳定 URL 接入。[菜单来源清单](../public/assets/ui/gf3044/menu/manifest.json) [原机证据与菜单路径](ui/gf3044-room-flow.md)
+计时赛入口、房间、选图和装备界面用可访问的 HTML 控件与响应式样式。窗框、计时图标、按钮四态和 3D 背板由 CSS 绘制。赛道卡图、缩略图与装备预览读取已有目录。库存卡片使用目录中的本地化名称和 ID。[菜单来源清单](../public/assets/ui/gf3044/menu/manifest.json) [实机证据与菜单路径](ui/gf3044-room-flow.md)
