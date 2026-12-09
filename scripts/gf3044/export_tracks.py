@@ -117,7 +117,7 @@ def route_reason(choice, row):
     return status
 
 
-def publish_one(i, row, cache, assets, report, *, media=None):
+def publish_one(i, row, cache, assets, report, *, media=None, route_hold=None):
     from route import build_route
     theme=i.split('_')[0]; out=assets/'tracks'/i; raw=cache/'scenes'/i; un=cache/'unpacked'; card=un/('track_'+i)
     meta=load(raw/'track_meta.json'); report['render']=load(raw/'render.json')
@@ -149,7 +149,9 @@ def publish_one(i, row, cache, assets, report, *, media=None):
             name=Path(image['uri']).name; install(cache/'textures'/name,assets/'tracks/textures'/name)
     for f,src in files.items(): install(src,out/f)
     report['assets']='exported'
-    if native and (row.get('blocked') == 'true' or row.get('choosable') == 'false'):
+    if native and route_hold is not None:
+        route, choice = {}, {'status': route_hold['status']}
+    elif native and (row.get('blocked') == 'true' or row.get('choosable') == 'false'):
         route, choice = {}, {'status': 'blocked'}
     elif native and (not row.get('gameType') or row['laps'] is None):
         route, choice = {}, {'status': 'missing_race_config'}
@@ -161,7 +163,7 @@ def publish_one(i, row, cache, assets, report, *, media=None):
         # The race catalog uses authored ToRoad only, with optional static-surface joins.
         # KAP bridge candidates are a separate investigation, not automatically promoted.
         route,choice=build_route(meta,half,scene_gltf=raw/'track.gltf')
-    choice['explanation'] = route_reason(choice, row)
+    choice['explanation'] = route_hold['reason'] if native and route_hold is not None else route_reason(choice, row)
     report['route']=choice
     if not route:
         dump(out/'meta.json',entry,True)

@@ -5334,5 +5334,67 @@
       -458.6437
     ],
     "startYaw": -2.4966
+  },
+  {
+    "card": "tracks/castle_R02/card.png",
+    "thumb": "tracks/castle_R02/thumb.png",
+    "minimap": "tracks/castle_R02/minimap.png",
+    "music": "tracks/castle_R02/music.ogg",
+    "scene": "tracks/castle_R02/track.gltf",
+    "sky": "tracks/castle_R02/sky.gltf",
+    "id": "castle_R02",
+    "theme": "城堡",
+    "name": "大城堡 悠闲的下午",
+    "difficulty": 2,
+    "accent": "#abedda",
+    "skyColor": "#abedda",
+    "fogColor": "#abedda",
+    "halfWidth": 28.0,
+    "minimapProjection": {
+      "centerX": 543.3001708984375,
+      "centerY": 499.04449462890625,
+      "scale": 0.30000001192092896
+    },
+    "sourceId": "castle_R02",
+    "laps": 2,
+    "route": "tracks/castle_R02/route.json",
+    "length": 2819.42,
+    "start": [
+      267.8204,
+      35.454,
+      -552.635
+    ],
+    "startYaw": 3.14155
+  },
+  {
+    "card": "tracks/village_R14/card.png",
+    "thumb": "tracks/village_R14/thumb.png",
+    "minimap": "tracks/village_R14/minimap.png",
+    "music": "tracks/village_R14/music.ogg",
+    "scene": "tracks/village_R14/track.gltf",
+    "sky": "tracks/village_R14/sky.gltf",
+    "id": "village_R14",
+    "theme": "城镇",
+    "name": "城镇 高架",
+    "difficulty": 3,
+    "accent": "#54a7e8",
+    "skyColor": "#8fc4e8",
+    "fogColor": "#b9d9b6",
+    "halfWidth": 24.0,
+    "minimapProjection": {
+      "centerX": 593.2413330078125,
+      "centerY": 600.771240234375,
+      "scale": 0.25428643822669983
+    },
+    "sourceId": "village_R14",
+    "laps": 2,
+    "route": "tracks/village_R14/route.json",
+    "length": 4965.46,
+    "start": [
+      735.6725,
+      117.3333,
+      -850.2529
+    ],
+    "startYaw": -1.5708
   }
 ]

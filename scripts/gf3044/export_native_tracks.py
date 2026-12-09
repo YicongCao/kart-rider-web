@@ -13,6 +13,7 @@ from tempfile import TemporaryDirectory, gettempdir
 import zlib
 
 HERE = Path(__file__).resolve().parent
+NATIVE_ASSETS_ONLY_PATH = HERE / 'native-assets-only.json'
 sys.path.insert(0, str(HERE))
 from export_tracks import dump, install, load, publish_one, scene_job, scene_signature
 from rho5_tracks import NativeTrackInputs, TRACK_ID
@@ -79,7 +80,8 @@ def convert_one(track_id, inputs, signature, sound, staged, report):
     if error:
         raise ValueError(error)
     report['stage'] = 'publish'
-    entry = publish_one(track_id, row, inputs.cache, staged, report, media=media)
+    holds = load(NATIVE_ASSETS_ONLY_PATH) if NATIVE_ASSETS_ONLY_PATH.is_file() else {}
+    entry = publish_one(track_id, row, inputs.cache, staged, report, media=media, route_hold=holds.get(track_id))
     if entry is None:
         report.update(status='assets_only', reason=report['route']['explanation'])
     else:

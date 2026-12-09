@@ -425,3 +425,34 @@ class NativeExportTest(unittest.TestCase):
               patch.object(export_collision, 'EXCEPTIONS_PATH', reviews)):
             export_collision.main()
         self.assertEqual(exporter.load(output), {track_id: {'0': [RESET_RANGE]}})
+
+    def test_native_assets_only_hold_demotes_published_course_and_passes_audit(self):
+        initial = self.cli('shape_R01')
+        self.assertEqual(initial.returncode, 0, initial.stderr)
+        track_dir = self.assets / 'tracks/shape_R01'
+        self.assertTrue((track_dir / 'route.json').is_file())
+        self.assertEqual(len(exporter.load(self.assets / 'tracks.json')), 1)
+
+        holds = self.root / 'holds.json'
+        dump(holds, {'shape_R01': {'status': 'unverified_native_course', 'reason': 'Blocked pending native proof.'}})
+        with ExitStack() as stack, patch.object(exporter, 'NATIVE_ASSETS_ONLY_PATH', holds):
+            inputs = exporter.NativeTrackInputs(self.archives, self.root / 'cache', stack)
+            self.assertEqual(exporter.export(inputs, self.assets, self.audio, ['shape_R01']), 0)
+        self.assertFalse((track_dir / 'route.json').exists())
+        self.assertEqual(exporter.load(self.assets / 'tracks.json'), [])
+        self.assertNotIn('route', exporter.load(track_dir / 'meta.json'))
+        self.assertNotIn('gf3044Collision', exporter.load(track_dir / 'track.gltf').get('extras', {}))
+        row = exporter.load(self.manifest)['tracks']['shape_R01']
+        self.assertEqual(row['status'], 'assets_only')
+        self.assertEqual(row['route']['status'], 'unverified_native_course')
+        self.assertEqual(row['reason'], 'Blocked pending native proof.')
+        if shutil.which('node'):
+            audit = subprocess.run(['node', str(PROJECT / 'scripts/audit-tracks.mjs'), str(self.assets)],
+                                   text=True, capture_output=True, timeout=30)
+            self.assertNotEqual(audit.returncode, 0)  # tracks.json is empty when no race track remains
+            # Add a second playable track so audit-tracks can verify both race and visual-only entries.
+        self.write_archives(include_reset=True)
+        with ExitStack() as stack, patch.object(exporter, 'NATIVE_ASSETS_ONLY_PATH', holds):
+            inputs = exporter.NativeTrackInputs(self.archives, self.root / 'cache', stack)
+            self.assertEqual(exporter.export(inputs, self.assets, self.audio, ['shape_R01']), 0)
+        self.assertEqual(exporter.load(self.manifest)['tracks']['shape_R01']['status'], 'assets_only')

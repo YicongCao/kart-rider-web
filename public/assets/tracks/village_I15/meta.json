@@ -1,0 +1,23 @@
+{
+  "card": "tracks/village_I15/card.png",
+  "thumb": "tracks/village_I15/thumb.png",
+  "minimap": "tracks/village_I15/minimap.png",
+  "music": "tracks/village_I15/music.ogg",
+  "scene": "tracks/village_I15/track.gltf",
+  "sky": "tracks/village_I15/sky.gltf",
+  "id": "village_I15",
+  "theme": "城镇",
+  "name": "城镇 交通高峰",
+  "difficulty": 2,
+  "accent": "#54a7e8",
+  "skyColor": "#8fc4e8",
+  "fogColor": "#b9d9b6",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 954.101806640625,
+    "centerY": 635.0743408203125,
+    "scale": 0.27212652564048767
+  },
+  "sourceId": "village_I15",
+  "laps": 3
+}

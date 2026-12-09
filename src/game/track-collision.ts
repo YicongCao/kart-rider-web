@@ -16,6 +16,7 @@ interface Face {
   maxY: number;
   lastQuery: number;
   xzTolerance: number;
+  overlay: boolean;
 }
 
 interface Cell {
@@ -213,7 +214,7 @@ export class TrackCollision {
               for (let j = 4; j < polygon.length; j += 2) {
                 const next = corner(j);
                 // An absolute edge tolerance can cover an entire narrow alpha gap.
-                if (!this.addFace(new Triangle(first, previous, next), kind, 0)) {
+                if (!this.addFace(new Triangle(first, previous, next), kind, 0, kind === "ground")) {
                   throw new Error(`Unqueryable collision clip ${trackId}/${meshId}/${i}`);
                 }
                 previous = next;
@@ -246,14 +247,14 @@ export class TrackCollision {
     }
   }
 
-  private addFace(triangle: Triangle, kind: "auto" | "wall" | "ground", xzTolerance = 1e-7) {
+  private addFace(triangle: Triangle, kind: "auto" | "wall" | "ground", xzTolerance = 1e-7, overlay = false) {
     const { a, b, c } = triangle;
     const normal = triangle.getNormal(new Vector3());
     const isGround = Math.abs(normal.y) >= FLOOR_NORMAL_Y;
     const lengthSq = normal.lengthSq();
     if (!Number.isFinite(lengthSq) || lengthSq < 0.5 || (kind !== "auto" && (kind === "ground") !== isGround)) return false;
     const face: Face = {
-      triangle, normal, xzTolerance, lastQuery: 0,
+      triangle, normal, xzTolerance, overlay, lastQuery: 0,
       minY: Math.min(a.y, b.y, c.y),
       maxY: Math.max(a.y, b.y, c.y),
     };
@@ -287,18 +288,31 @@ export class TrackCollision {
     if (!cell) return null;
     let height: number | null = null;
     let nearest = 4;
+    // When an authored ramp or overlay deck rises directly above a flat terrace
+    // within the step-up ceiling, wheels must climb the top surface rather than
+    // staying pinned to the flat deck underneath it.
+    let overlay: number | null = null;
+    const overlayCeiling = Number.isFinite(ceiling) ? Math.min(ceiling, y + 0.65) : -Infinity;
     for (const face of cell.ground) {
       const { triangle: { a, b, c }, normal, minY, maxY } = face;
-      if (minY > Math.min(y + nearest, ceiling) || maxY < y - nearest) continue;
+      const topLimit = face.overlay ? Math.min(Math.max(y + nearest, overlayCeiling), ceiling) : Math.min(y + nearest, ceiling);
+      if (minY > topLimit || maxY < y - nearest) continue;
       if (!containsXZ(a, b, c, x, z, face.xzTolerance)) continue;
       const surfaceY = planeHeight(a, normal, x, z);
+      if (surfaceY > ceiling) continue;
       const delta = Math.abs(surfaceY - y);
-      if (surfaceY <= ceiling && delta < nearest && !this.resetAt(cell, face, x, z)) {
+      const isOverlayHit = face.overlay && surfaceY >= y - 0.02 && surfaceY <= overlayCeiling;
+      if (delta >= nearest && !isOverlayHit) continue;
+      if (this.resetAt(cell, face, x, z)) continue;
+      if (isOverlayHit && (overlay === null || surfaceY > overlay)) {
+        overlay = surfaceY;
+      }
+      if (delta < nearest) {
         height = surfaceY;
         nearest = delta;
       }
     }
-    return height;
+    return overlay ?? height;
   }
 
   /** First drivable triangle crossed from its top side during one physics step. */

@@ -85,8 +85,11 @@ node scripts/audit-tracks.mjs /path/to/stage/public/assets
 
 省略 `--ids` 时处理所有可写入的有名条目。新入口保护既有目录、旧四图别名和
 既有清单行。成功的 RHO5 条目可重复发布。转换失败会返回非零状态。已成功的条目
-会保留上次产物，并记录 `lastFailure`。独立终点等未建立闭环的条目按 `assets_only`
-记录。旧 RHO 输入继续使用 `export_tracks.py --data`。
+会保留上次产物，并记录 `lastFailure`。独立终点等未建立闭环或列入
+`scripts/gf3044/native-assets-only.json` 的未收口条目按 `assets_only`
+记录，不进入计时赛菜单也不生成 `route.json`。旧 RHO 输入继续使用 `export_tracks.py --data`。
+
+首批原生 RHO5 三图交付状态：`castle_R02`（大城堡 悠闲的下午，2 圈，含 `#894`/`#901` 透明地面代理）与 `village_R14`（城镇 高架，2 圈，全段沿原生 `<road/>` 铺装路面完赛）已发布为可竞速计时赛赛道并在各自 `track.gltf` 根 `extras.gf3044Collision` 嵌入补充碰撞；`village_I15`（城镇 交通高峰）因 `s≈1152` 处 `#301` 单面透明竖面横贯 `RoadObj002_rail` 高速轨/`BS2.0` 出口且尚缺原版机制依据，按 `assets_only` 交付视觉与音频资产。
 
 ## 比赛画面素材审查
 

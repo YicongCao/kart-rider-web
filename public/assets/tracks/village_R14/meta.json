@@ -1,0 +1,31 @@
+{
+  "card": "tracks/village_R14/card.png",
+  "thumb": "tracks/village_R14/thumb.png",
+  "minimap": "tracks/village_R14/minimap.png",
+  "music": "tracks/village_R14/music.ogg",
+  "scene": "tracks/village_R14/track.gltf",
+  "sky": "tracks/village_R14/sky.gltf",
+  "id": "village_R14",
+  "theme": "城镇",
+  "name": "城镇 高架",
+  "difficulty": 3,
+  "accent": "#54a7e8",
+  "skyColor": "#8fc4e8",
+  "fogColor": "#b9d9b6",
+  "halfWidth": 24.0,
+  "minimapProjection": {
+    "centerX": 593.2413330078125,
+    "centerY": 600.771240234375,
+    "scale": 0.25428643822669983
+  },
+  "sourceId": "village_R14",
+  "laps": 2,
+  "route": "tracks/village_R14/route.json",
+  "length": 4965.46,
+  "start": [
+    735.6725,
+    117.3333,
+    -850.2529
+  ],
+  "startYaw": -1.5708
+}

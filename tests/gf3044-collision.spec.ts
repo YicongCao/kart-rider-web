@@ -308,6 +308,24 @@ test("explicit material references must resolve; omission uses the glTF default"
   expect(new TrackCollision(gltf, "deck", rows).groundHeight(.2, 0, .2)).toBe(0);
 });
 
+test("castle_R02 ramp overlay #901 climbs above #943 within step ceiling and #894 supports bridge", async () => {
+  const { collision } = await loadTrackUncached("castle_R02");
+  // Finite step ceiling picks the authored #901 ramp rising over the flat #943 deck.
+  const rampY = collision.groundHeight(765, 63.916, -533.1, 63.916 + 0.65);
+  expect(rampY).not.toBeNull();
+  expect(rampY!).toBeCloseTo(64.15, 2);
+  // Lowering ceiling below the ramp keeps the flat terrace below without leaking overhead decks.
+  expect(collision.groundHeight(765, 63.916, -533.1, 64.0)).toBeCloseTo(63.916, 2);
+  // #894 bridge proxy supports the lower crossing.
+  const bridgeY = collision.groundHeight(615, 49.5, -533.1, 50.2);
+  expect(bridgeY).not.toBeNull();
+  expect(bridgeY!).toBeGreaterThan(48.5);
+  expect(bridgeY!).toBeLessThan(50.2);
+  // village_R14 embedded supplement also constructs cleanly.
+  const r14 = await loadTrackUncached("village_R14");
+  expect(r14.collision.groundHeight(735.67, 117.33, -850.25, 118.0)).toBeCloseTo(117.39, 1);
+});
+
 test("all published supplements construct against their actual scene meshes", async () => {
   test.setTimeout(120_000);
   const courses = Object.entries(index as Record<string, CourseCollisionRanges>);
