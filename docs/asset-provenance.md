@@ -19,6 +19,7 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 | `public/assets/ui/countdown/` | GF3044 `stage_00000.rho5/stage/speedIndiGame/s_03@cn.png` | Four 169×77 RGBA frames from the Chinese start-signal atlas |
 | `public/assets/ui/race/callouts/slices/` | GF3044 `stage/speedIndiGame/2d_1S_통합@cn.png` | Last lap, finish and new record, cut at the UV rectangles in the race and time-trial BMLs. [Source hashes and rectangles](playtests/l3-cotton-sr/implementation.md) |
 | `public/assets/ui/race/` | `gui_tachometer/v1_exceed/` | Original speedometer plates, digits and indicators |
+| `public/assets/ui/gf3044/fonts/` | GF3044 `gui_00000.rho5/gui/font/nsimsun_9.bmh` + `.bmx` | 12 px CN bitmap subset rebuilt as regular and bold WOFF2; source and output hashes in the [font manifest](../public/assets/ui/gf3044/fonts/manifest.json) |
 | `public/assets/ui/race/n2o_solo*.png` | P3563 `stage_speedIndiGame.rho/boostGauge.bml` | Original 198×26 solo nitro bar, 146×12 fill, 8×22 marker and full-bar highlight |
 | `public/assets/ui/race/item6.png`, `slot.png` | P3563 `item.rho/slot/` | Original N₂O item card and the 72×72 / 92×92 Ctrl slot frames from `slot_template.bml` |
 | `public/assets/ui/race/laptime_*.png`, `time_num.png` | P3563 `stage_speedIndiGame.rho` | Chinese race-time, best-lap and best-of-session labels plus the 198×22 numeric atlas used by the race clocks |
@@ -93,7 +94,7 @@ GF3044 国服实机帧、车参、HUD 资源条目与 Web 接入范围见[国服
 
 `public/assets/fonts/SourceHanSansCN-Bold.otf` is Source Han Sans CN Bold, distributed by Adobe under the SIL Open Font License 1.1.
 
-HUD 名称、地图计数和房卡纪录支持通过本地资产清单加载可选小字字体。合成测试字形的来源和原机参考条目见 [12 px 小字发布契约](ui/gf3044-small-ui-font.md)。
+HUD 名称、地图计数和房卡纪录默认加载从原包重建的 12 px 位图字体，也可通过本地资产清单覆盖。原包条目、输出哈希和原机参考位置见 [12 px 小字发布契约](ui/gf3044-small-ui-font.md)。
 
 ## Rights
 

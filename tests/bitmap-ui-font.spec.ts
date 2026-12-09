@@ -189,3 +189,29 @@ test("the repository font loads when no local override is installed", async () =
     await page.close();
   }
 });
+
+test("the published CN bitmap fonts render race labels and records without a local installation", async () => {
+  test.setTimeout(60_000);
+  const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  try {
+    await openRoom(page);
+    const inspect = await page.context().newCDPSession(page);
+    await inspect.send("DOM.enable");
+    await inspect.send("CSS.enable");
+    const family = async (selector: string) => {
+      const { root } = await inspect.send("DOM.getDocument");
+      const { nodeId } = await inspect.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+      return (await inspect.send("CSS.getPlatformFontsForNode", { nodeId })).fonts.map(font => font.familyName);
+    };
+    await expect(page.locator("html")).toHaveAttribute("data-bitmap-ui-bold-font", "");
+    expect(await family(record)).toEqual(["GF3044 CN Small"]);
+    await page.keyboard.press("F5");
+    await expect(page.locator(hitCount)).toBeVisible({ timeout: 30000 });
+    await page.evaluate(() => document.fonts.ready);
+    expect(await family(driver)).toEqual(["GF3044 CN Small"]);
+    expect(await family(hitCount)).toEqual(["GF3044 CN Small"]);
+    await saveShot(page, "native-small-text");
+  } finally {
+    await page.close();
+  }
+});
