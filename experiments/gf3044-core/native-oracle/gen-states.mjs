@@ -51,7 +51,7 @@ const TUNING = {
   drift_slip_factor: f(0.2), drift_lean_factor: f(0.06),
   steer_lean_factor: f(0.01), corner_draw_factor: f(0.18),
   steer_constraint: f(22.8), steer_factor: f(1),
-  rec_div0: f(340), rec_div1: f(180), rec_div2: f(340),
+  rec_div0: f(340), rec_div1: f(340), rec_div2: f(180),
   rec_blend_mul0: 0, rec_blend_mul1: f(0.5), rec_blend_mul2: f(0.5),
   rec_autoslip_gate0: f(0.6), rec_autoslip_gate1: f(0.6), rec_autoslip_gate2: f(0.6),
   rec_drift_div0: f(1), rec_drift_div1: f(1), rec_drift_div2: f(1),
