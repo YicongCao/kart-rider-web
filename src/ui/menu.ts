@@ -440,7 +440,7 @@ export class Menu {
             <div><dt><label for="p-speed-channel">速度频道</label></dt><dd>
               <select id="p-speed-channel" data-speed-channel>
                 <option value="cn-s7" ${this.channel === "cn-s7" ? "selected" : ""}>标准速度</option>
-                <option value="kr-retro-l3" ${this.channel === "kr-retro-l3" ? "selected" : ""}>复古 L3</option>
+                <option value="kr-retro-l3" ${this.channel === "kr-retro-l3" ? "selected" : ""}>韩服复古 L3</option>
               </select></dd></div>
             ${row("赛道圈数", "2 圈")}
             ${row("单圈距离", formatDistance(track.length))}
