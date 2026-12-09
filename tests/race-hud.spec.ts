@@ -78,22 +78,22 @@ test("classic race HUD, analog speedometer, GF3044 callouts, and finish choreogr
       page.setDefaultTimeout(15_000);
       await startVillageCotton6(page, baseUrl);
 
-      // Verify countdown art and screen-reader support (and reduced-motion path)
-      await page.evaluate(() => (window as any).__kartDebug.game.hud.showCountdown("3"));
+      // Verify real GF countdown art (4x 169x77) and screen-reader support
       const countdownLayer = page.locator("[data-countdown-layer]");
       await expect(countdownLayer).toHaveRole("status");
-      await expect(countdownLayer.locator("[data-countdown]")).toHaveText("3");
-      const signal3 = countdownLayer.locator('img[data-signal="3"]');
-      await expect(signal3).toBeVisible();
-      const signalDims = await signal3.evaluate((img: HTMLImageElement) => ({
-        w: img.naturalWidth,
-        h: img.naturalHeight,
-      }));
-      expect(signalDims).toEqual({ w: 250, h: 98 });
-
-      await page.evaluate(() => (window as any).__kartDebug.game.hud.showCountdown("开始"));
-      await expect(countdownLayer.locator("[data-countdown]")).toHaveText("开始");
-      await expect(countdownLayer.locator('img[data-signal="开始"]')).toBeVisible();
+      for (const signal of ["3", "2", "1", "开始"] as const) {
+        await page.evaluate((s) => (window as any).__kartDebug.game.hud.showCountdown(s), signal);
+        await expect(countdownLayer.locator("[data-countdown]")).toHaveText(signal);
+        const signalImg = countdownLayer.locator(`img[data-signal="${signal}"]`);
+        await expect(signalImg).toBeVisible();
+        const signalDims = await signalImg.evaluate((img: HTMLImageElement) => ({
+          w: img.naturalWidth,
+          h: img.naturalHeight,
+          attrW: img.getAttribute("width"),
+          attrH: img.getAttribute("height"),
+        }));
+        expect(signalDims).toEqual({ w: 169, h: 77, attrW: "169", attrH: "77" });
+      }
       await page.evaluate(() => (window as any).__kartDebug.game.hud.hideCountdown());
 
       // Wait for start signal & grid preview to settle so racing HUD is clean
@@ -201,13 +201,17 @@ test("classic race HUD, analog speedometer, GF3044 callouts, and finish choreogr
           src: img.getAttribute("src"),
           w: img.naturalWidth,
           h: img.naturalHeight,
+          attrW: img.getAttribute("width"),
+          attrH: img.getAttribute("height"),
           bg: style.backgroundColor,
         };
       });
       expect(finalLapCheck).toEqual({
         src: "/assets/ui/race/callouts/slices/finallap.png",
-        w: 363,
-        h: 95,
+        w: 248,
+        h: 67,
+        attrW: "248",
+        attrH: "67",
         bg: "rgba(0, 0, 0, 0)",
       });
       const finalLapBox = await mustBox(callout);
@@ -247,11 +251,15 @@ test("classic race HUD, analog speedometer, GF3044 callouts, and finish choreogr
         src: img.getAttribute("src"),
         w: img.naturalWidth,
         h: img.naturalHeight,
+        attrW: img.getAttribute("width"),
+        attrH: img.getAttribute("height"),
       }));
       expect(finishInfo).toEqual({
         src: "/assets/ui/race/callouts/slices/finish.png",
-        w: 210,
-        h: 110,
+        w: 143,
+        h: 70,
+        attrW: "143",
+        attrH: "67",
       });
       await page.waitForFunction(() => {
         const art = document.querySelector(".race-callout-art");
@@ -293,10 +301,14 @@ test("classic race HUD, analog speedometer, GF3044 callouts, and finish choreogr
         src: img.getAttribute("src"),
         w: img.naturalWidth,
         h: img.naturalHeight,
+        attrW: img.getAttribute("width"),
+        attrH: img.getAttribute("height"),
       }))).toEqual({
         src: "/assets/ui/race/callouts/slices/newrecord.png",
-        w: 297,
-        h: 109,
+        w: 194,
+        h: 70,
+        attrW: "192",
+        attrH: "70",
       });
       await expect(page.locator("[data-finish-best-row]")).toContainText("BEST");
       await expect(page.locator("[data-finish-best]")).toContainText("01:44:64");

@@ -187,9 +187,9 @@ kbd {
 .countdown-layer {
   position: absolute;
   left: 50%;
-  top: 40%;
-  width: min(33vh, 62vw);
-  aspect-ratio: 250 / 98;
+  top: 39%;
+  width: min(29vh, 52vw);
+  aspect-ratio: 169 / 77;
   transform: translate(-50%, -50%);
   z-index: 6;
   pointer-events: none;
