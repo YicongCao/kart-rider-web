@@ -1,3 +1,4 @@
+import { createDualInstrumentScene, DUAL_SCENE_TEXTURES } from "./kart-instrument-dual";
 import { KART_INSTRUMENT_SKINS, type InstrumentLayer, type Rect } from "./kart-instrument-skins";
 
 const SKIN_URL = "/assets/ui/gf3044/skins";
@@ -84,7 +85,11 @@ export function mountKartInstrument(host: HTMLElement, name: string): KartInstru
   root.append(canvas, fallback);
   host.append(root);
 
-  const textureNames = new Set(skin.layers.map(layer => layer.texture));
+  const dualScene = name === "dual" && doc.defaultView
+    ? createDualInstrumentScene(doc.defaultView, render)
+    : null;
+  const textureNames = new Set(skin.layers.flatMap(layer =>
+    layer.kind === "Play1SPanel" ? DUAL_SCENE_TEXTURES : [layer.texture]));
   const hasNeedle = skin.layers.some(layer => layer.kind === "Graduation");
   const textures = new Map<string, HTMLImageElement>();
   let kmh = 0;
@@ -104,6 +109,10 @@ export function mountKartInstrument(host: HTMLElement, name: string): KartInstru
     context.clearRect(0, 0, canvas.width, canvas.height);
     const state = boosting ? "boost" : "idle";
     for (const layer of skin.layers) {
+      if (layer.kind === "Play1SPanel") {
+        dualScene?.draw(context, textures);
+        continue;
+      }
       if (layer.when && layer.when !== state) continue;
       const texture = textures.get(layer.texture)!;
       switch (layer.kind) {
@@ -158,11 +167,13 @@ export function mountKartInstrument(host: HTMLElement, name: string): KartInstru
     setBoost(active) {
       if (disposed || boosting === active) return;
       boosting = active;
+      dualScene?.setBoost(active);
       render();
     },
     dispose() {
       if (disposed) return;
       disposed = true;
+      dualScene?.dispose();
       for (const image of textures.values()) {
         image.removeEventListener("load", onLoad);
         image.removeEventListener("error", onError);

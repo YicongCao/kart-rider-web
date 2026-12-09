@@ -36,8 +36,8 @@
     ]
   },
   "textureSelection": "The BML supplies the UVs and glyph slots. For the four localized analog atlases, use the layout-compatible @cn PNG when available. HT has only @zz. Nine and Nine Lodi retain their own folders.",
-  "export": "Copy each selected archive payload byte-for-byte to its output path. Only the entries list specifies runtime PNG exports. Source BML and PNG files are supplied locally.",
-  "integration": "Mount with the exact kart metadata name. The host positions the canvas using the source container and dashboard anchors. The renderer handles dashboard-local coordinates. Supply the active N2O state to setBoost and dispose the handle when changing vehicles or leaving the race.",
+  "export": "Copy each selected archive payload byte-for-byte to its output path. The dual Play1SPanel exporter emits the plate layers and their four original PNGs.",
+  "integration": "Mount with the exact kart metadata name. The host positions the canvas using the source container and dashboard anchors. Supply the active N2O state to setBoost, excluding start and drift boosts. Dispose the handle when changing vehicles or leaving the race.",
   "verification": "The normalized controls were checked against the decoded CN BML. Package configuration and Web renders establish this coverage. Native GF3044 in-race frames were unavailable for these families.",
   "skins": {
     "ht": {
@@ -245,7 +245,7 @@
       "scope": "Dashboard, idle draft and gauge indicators, and zero-padded speed. The Web boost boolean selects the second plate and digit row. Animated side and faction overlays need their own runtime signals."
     },
     "dual": {
-      "status": "2d-overlay",
+      "status": "play1s-and-2d",
       "selectableKarts": 117,
       "exampleKart": "cottonX",
       "exampleTachometerType": "XGenTacho",
@@ -272,13 +272,15 @@
       },
       "canvasSize": [
         343,
-        76
+        194
       ],
       "dashboardOffsetInCanvas": [
         70,
-        0
+        118
       ],
-      "scope": "Declared 2D speed glyph stack, N2O indicator, idle draft and first road panel. The main plate and transitions require Play1SPanel scenes. Rotary charge masks and draft state require additional runtime signals.",
+      "scope": "The original base, engage and release Play1SPanel scenes run beneath the declared 2D speed glyphs. N2O state drives the lamp and the two 433 ms transitions. Rotary charge masks, draft state and the separate dual-boost cues require additional runtime signals.",
+      "scene": "src/ui/kart-instrument-dual.scene.json",
+      "exporter": "scripts/gf3044/export_dual_instrument.py",
       "sceneEntries": [
         "gui/tachometer/dual/타코_기본.1s",
         "gui/tachometer/dual/타코_1단변신.1s",
@@ -288,18 +290,20 @@
       ]
     },
     "xun": {
-      "status": "missing-entry",
+      "status": "unavailable-in-gf3044",
       "selectableKarts": 119,
       "exampleKart": "protoXUN_speed",
       "exampleTachometerType": "XunGenTacho",
-      "scope": "No matching tachometer GUI or stage control in the inspected package tables."
+      "scope": "The selector and lower-case instrument folder are in the P3563 comparison data. The corresponding catalog vehicle IDs and instrument folder are absent from the inspected native GF3044 packages.",
+      "evidence": "docs/ui/gf3044-xun-instrument-sources.json"
     },
     "Xun": {
-      "status": "missing-entry",
+      "status": "unavailable-in-gf3044",
       "selectableKarts": 6,
       "exampleKart": "bluesnakeXUN",
       "exampleTachometerType": "XunGenTacho",
-      "scope": "No matching tachometer GUI or stage control in the inspected package tables."
+      "scope": "The upper-case selector comes from the P3563 Chinese vehicle override. The comparison GUI archive contains the lower-case xun folder. The native GF3044 package audit found neither an XUN catalog vehicle nor its instrument resource.",
+      "evidence": "docs/ui/gf3044-xun-instrument-sources.json"
     },
     "nine디셉티콘": {
       "status": "missing-entry",
@@ -569,6 +573,42 @@
       "bytes": 3831,
       "width": 120,
       "height": 29
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/dual/타코_기본.png",
+      "bytes": 29153,
+      "sha256": "09218174a1db779ec802cd067a2f72adca94b12548b61024df29abfa62d8c58a",
+      "output": "public/assets/ui/gf3044/skins/dual/타코_기본.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/dual/타코_1단변신_0.png",
+      "bytes": 28144,
+      "sha256": "3da498d34474ad013a6030c7efe51b09123c382a2d0be1e8d4f8161adec4bc56",
+      "output": "public/assets/ui/gf3044/skins/dual/타코_1단변신_0.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/dual/타코_1단변신_1.png",
+      "bytes": 16195,
+      "sha256": "6b584613c8307b9ee5aa9327642e4da0afb9f8a00b4a5ca9b11391aef1956292",
+      "output": "public/assets/ui/gf3044/skins/dual/타코_1단변신_1.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/dual/타코_1단변신_2.png",
+      "bytes": 11133,
+      "sha256": "dcef15c2c90482fa50924054fb0bfd033a2cd9c2a943f0e543a007a37a471b6c",
+      "output": "public/assets/ui/gf3044/skins/dual/타코_1단변신_2.png",
+      "width": 128,
+      "height": 128
     }
   ]
 }
