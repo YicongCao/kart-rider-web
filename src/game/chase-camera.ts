@@ -80,6 +80,7 @@ export class ChaseCamera {
   private fov = 60;
   private lookShift = 0;
   private floorLift = 0;
+  private boostPull = 0;
   private readonly rideHeight = new CriticallyDampedScalar();
   private readonly grade = new CriticallyDampedScalar();
 
@@ -88,6 +89,7 @@ export class ChaseCamera {
     this.fov = 60;
     this.lookShift = 0;
     this.floorLift = 0;
+    this.boostPull = 0;
     this.rideHeight.reset(rideHeight);
     this.grade.reset(grade);
   }
@@ -127,18 +129,21 @@ export class ChaseCamera {
       : 0;
     this.lookShift = snap ? targetLookShift : damp(this.lookShift, targetLookShift, 5.5, delta);
 
-    const distance = 6.6 + Math.min(0.65, speed * 0.013);
-    const height = 2.8 + Math.min(0.3, speed * 0.005);
-    const lookAhead = 5.4;
-    const lookHeight = 0.55;
     const mini = state.boostKind === "drift";
-    const boostFov = mini
-      ? 4 * smoothstep(state.boostRemaining, 0, 0.12)
-      : state.boosting
-        ? 4
-        : 0;
-    const targetFov = 60 + Math.min(6, speed * 0.12) + boostFov;
-    this.fov = snap ? targetFov : damp(this.fov, targetFov, mini ? 9 : 3, delta);
+    const pulse = mini ? 0.32 : state.boostKind === "start" ? 0.45 : 0;
+    const targetPull = state.boostKind === "nitro" ? 1 : pulse * smoothstep(state.boostRemaining, 0, 0.14);
+    const pullRate = mini ? 10 : targetPull > this.boostPull ? 4.6 : 3.4;
+    this.boostPull = snap ? targetPull : damp(this.boostPull, targetPull, pullRate, delta);
+
+    // Keep the grid pose at low speed. At race pace frame the rear wheels
+    // against the road, then pull back during nitro without losing the horizon.
+    const pace = smoothstep(speed, 6, 200 / 3.6);
+    const distance = 6.6 - 0.55 * pace + 1.65 * this.boostPull;
+    const height = 2.8 + 0.34 * pace + 0.4 * this.boostPull;
+    const lookAhead = 5.4 - 0.6 * pace;
+    const lookHeight = 0.55 - 0.47 * pace - 0.28 * this.boostPull;
+    const targetFov = 60 + 2.6 * pace + 6 * this.boostPull;
+    this.fov = snap ? targetFov : damp(this.fov, targetFov, mini ? 9 : 6, delta);
 
     const targetGrade = grounded ? routeGrade.grade : 0;
     if (snap) {
@@ -153,7 +158,10 @@ export class ChaseCamera {
       this.grade.step(targetGrade, grounded ? 6.5 : 4.0, delta);
     }
 
-    const anchorY = this.rideHeight.value;
+    // A fast descent can put the filtered height several metres above the
+    // rear axle. Limit that lag smoothly while retaining the spring on seams.
+    const maxRideLag = 0.75;
+    const anchorY = state.y + maxRideLag * Math.tanh((this.rideHeight.value - state.y) / maxRideLag);
     const grade = this.grade.value;
     const offsetX = -Math.sin(this.yaw) * distance;
     const offsetZ = -Math.cos(this.yaw) * distance;

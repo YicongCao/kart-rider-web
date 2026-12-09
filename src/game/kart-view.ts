@@ -23,7 +23,11 @@ import {
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { KartAnimator } from "./kart-animator";
 import { deriveKartAnimationsUrl, isSelectableKart } from "./kart-catalog";
-import { KartExhaust } from "./exhaust";
+import {
+  KartExhaust,
+  type KartBoosterProfile,
+  resolveKartBoosterProfile,
+} from "./exhaust";
 import { localRaceAsset } from "./local-race-assets";
 import type { VehicleState } from "./vehicle";
 import type {
@@ -36,6 +40,8 @@ import type {
 
 const CHARACTER_URL = "/assets/characters/dao/dao.gltf";
 const BOOSTER_EFFECT_URL = "/assets/effects/default-booster.glb";
+const SR_BOOSTER_EFFECT_URL = "/assets/effects/sr/sr-cotton6-booster.glb";
+const SR_FLARE_EFFECT_URL = "/assets/effects/sr/sr-cotton6-flare.glb";
 const WAVE_EFFECT_URL = "/assets/effects/default-wave.glb";
 const SMOKE_TEXTURE_URL = "/assets/effects/exhaust.png";
 const RIDER_CLIPS = {
@@ -204,6 +210,7 @@ export class KartView {
   private loaded = false;
   private currentKart: KartCatalogEntry | null = null;
   private currentMeta: KartMeta | null = null;
+  private currentBoosterProfile: KartBoosterProfile | null = null;
   private currentRigInfo: KartRigDebugInfo | null = null;
   private loadGeneration = 0;
   private loadPromise: Promise<void> | null = null;
@@ -323,6 +330,8 @@ export class KartView {
     let kartGltf: GLTF | null = null;
     let characterGltf: GLTF | null = null;
     let boosterGltf: GLTF | null = null;
+    let srBoosterGltf: GLTF | null = null;
+    let srFlareGltf: GLTF | null = null;
     let waveGltf: GLTF | null = null;
     let smokeTexture: Texture | null = null;
 
@@ -330,6 +339,8 @@ export class KartView {
       if (kartGltf) disposeObjectTree(kartGltf.scene);
       if (characterGltf) disposeObjectTree(characterGltf.scene);
       if (boosterGltf) disposeObjectTree(boosterGltf.scene);
+      if (srBoosterGltf) disposeObjectTree(srBoosterGltf.scene);
+      if (srFlareGltf) disposeObjectTree(srFlareGltf.scene);
       if (waveGltf) disposeObjectTree(waveGltf.scene);
       smokeTexture?.dispose();
     };
@@ -366,6 +377,18 @@ export class KartView {
       const animationsData = visibilityResult.status === "fulfilled" ? visibilityResult.value : null;
       if (!kartGltf || !boosterGltf || !waveGltf || !smokeTexture) {
         throw new Error(`车辆 ${kart.id} 资源不完整`);
+      }
+
+      const boosterProfile = resolveKartBoosterProfile(kart, meta);
+      if (generation === this.loadGeneration && boosterProfile.nitroStyle === "sr-cotton6") {
+        const [srBoosterResult, srFlareResult] = await Promise.allSettled([
+          loader.loadAsync(SR_BOOSTER_EFFECT_URL),
+          loader.loadAsync(SR_FLARE_EFFECT_URL),
+        ]);
+        srBoosterGltf = srBoosterResult.status === "fulfilled" ? srBoosterResult.value : null;
+        srFlareGltf = srFlareResult.status === "fulfilled" ? srFlareResult.value : null;
+        if (srBoosterResult.status === "rejected") throw srBoosterResult.reason;
+        if (srFlareResult.status === "rejected") throw srFlareResult.reason;
       }
 
       if (generation !== this.loadGeneration) {
@@ -533,9 +556,16 @@ export class KartView {
           waveGltf,
           smokeTexture,
           this.scene,
-          { visibilityRoot: kartScene, nitroOnlyTransform: kart.grade === 6 && meta?.transform?.enabled === true },
+          {
+            visibilityRoot: kartScene,
+            nitroOnlyTransform: boosterProfile.nitroOnlyTransform,
+            nitroBooster: srBoosterGltf,
+            nitroFlare: srFlareGltf,
+          },
         );
         boosterGltf = null;
+        srBoosterGltf = null;
+        srFlareGltf = null;
         waveGltf = null;
         smokeTexture = null;
       } else {
@@ -543,9 +573,13 @@ export class KartView {
         warnings.push(warning);
         console.warn(`[KartView] ${warning}`);
         disposeObjectTree(boosterGltf.scene);
+        if (srBoosterGltf) disposeObjectTree(srBoosterGltf.scene);
+        if (srFlareGltf) disposeObjectTree(srFlareGltf.scene);
         disposeObjectTree(waveGltf.scene);
         smokeTexture.dispose();
         boosterGltf = null;
+        srBoosterGltf = null;
+        srFlareGltf = null;
         waveGltf = null;
         smokeTexture = null;
       }
@@ -560,6 +594,7 @@ export class KartView {
 
       this.currentKart = kart;
       this.currentMeta = meta;
+      this.currentBoosterProfile = boosterProfile;
       this.currentRigInfo = {
         kartId: kart.id,
         modelUrl,
@@ -697,12 +732,20 @@ export class KartView {
   }
 
   private updateTransform(state: VehicleState, dt: number, snap: boolean) {
-    const transform = this.currentKart?.grade === 6 ? state.boostKind === "nitro" : state.boosting;
-    this.kartAnimator?.update(transform, dt, snap);
+    if (!this.kartAnimator) return;
+    const nitroOnly = this.currentBoosterProfile?.nitroOnlyTransform;
+    const transform = nitroOnly ? state.boostKind === "nitro" : state.boosting;
+    // A mini can start before the previous nitro finishes retracting. Its
+    // ordinary ports belong to f00 from the very first lit frame.
+    const ordinaryBoost = state.boostKind === "drift" || state.boostKind === "start";
+    const restoreIdle = nitroOnly && ordinaryBoost && this.kartAnimator.state !== "idle";
+    this.kartAnimator.update(transform, dt, snap || restoreIdle);
   }
 
   updateExhaust(state: VehicleState, dt: number) {
-    if (this.root.visible) this.exhaust?.update(state, dt, this.kartAnimator?.state === "boost");
+    if (this.root.visible) {
+      this.exhaust?.update(state, dt, this.kartAnimator?.state ?? "idle");
+    }
   }
 
   resetTrail() {
@@ -786,6 +829,7 @@ export class KartView {
     this.loaded = false;
     this.currentKart = null;
     this.currentMeta = null;
+    this.currentBoosterProfile = null;
     this.currentRigInfo = null;
     this.root.visible = false;
     if (this.shadow) this.shadow.visible = false;
