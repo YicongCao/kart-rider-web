@@ -31,7 +31,7 @@
  * See docs/gf3044-drift-wasm-longitudinal.md.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import path, { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -107,6 +107,20 @@ function instantiate(): Gf3044DrivetrainModule {
     ),
     run: instance.exports.gf3044A387C0Drivetrain as (ptr: number) => number,
   };
+}
+
+function buildProduction() {
+  /* vite's prepareOutDir can hit ENOTEMPTY when cleaning dist on an
+     external volume; pre-clean and retry once so the smoke is stable. */
+  for (let attempt = 0; attempt < 3; attempt++) {
+    rmSync(join(repo, "dist"), { recursive: true, force: true });
+    try {
+      execFileSync("npm", ["run", "build"], { cwd: repo, stdio: "inherit" });
+      return;
+    } catch (error) {
+      if (attempt === 2) throw error;
+    }
+  }
 }
 
 function tuning(overrides: Partial<VehicleTuning> = {}): VehicleTuning {
@@ -442,7 +456,7 @@ test("browser loader installs both modules via the dev server and retries after 
 
 test("production vite preview serves the drivetrain wasm and runs a substep", async () => {
   test.setTimeout(240000);
-  execFileSync("npm", ["run", "build"], { cwd: repo, stdio: "inherit" });
+  buildProduction();
   const distAssets = join(repo, "dist", "assets");
   /* Vite's wasm-helper inlines every .wasm import (including ?url ones) as
      a data URI in the chunk, so there is no separate asset file. The chunk
