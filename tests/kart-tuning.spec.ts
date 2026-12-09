@@ -96,6 +96,9 @@ function angleDeltaDeg(currentRad: number, originRad: number): number {
 test("channel table keeps GF3044 S7 distinct from retro L3 and KR retro L3", () => {
   expect(DEFAULT_SPEED_CHANNEL_ID).toBe("cn-s7");
   expect(SPEED_CHANNELS["cn-s7"].gf3044SpeedCode).toBe(7);
+  expect(SPEED_CHANNELS["cn-s7"].gf3044LauncherSpeedType).toBe(7);
+  expect(SPEED_CHANNELS["cn-s7"].source).toContain("zeta_00000.rho5");
+  expect(SPEED_CHANNELS["cn-s7"].source).toContain("GF3044 Launcher.exe");
   expect(SPEED_CHANNELS["cn-s7"].forwardAccel).toBe(2150);
   expect(SPEED_CHANNELS["cn-s7"].dragFactor).toBe(0.75);
   expect(SPEED_CHANNELS["cn-s7"].driftEscapeForce).toBe(2600);
@@ -106,6 +109,7 @@ test("channel table keeps GF3044 S7 distinct from retro L3 and KR retro L3", () 
   expect(SPEED_CHANNELS["cn-s7"].boostAccelFactorDelta).toBe(-0.006);
 
   expect(SPEED_CHANNELS["cn-retro-l3"].gf3044SpeedCode).toBeNull();
+  expect(SPEED_CHANNELS["cn-retro-l3"].gf3044LauncherSpeedType).toBe(11);
   expect(SPEED_CHANNELS["cn-retro-l3"].forwardAccel).toBe(2400);
   expect(SPEED_CHANNELS["cn-retro-l3"].dragFactor).toBe(0.763);
   expect(SPEED_CHANNELS["cn-retro-l3"].driftEscapeForce).toBe(3300);
@@ -114,12 +118,25 @@ test("channel table keeps GF3044 S7 distinct from retro L3 and KR retro L3", () 
   expect(SPEED_CHANNELS["cn-retro-l3"].driftMaxGauge).toBe(5000);
   expect(SPEED_CHANNELS["cn-retro-l3"].transAccelFactorDelta).toBe(0);
 
+  // GF3044 Launcher.exe SpeedType=13 (复古L1&S3) differs from P3563 Launcher.dll.
+  expect(SPEED_CHANNELS["cn-retro-l1"].gf3044SpeedCode).toBeNull();
+  expect(SPEED_CHANNELS["cn-retro-l1"].gf3044LauncherSpeedType).toBe(13);
+  expect(SPEED_CHANNELS["cn-retro-l1"].dragFactor).toBe(0.801);
+  expect(SPEED_CHANNELS["cn-retro-l1"].forwardAccel).toBe(2900);
+  expect(SPEED_CHANNELS["cn-retro-l1"].backwardAccel).toBe(2175);
+  expect(SPEED_CHANNELS["cn-retro-l1"].gripBrake).toBe(2610);
+  expect(SPEED_CHANNELS["cn-retro-l1"].slipBrake).toBe(1740);
+  expect(SPEED_CHANNELS["cn-retro-l1"].driftEscapeForce).toBe(3700);
+  expect(SPEED_CHANNELS["cn-retro-l1"].driftMaxGauge).toBe(6000);
+
+  expect(SPEED_CHANNELS["kr-retro-l3"].gf3044LauncherSpeedType).toBeNull();
   expect(SPEED_CHANNELS["kr-retro-l3"].forwardAccel).toBe(2395);
   expect(SPEED_CHANNELS["kr-retro-l3"].dragFactor).toBe(0.758);
   expect(SPEED_CHANNELS["kr-retro-l3"].driftEscapeForce).toBe(3450);
   expect(SPEED_CHANNELS["kr-retro-l3"].cornerDrawFactor).toBe(0.205);
   expect(SPEED_CHANNELS["kr-retro-l3"].steerConstraint).toBe(22.85);
   expect(SPEED_CHANNELS["kr-retro-l3"].transAccelFactorDelta).toBe(0.18);
+  expect(SPEED_CHANNELS["kr-retro-l3"].source).toContain("P3563");
   expect(SPEED_CHANNELS["kr-retro-l3"].source).toContain("KR()");
 
   expect(isSpeedChannelId("cn-s7")).toBe(true);
@@ -171,7 +188,7 @@ test("cotton6 composes sourced GF3044 param@cn.xml values across S7, CN L3, and 
   expect(krL3.tuning.nitroBoostAccelFactor).toBe(1.8);
 });
 
-test("cotton1 S7 synthesis matches Launcher.dll and replays the P3563 C1 mini curve", () => {
+test("cotton1 S7 synthesis matches GF3044 KartSpec <id11> and replays the P3563 C1 mini curve", () => {
   const c1 = resolveKartTuning("cn-s7", "cotton1", loadKartMeta("cotton1"));
   expect(c1.source).toBe("channel+kart-parameters");
   expect(c1.useTransformBooster).toBe(false);
@@ -234,6 +251,14 @@ test("GetScaledValue offset rules, S4 special case, and unsourced fallbacks beha
 
   const plasma4 = resolveKartTuning("cn-s7", "plasma4", loadKartMeta("plasma4"));
   expect(plasma4.tuning.boostDuration).toBe(4.8); // (3000 + 1800) / 1000
+
+  // Transforming karts that omit TransAccelFactor (e.g. formula2 / GF3044 <id109>) default to 1.8.
+  const formula2S7 = resolveKartTuning("cn-s7", "formula2", loadKartMeta("formula2"));
+  expect(formula2S7.useTransformBooster).toBe(true);
+  expect(formula2S7.tuning.nitroBoostAccelFactor).toBe(1.7955);
+  expect(formula2S7.tuning.boostAccelFactor).toBe(1.494);
+  const formula2L3 = resolveKartTuning("cn-retro-l3", "formula2", loadKartMeta("formula2"));
+  expect(formula2L3.tuning.nitroBoostAccelFactor).toBe(1.8);
 
   // Anomalous negative TransAccelFactor (-0.01) on bike32 must guard against non-positive thrust.
   const bike32 = resolveKartTuning("cn-s7", "bike32", loadKartMeta("bike32"));
