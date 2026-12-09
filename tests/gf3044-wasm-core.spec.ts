@@ -4,15 +4,17 @@
  * Validation levels used here:
  *  1. bit-exact sweep against the f32 JavaScript re-transcription of the same
  *     decompiled evidence (experiments/gf3044-core/reference.mjs) — catches
- *     transcription mistakes, but is NOT a native oracle;
+ *     transcription mistakes;
  *  2. formula-level agreement with the production TypeScript grip path
  *     (src/game/lateral-physics.ts), which is double precision and has
  *     deliberate GF3044/P3563 differences, so only a tolerance check;
  *  3. hand-computed anchors from the documented constants.
  *
- * "未与原生函数逐状态对照": no GF3044 native force oracle exists on this
- * machine (native fixtures are speedometer-only), see
- * docs/gf3044-drift-wasm-research.md.
+ * Native cross-checking lives in experiments/gf3044-core/native-oracle/
+ * (Unicorn x86 oracle): 166 states, 3320/3320 f32 bit-exact, including a
+ * 46-state high-sideslip telemetry group. Test 5 here proves only
+ * "unit-folded equivalence with the already-validated TS grip path", not
+ * native equivalence — see docs/gf3044-drift-wasm-research.md.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -94,6 +96,7 @@ function baseState(overrides: Partial<KernelState> = {}): KernelState {
     steer_mag: 1, steer_sign: 1, max_steer_deg: cotton6.maxSteerDeg,
     throttle: 1,
     v_forward: 20, v_lateral: 0, yaw_rate: 0, speed_world: 20,
+    slip_force_640: 0,
     mass: cotton6.mass,
     /* GF3044 A39040 multiplies mass x grip directly; the x9.8 of P3563's
        weight field is folded into the grip field (5 x 9.8). */
@@ -285,7 +288,9 @@ test("grip-mode forces agree with the production TS lateral path", async () => {
         mode: "grip",
       },
     );
-    /* TS is double precision and frounds timers only; allow last-ulp slack. */
+    /* This proves unit-folded equivalence with the already-validated TS grip
+       path (front_grip = FrontGripFactor * 9.8). It is NOT a native oracle;
+       TS is double precision and frounds timers only, hence the tolerance. */
     expect(Math.abs(wasmOut.front_force - ts.frontForce))
       .toBeLessThan(Math.abs(ts.frontForce) * 1e-6 + 1e-4);
     expect(Math.abs(wasmOut.rear_force - ts.rearForce))

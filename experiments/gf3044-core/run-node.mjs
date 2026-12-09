@@ -47,6 +47,7 @@ const cotton6 = {
      grip fields (see research doc), MaxSteerAngle 10 deg. */
   steer_mag: 1, steer_sign: 1, max_steer_deg: 10, throttle: 1,
   v_forward: 20, v_lateral: 0, yaw_rate: 0, speed_world: 20,
+  slip_force_640: 0,
   mass: 100, front_grip: 49, rear_grip: 49,
   drift_trigger_factor: 0.2, drift_trigger_time: 0.2,
   drift_slip_factor: 0.2, drift_lean_factor: 0.06,

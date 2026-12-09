@@ -42,8 +42,16 @@
 #define GF3044_O_DRIFT_LEAN 0x072c       /* DriftLeanFactor */
 #define GF3044_O_STEER_LEAN 0x0730       /* SteerLeanFactor */
 #define GF3044_O_CORNER_DRAW 0x0740      /* CornerDrawFactor */
-#define GF3044_O_FRONT_GRIP 0x074c       /* FrontGrip (incl. x9.8, see research doc) */
-#define GF3044_O_REAR_GRIP 0x0750        /* RearGrip */
+/* Unit contract: front_grip / rear_grip are the FOLDED values stored at the
+   native offsets (+0x74c / +0x750). GF3044 multiplies mass x grip directly
+   (no x9.8); the x9.8 is folded into the grip value. The TypeScript side
+   therefore must pass:
+       front_grip = FrontGripFactor * 9.8   (e.g. 5 * 9.8 = 49)
+       rear_grip  = RearGripFactor  * 9.8
+   Passing the raw FrontGripFactor (5) is wrong and was the source of the
+   P0 anchor mismatch; see docs/gf3044-drift-wasm-research.md. */
+#define GF3044_O_FRONT_GRIP 0x074c
+#define GF3044_O_REAR_GRIP 0x0750
 #define GF3044_O_MASS 0x0970             /* Mass, kg */
 #define GF3044_O_STEER_FACTOR 0x0b38     /* multiplier on steer attenuation arg */
 #define GF3044_O_DRIFT_CNT 0x05b0        /* drift counter */
@@ -69,10 +77,11 @@ typedef struct gf3044_state {
   float v_lateral;    /* +0xa60 */
   float yaw_rate;     /* +0xd4 */
   float speed_world;  /* +0xa70 */
+  float slip_force_640; /* +0x640: drift/linger branch also fires when > 0 */
   /* tuning */
   float mass;             /* +0x970 */
-  float front_grip;       /* +0x74c */
-  float rear_grip;        /* +0x750 */
+  float front_grip;       /* +0x74c = FrontGripFactor * 9.8 (folded) */
+  float rear_grip;        /* +0x750 = RearGripFactor * 9.8 (folded) */
   float drift_trigger_factor; /* +0x6fc */
   float drift_trigger_time;   /* +0x708 */
   float drift_slip_factor;    /* +0x714 */
@@ -81,11 +90,15 @@ typedef struct gf3044_state {
   float corner_draw_factor;   /* +0x740 */
   float steer_constraint;     /* +0x6f0 */
   float steer_factor;         /* +0xb38 */
-  /* mode-0 surface record at +0xcb4 (+0x14/+0x18/+0x1c), runtime data;
-     defaults not yet captured from a live native run (P1 oracle item). */
-  float rec_front_add;   /* +0xcb4 + 0x14 */
-  float rec_rear_add;    /* +0xcb4 + 0x18 */
-  float rec_drift_mul;   /* +0xcb4 + 0x1c */
+  /* mode-0 surface record table at this + mode*0x58 + 0xc98, runtime data
+     (0xa39dd8: lea edx,[ecx+eax+0xc98] with eax = mode*0x58):
+       +0x30 = front grip add (mode-0: +0xcc8), +0x34 = rear grip add
+       (+0xccc), +0x38 = drift slip mul (+0xcd0),
+       +0x00 = speed divisor (surface 1/2 blend), +0x1c = auto-slip gate.
+     Defaults not yet captured from a live native run (P1 oracle item). */
+  float rec_front_add;   /* +0xc98 + 0x30 (mode-0: +0xcc8) */
+  float rec_rear_add;    /* +0xc98 + 0x34 (mode-0: +0xccc) */
+  float rec_drift_mul;   /* +0xc98 + 0x38 (mode-0: +0xcd0) */
   /* drift state */
   float drift_input;    /* +0xa74, 0/1 */
   float linger;         /* +0xa78, s */

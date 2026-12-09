@@ -30,43 +30,45 @@ function quantize(s) {
 
 const PI_F = f(3.1415920258);       /* 0xffc950 */
 const DEG_F = f(180.0);             /* 0x1000d24 */
-const MAXLOG_F = f(88.72283173);
-const MINLOG_F = f(-103.97207642);
-const LOG2E_F = f(1.442695041);
-const LN2_HI_F = f(0.693359375);
-const LN2_LO_F = f(-2.12194440e-4);
+const LN2_HI = 6.93147180369123816490e-01;
+const LN2_LO = 1.90821492927058770002e-10;
+const LOG2E = 1.44269504088896340736;
 
-/* Same Taylor expf as gf3044_expf in the C kernel; every op is f32. */
-export function expfRef(x) {
-  if (x > MAXLOG_F) return f(3.402823466e38);
-  if (x < MINLOG_F) return f(0);
-  const nRound = f(f(x * LOG2E_F) + f(0.5));
-  let n = Math.trunc(nRound);
-  if (n > nRound) n -= 1; /* mirror the C floor correction */
-  let r = f(f(x - f(f(n) * LN2_HI_F)) - f(f(n) * LN2_LO_F));
-  let p = f(2.7557319e-7);
-  p = f(f(p * r) + f(2.7557319e-6));
-  p = f(f(p * r) + f(2.4801587e-5));
-  p = f(f(p * r) + f(1.9841270e-4));
-  p = f(f(p * r) + f(1.3888889e-3));
-  p = f(f(p * r) + f(8.3333333e-3));
-  p = f(f(p * r) + f(4.1666667e-2));
-  p = f(f(p * r) + f(1.6666667e-1));
-  p = f(f(p * r) + f(0.5));
-  p = f(f(p * r) + f(1));
-  p = f(f(p * r) + f(1));
-  /* scale by 2^n through the bits */
-  const buf = new ArrayBuffer(4);
+/* Mirror of gf3044_expd in the C kernel: same degree-16 Taylor + 2^n
+   scaling, every op in double. JS doubles and wasm f64 ops are both IEEE
+   round-to-nearest, so the two stay bit-identical. */
+export function expdRef(x) {
+  if (x > 709.782712893384) return Infinity;
+  if (x < -745.1332191019412) return 0;
+  const n = Math.floor(x * LOG2E + 0.5);
+  const r = (x - n * LN2_HI) - n * LN2_LO;
+  let p = 4.7794773323873855e-14;   /* 1/16! */
+  p = p * r + 7.6471637318198164e-13;  /* 1/15! */
+  p = p * r + 1.1470745597729725e-11;  /* 1/14! */
+  p = p * r + 1.6059043836821613e-10;  /* 1/13! */
+  p = p * r + 2.087675698786810e-9;    /* 1/12! */
+  p = p * r + 2.5052108385441720e-8;   /* 1/11! */
+  p = p * r + 2.7557319223985893e-7;   /* 1/10! */
+  p = p * r + 2.7557319223985893e-6;   /* 1/9! */
+  p = p * r + 2.4801587301587302e-5;   /* 1/8! */
+  p = p * r + 1.9841269841269841e-4;   /* 1/7! */
+  p = p * r + 1.3888888888888889e-3;   /* 1/6! */
+  p = p * r + 8.3333333333333332e-3;   /* 1/5! */
+  p = p * r + 4.1666666666666664e-2;   /* 1/4! */
+  p = p * r + 1.6666666666666666e-1;   /* 1/3! */
+  p = p * r + 5.0e-1;
+  p = p * r + 1.0;
+  p = p * r + 1.0;
+  const buf = new ArrayBuffer(8);
   const view = new DataView(buf);
-  view.setFloat32(0, p, true);
-  let bits = view.getUint32(0, true);
-  bits = (bits + ((n << 23) >>> 0)) >>> 0;
-  view.setUint32(0, bits, true);
-  return view.getFloat32(0, true);
+  view.setFloat64(0, p, false);
+  const u = view.getBigUint64(0, false) + (BigInt(n) << 52n);
+  view.setBigUint64(0, u, false);
+  return view.getFloat64(0, false);
 }
 
 /* 0x603520 min / 0x603500 max, minss/maxss semantics */
-const minf = (a, b) => (a <= b ? b : a);
+const minf = (a, b) => (a <= b ? a : b);
 const maxf = (a, b) => (b <= a ? a : b);
 const absf = (x) => Math.abs(x);
 
@@ -86,7 +88,7 @@ export function steerAttenuateRef(forward, constraint, factor) {
   v = f(v * fac);
   v = absf(v);
   v = -v; /* xorps sign flip */
-  return expfRef(v);
+  return f(expdRef(v));
 }
 
 export function steerUpdateRef(s) {
@@ -135,7 +137,7 @@ export function kernelRef(s) {
       let t = absf(s.drift_cnt);
       t = f(t * f(2));
       t = minf(t, f(0.99));
-      latTerm = f(latTerm / f(f(f(0.9) * t) + f(1.14)));
+      latTerm = f(latTerm / f(f(f(0.9000000357627869) * t) + f(1.14)));
     }
 
     if (s.drift_input === 0 && s.trigger === 0) {
@@ -145,6 +147,7 @@ export function kernelRef(s) {
     }
 
     if (s.trigger !== 0) {
+      cornerDraw = 0;
       const raw = rawSteerRef(s);
       const rearScale = f(raw * s.drift_trigger_factor);
       front = 0;
@@ -164,8 +167,10 @@ export function kernelRef(s) {
         s.linger = f(s.trigger_timer * f(2));
         s.drift_cnt_rate = s.steer_mag;
       }
-    } else if (s.drift_input !== 0 || s.linger > 0 || s.slip_state !== 0) {
-      s.time_prev_drift = s.time_now;
+    } else if (s.drift_input !== 0 || s.linger > 0 || s.slip_state !== 0 ||
+               s.slip_force_640 > 0) {
+      cornerDraw = 0;
+      s.time_prev_drift = s.time_now | 0;
       if (s.surface_mode !== 0) surfaced = 1;
       if (s.drift_input !== 0) {
         const raw = rawSteerRef(s);
@@ -175,10 +180,8 @@ export function kernelRef(s) {
           f(f(f(raw * travelSign) - latTerm) - yawTerm));
         rear = f(f(s.mass * gripRear) *
           f(f(-latTerm) + yawTerm));
-        front = f(s.drift_slip_factor * front);
-        front = f(s.rec_drift_mul * front);
-        rear = f(s.drift_slip_factor * rear);
-        rear = f(s.rec_drift_mul * rear);
+        front = f(f(s.drift_slip_factor * s.rec_drift_mul) * front);
+        rear = f(f(s.drift_slip_factor * s.rec_drift_mul) * rear);
       } else {
         front = f(f(s.mass * s.front_grip) *
           f(f(f(s.steer * travelSign) - latTerm) - yawTerm));
@@ -194,7 +197,8 @@ export function kernelRef(s) {
       }
       if (s.flag_6b9 !== 0) {
         driftCounterGateRef(s);
-        s.drift_intensity = absf(f(roll * f(-0.35)));
+        roll = f(roll * f(-0.35));
+        s.drift_intensity = absf(roll);
       }
       s.linger = maxf(f(s.linger - dt), 0);
     } else {
@@ -211,13 +215,16 @@ export function kernelRef(s) {
         f(f(f(s.steer * travelSign) - latTerm) - yawTerm));
       rear = f(f(s.mass * s.rear_grip) *
         f(f(-latTerm) + yawTerm));
-      roll = f(f(-f(front + rear)) * s.steer_lean_factor);
-    }
-
-    if (s.trigger !== 0 || s.drift_input !== 0 || s.linger > 0 ||
-        s.slip_state !== 0) {
-      cornerDraw = 0;
-    } else {
+      if (s.flag_6b9 !== 0) {
+        const elapsedU = ((s.time_now | 0) - (s.time_prev_drift | 0)) >>> 0;
+        if (elapsedU <= 0x2bc) {
+          roll = 0;
+        } else {
+          roll = f(f(f(-f(front + rear)) * s.steer_lean_factor) * f(-4));
+        }
+      } else {
+        roll = f(f(-f(front + rear)) * s.steer_lean_factor);
+      }
       cornerDraw = f(f(-absf(f(front + rear))) * s.corner_draw_factor);
     }
   } else {

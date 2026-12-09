@@ -14,13 +14,13 @@
  */
 #include "gf3044_abi.h"
 
-static float gf3044_expf(float x);
+static double gf3044_expd(double x);
 
 __attribute__((export_name("gf3044StateSize")))
 int gf3044_state_size(void) { return (int)sizeof(gf3044_state); }
 
-/* 0x603520: returns b if a <= b, else a (minss semantics) */
-static float gf_minf(float a, float b) { return (a <= b) ? b : a; }
+/* 0x603520: returns a if a <= b, else b (comiss/jbe in asm) */
+static float gf_minf(float a, float b) { return (a <= b) ? a : b; }
 /* 0x603500: returns a if b <= a, else b (maxss semantics) */
 static float gf_maxf(float a, float b) { return (b <= a) ? a : b; }
 
@@ -41,7 +41,8 @@ float gf3044_steer_attenuate(float forward, float constraint, float factor) {
   v = v * factor;
   v = __builtin_fabsf(v);
   v = 0.0f - v; /* xorps xmm0, [0xfeea40]: flip the sign bit */
-  return gf3044_expf(v);
+  /* native: cvtss2sd -> CRT exp(double) -> cvtsd2ss */
+  return (float)gf3044_expd((double)v);
 }
 
 /*
@@ -115,7 +116,8 @@ int gf3044_a39040_surface0(gf3044_state *s) {
       float t = __builtin_fabsf(s->drift_cnt);
       t = t * 2.0f;
       t = gf_minf(t, 0.99f);
-      lat_term = lat_term / (0.9f * t + 1.14f);
+      /* the 0.9 constant in the binary is 0x3F666667, not f32(0.9) */
+      lat_term = lat_term / (0.9000000357627869f * t + 1.14f);
     }
 
     /* 0xA395E0..0xA39634: automatic slip into +0xa7c */
@@ -129,6 +131,7 @@ int gf3044_a39040_surface0(gf3044_state *s) {
 
     /* 0xA39641..0xA398F9: trigger window */
     if (s->trigger != 0.0f) {
+      s->corner_draw = 0.0f; /* cStack_15 is 0 on the trigger path */
       float raw = gf_raw_steer(s); /* unattenuated, as in 0xA39694..0xA39708 */
       float rear_scale = raw * s->drift_trigger_factor;
       front = 0.0f;
@@ -157,26 +160,27 @@ int gf3044_a39040_surface0(gf3044_state *s) {
         s->drift_cnt_rate = s->steer_mag; /* +0x5b8 = +0xa20 */
       }
     } else if (s->drift_input != 0.0f || s->linger > 0.0f ||
-               s->slip_state != 0.0f) {
+               s->slip_state != 0.0f || s->slip_force_640 > 0.0f) {
       /* 0xA398FE..0xA39A05: active drift or linger.
-         +0x5b4 = vtable time -> shim time_prev_drift. */
-      s->time_prev_drift = s->time_now;
+         +0x5b4 = vtable time (int ms) -> shim time_prev_drift. */
+      s->corner_draw = 0.0f; /* cStack_15 is 0 on drift/linger */
+      s->time_prev_drift = (float)(int)s->time_now;
       if (s->surface_mode != 0.0f) {
         surfaced = 1; /* surface-1 blend / record tables are P1 */
       }
       if (s->drift_input != 0.0f) {
         /* 0xA39DD5..0xA39F5F: active drift, raw steer, mode-0 record */
         float raw = gf_raw_steer(s);
+        /* record base = this + mode*0x58 + 0xc98; front add +0x30, rear
+           add +0x34, drift mul +0x38 (mode-0: +0xcc8/+0xccc/+0xcd0) */
         float grip_front = s->front_grip + s->rec_front_add;
         float grip_rear = s->rear_grip + s->rec_rear_add;
         front = s->mass * grip_front *
                 ((raw * travel_sign - lat_term) - yaw_term);
         rear = s->mass * grip_rear * ((0.0f - lat_term) + yaw_term);
-        /* mulss order: (front * slipFactor) * recMul, same for rear */
-        front = s->drift_slip_factor * front;
-        front = s->rec_drift_mul * front;
-        rear = s->drift_slip_factor * rear;
-        rear = s->rec_drift_mul * rear;
+        /* mulss order in asm: (slipFactor * recMul) * front, same for rear */
+        front = (s->drift_slip_factor * s->rec_drift_mul) * front;
+        rear = (s->drift_slip_factor * s->rec_drift_mul) * rear;
       } else {
         /* 0xA39F64..0xA3A014: linger uses the attenuated +0xa24 */
         front = s->mass * s->front_grip *
@@ -194,7 +198,10 @@ int gf3044_a39040_surface0(gf3044_state *s) {
       if (s->flag_6b9 != 0.0f) {
         /* 0xA3A083..0xA3A15A: drift counter + intensity */
         gf_drift_counter_update(s);
-        s->drift_intensity = __builtin_fabsf(roll * -0.35f);
+        /* 0xA3A132..0xA3A15A: the roll itself is scaled by -0.35 before it
+           reaches the world accumulator; intensity is |scaled roll|. */
+        roll = roll * -0.35f; /* 0x102fc74 */
+        s->drift_intensity = __builtin_fabsf(roll);
       }
       /* 0xA3A160..0xA3A1A4 */
       s->linger = gf_maxf(s->linger - dt, 0.0f);
@@ -215,19 +222,22 @@ int gf3044_a39040_surface0(gf3044_state *s) {
       front = s->mass * s->front_grip *
               ((s->steer * travel_sign - lat_term) - yaw_term);
       rear = s->mass * s->rear_grip * ((0.0f - lat_term) + yaw_term);
-      /* steer-lean roll; the +0x6b9 && elapsed>=0x2bd *-4.0 branch is
-         shimmed through the caller's choice of the sign/time below. */
-      roll = (0.0f - (front + rear)) * s->steer_lean_factor;
-    }
-
-    /* Tail: yaw torque and corner draw (0xA3A647..0xA3A75B).
-       The native code also rotates (front+rear, cornerDraw, 0) by the +0x9c
-       matrix and adds it to +0x5fc, and adds (yaw, roll, 0) to +0x608;
-       the kernel returns those values for the TypeScript integrator. */
-    if (s->trigger != 0.0f || s->drift_input != 0.0f || s->linger > 0.0f ||
-        s->slip_state != 0.0f) {
-      s->corner_draw = 0.0f;
-    } else {
+      /* steer-lean roll (0xA3A4D6..0xA3A554): with +0x6b9 the *-4.0 branch
+         only fires when elapsed = time_now - time_prev_drift > 0x2bc ms,
+         otherwise the roll stays 0. */
+      if (s->flag_6b9 != 0.0f) {
+        /* cmp eax,0x2bc / jbe: UNSIGNED millisecond delta. Negative deltas
+           (time_now before time_prev_drift) take the *-4.0 branch. */
+        if ((unsigned int)((int)s->time_now - (int)s->time_prev_drift) <=
+            0x2BCu) {
+          roll = 0.0f;
+        } else {
+          roll = (0.0f - (front + rear)) * s->steer_lean_factor * -4.0f;
+        }
+      } else {
+        roll = (0.0f - (front + rear)) * s->steer_lean_factor;
+      }
+      /* 0xA3A647..0xA3A6B7: corner draw only on the ordinary-grip path */
       s->corner_draw =
           (0.0f - __builtin_fabsf(front + rear)) * s->corner_draw_factor;
     }
@@ -280,48 +290,54 @@ int gf3044_a39040_surface0(gf3044_state *s) {
 }
 
 /*
- * f32-only expf for the freestanding wasm build (native code calls the
- * x86 CRT exp(double)). Taylor on |r| <= ln2/2 with 2^n scaling; all ops f32.
- * Last-ulp differences versus MSVC exp are possible and are a P1 oracle item.
+ * Double-precision exp for the freestanding wasm build. The native code
+ * calls the x86 CRT exp(double) (0xfb7a40) between cvtss2sd/cvtsd2ss. We
+ * approximate it with a range-reduced degree-16 Taylor expansion (|r| <=
+ * ln2/2, truncation < 1e-22) and 2^n scaling through the exponent bits.
+ * The f32 result agrees with the CRT path for the attenuation range; any
+ * remaining last-ulp cases are tracked under "exp-dependent" in the oracle
+ * report.
  */
-static float gf3044_expf(float x) {
-  const float c_lo = -2.12194440e-4f; /* ln2 low part (Cephes C2) */
-  const float ln2_hi = 0.693359375f;
-  const float log2e = 1.442695041f;
-  float n_round, r, poly, out_bits;
-  int n;
-  unsigned int bits;
+static double gf3044_expd(double x) {
+  union {
+    double d;
+    unsigned long long u;
+  } out;
+  const double ln2_hi = 6.93147180369123816490e-01;
+  const double ln2_lo = 1.90821492927058770002e-10;
+  const double log2e = 1.44269504088896340736;
+  double n, r, p;
+  long long nint;
 
-  if (x > 88.72283173f) {
-    return 3.402823466e38f; /* +inf */
+  if (x > 709.782712893384) {
+    return 1.0e308 * 1.0e308; /* +inf */
   }
-  if (x < -103.97207642f) {
-    return 0.0f;
+  if (x < -745.1332191019412) {
+    return 0.0;
   }
-  n_round = x * log2e + 0.5f;
-  n = (int)n_round;
-  if ((float)n > n_round) {
-    n -= 1; /* floor for negative rounds */
-  }
-  r = (x - (float)n * ln2_hi) - (float)n * c_lo;
-  /* exp(r) = 1 + r + r^2/2 + ... up to r^10/10! (Horner) */
-  poly = 2.7557319e-7f;  /* 1/10! */
-  poly = poly * r + 2.7557319e-6f;  /* 1/9! */
-  poly = poly * r + 2.4801587e-5f;  /* 1/8! */
-  poly = poly * r + 1.9841270e-4f;  /* 1/7! */
-  poly = poly * r + 1.3888889e-3f;  /* 1/6! */
-  poly = poly * r + 8.3333333e-3f;  /* 1/5! */
-  poly = poly * r + 4.1666667e-2f;  /* 1/4! */
-  poly = poly * r + 1.6666667e-1f;  /* 1/3! */
-  poly = poly * r + 5.0e-1f;
-  poly = poly * r + 1.0f;
-  poly = poly * r + 1.0f;
-  /* scale by 2^n */
-  __builtin_memcpy(&out_bits, &poly, sizeof(float));
-  __builtin_memcpy(&bits, &out_bits, sizeof(unsigned int));
-  bits += (unsigned int)n << 23;
-  __builtin_memcpy(&poly, &bits, sizeof(float));
-  return poly;
+  n = __builtin_floor(x * log2e + 0.5);
+  nint = (long long)n;
+  r = (x - n * ln2_hi) - n * ln2_lo;
+  p = 4.7794773323873855e-14;  /* 1/16! */
+  p = p * r + 7.6471637318198164e-13;  /* 1/15! */
+  p = p * r + 1.1470745597729725e-11;  /* 1/14! */
+  p = p * r + 1.6059043836821613e-10;  /* 1/13! */
+  p = p * r + 2.087675698786810e-9;    /* 1/12! */
+  p = p * r + 2.5052108385441720e-8;   /* 1/11! */
+  p = p * r + 2.7557319223985893e-7;   /* 1/10! */
+  p = p * r + 2.7557319223985893e-6;   /* 1/9! */
+  p = p * r + 2.4801587301587302e-5;   /* 1/8! */
+  p = p * r + 1.9841269841269841e-4;   /* 1/7! */
+  p = p * r + 1.3888888888888889e-3;   /* 1/6! */
+  p = p * r + 8.3333333333333332e-3;   /* 1/5! */
+  p = p * r + 4.1666666666666664e-2;   /* 1/4! */
+  p = p * r + 1.6666666666666666e-1;   /* 1/3! */
+  p = p * r + 5.0e-1;
+  p = p * r + 1.0;
+  p = p * r + 1.0;
+  out.d = p;
+  out.u += (unsigned long long)nint << 52;
+  return out.d;
 }
 
 /* Keep a data section so the module exports linear memory for the TS ABI. */

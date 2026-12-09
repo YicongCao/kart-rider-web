@@ -35,6 +35,7 @@ import {
   updateOriginalDriftSlip,
   type DriftExitSteering,
   type OriginalLateralMode,
+  type OriginalLateralOutput,
 } from "./lateral-physics";
 import {
   bodyAxes,
@@ -51,6 +52,11 @@ import {
   type Quat,
   type Vec3,
 } from "./original-kinematics";
+import {
+  Gf3044VehicleKernel,
+  getSharedGf3044Kernel,
+  type Gf3044KernelLateralResult,
+} from "./gf3044-wasm-kernel";
 
 export const FIXED_STEP_SECONDS = 0.002;
 /** Planar speed below which post-finish coasting comes to a full park (m/s). */
@@ -61,6 +67,7 @@ const GF3044_REVERSE_SPEED = 0.5;
 const GF3044_REVERSE_DELAY_SECONDS = Math.fround(0.2);
 const GF3044_STOP_LATERAL_SPEED = Math.fround(0.2);
 const GF3044_BRAKE_ALIGNMENT = Math.fround(0.8);
+let gf3044KernelInstallRequested = false;
 
 export type DriftPhase = "none" | "trigger" | "active" | "decay";
 export type BoostKind = "none" | "start" | "drift" | "nitro";
@@ -190,6 +197,14 @@ export interface VehicleTuning {
   assistDriftExit?: boolean;
   /** Use the ordinary-road traction, tire and slip rules from GF3044. */
   gf3044RoadForces?: boolean;
+  /**
+   * Runtime experiment switch (default off): replace the TS lateral force
+   * path with the GF3044 `0xA39040` surface-0 WASM kernel while
+   * `gf3044RoadForces` is enabled. Unsupported surface modes or a not-yet
+   * loaded kernel fall back to `lateral-physics.ts`. When off, behaviour
+   * is bit-for-bit identical to the previous releases.
+   */
+  gf3044WasmKernel?: boolean;
   /** Chassis half extents used for support, independent of the wall proxy. */
   supportDimensions?: SupportDimensions;
   driftEscapeForce: number;
@@ -518,6 +533,7 @@ export class KartVehicle {
   );
   private driftPhaseValue: DriftPhase;
   private driftState = createOriginalDriftState();
+  private gf3044Kernel: Gf3044VehicleKernel | null = null;
   private reverseReadySeconds = 0;
   private driftExitSteering: DriftExitSteering | null;
   private driftGaugeElapsed: number;
@@ -662,6 +678,7 @@ export class KartVehicle {
     this.angularVelocity = { ...snapshot.angularVelocity };
     this.previousSteerAngle = finiteOr(options.previousSteerAngleRad, 0);
     this.driftState = createOriginalDriftState();
+    this.gf3044Kernel?.reset();
     this.driftPhaseValue = "none";
     this.driftExitSteering = null;
     this.reverseReadySeconds = 0;
@@ -860,6 +877,7 @@ export class KartVehicle {
     this.driftPhaseValue = "none";
     this.driftExitSteering = null;
     this.driftState = createOriginalDriftState();
+    this.gf3044Kernel?.reset();
     this.driftGaugeElapsed = 0;
     this.driftStartSeconds = -Infinity;
     this.previousSteerAngle = 0;
@@ -888,6 +906,89 @@ export class KartVehicle {
       }
     }
     return this.state;
+  }
+
+  /**
+   * Resolve the WASM kernel for this substep. Returns null (TS fallback)
+   * when the experiment switch is off or the module has not been installed
+   * yet; triggers a lazy browser install on first use.
+   */
+  private gf3044KernelForSubstep(): Gf3044VehicleKernel | null {
+    if (this.configuration.gf3044WasmKernel !== true) return null;
+    const shared = getSharedGf3044Kernel();
+    if (!shared) {
+      if (!gf3044KernelInstallRequested) {
+        gf3044KernelInstallRequested = true;
+        void import("./gf3044-wasm-browser")
+          .then((loader) => loader.installSharedGf3044Kernel())
+          .catch(() => {});
+      }
+      return null;
+    }
+    this.gf3044Kernel ??= new Gf3044VehicleKernel(shared);
+    return this.gf3044Kernel;
+  }
+
+  /**
+   * GF3044 A3AB67–A3AC32 arms the 0.5 s mini-boost window (+0xAD0) when
+   * leaving active drift/automatic slip with +0xADC set and no window
+   * already open; expiring linger without entering slip never arms a mini.
+   * Shared by the TS path and the WASM-kernel path.
+   */
+  private armGf3044MiniBoost(wasActiveOrSlipping: boolean): void {
+    if (
+      this.configuration.gf3044RoadForces === true &&
+      this.driftState.entryWasForward &&
+      wasActiveOrSlipping &&
+      !this.driftState.inputActive &&
+      !this.driftState.slipDetected &&
+      this.elapsedSeconds >= this.miniBoostWindowUntil
+    ) {
+      this.miniBoostWindowUntil =
+        this.elapsedSeconds + this.configuration.miniBoostWindow;
+      this.driftState.entryWasForward = this.forwardSpeed > 0;
+    }
+  }
+
+  /** Production TS lateral path, shared by fallback branches. */
+  private tsLateralResponse(
+    spec: VehicleTuning,
+    gf3044RoadForces: boolean,
+    assistDriftExit: boolean,
+    worldSpeed: number,
+    steerTarget: number,
+    throttle: number,
+    lateralMode: OriginalLateralMode,
+  ): OriginalLateralOutput {
+    return computeOriginalLateralResponse(
+      {
+        mass: spec.mass,
+        maxSteerDegrees: spec.maxSteerDeg,
+        steerConstraint: spec.steerConstraint,
+        frontGripFactor: spec.frontGripFactor,
+        rearGripFactor: spec.rearGripFactor,
+        driftTriggerFactor: spec.driftTriggerFactor,
+        driftSlipFactor: spec.driftSlipFactor,
+        cornerDrawFactor: spec.cornerDrawFactor,
+        driftLeanFactor: spec.driftLeanFactor,
+        steerLeanFactor: spec.steerLeanFactor,
+        heldDriftSteer: spec.heldDriftSteer,
+      },
+      {
+        forwardVelocity: this.forwardSpeed,
+        lateralVelocity: this.lateralVelocity,
+        worldSpeed: gf3044RoadForces ? worldSpeed : undefined,
+        yawRate: this.yawRate,
+        steeringInput: steerTarget,
+        forwardInput: throttle,
+        previousSteerAngleRad: this.previousSteerAngle,
+        driftInputActive: this.driftState.inputActive,
+        driftRecovery: assistDriftExit
+          ? (this.driftState.lingerTimer > 0 ? 1 : this.driftExitSteering?.steerWeight)
+          : undefined,
+        mode: lateralMode,
+      },
+    );
   }
 
   private substep(input: VehicleInput, finishCoast = false): void {
@@ -985,6 +1086,8 @@ export class KartVehicle {
 
     const spec = this.configuration;
     const gf3044RoadForces = spec.gf3044RoadForces === true;
+    const wasmKernel = this.gf3044KernelForSubstep();
+    const useWasmKernel = wasmKernel !== null && grounded;
     const assistDriftExit = spec.assistDriftExit ?? true;
     let speed = this.planarSpeedValue;
     const linearVelocity = {
@@ -1011,6 +1114,7 @@ export class KartVehicle {
       }
       setOriginalDriftInput(this.driftState, false, this.forwardSpeed);
     }
+    let wasActiveOrSlipping = false;
     if (grounded) {
       if (driftPressEdge && !startBoostTriggered && !(inStartWindow && throttleDown)) {
         setOriginalDriftInput(this.driftState, true, this.forwardSpeed);
@@ -1021,29 +1125,19 @@ export class KartVehicle {
       }
       // GF3044 A39303–A39347 records whether manual drift or automatic slip was
       // active before clearing +0xA7C and re-evaluating automatic slip.
-      const wasActiveOrSlipping = this.driftState.inputActive || previousSlip;
-      updateOriginalDriftSlip(
-        this.driftState,
-        gf3044RoadForces
-          ? Math.hypot(this.forwardSpeed, this.lateralVelocity)
-          : speed,
-        this.forwardSpeed,
-        this.lateralVelocity,
-      );
-      // GF3044 A3AB67–A3AC32 only arms the 0.5 s mini-boost window (+0xAD0)
-      // when leaving active drift/automatic slip with +0xADC set and no window
-      // already open; expiring linger without entering slip never arms a mini.
-      if (
-        gf3044RoadForces &&
-        this.driftState.entryWasForward &&
-        wasActiveOrSlipping &&
-        !this.driftState.inputActive &&
-        !this.driftState.slipDetected &&
-        this.elapsedSeconds >= this.miniBoostWindowUntil
-      ) {
-        this.miniBoostWindowUntil =
-          this.elapsedSeconds + this.configuration.miniBoostWindow;
-        this.driftState.entryWasForward = this.forwardSpeed > 0;
+      wasActiveOrSlipping = this.driftState.inputActive || previousSlip;
+      // With the WASM kernel the slip re-evaluation, the low-speed clear and
+      // the mini-boost arming run inside the kernel / after its outputs land.
+      if (!useWasmKernel) {
+        updateOriginalDriftSlip(
+          this.driftState,
+          gf3044RoadForces
+            ? Math.hypot(this.forwardSpeed, this.lateralVelocity)
+            : speed,
+          this.forwardSpeed,
+          this.lateralVelocity,
+        );
+        this.armGf3044MiniBoost(wasActiveOrSlipping);
       }
     }
 
@@ -1065,35 +1159,50 @@ export class KartVehicle {
       this.driftExitSteering, this.elapsedSeconds, lateralMode,
       this.forwardSpeed, this.lateralVelocity, steerTarget,
     );
-    const lateral = computeOriginalLateralResponse(
-      {
+    let lateral: OriginalLateralOutput | Gf3044KernelLateralResult;
+    if (useWasmKernel) {
+      // P1 wiring: every web road is treated as native surface mode 0.
+      // An unsupported kernel state falls back to lateral-physics.ts.
+      const kernelStep = wasmKernel.step({
         mass: spec.mass,
-        maxSteerDegrees: spec.maxSteerDeg,
+        maxSteerDeg: spec.maxSteerDeg,
         steerConstraint: spec.steerConstraint,
         frontGripFactor: spec.frontGripFactor,
         rearGripFactor: spec.rearGripFactor,
         driftTriggerFactor: spec.driftTriggerFactor,
+        driftTriggerTime: spec.driftTrigTime,
         driftSlipFactor: spec.driftSlipFactor,
-        cornerDrawFactor: spec.cornerDrawFactor,
         driftLeanFactor: spec.driftLeanFactor,
         steerLeanFactor: spec.steerLeanFactor,
-        heldDriftSteer: spec.heldDriftSteer,
-      },
-      {
+        cornerDrawFactor: spec.cornerDrawFactor,
+        steerTarget,
+        throttle,
         forwardVelocity: this.forwardSpeed,
         lateralVelocity: this.lateralVelocity,
-        worldSpeed: gf3044RoadForces ? worldSpeed : undefined,
         yawRate: this.yawRate,
-        steeringInput: steerTarget,
-        forwardInput: throttle,
+        worldSpeed,
         previousSteerAngleRad: this.previousSteerAngle,
-        driftInputActive: this.driftState.inputActive,
-        driftRecovery: assistDriftExit
-          ? (this.driftState.lingerTimer > 0 ? 1 : this.driftExitSteering?.steerWeight)
-          : undefined,
-        mode: lateralMode,
-      },
-    );
+        timeNowSeconds: this.elapsedSeconds,
+        dt: partialStep,
+        surfaceMode: 0,
+        drift: this.driftState,
+      });
+      if (kernelStep) {
+        Object.assign(this.driftState, kernelStep.drift);
+        this.armGf3044MiniBoost(wasActiveOrSlipping);
+        lateral = kernelStep.lateral;
+      } else {
+        lateral = this.tsLateralResponse(
+          spec, gf3044RoadForces, assistDriftExit, worldSpeed,
+          steerTarget, throttle, lateralMode,
+        );
+      }
+    } else {
+      lateral = this.tsLateralResponse(
+        spec, gf3044RoadForces, assistDriftExit, worldSpeed,
+        steerTarget, throttle, lateralMode,
+      );
+    }
     this.previousSteerAngle = lateral.nextPreviousSteerAngleRad;
 
     const contactGrip = gripMultiplier;
@@ -1271,14 +1380,18 @@ export class KartVehicle {
     this.angularVelocity = pose.angularVelocity;
     this.syncBodyVelocity();
 
-    if (lateralMode === "trigger") {
-      stepOriginalDriftTrigger(
-        this.driftState,
-        spec.driftTrigTime,
-        partialStep,
-      );
-    } else if (lateralMode === "drift") {
-      stepOriginalDriftLinger(this.driftState, partialStep);
+    // The WASM kernel already decremented the trigger/linger timers inside
+    // the force step; only the TS path re-steps them here.
+    if (!useWasmKernel) {
+      if (lateralMode === "trigger") {
+        stepOriginalDriftTrigger(
+          this.driftState,
+          spec.driftTrigTime,
+          partialStep,
+        );
+      } else if (lateralMode === "drift") {
+        stepOriginalDriftLinger(this.driftState, partialStep);
+      }
     }
 
     if (
@@ -1492,6 +1605,7 @@ export class KartVehicle {
     this.driftPhaseValue = "none";
     this.driftExitSteering = null;
     this.driftState = createOriginalDriftState();
+    this.gf3044Kernel?.reset();
     this.driftGaugeElapsed = 0;
     this.driftStartSeconds = -Infinity;
     this.committedGauge = Math.min(

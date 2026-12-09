@@ -6,6 +6,7 @@
 export const FIELDS = [
   "steer_mag", "steer_sign", "max_steer_deg", "throttle",
   "v_forward", "v_lateral", "yaw_rate", "speed_world",
+  "slip_force_640",
   "mass", "front_grip", "rear_grip", "drift_trigger_factor",
   "drift_trigger_time", "drift_slip_factor", "drift_lean_factor",
   "steer_lean_factor", "corner_draw_factor", "steer_constraint",
