@@ -81,9 +81,6 @@ async function openRoom(page: Page, touch: boolean) {
   await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
   await expect(page.locator("html")).toHaveAttribute("data-bitmap-ui-font", "");
   await expect(page.locator("html")).toHaveAttribute("data-bitmap-ui-bold-font", "");
-  const opener = page.locator('[data-menu-action="room"]').first();
-  if (touch) await opener.tap();
-  else await opener.click();
   await expect(page.locator('.trial-records [data-room-record="time"]')).toHaveText("01′46″41");
 }
 
@@ -146,11 +143,15 @@ for (const viewport of [
       for (const selector of [
         ".practice-record-values dt",
         ".practice-record-values dd",
-        ".practice-objectives li, .practice-objectives span, .practice-objectives b",
         ".practice-setting span, .practice-setting strong, .practice-setting button",
       ]) {
         await expectBitmapPainted(page, inspect, selector, `room ${selector}`);
       }
+      await expect(page.locator(".project-intro h2")).toHaveText("项目简介");
+      const introTitleFonts = await paintedFamilies(inspect, ".project-intro h2");
+      expect(introTitleFonts.length).toBeGreaterThan(0);
+      expect(introTitleFonts).not.toContain("GF3044 CN Small");
+      expect(await paintedFamilies(inspect, ".project-intro li")).toContain("GF3044 CN Small");
       await saveShot(page, `room-card-${viewport.width}x${viewport.height}`);
 
       // Start the race, then check the 12 px HUD text nodes.

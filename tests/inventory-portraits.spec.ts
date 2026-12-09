@@ -36,7 +36,6 @@ const card = (dialog: Locator, type: "kart" | "character", id: string) =>
 
 async function openRoom(page: Page) {
   await page.goto(url, { waitUntil: "domcontentloaded" });
-  await page.locator('[data-menu-action="room"]').click();
   await expect(page.locator('[data-equipment-preview][data-preview-state="ready"]')).toBeVisible();
 }
 

@@ -33,7 +33,6 @@ async function mustBox(locator: Locator): Promise<Box> {
 
 async function enterRace(page: Page, url: string, kartId: string, trackId: string) {
   await page.goto(url);
-  await page.locator('[data-menu-action="room"]').first().click();
   await page.locator('[data-menu-action="karts"]').first().click();
   await page.locator("[data-kart-search]").fill(kartId);
   await page.locator(`[data-kart-id="${kartId}"]`).click();

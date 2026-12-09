@@ -52,9 +52,6 @@ async function openRoom(page: Page, touch = false) {
     }));
   });
   await page.goto(url);
-  const opener = page.locator('[data-menu-action="room"]').first();
-  if (touch) await opener.tap();
-  else await opener.click();
   await expect(page.locator(record).first()).toHaveText("01′46″41");
 }
 

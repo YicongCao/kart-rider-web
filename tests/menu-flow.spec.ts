@@ -52,7 +52,6 @@ async function selectCombobox(page: Page, name: string, value: string, touch = f
 
 async function openRoom(page: Page) {
   await page.goto(url, { waitUntil: "domcontentloaded" });
-  await action(page, "room").click();
   await expect(page.getByRole("heading", { name: "练习计时赛" })).toBeFocused();
 }
 
@@ -150,7 +149,6 @@ test("equipment drafts share a preview and commit together with keyboard focus r
     await expect(equipped.locator("[data-current-character-name]")).toContainText("凤炎");
     expect(await selection()).toEqual({ kart: "cotton6", rider: "bongyeom", current: "bongyeom" });
     await page.reload();
-    await action(page, "room").click();
     await expect(equipped.locator("[data-current-kart-name]")).toContainText("棉花糖SR");
     await expect(equipped.locator("[data-current-character-name]")).toContainText("凤炎");
     await expect(equipped.locator('[data-equipment-preview][data-preview-state="ready"] canvas')).toBeVisible();
@@ -218,8 +216,6 @@ test("track paging and F5 mount the selected canal equipment across restart, ret
     await expect(action(page, "tracks")).toHaveAccessibleName(/城镇 运河/);
     await expectCanalCard(page);
 
-    await page.keyboard.press("Escape");
-    await action(page, "room").click();
     await expect(action(page, "tracks")).toHaveAccessibleName(/城镇 运河/);
     await action(page, "karts").click();
     const inventory = page.getByRole("dialog", { name: "我的物品" });
@@ -290,6 +286,7 @@ test("track paging and F5 mount the selected canal equipment across restart, ret
     await page.keyboard.press("Escape");
     await pause.locator('[data-modal-action="quit"]').click();
     await expect(page.locator("[data-screen=room] :focus")).toHaveCount(1);
+    await expect(action(page, "start")).toBeFocused();
     await expect(action(page, "tracks")).toHaveAccessibleName(/城镇 运河/);
     await expect(speed).toHaveAttribute("data-value", "cn-s4");
     await expect(page.locator("[data-current-kart-name]")).toHaveText("刀锋 V1");
@@ -302,8 +299,7 @@ test("track paging and F5 mount the selected canal equipment across restart, ret
     await startCanal("cotton6", "classic");
     await page.keyboard.press("Escape");
     await pause.locator('[data-modal-action="quit"]').click();
-    await page.keyboard.press("Escape");
-    await expect(action(page, "room")).toBeFocused();
+    await expect(action(page, "start")).toBeFocused();
     expect(await page.evaluate(({ trackKey, channelKey }) => [localStorage.getItem(trackKey), localStorage.getItem(channelKey)],
       { trackKey, channelKey })).toEqual(["village_I04", "cn-s4"]);
     expect(errors).toEqual([]);
@@ -429,32 +425,24 @@ test("a failed rider launch keeps the chosen room card, retries that equipment a
   }
 });
 
-test("practice uses the native CN controls and the selected track's offline objectives", async ({ browser }) => {
+test("practice lands directly in the room and shows the project intro panel", async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   try {
     await page.goto(url);
-    const entry = action(page, "room");
-    await expect(entry).toHaveCSS("background-image", /practice\/entry-1\.png/);
-    expect(await entry.boundingBox()).toMatchObject({ x: 157, y: 204, width: 335, height: 78 });
-    await entry.hover();
-    await expect(entry).toHaveCSS("background-image", /practice\/entry-2\.png/);
-    await page.mouse.down();
-    await expect(entry).toHaveCSS("background-image", /practice\/entry-3\.png/);
-    await page.mouse.up();
     const room = page.locator(".trial-room");
     await expect(room).toBeVisible();
     expect(await room.locator(".trial-stage").boundingBox()).toEqual({ x: 42, y: 126, width: 940, height: 349 });
     expect(await action(page, "start").boundingBox()).toEqual({ x: 787, y: 480, width: 196, height: 64 });
-    await expect(room.locator(".practice-objectives li")).toHaveCount(3);
-    await expect(room.getByText("【安全】撞击次数50次以内")).toBeVisible();
+    await expect(room.locator(".project-intro h2")).toHaveText("项目简介");
+    await expect(room.getByText("用 Web 技术忠实还原 GF3044 单机版画面、车辆、赛道和驾驶手感")).toBeVisible();
+    await expect(room.getByText(/原版资源解包与溯源、RHO5 赛道导出、Three\.js \/ WebGL 渲染、原版二进制对齐的车辆物理、原生按键回放与差分测试、位图 UI 字体与原始控件资源/)).toBeVisible();
     await action(page, "tracks").click();
     const dialog = page.getByRole("dialog", { name: "选择赛道" });
     await expect(dialog).toHaveCSS("background-image", /tracks\/panel\.png/);
     await dialog.getByRole("searchbox").fill("village_I04");
     await dialog.locator("[data-track-id=village_I04]").click();
     await dialog.getByRole("button", { name: "确认" }).click();
-    await expect(room.getByText("【安全】撞击次数40次以内")).toBeVisible();
-    await expect(room.locator(".mission-count")).toHaveText(["0 / 1", "0 / 5", "0 / 3"]);
+    await expect(room.locator(".project-intro h2")).toHaveText("项目简介");
     await room.getByRole("button", { name: "无限", exact: true }).click();
     await expect(page.getByRole("combobox", { name: "速度频道" })).toHaveAttribute("data-value", "cn-s4");
   } finally {

@@ -6,7 +6,7 @@
 
 | 路径 | 实机证据 | Web 房间行为 |
 | --- | --- | --- |
-| 计时赛 → 练习计时赛 | `07`、`08`、`09`。房间关闭回到计时赛入口。 | 打开练习房。房间返回按钮或 Esc 回到入口，并把焦点放回练习按钮。 |
+| 进入练习计时赛 | `09`。原机从计时赛入口打开练习房。 | 首屏直接显示练习房，不再出现计时赛模式页；选图、选车、F5 发车、暂停与回房保持不变。 |
 | 选择赛道 | `03`、`18`–`20`，`selectTrackEx@zz.bml` 的主题、赛道列表和确认/取消。 | 打开当前赛道所在的主题和页面。桌面视口显示五列两行，滚动和分页浏览同一结果集。搜索可跨主题按名称和 ID 查询。星标本地保存。选择后确认，Esc 或取消回到打开按钮。 |
 | 我的物品 → 卡丁车／角色 | `04`–`06`、`21`–`26`。`myGarageDialog@cn.bml` 声明左侧整车预览、右侧三列三行和确定/取消。`selectItemEx@zz.bml` 描述另一处带显式上一页、下一页按钮的物品选择器。 | 桌面左侧显示整车预览，右侧每页三列三行。同一个选装草案跨分类保留。物品单击或键盘激活更新预览。一次「确定」写入两个 ID，并通知运行时。关闭、取消、Esc 丢弃草案。 |
 | 设置 → 开始 | `02`、`09`、`26`–`28`，`mq_window@cn.bml` 的 `S7`、`S4`、`indiBoosterBtn`。 | 标准速度使用 `cn-s7`，无限使用 `cn-s4`，加速模式为个人赛。旧 `kr-retro-l3` 在「复古设置」中继续读写自身成绩和设置。房间可点开始或按 F5。 |
@@ -34,10 +34,12 @@
 
 390×844 下，房间操作排在预览下方。库存预览和结果上下排布，选图改为两列可滚动。对话框的取消、确认和分页位于固定在对话框底部的操作栏。
 
+房间右上为「项目简介」面板：标题沿用原版面板的渐变标题条，正文使用 GF3044 位图字体栈（缺字回退 KartRiderUI），说明项目目标与技术路线。
+
 | 面板 | 路径和使用位置 | 差异或待核实 |
 | --- | --- | --- |
-| 练习房 | `stage_00000.rho5/stage/timeAttackReady/mq_window@cn.bml` 的标题、房间操作、速度频道和加速设置。 | 右侧面板展示当前赛道。练习目标和奖励依赖独立运行时数据。开始、物品、选图使用原图四态，并保留可访问名称与独立键盘焦点。 |
-| 计时赛入口 | `stage_00000.rho5/stage/mainMenu/mq_window@cn.bml` 的 `timeAttack_train` 指向 `btn_timeAttack01_`，四态位于 `zeta_cn_stage.rho/mainMenu/btn_timeAttack01_{1..4}.png`，每张 335×78。 | 复核四图 SHA-256。普通态在 `07` 的 `(157, 204)` 处有 16,594 个不透明像素逐一匹配。Web 入口采用 CSS 计时图形与控件样式。 |
+| 练习房 | `stage_00000.rho5/stage/timeAttackReady/mq_window@cn.bml` 的标题、房间操作、速度频道和加速设置。 | 右侧面板展示「项目简介」，说明项目目标与技术。开始、物品、选图使用原图四态，并保留可访问名称与独立键盘焦点。 |
+| 计时赛入口 | `stage_00000.rho5/stage/mainMenu/mq_window@cn.bml` 的 `timeAttack_train` 指向 `btn_timeAttack01_`，四态位于 `zeta_cn_stage.rho/mainMenu/btn_timeAttack01_{1..4}.png`，每张 335×78。 | 复核四图 SHA-256。普通态在 `07` 的 `(157, 204)` 处有 16,594 个不透明像素逐一匹配。Web 首屏直达练习房，不再渲染入口四图；资产清单保留来源记录。 |
 | 选择赛道 | `dialog2_00000.rho5/dialog2/selectTrackEx/` 的 `selectTrackEx@zz.bml`、`themeTemplate.bml`、`trackThumbCard@zz.bml` 和 `trackSelect_img_mainBG.png`。已有 Web 卡图和缩略图来自赛道目录。 | 主题图集与 `themeSelect_btn_slot_*` 已定位，Web 筛选行使用文字。Web 提供星标、主题与搜索，原机道具筛选、随机及 AI 标记仅有控件证据。 |
 | 我的物品 | `dialog_00000.rho5` 的 `dialog/garageDialog/myGarageDialog@cn.bml`，配合 `gui_00000.rho5` 的 `gui/windowTemplate/garageCard@cn.bml`。 | 棉花糖 SR、刀锋 V1、凤炎、皮蛋的卡片用对应国服模型、贴图和动作绘制。点击区域保留名称与 ID。[候选卡证据与动作来源](gf3044-inventory-portraits.md) |
 | 装备组合 | `kart_00000.rho5/kart_/cotton6/model.1s`、`kart_00000.rho5/kart_/shefferV1/model.1s` 与 `DataPack2_00007.rho5`、`DataPack2_00002.rho5` 同目录车模逐字节一致。两车手来自 `character_00000.rho5/character/{bongyeom,dao}/model.1s`。 | 整车沿用已有 glTF 与中性驾姿。实机 `21`、`22`、`25` 可见凤炎卡片的站姿和起跳。`05`、`24`、`40` 中刀锋 V1 的卡片图区域相同，左侧组合随选装变化。 |
@@ -51,7 +53,7 @@
 
 ## 原图来源交接
 
-当前 Web 入口、房间和弹窗在 [`src/ui/menu.ts`](../../src/ui/menu.ts)，样式在 [`src/ui/menu.css`](../../src/ui/menu.css)。入口控件为 `[data-menu-action="room"]`，房间的三个操作分别为 `start`、`karts`、`tracks`。选图由 `openTrackPicker` 和 `trackOption` 生成，库存由 `openEquipment` 生成，二者使用 `createDialog`。整车预览的画布与模型生命周期位于 [`src/ui/equipment-preview.ts`](../../src/ui/equipment-preview.ts)。
+当前 Web 房间和弹窗在 [`src/ui/menu.ts`](../../src/ui/menu.ts)，样式在 [`src/ui/menu.css`](../../src/ui/menu.css)。首屏直接渲染练习房，房间的三个操作分别为 `start`、`karts`、`tracks`。选图由 `openTrackPicker` 和 `trackOption` 生成，库存由 `openEquipment` 生成，二者使用 `createDialog`。整车预览的画布与模型生命周期位于 [`src/ui/equipment-preview.ts`](../../src/ui/equipment-preview.ts)。
 
 | 区域 | 归档内原始条目与核验 |
 | --- | --- |

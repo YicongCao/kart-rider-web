@@ -101,7 +101,6 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
       }, { legacyKey: LEGACY_KEY, storageKey: PRACTICE_RECORDS_KEY, legacyRecords });
 
       await page.goto(vite.resolvedUrls!.local[0]);
-      await page.locator('[data-menu-action="room"]').first().click();
       if (id !== "village") await chooseTrack(page, id);
       if (channel !== "cn-s7") {
         await page.getByRole("combobox", { name: "速度频道" }).click();
@@ -255,7 +254,6 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
         expect(after).toMatchObject({ runs: 2, bestTime: saved.bestTime, bestRun: saved.bestRun });
         expect(after.bestLap).toBeCloseTo(18_340, -2);
         await page.reload();
-        await page.locator('[data-menu-action="room"]').first().click();
         await expect(roomRecord).toHaveText(roomTime(saved.bestTime));
       }
       await page.close();

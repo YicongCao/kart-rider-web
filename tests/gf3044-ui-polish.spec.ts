@@ -64,18 +64,9 @@ for (const viewport of [
     });
     try {
       await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
-      await expect(page.locator('[data-screen="home"]')).toBeVisible();
+      await expect(page.locator('[data-screen="room"]')).toBeVisible();
       await expect(page.locator("select")).toHaveCount(0);
-      if (viewport.width === 1024) {
-        expect(await page.locator('[data-menu-action="room"]').boundingBox()).toMatchObject({
-          x: 157, y: 204, width: 335, height: 78,
-        });
-      }
-      await saveShot(page, `home-${viewport.width}x${viewport.height}`);
-
-      const roomEntry = page.locator('[data-menu-action="room"]');
-      if (viewport.mobile) await roomEntry.tap();
-      else await roomEntry.click();
+      await saveShot(page, `first-room-${viewport.width}x${viewport.height}`);
 
       const header = page.locator('[data-screen="room"] .trial-header');
       const roomTitle = header.locator("h1");
@@ -128,7 +119,6 @@ test("GF3044 comboboxes, mute/fullscreen tools, and equipment filters work via k
   page.on("pageerror", (error) => errors.push(error.message));
   try {
     await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
-    await page.locator('[data-menu-action="room"]').click();
 
     const speed = page.getByRole("combobox", { name: "速度频道" });
     await expect(speed).toHaveAttribute("aria-haspopup", "listbox");
@@ -316,7 +306,7 @@ test("race HUD defaults minimap to outer-right, drops BGP watermark, and renders
       localStorage.setItem("kart-rider-remake.menu-kart.v1", "cotton6");
     });
     await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
-    await page.locator('[data-menu-action="room"]').click();
+    await expect(page.locator('[data-menu-action="start"]')).toBeEnabled();
     await page.keyboard.press("F5");
 
     const map = page.locator("[data-race-map]");
@@ -441,7 +431,7 @@ test("narrow 390×844 race keeps default outer-right minimap strictly inside vie
       localStorage.setItem("kart-rider-remake.menu-kart.v1", "cotton6");
     });
     await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
-    await page.locator('[data-menu-action="room"]').tap();
+    await expect(page.locator('[data-menu-action="start"]')).toBeEnabled();
     await page.locator('[data-menu-action="start"]').tap();
     await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "racing");
 
