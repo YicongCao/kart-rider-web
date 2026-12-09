@@ -15,6 +15,10 @@ export interface ChaseCameraPose {
   targetZ: number;
   fov: number;
   yaw: number;
+  /** View-axis roll in radians, applied after lookAt via rotateZ. Positive
+   *  banks the camera counter-clockwise on screen (horizon right edge lower),
+   *  leaning into a leftward slide. */
+  roll: number;
   rideHeight: number;
   grade: number;
 }
@@ -76,6 +80,19 @@ export type FloorHeightProbe = (x: number, referenceY: number, z: number) => num
  * while giving drifts a readable slip angle and slight apex lead.
  */
 export class ChaseCamera {
+  /** Drift roll bank: radians of roll per radian of effective slip. */
+  private static readonly DRIFT_ROLL_GAIN = 0.058;
+  private static readonly MAX_DRIFT_ROLL = 5.6 * (Math.PI / 180);
+  /** Drift pitch response: radians of extra downward pitch per radian of slip. */
+  private static readonly DRIFT_PITCH_GAIN = 0.026;
+  private static readonly MAX_DRIFT_PITCH = 2.6 * (Math.PI / 180);
+  /** Steep-descent sightline: ramp the look target's downward-grade
+   *  contribution down to 10% on big downhills so the horizon keeps readable
+   *  height. The camera body still rides the road plane behind the kart. */
+  private static readonly DESCENT_FOLLOW = 0.9;
+  private static readonly DESCENT_RAMP_MIN = 0.05;
+  private static readonly DESCENT_RAMP_MAX = 0.25;
+
   private yaw = 0;
   private fov = 60;
   private lookShift = 0;
@@ -83,6 +100,8 @@ export class ChaseCamera {
   private boostPull = 0;
   private readonly rideHeight = new CriticallyDampedScalar();
   private readonly grade = new CriticallyDampedScalar();
+  private readonly driftRoll = new CriticallyDampedScalar();
+  private readonly driftPitch = new CriticallyDampedScalar();
 
   reset(yaw: number, rideHeight: number, grade = 0) {
     this.yaw = normalizeAngle(yaw);
@@ -92,6 +111,8 @@ export class ChaseCamera {
     this.boostPull = 0;
     this.rideHeight.reset(rideHeight);
     this.grade.reset(grade);
+    this.driftRoll.reset(0);
+    this.driftPitch.reset(0);
   }
 
   step(
@@ -128,6 +149,31 @@ export class ChaseCamera {
       ? clamp(-effectiveSlip, -1.0, 1.0) * 0.4 * slipBlend
       : 0;
     this.lookShift = snap ? targetLookShift : damp(this.lookShift, targetLookShift, 5.5, delta);
+
+    // Drift camera dynamics: bank the view into the slide and let the sightline
+    // dip slightly during deep slip, both returning to neutral after release.
+    // Grip driving keeps both at zero. Critically damped springs (zeta = 1)
+    // guarantee no overshoot and bounded frame-to-frame motion.
+    const driftRollTarget = state.drifting
+      ? clamp(
+          ChaseCamera.DRIFT_ROLL_GAIN * effectiveSlip * slipBlend,
+          -ChaseCamera.MAX_DRIFT_ROLL,
+          ChaseCamera.MAX_DRIFT_ROLL,
+        )
+      : 0;
+    const driftPitchTarget = state.drifting
+      ? clamp(
+          -ChaseCamera.DRIFT_PITCH_GAIN * Math.abs(effectiveSlip) * slipBlend,
+          -ChaseCamera.MAX_DRIFT_PITCH,
+          0,
+        )
+      : 0;
+    const roll = snap
+      ? driftRollTarget
+      : this.driftRoll.step(driftRollTarget, 9, delta);
+    const driftPitch = snap
+      ? driftPitchTarget
+      : this.driftPitch.step(driftPitchTarget, 7, delta);
 
     const mini = state.boostKind === "drift";
     const pulse = mini ? 0.32 : state.boostKind === "start" ? 0.45 : 0;
@@ -189,11 +235,21 @@ export class ChaseCamera {
     const positionY = baseCameraY + this.floorLift;
     const targetX = state.x + aheadX;
     const targetZ = state.z + aheadZ;
+    // On steep descents the look target follows only part of the downward
+    // grade so the horizon keeps readable height; the camera body itself still
+    // rides the road plane behind the kart.
+    const descent = Math.max(0, -grade);
+    const descentGradeFollow =
+      grade * (1 - ChaseCamera.DESCENT_FOLLOW *
+        smoothstep(descent, ChaseCamera.DESCENT_RAMP_MIN, ChaseCamera.DESCENT_RAMP_MAX));
+    const targetHorizontal =
+      Math.hypot(targetX - positionX, targetZ - positionZ);
     const targetY =
       anchorY +
       lookHeight +
-      grade * (aheadX * routeGrade.forwardX + aheadZ * routeGrade.forwardZ) +
-      this.floorLift * 0.35;
+      descentGradeFollow * (aheadX * routeGrade.forwardX + aheadZ * routeGrade.forwardZ) +
+      this.floorLift * 0.35 +
+      Math.tan(driftPitch) * targetHorizontal;
 
     return {
       positionX,
@@ -204,6 +260,7 @@ export class ChaseCamera {
       targetZ,
       fov: this.fov,
       yaw: this.yaw,
+      roll,
       rideHeight: anchorY,
       grade,
     };

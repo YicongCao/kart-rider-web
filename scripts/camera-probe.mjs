@@ -28,6 +28,7 @@ import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 
 const [outArg, scenario = "downhill-corner"] = process.argv.slice(2);
+const viewport = (process.env.PROBE_VIEWPORT ?? "960x720").split("x").map(Number);
 const repo = process.cwd();
 const outDir = path.resolve(repo, outArg ?? "work/camera-probe");
 const require = createRequire(path.join(repo, "package.json"));
@@ -47,7 +48,7 @@ const browser = await chromium.launch({
   executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   args: ["--ignore-gpu-blocklist"],
 });
-const page = await browser.newPage({ viewport: { width: 960, height: 720 } });
+const page = await browser.newPage({ viewport: { width: viewport[0], height: viewport[1] } });
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 
@@ -318,6 +319,7 @@ const scenarioModule = await page.evaluate(async ({ scenario, outDir }) => {
           tgtZ: p ? Number(p.targetZ.toFixed(3)) : 0,
           fov: p ? Number(p.fov.toFixed(2)) : 0,
           camYaw: p ? Number(p.yaw.toFixed(4)) : 0,
+          camRoll: p ? Number(p.roll.toFixed(4)) : 0,
           camPitch: Number(lastPitch.toFixed(4)),
           camHorizonPx: Number((360 + (lastPitch / ((p?.fov ?? 60) * Math.PI / 360)) * 360).toFixed(1)),
           kartScreenX: Number(((kartScreen.nx * 0.5 + 0.5) * 960).toFixed(1)),
