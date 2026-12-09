@@ -149,8 +149,7 @@ for (const viewport of [
       }
       await expect(page.locator(".project-intro h2")).toHaveText("项目简介");
       const introTitleFonts = await paintedFamilies(inspect, ".project-intro h2");
-      expect(introTitleFonts.length).toBeGreaterThan(0);
-      expect(introTitleFonts).not.toContain("GF3044 CN Small");
+      expect(introTitleFonts).toEqual(["GF3044 CN Small"]);
       expect(await paintedFamilies(inspect, ".project-intro li")).toContain("GF3044 CN Small");
       await saveShot(page, `room-card-${viewport.width}x${viewport.height}`);
 

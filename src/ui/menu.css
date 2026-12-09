@@ -378,7 +378,7 @@
   position: absolute; top: 0; left: 0; right: 0; height: 9.44%; margin: 0;
   display: grid; place-items: center;
   color: #fff; font-size: 13px; text-shadow: 0 1px 1px #16304d;
-  font-family: "KartRiderUI", "PingFang SC", "Microsoft YaHei", sans-serif; font-weight: 700;
+  font-weight: 700;
   background:
     repeating-linear-gradient(115deg, rgba(255,255,255,0.28) 0 14px, rgba(255,255,255,0) 14px 34px),
     linear-gradient(180deg, #2057a1 0%, #113d80 100%);
@@ -653,6 +653,7 @@
   .trial-stage .trial-equipment-names,
   .practice-record-values h2,
   .trial-settings h2,
+  .project-intro h2,
   .practice-setting,
   .trial-picker .trial-themes button,
   .trial-track-option strong,
