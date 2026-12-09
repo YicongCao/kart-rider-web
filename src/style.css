@@ -21,6 +21,14 @@
   text-rendering: optimizeLegibility;
 }
 
+:root[data-bitmap-ui-font] {
+  --bitmap-ui-font: "BitmapUi12", "KartRiderUI", sans-serif;
+}
+
+:root[data-bitmap-ui-bold-font] {
+  --bitmap-ui-bold-font: "BitmapUi12Bold", var(--bitmap-ui-font, "KartRiderUI", sans-serif);
+}
+
 * {
   box-sizing: border-box;
 }

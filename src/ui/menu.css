@@ -923,3 +923,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+:root:is([data-bitmap-ui-font], [data-bitmap-ui-bold-font]) .trial-records :is(dt, dd) {
+  font-family: var(--bitmap-ui-bold-font, var(--bitmap-ui-font));
+  font-size: 12px;
+  text-rendering: geometricPrecision;
+}

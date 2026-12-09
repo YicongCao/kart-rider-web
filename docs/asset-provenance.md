@@ -93,6 +93,8 @@ GF3044 国服实机帧、车参、HUD 资源条目与 Web 接入范围见[国服
 
 `public/assets/fonts/SourceHanSansCN-Bold.otf` is Source Han Sans CN Bold, distributed by Adobe under the SIL Open Font License 1.1.
 
+HUD 名称、地图计数和房卡纪录支持通过本地资产清单加载可选小字字体。合成测试字形的来源和原机参考条目见 [12 px 小字发布契约](ui/gf3044-small-ui-font.md)。
+
 ## Rights
 
 KartRider, its characters, karts, tracks, music, artwork, logos, and related marks remain the property of Nexon and their respective rights holders, including Tiancity in relevant markets. This project is unofficial and is not affiliated with or endorsed by either company.
