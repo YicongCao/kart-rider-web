@@ -30,11 +30,34 @@ const NEW_RECORD_ART = {
   height: 70,
 } as const;
 
-const TACHO_MAX_KMH = 360;
-const TACHO_MIN_ANGLE = -180;
-const TACHO_SWEEP_DEG = 270;
+const SPEED_SEGMENTS = 12;
+const KMH_PER_SEGMENT = 20;
+const MAX_NITRO_SLOTS = 4;
+const MAP_ANCHORS = [
+  { position: "inner-right", label: "小地图位于内侧右方" },
+  { position: "inner-left", label: "小地图位于内侧左方" },
+  { position: "outer-right", label: "小地图位于外侧右方" },
+] as const;
 
 type RaceCallout = keyof typeof RACE_CALLOUTS;
+type Instrument = "classic" | "v1" | "standard";
+
+export interface RaceHudSession {
+  kartId?: string | null;
+  nitroCapacity?: number;
+  targetLaps?: number;
+}
+
+interface RaceHudSnapshot {
+  kart: string | null;
+  tuning: { n2oCapacity: number } | null;
+}
+
+function readRaceHudSnapshot() {
+  // The caller that only passes a track exposes the loaded kart through this API.
+  const api = (window as Window & { kartGame?: { snapshot: () => RaceHudSnapshot } }).kartGame;
+  return api?.snapshot();
+}
 
 export interface HudActions {
   onPause: () => void;
@@ -60,6 +83,7 @@ const pauseIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v1
 const speakerIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg>`;
 const mutedIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m16 9 5 5m0-5-5 5"/></svg>`;
 const fullscreenIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>`;
+const driverIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20a8 6 0 0 1 16 0Z"/></svg>`;
 
 function raceClock(milliseconds: number) {
   const hundredths = Math.max(0, Math.floor(milliseconds / 10));
@@ -84,31 +108,11 @@ function setArtTime(element: HTMLElement | null, text: string) {
   element.dataset.value = text;
 }
 
-function speedometerAngle(kilometersPerHour: number) {
-  const clamped = Math.max(0, Math.min(TACHO_MAX_KMH, kilometersPerHour));
-  return TACHO_MIN_ANGLE + (clamped / TACHO_MAX_KMH) * TACHO_SWEEP_DEG;
+function instrumentForKart(kartId: string | null): Instrument {
+  if (kartId === "cotton6") return "classic";
+  if (kartId === "shefferV1") return "v1";
+  return "standard";
 }
-
-function buildDialTicks() {
-  const ticks: string[] = [];
-  for (let kmh = 0; kmh <= TACHO_MAX_KMH; kmh += 15) {
-    const major = kmh % 60 === 0;
-    const medium = !major && kmh % 30 === 0;
-    const angle = speedometerAngle(kmh);
-    const radians = (angle * Math.PI) / 180;
-    const outer = 58;
-    const inner = major ? 50 : medium ? 52.5 : 54.5;
-    const x1 = (80 + Math.sin(radians) * inner).toFixed(1);
-    const y1 = (80 - Math.cos(radians) * inner).toFixed(1);
-    const x2 = (80 + Math.sin(radians) * outer).toFixed(1);
-    const y2 = (80 - Math.cos(radians) * outer).toFixed(1);
-    const cls = kmh >= 300 ? "tacho-tick is-red" : major ? "tacho-tick is-major" : "tacho-tick";
-    ticks.push(`<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" />`);
-  }
-  return ticks.join("");
-}
-
-const DIAL_TICKS_SVG = buildDialTicks();
 
 export class Hud {
   private root: HTMLElement;
@@ -119,10 +123,13 @@ export class Hud {
   private nitroAnimations: Animation[] = [];
   private impactTimer = 0;
   private track: TrackInfo | null = null;
-  private overview = false;
+  private mapAnchor = 0;
   private mapPosition = { x: 128, y: 128, heading: 0 };
+  private instrument: Instrument = "standard";
+  private targetLaps = 2;
+  private nitroCapacity = 2;
+  private readCapacityOnGaugeUpdate = false;
   private lastSpeed = -1;
-  private lastNeedleSpeed = -1;
   private finishing = false;
 
   constructor(root: HTMLElement, actions: HudActions) {
@@ -146,30 +153,34 @@ export class Hud {
 
   private mountMarkup() {
     this.root.innerHTML = `
-      <section class="hud race-hud is-hidden" aria-label="比赛信息">
-        <div class="race-slots" aria-label="氮气道具栏">
-          <span class="race-slot race-slot-reserve" data-item-slot="1" role="img" aria-label="空道具栏"><img data-slot-art="1" alt="" hidden></span>
-          <span class="race-slot race-slot-current" data-item-slot="0" role="img" aria-label="空道具栏"><img data-slot-art="0" alt="" hidden></span>
+      <section class="hud race-hud is-hidden" aria-label="比赛信息" data-instrument="standard">
+        <div class="race-slots" role="group" aria-label="氮气槽">
+          ${Array.from({ length: MAX_NITRO_SLOTS }, (_, index) => {
+            const slot = MAX_NITRO_SLOTS - index - 1;
+            return `<span class="race-slot ${slot === 0 ? "race-slot-current" : ""}" data-item-slot="${slot}" role="img" aria-label="空道具栏"><span aria-hidden="true">N₂O</span></span>`;
+          }).join("")}
           <span class="race-nitro-ready" data-nitro-ready role="status" hidden>氮气就绪</span>
         </div>
-        <div class="race-item-tip" data-item-tip hidden><b aria-hidden="true">!</b><span>漂移集气，充满后按 Ctrl 加速</span><small>漂移集气，充满后点按氮气</small></div>
-        <div class="race-standing" aria-label="当前排名，第 1 名，共 1 人">
-          <div class="race-place"><b>1</b><strong>st</strong><small>/1</small></div>
-          <div class="race-driver"><b>1</b><span>车手</span></div>
+        <div class="race-item-tip" data-item-tip hidden><span>漂移集气 · Ctrl 加速</span><small>漂移集气 · 点按氮气</small></div>
+        <div class="race-standing" role="group" aria-label="当前排名">
+          <div class="race-place"><span>名次</span><b>1</b><small>/ 1</small></div>
+          <ol class="race-driver"><li>${driverIcon}<span>车手</span></li></ol>
         </div>
 
         <div class="race-score">
-          <div class="race-lap" aria-label="圈数">
-            <span class="race-score-tag" aria-hidden="true">LAPS</span>
-            <span class="race-lap-value"><b data-lap>1</b><small>/<span data-total-laps>2</span></small></span>
+          <div class="race-lap">
+            <span>圈数</span>
+            <span class="race-lap-value"><b data-lap>1</b><small>/ <span data-total-laps>2</span></small></span>
           </div>
-          <div class="race-clock"><img src="/assets/ui/race/laptime_time.png" width="84" height="22" alt="比赛时间"><strong data-race-time class="race-art-time"></strong></div>
-          <div class="race-clock"><img src="/assets/ui/race/laptime_best.png" width="84" height="22" alt="最佳单圈"><strong data-best-lap class="race-art-time"></strong></div>
+          <div class="race-clock"><span>比赛时间</span><strong data-race-time></strong></div>
+          <div class="race-clock"><span>最佳单圈</span><strong data-best-lap></strong></div>
         </div>
 
-        <div class="race-map" data-race-map>
+        <div class="race-map" data-race-map data-map-anchor="inner-right">
           <div class="race-map-window">
-            <button type="button" class="race-map-switch" data-hud-action="map" aria-label="全图模式" aria-pressed="false" title="切换局部地图或全图">M</button>
+            <button type="button" class="race-map-switch" data-hud-action="map" aria-label="移动小地图" aria-keyshortcuts="M" title="移动小地图（M）">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14m-4-4 4 4-4 4m4 4H3m4-4-4 4 4 4"/></svg>
+            </button>
             <div class="race-map-road">
               <svg data-minimap viewBox="0 0 256 256" preserveAspectRatio="none" role="img" aria-label="">
                 <defs>
@@ -186,10 +197,16 @@ export class Hud {
               <image data-map-arrow-art width="62" height="47" />
             </svg>
           </div>
+          <dl class="race-map-stats" data-race-stats>
+            <dt>撞击</dt><dd data-hit-count>0 次</dd>
+            <dt>加速</dt><dd data-boost-count>0 次</dd>
+          </dl>
+          <span class="sr-only" data-map-position role="status"></span>
         </div>
 
         <div class="grid-preview is-hidden" data-grid-preview>
           <div class="grid-card">
+            <strong data-grid-name></strong>
             <img data-grid-card alt="" />
             <div class="grid-difficulty"><b>难度</b><span data-grid-difficulty></span></div>
           </div>
@@ -204,88 +221,32 @@ export class Hud {
         </div>
 
         <div class="race-instruments">
-          <div class="race-nitro" data-nitro-shell role="meter" aria-label="氮气" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <div class="race-nitro-fill" data-nitro-fill></div>
-            <div class="race-nitro-marker" data-nitro-marker></div>
-            <div class="race-nitro-full" data-nitro-full></div>
-            <div class="race-nitro-flash" data-nitro-flash aria-hidden="true"></div>
+          <div class="race-nitro" data-nitro-shell role="meter" aria-label="漂移集气" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span aria-hidden="true">N₂O</span>
+            <div class="race-charge-rail" aria-hidden="true">
+              <div class="race-nitro-fill" data-nitro-fill></div>
+              <div class="race-nitro-marker" data-nitro-marker></div>
+              <div class="race-nitro-flash" data-nitro-flash></div>
+            </div>
           </div>
           <div class="race-slip" data-drift-status aria-hidden="true"><i data-slip-fill></i></div>
         </div>
 
-        <div class="race-tacho" data-tacho data-speed-angle="-180">
-          <svg class="race-tacho-dial" viewBox="0 0 160 160" aria-hidden="true">
-            <defs>
-              <radialGradient id="tacho-face-grad" cx="48%" cy="42%" r="58%">
-                <stop offset="0%" stop-color="#3f4b5a" stop-opacity="0.92"/>
-                <stop offset="68%" stop-color="#1d2532" stop-opacity="0.94"/>
-                <stop offset="100%" stop-color="#0d131c" stop-opacity="0.97"/>
-              </radialGradient>
-              <linearGradient id="tacho-rim-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#f7fbff"/>
-                <stop offset="45%" stop-color="#b4c3d4"/>
-                <stop offset="100%" stop-color="#607185"/>
-              </linearGradient>
-              <linearGradient id="tacho-arc-cool" x1="50%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stop-color="#eef5fc"/>
-                <stop offset="100%" stop-color="#6aa6f7"/>
-              </linearGradient>
-              <linearGradient id="tacho-arc-mid" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#5d9af5"/>
-                <stop offset="100%" stop-color="#3f62df"/>
-              </linearGradient>
-              <linearGradient id="tacho-arc-red" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#ff7436"/>
-                <stop offset="100%" stop-color="#dc1d26"/>
-              </linearGradient>
-              <radialGradient id="tacho-hub-grad" cx="38%" cy="34%" r="65%">
-                <stop offset="0%" stop-color="#ff9988"/>
-                <stop offset="52%" stop-color="#d82018"/>
-                <stop offset="100%" stop-color="#680908"/>
-              </radialGradient>
-            </defs>
-            <circle cx="80" cy="80" r="76" fill="#0d1520" stroke="url(#tacho-rim-grad)" stroke-width="4.5"/>
-            <circle cx="80" cy="80" r="70" fill="url(#tacho-face-grad)"/>
-            <path d="M 80 144 A 64 64 0 0 1 16 80" fill="none" stroke="url(#tacho-arc-cool)" stroke-width="10" stroke-linecap="butt"/>
-            <path d="M 16 80 A 64 64 0 0 1 80 16" fill="none" stroke="url(#tacho-arc-mid)" stroke-width="10" stroke-linecap="butt"/>
-            <path d="M 80 16 A 64 64 0 0 1 125.25 34.75" fill="none" stroke="#5372e6" stroke-width="10" stroke-linecap="butt"/>
-            <path d="M 125.25 34.75 A 64 64 0 0 1 144 80" fill="none" stroke="url(#tacho-arc-red)" stroke-width="10" stroke-linecap="butt"/>
-            <circle cx="80" cy="80" r="59" fill="none" stroke="#0c121b" stroke-width="2"/>
-            <g class="tacho-ticks">${DIAL_TICKS_SVG}</g>
-            <g class="tacho-scale-labels" fill="#e6eff7" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central">
-              <text x="80" y="121">0</text>
-              <text x="51" y="109">60</text>
-              <text x="41" y="80">120</text>
-              <text x="52" y="52">180</text>
-              <text x="80" y="40">240</text>
-              <text x="108" y="52">300</text>
-            </g>
-            <g class="race-tacho-needle" data-tacho-needle transform="rotate(-180 80 80)">
-              <polygon points="80,14 84.5,82 80,93 75.5,82" fill="#f7fbff" stroke="#101824" stroke-width="2" stroke-linejoin="round"/>
-              <line x1="80" y1="20" x2="80" y2="78" stroke="#ff5c38" stroke-width="1.4" stroke-linecap="round"/>
-            </g>
-            <circle cx="80" cy="80" r="14" fill="#131922" stroke="#8596aa" stroke-width="2"/>
-            <circle cx="80" cy="80" r="8.5" fill="url(#tacho-hub-grad)"/>
-            <circle class="race-tacho-impact-ring" cx="80" cy="80" r="73" fill="none" stroke="#ff3838" stroke-width="6"/>
-          </svg>
-          <div class="race-speed-plate">
-            <span class="race-speed-unit" aria-hidden="true">km/h</span>
-            <div class="race-speed" aria-label="时速">
-              <strong data-speed>0</strong><span aria-hidden="true" data-speed-digits><i></i><i></i><i></i></span>
-            </div>
+        <div class="race-tacho" data-tacho role="group" aria-label="时速">
+          <div class="race-speed-scale" data-speed-scale aria-hidden="true">
+            ${"<i></i>".repeat(SPEED_SEGMENTS)}
+          </div>
+          <div class="race-speed">
+            <strong data-speed>0</strong><span class="race-speed-unit">km/h</span>
           </div>
         </div>
 
         <div class="race-utility">
           <div class="race-actions">
             <button type="button" data-hud-action="pause" aria-label="暂停" title="暂停（Esc）">${pauseIcon}</button>
-            <button type="button" data-hud-action="mute" aria-label="静音" title="声音（M）">${speakerIcon}</button>
+            <button type="button" data-hud-action="mute" aria-label="静音" aria-keyshortcuts="Alt+M" title="声音（Alt+M）">${speakerIcon}</button>
             <button type="button" data-hud-action="fullscreen" aria-label="全屏" title="全屏">${fullscreenIcon}</button>
           </div>
-          <details class="race-stats-drawer" data-race-stats>
-            <summary aria-label="展开练习统计">统计</summary>
-            <div class="race-map-stats"><span>撞击</span><b data-hit-count>0 次</b><span>加速</span><b data-boost-count>0 次</b></div>
-          </details>
         </div>
 
         <div class="touch-controls" data-touch-controls>
@@ -371,25 +332,34 @@ export class Hud {
     `;
 
     this.root.addEventListener("click", this.onClick);
+    window.addEventListener("keydown", this.onMapKeyDown, { capture: true });
     this.hideAll();
   }
 
-  show(track: TrackInfo) {
+  show(track: TrackInfo, session: RaceHudSession = {}) {
+    const snapshot = session.kartId === undefined || session.nitroCapacity === undefined
+      ? readRaceHudSnapshot()
+      : undefined;
+    const kartId = session.kartId === undefined ? snapshot?.kart : session.kartId;
+    const matchingSnapshot = snapshot?.kart === kartId ? snapshot : undefined;
+    this.instrument = instrumentForKart(kartId ?? null);
+    const capacity = session.nitroCapacity ?? matchingSnapshot?.tuning?.n2oCapacity;
+    this.setNitroCapacity(capacity ?? (this.instrument === "v1" ? 3 : 2));
+    this.readCapacityOnGaugeUpdate = matchingSnapshot !== undefined && capacity === undefined;
+
     this.track = track;
     this.clearFinishStage();
     const hud = this.query(".hud");
+    if (hud) hud.dataset.instrument = this.instrument;
     hud?.classList.remove("is-hidden");
     this.root.classList.add("hud-active");
     const map = this.query<SVGSVGElement>("[data-minimap]");
     map?.setAttribute("aria-label", `${track.name} 地图`);
     this.query<SVGImageElement>("[data-minimap-image]")?.setAttribute("href", `/assets/${track.minimap}`);
-    this.overview = false;
-    this.query("[data-race-map]")?.classList.remove("is-overview");
-    this.query('[data-hud-action="map"]')?.setAttribute("aria-pressed", "false");
-    const statsDrawer = this.query<HTMLDetailsElement>("[data-race-stats]");
-    if (statsDrawer) statsDrawer.open = false;
+    this.setMapAnchor(0);
     const gridCard = this.query<HTMLImageElement>("[data-grid-card]");
     if (gridCard) gridCard.src = `/assets/${track.card}`;
+    this.setText("[data-grid-name]", track.name);
     const difficulty = this.query("[data-grid-difficulty]");
     if (difficulty) {
       difficulty.setAttribute("aria-label", `难度 ${track.difficulty} 级`);
@@ -398,13 +368,11 @@ export class Hud {
       ).join("");
     }
     this.setGridPreview(true);
-    this.setText("[data-total-laps]", "2");
-    this.setLap(1, 2);
-    this.setTime(0);
+    this.setLap(1, session.targetLaps ?? 2);
+    this.setTime(0, false);
     this.setBestLap(null);
     this.setRaceCounts(0, 0);
     this.lastSpeed = -1;
-    this.lastNeedleSpeed = -1;
     this.setSpeed(0);
     this.clearImpact();
     this.clearRaceFeedback();
@@ -422,34 +390,20 @@ export class Hud {
     this.hideAll();
   }
 
-  setLap(lap: number, total: number) {
-    this.setText("[data-lap]", String(Math.max(0, Math.min(total, lap))));
-    this.setText("[data-total-laps]", String(total));
+  setLap(lap: number, total = this.targetLaps) {
+    if (Number.isInteger(total) && total > 0) this.targetLaps = total;
+    const activeLap = Number.isFinite(lap) ? Math.trunc(lap) : 1;
+    this.setText("[data-lap]", String(Math.max(1, Math.min(this.targetLaps, activeLap))));
+    this.setText("[data-total-laps]", String(this.targetLaps));
   }
 
   setTime(milliseconds: number, racing = true) {
-    const clock = this.query("[data-race-time]");
-    const text = raceClock(milliseconds);
-    if (clock && clock.dataset.value !== text) {
-      if (clock.children.length !== text.length) {
-        setArtTime(clock, text);
-      } else {
-        for (let index = 0; index < text.length; index++) {
-          if (text[index] !== clock.dataset.value?.[index]) {
-            (clock.children[index] as HTMLElement).dataset.glyph = text[index] === ":" ? "10" : text[index];
-          }
-        }
-        clock.dataset.value = text;
-      }
-    }
+    this.setText("[data-race-time]", raceClock(milliseconds));
     this.query("[data-item-tip]")?.toggleAttribute("hidden", !(racing && milliseconds > 0 && milliseconds < 8000));
   }
 
   setBestLap(milliseconds: number | null) {
-    setArtTime(
-      this.query("[data-best-lap]"),
-      milliseconds === null ? raceClock(0) : raceClock(milliseconds),
-    );
+    this.setText("[data-best-lap]", raceClock(milliseconds ?? 0));
   }
 
   setRaceCounts(collisions: number, boosts: number) {
@@ -462,61 +416,48 @@ export class Hud {
   }
 
   setSpeed(kilometersPerHour: number) {
-    const clampedContinuous = Math.max(0, Math.min(999, Number.isFinite(kilometersPerHour) ? kilometersPerHour : 0));
-    const dial = this.query<HTMLElement>("[data-tacho]");
-    if (Math.abs(clampedContinuous - this.lastNeedleSpeed) >= 0.1 || this.lastNeedleSpeed < 0) {
-      this.lastNeedleSpeed = clampedContinuous;
-      const angle = speedometerAngle(clampedContinuous);
-      const roundedAngle = Number(angle.toFixed(1));
-      if (dial) {
-        dial.dataset.speedAngle = String(roundedAngle);
-        dial.style.setProperty("--needle-angle", `${roundedAngle}deg`);
-      }
-      this.query<SVGGElement>("[data-tacho-needle]")?.setAttribute("transform", `rotate(${roundedAngle} 80 80)`);
-    }
-
-    const speed = Math.max(0, Math.min(999, Math.round(clampedContinuous)));
+    const speed = Number.isFinite(kilometersPerHour) ? Math.max(0, Math.min(999, Math.round(kilometersPerHour))) : 0;
     if (speed === this.lastSpeed) return;
     this.lastSpeed = speed;
     const digits = String(speed);
-    this.setText("[data-speed]", digits);
-    dial?.classList.toggle("is-moving", speed > 0);
-    dial?.classList.toggle("is-fast", speed >= 160);
-    this.query("[data-speed-digits]")?.querySelectorAll("i").forEach((sprite, index) => {
-      const digit = digits[index];
-      sprite.hidden = digit === undefined;
-      if (digit !== undefined) {
-        const cell = (Number(digit) + 9) % 10;
-        sprite.style.backgroundPositionX = `${cell * 100 / 9}%`;
-      }
-    });
+    this.setText("[data-speed]", this.instrument === "classic" ? digits.padStart(3, "0") : digits);
+    this.query("[data-tacho]")?.classList.toggle("is-moving", speed > 0);
+    if (this.instrument !== "classic") return;
+
+    const scale = this.query("[data-speed-scale]");
+    const segments = Math.min(SPEED_SEGMENTS, Math.floor(speed / KMH_PER_SEGMENT));
+    scale?.querySelectorAll("i").forEach((segment, index) => segment.classList.toggle("is-lit", index < segments));
+  }
+
+  private setNitroCapacity(capacity: number) {
+    const count = Number.isFinite(capacity) ? Math.trunc(capacity) : 2;
+    this.nitroCapacity = Math.max(1, Math.min(MAX_NITRO_SLOTS, count));
+    for (const slot of this.root.querySelectorAll<HTMLElement>("[data-item-slot]")) {
+      slot.hidden = Number(slot.dataset.itemSlot) >= this.nitroCapacity;
+    }
   }
 
   setGauge(ratio: number, charges: number) {
-    const shell = this.query("[data-nitro-shell]");
-    const fill = this.query<HTMLElement>("[data-nitro-fill]");
-    const clamped = Math.max(0, Math.min(1, ratio));
-    const percent = Math.round(clamped * 100);
-    if (fill) fill.style.width = `${(clamped * 146).toFixed(2)}em`;
-    const marker = this.query<HTMLElement>("[data-nitro-marker]");
-    if (marker) {
-      marker.style.left = `${(44 + clamped * 146 - 4).toFixed(2)}em`;
-      marker.style.opacity = clamped > 0.001 ? "1" : "0";
-    }
-    shell?.setAttribute("aria-valuenow", String(percent));
-    shell?.classList.toggle("is-full", clamped >= 0.999);
-    const itemCount = Math.max(0, Math.min(2, Math.floor(charges)));
-    this.query("[data-nitro-ready]")?.toggleAttribute("hidden", itemCount === 0);
-    for (let index = 0; index < 2; index++) {
-      const slot = this.query<HTMLElement>(`[data-item-slot="${index}"]`);
-      const art = this.query<HTMLImageElement>(`[data-slot-art="${index}"]`);
-      const full = index < itemCount;
-      slot?.classList.toggle("is-ready", full);
-      slot?.setAttribute("aria-label", full ? "氮气已就绪" : "空道具栏");
-      if (art) {
-        if (full && !art.hasAttribute("src")) art.src = "/assets/ui/race/item6.png";
-        art.hidden = !full;
+    if (this.readCapacityOnGaugeUpdate) {
+      const capacity = readRaceHudSnapshot()?.tuning?.n2oCapacity;
+      if (capacity !== undefined) {
+        this.setNitroCapacity(capacity);
+        this.readCapacityOnGaugeUpdate = false;
       }
+    }
+    const shell = this.query("[data-nitro-shell]");
+    const clamped = Number.isFinite(ratio) ? Math.max(0, Math.min(1, ratio)) : 0;
+    shell?.style.setProperty("--charge", `${(clamped * 100).toFixed(2)}%`);
+    shell?.setAttribute("aria-valuenow", String(Math.round(clamped * 100)));
+    shell?.classList.toggle("is-full", clamped >= 0.999);
+    shell?.classList.toggle("is-charging", clamped > 0);
+    const itemCount = Math.max(0, Math.min(this.nitroCapacity, Math.floor(charges)));
+    this.query("[data-nitro-ready]")?.toggleAttribute("hidden", itemCount === 0);
+    for (const slot of this.root.querySelectorAll<HTMLElement>("[data-item-slot]")) {
+      const ready = Number(slot.dataset.itemSlot) < itemCount;
+      if (slot.classList.contains("is-ready") === ready) continue;
+      slot.classList.toggle("is-ready", ready);
+      slot.setAttribute("aria-label", ready ? "氮气已就绪" : "空道具栏");
     }
   }
 
@@ -562,13 +503,34 @@ export class Hud {
     const { x, y, heading } = this.mapPosition;
     const gridHeading = this.track?.startYaw ?? 0;
     const road = this.query<SVGGElement>("[data-minimap-road]");
-    if (this.overview) road?.removeAttribute("transform");
-    else road?.setAttribute("transform",
+    road?.setAttribute("transform",
       `translate(128 115) scale(-2.8) rotate(${gridHeading * 180 / Math.PI}) translate(${-x} ${-y})`);
-    marker.style.left = `${this.overview ? x / 256 * 100 : 50}%`;
-    marker.style.top = `${(this.overview ? y : 115) / 256 * 100}%`;
-    marker.style.rotate = `${this.overview ? Math.PI - heading : gridHeading - heading}rad`;
+    marker.style.rotate = `${gridHeading - heading}rad`;
   }
+
+  private setMapAnchor(index: number) {
+    this.mapAnchor = index;
+    const anchor = MAP_ANCHORS[index];
+    const map = this.query("[data-race-map]");
+    if (map) map.dataset.mapAnchor = anchor.position;
+    this.setText("[data-map-position]", anchor.label);
+  }
+
+  private advanceMapAnchor() {
+    this.setMapAnchor((this.mapAnchor + 1) % MAP_ANCHORS.length);
+  }
+
+  private onMapKeyDown = (event: KeyboardEvent) => {
+    if (event.code !== "KeyM" || event.defaultPrevented || event.isComposing ||
+        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    const target = event.target;
+    if (target instanceof HTMLElement &&
+        (target.isContentEditable || target.closest("input, textarea, select"))) return;
+    const button = this.query('[data-hud-action="map"]');
+    if (!button?.getClientRects().length || button.closest("[inert]")) return;
+    event.preventDefault();
+    if (!event.repeat) this.advanceMapAnchor();
+  };
 
   notice(text: string, duration = 1800, kind: "good" | "warn" = "good") {
     const element = this.query("[data-race-notice]");
@@ -587,12 +549,9 @@ export class Hud {
     const element = this.query("[data-race-notice]");
     if (!element) return;
     window.clearTimeout(this.noticeTimer);
-    const label = `<span class="race-notice-lap">第 ${lap} 圈</span>` +
-      (best
-        ? '<img class="race-notice-label" src="/assets/ui/race/laptime_best.png" width="84" height="22" alt="最佳单圈">'
-        : "");
+    const label = best ? "最佳单圈" : `第 ${lap} 圈`;
     element.innerHTML =
-      `<span class="race-notice-line">${label}<span class="race-notice-time race-art-time">${artTimeMarkup(raceClock(milliseconds))}</span></span>`;
+      `<span class="race-notice-line"><span>${label}</span><strong>${raceClock(milliseconds)}</strong></span>`;
     element.className = "race-notice is-visible good";
     this.noticeTimer = window.setTimeout(() => {
       element.classList.remove("is-visible");
@@ -611,7 +570,7 @@ export class Hud {
         { opacity: 0 },
       ], { duration: 460, easing: "ease-out" }));
     }
-    const slot = this.query(`[data-item-slot="${Math.min(charges, 2) - 1}"]`);
+    const slot = this.query(`[data-item-slot="${Math.min(charges, this.nitroCapacity) - 1}"]`);
     if (slot) {
       this.nitroAnimations.push(slot.animate([
         { transform: "scale(.9)", boxShadow: "0 0 0 0 #fff4a6" },
@@ -910,13 +869,11 @@ export class Hud {
       return;
     }
 
-    const hudAction = target.closest<HTMLElement>("[data-hud-action]")?.dataset.hudAction;
+    const hudButton = target.closest<HTMLButtonElement>("[data-hud-action]");
+    if (event.detail > 0) hudButton?.blur();
+    const hudAction = hudButton?.dataset.hudAction;
     if (hudAction === "map") {
-      this.overview = !this.overview;
-      this.query("[data-race-map]")?.classList.toggle("is-overview", this.overview);
-      this.query('[data-hud-action="map"]')?.setAttribute("aria-pressed", String(this.overview));
-      const marker = this.query<SVGSVGElement>("[data-minimap-marker]");
-      if (marker) this.drawMap(marker);
+      this.advanceMapAnchor();
       return;
     }
     if (hudAction === "pause") {
@@ -950,7 +907,7 @@ export class Hud {
 
   private setText(selector: string, text: string) {
     const element = this.query(selector);
-    if (element) {
+    if (element && element.textContent !== text) {
       element.textContent = text;
     }
   }

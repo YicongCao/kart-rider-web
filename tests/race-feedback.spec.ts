@@ -85,7 +85,7 @@ test("nitro flashes at the gauge and slot, and lap and finish cues use the race 
       await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "countdown");
       expect(await page.evaluate(() => (window as any).kartGame.snapshot().speedChannel))
         .toBe(useCottonSR ? "kr-retro-l3" : "cn-s7");
-      await expect(page.locator("[data-lap]")).toHaveText("0");
+      await expect(page.locator("[data-lap]")).toHaveText("1");
       const motor = await page.evaluate(() => (window as any).__kartDebug.game.audio.engine.src);
       expect(new URL(motor).pathname).toBe(useCottonSR ? "/assets/audio/cotton6/motor.ogg" : "/assets/audio/engine.ogg");
       await page.waitForFunction(() => {
@@ -215,7 +215,7 @@ test("nitro flashes at the gauge and slot, and lap and finish cues use the race 
       expect(stored.runs).toBe(previousBest === null ? 1 : 3);
       expect(stored.bestTime).toBeCloseTo(expectedRecord ? start.time * 1000 : previousBest!, 4);
       await result.locator('[data-modal-action="restart"]').click();
-      await expect(page.locator("[data-lap]")).toHaveText("0");
+      await expect(page.locator("[data-lap]")).toHaveText("1");
       await expect(times).toBeHidden();
       await expect(activeSlot).toHaveAttribute("aria-label", "空道具栏");
       await expect(reserveSlot).toHaveAttribute("aria-label", "空道具栏");
