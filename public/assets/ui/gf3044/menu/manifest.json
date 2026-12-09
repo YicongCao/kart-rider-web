@@ -1,30 +1,46 @@
 {
-  "version": 2,
+  "version": 3,
   "clientReference": "GF3044 CN",
   "menuImplementation": "src/ui/menu.ts",
   "layout": "src/ui/menu.css",
   "references": [
     {
       "archive": "stage_00000.rho5",
-      "entries": ["stage/mainMenu/stage@cn.bml", "stage/mainMenu/mq_window@cn.bml"],
+      "entries": [
+        "stage/mainMenu/stage@cn.bml",
+        "stage/mainMenu/mq_window@cn.bml"
+      ],
       "use": "time trial mode route and availability"
     },
     {
       "archive": "zeta_cn_stage.rho",
       "entryPattern": "mainMenu/btn_timeAttack01_{1..4}.png",
       "use": "native practice entry comparison",
-      "pixels": [335, 78],
+      "pixels": [
+        335,
+        78
+      ],
       "sha256InStateOrder": [
         "86848b917eaacbd9d0430a6a7f5d1bc56f4824a5206d4dcf047c1b99408f038b",
         "e4fda76c761876cd7e04df8cdf8300766a8e4849f8c386d896b655c9dd632111",
         "af6dd6565a7a630b82208685b2172523b6947bdd9296877b17ec07f23669034b",
         "56f790908c7b432c1c7422d61b1ca856135183af14c49ef623d0680d5be8b3a0"
       ],
-      "normalStateReference": { "frame": "07-room-close", "position": [157, 204], "matchingOpaquePixels": 16594 }
+      "normalStateReference": {
+        "frame": "07-room-close",
+        "position": [
+          157,
+          204
+        ],
+        "matchingOpaquePixels": 16594
+      }
     },
     {
       "archive": "stage_00000.rho5",
-      "entries": ["stage/timeAttackReady/stage.bml", "stage/timeAttackReady/mq_window@cn.bml"],
+      "entries": [
+        "stage/timeAttackReady/stage.bml",
+        "stage/timeAttackReady/mq_window@cn.bml"
+      ],
       "use": "practice room actions, speed choices and record fields",
       "referenceCommit": "d32cc8984fb59ebac57d6419b9c90fe3be6554ca",
       "referenceManifest": "public/assets/ui/gf3044/practice-room/manifest.json",
@@ -32,73 +48,774 @@
     },
     {
       "archive": "dialog2_00000.rho5",
-      "entries": ["dialog2/selectTrackEx/selectTrackEx@zz.bml", "dialog2/selectTrackEx/themeTemplate.bml", "dialog2/selectTrackEx/trackThumbCard@zz.bml", "dialog2/selectTrackEx/config@cn.bml"],
+      "entries": [
+        "dialog2/selectTrackEx/selectTrackEx@zz.bml",
+        "dialog2/selectTrackEx/themeTemplate.bml",
+        "dialog2/selectTrackEx/trackThumbCard@zz.bml",
+        "dialog2/selectTrackEx/config@cn.bml"
+      ],
       "use": "track selection, themes and favorites",
       "verifiedPanel": {
         "entry": "dialog2/selectTrackEx/trackSelect_img_mainBG.png",
-        "pixels": [842, 463],
+        "pixels": [
+          842,
+          463
+        ],
         "sha256": "4594e160d14dcabd96fde849e1b53c74868c3e193a135414649cefd5fe7ed89f"
       }
     },
     {
       "archive": "dialog2_00000.rho5",
-      "entries": ["dialog2/selectItemEx/selectItemEx@zz.bml", "dialog2/selectItemEx/tabTemplate.bml", "dialog2/selectItemEx/catTemplate@zz.bml"],
+      "entries": [
+        "dialog2/selectItemEx/selectItemEx@zz.bml",
+        "dialog2/selectItemEx/tabTemplate.bml",
+        "dialog2/selectItemEx/catTemplate@zz.bml"
+      ],
       "use": "separate equipment selection dialog with explicit previous and next buttons"
     },
     {
       "archive": "dialog_00000.rho5",
-      "entries": ["dialog/garageDialog/myGarageDialog@cn.bml", "dialog/garageDialog/tabTemplate.bml", "dialog/garageDialog/subTabTemplate.bml"],
+      "entries": [
+        "dialog/garageDialog/myGarageDialog@cn.bml",
+        "dialog/garageDialog/tabTemplate.bml",
+        "dialog/garageDialog/subTabTemplate.bml"
+      ],
       "use": "CN inventory with three-column grid and separate GaragePreview",
       "verifiedPreviewBackdrop": {
         "entry": "dialog/garageDialog/img_playerBG2.png",
-        "pixels": [228, 243],
+        "pixels": [
+          228,
+          243
+        ],
         "sha256": "e452a351cada304b0e489facdc9ce31807d175a1d38e9946b1514e6bb888b795"
       }
     },
     {
       "archive": "gui_00000.rho5",
-      "entries": ["gui/window/menu/menu@cn.bml", "gui/window/menu/tray@cn.bml", "gui/monocoque/frame.bml", "gui/monocoque/frame01.png", "gui/monocoque/frame06_3.png", "gui/windowTemplate/garageCard@cn.bml"],
+      "entries": [
+        "gui/window/menu/menu@cn.bml",
+        "gui/window/menu/tray@cn.bml",
+        "gui/monocoque/frame.bml",
+        "gui/monocoque/frame01.png",
+        "gui/monocoque/frame06_3.png",
+        "gui/windowTemplate/garageCard@cn.bml"
+      ],
       "use": "menu, dialog and CN inventory card templates",
       "verifiedDialogAtlas": {
         "entry": "gui/monocoque/frame01.png",
-        "pixels": [256, 256],
+        "pixels": [
+          256,
+          256
+        ],
         "sha256": "8617846920f4bedda82d9b13d6d9ca7a4c09286e9e1123e518774f5dddaba67a"
       }
     },
     {
       "archive": "zeta_00000.rho5",
-      "entries": ["zeta_/cn/content/channel.xml", "zeta_/cn/content/class.xml"],
+      "entries": [
+        "zeta_/cn/content/channel.xml",
+        "zeta_/cn/content/class.xml"
+      ],
       "use": "CN speed channel mapping"
     }
   ],
   "roomPresentation": {
-    "controls": "HTML and CSS",
-    "previewScene": "Existing equipment renderer and a CSS backdrop",
-    "trackMedia": "Existing card and thumb fields in /assets/tracks.json",
-    "inventoryCards": "Existing localized display names and catalog IDs",
-    "colors": {
-      "surface": "#fcfaf2",
-      "preview": "#193c3a",
-      "primaryAction": "#ff9974"
-    }
+    "controls": "Localized PNG control states and the CaptionDialog frame",
+    "previewScene": "Live kart and rider on the native room or inventory backdrop",
+    "trackMedia": "Track catalog thumbnails and the native selection control frames",
+    "inventoryCards": "Native 152 by 130 card with a separate 136 by 100 model viewport"
   },
   "catalogs": {
     "tracks": "/assets/tracks.json",
     "karts": "/assets/karts/index.json",
     "characters": "/assets/characters/index.json"
   },
-  "retainedInThisTree": ["/assets/characters/dao/dao.gltf"],
   "inventoryReference": {
-    "entryKey": ["itemCatId", "itemId"],
+    "entryKey": [
+      "itemCatId",
+      "itemId"
+    ],
     "overrides": "etc_/itemTable@cn.xml",
     "localizedNames": "zeta_/cn/shop/data/item.kml",
     "cardImageBinding": "Unresolved for the four checked entries",
     "items": [
-      { "id": "cotton6", "itemKey": [3, 82], "archive": "kart_00000.rho5", "model": "kart_/cotton6/model.1s", "byteMatchingMirror": "DataPack2_00007.rho5", "checkedTexture": "1.png" },
-      { "id": "shefferV1", "itemKey": [3, 1512], "archive": "kart_00000.rho5", "model": "kart_/shefferV1/model.1s", "byteMatchingMirror": "DataPack2_00002.rho5", "checkedTexture": "1.png" },
-      { "id": "bongyeom", "itemKey": [1, 469], "archive": "character_00000.rho5", "model": "character/bongyeom/model.1s", "checkedTexture": "f00.png" },
-      { "id": "dao", "itemKey": [1, 2], "archive": "character_00000.rho5", "model": "character/dao/model.1s", "checkedTexture": "f00.png" }
+      {
+        "id": "cotton6",
+        "itemKey": [
+          3,
+          82
+        ],
+        "archive": "kart_00000.rho5",
+        "model": "kart_/cotton6/model.1s",
+        "byteMatchingMirror": "DataPack2_00007.rho5",
+        "checkedTexture": "1.png"
+      },
+      {
+        "id": "shefferV1",
+        "itemKey": [
+          3,
+          1512
+        ],
+        "archive": "kart_00000.rho5",
+        "model": "kart_/shefferV1/model.1s",
+        "byteMatchingMirror": "DataPack2_00002.rho5",
+        "checkedTexture": "1.png"
+      },
+      {
+        "id": "bongyeom",
+        "itemKey": [
+          1,
+          469
+        ],
+        "archive": "character_00000.rho5",
+        "model": "character/bongyeom/model.1s",
+        "checkedTexture": "f00.png"
+      },
+      {
+        "id": "dao",
+        "itemKey": [
+          1,
+          2
+        ],
+        "archive": "character_00000.rho5",
+        "model": "character/dao/model.1s",
+        "checkedTexture": "f00.png"
+      }
     ]
   },
-  "exportedMenuImages": []
+  "exportedMenuImages": 62,
+  "packages": {
+    "zeta_cn_stage.rho": [
+      {
+        "entry": "mainMenu/btn_timeAttack01_1.png",
+        "sha256": "86848b917eaacbd9d0430a6a7f5d1bc56f4824a5206d4dcf047c1b99408f038b",
+        "output": "practice/entry-1.png",
+        "pixels": [
+          335,
+          78
+        ]
+      },
+      {
+        "entry": "mainMenu/btn_timeAttack01_2.png",
+        "sha256": "e4fda76c761876cd7e04df8cdf8300766a8e4849f8c386d896b655c9dd632111",
+        "output": "practice/entry-2.png",
+        "pixels": [
+          335,
+          78
+        ]
+      },
+      {
+        "entry": "mainMenu/btn_timeAttack01_3.png",
+        "sha256": "af6dd6565a7a630b82208685b2172523b6947bdd9296877b17ec07f23669034b",
+        "output": "practice/entry-3.png",
+        "pixels": [
+          335,
+          78
+        ]
+      },
+      {
+        "entry": "mainMenu/btn_timeAttack01_4.png",
+        "sha256": "56f790908c7b432c1c7422d61b1ca856135183af14c49ef623d0680d5be8b3a0",
+        "output": "practice/entry-4.png",
+        "pixels": [
+          335,
+          78
+        ]
+      },
+      {
+        "entry": "mainMenu/btn_timeAttack02_1.png",
+        "sha256": "15f96ebb11746941b6539891a55271c184c6cfa54114917e9023a000653c4bf0",
+        "output": "practice/ranked.png",
+        "pixels": [
+          335,
+          78
+        ]
+      },
+      {
+        "entry": "mainMenu/btn_timeAttackCompetitive_4.png",
+        "sha256": "adc3917f7789079701977bb98451557588c8005be7760807d200b8e38aae9321",
+        "output": "practice/competitive.png",
+        "pixels": [
+          335,
+          78
+        ]
+      },
+      {
+        "entry": "mainMenu/cat_timeAttack_1.png",
+        "sha256": "974c686b342809df1262a60daaecf6af4054455714331ed906b13b0f9932593d",
+        "output": "practice/tab.png",
+        "pixels": [
+          78,
+          88
+        ]
+      }
+    ],
+    "gui_00000.rho5": [
+      {
+        "entry": "gui/monocoque/frame.bml",
+        "sha256": "2ad30c809cb11e0a4e13e05e88ad79a68a04ac7f69c7a9fa88c2c4dc32773d41"
+      },
+      {
+        "entry": "gui/windowTemplate/garageCard@cn.bml",
+        "sha256": "4c91e2eb0b23b6f445a9d19a8e27913b1bd239cca847ab6721876bd05762f62a"
+      },
+      {
+        "entry": "gui/monocoque/frame01.png",
+        "sha256": "8617846920f4bedda82d9b13d6d9ca7a4c09286e9e1123e518774f5dddaba67a",
+        "output": "caption.png",
+        "pixels": [
+          256,
+          256
+        ],
+        "crop": [
+          182,
+          63,
+          219,
+          118
+        ]
+      },
+      {
+        "entry": "gui/windowTemplate/카트슬롯_기본.png",
+        "sha256": "0bfdebe2abbda4bbe941444f8e055b10a51603c7d2c037247f663c930fa38fcd",
+        "output": "inventory/card-normal.png",
+        "pixels": [
+          304,
+          130
+        ],
+        "crop": [
+          0,
+          0,
+          152,
+          130
+        ]
+      },
+      {
+        "entry": "gui/windowTemplate/카트슬롯_선택2.png",
+        "sha256": "0c2d733f5f7c5d7ed1e1777129add242e188be63fb6a54bba8c1f7c74aed5b7a",
+        "output": "inventory/card-selected.png",
+        "pixels": [
+          304,
+          130
+        ],
+        "crop": [
+          0,
+          0,
+          152,
+          130
+        ]
+      },
+      {
+        "entry": "gui/windowTemplate/itemSlot_select.png",
+        "sha256": "ecc360eafa5bfe94e1420e5156581fcdca56fca6ee039ce33466f422c4f7fe52",
+        "output": "inventory/card-focus.png",
+        "pixels": [
+          154,
+          132
+        ]
+      }
+    ],
+    "dialog_00000.rho5": [
+      {
+        "entry": "dialog/garageDialog/myGarageDialog@cn.bml",
+        "sha256": "9f27d1bf448980b74448acc4c657c51b25215d17b6f30e4f1fd506b75cf00293"
+      },
+      {
+        "entry": "dialog/garageDialog/img_playerBG2.png",
+        "sha256": "e452a351cada304b0e489facdc9ce31807d175a1d38e9946b1514e6bb888b795",
+        "output": "inventory/preview.png",
+        "pixels": [
+          228,
+          243
+        ]
+      }
+    ],
+    "dialog2_00000.rho5": [
+      {
+        "entry": "dialog2/selectTrackEx/selectTrackEx@zz.bml",
+        "sha256": "c761af3b29119275db641b5a0ba8b87535900faa00581c0ea250ff8eeaa17dbb"
+      },
+      {
+        "entry": "dialog2/selectTrackEx/trackThumbCard@zz.bml",
+        "sha256": "90423d017fd403c3a14463af1674abb0b5176b5839e5f66953f2e76408de0abb"
+      },
+      {
+        "entry": "dialog2/selectTrackEx/themeTemplate.bml",
+        "sha256": "ec7f8e9f469652a649a54c17b38f0aeb7ef44a208f7b8f767894b4bc5c7470df"
+      },
+      {
+        "entry": "dialog2/selectTrackEx/trackSelect_img_mainBG.png",
+        "sha256": "4594e160d14dcabd96fde849e1b53c74868c3e193a135414649cefd5fe7ed89f",
+        "output": "tracks/panel.png",
+        "pixels": [
+          842,
+          463
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/trackSelect_img_levelBG.png",
+        "sha256": "d227c208c6abcb689cbaacc53f7b01c8c2f510be78b0f2b2523e081b84b87394",
+        "output": "tracks/difficulty.png",
+        "pixels": [
+          134,
+          16
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/trackSelect_btn_level_0.png",
+        "sha256": "7a0e6577012314a2223a1690e12a009deabd232880e5a2c1b481bb460104311b",
+        "output": "tracks/level-0.png",
+        "pixels": [
+          24,
+          9
+        ],
+        "crop": [
+          0,
+          0,
+          12,
+          9
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/trackSelect_btn_level_0.png",
+        "sha256": "7a0e6577012314a2223a1690e12a009deabd232880e5a2c1b481bb460104311b",
+        "output": "tracks/level-1.png",
+        "pixels": [
+          24,
+          9
+        ],
+        "crop": [
+          12,
+          0,
+          24,
+          9
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/trackthumbcard1@zz.png",
+        "sha256": "e0097876ea41ce2e27c2d10343da83574d019518d885263fb6e6a0177b62d2a9",
+        "output": "tracks/card-1.png",
+        "pixels": [
+          160,
+          130
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/trackSelect_btn_thumbcardFavorite_1.png",
+        "sha256": "acb34989ee056a8b7dc3bbc090b35d91afbd593e50d8d28c8b7244d59ccf8327",
+        "output": "tracks/star-1.png",
+        "pixels": [
+          19,
+          18
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/trackthumbcard2@zz.png",
+        "sha256": "f05c14e67d5113570039e8c38f99f883eade3bce864c67f6b4b004c0a9f426e1",
+        "output": "tracks/card-2.png",
+        "pixels": [
+          160,
+          130
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/trackSelect_btn_thumbcardFavorite_2.png",
+        "sha256": "4a84bd12ff3182daa93c5038caacfa7334dbffc846a15bcc5c080e20d5846d0f",
+        "output": "tracks/star-2.png",
+        "pixels": [
+          19,
+          18
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/trackthumbcard3@zz.png",
+        "sha256": "162a4c4f1e4f531d19573fccf4ddfad139df73edeff2f18989722500bed9caeb",
+        "output": "tracks/card-3.png",
+        "pixels": [
+          160,
+          130
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/trackSelect_btn_thumbcardFavorite_3.png",
+        "sha256": "acb34989ee056a8b7dc3bbc090b35d91afbd593e50d8d28c8b7244d59ccf8327",
+        "output": "tracks/star-3.png",
+        "pixels": [
+          19,
+          18
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/trackthumbcard4@zz.png",
+        "sha256": "151c7e51fa695fa64537e4fb17620af7ea8bd3883a1da869d36f5fb6afec70e4",
+        "output": "tracks/card-4.png",
+        "pixels": [
+          160,
+          130
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/trackSelect_btn_thumbcardFavorite_4.png",
+        "sha256": "acb34989ee056a8b7dc3bbc090b35d91afbd593e50d8d28c8b7244d59ccf8327",
+        "output": "tracks/star-4.png",
+        "pixels": [
+          19,
+          18
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/trackSelect_img_trackFavorite.png",
+        "sha256": "924b55ada9a180989be0cc4d64233d2b0a9da321581171a4bea74db89e49f003",
+        "output": "tracks/star-on.png",
+        "pixels": [
+          25,
+          25
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/themeSelect_btn_slot_1.png",
+        "sha256": "d2d4f2aaf84b756711d608c325ead7ea7869c301c99400e7c1918936e44e45ed",
+        "output": "tracks/theme-1.png",
+        "pixels": [
+          70,
+          78
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/themeSelect_btn_slot_2.png",
+        "sha256": "c056248cda6e5f9be9fc5d1692b7fb45157337f00d3896315a0d8e6af93817fe",
+        "output": "tracks/theme-2.png",
+        "pixels": [
+          70,
+          78
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/themeSelect_btn_slot_3.png",
+        "sha256": "458d5a3db78265bbfc5cebaced813b43189f651a89f17afab18e640337fc4622",
+        "output": "tracks/theme-3.png",
+        "pixels": [
+          70,
+          78
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/themeSelected_btn_slot_1.png",
+        "sha256": "458d5a3db78265bbfc5cebaced813b43189f651a89f17afab18e640337fc4622",
+        "output": "tracks/theme-on-1.png",
+        "pixels": [
+          70,
+          78
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/themeSelected_btn_slot_2.png",
+        "sha256": "458d5a3db78265bbfc5cebaced813b43189f651a89f17afab18e640337fc4622",
+        "output": "tracks/theme-on-2.png",
+        "pixels": [
+          70,
+          78
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/themeSelected_btn_slot_3.png",
+        "sha256": "458d5a3db78265bbfc5cebaced813b43189f651a89f17afab18e640337fc4622",
+        "output": "tracks/theme-on-3.png",
+        "pixels": [
+          70,
+          78
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/favTrSelect_btn_slot_1.png",
+        "sha256": "81175027050e18ce76f4720cf69535d7493ac602e90574b8368ff0c93aaecb89",
+        "output": "tracks/favorites-1.png",
+        "pixels": [
+          96,
+          78
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/favTrSelect_btn_slot_2.png",
+        "sha256": "536ebb7a4bb0aabff427095ddaf8681fbc00b902bb32274d3e338304e2d8dc38",
+        "output": "tracks/favorites-2.png",
+        "pixels": [
+          96,
+          78
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/favTrSelect_btn_slot_3.png",
+        "sha256": "e68453fc36e4589515cdf3098f415b98b5a4ea5678372204fdbd9d02f0f0ddba",
+        "output": "tracks/favorites-3.png",
+        "pixels": [
+          96,
+          78
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/favTrSelected_btn_slot_1.png",
+        "sha256": "e68453fc36e4589515cdf3098f415b98b5a4ea5678372204fdbd9d02f0f0ddba",
+        "output": "tracks/favorites-on-1.png",
+        "pixels": [
+          96,
+          78
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/favTrSelected_btn_slot_2.png",
+        "sha256": "e68453fc36e4589515cdf3098f415b98b5a4ea5678372204fdbd9d02f0f0ddba",
+        "output": "tracks/favorites-on-2.png",
+        "pixels": [
+          96,
+          78
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/favTrSelected_btn_slot_3.png",
+        "sha256": "e68453fc36e4589515cdf3098f415b98b5a4ea5678372204fdbd9d02f0f0ddba",
+        "output": "tracks/favorites-on-3.png",
+        "pixels": [
+          96,
+          78
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/random_1.png",
+        "sha256": "c7d0f54022116e0c282308bc7d0bbef2a8c83fa2fbe61210239337200c1b4fc8",
+        "output": "themes/random.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/beach_1.png",
+        "sha256": "993a6b997bbd647e73e7818cfe823b2223e3d3d7cbe3f634cde48c5b95ec345b",
+        "output": "themes/beach.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/brodi_1.png",
+        "sha256": "fe1276d34b6803799f5b998fcda679c5f339ddee3c60d6f5cb056d7e23b0a173",
+        "output": "themes/brodi.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/castle_1.png",
+        "sha256": "f142f7999291727e06a6f9ac66dfcab389d0dd44e977342f1a7bab887d56f1e6",
+        "output": "themes/castle.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/china_1.png",
+        "sha256": "8da879cd7b6688db1c1c5777e113b9949a22b55c7c77504f6243e8034ee04837",
+        "output": "themes/china.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/desert_1.png",
+        "sha256": "c611e04f037545b3a2518ccda253a8c446eac937cf5d567010f42bd80deb3e2d",
+        "output": "themes/desert.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/factory_1.png",
+        "sha256": "8cf42394321265e952b864691b11123b555283116e5f752e2d0009748e63809e",
+        "output": "themes/factory.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/fairy_1.png",
+        "sha256": "31c06a33842480af6df23c07024d75b80cf48ff0373c6899d74b619c33633e36",
+        "output": "themes/fairy.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/forest_1.png",
+        "sha256": "3b261e5817fa93a8c726a726c4dabcb9d4dddd91acdb8ab8f3fd3e39f67b1a73",
+        "output": "themes/forest.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/gold_1.png",
+        "sha256": "dbd61fa68bb68fae040aed9762c808ccc0ff4497fb31ca11f77138325cb76c87",
+        "output": "themes/gold.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/ice_1.png",
+        "sha256": "c2b5c10acc0a32e7f8045fb873ad90ef8f3683ee64ff37e24df0351ef57d7ec1",
+        "output": "themes/ice.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/jurassic_1.png",
+        "sha256": "6f3c74e51ff30c113c508922be2ecf86679d09e1f523d9e8234aadff101cccf8",
+        "output": "themes/jurassic.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/mechanic_1.png",
+        "sha256": "970cc23eb606ea31d91e222d57fdbd490221e7c6155c06b8f779eb553a786cc7",
+        "output": "themes/mechanic.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/mine_1.png",
+        "sha256": "75dfb259bc956e43a7eb3773664e0ad216e94e14704b71d4eeb915caf5a5c2f1",
+        "output": "themes/mine.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/moonhill_1.png",
+        "sha256": "7d9fcf7cb59ee6afbc797349df28dd62750bec720746d85d5d6dd24484b356a9",
+        "output": "themes/moonhill.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/nemo_1.png",
+        "sha256": "f8c68b538d7387e11e8c999af373b8bcf9cffae7e126a71a8078f55b23652852",
+        "output": "themes/nemo.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/northeu_1.png",
+        "sha256": "2d591f073a6af3a02955d1d2128a3350549c660a7ecdd47c0eee6b88ca332fe5",
+        "output": "themes/northeu.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/nymph_1.png",
+        "sha256": "587de5bd46c994afbf9bdf46b0976405f52feeef95ea8a3e19b26db31c1923be",
+        "output": "themes/nymph.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/pirate_1.png",
+        "sha256": "90bbbabb5b8166cc4ebf9b3267fe9c3bf6ca266359ee6d655e2e13eabc7f9ecd",
+        "output": "themes/pirate.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/steam_1.png",
+        "sha256": "7f14aa74f809ae5cc2031d2dbcc92e5803f98d2ed6589af7da9e0c7f5730f9d2",
+        "output": "themes/steam.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/sword_1.png",
+        "sha256": "89b22c2f8ed13931eb0f52cefea4aaac270667f41f6381c18db86d0dec266c8f",
+        "output": "themes/sword.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/tomb_1.png",
+        "sha256": "50dffe38414bccc8ccf19773b7be858c1d9708de929d9274c7c4eb9baa6af8b8",
+        "output": "themes/tomb.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/village_1.png",
+        "sha256": "390396f816a9e7c714fc24f5ef28400c4c7a6258af97171ba3055cb67bbc5d9e",
+        "output": "themes/village.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/wkc_1.png",
+        "sha256": "eec224e3ff6c734d3d0c633bfe0a90720fc6732ff2b9343ff6c4431894a79e4d",
+        "output": "themes/wkc.png",
+        "pixels": [
+          56,
+          56
+        ]
+      },
+      {
+        "entry": "dialog2/selectTrackEx/world_1.png",
+        "sha256": "e2b6e21e85bb93a22f2589426316518de46f15fa15199a75da608c2203fad069",
+        "output": "themes/world.png",
+        "pixels": [
+          56,
+          56
+        ]
+      }
+    ],
+    "stage_00000.rho5": [
+      {
+        "entry": "stage/mainMenu/mq_window@cn.bml",
+        "sha256": "bbc8f8f429d370004867bcd08c7faa980397f5a3e9e69f40f60685b06a271016"
+      }
+    ],
+    "zeta_00000.rho5": [
+      {
+        "entry": "zeta_/cn/content/timeAttack/timeAttackMission.xml",
+        "sha256": "f236e7e43b0e72b499646ef31d93bc73cedc276c35dabff4a38a441ba69634f2"
+      }
+    ]
+  }
 }
