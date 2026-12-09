@@ -47,12 +47,18 @@ import {
   ORIGINAL_WORLD_GRAVITY,
   quatFromYaw,
   rollFromOrientation,
+  scaleVec3,
   type Quat,
   type Vec3,
 } from "./original-kinematics";
 
 export const FIXED_STEP_SECONDS = 0.002;
 const WORLD_UP: Vec3 = { x: 0, y: 1, z: 0 };
+const NO_FORCE: Vec3 = { x: 0, y: 0, z: 0 };
+const GF3044_REVERSE_SPEED = 0.5;
+const GF3044_REVERSE_DELAY_SECONDS = Math.fround(0.2);
+const GF3044_STOP_LATERAL_SPEED = Math.fround(0.2);
+const GF3044_BRAKE_ALIGNMENT = Math.fround(0.8);
 
 export type DriftPhase = "none" | "trigger" | "active" | "decay";
 export type BoostKind = "none" | "start" | "drift" | "nitro";
@@ -180,6 +186,8 @@ export interface VehicleTuning {
   heldDriftSteer: "filtered" | "maximum";
   /** Legacy Web countersteer assistance after a manual drift. */
   assistDriftExit?: boolean;
+  /** Use the ordinary-road longitudinal and slip rules from GF3044. */
+  gf3044RoadForces?: boolean;
   /** Chassis half extents used for support, independent of the wall proxy. */
   supportDimensions?: SupportDimensions;
   driftEscapeForce: number;
@@ -508,6 +516,7 @@ export class KartVehicle {
   );
   private driftPhaseValue: DriftPhase;
   private driftState = createOriginalDriftState();
+  private reverseReadySeconds = 0;
   private driftExitSteering: DriftExitSteering | null;
   private driftGaugeElapsed: number;
   private driftStartSeconds: number;
@@ -653,6 +662,7 @@ export class KartVehicle {
     this.driftState = createOriginalDriftState();
     this.driftPhaseValue = "none";
     this.driftExitSteering = null;
+    this.reverseReadySeconds = 0;
     this.accumulatorSeconds = 0;
     this.resetSuspension();
     this.supportSpeed = snapshot.velocity.y;
@@ -752,6 +762,7 @@ export class KartVehicle {
     this.previousSteerAngle = 0;
     this.previousDriftHeld = false;
     this.accumulatorSeconds = 0;
+    this.reverseReadySeconds = 0;
     this.routeSample = null;
     this.previousRouteProgress = this.routeProgress;
     this.lateralOffsetValue = 0;
@@ -890,8 +901,15 @@ export class KartVehicle {
       : 1;
 
     const spec = this.configuration;
+    const gf3044RoadForces = spec.gf3044RoadForces === true;
     const assistDriftExit = spec.assistDriftExit ?? true;
     let speed = this.planarSpeedValue;
+    const linearVelocity = {
+      x: this.velocityX,
+      y: this.verticalSpeed,
+      z: this.velocityZ,
+    };
+    const worldSpeed = Math.hypot(speed, linearVelocity.y);
     const previousPhase = this.driftPhaseValue;
     // B53610 selects traction before B53F80 updates slip for the tires.
     const previousSlip = this.driftState.slipDetected;
@@ -920,7 +938,9 @@ export class KartVehicle {
       }
       updateOriginalDriftSlip(
         this.driftState,
-        speed,
+        gf3044RoadForces
+          ? Math.hypot(this.forwardSpeed, this.lateralVelocity)
+          : speed,
         this.forwardSpeed,
         this.lateralVelocity,
       );
@@ -961,6 +981,7 @@ export class KartVehicle {
       {
         forwardVelocity: this.forwardSpeed,
         lateralVelocity: this.lateralVelocity,
+        worldSpeed: gf3044RoadForces ? worldSpeed : undefined,
         yawRate: this.yawRate,
         steeringInput: steerTarget,
         forwardInput: throttle,
@@ -993,22 +1014,34 @@ export class KartVehicle {
     // zero while the accelerator is held. The restoring force is weight times
     // speed; outside a drift the native path caps the speed term at 5 m/s.
     if (throttleDown && this.forwardSpeed < 0) {
+      const recoveryMagnitude = gf3044RoadForces ? worldSpeed : speed;
+      const automaticSlip = gf3044RoadForces ? previousSlip : this.driftState.slipDetected;
       const recoverySpeed =
-        this.driftState.inputActive || this.driftState.slipDetected
-          ? speed
-          : Math.min(speed, this.configuration.driftStopSpeed);
+        this.driftState.inputActive || automaticSlip
+          ? recoveryMagnitude
+          : Math.min(recoveryMagnitude, spec.driftStopSpeed);
       bodyForwardForce += recoverySpeed * spec.mass * 9.8;
     }
-    let brakeForceX = 0;
-    let brakeForceZ = 0;
-    if (grounded && brake > 0) {
+    const axes = bodyAxes(this.orientation);
+    const normal = this.suspension?.groundNormal(this.yawValue) ?? WORLD_UP;
+    // Ordinary traction follows the road tangent recovered at B53610.
+    const traction = crossVec3(axes.right, normal);
+    let brakeForce = NO_FORCE;
+    if (grounded && gf3044RoadForces) {
+      brakeForce = this.gf3044BrakeForce(
+        throttle, brake, linearVelocity, axes.up, traction, accelerationMultiplier, partialStep,
+      );
+    } else if (grounded && brake > 0) {
       if (speed > 0.5) {
         const alignment = this.forwardSpeed / Math.max(speed, 1e-6);
-        const brakeForce = alignment <= 0.8
+        const magnitude = alignment <= 0.8
           ? spec.slipBrake
           : spec.gripBrake;
-        brakeForceX = -this.velocityX / speed * brakeForce * brake;
-        brakeForceZ = -this.velocityZ / speed * brakeForce * brake;
+        brakeForce = {
+          x: -this.velocityX / speed * magnitude * brake,
+          y: 0,
+          z: -this.velocityZ / speed * magnitude * brake,
+        };
       } else {
         bodyForwardForce -= spec.backwardAccel * brake * tireContact;
       }
@@ -1018,11 +1051,7 @@ export class KartVehicle {
         accelerationMultiplier;
     }
 
-    const axes = bodyAxes(this.orientation);
-    const normal = this.suspension?.groundNormal(this.yawValue) ?? WORLD_UP;
     const support = this.computeSupport(axes, normal);
-    // Ordinary traction follows the road tangent recovered at B53610.
-    const traction = crossVec3(axes.right, normal);
     const exit = this.driftExitSteering;
     const catchSlip = exit && exit.catchWeight > 0 ? Math.atan2(this.lateralVelocity, this.forwardSpeed) : 0;
     const catchAmount = exit ? driftCatchWeight(exit, catchSlip) : 0;
@@ -1040,19 +1069,15 @@ export class KartVehicle {
       driveZ += (courseZ * catchDrive - courseX * catchTurn - driveZ) * courseAmount;
     }
     const linearForce = {
-      x: driveX + support.force.x + brakeForceX,
+      x: driveX + support.force.x + brakeForce.x,
       y:
         axes.right.y * lateralForce +
         traction.y * tractionForce +
         axes.forward.y * bodyForwardForce +
         support.force.y +
+        brakeForce.y +
         ORIGINAL_WORLD_GRAVITY * spec.mass,
-      z: driveZ + support.force.z + brakeForceZ,
-    };
-    const linearVelocity = {
-      x: this.velocityX,
-      y: this.verticalSpeed,
-      z: this.velocityZ,
+      z: driveZ + support.force.z + brakeForce.z,
     };
     const drag = computeDrag(
       linearVelocity,
@@ -1185,6 +1210,61 @@ export class KartVehicle {
     this.previousThrottleDown = throttleDown;
     this.previousDriftHeld = driftHeld;
     this.previousBoostDown = boostHeld;
+  }
+
+  /** GF3044 A38CB1–A39034 ordinary-road brake and reverse branch. */
+  private gf3044BrakeForce(
+    throttle: number,
+    brake: number,
+    velocity: Vec3,
+    up: Vec3,
+    traction: Vec3,
+    accelerationMultiplier: number,
+    deltaSeconds: number,
+  ): Vec3 {
+    if (throttle > 0) {
+      this.reverseReadySeconds = 0;
+      return NO_FORCE;
+    }
+    const nearStop = this.forwardSpeed >= -GF3044_REVERSE_SPEED &&
+      (brake === 0
+        ? this.forwardSpeed <= GF3044_REVERSE_SPEED
+        : this.forwardSpeed < GF3044_REVERSE_SPEED);
+    if (nearStop) {
+      this.reverseReadySeconds = Math.fround(this.reverseReadySeconds + Math.fround(deltaSeconds));
+    }
+    if (brake === 0) return NO_FORCE;
+
+    if (this.forwardSpeed < GF3044_REVERSE_SPEED) {
+      if (this.forwardSpeed < -GF3044_REVERSE_SPEED) {
+        this.reverseReadySeconds = 1;
+      }
+      if (this.reverseReadySeconds > GF3044_REVERSE_DELAY_SECONDS) {
+        return scaleVec3(traction, -this.configuration.backwardAccel * accelerationMultiplier * brake);
+      }
+      if (Math.abs(this.lateralVelocity) < GF3044_STOP_LATERAL_SPEED) {
+        this.velocityX = 0;
+        this.velocityZ = 0;
+        velocity.x = 0;
+        velocity.z = 0;
+        return NO_FORCE;
+      }
+    }
+
+    const speed = Math.hypot(velocity.x, velocity.y, velocity.z);
+    if (speed === 0) return NO_FORCE;
+    // Normalize before projecting. The projected vector retains its shorter
+    // length on a rolled chassis or grade.
+    const upShare = dotVec3(velocity, up);
+    const direction = {
+      x: (velocity.x - upShare * up.x) / speed,
+      y: (velocity.y - upShare * up.y) / speed,
+      z: (velocity.z - upShare * up.z) / speed,
+    };
+    const magnitude = dotVec3(direction, traction) > GF3044_BRAKE_ALIGNMENT
+      ? this.configuration.gripBrake
+      : this.configuration.slipBrake;
+    return scaleVec3(direction, -magnitude * brake);
   }
 
   /**

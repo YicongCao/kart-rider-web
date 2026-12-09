@@ -613,7 +613,7 @@ function buildChannelBaseTuning(channel: SpeedChannelSpec): VehicleTuning {
  * Units and active phases:
  * - `forwardAccel` (N): grip and manual-drift drive force (`B53610`).
  * - `driftEscapeForce` (N): automatic-slip (`previousSlip`) traction replacement (`B53610`).
- * - `backwardAccel` (N): reverse drive force when `speed <= 0.5 m/s`.
+ * - `backwardAccel` (N): reverse drive force after the low-speed braking interval.
  * - `gripBrake` / `slipBrake` (N): aligned vs slipping brake force.
  * - `dragFactor` (N/(m/s)^2) & `airFriction` (N/(m/s)): grounded quadratic + linear drag (`computeDrag`).
  * - `steerConstraint` (m/s) & `maxSteerDeg` (deg): grip speed attenuation & drift full lock (`B53F80`).
@@ -799,6 +799,7 @@ export function resolveKartTuning(
       driftSlipFactor,
       // GF3044 A39F64 uses the speed-attenuated angle during linger/auto-slip.
       assistDriftExit: !usesGf3044Tuning,
+      gf3044RoadForces: usesGf3044Tuning,
       supportDimensions: usesGf3044Tuning && kartId === "cotton6"
         ? COTTON6_SUPPORT_DIMENSIONS
         : undefined,

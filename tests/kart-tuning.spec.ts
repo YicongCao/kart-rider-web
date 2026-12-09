@@ -13,6 +13,7 @@ import {
   SPEED_CHANNELS,
   type SpeedChannelId,
 } from "../src/game/kart-tuning";
+import { quatFromYawRoll } from "../src/game/original-kinematics";
 import { trackSurface } from "../src/game/track-surface";
 import {
   DEFAULT_TUNING,
@@ -357,6 +358,55 @@ test("cotton6 applies TransAccelFactor only to N2O while mini-boost uses regular
   drive(srNitro, 1000, { throttle: 1 });
   drive(c1Nitro, 1000, { throttle: 1 });
   expect(srNitro.state.speed * 3.6).toBeGreaterThan(c1Nitro.state.speed * 3.6 + 15);
+});
+
+test("GF3044 throttle, coast, and brake use the ordinary-road force selection", () => {
+  for (const kartId of ["cotton1", "cotton6"]) {
+    const { tuning } = resolveKartTuning("cn-s7", kartId, loadKartMeta(kartId));
+    const speed = 30;
+    const dt = FIXED_STEP_SECONDS;
+    const coast = new KartVehicle({ speed, tuning });
+    const throttle = new KartVehicle({ speed, tuning });
+    const brake = new KartVehicle({ speed, tuning });
+    const drag = (tuning.airFriction + speed * tuning.dragFactor) * speed;
+    const coastSpeed = speed - drag * dt / tuning.mass;
+    expect(coast.step(dt).speed).toBeCloseTo(coastSpeed, 10);
+    expect(throttle.step(dt, { throttle: 1, brake: 1 }).speed)
+      .toBeCloseTo(coastSpeed + tuning.forwardAccel * dt / tuning.mass, 10);
+    expect(brake.step(dt, { brake: 1 }).speed)
+      .toBeCloseTo(coastSpeed - tuning.gripBrake * dt / tuning.mass, 10);
+
+    const sideways = new KartVehicle({ tuning });
+    const sidewaysBrake = new KartVehicle({ tuning });
+    const snapshot = { ...sideways.physicsSnapshot, velocity: { x: 24, y: 0, z: 18 } };
+    sideways.restorePhysicsSnapshot(snapshot);
+    sidewaysBrake.restorePhysicsSnapshot(snapshot);
+    sideways.step(dt);
+    sidewaysBrake.step(dt, { brake: 1 });
+    const alongTravel = tuning.slipBrake * dt / tuning.mass;
+    expect(sideways.physicsSnapshot.velocity.x - sidewaysBrake.physicsSnapshot.velocity.x)
+      .toBeCloseTo(0.8 * alongTravel, 10);
+    expect(sideways.physicsSnapshot.velocity.z - sidewaysBrake.physicsSnapshot.velocity.z)
+      .toBeCloseTo(0.6 * alongTravel, 10);
+
+    const reverse = new KartVehicle({ tuning });
+    expect(reverse.step(0.18, { brake: 1 }).speed).toBe(0);
+    expect(reverse.step(0.06, { brake: 1 }).speed).toBeLessThan(-0.5);
+  }
+});
+
+test("GF3044 automatic slip uses speed projected into the chassis plane", () => {
+  const { tuning } = resolveKartTuning("cn-s7", "cotton6", loadKartMeta("cotton6"));
+  const kart = new KartVehicle({ tuning });
+  const roll = quatFromYawRoll(0, Math.PI / 3);
+  const pose = { ...kart.physicsSnapshot, orientation: roll };
+
+  // Both have enough horizontal world speed, but the 60-degree roll halves
+  // the lateral component seen by the tires.
+  kart.restorePhysicsSnapshot({ ...pose, velocity: { x: 20, y: 0, z: 3 } });
+  expect(kart.step(FIXED_STEP_SECONDS).driftPhase).toBe("none");
+  kart.restorePhysicsSnapshot({ ...pose, velocity: { x: 32, y: 0, z: 3 } });
+  expect(kart.step(FIXED_STEP_SECONDS).driftPhase).toBe("active");
 });
 
 test("same-input village straight, first right bend, and reverse second bend produce deterministic replay numbers", async () => {
