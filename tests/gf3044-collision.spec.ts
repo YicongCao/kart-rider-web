@@ -177,10 +177,10 @@ test("MASK clips reject concave, self-crossing and degenerate boundaries", async
 
 // Use the real loader so each primitive becomes a distinct Three.js Mesh with
 // the same glTF mesh index. Only the in-memory buffer transport is substituted.
-async function groundMesh(offsets: number[]) {
+async function groundMesh(offsets: number[], extras?: unknown) {
   const vertices = offsets.map(x => new Float32Array([x,0,0, x+1,0,0, x,0,1]));
   const document = {
-    asset: { version: "2.0" }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }],
+    asset: { version: "2.0" }, extras, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }],
     buffers: [{ byteLength: vertices.length * 36 }],
     bufferViews: offsets.map((_, i) => ({ buffer: 0, byteOffset: i*36, byteLength: 36 })),
     accessors: offsets.map((x, i) => ({ bufferView: i, componentType: 5126, count: 3,
@@ -194,6 +194,56 @@ async function groundMesh(offsets: number[]) {
     loadBufferView: async i => vertices[i].buffer,
   })).parseAsync(JSON.stringify(document), "");
 }
+
+const embeddedReset = { first: 0, count: 3, kind: "reset" as const, node: 1, source: "road:1" };
+
+test("glTF root collision extras apply resets and MASK clips", async () => {
+  const reset = await groundMesh([0], { gf3044Collision: { 0: [embeddedReset] } });
+  const collision = new TrackCollision(reset, "native-deck");
+  expect(collision.groundHeight(.2, 0, .2)).toBeNull();
+  expect(collision.sweepGround(.2, 1, .2, .2, -1, .2)).toBeNull();
+
+  const ground = { ...embeddedReset, kind: "ground", clips: [[0,0,.5,0,0,.5]] };
+  const clipped = await groundMesh([0], { gf3044Collision: { 0: [ground] } });
+  const deck = new TrackCollision(clipped, "native-deck");
+  expect(deck.groundHeight(.2, 0, .2)).toBe(0);
+  expect(deck.groundHeight(.75, 0, .1)).toBeNull();
+
+  delete clipped.parser.json.meshes[0].extras.roadRanges;
+  expect(() => new TrackCollision(clipped, "native-deck")).toThrow("赛道缺少碰撞网格 native-deck");
+});
+
+test("glTF root collision extras are optional and lower priority than existing inputs", async () => {
+  for (const extras of [undefined, null, [], { unrelated: 1 }, { gf3044Collision: {} }]) {
+    const gltf = await groundMesh([0], extras);
+    expect(new TrackCollision(gltf, "native-deck").groundHeight(.2, 0, .2)).toBe(0);
+  }
+  const gltf = await groundMesh([0], { gf3044Collision: null });
+  expect(new TrackCollision(gltf, "native-deck", {}).groundHeight(.2, 0, .2)).toBe(0);
+  expect(() => new TrackCollision(gltf, "village_I01")).toThrow("Unmatched collision mesh village_I01/10");
+  expect(() => new TrackCollision(gltf, "village", { 0: [embeddedReset] })).not.toThrow();
+});
+
+test("glTF root collision extras reject malformed supplements through the same range checks", async () => {
+  const invalid: [unknown, string][] = [
+    ...[null, [], "collision", 1, true].map(value => [value, "Invalid collision supplement"] as [unknown, string]),
+    [{ 0: [] }, "Invalid collision rows"],
+    [{ 0: {} }, "Invalid collision rows"],
+    [{ 0: [null] }, "Invalid collision range"],
+    [{ 0: [{ first: 0, count: 3 }] }, "Invalid collision range"],
+    [{ 0: [{ ...embeddedReset, count: undefined }] }, "Invalid collision range"],
+    [{ 0: [{ ...embeddedReset, first: 3 }] }, "Invalid collision range"],
+    [{ 0: [{ ...embeddedReset, kind: "trigger" }] }, "Invalid collision range"],
+    [{ 0: [{ ...embeddedReset, kind: "ground" }] }, "Missing single-face MASK clips"],
+    [{ 0: [{ ...embeddedReset, kind: "ground", clips: [[0,0,0,1,1,0]] }] }, "Invalid MASK polygon boundary"],
+    [{ 0: [{ ...embeddedReset, clips: [[0,0,1,0,0,1]] }] }, "Unexpected collision clips"],
+    [{ 1: [embeddedReset] }, "Unmatched collision mesh"],
+  ];
+  for (const [gf3044Collision, message] of invalid) {
+    const gltf = await groundMesh([0], { gf3044Collision });
+    expect(() => new TrackCollision(gltf, "native-deck")).toThrow(message);
+  }
+});
 
 test("mesh-only supplements reject multiple primitives before applying any range", async () => {
   const gltf = await groundMesh([0, 4]);
@@ -256,6 +306,40 @@ test("explicit material references must resolve; omission uses the glTF default"
   expect(() => new TrackCollision(gltf, "deck", rows)).toThrow("deck/0 material 0");
   delete primitive.material;
   expect(new TrackCollision(gltf, "deck", rows).groundHeight(.2, 0, .2)).toBe(0);
+});
+
+test("castle_R02 ramp overlay #901 climbs above #943 within step ceiling and #894 supports bridge", async () => {
+  const { collision } = await loadTrackUncached("castle_R02");
+  // Finite step ceiling picks the authored #901 ramp rising over the flat #943 deck.
+  const rampY = collision.groundHeight(765, 63.916, -533.1, 63.916 + 0.65);
+  expect(rampY).not.toBeNull();
+  expect(rampY!).toBeCloseTo(64.15, 2);
+  // Lowering ceiling below the ramp keeps the flat terrace below without leaking overhead decks.
+  expect(collision.groundHeight(765, 63.916, -533.1, 64.0)).toBeCloseTo(63.916, 2);
+  // #894 bridge proxy supports the lower crossing.
+  const bridgeY = collision.groundHeight(615, 49.5, -533.1, 50.2);
+  expect(bridgeY).not.toBeNull();
+  expect(bridgeY!).toBeGreaterThan(48.5);
+  expect(bridgeY!).toBeLessThan(50.2);
+  // Only castle_R02's explicit #901 ramp proxy activates overlay behavior.
+  expect((collision as unknown as { hasOverlay: boolean }).hasOverlay).toBe(true);
+  // village_R14 embedded supplement also constructs cleanly without overlay enabled.
+  const r14 = await loadTrackUncached("village_R14");
+  expect(r14.collision.groundHeight(735.67, 117.33, -850.25, 118.0)).toBeCloseTo(117.39, 1);
+  expect((r14.collision as unknown as { hasOverlay: boolean }).hasOverlay).toBe(false);
+  // Existing 180-track ground+clips course (village_I04 COL-011) must not activate overlay behavior.
+  const canal = await loadTrackUncached("village_I04");
+  expect((canal.collision as unknown as { hasOverlay: boolean }).hasOverlay).toBe(false);
+  // Reject overlay flag on non-ground or non-MASK supplement ranges.
+  const opaque = await groundMesh([0]);
+  opaque.parser.json.meshes[0].primitives[0].material = 0;
+  expect(() => new TrackCollision(opaque, "opaque-overlay", {
+    0: [{ first: 0, count: 3, kind: "ground", node: 1, source: "fixture", overlay: true }],
+  })).toThrow("Invalid collision range opaque-overlay/0/0");
+  const maskedWall = await groundMesh([0]);
+  expect(() => new TrackCollision(maskedWall, "wall-overlay", {
+    0: [{ first: 0, count: 3, kind: "wall", node: 1, source: "fixture", clips: [[0,0,.5,0,0,.5]], overlay: true }],
+  })).toThrow("Invalid collision range wall-overlay/0/0");
 });
 
 test("all published supplements construct against their actual scene meshes", async () => {

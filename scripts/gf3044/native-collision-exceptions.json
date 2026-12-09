@@ -1,0 +1,29 @@
+{
+  "castle_R02": [
+    {
+      "issue": "road:71",
+      "node": 894,
+      "texture": "transparency",
+      "road": true,
+      "propertyId": 71,
+      "alphaMode": "MASK",
+      "collisionProxy": true,
+      "kind": "ground",
+      "xz": [546.3, -553.0, 684.2, -517.1],
+      "minY": 48.5
+    },
+    {
+      "issue": "road:71",
+      "node": 901,
+      "texture": "transparency",
+      "road": true,
+      "propertyId": 71,
+      "alphaMode": "MASK",
+      "collisionProxy": true,
+      "overlay": true,
+      "kind": "ground",
+      "xz": [677.9, -542.2, 767.8, -523.7],
+      "minY": 61.3
+    }
+  ]
+}

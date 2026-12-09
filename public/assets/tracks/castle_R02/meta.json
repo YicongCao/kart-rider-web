@@ -1,0 +1,31 @@
+{
+  "card": "tracks/castle_R02/card.png",
+  "thumb": "tracks/castle_R02/thumb.png",
+  "minimap": "tracks/castle_R02/minimap.png",
+  "music": "tracks/castle_R02/music.ogg",
+  "scene": "tracks/castle_R02/track.gltf",
+  "sky": "tracks/castle_R02/sky.gltf",
+  "id": "castle_R02",
+  "theme": "城堡",
+  "name": "大城堡 悠闲的下午",
+  "difficulty": 2,
+  "accent": "#abedda",
+  "skyColor": "#abedda",
+  "fogColor": "#abedda",
+  "halfWidth": 28.0,
+  "minimapProjection": {
+    "centerX": 543.3001708984375,
+    "centerY": 499.04449462890625,
+    "scale": 0.30000001192092896
+  },
+  "sourceId": "castle_R02",
+  "laps": 2,
+  "route": "tracks/castle_R02/route.json",
+  "length": 2819.42,
+  "start": [
+    267.8204,
+    35.454,
+    -552.635
+  ],
+  "startYaw": 3.14155
+}

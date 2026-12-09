@@ -68,6 +68,17 @@ npm test -- tests/gf3044-collision.spec.ts
 node scripts/audit-gf3044-collision.mjs http://127.0.0.1:5173/
 ```
 
+`export_collision.py` 重建清单中旧 RHO 赛道的共用索引。有闭环的原生 RHO5 赛道由
+`export_native_tracks.py` 使用同一构建器，将非空补充索引写入各自 `track.gltf` 的根
+`extras.gf3044Collision`。运行时将这个可选对象作为补充索引的最后一级来源，并按相同规则校验网格、区间和裁剪。
+
+原生 RHO5 可从有效纹理实例的空 `<road/>` 或 `road.surface=bcharge` 补充静态地面。
+构建器按原三角面的法线选择地面区间，排除源 `AlphaProperty` 开启混合或 glTF 材质启用
+透明的片段。`bcharge` 仅提供地面接触。复位面、起跑区网格和已审核的墙面沿用各自的规则。
+`native-collision-exceptions.json` 单独记录城堡 `castle_R02` 的 `Object95@s0`（#894）与 `Object274361558@s0`（#901）。
+两个节点共用纹理属性树 #71（空 `<road/>`、全透明 `transparency` MASK 纹理），分别对应沿路线布置的下层桥面代理与前后坡面代理。构建器通过材质、
+纹理 alpha 和源属性校验后，以完整原三角形的权重写入两个节点的地面裁剪区间，其中 `#901` 显式标记 `overlay: true`，运行时仅对带该标记的地面代理在有限步高上限内启用上覆优先，不影响旧 184 图及未标记路面。
+
 下文的原型实验和“现有 Web”记录均为接入前基线。
 
 ## 归档边界与负证据

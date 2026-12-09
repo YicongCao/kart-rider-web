@@ -9,21 +9,12 @@ from hashlib import sha256
 from pathlib import Path
 import io
 import json
-import os
 import re
-import tempfile
 import numpy as np
 from PIL import Image
 import kt_s1_parse as s
+from sources import write_blob
 from track_data import metadata
-
-
-def write_blob(path, data):
-    if not path.exists():
-        path.parent.mkdir(exist_ok=True, parents=True)
-        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
-            f.write(data)
-        os.replace(f.name, path)
 
 
 @lru_cache(maxsize=64)
@@ -144,7 +135,7 @@ def collect_parts(root, src, base, *, trace=None):
     return groups, stats
 
 
-def convert(src, out, base, roots, shared):
+def convert(src, out, base, roots, shared, *, texture_source=None):
     rd = s.Reader(src.read_bytes()); graph = s.Graph(); graph.PARSERS = s.TRACK_PARSERS
     root = graph.read_object(rd)['value']
     if rd.pos != len(rd.data):
@@ -167,7 +158,11 @@ def convert(src, out, base, roots, shared):
         if mode in (0,1): material['extensions']={'KHR_materials_unlit':{}}
         if mode==2: pbr['baseColorFactor']=[((diffuse>>shift)&255)/255 for shift in (16,8,0,24)]
         if tex:
-            key=tex.casefold(); path=next((idx[k] for idx in indexes for k in (key,key.replace(' ','_'),key.replace(' ',''),key.replace('-','_')) if k in idx),None)
+            key = tex.casefold()
+            keys = (key, key.replace(' ', '_'), key.replace(' ', ''), key.replace('-', '_'))
+            path = next((idx[k] for idx in indexes for k in keys if k in idx), None)
+            if path is None and texture_source is not None:
+                path = texture_source(keys)
             if path:
                 name=texture_file(path,shared)
                 if name not in textures:

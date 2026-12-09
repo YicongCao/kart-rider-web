@@ -1,4 +1,4 @@
-"""Build the reviewed GF3044 static triangle index from the race catalog and original scenes."""
+"""Rebuild the shared GF3044 static triangle index for legacy RHO courses."""
 import argparse
 from collections import Counter, defaultdict
 import json
@@ -10,6 +10,8 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+EXCEPTIONS_PATH = HERE/'collision-exceptions.json'
+NATIVE_EXCEPTIONS_PATH = HERE/'native-collision-exceptions.json'
 sys.path.insert(0, str(HERE))
 from collision_evidence import accessor, export, properties
 from collision_alpha import clipped_polygons, texture_alpha, texture_rectangles
@@ -30,6 +32,20 @@ def static_path(path):
         if any(p['name'] in {'object', 'ob', 'press', 'inv', 'effect'} for p in properties(n['additionalProperty'])):
             return False
     return True
+
+
+def alpha_blended(path):
+    for node in reversed(path):
+        for slot in reversed(node['slots']):
+            if slot and slot['value'].get('className') == 'AlphaProperty':
+                return bool(slot['value']['blendEnable'])
+    return False
+
+
+def authored_ground(roads):
+    return any(not (road['children'] or road['text'].strip()) and
+               all(a['name'] == 'surface' and a['value'].strip().casefold() == 'bcharge'
+                   for a in road['attributes']) for road in roads)
 
 
 def nearest_grid_seed(triangles, grid, first_indices):
@@ -69,7 +85,7 @@ def connected_faces(triangles, seed):
     return admitted
 
 
-def build_course(track, source, folder, exceptions, stats):
+def build_course(track, source, folder, exceptions, stats, *, source_format='rho'):
     grid = json.loads((folder/'route.json').read_bytes())['points'][0]['p']
     reviewed = {e['node']: e for e in exceptions}
     used = set()
@@ -96,13 +112,14 @@ def build_course(track, source, folder, exceptions, stats):
         surface = {a['value'].strip().casefold() for r in roads for a in r['attributes'] if a['name'] == 'surface'}
         reset = bool(surface & RESET)
         tex = row['texture']
-        if not (manual or reset or tex in SOLID_TEXTURES | GRID_TEXTURES):
-            return
+        opaque = material.get('alphaMode', 'OPAQUE') == 'OPAQUE'
+        legacy_material = opaque and not surface and tex in SOLID_TEXTURES | GRID_TEXTURES
+        if not (manual or reset or legacy_material):
+            # Source blending can be flattened to OPAQUE by the scene exporter.
+            if (source_format != 'rho5' or not opaque or surface - {'bcharge'} or
+                    not authored_ground(roads) or alpha_blended(path)):
+                return
         if not reset and (belongs_to_movable or not static_path(path)):
-            return
-        # Reset is an exclusion even for water/transparent art. Only explicitly
-        # reviewed static meshes can opt a masked texture into the solid index.
-        if not (reset or manual) and (surface or material.get('alphaMode', 'OPAQUE') != 'OPAQUE'):
             return
         points = pos[ix].astype(np.float64).reshape(-1, 3, 3)[:, :, [0, 2, 1]]
         points[:, :, 2] *= -1
@@ -117,10 +134,15 @@ def build_course(track, source, folder, exceptions, stats):
                 used.add(node)
             emit(row, 'reset', valid, f"road:{row['propertyId']}")
             return
+        proxy = manual and manual.get('collisionProxy', False)
         if manual:
             if (tex != manual['texture'] or bool(roads) != manual.get('road', False) or surface or
                     material.get('alphaMode', 'OPAQUE') != manual.get('alphaMode', 'OPAQUE')):
                 raise ValueError(f'{track} source changed for {manual}')
+            if proxy and (source_format != 'rho5' or manual.get('kind') != 'ground' or
+                          material.get('alphaMode') != 'MASK' or row['propertyId'] != manual['propertyId'] or
+                          not authored_ground(roads) or alpha_blended(path)):
+                raise ValueError(f'{track} #{node}: source changed for collision proxy')
             # Bounds only select complete original faces, with tolerance for the
             # audit's one-decimal coordinates. The bounds never become geometry.
             x0,z0,x1,z1 = manual['xz']
@@ -131,7 +153,7 @@ def build_course(track, source, folder, exceptions, stats):
             masks = {'ground': valid & inside & floor, 'wall': valid & inside & ~floor}
             if 'kind' in manual:
                 masks = {manual['kind']: masks[manual['kind']]}
-        elif tex in GRID_TEXTURES:
+        elif legacy_material and tex in GRID_TEXTURES:
             eligible = valid & floor
             triangles = points[eligible]
             first_indices = row['firstIndex'] + 3 * np.flatnonzero(eligible)
@@ -143,7 +165,9 @@ def build_course(track, source, folder, exceptions, stats):
                     grid_candidate = key, row, eligible, triangles, seed
             return
         else:
-            masks = {'ground': valid & floor, 'wall': valid & ~floor}
+            masks = {'ground': valid & floor}
+            if legacy_material:
+                masks['wall'] = valid & ~floor
         if manual and manual.get('alphaMode') == 'MASK':
             # Never fall back to the full render plane for an unsupported material.
             pbr = material['pbrMetallicRoughness']
@@ -157,9 +181,13 @@ def build_course(track, source, folder, exceptions, stats):
             uri = gl['images'][texture['source']]['uri']
             texture_dir = folder.parent/'textures'
             fully_opaque = manual.get('fullyOpaque', False)
+            cutoff = material.get('alphaCutoff', .5)
             if fully_opaque and not np.all(texture_alpha(texture_dir, uri) == 255):
                 raise ValueError(f'{track} #{node}: expected fully opaque alpha for {uri}')
-            rects = () if fully_opaque else texture_rectangles(texture_dir, uri, material.get('alphaCutoff', .5))
+            if proxy and (cutoff <= 0 or not np.all(texture_alpha(texture_dir, uri) == 0)):
+                raise ValueError(f'{track} #{node}: expected fully transparent alpha for collision proxy {uri}')
+            full_faces = fully_opaque or proxy
+            rects = () if full_faces else texture_rectangles(texture_dir, uri, cutoff)
             uv_id = prim['attributes'].get('TEXCOORD_0')
             location = f"{track} / mesh {row['mesh']} / node {node}"
             try:
@@ -177,12 +205,17 @@ def build_course(track, source, folder, exceptions, stats):
                     if not np.isfinite(uv[face]).all():
                         raise ValueError(f'{location} / first {first} / TEXCOORD_0 accessor {uv_id}: non-finite UV')
                     try:
-                        polygons = [[0, 0, 1, 0, 0, 1]] if fully_opaque else clipped_polygons(uv[face], rects)
+                        polygons = [[0, 0, 1, 0, 0, 1]] if full_faces else clipped_polygons(uv[face], rects)
                     except ValueError as exc:
                         raise ValueError(f'{location} / first {first} / TEXCOORD_0 accessor {uv_id}: {exc}') from exc
                     if polygons:
-                        meshes[row['mesh']].append(dict(first=first, count=3,
-                            kind=kind, node=node, source=manual['issue'], clips=polygons))
+                        entry = dict(first=first, count=3,
+                            kind=kind, node=node, source=manual['issue'], clips=polygons)
+                        if manual.get('overlay', False):
+                            if not proxy or kind != 'ground':
+                                raise ValueError(f'{track} #{node}: overlay requires a ground collision proxy')
+                            entry['overlay'] = True
+                        meshes[row['mesh']].append(entry)
                         used.add(node)
             return
         for kind, mask in masks.items():
@@ -210,17 +243,18 @@ def main():
     parser.add_argument('--output', type=Path, default=ROOT/'src/game/collision-mesh-ranges.json')
     args = parser.parse_args()
     tracks = json.loads((ROOT/'docs/track-export/manifest.json').read_bytes())['tracks']
-    exceptions = json.loads((HERE/'collision-exceptions.json').read_bytes())
+    other_sources = {track for track, row in tracks.items() if row.get('sourceFormat', 'rho') != 'rho'}
+    exceptions = json.loads(EXCEPTIONS_PATH.read_bytes())
     result = {}
     stats = dict(roadParts=0, roadTriangles=0, movables=Counter())
     for track, row in sorted(tracks.items()):
-        if row['status'] != 'exported':
+        if track in other_sources or row['status'] != 'exported':
             continue
         source = args.unpacked/('track_'+row['source'])/'track.1s'
         meshes = build_course(track, source, ROOT/'public/assets/tracks'/track, exceptions.get(track, []), stats)
         if meshes:
             result[track] = meshes
-    if exceptions.keys() - result.keys():
+    if exceptions.keys() - other_sources - result.keys():
         raise ValueError('audit references an unpublished course')
     # One line per mesh, so changes to unrelated tracks remain easy to review.
     lines = []

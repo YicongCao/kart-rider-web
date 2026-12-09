@@ -66,6 +66,35 @@ node scripts/audit-tracks.mjs
 
 可用 `--ids factory_R01 jurassic_R01` 增量处理单图，`--prepare-only` 只解包，`--scenes-only` 只准备场景缓存。源码、主题贴图库或解析规则变化时重新验证缓存。已变更的源包需使用新的缓存目录。原四图不重导。
 
+### 本地 RHO5 输入
+
+使用包含 NumPy 和 Pillow 的 Python 3.10+ 解释器运行 `export_native_tracks.py`。
+`--archives` 指向四个编号赛道包所在目录。贴图按场景目录、配置指定主题、
+逻辑 ID 主题和公共主题查找，并在有 `theme_00000.rho5` 时按需缓存其中引用的
+图件。`--sound-data` 可指向单独提供 `sound_bgm_*.rho` 的目录，默认使用归档目录。
+
+```sh
+python3 -B scripts/gf3044/export_native_tracks.py \
+  --archives /path/to/local-rho5 \
+  --sound-data /path/to/local-sound \
+  --cache /path/to/isolated-cache \
+  --assets /path/to/stage/public/assets \
+  --ids example_R01
+node scripts/audit-tracks.mjs /path/to/stage/public/assets
+```
+
+`--ids` 接收逻辑 ID。`track@zz.bml` 的 `folder` 决定场景目录并写为 `sourceId`，
+原生 `laps` 随赛道元数据保留。目录为 `public/assets` 时沿用同项目的
+`docs/track-export/manifest.json`。独立资产目录使用目录内的 `manifest.json`。
+
+省略 `--ids` 时处理所有可写入的有名条目。新入口保护既有目录、旧四图别名和
+既有清单行。成功的 RHO5 条目可重复发布。转换失败会返回非零状态。已成功的条目
+会保留上次产物，并记录 `lastFailure`。独立终点等未建立闭环或列入
+`scripts/gf3044/native-assets-only.json` 的未收口条目按 `assets_only`
+记录，不进入计时赛菜单也不生成 `route.json`。旧 RHO 输入继续使用 `export_tracks.py --data`。
+
+首批原生 RHO5 三图交付状态：`castle_R02`（大城堡 悠闲的下午，2 圈，含 `#894`/`#901` 透明地面代理）与 `village_R14`（城镇 高架，2 圈，全段沿原生 `<road/>` 铺装路面完赛）已发布为可竞速计时赛赛道并在各自 `track.gltf` 根 `extras.gf3044Collision` 嵌入补充碰撞；`village_I15`（城镇 交通高峰）因 `s≈1152` 处 `#301` 单面透明竖面横贯 `RoadObj002_rail` 高速轨/`BS2.0` 出口且尚缺原版机制依据，按 `assets_only` 交付视觉与音频资产。
+
 ## 比赛画面素材审查
 
 GF3044 国服实机帧、车参、HUD 资源条目与 Web 接入范围见[国服计时赛 HUD](ui/gf3044-race-hud.md)。

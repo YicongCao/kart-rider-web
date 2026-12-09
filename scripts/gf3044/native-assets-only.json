@@ -1,0 +1,6 @@
+{
+  "village_I15": {
+    "status": "unverified_native_course",
+    "reason": "s≈1152（z=-1014.71）处 RoadObj076@s5（#301，transparency/MASK 单面竖面 face 2631/2637，法线 +Z）横贯 RoadObj002_rail（rail=\"highSpeed\"/\"kazamaspeed01\"、#598 surface=\"BS2.0\"）出口全宽 30 m；绕行右侧跌落至 y≈62.74 并漏 17/18/19/0 四门，单面墙/高速轨/BS2.0 机制尚缺原版实机与二进制依据，暂按仅资产保留。"
+  }
+}

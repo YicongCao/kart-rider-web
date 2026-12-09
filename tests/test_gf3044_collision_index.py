@@ -19,7 +19,8 @@ from collision_evidence import accessor
 class RuntimeCollisionIndexTest(unittest.TestCase):
     def test_catalog_coverage_and_disjoint_source_triangles(self):
         catalog = json.loads((ROOT / 'docs/track-export/manifest.json').read_bytes())['tracks']
-        exported = {key for key, row in catalog.items() if row['status'] == 'exported'}
+        exported = {key for key, row in catalog.items()
+                    if row['status'] == 'exported' and row.get('sourceFormat', 'rho') == 'rho'}
         index = json.loads((ROOT / 'src/game/collision-mesh-ranges.json').read_bytes())
         manual = json.loads((ROOT / 'scripts/gf3044/collision-exceptions.json').read_bytes())
         # Independent review counts are in original faces, including for clipped MASK faces.
@@ -58,7 +59,8 @@ class RuntimeCollisionIndexTest(unittest.TestCase):
                             self.assertRegex(row['source'], r'^road:\d+$')
                 self.assertEqual(tuple(counts[k] for k in ('ground', 'wall', 'reset')), expected[track])
         self.assertEqual(dict(used), {t: {(e['issue'], e['node'], e['texture']) for e in entries}
-                                      for t, entries in manual.items()})
+                                      for t, entries in manual.items()
+                                      if catalog.get(t, {}).get('sourceFormat', 'rho') == 'rho'})
 
     def test_no_reset_face_is_reintroduced_by_another_mesh(self):
         index = json.loads((ROOT / 'src/game/collision-mesh-ranges.json').read_bytes())
@@ -178,3 +180,30 @@ class RuntimeCollisionIndexTest(unittest.TestCase):
                         self.assertGreaterEqual(alpha[y0:y1+1, x0:x1+1].min(), mat['alphaCutoff'] * 255)
                         polygons[track, row['node']] += 1
         self.assertEqual(polygons, {('moonhill_I02', 656): 744, ('wkc_R01', 1850): 124, ('village_I04', 148): 32})
+
+    def test_overlay_flag_is_absent_from_legacy_index_and_scoped_to_castle_ramp(self):
+        index = json.loads((ROOT / 'src/game/collision-mesh-ranges.json').read_bytes())
+        legacy_overlays = [
+            (track, mesh_id, row['node'])
+            for track, meshes in index.items()
+            for mesh_id, rows in meshes.items()
+            for row in rows
+            if row.get('overlay')
+        ]
+        self.assertEqual(legacy_overlays, [])
+
+        castle = json.loads((ROOT / 'public/assets/tracks/castle_R02/track.gltf').read_bytes())
+        castle_rows = [row for rows in castle['extras']['gf3044Collision'].values() for row in rows]
+        self.assertEqual(
+            Counter(row['node'] for row in castle_rows if row.get('overlay')),
+            Counter({901: 6}),
+        )
+        self.assertTrue(any(row['node'] == 894 and not row.get('overlay') for row in castle_rows))
+
+        r14 = json.loads((ROOT / 'public/assets/tracks/village_R14/track.gltf').read_bytes())
+        r14_rows = [row for rows in r14['extras']['gf3044Collision'].values() for row in rows]
+        self.assertFalse(any(row.get('overlay') for row in r14_rows))
+
+        i15 = json.loads((ROOT / 'public/assets/tracks/village_I15/track.gltf').read_bytes())
+        self.assertNotIn('gf3044Collision', i15.get('extras', {}))
+        self.assertFalse((ROOT / 'public/assets/tracks/village_I15/route.json').exists())

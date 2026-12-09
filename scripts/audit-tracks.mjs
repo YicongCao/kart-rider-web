@@ -1,7 +1,7 @@
 // node scripts/audit-tracks.mjs [path/to/assets] — audit the catalog actually used by the game.
 import assert from 'node:assert/strict';
 import { closeSync, existsSync, fstatSync, openSync, readFileSync, readSync, realpathSync, statSync } from 'node:fs';
-import { dirname, join, resolve, sep } from 'node:path';
+import { basename, dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = realpathSync(process.argv[2] ?? fileURLToPath(new URL('../public/assets', import.meta.url)));
@@ -176,7 +176,9 @@ for (const t of tracks) {
     passed++;
   } catch (e) { console.error(`FAIL ${t.id}: ${e.message}`); }
 }
-const manifestPath = resolve(root,'../../docs/track-export/manifest.json');
+const standaloneManifest = join(root,'manifest.json');
+const manifestPath = basename(dirname(root)) !== 'public' && existsSync(standaloneManifest)
+  ? standaloneManifest : resolve(root,'../../docs/track-export/manifest.json');
 let visual = 0, visualPassed = 0, missing = 0;
 if (existsSync(manifestPath)) {
   for (const [id,entry] of Object.entries(json(manifestPath).tracks)) {

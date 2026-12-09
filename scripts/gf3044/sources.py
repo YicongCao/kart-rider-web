@@ -1,13 +1,24 @@
 """Read a GF3044 Data directory without modifying the installation."""
 import hashlib
+import os
 import re
 import struct
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 from rho_extract import RhoArchive
 
 LEGACY = {'village_R01': 'village', 'forest_R02': 'forest', 'desert_R01': 'desert', 'ice_R01': 'ice'}
+
+
+def write_blob(path, data):
+    """Install an immutable cache file after its bytes are complete."""
+    if path.exists():
+        return
+    path.parent.mkdir(exist_ok=True, parents=True)
+    with NamedTemporaryFile(dir=path.parent, delete=False) as output:
+        output.write(data)
+    os.replace(output.name, path)
 
 
 def unpack(data, cache, stem):
@@ -43,7 +54,10 @@ def unpack(data, cache, stem):
 
 
 def track_table(path):
-    data = path.read_bytes()
+    return parse_track_table(path.read_bytes(), path.name)
+
+
+def parse_track_table(data, name):
     pos = 0
 
     def word():
@@ -74,7 +88,7 @@ def track_table(path):
 
     node()
     if pos != len(data):
-        raise ValueError(f'{path.name}: trailing bytes')
+        raise ValueError(f'{name}: trailing bytes')
     return rows
 
 

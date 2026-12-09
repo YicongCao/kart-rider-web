@@ -1,0 +1,6036 @@
+{
+  "archives": {
+    "track_00000.rho5": {
+      "bytes": 29228032,
+      "sha256": "32bdcf44217b1c013fc8e52e0ac1a4da24302ed1c38a7e1b2fa814ae238bd7d5",
+      "entries": 2171
+    },
+    "track_00001.rho5": {
+      "bytes": 324622336,
+      "sha256": "344acb9f1d7946dd8e42ce7184be60256dcde240d3972c07bfec9916b827e0c7",
+      "entries": 2654
+    },
+    "track_00002.rho5": {
+      "bytes": 294711296,
+      "sha256": "991de13fb112e12c83ff0cdb2336dba24f2dcfa7ecf5715b4027c70e312225e9",
+      "entries": 1969
+    },
+    "track_00003.rho5": {
+      "bytes": 57268224,
+      "sha256": "a87d42e5abc2687b63aaa847157d0bdea1cf59f058141955408d82c579ad9a61",
+      "entries": 374
+    }
+  },
+  "inventoryVerified": true,
+  "tables": {
+    "track@zz.bml": {
+      "archive": "track_00000.rho5",
+      "path": "track/common/track@zz.bml",
+      "bytes": 82296,
+      "md5": "7f8bb5e8ce031a29907fe19073b11e04",
+      "sha256": "d7e955bd2a2dcca2a97cfee3577bb5f4d5c4467c36bec99f70a230b994bd8616"
+    },
+    "trackLocale@cn.bml": {
+      "archive": "track_00000.rho5",
+      "path": "track/common/trackLocale@cn.bml",
+      "bytes": 67350,
+      "md5": "d63956aba2f5d9ae6d1a36d379c106cb",
+      "sha256": "c2cedebe540f0c6b700d368958a5f284e9a5a42b425736826ff40297811a6a4c"
+    }
+  },
+  "existingAssets": 221,
+  "namedNativeIds": 345,
+  "statusCounts": {
+    "blocked": 18,
+    "scene_checked": 80,
+    "source_issue": 21,
+    "unsupported_mode": 5
+  },
+  "tracks": {
+    "abyss_I01": {
+      "sourceId": "abyss_I01",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/abyss_I01/track.1s",
+        "bytes": 4404147,
+        "md5": "59a8d6e9e643c5549a3b54ad67dfe9e4",
+        "objectCount": 9524,
+        "roadRecords": 33,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/abyss_I01/skydome.1s",
+        "bytes": 54074,
+        "md5": "d91109530fd30e3920916a8ec0f54564",
+        "objectCount": 134
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_I01/xt_trackCard.png",
+          "bytes": 187307,
+          "md5": "3ed4b3f57783fcc8a6885fbc16c50245"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_I01/xt_trackThumb.png",
+          "bytes": 52193,
+          "md5": "a3ca5e52f871959a0533a73764566659"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_I01/xt_minimap.png",
+          "bytes": 265229,
+          "md5": "9d8154e03a209970bfa6be111c938c31"
+        }
+      }
+    },
+    "abyss_I02": {
+      "sourceId": "abyss_I02",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/abyss_I02/track.1s",
+        "bytes": 3260909,
+        "md5": "4d2fcf57c7339420a9420f1d61eaa494",
+        "objectCount": 8250,
+        "roadRecords": 27,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/abyss_I02/skydome.1s",
+        "bytes": 54074,
+        "md5": "d91109530fd30e3920916a8ec0f54564",
+        "objectCount": 134
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_I02/xt_trackCard.png",
+          "bytes": 100698,
+          "md5": "f12e2a1aada80c6e441bb15e49525fea"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_I02/xt_trackThumb.png",
+          "bytes": 34209,
+          "md5": "11bbc8cc6bb49ed45e81aac5cc733b58"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_I02/xt_minimap.png",
+          "bytes": 9743,
+          "md5": "045a0bc66caad1097b23c6de50287895"
+        }
+      }
+    },
+    "abyss_I03": {
+      "sourceId": "abyss_I03",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/abyss_I03/track.1s",
+        "bytes": 2764494,
+        "md5": "77087b8a4f01623c907d56633ec8a4ba",
+        "objectCount": 5410,
+        "roadRecords": 36,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/abyss_I03/skydome.1s",
+        "bytes": 54074,
+        "md5": "d91109530fd30e3920916a8ec0f54564",
+        "objectCount": 134
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_I03/xt_trackCard.png",
+          "bytes": 113144,
+          "md5": "f3b0c96a3907be44fd57d1b7f50abc05"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_I03/xt_trackThumb.png",
+          "bytes": 31579,
+          "md5": "1c076ab41f19489f2749338bc37c74e2"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_I03/xt_minimap.png",
+          "bytes": 7343,
+          "md5": "9d84fc6d45ed71424580facf94666c7e"
+        }
+      }
+    },
+    "abyss_R01": {
+      "sourceId": "abyss_R01",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/abyss_R01/track.1s",
+        "bytes": 5835891,
+        "md5": "a4ac913d6f6901a4e013fe71fcda9a2a",
+        "objectCount": 11902,
+        "roadRecords": 70,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/abyss_R01/skydome.1s",
+        "bytes": 54074,
+        "md5": "d91109530fd30e3920916a8ec0f54564",
+        "objectCount": 134
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_R01/xt_trackCard.png",
+          "bytes": 113505,
+          "md5": "4ac3c2833cc0eaf7577f9b4b180f6a26"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_R01/xt_trackThumb.png",
+          "bytes": 33448,
+          "md5": "2b25143af27cf4dee9913ebcd8982fe5"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_R01/xt_minimap.png",
+          "bytes": 9638,
+          "md5": "6c8f1f7917e17608ee3c9fb893937c21"
+        }
+      }
+    },
+    "abyss_R02": {
+      "sourceId": "abyss_R02",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/abyss_R02/track.1s",
+        "bytes": 6412215,
+        "md5": "e5de702bee646f3e2f552b7b78ce8095",
+        "objectCount": 12014,
+        "roadRecords": 89,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/abyss_R02/skydome.1s",
+        "bytes": 54074,
+        "md5": "d91109530fd30e3920916a8ec0f54564",
+        "objectCount": 134
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_R02/xt_trackCard.png",
+          "bytes": 122919,
+          "md5": "ffb6c40b37a185c27d3e804726e65c5f"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_R02/xt_trackThumb.png",
+          "bytes": 57126,
+          "md5": "01f40fa7f1525a0660110d3217e85660"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_R02/xt_minimap.png",
+          "bytes": 10069,
+          "md5": "9c3a1f913836cf735fa03fa1aa47b858"
+        }
+      }
+    },
+    "abyss_R03": {
+      "sourceId": "abyss_R03",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/abyss_R03/track.1s",
+        "bytes": 6953779,
+        "md5": "977effd20a1e7a64359693e83c3a722e",
+        "objectCount": 14370,
+        "roadRecords": 29,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/abyss_R03/skydome.1s",
+        "bytes": 54074,
+        "md5": "d91109530fd30e3920916a8ec0f54564",
+        "objectCount": 134
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_R03/xt_trackCard.png",
+          "bytes": 96921,
+          "md5": "3c2c8ad387d83d5fb04eee948f9c9bec"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_R03/xt_trackThumb.png",
+          "bytes": 32087,
+          "md5": "dbe88d869ee162db62c36a7232cf2595"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_R03/xt_minimap.png",
+          "bytes": 10916,
+          "md5": "0a2a3c8dae463f6994d9588c18803624"
+        }
+      }
+    },
+    "abyss_R04": {
+      "sourceId": "abyss_R04",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/abyss_R04/track.1s",
+        "bytes": 4609106,
+        "md5": "3b32e1d921121e07d526ed6230d9a236",
+        "objectCount": 9085,
+        "roadRecords": 32,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/abyss_R04/skydome.1s",
+        "bytes": 54074,
+        "md5": "d91109530fd30e3920916a8ec0f54564",
+        "objectCount": 134
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_R04/xt_trackCard.png",
+          "bytes": 118274,
+          "md5": "edb2ad02b2b204580bcd002001f012ba"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_R04/xt_trackThumb.png",
+          "bytes": 36337,
+          "md5": "d99d6a3656dba4a8cff9fb7398413c97"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_R04/xt_minimap.png",
+          "bytes": 10061,
+          "md5": "01544d307b4f60ff97d07583e234ffc2"
+        }
+      }
+    },
+    "abyss_R05": {
+      "sourceId": "abyss_R05",
+      "gameType": "speed",
+      "laps": 6,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/abyss_R05/track.1s",
+        "bytes": 2621855,
+        "md5": "dbad515b43b9b3053a9654eb8f6e70ac",
+        "objectCount": 3093,
+        "roadRecords": 10,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/abyss_R05/skydome.1s",
+        "bytes": 54074,
+        "md5": "d91109530fd30e3920916a8ec0f54564",
+        "objectCount": 134
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_R05/xt_trackCard.png",
+          "bytes": 94168,
+          "md5": "cd8e392ee4d360d053d5540dfb609e38"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_R05/xt_trackThumb.png",
+          "bytes": 29695,
+          "md5": "8cb85203f2cfd4698e94cece9a80cf92"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/abyss_R05/xt_minimap.png",
+          "bytes": 265229,
+          "md5": "10074778cf5f7c156ad1581b378d5adb"
+        }
+      }
+    },
+    "camelot_I01": {
+      "sourceId": "camelot_I01",
+      "gameType": "item",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_I01/track.1s",
+        "bytes": 4777389,
+        "md5": "18b217668ff93fea0312aae52c48c19b",
+        "objectCount": 4599,
+        "roadRecords": 38,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_I01/skydome.1s",
+        "bytes": 20016,
+        "md5": "9a3688246396163e5dcf5569e0fff89e",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_I01/xt_trackCard.png",
+          "bytes": 95612,
+          "md5": "8b503e9eceac8e4df43a4488eec1bc2f"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_I01/xt_trackThumb.png",
+          "bytes": 32358,
+          "md5": "5a0e79ccf131fa377dfebcd15554cd14"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_I01/xt_minimap.png",
+          "bytes": 8494,
+          "md5": "bfe6a86d964534ebed4d4f579db80c78"
+        }
+      }
+    },
+    "camelot_I02": {
+      "sourceId": "camelot_I02",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_I02/track.1s",
+        "bytes": 2048195,
+        "md5": "e09d37520eef52c9c3849e14b72ffb6d",
+        "objectCount": 3082,
+        "roadRecords": 22,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_I02/skydome.1s",
+        "bytes": 20016,
+        "md5": "9a3688246396163e5dcf5569e0fff89e",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_I02/xt_trackCard.png",
+          "bytes": 101077,
+          "md5": "cf314821e19f35c04ae7e225ea60ccf0"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_I02/xt_trackThumb.png",
+          "bytes": 31615,
+          "md5": "8af0b41ed22275349338bbf25db68340"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_I02/xt_minimap.png",
+          "bytes": 3993,
+          "md5": "ca1b879b71b19e608c9b00b2b691e7b9"
+        }
+      }
+    },
+    "camelot_I03": {
+      "sourceId": "camelot_I03",
+      "gameType": "item",
+      "laps": 5,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_I03/track.1s",
+        "bytes": 5437661,
+        "md5": "88ea7f7160e6f3a90539cd15d4541f41",
+        "objectCount": 3285,
+        "roadRecords": 9,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_I03/skydome.1s",
+        "bytes": 20016,
+        "md5": "9a3688246396163e5dcf5569e0fff89e",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_I03/xt_trackCard.png",
+          "bytes": 118859,
+          "md5": "bbe075007990e939197b7df755ec5efb"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_I03/xt_trackThumb.png",
+          "bytes": 34926,
+          "md5": "e09e9d8977d7cb705f22e1ba7a842a06"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_I03/xt_minimap.png",
+          "bytes": 4552,
+          "md5": "d11c780dbbfd40c80c18ba495407e5e1"
+        }
+      }
+    },
+    "camelot_R01": {
+      "sourceId": "camelot_R01",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_R01/track.1s",
+        "bytes": 3829502,
+        "md5": "202f044916c494087806bd33a9bb6179",
+        "objectCount": 4553,
+        "roadRecords": 102,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_R01/skydome.1s",
+        "bytes": 20016,
+        "md5": "9a3688246396163e5dcf5569e0fff89e",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_R01/xt_trackCard.png",
+          "bytes": 96457,
+          "md5": "c9b53611204067f232c405d1e91e6338"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_R01/xt_trackThumb.png",
+          "bytes": 31739,
+          "md5": "9fa939dd89f94c36748e80f650a98fc2"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_R01/xt_minimap.png",
+          "bytes": 8801,
+          "md5": "6e0b56a642585e06829a788fb7f247f4"
+        }
+      }
+    },
+    "camelot_R02": {
+      "sourceId": "camelot_R02",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_R02/track.1s",
+        "bytes": 4818392,
+        "md5": "ec5d39ec43e492b5166998e78f6c1fd5",
+        "objectCount": 5750,
+        "roadRecords": 51,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_R02/skydome.1s",
+        "bytes": 20016,
+        "md5": "9a3688246396163e5dcf5569e0fff89e",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_R02/xt_trackCard.png",
+          "bytes": 100944,
+          "md5": "0ef2b72809810ddccb2c1eba4cccf550"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_R02/xt_trackThumb.png",
+          "bytes": 31487,
+          "md5": "7ae6431d10bf7c7666ff00ab8643dcef"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_R02/xt_minimap.png",
+          "bytes": 6647,
+          "md5": "bf0ccf5eb05b8a7c4c33ba22b94991dd"
+        }
+      }
+    },
+    "camelot_R03": {
+      "sourceId": "camelot_R03",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_R03/track.1s",
+        "bytes": 3636948,
+        "md5": "01f950ebe1d22bba563c749374fcbd85",
+        "objectCount": 4130,
+        "roadRecords": 102,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_R03/skydome.1s",
+        "bytes": 12275,
+        "md5": "03af8fa626789542608aa2b6f68b6f68",
+        "objectCount": 6
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_R03/xt_trackCard.png",
+          "bytes": 116139,
+          "md5": "992fa7a93872f00cb43e72a248533438"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_R03/xt_trackThumb.png",
+          "bytes": 36679,
+          "md5": "cbcbfc46a5fe27d5582511f8b51a66ce"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_R03/xt_minimap.png",
+          "bytes": 8903,
+          "md5": "020ad4720dfdb0aed5e4f06833688b37"
+        }
+      }
+    },
+    "camelot_S01": {
+      "sourceId": "camelot_S01",
+      "gameType": null,
+      "laps": null,
+      "blocked": true,
+      "status": "blocked",
+      "reasons": [
+        "Native catalog declares blocked=true.",
+        "track@zz.bml lacks gameType or laps.",
+        "track.course declares a separate final gate."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_S01/track.1s",
+        "bytes": 3063266,
+        "md5": "063274a06ddaf81e329eb3f577db5ffd",
+        "objectCount": 3851,
+        "roadRecords": 105,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_S01/skydome.1s",
+        "bytes": 20016,
+        "md5": "9a3688246396163e5dcf5569e0fff89e",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_S01/xt_trackCard.png",
+          "bytes": 96457,
+          "md5": "c9b53611204067f232c405d1e91e6338"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_S01/xt_trackThumb.png",
+          "bytes": 31739,
+          "md5": "9fa939dd89f94c36748e80f650a98fc2"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_S01/xt_minimap.png",
+          "bytes": 8867,
+          "md5": "2036687c9bb4936ab84711eebd2fe2b3"
+        }
+      }
+    },
+    "camelot_S02": {
+      "sourceId": "camelot_S02",
+      "gameType": null,
+      "laps": null,
+      "blocked": true,
+      "status": "blocked",
+      "reasons": [
+        "Native catalog declares blocked=true.",
+        "track@zz.bml lacks gameType or laps.",
+        "track.course declares a separate final gate."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_S02/track.1s",
+        "bytes": 2511951,
+        "md5": "b732263050e7e7ab6d858fce3acf5331",
+        "objectCount": 2357,
+        "roadRecords": 28,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_S02/skydome.1s",
+        "bytes": 20016,
+        "md5": "9a3688246396163e5dcf5569e0fff89e",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_S02/xt_trackCard.png",
+          "bytes": 114028,
+          "md5": "b814b5ccdf7f52d5e301815119cfc796"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_S02/xt_trackThumb.png",
+          "bytes": 38701,
+          "md5": "78cc4a383b68f8a357b5a64383edb82b"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_S02/xt_minimap.png",
+          "bytes": 9389,
+          "md5": "b3116daf18931fbb8b86afe64ab82e03"
+        }
+      }
+    },
+    "camelot_S03": {
+      "sourceId": "camelot_S03",
+      "gameType": null,
+      "laps": null,
+      "blocked": true,
+      "status": "blocked",
+      "reasons": [
+        "Native catalog declares blocked=true.",
+        "track@zz.bml lacks gameType or laps.",
+        "track.course declares a separate final gate."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_S03/track.1s",
+        "bytes": 2879219,
+        "md5": "0c62c6a4858f5b068296f7230651b068",
+        "objectCount": 4178,
+        "roadRecords": 48,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_S03/skydome.1s",
+        "bytes": 20016,
+        "md5": "9a3688246396163e5dcf5569e0fff89e",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_S03/xt_trackCard.png",
+          "bytes": 100944,
+          "md5": "0ef2b72809810ddccb2c1eba4cccf550"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_S03/xt_trackThumb.png",
+          "bytes": 31487,
+          "md5": "7ae6431d10bf7c7666ff00ab8643dcef"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_S03/xt_minimap.png",
+          "bytes": 6647,
+          "md5": "bf0ccf5eb05b8a7c4c33ba22b94991dd"
+        }
+      }
+    },
+    "camelot_S04": {
+      "sourceId": "camelot_S04",
+      "gameType": null,
+      "laps": null,
+      "blocked": true,
+      "status": "blocked",
+      "reasons": [
+        "Native catalog declares blocked=true.",
+        "track@zz.bml lacks gameType or laps.",
+        "track.course declares a separate final gate.",
+        "track_00002.rho5 lacks track_/camelot_S04/xt_minimap.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_S04/track.1s",
+        "bytes": 998325,
+        "md5": "c567ed9ead743437d7092c23d8cc68cb",
+        "objectCount": 794,
+        "roadRecords": 5,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_S04/skydome.1s",
+        "bytes": 20016,
+        "md5": "9a3688246396163e5dcf5569e0fff89e",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_S04/xt_trackCard.png",
+          "bytes": 124589,
+          "md5": "0f8a1daf0dee1b3b51ef25a7fac01920"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_S04/xt_trackThumb.png",
+          "bytes": 38498,
+          "md5": "2e298c221a604d1945a88c4058c16d06"
+        }
+      }
+    },
+    "camelot_S05": {
+      "sourceId": "camelot_S05",
+      "gameType": null,
+      "laps": null,
+      "blocked": true,
+      "status": "blocked",
+      "reasons": [
+        "Native catalog declares blocked=true.",
+        "track@zz.bml lacks gameType or laps.",
+        "track.course declares a separate final gate.",
+        "track_00002.rho5 lacks track_/camelot_S05/xt_minimap.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_S05/track.1s",
+        "bytes": 492761,
+        "md5": "588d9f53d8e7cfca712017765ef1070e",
+        "objectCount": 875,
+        "roadRecords": 3,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_S05/skydome.1s",
+        "bytes": 20016,
+        "md5": "9a3688246396163e5dcf5569e0fff89e",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_S05/xt_trackCard.png",
+          "bytes": 110691,
+          "md5": "17ff104110c022ed92a0fc5aeeee3254"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_S05/xt_trackThumb.png",
+          "bytes": 34191,
+          "md5": "dea6099e9f6dfd5a1b952963c7e93917"
+        }
+      }
+    },
+    "camelot_S06": {
+      "sourceId": "camelot_S06",
+      "gameType": null,
+      "laps": null,
+      "blocked": true,
+      "status": "blocked",
+      "reasons": [
+        "Native catalog declares blocked=true.",
+        "track@zz.bml lacks gameType or laps.",
+        "track.course declares a separate final gate.",
+        "track_00002.rho5 lacks track_/camelot_S06/xt_minimap.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_S06/track.1s",
+        "bytes": 758669,
+        "md5": "814c8017c1293649807d11a3269b5dd7",
+        "objectCount": 756,
+        "roadRecords": 6,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_S06/skydome.1s",
+        "bytes": 20016,
+        "md5": "9a3688246396163e5dcf5569e0fff89e",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_S06/xt_trackCard.png",
+          "bytes": 120567,
+          "md5": "0a6ce4ce8ba4fa8d9c3ff82504c82ef8"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_S06/xt_trackThumb.png",
+          "bytes": 37823,
+          "md5": "83d1e6ea766d30c7f2fdc442e0da1bc3"
+        }
+      }
+    },
+    "camelot_S07": {
+      "sourceId": "camelot_S07",
+      "gameType": null,
+      "laps": null,
+      "blocked": true,
+      "status": "blocked",
+      "reasons": [
+        "Native catalog declares blocked=true.",
+        "track@zz.bml lacks gameType or laps.",
+        "track.course declares a separate final gate.",
+        "track_00002.rho5 lacks track_/camelot_S07/xt_minimap.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_S07/track.1s",
+        "bytes": 2379895,
+        "md5": "5f7e139f1efbb849b126f186b49a2981",
+        "objectCount": 3356,
+        "roadRecords": 3,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/camelot_S07/skydome.1s",
+        "bytes": 20016,
+        "md5": "9a3688246396163e5dcf5569e0fff89e",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_S07/xt_trackCard.png",
+          "bytes": 104013,
+          "md5": "8a84f7fe3cb36173cd94640a942c6d53"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/camelot_S07/xt_trackThumb.png",
+          "bytes": 32815,
+          "md5": "c416b2d24847c268d830d7701cf3cc87"
+        }
+      }
+    },
+    "castle_I06": {
+      "sourceId": "castle_I06",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/castle_I06/track.1s",
+        "bytes": 1447065,
+        "md5": "e7adb5e3b515b7be41bf2dbacdd292be",
+        "objectCount": 1477,
+        "roadRecords": 20,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/castle_I06/skydome.1s",
+        "bytes": 8245,
+        "md5": "5b60422890e5838497c2b3e74b06a424",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/castle_I06/xt_trackCard.png",
+          "bytes": 118319,
+          "md5": "d98f61c0a115e0d3d5a02d48ecd6151c"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/castle_I06/xt_trackThumb.png",
+          "bytes": 36474,
+          "md5": "42f662471448ad9b876e1bfe4820409c"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/castle_I06/xt_minimap.png",
+          "bytes": 6118,
+          "md5": "ae7075afd20b1d75c674878c0d842daf"
+        }
+      }
+    },
+    "castle_R02": {
+      "sourceId": "castle_R02",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/castle_R02/track.1s",
+        "bytes": 1748404,
+        "md5": "a17908f89e77b1eb3a2c43cd6fed4c16",
+        "objectCount": 1506,
+        "roadRecords": 24,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/castle_R02/skydome.1s",
+        "bytes": 10108,
+        "md5": "c99ca5500079ea6974543a33930f3034",
+        "objectCount": 15
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/castle_R02/xt_trackCard.png",
+          "bytes": 134968,
+          "md5": "820baf18fe79c0b833af5c1f1b9d2d72"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/castle_R02/xt_trackThumb.png",
+          "bytes": 63588,
+          "md5": "084f0a3c6be9d410d3807be4ba065ee9"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/castle_R02/xt_minimap.png",
+          "bytes": 5378,
+          "md5": "0422cd6f45a12bd945ad24f7cf2a90ed"
+        }
+      }
+    },
+    "china_I09": {
+      "sourceId": "china_I09",
+      "gameType": "item",
+      "laps": 1,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/china_I09/track.1s",
+        "bytes": 5173852,
+        "md5": "a615ec868e3fbd1b6e78fb9ade2cf5f9",
+        "objectCount": 6627,
+        "roadRecords": 104,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/china_I09/skydome.1s",
+        "bytes": 33394,
+        "md5": "1b36d7ab29260d0ca2919f2f11f52fc0",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_I09/xt_trackCard.png",
+          "bytes": 158843,
+          "md5": "5594ff7633f8506ce9243a2c53dc5e95"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_I09/xt_trackThumb.png",
+          "bytes": 73814,
+          "md5": "993fb56b9cd60dc2e6817f92273f6ed9"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_I09/xt_minimap.png",
+          "bytes": 22620,
+          "md5": "41760ff8197b613f1bce7155c3f16026"
+        }
+      }
+    },
+    "china_I11": {
+      "sourceId": "china_I11",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/china_I11/track.1s",
+        "bytes": 2087427,
+        "md5": "3ebcd017b8b425a0960cfa2778362f3c",
+        "objectCount": 2379,
+        "roadRecords": 28,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/china_I11/skydome.1s",
+        "bytes": 8249,
+        "md5": "bf8ad3acd1af391d5aa515a4773178c8",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_I11/xt_trackCard.png",
+          "bytes": 105201,
+          "md5": "316ff0d61a75425438fbed64e2068ca8"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_I11/xt_trackThumb.png",
+          "bytes": 48698,
+          "md5": "7ed4b876117f5e3b9cf45635d910cbd2"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_I11/xt_minimap.png",
+          "bytes": 8218,
+          "md5": "3f1a1f821e8de920edfb55d59b091a9a"
+        }
+      }
+    },
+    "china_I12": {
+      "sourceId": "china_I12",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/china_I12/track.1s",
+        "bytes": 2452903,
+        "md5": "516a8cd7359bff104d6411b30b592b15",
+        "objectCount": 2487,
+        "roadRecords": 44,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/china_I12/skydome.1s",
+        "bytes": 8249,
+        "md5": "bf8ad3acd1af391d5aa515a4773178c8",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_I12/xt_trackCard.png",
+          "bytes": 170518,
+          "md5": "4e4091097054236aba0071dd737ed6ec"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_I12/xt_trackThumb.png",
+          "bytes": 69753,
+          "md5": "7cf741e879837cf18d47028206940a8a"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_I12/xt_minimap.png",
+          "bytes": 6950,
+          "md5": "ea5529a22ddc569f12915c52235d1020"
+        }
+      }
+    },
+    "china_R06": {
+      "sourceId": "china_R06",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track_00002.rho5 lacks track_/china_R06/xt_trackThumb.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/china_R06/track.1s",
+        "bytes": 2034965,
+        "md5": "16754f21b3f35fc73d9d81fcd959d0ec",
+        "objectCount": 2627,
+        "roadRecords": 43,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/china_R06/skydome.1s",
+        "bytes": 8249,
+        "md5": "bf8ad3acd1af391d5aa515a4773178c8",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_R06/xt_trackCard.png",
+          "bytes": 95263,
+          "md5": "dbecc7498261c1db932fa62011575cb7"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_R06/xt_minimap.png",
+          "bytes": 9557,
+          "md5": "486189ff0b43779abbbf419e7c165c34"
+        }
+      }
+    },
+    "china_R09": {
+      "sourceId": "china_R09",
+      "gameType": "speed",
+      "laps": 1,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track.course declares a separate final gate."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/china_R09/track.1s",
+        "bytes": 11764641,
+        "md5": "e0e6a7e68b7732adf744eb6292ffeb15",
+        "objectCount": 8570,
+        "roadRecords": 305,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/china_R09/skydome.1s",
+        "bytes": 10108,
+        "md5": "c99ca5500079ea6974543a33930f3034",
+        "objectCount": 15
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_R09/xt_trackCard.png",
+          "bytes": 168073,
+          "md5": "3a3f857ae8dd1c324a99b84a25bbfb09"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_R09/xt_trackThumb.png",
+          "bytes": 78009,
+          "md5": "d4d9f4d8fd4973c156f6df84053847a2"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_R09/xt_minimap.png",
+          "bytes": 35298,
+          "md5": "6528aa26a173a81e2360038b2e4a4658"
+        }
+      }
+    },
+    "china_R11": {
+      "sourceId": "china_R11",
+      "gameType": "speed",
+      "laps": 1,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track.course declares a separate final gate."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/china_R11/track.1s",
+        "bytes": 7968312,
+        "md5": "ff35af0ecdcaefdd60f56bf73949995f",
+        "objectCount": 7496,
+        "roadRecords": 106,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/china_R11/skydome.1s",
+        "bytes": 8249,
+        "md5": "bf8ad3acd1af391d5aa515a4773178c8",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_R11/xt_trackCard.png",
+          "bytes": 163374,
+          "md5": "1c57692bcd913f58a022bd1138730d07"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_R11/xt_trackThumb.png",
+          "bytes": 110588,
+          "md5": "1477703278492701ac28f46688463759"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_R11/xt_minimap.png",
+          "bytes": 7298,
+          "md5": "5926cf52a1473a8a1f70368b5f51f27d"
+        }
+      }
+    },
+    "china_R12": {
+      "sourceId": "china_R12",
+      "gameType": "speed",
+      "laps": 1,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track.course declares a separate final gate."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/china_R12/track.1s",
+        "bytes": 7886591,
+        "md5": "b9760c54cb33255927319da0af4a79e4",
+        "objectCount": 4658,
+        "roadRecords": 199,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/china_R12/skydome.1s",
+        "bytes": 17416,
+        "md5": "6dbb5338be8d29acfa0b1454e122e289",
+        "objectCount": 12
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_R12/xt_trackCard.png",
+          "bytes": 152502,
+          "md5": "bf227f60729b3d76b39ea54116aa0484"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_R12/xt_trackThumb.png",
+          "bytes": 70449,
+          "md5": "ac161cfc0b90f30772955cedde210997"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/china_R12/xt_minimap.png",
+          "bytes": 13272,
+          "md5": "14b5369189b2886b85c3d865dffe4e03"
+        }
+      }
+    },
+    "desert_I10": {
+      "sourceId": "desert_I10",
+      "gameType": "item",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/desert_I10/track.1s",
+        "bytes": 873135,
+        "md5": "c60ccd5d877fd353c7cc9d02c42e6e47",
+        "objectCount": 1158,
+        "roadRecords": 41,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/desert_I10/skydome.1s",
+        "bytes": 8245,
+        "md5": "5b60422890e5838497c2b3e74b06a424",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/desert_I10/xt_trackCard.png",
+          "bytes": 111569,
+          "md5": "2b7c83c56644a6086638e345b3b4b8ab"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/desert_I10/xt_trackThumb.png",
+          "bytes": 34427,
+          "md5": "01b0f5627506ec9058448b1644f7bbeb"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/desert_I10/xt_minimap.png",
+          "bytes": 8394,
+          "md5": "22b76c38105cbd41f37dba6ae53af1ff"
+        }
+      }
+    },
+    "desert_I11": {
+      "sourceId": "desert_I11",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/desert_I11/track.1s",
+        "bytes": 614821,
+        "md5": "46c9d09698949f284536f90c8f9fb91d",
+        "objectCount": 935,
+        "roadRecords": 19,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/desert_I11/skydome.1s",
+        "bytes": 20016,
+        "md5": "364cfd387ec30771948e9575a3964038",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/desert_I11/xt_trackCard.png",
+          "bytes": 93364,
+          "md5": "2d8b0e50349f07ef1c4cc699c6086583"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/desert_I11/xt_trackThumb.png",
+          "bytes": 30147,
+          "md5": "6adf0b399590d73f6415baf50506c370"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/desert_I11/xt_minimap.png",
+          "bytes": 9113,
+          "md5": "ff72cb92bb6c0071816cd3b36c1558aa"
+        }
+      }
+    },
+    "desert_R03": {
+      "sourceId": "desert_R03",
+      "gameType": "speed",
+      "laps": 1,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track.course declares a separate final gate.",
+        "track_00002.rho5 lacks track_/desert_R03/xt_trackThumb.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/desert_R03/track.1s",
+        "bytes": 3328253,
+        "md5": "760d20324f1356c1d3649cb2d3fe0e0e",
+        "objectCount": 4202,
+        "roadRecords": 325,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/desert_R03/skydome.1s",
+        "bytes": 8245,
+        "md5": "5b60422890e5838497c2b3e74b06a424",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/desert_R03/xt_trackCard.png",
+          "bytes": 111477,
+          "md5": "3e691c5796a0109515728978f22ac1dc"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/desert_R03/xt_minimap.png",
+          "bytes": 28599,
+          "md5": "ac14d1d2a04a7cee6bc524dd52c148ff"
+        }
+      }
+    },
+    "desert_R05": {
+      "sourceId": "desert_I02",
+      "gameType": "speed",
+      "laps": 5,
+      "blocked": false,
+      "status": "source_issue",
+      "reasons": [
+        "track.course references missing ToRoad objects (RoadObj04, RoadObj08, RoadObj09)."
+      ],
+      "scene": {
+        "archive": "track_00001.rho5",
+        "path": "track/desert_I02/track.1s",
+        "bytes": 568209,
+        "md5": "3d73824c978f595fbcc99a20bbab5ad8",
+        "objectCount": 595,
+        "roadRecords": 79,
+        "hasCourse": true,
+        "missingCourseRoads": [
+          "RoadObj04",
+          "RoadObj08",
+          "RoadObj09"
+        ],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00001.rho5",
+        "path": "track/desert_I02/skydome.1s",
+        "bytes": 8245,
+        "md5": "5b60422890e5838497c2b3e74b06a424",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00001.rho5",
+          "path": "track/desert_I02/xt_trackCard.png",
+          "bytes": 116317,
+          "md5": "816bc3a8ffe5d2ad8992d202dd8ba843"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00001.rho5",
+          "path": "track/desert_I02/xt_trackThumb.png",
+          "bytes": 55623,
+          "md5": "1a489919ad698dd32b1f3224361cb39d"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00001.rho5",
+          "path": "track/desert_I02/xt_minimap.png",
+          "bytes": 5875,
+          "md5": "b3d63da740c0ef07b3269a1fc92bb7cc"
+        }
+      }
+    },
+    "desert_R06": {
+      "sourceId": "desert_R06",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/desert_R06/track.1s",
+        "bytes": 2439750,
+        "md5": "f276fc0751d09812e125c99e0e19f21b",
+        "objectCount": 2425,
+        "roadRecords": 62,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/desert_R06/skydome.1s",
+        "bytes": 8245,
+        "md5": "5b60422890e5838497c2b3e74b06a424",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/desert_R06/xt_trackCard.png",
+          "bytes": 107279,
+          "md5": "f43c07fbabec7ff65e33b8369507d326"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/desert_R06/xt_trackThumb.png",
+          "bytes": 34673,
+          "md5": "b91cf7ce876cf3bbbf811c47a96138f3"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/desert_R06/xt_minimap.png",
+          "bytes": 7655,
+          "md5": "101c1fcdc9209129c19c918f533e3c68"
+        }
+      }
+    },
+    "factory_D01": {
+      "sourceId": "factory_D01",
+      "gameType": "death",
+      "laps": 0,
+      "blocked": null,
+      "status": "unsupported_mode",
+      "reasons": [
+        "track@zz.bml declares gameType=death and laps=0.",
+        "track_00002.rho5 lacks track_/factory_D01/xt_trackThumb.png.",
+        "track_00002.rho5 lacks track_/factory_D01/xt_minimap.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/factory_D01/track.1s",
+        "bytes": 475166,
+        "md5": "72b96f172409ac25cde8bd03435ea25a",
+        "objectCount": 474,
+        "roadRecords": 3,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/factory_D01/skydome.1s",
+        "bytes": 8260,
+        "md5": "f41889f9a93b58ff0ab2b6d5ad0501b2",
+        "objectCount": 7
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/factory_D01/xt_trackCard.png",
+          "bytes": 128022,
+          "md5": "b14983b29a68ab56cbeb0355dcdf82af"
+        }
+      }
+    },
+    "fairy_I06": {
+      "sourceId": "fairy_I06",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": false,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/fairy_I06/track.1s",
+        "bytes": 1774167,
+        "md5": "81d52396da24b82eda365f8e024e27d1",
+        "objectCount": 2101,
+        "roadRecords": 40,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/fairy_I06/skydome.1s",
+        "bytes": 10108,
+        "md5": "c99ca5500079ea6974543a33930f3034",
+        "objectCount": 15
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/fairy_I06/xt_trackCard.png",
+          "bytes": 56648,
+          "md5": "4a11b4438cf2583f4adf032181ae3bee"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/fairy_I06/xt_trackThumb.png",
+          "bytes": 26030,
+          "md5": "0fa3f784b8f28f469e3bfd3f265cc0a9"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/fairy_I06/xt_minimap.png",
+          "bytes": 8451,
+          "md5": "38a7efe340735f327f0a39f5ab175468"
+        }
+      }
+    },
+    "forest_I08": {
+      "sourceId": "forest_I08",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/forest_I08/track.1s",
+        "bytes": 1537768,
+        "md5": "6344f3f4ead68980dba2905eb765157a",
+        "objectCount": 2119,
+        "roadRecords": 33,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/forest_I08/skydome.1s",
+        "bytes": 20016,
+        "md5": "9a3688246396163e5dcf5569e0fff89e",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/forest_I08/xt_trackCard.png",
+          "bytes": 114873,
+          "md5": "d7af18ae6bb05d439c3e44cea063f862"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/forest_I08/xt_trackThumb.png",
+          "bytes": 33697,
+          "md5": "d67cee8c69a7f7293c00d7eabfde5bbe"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/forest_I08/xt_minimap.png",
+          "bytes": 10022,
+          "md5": "217605fd92a65b60149aab8dd83b2ae3"
+        }
+      }
+    },
+    "forest_I09": {
+      "sourceId": "forest_I09",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/forest_I09/track.1s",
+        "bytes": 933316,
+        "md5": "1dc2059f01cea00dd2acd141a69bf253",
+        "objectCount": 1772,
+        "roadRecords": 26,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/forest_I09/skydome.1s",
+        "bytes": 8249,
+        "md5": "17dea206e7eb27e391f44f964754ff19",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/forest_I09/xt_trackCard.png",
+          "bytes": 128878,
+          "md5": "029a96a240030bb3b250a88c1bd7713e"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/forest_I09/xt_trackThumb.png",
+          "bytes": 39635,
+          "md5": "d91ba03d09f5c299067c69ad6c15552f"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/forest_I09/xt_minimap.png",
+          "bytes": 8707,
+          "md5": "7a738c418fa2724f794953d43582cfc6"
+        }
+      }
+    },
+    "forest_I10": {
+      "sourceId": "forest_I10",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/forest_I10/track.1s",
+        "bytes": 1648407,
+        "md5": "08ed450c3c048a43337c3f193b8e6d68",
+        "objectCount": 2736,
+        "roadRecords": 23,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/forest_I10/skydome.1s",
+        "bytes": 8249,
+        "md5": "17dea206e7eb27e391f44f964754ff19",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/forest_I10/xt_trackCard.png",
+          "bytes": 117985,
+          "md5": "eb1bdc0a4e27d2e9931ab1bfeee51de2"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/forest_I10/xt_trackThumb.png",
+          "bytes": 74943,
+          "md5": "65cc27c583543d522ab56757fa1897b5"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/forest_I10/xt_minimap.png",
+          "bytes": 6405,
+          "md5": "354b8564532d5f14c675fc5b35d465e7"
+        }
+      }
+    },
+    "forest_R03": {
+      "sourceId": "forest_R03",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/forest_R03/track.1s",
+        "bytes": 1071027,
+        "md5": "ff4aa8f19b5ef646515b607ca1002872",
+        "objectCount": 1585,
+        "roadRecords": 68,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/forest_R03/skydome.1s",
+        "bytes": 9978,
+        "md5": "f759f4babc6aecdb1240a930087d755b",
+        "objectCount": 15
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/forest_R03/xt_trackCard.png",
+          "bytes": 110078,
+          "md5": "70e2d18e8ca952e3a20cfb0e2f916f61"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/forest_R03/xt_trackThumb.png",
+          "bytes": 33863,
+          "md5": "54252fabacc5c843e37a4d421cbb43e7"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/forest_R03/xt_minimap.png",
+          "bytes": 11263,
+          "md5": "1bf58d09d4f995113b449db010e9be65"
+        }
+      }
+    },
+    "forest_R07": {
+      "sourceId": "forest_R07",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/forest_R07/track.1s",
+        "bytes": 1885365,
+        "md5": "09e7d9141e656140e00b449836bdd1e1",
+        "objectCount": 3611,
+        "roadRecords": 55,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/forest_R07/skydome.1s",
+        "bytes": 9978,
+        "md5": "f759f4babc6aecdb1240a930087d755b",
+        "objectCount": 15
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/forest_R07/xt_trackCard.png",
+          "bytes": 112274,
+          "md5": "be31a6e232d23c6831cf560310efd3a1"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/forest_R07/xt_trackThumb.png",
+          "bytes": 35852,
+          "md5": "28dffe459e225d4770a9273bf4ba8646"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/forest_R07/xt_minimap.png",
+          "bytes": 9518,
+          "md5": "219c9e920c1ea6a73d2eaa0ca792b802"
+        }
+      }
+    },
+    "god_D01": {
+      "sourceId": "god_D01",
+      "gameType": "death",
+      "laps": 0,
+      "blocked": null,
+      "status": "unsupported_mode",
+      "reasons": [
+        "track@zz.bml declares gameType=death and laps=0.",
+        "track_00002.rho5 lacks track_/god_D01/xt_trackThumb.png.",
+        "track_00002.rho5 lacks track_/god_D01/xt_minimap.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/god_D01/track.1s",
+        "bytes": 661912,
+        "md5": "8d3fb3f8930f9b50a55c7260904341b1",
+        "objectCount": 619,
+        "roadRecords": 3,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/god_D01/skydome.1s",
+        "bytes": 20016,
+        "md5": "364cfd387ec30771948e9575a3964038",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/god_D01/xt_trackCard.png",
+          "bytes": 101581,
+          "md5": "68378c853cab6cf31a5e23cb06ba192e"
+        }
+      }
+    },
+    "god_I01": {
+      "sourceId": "god_I01",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/god_I01/track.1s",
+        "bytes": 4057756,
+        "md5": "b19f3820e7f7f74eb94cbe9f8bd814fa",
+        "objectCount": 3600,
+        "roadRecords": 19,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/god_I01/skydome.1s",
+        "bytes": 20016,
+        "md5": "364cfd387ec30771948e9575a3964038",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/god_I01/xt_trackCard.png",
+          "bytes": 93719,
+          "md5": "dcf132f0768e0958f6f7919e94b8d8ad"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/god_I01/xt_trackThumb.png",
+          "bytes": 31643,
+          "md5": "964f5951c63f6b406f24708e712cd30d"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/god_I01/xt_minimap.png",
+          "bytes": 6606,
+          "md5": "af03dfbd031b1c40a270776d85d6efbe"
+        }
+      }
+    },
+    "god_I02": {
+      "sourceId": "god_I02",
+      "gameType": "item",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/god_I02/track.1s",
+        "bytes": 3437989,
+        "md5": "ca13ccc28819e0d279db11ebb56a84ec",
+        "objectCount": 2731,
+        "roadRecords": 30,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/god_I02/skydome.1s",
+        "bytes": 8245,
+        "md5": "5b60422890e5838497c2b3e74b06a424",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/god_I02/xt_trackCard.png",
+          "bytes": 106229,
+          "md5": "af367988a3c2c111326e173ac538678a"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/god_I02/xt_trackThumb.png",
+          "bytes": 35156,
+          "md5": "78874e5b441176f31ced43a2e4746969"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/god_I02/xt_minimap.png",
+          "bytes": 7406,
+          "md5": "9edf73ed960b5cb45e1fb866df263fab"
+        }
+      }
+    },
+    "god_I03": {
+      "sourceId": "god_I03",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/god_I03/track.1s",
+        "bytes": 4971440,
+        "md5": "07c8188b316d74031b511555cd6e92e3",
+        "objectCount": 2917,
+        "roadRecords": 28,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/god_I03/skydome.1s",
+        "bytes": 8245,
+        "md5": "5b60422890e5838497c2b3e74b06a424",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/god_I03/xt_trackCard.png",
+          "bytes": 100978,
+          "md5": "996cd6d99745d888898c2a86b9d55970"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/god_I03/xt_trackThumb.png",
+          "bytes": 32191,
+          "md5": "d12291c8420ef947cdb64ea5c8e0d61b"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/god_I03/xt_minimap.png",
+          "bytes": 7990,
+          "md5": "203d11f6df9b486bed7784445c4bbcb5"
+        }
+      }
+    },
+    "god_R01": {
+      "sourceId": "god_R01",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/god_R01/track.1s",
+        "bytes": 3962694,
+        "md5": "76384f5c85a6d2e461b276d7daa5c5b5",
+        "objectCount": 3653,
+        "roadRecords": 106,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/god_R01/skydome.1s",
+        "bytes": 8245,
+        "md5": "5b60422890e5838497c2b3e74b06a424",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/god_R01/xt_trackCard.png",
+          "bytes": 109401,
+          "md5": "631c241fe31ab549a1e91c7931651347"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/god_R01/xt_trackThumb.png",
+          "bytes": 35457,
+          "md5": "4ba83412b41e8687a90b421e5e9f987d"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/god_R01/xt_minimap.png",
+          "bytes": 8757,
+          "md5": "177c9ec0173b284775d24c16fd9d3a5c"
+        }
+      }
+    },
+    "god_R02": {
+      "sourceId": "god_R02",
+      "gameType": "speed",
+      "laps": 1,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/god_R02/track.1s",
+        "bytes": 4947804,
+        "md5": "9ec7b707a44482a3a9a021ba7af0a4ff",
+        "objectCount": 3439,
+        "roadRecords": 348,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/god_R02/skydome.1s",
+        "bytes": 20016,
+        "md5": "364cfd387ec30771948e9575a3964038",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/god_R02/xt_trackCard.png",
+          "bytes": 121252,
+          "md5": "be0b303f88fe2ec1cb79f7c9a5215847"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/god_R02/xt_trackThumb.png",
+          "bytes": 35898,
+          "md5": "8fa9fd4d6f92427dd5c73c445c74901e"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/god_R02/xt_minimap.png",
+          "bytes": 11665,
+          "md5": "3362e5eb7d950bcaa9aa962c1e31324f"
+        }
+      }
+    },
+    "god_R03": {
+      "sourceId": "god_R03",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/god_R03/track.1s",
+        "bytes": 6510868,
+        "md5": "a9daf0c4aea0a798c4a1bcc64f5cd0e8",
+        "objectCount": 5872,
+        "roadRecords": 127,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/god_R03/skydome.1s",
+        "bytes": 20016,
+        "md5": "364cfd387ec30771948e9575a3964038",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/god_R03/xt_trackCard.png",
+          "bytes": 120791,
+          "md5": "8e71664c9b45e7de6000a9f93f6b694b"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/god_R03/xt_trackThumb.png",
+          "bytes": 35419,
+          "md5": "7848fa65f765389e94d70af9dc942206"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/god_R03/xt_minimap.png",
+          "bytes": 5614,
+          "md5": "d8418bf359206ebdc3b725c4656786df"
+        }
+      }
+    },
+    "gold_R03": {
+      "sourceId": "gold_R03",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/gold_R03/track.1s",
+        "bytes": 2834178,
+        "md5": "c92642e4a0b5c3af80e8d0e6f3f16b4b",
+        "objectCount": 2297,
+        "roadRecords": 58,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/gold_R03/skydome.1s",
+        "bytes": 13939,
+        "md5": "1d10727cac77a9a0feb844626fa0311b",
+        "objectCount": 6
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/gold_R03/xt_trackCard.png",
+          "bytes": 171362,
+          "md5": "feb2af029a4a0c45989dd3acf07b9f04"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/gold_R03/xt_trackThumb.png",
+          "bytes": 111576,
+          "md5": "99d01fa46e959ff260c985af749e873e"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/gold_R03/xt_minimap.png",
+          "bytes": 7841,
+          "md5": "034aa5c8f453d931bd1fcc21bfd076e4"
+        }
+      }
+    },
+    "ice_D01": {
+      "sourceId": "ice_D01",
+      "gameType": "death",
+      "laps": 0,
+      "blocked": null,
+      "status": "unsupported_mode",
+      "reasons": [
+        "track@zz.bml declares gameType=death and laps=0.",
+        "track_00002.rho5 lacks track_/ice_D01/xt_trackThumb.png.",
+        "track_00002.rho5 lacks track_/ice_D01/xt_minimap.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/ice_D01/track.1s",
+        "bytes": 215977,
+        "md5": "07116f6eae0dd7748eab85278083e999",
+        "objectCount": 356,
+        "roadRecords": 3,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/ice_D01/skydome.1s",
+        "bytes": 8260,
+        "md5": "f41889f9a93b58ff0ab2b6d5ad0501b2",
+        "objectCount": 7
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/ice_D01/xt_trackCard.png",
+          "bytes": 87959,
+          "md5": "035151678c75dd8045f68b893e172683"
+        }
+      }
+    },
+    "ice_I08": {
+      "sourceId": "ice_I08",
+      "gameType": "item",
+      "laps": 1,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/ice_I08/track.1s",
+        "bytes": 2556532,
+        "md5": "4b67014b9993f1ff4859495e9feaee52",
+        "objectCount": 4537,
+        "roadRecords": 130,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start001"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/ice_I08/skydome.1s",
+        "bytes": 8260,
+        "md5": "f41889f9a93b58ff0ab2b6d5ad0501b2",
+        "objectCount": 7
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/ice_I08/xt_trackCard.png",
+          "bytes": 110853,
+          "md5": "c8a2d02de9ad2d0ecdbadcd47f8e179c"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/ice_I08/xt_trackThumb.png",
+          "bytes": 35116,
+          "md5": "e6a6d7f2edc44e6145f75b15a2bae388"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/ice_I08/xt_minimap.png",
+          "bytes": 27625,
+          "md5": "28ea5ad7546ce42a777b200b06bcb54a"
+        }
+      }
+    },
+    "ice_R04": {
+      "sourceId": "ice_R04",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/ice_R04/track.1s",
+        "bytes": 1876949,
+        "md5": "a8d12075bb91d9a75fc3cd034d0d7195",
+        "objectCount": 2882,
+        "roadRecords": 21,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/ice_R04/skydome.1s",
+        "bytes": 10108,
+        "md5": "c99ca5500079ea6974543a33930f3034",
+        "objectCount": 15
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/ice_R04/xt_trackCard.png",
+          "bytes": 93497,
+          "md5": "a4b3559403ef01244665ea0fff4abfef"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/ice_R04/xt_trackThumb.png",
+          "bytes": 32546,
+          "md5": "afc2cdced2ddf902ed49c0dfc1961665"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/ice_R04/xt_minimap.png",
+          "bytes": 9229,
+          "md5": "459b9e2be94efd4e6aacfbe318324823"
+        }
+      }
+    },
+    "ice_R05": {
+      "sourceId": "ice_R05",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track_00002.rho5 lacks track_/ice_R05/xt_trackThumb.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/ice_R05/track.1s",
+        "bytes": 1698297,
+        "md5": "89554a944bc2ad1da6d012c5b0275ab6",
+        "objectCount": 2068,
+        "roadRecords": 24,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/ice_R05/skydome.1s",
+        "bytes": 8260,
+        "md5": "f41889f9a93b58ff0ab2b6d5ad0501b2",
+        "objectCount": 7
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/ice_R05/xt_trackCard.png",
+          "bytes": 99721,
+          "md5": "5c66662a0228acd302390ded7c32cadd"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/ice_R05/xt_minimap.png",
+          "bytes": 5961,
+          "md5": "22246bd56c76ac4db99b1febd6ae729f"
+        }
+      }
+    },
+    "korea_I01": {
+      "sourceId": "korea_I01",
+      "gameType": "item",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_I01/track.1s",
+        "bytes": 3211708,
+        "md5": "fd6206dbb9156a937e5ffa114e53672b",
+        "objectCount": 3061,
+        "roadRecords": 57,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_I01/skydome.1s",
+        "bytes": 9596,
+        "md5": "6bbca18ad477704a2ff479f5559dc554",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_I01/xt_trackCard.png",
+          "bytes": 93162,
+          "md5": "90271dcf8773f4b59399162ceef329cb"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_I01/xt_trackThumb.png",
+          "bytes": 31851,
+          "md5": "e0477c3c6f576df842a106dafcafea90"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_I01/xt_minimap.png",
+          "bytes": 11104,
+          "md5": "0173ef1a4c30d89f621dfa20fce6a777"
+        }
+      }
+    },
+    "korea_I02": {
+      "sourceId": "korea_I02",
+      "gameType": "item",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_I02/track.1s",
+        "bytes": 5414985,
+        "md5": "953c12f2b1bcb8d51f5f76aee8f40a73",
+        "objectCount": 3188,
+        "roadRecords": 272,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_I02/skydome.1s",
+        "bytes": 33394,
+        "md5": "1b36d7ab29260d0ca2919f2f11f52fc0",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_I02/xt_trackCard.png",
+          "bytes": 110772,
+          "md5": "039e87fa03de78c63d7d8cad5ac2ff1c"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_I02/xt_trackThumb.png",
+          "bytes": 34629,
+          "md5": "b4185119e15d95592c018e78a88381a2"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_I02/xt_minimap.png",
+          "bytes": 7965,
+          "md5": "8c4cd13f1ff822a2dbd8fc6ff6a3f592"
+        }
+      }
+    },
+    "korea_I03": {
+      "sourceId": "korea_I03",
+      "gameType": "item",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_I03/track.1s",
+        "bytes": 3722558,
+        "md5": "2655fe954d81f3a5fda1b5dbd6b36352",
+        "objectCount": 3154,
+        "roadRecords": 41,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_I03/skydome.1s",
+        "bytes": 33414,
+        "md5": "f3d3e37dba087a968a0a573fa785bab1",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_I03/xt_trackCard.png",
+          "bytes": 94921,
+          "md5": "c5c65c0667716119ffcd45289f9e1ae1"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_I03/xt_trackThumb.png",
+          "bytes": 31054,
+          "md5": "6a81698bf68d6c9ed35c94feba5656b0"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_I03/xt_minimap.png",
+          "bytes": 12685,
+          "md5": "99a0d8f12c2264b76279e162fcb7cd25"
+        }
+      }
+    },
+    "korea_I04": {
+      "sourceId": "korea_I04",
+      "gameType": "item",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_I04/track.1s",
+        "bytes": 5653038,
+        "md5": "52bac03e2298baabbe4264f0605af07f",
+        "objectCount": 6022,
+        "roadRecords": 32,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_I04/skydome.1s",
+        "bytes": 9596,
+        "md5": "6bbca18ad477704a2ff479f5559dc554",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_I04/xt_trackCard.png",
+          "bytes": 107758,
+          "md5": "0a2d7e43c61e5e5ec07e1209505b1da4"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_I04/xt_trackThumb.png",
+          "bytes": 36827,
+          "md5": "fdcf34baa8591112ccf7afad3bbb730d"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_I04/xt_minimap.png",
+          "bytes": 8509,
+          "md5": "43ea03ab5fc9861bb173a69eca6f915b"
+        }
+      }
+    },
+    "korea_I05": {
+      "sourceId": "korea_I05",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_I05/track.1s",
+        "bytes": 3129310,
+        "md5": "b1f44556c9ebb58e2878048933f97f36",
+        "objectCount": 3333,
+        "roadRecords": 114,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_I05/skydome.1s",
+        "bytes": 9596,
+        "md5": "6bbca18ad477704a2ff479f5559dc554",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_I05/xt_trackCard.png",
+          "bytes": 82675,
+          "md5": "8279bfbcf1f43cb06c5fb9d2f782ea7a"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_I05/xt_trackThumb.png",
+          "bytes": 29290,
+          "md5": "fce4c4c3ad6bae806fefe11afdc2d8a6"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_I05/xt_minimap.png",
+          "bytes": 10811,
+          "md5": "c85400304621b142caac03e1f915f62f"
+        }
+      }
+    },
+    "korea_R01": {
+      "sourceId": "korea_R01",
+      "gameType": "speed",
+      "laps": 1,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_R01/track.1s",
+        "bytes": 5129940,
+        "md5": "1d35740d81fd5a34f83ffa4a650dead2",
+        "objectCount": 5074,
+        "roadRecords": 70,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_R01/skydome.1s",
+        "bytes": 9596,
+        "md5": "6bbca18ad477704a2ff479f5559dc554",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_R01/xt_trackCard.png",
+          "bytes": 106297,
+          "md5": "032ba53b97b618f48eb2ef6585f17856"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_R01/xt_trackThumb.png",
+          "bytes": 34851,
+          "md5": "7a22c9b9be7ac8e25e92490eecdb51cf"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_R01/xt_minimap.png",
+          "bytes": 10650,
+          "md5": "1dd0949da0fd313b5e383f80a9d8e550"
+        }
+      }
+    },
+    "korea_R02": {
+      "sourceId": "korea_R02",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_R02/track.1s",
+        "bytes": 4458977,
+        "md5": "5a83c96cf5c6f23cc5167c7e9061e9eb",
+        "objectCount": 4350,
+        "roadRecords": 57,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_R02/skydome.1s",
+        "bytes": 33394,
+        "md5": "1b36d7ab29260d0ca2919f2f11f52fc0",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_R02/xt_trackCard.png",
+          "bytes": 85716,
+          "md5": "09d46d266f82de7c959152485e529fb6"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_R02/xt_trackThumb.png",
+          "bytes": 29146,
+          "md5": "832159bedbba13bc1fb9f2f773e85936"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_R02/xt_minimap.png",
+          "bytes": 10486,
+          "md5": "c77316b7bd29169e09fa4d4109fbb29c"
+        }
+      }
+    },
+    "korea_R03": {
+      "sourceId": "korea_R03",
+      "gameType": "speed",
+      "laps": 1,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track.course declares a separate final gate."
+      ],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_R03/track.1s",
+        "bytes": 3935421,
+        "md5": "ad89b2c5d10c15b93925ac7c7c44b6a4",
+        "objectCount": 3228,
+        "roadRecords": 317,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_R03/skydome.1s",
+        "bytes": 20016,
+        "md5": "364cfd387ec30771948e9575a3964038",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_R03/xt_trackCard.png",
+          "bytes": 109793,
+          "md5": "db5e7fc0c8194aadce702aa3c7d55c3b"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_R03/xt_trackThumb.png",
+          "bytes": 35273,
+          "md5": "fc859dfbf2d254f1bfc5b4fec49eca74"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_R03/xt_minimap.png",
+          "bytes": 9550,
+          "md5": "592bd17bb072b6aabfb63643b6898f71"
+        }
+      }
+    },
+    "korea_R04": {
+      "sourceId": "korea_R04",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": false,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_R04/track.1s",
+        "bytes": 5283824,
+        "md5": "d8679685f7fc8973e68d1d1755e961e2",
+        "objectCount": 4815,
+        "roadRecords": 57,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_R04/skydome.1s",
+        "bytes": 33394,
+        "md5": "1b36d7ab29260d0ca2919f2f11f52fc0",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_R04/xt_trackCard.png",
+          "bytes": 85716,
+          "md5": "09d46d266f82de7c959152485e529fb6"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_R04/xt_trackThumb.png",
+          "bytes": 29146,
+          "md5": "832159bedbba13bc1fb9f2f773e85936"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_R04/xt_minimap.png",
+          "bytes": 10486,
+          "md5": "c77316b7bd29169e09fa4d4109fbb29c"
+        }
+      }
+    },
+    "korea_S01": {
+      "sourceId": "korea_S01",
+      "gameType": null,
+      "laps": null,
+      "blocked": true,
+      "status": "blocked",
+      "reasons": [
+        "Native catalog declares blocked=true.",
+        "track@zz.bml lacks gameType or laps."
+      ],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_S01/track.1s",
+        "bytes": 4895222,
+        "md5": "b096bb3c7420611773a035aad41060ea",
+        "objectCount": 4916,
+        "roadRecords": 70,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_S01/skydome.1s",
+        "bytes": 9596,
+        "md5": "6bbca18ad477704a2ff479f5559dc554",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_S01/xt_trackCard.png",
+          "bytes": 106297,
+          "md5": "032ba53b97b618f48eb2ef6585f17856"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_S01/xt_trackThumb.png",
+          "bytes": 34851,
+          "md5": "7a22c9b9be7ac8e25e92490eecdb51cf"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_S01/xt_minimap.png",
+          "bytes": 10831,
+          "md5": "1e0193321996f6b050ba504068933876"
+        }
+      }
+    },
+    "korea_S02": {
+      "sourceId": "korea_S02",
+      "gameType": null,
+      "laps": null,
+      "blocked": true,
+      "status": "blocked",
+      "reasons": [
+        "Native catalog declares blocked=true.",
+        "track@zz.bml lacks gameType or laps.",
+        "track.course declares a separate final gate."
+      ],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_S02/track.1s",
+        "bytes": 600149,
+        "md5": "94f87d37e8fa5bc51dae4ccb3a459d6a",
+        "objectCount": 705,
+        "roadRecords": 18,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/korea_S02/skydome.1s",
+        "bytes": 9596,
+        "md5": "6bbca18ad477704a2ff479f5559dc554",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_S02/xt_trackCard.png",
+          "bytes": 126999,
+          "md5": "d036f5b2e3c929104854d0fa93913308"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_S02/xt_trackThumb.png",
+          "bytes": 37108,
+          "md5": "282d55cf3b921636a191902931c18530"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/korea_S02/xt_minimap.png",
+          "bytes": 4064,
+          "md5": "efd7b9328e20a4210e7dd9731db73e66"
+        }
+      }
+    },
+    "mabi_I01": {
+      "sourceId": "mabi_I01",
+      "gameType": "item",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/mabi_I01/track.1s",
+        "bytes": 2851886,
+        "md5": "e6e9b69cae08d085690b0fa99e41f58a",
+        "objectCount": 3509,
+        "roadRecords": 41,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/mabi_I01/skydome.1s",
+        "bytes": 20016,
+        "md5": "9a3688246396163e5dcf5569e0fff89e",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mabi_I01/xt_trackCard.png",
+          "bytes": 126701,
+          "md5": "c8403aa896da76e854e175f0ec22242b"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mabi_I01/xt_trackThumb.png",
+          "bytes": 78351,
+          "md5": "91093d726c3b0286d7dda48fa62687f1"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mabi_I01/xt_minimap.png",
+          "bytes": 10518,
+          "md5": "0422af0319473026ddbf0d3a07e5d52d"
+        }
+      }
+    },
+    "mabi_I02": {
+      "sourceId": "mabi_I02",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/mabi_I02/track.1s",
+        "bytes": 2435951,
+        "md5": "c44772f2c0ea8a9afc67101173cccacc",
+        "objectCount": 2494,
+        "roadRecords": 63,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/mabi_I02/skydome.1s",
+        "bytes": 20016,
+        "md5": "9a3688246396163e5dcf5569e0fff89e",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mabi_I02/xt_trackCard.png",
+          "bytes": 120124,
+          "md5": "031d1e429528e380366415675e6bbe9c"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mabi_I02/xt_trackThumb.png",
+          "bytes": 36823,
+          "md5": "9d895525cb9cefe43c8c4d05dbe6db2a"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mabi_I02/xt_minimap.png",
+          "bytes": 7667,
+          "md5": "13bae7560e9c6194acf1c3b253f0de96"
+        }
+      }
+    },
+    "mabi_R01": {
+      "sourceId": "mabi_R01",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/mabi_R01/track.1s",
+        "bytes": 3906689,
+        "md5": "da1e885814083ed802359ae2946d3d71",
+        "objectCount": 4272,
+        "roadRecords": 32,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/mabi_R01/skydome.1s",
+        "bytes": 33394,
+        "md5": "1096a59e50d30337bc5ab452baf7d2a4",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mabi_R01/xt_trackCard.png",
+          "bytes": 121557,
+          "md5": "8871b7461d11a9e368ed95f6bde1114f"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mabi_R01/xt_trackThumb.png",
+          "bytes": 76895,
+          "md5": "1fa6a83baceda64dda62673c60501684"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mabi_R01/xt_minimap.png",
+          "bytes": 8995,
+          "md5": "55bb578a4f7078e04fa309d3d6e87123"
+        }
+      }
+    },
+    "mabi_R02": {
+      "sourceId": "mabi_R02",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/mabi_R02/track.1s",
+        "bytes": 5587457,
+        "md5": "35eabf773ea7f6a640f1b5dab8bdc384",
+        "objectCount": 4730,
+        "roadRecords": 43,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/mabi_R02/skydome.1s",
+        "bytes": 33414,
+        "md5": "2307444900b63b8b5dcc989698214b90",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mabi_R02/xt_trackCard.png",
+          "bytes": 109396,
+          "md5": "ef96d7abe24c3e5c2a68222a2d7d602b"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mabi_R02/xt_trackThumb.png",
+          "bytes": 35872,
+          "md5": "be224ed9d03be7acbfd42c8c451c4c03"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mabi_R02/xt_minimap.png",
+          "bytes": 8496,
+          "md5": "382d6a603d4756a2402adfc359171356"
+        }
+      }
+    },
+    "mabi_S01": {
+      "sourceId": "mabi_S01",
+      "gameType": null,
+      "laps": null,
+      "blocked": true,
+      "status": "blocked",
+      "reasons": [
+        "Native catalog declares blocked=true.",
+        "track@zz.bml lacks gameType or laps."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/mabi_S01/track.1s",
+        "bytes": 3921940,
+        "md5": "6d77413029b3e985be652f111e7f61a5",
+        "objectCount": 4307,
+        "roadRecords": 32,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/mabi_S01/skydome.1s",
+        "bytes": 33394,
+        "md5": "1096a59e50d30337bc5ab452baf7d2a4",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mabi_S01/xt_trackCard.png",
+          "bytes": 121557,
+          "md5": "8871b7461d11a9e368ed95f6bde1114f"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mabi_S01/xt_trackThumb.png",
+          "bytes": 76895,
+          "md5": "1fa6a83baceda64dda62673c60501684"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mabi_S01/xt_minimap.png",
+          "bytes": 9244,
+          "md5": "14108f58fe42bf23e32b6b64da5ca750"
+        }
+      }
+    },
+    "mabi_S02": {
+      "sourceId": "mabi_S02",
+      "gameType": null,
+      "laps": null,
+      "blocked": true,
+      "status": "blocked",
+      "reasons": [
+        "Native catalog declares blocked=true.",
+        "track@zz.bml lacks gameType or laps.",
+        "track.course declares a separate final gate."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/mabi_S02/track.1s",
+        "bytes": 1710960,
+        "md5": "2f861bf5f0d838a79a7cf5d3e44fc584",
+        "objectCount": 1899,
+        "roadRecords": 23,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/mabi_S02/skydome.1s",
+        "bytes": 33414,
+        "md5": "2307444900b63b8b5dcc989698214b90",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mabi_S02/xt_trackCard.png",
+          "bytes": 111492,
+          "md5": "2da49ac63efb6971f3a5a6b0abf4319a"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mabi_S02/xt_trackThumb.png",
+          "bytes": 30147,
+          "md5": "d72bf5cf391e0f4e7cca89329036f150"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mabi_S02/xt_minimap.png",
+          "bytes": 6661,
+          "md5": "ac68e905f5679fd8a14200cf1c81f639"
+        }
+      }
+    },
+    "maple_I01": {
+      "sourceId": "maple_I01",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/maple_I01/track.1s",
+        "bytes": 1498697,
+        "md5": "6445bfb11393ba2588591b4dc5b0383b",
+        "objectCount": 2965,
+        "roadRecords": 13,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/maple_I01/skydome.1s",
+        "bytes": 33367,
+        "md5": "2cf606347220769668f0d04c89c49f3e",
+        "objectCount": 6
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_I01/xt_trackCard.png",
+          "bytes": 110299,
+          "md5": "567433ea392e166f5219cfb9a32da988"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_I01/xt_trackThumb.png",
+          "bytes": 32791,
+          "md5": "81b9560b506569a05f0898539fffd677"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_I01/xt_minimap.png",
+          "bytes": 4994,
+          "md5": "d3df5d05e3becafd5c0f336750c4be80"
+        }
+      }
+    },
+    "maple_I02": {
+      "sourceId": "maple_I02",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/maple_I02/track.1s",
+        "bytes": 2778207,
+        "md5": "f51ee66c80356fb08db14c9d323a260c",
+        "objectCount": 3078,
+        "roadRecords": 21,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/maple_I02/skydome.1s",
+        "bytes": 33394,
+        "md5": "cc58ef23e121952f7aef470730361ef4",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_I02/xt_trackCard.png",
+          "bytes": 93431,
+          "md5": "f6cb9f47ce1b2718765949117e2d022a"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_I02/xt_trackThumb.png",
+          "bytes": 29814,
+          "md5": "0be49cc9f47700807479f975bfa69951"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_I02/xt_minimap.png",
+          "bytes": 3614,
+          "md5": "8b9cfe7ef4fe3b01f4e7fcec9a4d1c3e"
+        }
+      }
+    },
+    "maple_I03": {
+      "sourceId": "maple_I03",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": false,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/maple_I03/track.1s",
+        "bytes": 3151050,
+        "md5": "7bcf0b307c08374aea3680093442ff29",
+        "objectCount": 3898,
+        "roadRecords": 29,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/maple_I03/skydome.1s",
+        "bytes": 23617,
+        "md5": "1162d1051554ce748ffee018169a3501",
+        "objectCount": 13
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_I03/xt_trackCard.png",
+          "bytes": 114301,
+          "md5": "05f52c763c8b02f427a64958b180337e"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_I03/xt_trackThumb.png",
+          "bytes": 36915,
+          "md5": "e462bf38d4c6cbfe583edd99c186616a"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_I03/xt_minimap.png",
+          "bytes": 9711,
+          "md5": "b33def7d2c280eab391cfd5f58cd583d"
+        }
+      }
+    },
+    "maple_R01": {
+      "sourceId": "maple_R01",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/maple_R01/track.1s",
+        "bytes": 1763842,
+        "md5": "283d84485b7f924658e481f07363a966",
+        "objectCount": 4004,
+        "roadRecords": 29,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/maple_R01/skydome.1s",
+        "bytes": 33367,
+        "md5": "0701c41d32054c12847c6aef7ad5c031",
+        "objectCount": 6
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_R01/xt_trackCard.png",
+          "bytes": 101255,
+          "md5": "a9f44dbd23ff41470bd624184f82ba15"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_R01/xt_trackThumb.png",
+          "bytes": 32080,
+          "md5": "2e2e2e4ea3e3111af6728f6fe9681ced"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_R01/xt_minimap.png",
+          "bytes": 6414,
+          "md5": "ca7a854155fa8a942fa13991a59eab69"
+        }
+      }
+    },
+    "maple_R02": {
+      "sourceId": "maple_R02",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/maple_R02/track.1s",
+        "bytes": 3591726,
+        "md5": "afc1543dbcc295bcc25dc836fe7de7ee",
+        "objectCount": 4506,
+        "roadRecords": 40,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/maple_R02/skydome.1s",
+        "bytes": 20016,
+        "md5": "364cfd387ec30771948e9575a3964038",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_R02/xt_trackCard.png",
+          "bytes": 91195,
+          "md5": "d3d0db194d62312a989fed49753b947f"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_R02/xt_trackThumb.png",
+          "bytes": 30250,
+          "md5": "602e3e0c44a512b976f0f1b6f2b7409c"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_R02/xt_minimap.png",
+          "bytes": 12959,
+          "md5": "23aba3186a7466002f35dded409c80f7"
+        }
+      }
+    },
+    "maple_R03": {
+      "sourceId": "maple_R03",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": false,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/maple_R03/track.1s",
+        "bytes": 4683325,
+        "md5": "b81e4f3d22a17f5b44dca806ddf84d6c",
+        "objectCount": 6438,
+        "roadRecords": 87,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/maple_R03/skydome.1s",
+        "bytes": 23617,
+        "md5": "1162d1051554ce748ffee018169a3501",
+        "objectCount": 13
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_R03/xt_trackCard.png",
+          "bytes": 65863,
+          "md5": "eb14ea15cf05c1920105147355cf2255"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_R03/xt_trackThumb.png",
+          "bytes": 26014,
+          "md5": "3a004e4652346d586bc524e7937c03ff"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_R03/xt_minimap.png",
+          "bytes": 11041,
+          "md5": "f33e46e858bbe937c54d8a0445277404"
+        }
+      }
+    },
+    "maple_S01": {
+      "sourceId": "maple_S01",
+      "gameType": null,
+      "laps": null,
+      "blocked": true,
+      "status": "blocked",
+      "reasons": [
+        "Native catalog declares blocked=true.",
+        "track@zz.bml lacks gameType or laps."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/maple_S01/track.1s",
+        "bytes": 1777953,
+        "md5": "37018e76e14d8fca1bce4a4e8e1a3a42",
+        "objectCount": 4046,
+        "roadRecords": 29,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/maple_S01/skydome.1s",
+        "bytes": 33367,
+        "md5": "0701c41d32054c12847c6aef7ad5c031",
+        "objectCount": 6
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_S01/xt_trackCard.png",
+          "bytes": 101255,
+          "md5": "a9f44dbd23ff41470bd624184f82ba15"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_S01/xt_trackThumb.png",
+          "bytes": 32080,
+          "md5": "2e2e2e4ea3e3111af6728f6fe9681ced"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_S01/xt_minimap.png",
+          "bytes": 6510,
+          "md5": "c17171d13530627147269520a7e95f1a"
+        }
+      }
+    },
+    "maple_S02": {
+      "sourceId": "maple_S02",
+      "gameType": null,
+      "laps": null,
+      "blocked": true,
+      "status": "blocked",
+      "reasons": [
+        "Native catalog declares blocked=true.",
+        "track@zz.bml lacks gameType or laps.",
+        "track_00002.rho5 lacks track_/maple_S02/xt_minimap.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/maple_S02/track.1s",
+        "bytes": 2449133,
+        "md5": "c31e51cfcecf50931433ed9f7d2a8b70",
+        "objectCount": 2955,
+        "roadRecords": 21,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/maple_S02/skydome.1s",
+        "bytes": 33394,
+        "md5": "cc58ef23e121952f7aef470730361ef4",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_S02/xt_trackCard.png",
+          "bytes": 117385,
+          "md5": "a1134c0902cf4bf694edc91d47184fae"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_S02/xt_trackThumb.png",
+          "bytes": 36551,
+          "md5": "f6f10336f07d26ea69b5c908af41bddd"
+        }
+      }
+    },
+    "maple_S03": {
+      "sourceId": "maple_S03",
+      "gameType": null,
+      "laps": null,
+      "blocked": true,
+      "status": "blocked",
+      "reasons": [
+        "Native catalog declares blocked=true.",
+        "track@zz.bml lacks gameType or laps.",
+        "track.course declares a separate final gate.",
+        "track_00002.rho5 lacks track_/maple_S03/xt_minimap.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/maple_S03/track.1s",
+        "bytes": 2539755,
+        "md5": "bb012df89eb974948dc3665bf2477117",
+        "objectCount": 2683,
+        "roadRecords": 7,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/maple_S03/skydome.1s",
+        "bytes": 33394,
+        "md5": "1096a59e50d30337bc5ab452baf7d2a4",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_S03/xt_trackCard.png",
+          "bytes": 96073,
+          "md5": "07ecab540d7d8b1ec6a6dc1b49efbed1"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/maple_S03/xt_trackThumb.png",
+          "bytes": 30637,
+          "md5": "84a24dc37d92135aaa2fa2238cf6e897"
+        }
+      }
+    },
+    "mechanic_I02": {
+      "sourceId": "mechanic_I02",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/mechanic_I02/track.1s",
+        "bytes": 1377762,
+        "md5": "362fd3465008e3f69bafa4391db3d942",
+        "objectCount": 1210,
+        "roadRecords": 25,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/mechanic_I02/skydome.1s",
+        "bytes": 8260,
+        "md5": "f41889f9a93b58ff0ab2b6d5ad0501b2",
+        "objectCount": 7
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/mechanic_I02/xt_trackCard.png",
+          "bytes": 61506,
+          "md5": "cfd76fd095d85381351ea4efd3fabd03"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/mechanic_I02/xt_trackThumb.png",
+          "bytes": 28486,
+          "md5": "1238082e66f9a0c48560b886600c5cc2"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/mechanic_I02/xt_minimap.png",
+          "bytes": 6732,
+          "md5": "5e27c7f8bab38f134c3efdd2b944e281"
+        }
+      }
+    },
+    "mine_I06": {
+      "sourceId": "mine_I06",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/mine_I06/track.1s",
+        "bytes": 1779907,
+        "md5": "6c337f08e418d6051cf917e6161afa54",
+        "objectCount": 2832,
+        "roadRecords": 30,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/mine_I06/skydome.1s",
+        "bytes": 8260,
+        "md5": "f41889f9a93b58ff0ab2b6d5ad0501b2",
+        "objectCount": 7
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mine_I06/xt_trackCard.PNG",
+          "bytes": 173027,
+          "md5": "2298dcb5eaca1810b68e32acfba7ca18"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mine_I06/xt_trackThumb.png",
+          "bytes": 105016,
+          "md5": "63738eec59937e10785c8328c30b7d31"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mine_I06/xt_minimap.png",
+          "bytes": 7881,
+          "md5": "58495f4330f2d17c977fba207e4a03ac"
+        }
+      }
+    },
+    "mine_R05": {
+      "sourceId": "mine_R05",
+      "gameType": "speed",
+      "laps": 1,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track.course declares a separate final gate."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/mine_R05/track.1s",
+        "bytes": 10216344,
+        "md5": "03e04e1eba17e7c6673d0288c4d4759c",
+        "objectCount": 15524,
+        "roadRecords": 704,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/mine_R05/skydome.1s",
+        "bytes": 8260,
+        "md5": "f41889f9a93b58ff0ab2b6d5ad0501b2",
+        "objectCount": 7
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mine_R05/xt_trackCard.png",
+          "bytes": 123411,
+          "md5": "ece9850b390c5a2a9921d1afbcc146b8"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mine_R05/xt_trackThumb.png",
+          "bytes": 37720,
+          "md5": "646df87c1e4d8a5a5cb509f2527f7582"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/mine_R05/xt_minimap.png",
+          "bytes": 52843,
+          "md5": "16f5a1038b02a4d915f9d2fb60c89867"
+        }
+      }
+    },
+    "moonhill_I06": {
+      "sourceId": "moonhill_I06",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/moonhill_I06/track.1s",
+        "bytes": 1450442,
+        "md5": "61f9c79c1901f351032a9667b61a2eb0",
+        "objectCount": 2043,
+        "roadRecords": 45,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/moonhill_I06/skydome.1s",
+        "bytes": 8245,
+        "md5": "5b60422890e5838497c2b3e74b06a424",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/moonhill_I06/xt_trackCard.png",
+          "bytes": 140451,
+          "md5": "647a11dd4038c1e674abbd3878b5305a"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/moonhill_I06/xt_trackThumb.png",
+          "bytes": 60618,
+          "md5": "6f20a5ce9cac8967512aa18923e8aa74"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/moonhill_I06/xt_minimap.png",
+          "bytes": 4966,
+          "md5": "4b75f6902682b4b110f04ec0541b368a"
+        }
+      }
+    },
+    "moonhill_R05": {
+      "sourceId": "moonhill_R05",
+      "gameType": "speed",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/moonhill_R05/track.1s",
+        "bytes": 4167905,
+        "md5": "26b0457a86e64c8d90e9020e145c6a6c",
+        "objectCount": 3456,
+        "roadRecords": 35,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/moonhill_R05/skydome.1s",
+        "bytes": 8245,
+        "md5": "5b60422890e5838497c2b3e74b06a424",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/moonhill_R05/xt_trackCard.png",
+          "bytes": 49547,
+          "md5": "0a20cfbeb16a7cfb0cfae4142c9bb2e5"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/moonhill_R05/xt_trackThumb.png",
+          "bytes": 23837,
+          "md5": "424ada260a0fc0ab7ac44e54cddbf4c2"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/moonhill_R05/xt_minimap.png",
+          "bytes": 7699,
+          "md5": "00e2ae0b7f0124dd70eacf1075ec2e20"
+        }
+      }
+    },
+    "northeu_D01": {
+      "sourceId": "northeu_D01",
+      "gameType": "death",
+      "laps": 0,
+      "blocked": null,
+      "status": "unsupported_mode",
+      "reasons": [
+        "track@zz.bml declares gameType=death and laps=0.",
+        "track_00002.rho5 lacks track_/northeu_D01/xt_trackThumb.png.",
+        "track_00002.rho5 lacks track_/northeu_D01/xt_minimap.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/northeu_D01/track.1s",
+        "bytes": 383483,
+        "md5": "80d7abd696150049d0434637ef67eeec",
+        "objectCount": 481,
+        "roadRecords": 3,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/northeu_D01/skydome.1s",
+        "bytes": 23385,
+        "md5": "3ad84d2a6bf2934bf7933bbc52a2bef8",
+        "objectCount": 10
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/northeu_D01/xt_trackCard.png",
+          "bytes": 119055,
+          "md5": "1c9e3e72a93651aeec82dc64b7b8e1b7"
+        }
+      }
+    },
+    "northeu_I10_kd": {
+      "sourceId": "northeu_I10_kd",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track_00003.rho5 lacks track_/northeu_I10_kd/xt_trackThumb.png."
+      ],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/northeu_I10_kd/track.1s",
+        "bytes": 1147089,
+        "md5": "2d636a7ba5e1ac20f645cbbf1dea3742",
+        "objectCount": 2293,
+        "roadRecords": 18,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/northeu_I10_kd/skydome.1s",
+        "bytes": 23553,
+        "md5": "8f148fafd1166128459236c9baeae703",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/northeu_I10_kd/xt_trackCard.png",
+          "bytes": 156141,
+          "md5": "7b1a03d125d8d7a5ddd24aea213845ea"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/northeu_I10_kd/xt_minimap.png",
+          "bytes": 10038,
+          "md5": "a059b279088fd0a5fe1e2f4797857e3c"
+        }
+      }
+    },
+    "northeu_R03": {
+      "sourceId": "northeu_R03",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/northeu_R03/track.1s",
+        "bytes": 2062890,
+        "md5": "72c8d9e8cfd81a6f3e96ac5d57cad993",
+        "objectCount": 2870,
+        "roadRecords": 50,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/northeu_R03/skydome.1s",
+        "bytes": 23553,
+        "md5": "6427d34f993303277157ef7e9fcef554",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/northeu_R03/xt_trackCard.png",
+          "bytes": 120607,
+          "md5": "90ddf493f59f84711d4b83847443fa60"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/northeu_R03/xt_trackThumb.png",
+          "bytes": 37885,
+          "md5": "69fb2c37db6b5e446356d290aad48c89"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/northeu_R03/xt_minimap.png",
+          "bytes": 10590,
+          "md5": "3c3126b90c7d4c932563808a058b71b4"
+        }
+      }
+    },
+    "nymph_I04": {
+      "sourceId": "nymph_I04",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/nymph_I04/track.1s",
+        "bytes": 1981340,
+        "md5": "143ebf221ccb5e1109d336a40474bd2a",
+        "objectCount": 3256,
+        "roadRecords": 25,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/nymph_I04/skydome.1s",
+        "bytes": 10108,
+        "md5": "c99ca5500079ea6974543a33930f3034",
+        "objectCount": 15
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/nymph_I04/xt_trackCard.png",
+          "bytes": 88203,
+          "md5": "4e22028a18c60bb3ca4534998ed37322"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/nymph_I04/xt_trackThumb.png",
+          "bytes": 28920,
+          "md5": "da192ff4dd678e94eff6dbbae607e7c1"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/nymph_I04/xt_minimap.png",
+          "bytes": 8044,
+          "md5": "5a1960da15826907bccdae00f6f40eb1"
+        }
+      }
+    },
+    "nymph_I05": {
+      "sourceId": "nymph_I05",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/nymph_I05/track.1s",
+        "bytes": 2226155,
+        "md5": "f95150013eb01db0969b62cc0e1e41f6",
+        "objectCount": 3430,
+        "roadRecords": 23,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/nymph_I05/skydome.1s",
+        "bytes": 10108,
+        "md5": "c99ca5500079ea6974543a33930f3034",
+        "objectCount": 15
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/nymph_I05/xt_trackCard.png",
+          "bytes": 101219,
+          "md5": "564d0f3b2956f15c5b74b8a66764232c"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/nymph_I05/xt_trackThumb.png",
+          "bytes": 31735,
+          "md5": "c4343472272f512ed819f59d1d4b874f"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/nymph_I05/xt_minimap.png",
+          "bytes": 10897,
+          "md5": "56d76c53bfe49a6940583a5c7fb40859"
+        }
+      }
+    },
+    "olympos_I01": {
+      "sourceId": "olympos_I01",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track_00002.rho5 lacks track_/olympos_I01/xt_trackThumb.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/olympos_I01/track.1s",
+        "bytes": 2145113,
+        "md5": "1e20e7ef8b425c6f02df91f9509d77e0",
+        "objectCount": 2479,
+        "roadRecords": 29,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/olympos_I01/skydome.1s",
+        "bytes": 14899,
+        "md5": "96211740a9a95dc19ad1bdda8dd1fd42",
+        "objectCount": 16
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_I01/xt_trackCard.png",
+          "bytes": 75561,
+          "md5": "a39d9ee52f77ed5efa07e475428f86ee"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_I01/xt_minimap.png",
+          "bytes": 9148,
+          "md5": "5583335947d3ebed565e7fe2c65e7afd"
+        }
+      }
+    },
+    "olympos_I02": {
+      "sourceId": "olympos_I02",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track_00002.rho5 lacks track_/olympos_I02/xt_trackThumb.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/olympos_I02/track.1s",
+        "bytes": 3065752,
+        "md5": "ef77ea69d4a5af7a8a91c280c832988a",
+        "objectCount": 2976,
+        "roadRecords": 25,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/olympos_I02/skydome.1s",
+        "bytes": 14899,
+        "md5": "96211740a9a95dc19ad1bdda8dd1fd42",
+        "objectCount": 16
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_I02/xt_trackCard.png",
+          "bytes": 106506,
+          "md5": "66a98b89e0298ec3c419ec21446d5190"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_I02/xt_minimap.png",
+          "bytes": 4686,
+          "md5": "bc4e289b18eaa558b6fa9ebc6c2d5475"
+        }
+      }
+    },
+    "olympos_I03": {
+      "sourceId": "olympos_I03",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track_00002.rho5 lacks track_/olympos_I03/xt_trackThumb.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/olympos_I03/track.1s",
+        "bytes": 2326908,
+        "md5": "70d44b6b441ce30a97ecdbfa2c4a9bf6",
+        "objectCount": 2701,
+        "roadRecords": 19,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/olympos_I03/skydome.1s",
+        "bytes": 14899,
+        "md5": "96211740a9a95dc19ad1bdda8dd1fd42",
+        "objectCount": 16
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_I03/xt_trackCard.png",
+          "bytes": 110931,
+          "md5": "a930e123da61a2ac40b7958e360aa1e1"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_I03/xt_minimap.png",
+          "bytes": 5174,
+          "md5": "2afb3bea70263717915f8cad8d7a3499"
+        }
+      }
+    },
+    "olympos_R01": {
+      "sourceId": "olympos_R01",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track_00002.rho5 lacks track_/olympos_R01/xt_trackThumb.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/olympos_R01/track.1s",
+        "bytes": 2852464,
+        "md5": "ad503ff758de85cc14f064e3467f2f36",
+        "objectCount": 3048,
+        "roadRecords": 66,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/olympos_R01/skydome.1s",
+        "bytes": 14899,
+        "md5": "96211740a9a95dc19ad1bdda8dd1fd42",
+        "objectCount": 16
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_R01/xt_trackCard.png",
+          "bytes": 103738,
+          "md5": "7d16041c3a6ae8bed7716ace4fb90bb1"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_R01/xt_minimap.png",
+          "bytes": 6412,
+          "md5": "dff094ecbe502a5c4f72422514231866"
+        }
+      }
+    },
+    "olympos_R02": {
+      "sourceId": "olympos_R02",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track_00002.rho5 lacks track_/olympos_R02/xt_trackThumb.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/olympos_R02/track.1s",
+        "bytes": 3238798,
+        "md5": "1aeda8fdce3150f79ba82661b0179be7",
+        "objectCount": 4094,
+        "roadRecords": 30,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/olympos_R02/skydome.1s",
+        "bytes": 14899,
+        "md5": "96211740a9a95dc19ad1bdda8dd1fd42",
+        "objectCount": 16
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_R02/xt_trackCard.png",
+          "bytes": 100932,
+          "md5": "c0664c67954a8984349b6c586e8dbdb4"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_R02/xt_minimap.png",
+          "bytes": 7184,
+          "md5": "4b943608434f2bfc8f7f147a5dbddf4f"
+        }
+      }
+    },
+    "olympos_S01": {
+      "sourceId": "olympos_S01",
+      "gameType": null,
+      "laps": null,
+      "blocked": true,
+      "status": "blocked",
+      "reasons": [
+        "Native catalog declares blocked=true.",
+        "track@zz.bml lacks gameType or laps."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/olympos_S01/track.1s",
+        "bytes": 3256787,
+        "md5": "4cb568bc7ac82509b3f3c652622542a4",
+        "objectCount": 4125,
+        "roadRecords": 30,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/olympos_S01/skydome.1s",
+        "bytes": 14899,
+        "md5": "96211740a9a95dc19ad1bdda8dd1fd42",
+        "objectCount": 16
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_S01/xt_trackCard.png",
+          "bytes": 100932,
+          "md5": "c0664c67954a8984349b6c586e8dbdb4"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_S01/xt_trackThumb.png",
+          "bytes": 31480,
+          "md5": "20bf634d8bf190321542d559ff137bd6"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_S01/xt_minimap.png",
+          "bytes": 7280,
+          "md5": "019993fc35e8fa34e28a76331f6de329"
+        }
+      }
+    },
+    "olympos_S02": {
+      "sourceId": "olympos_S02",
+      "gameType": null,
+      "laps": null,
+      "blocked": true,
+      "status": "blocked",
+      "reasons": [
+        "Native catalog declares blocked=true.",
+        "track@zz.bml lacks gameType or laps."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/olympos_S02/track.1s",
+        "bytes": 3083900,
+        "md5": "3723ebf975fce1ce057bfea1bc804fea",
+        "objectCount": 3017,
+        "roadRecords": 25,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/olympos_S02/skydome.1s",
+        "bytes": 14899,
+        "md5": "96211740a9a95dc19ad1bdda8dd1fd42",
+        "objectCount": 16
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_S02/xt_trackCard.png",
+          "bytes": 106506,
+          "md5": "66a98b89e0298ec3c419ec21446d5190"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_S02/xt_trackThumb.png",
+          "bytes": 34508,
+          "md5": "9c7ddf950da6da49837cdb1a0104630e"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_S02/xt_minimap.png",
+          "bytes": 4729,
+          "md5": "d4640d23fa2aaeb8f0635e95f9a8179a"
+        }
+      }
+    },
+    "olympos_S03": {
+      "sourceId": "olympos_S03",
+      "gameType": null,
+      "laps": null,
+      "blocked": true,
+      "status": "blocked",
+      "reasons": [
+        "Native catalog declares blocked=true.",
+        "track@zz.bml lacks gameType or laps.",
+        "track_00002.rho5 lacks track_/olympos_S03/xt_trackThumb.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/olympos_S03/track.1s",
+        "bytes": 2339771,
+        "md5": "746f67dfbb91185fb367d5aec8eb39b4",
+        "objectCount": 2694,
+        "roadRecords": 20,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/olympos_S03/skydome.1s",
+        "bytes": 14899,
+        "md5": "96211740a9a95dc19ad1bdda8dd1fd42",
+        "objectCount": 16
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_S03/xt_trackCard.png",
+          "bytes": 110931,
+          "md5": "a930e123da61a2ac40b7958e360aa1e1"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_S03/xt_minimap.png",
+          "bytes": 5234,
+          "md5": "3a5e222232c748a9c27ecb0689d47368"
+        }
+      }
+    },
+    "olympos_S04": {
+      "sourceId": "olympos_S04",
+      "gameType": null,
+      "laps": null,
+      "blocked": true,
+      "status": "blocked",
+      "reasons": [
+        "Native catalog declares blocked=true.",
+        "track@zz.bml lacks gameType or laps.",
+        "track.course declares a separate final gate.",
+        "track_00002.rho5 lacks track_/olympos_S04/xt_trackThumb.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/olympos_S04/track.1s",
+        "bytes": 6210379,
+        "md5": "ac23e807b9746437d821786f8e1f3c50",
+        "objectCount": 3831,
+        "roadRecords": 19,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/olympos_S04/skydome.1s",
+        "bytes": 14899,
+        "md5": "96211740a9a95dc19ad1bdda8dd1fd42",
+        "objectCount": 16
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_S04/xt_trackCard.png",
+          "bytes": 121103,
+          "md5": "2dc08e1c312762d4a5efd1d8e4f13415"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/olympos_S04/xt_minimap.png",
+          "bytes": 3632,
+          "md5": "bfee78af00b204af2be79c3276440433"
+        }
+      }
+    },
+    "park_I01": {
+      "sourceId": "park_I01",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/park_I01/track.1s",
+        "bytes": 1986630,
+        "md5": "c934757f6ac9362b2afd464ef73da7e7",
+        "objectCount": 2346,
+        "roadRecords": 51,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/park_I01/skydome.1s",
+        "bytes": 8245,
+        "md5": "5b60422890e5838497c2b3e74b06a424",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/park_I01/xt_trackCard.png",
+          "bytes": 64958,
+          "md5": "0c0d8f6dbc13fd6b0326bc64c0152255"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/park_I01/xt_trackThumb.png",
+          "bytes": 30467,
+          "md5": "f4456b963ff6f2aaa7dcab9950955edf"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/park_I01/xt_minimap.png",
+          "bytes": 8609,
+          "md5": "f1e48fd6228747f3f81519aa3cd93a3c"
+        }
+      }
+    },
+    "park_R02": {
+      "sourceId": "park_R02",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/park_R02/track.1s",
+        "bytes": 2146368,
+        "md5": "fe5739b7671ff12a77eedce3520ef2a1",
+        "objectCount": 2748,
+        "roadRecords": 64,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/park_R02/skydome.1s",
+        "bytes": 25247,
+        "md5": "580c12f0b4cdf1de6ad30abd21ced6d5",
+        "objectCount": 13
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/park_R02/xt_trackCard.png",
+          "bytes": 105422,
+          "md5": "6b07d166e891015cd9b624f61f7f3151"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/park_R02/xt_trackThumb.png",
+          "bytes": 34399,
+          "md5": "046598161affcb1489a90137409dcedb"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/park_R02/xt_minimap.png",
+          "bytes": 6467,
+          "md5": "e7b6649badba04b56f0834d7cfc009c2"
+        }
+      }
+    },
+    "pirate_R05": {
+      "sourceId": "pirate_R05",
+      "gameType": "speed",
+      "laps": 1,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track.course declares a separate final gate."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/pirate_R05/track.1s",
+        "bytes": 6133637,
+        "md5": "e0e1a96c3236f41c8f3a4b757a712565",
+        "objectCount": 11321,
+        "roadRecords": 245,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/pirate_R05/skydome.1s",
+        "bytes": 14875,
+        "md5": "b3025e5588a0306e40757fe0eb1355c7",
+        "objectCount": 9
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/pirate_R05/xt_trackCard.png",
+          "bytes": 124020,
+          "md5": "2238c415fea0c7d50fb18f9ef183ee1b"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/pirate_R05/xt_trackThumb.png",
+          "bytes": 37877,
+          "md5": "e9bcff4dba28dde55c503ba9fd657153"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/pirate_R05/xt_minimap.png",
+          "bytes": 55775,
+          "md5": "0e48caea18d0e4a8eefe6e70e62ef5ef"
+        }
+      }
+    },
+    "pirate_R06_kd": {
+      "sourceId": "pirate_R06_kd",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/pirate_R06_kd/track.1s",
+        "bytes": 3093991,
+        "md5": "7fc0a1d9e0f7e61495b4be888ddf1c6a",
+        "objectCount": 6399,
+        "roadRecords": 50,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/pirate_R06_kd/skydome.1s",
+        "bytes": 14875,
+        "md5": "b3025e5588a0306e40757fe0eb1355c7",
+        "objectCount": 9
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/pirate_R06_kd/xt_trackCard.png",
+          "bytes": 174224,
+          "md5": "d6dbf6ed32a04c264cc228a2813ebf22"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/pirate_R06_kd/xt_trackThumb.png",
+          "bytes": 117133,
+          "md5": "a8fa5910c92efe2cc2a191b0753eec21"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/pirate_R06_kd/xt_minimap.png",
+          "bytes": 9368,
+          "md5": "cfadcc2d9a2db7ab5ce4e9ec93bd58b4"
+        }
+      }
+    },
+    "sword_R03": {
+      "sourceId": "sword_R03",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/sword_R03/track.1s",
+        "bytes": 6908223,
+        "md5": "6bd1d89e5245d80e5c8b79df5bbfcdfc",
+        "objectCount": 4008,
+        "roadRecords": 52,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/sword_R03/skydome.1s",
+        "bytes": 20016,
+        "md5": "9a3688246396163e5dcf5569e0fff89e",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/sword_R03/xt_trackCard.png",
+          "bytes": 101956,
+          "md5": "eba1bf363086145b185952fbf502d5be"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/sword_R03/xt_trackThumb.png",
+          "bytes": 33429,
+          "md5": "eb9bcd2728c24f265620a176453a385d"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/sword_R03/xt_minimap.png",
+          "bytes": 5799,
+          "md5": "40015d2d7259c08e8621c9834647add8"
+        }
+      }
+    },
+    "tomb_I07": {
+      "sourceId": "tomb_I07",
+      "gameType": "item",
+      "laps": 1,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/tomb_I07/track.1s",
+        "bytes": 5566914,
+        "md5": "6fed9061adf6c730ba47091ff30ac6be",
+        "objectCount": 6943,
+        "roadRecords": 88,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/tomb_I07/skydome.1s",
+        "bytes": 10108,
+        "md5": "c99ca5500079ea6974543a33930f3034",
+        "objectCount": 15
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/tomb_I07/xt_trackCard.png",
+          "bytes": 108110,
+          "md5": "3311c5b0b3c11d09cdceecf609a5349a"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/tomb_I07/xt_trackThumb.png",
+          "bytes": 33918,
+          "md5": "cbd7efd30d2afc57bdf5d5fdd61e6e6c"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/tomb_I07/xt_minimap.png",
+          "bytes": 26658,
+          "md5": "7e525562afe0265cf3f12a0fec72f4cc"
+        }
+      }
+    },
+    "tomb_R04": {
+      "sourceId": "tomb_R04",
+      "gameType": "speed",
+      "laps": 1,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track.course declares a separate final gate."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/tomb_R04/track.1s",
+        "bytes": 7974966,
+        "md5": "b6ffd9e3d972b3d8f5e8cb126fea610f",
+        "objectCount": 10683,
+        "roadRecords": 244,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/tomb_R04/skydome.1s",
+        "bytes": 10108,
+        "md5": "c99ca5500079ea6974543a33930f3034",
+        "objectCount": 15
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/tomb_R04/xt_trackCard.png",
+          "bytes": 117549,
+          "md5": "bf4e3dd1dda8bcaa200e34e9cb531a2a"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/tomb_R04/xt_trackThumb.png",
+          "bytes": 35849,
+          "md5": "7a490b4dd165783ad6333363f8117bcc"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/tomb_R04/xt_minimap.png",
+          "bytes": 39560,
+          "md5": "2e7a019d2db17723bf083bb0d9711a55"
+        }
+      }
+    },
+    "transFormer_I01": {
+      "sourceId": "transFormer_I01",
+      "gameType": "item",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00001.rho5",
+        "path": "track/transFormer_I01/track.1s",
+        "bytes": 3611948,
+        "md5": "cd5827855e90af5b4207cc1a3af73646",
+        "objectCount": 6284,
+        "roadRecords": 87,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start001"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00001.rho5",
+        "path": "track/transFormer_I01/skydome.1s",
+        "bytes": 12573,
+        "md5": "c1223df7391d539fa163d5364174a1ad",
+        "objectCount": 14
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00001.rho5",
+          "path": "track/transFormer_I01/xt_trackCard.png",
+          "bytes": 97721,
+          "md5": "02cd390135fd2ec1540400701d8a84b1"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00001.rho5",
+          "path": "track/transFormer_I01/xt_trackThumb.png",
+          "bytes": 31824,
+          "md5": "bfeaadb6fbf91bf096e6648e83e5deb1"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00001.rho5",
+          "path": "track/transFormer_I01/xt_minimap.png",
+          "bytes": 6894,
+          "md5": "59f791e62bcec30438c8598971eff757"
+        }
+      }
+    },
+    "transFormer_R01": {
+      "sourceId": "transFormer_R01",
+      "gameType": "speed",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00001.rho5",
+        "path": "track/transFormer_R01/track.1s",
+        "bytes": 3337930,
+        "md5": "7ceef3368e0741b62f0647cbd3a6aef0",
+        "objectCount": 2288,
+        "roadRecords": 43,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00001.rho5",
+        "path": "track/transFormer_R01/skydome.1s",
+        "bytes": 8260,
+        "md5": "f41889f9a93b58ff0ab2b6d5ad0501b2",
+        "objectCount": 7
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00001.rho5",
+          "path": "track/transFormer_R01/xt_trackCard.png",
+          "bytes": 82756,
+          "md5": "ed352d32992fb314d0713d5dcf265d55"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00001.rho5",
+          "path": "track/transFormer_R01/xt_trackThumb.png",
+          "bytes": 30649,
+          "md5": "99b7aad99fdfc269f4972a104d574093"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00001.rho5",
+          "path": "track/transFormer_R01/xt_minimap.png",
+          "bytes": 6619,
+          "md5": "bfb50a127e4f5434787479bdea29c93c"
+        }
+      }
+    },
+    "transFormer_R02": {
+      "sourceId": "transFormer_R02",
+      "gameType": "speed",
+      "laps": 1,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track.course declares a separate final gate."
+      ],
+      "scene": {
+        "archive": "track_00001.rho5",
+        "path": "track/transFormer_R02/track.1s",
+        "bytes": 4615372,
+        "md5": "c6e643574cbdd0a6a2933cc7dc9d3d00",
+        "objectCount": 3537,
+        "roadRecords": 96,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00001.rho5",
+        "path": "track/transFormer_R02/skydome.1s",
+        "bytes": 12573,
+        "md5": "c1223df7391d539fa163d5364174a1ad",
+        "objectCount": 14
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00001.rho5",
+          "path": "track/transFormer_R02/xt_trackCard.png",
+          "bytes": 112485,
+          "md5": "70f4eccd326956d6130e78444faa9540"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00001.rho5",
+          "path": "track/transFormer_R02/xt_trackThumb.png",
+          "bytes": 35975,
+          "md5": "46a507e47992f754dbeb7f7fb5570760"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00001.rho5",
+          "path": "track/transFormer_R02/xt_minimap.png",
+          "bytes": 8159,
+          "md5": "441b9cd9bd3ee0f5c708fc9049bf78e6"
+        }
+      }
+    },
+    "village_I11": {
+      "sourceId": "village_I11",
+      "gameType": "item",
+      "laps": 1,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track.course declares a separate final gate.",
+        "track_00002.rho5 lacks track_/village_I11/xt_trackThumb.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/village_I11/track.1s",
+        "bytes": 295022,
+        "md5": "5ecea2dd3d20e4cb7475e2c90369180d",
+        "objectCount": 248,
+        "roadRecords": 3,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/village_I11/skydome.1s",
+        "bytes": 33410,
+        "md5": "2f778148d75856695bd9bdb5e5593ace",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/village_I11/xt_trackCard.png",
+          "bytes": 106947,
+          "md5": "36db8092e3eaf69a949d68ca0d1213bf"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/village_I11/xt_minimap.png",
+          "bytes": 8768,
+          "md5": "261c573ac7e96284fb319e8b93a81177"
+        }
+      }
+    },
+    "village_I13": {
+      "sourceId": "village_I13",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": false,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/village_I13/track.1s",
+        "bytes": 853725,
+        "md5": "02fdc0f8e3290457b1a585ba292c6ade",
+        "objectCount": 1387,
+        "roadRecords": 13,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/village_I13/skydome.1s",
+        "bytes": 33410,
+        "md5": "2f778148d75856695bd9bdb5e5593ace",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/village_I13/xt_trackCard.png",
+          "bytes": 107596,
+          "md5": "19d1dda0562c84b6a427e2e944eeaeae"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/village_I13/xt_trackThumb.png",
+          "bytes": 35098,
+          "md5": "bd8ef35048d7e5914d512faacc56c1e0"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/village_I13/xt_minimap.png",
+          "bytes": 3444,
+          "md5": "5cfa9b3e8e438a77a1366b72f3b601bc"
+        }
+      }
+    },
+    "village_I14": {
+      "sourceId": "village_I14",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/village_I14/track.1s",
+        "bytes": 956110,
+        "md5": "8171b23326c9051d300b8454df8eb8c7",
+        "objectCount": 1803,
+        "roadRecords": 18,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/village_I14/skydome.1s",
+        "bytes": 33410,
+        "md5": "2f778148d75856695bd9bdb5e5593ace",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/village_I14/xt_trackCard.png",
+          "bytes": 105893,
+          "md5": "81829e2a53650a0f57b80fec516d7ba1"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/village_I14/xt_trackThumb.png",
+          "bytes": 33322,
+          "md5": "ca0ce78c66c6263f7a329d9cf7629652"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/village_I14/xt_minimap.png",
+          "bytes": 6141,
+          "md5": "dd6556f0bafd2c01bfd67d7fdaa36d4d"
+        }
+      }
+    },
+    "village_I15": {
+      "sourceId": "village_I15",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/village_I15/track.1s",
+        "bytes": 7518431,
+        "md5": "ff1c6ec10196ea8305b2ddc1475b0cf3",
+        "objectCount": 4008,
+        "roadRecords": 25,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/village_I15/skydome.1s",
+        "bytes": 33410,
+        "md5": "2f778148d75856695bd9bdb5e5593ace",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/village_I15/xt_trackCard.png",
+          "bytes": 94109,
+          "md5": "cb74b805d2f5d5d01b66a7518d6925e9"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/village_I15/xt_trackThumb.png",
+          "bytes": 68867,
+          "md5": "0744b91e74e63c8023b98654d168e87e"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/village_I15/xt_minimap.png",
+          "bytes": 6254,
+          "md5": "b5be28ac09ae300d37ae9a9d7949fdb0"
+        }
+      }
+    },
+    "village_R11": {
+      "sourceId": "village_R11",
+      "gameType": "speed",
+      "laps": 1,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track.course declares a separate final gate."
+      ],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/village_R11/track.1s",
+        "bytes": 5836901,
+        "md5": "874fc7ad43e4286bed106900563a6e29",
+        "objectCount": 3427,
+        "roadRecords": 108,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/village_R11/skydome.1s",
+        "bytes": 8249,
+        "md5": "bf8ad3acd1af391d5aa515a4773178c8",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/village_R11/xt_trackCard.png",
+          "bytes": 73737,
+          "md5": "59fad6b6b8f36502cd18adea5a4685eb"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/village_R11/xt_trackThumb.png",
+          "bytes": 35545,
+          "md5": "02b23e649b9a536379753644e25d76dd"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/village_R11/xt_minimap.png",
+          "bytes": 10707,
+          "md5": "17957597001aac1d3cc73db5a4606188"
+        }
+      }
+    },
+    "village_R13": {
+      "sourceId": "village_R13",
+      "gameType": "speed",
+      "laps": 1,
+      "blocked": null,
+      "status": "source_issue",
+      "reasons": [
+        "track.course declares a separate final gate.",
+        "track_00002.rho5 lacks track_/village_R13/xt_trackThumb.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/village_R13/track.1s",
+        "bytes": 6276556,
+        "md5": "076760c16498e88c7d68b3e2de1f44e8",
+        "objectCount": 9445,
+        "roadRecords": 235,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/village_R13/skydome.1s",
+        "bytes": 33410,
+        "md5": "6dc177b9081f074c863fcb90eaa99258",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/village_R13/xt_trackCard.png",
+          "bytes": 110512,
+          "md5": "ac2d0d6dea263d9496008692dde29135"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/village_R13/xt_minimap.png",
+          "bytes": 38666,
+          "md5": "a494c72c51ebdb636b1e3723bd0b1f58"
+        }
+      }
+    },
+    "village_R14": {
+      "sourceId": "village_R14",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/village_R14/track.1s",
+        "bytes": 1773447,
+        "md5": "1fe94fc56e9a83dcbe7083e86edbe118",
+        "objectCount": 3665,
+        "roadRecords": 72,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start004"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/village_R14/skydome.1s",
+        "bytes": 33410,
+        "md5": "6dc177b9081f074c863fcb90eaa99258",
+        "objectCount": 5
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/village_R14/xt_trackCard.png",
+          "bytes": 108634,
+          "md5": "883296eaf3efbe54f64a46ee7fbb5dc7"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/village_R14/xt_trackThumb.png",
+          "bytes": 33921,
+          "md5": "497a3ea0d739bc598cfc85f5626a90e9"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/village_R14/xt_minimap.png",
+          "bytes": 11926,
+          "md5": "337cfec0d8e43ddfcd305654f6ba4187"
+        }
+      }
+    },
+    "wkc_D01": {
+      "sourceId": "wkc_D01",
+      "gameType": "death",
+      "laps": 0,
+      "blocked": null,
+      "status": "unsupported_mode",
+      "reasons": [
+        "track@zz.bml declares gameType=death and laps=0.",
+        "track.course declares a separate final gate.",
+        "track_00002.rho5 lacks track_/wkc_D01/xt_trackThumb.png.",
+        "track_00002.rho5 lacks track_/wkc_D01/xt_minimap.png."
+      ],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/wkc_D01/track.1s",
+        "bytes": 184139,
+        "md5": "26438b0fdf4da30894f1a1af7cf45bb1",
+        "objectCount": 217,
+        "roadRecords": 3,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": true,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/wkc_D01/skydome.1s",
+        "bytes": 8245,
+        "md5": "5b60422890e5838497c2b3e74b06a424",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/wkc_D01/xt_trackCard.png",
+          "bytes": 102921,
+          "md5": "175034063dd72bc382c78cbf97feb806"
+        }
+      }
+    },
+    "wkc_I01": {
+      "sourceId": "wkc_I01",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/wkc_I01/track.1s",
+        "bytes": 1071441,
+        "md5": "b508f241e4d72ab16b8cb455c278cb79",
+        "objectCount": 2109,
+        "roadRecords": 18,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/wkc_I01/skydome.1s",
+        "bytes": 8245,
+        "md5": "5b60422890e5838497c2b3e74b06a424",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/wkc_I01/xt_trackCard.png",
+          "bytes": 102547,
+          "md5": "450e377d8c49645cd04c6b31aff511a9"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/wkc_I01/xt_trackThumb.png",
+          "bytes": 31316,
+          "md5": "23e6b47101f47421c59c1a1ab84d5816"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/wkc_I01/xt_minimap.png",
+          "bytes": 5723,
+          "md5": "e98e4ab53a62cdca56e57ad0d38b195b"
+        }
+      }
+    },
+    "wkc_I02": {
+      "sourceId": "wkc_I02",
+      "gameType": "item",
+      "laps": 1,
+      "blocked": false,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/wkc_I02/track.1s",
+        "bytes": 813150,
+        "md5": "31bd6ac0d5b284d32eb3768715b3a67d",
+        "objectCount": 1133,
+        "roadRecords": 20,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/wkc_I02/skydome.1s",
+        "bytes": 8245,
+        "md5": "5b60422890e5838497c2b3e74b06a424",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/wkc_I02/xt_trackCard.png",
+          "bytes": 88213,
+          "md5": "5e990dcc535c54a851f48125e7181e00"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/wkc_I02/xt_trackThumb.png",
+          "bytes": 30471,
+          "md5": "5215af66cf784de5b360e0d1cd3581e8"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/wkc_I02/xt_minimap.png",
+          "bytes": 6443,
+          "md5": "e803dc958147b5c8f7c21ca78600f7d2"
+        }
+      }
+    },
+    "wkc_R11": {
+      "sourceId": "wkc_R11",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/wkc_R11/track.1s",
+        "bytes": 1701670,
+        "md5": "c55e9eca45322419a7be1faa378b05b8",
+        "objectCount": 2250,
+        "roadRecords": 32,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/wkc_R11/skydome.1s",
+        "bytes": 8245,
+        "md5": "5b60422890e5838497c2b3e74b06a424",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/wkc_R11/xt_trackCard.png",
+          "bytes": 95883,
+          "md5": "3d535c89cefd5ae46c84ed989ac7d9eb"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/wkc_R11/xt_trackThumb.png",
+          "bytes": 30935,
+          "md5": "69e917180f2fa2eebfb5f373ff52fb71"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/wkc_R11/xt_minimap.png",
+          "bytes": 9732,
+          "md5": "b9796bcce6f642b790dcec7ba5217381"
+        }
+      }
+    },
+    "wkc_R12": {
+      "sourceId": "wkc_R12",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00002.rho5",
+        "path": "track_/wkc_R12/track.1s",
+        "bytes": 1583156,
+        "md5": "1433fc92f331dd854a87e0ae3562ffe1",
+        "objectCount": 3261,
+        "roadRecords": 52,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00002.rho5",
+        "path": "track_/wkc_R12/skydome.1s",
+        "bytes": 20016,
+        "md5": "9a3688246396163e5dcf5569e0fff89e",
+        "objectCount": 11
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/wkc_R12/xt_trackCard.png",
+          "bytes": 176920,
+          "md5": "babd155bbbe82c44e76494a0d559128c"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/wkc_R12/xt_trackThumb.png",
+          "bytes": 114228,
+          "md5": "f3c62651cad582aafd526d1106b825b7"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00002.rho5",
+          "path": "track_/wkc_R12/xt_minimap.png",
+          "bytes": 13113,
+          "md5": "e0c90b09bcae5b8c1b77428082c37711"
+        }
+      }
+    },
+    "xyy_I01": {
+      "sourceId": "xyy_I01",
+      "gameType": "item",
+      "laps": 3,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/xyy_I01/track.1s",
+        "bytes": 2401779,
+        "md5": "d4768615a213e5505a9ee60cdd268458",
+        "objectCount": 4618,
+        "roadRecords": 60,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/xyy_I01/skydome.1s",
+        "bytes": 8249,
+        "md5": "17dea206e7eb27e391f44f964754ff19",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/xyy_I01/xt_trackCard.png",
+          "bytes": 65047,
+          "md5": "f3efd82cb7205be12b751fa752491d90"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/xyy_I01/xt_trackThumb.png",
+          "bytes": 30356,
+          "md5": "023aec3d70ab4b75e31cf1b008eb670e"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/xyy_I01/xt_minimap.png",
+          "bytes": 10687,
+          "md5": "5ff6542b560999dd71c076d73386fae0"
+        }
+      }
+    },
+    "xyy_R01": {
+      "sourceId": "xyy_R01",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/xyy_R01/track.1s",
+        "bytes": 2422384,
+        "md5": "d2dccb3fd0a382c318601408e5b76086",
+        "objectCount": 3809,
+        "roadRecords": 59,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/xyy_R01/skydome.1s",
+        "bytes": 8249,
+        "md5": "17dea206e7eb27e391f44f964754ff19",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/xyy_R01/xt_trackCard.png",
+          "bytes": 58863,
+          "md5": "7fc1b1b9e977f1eeca16c2315bc651fb"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/xyy_R01/xt_trackThumb.png",
+          "bytes": 28211,
+          "md5": "6b2da5effc497b9364a7bb6f9915e7d7"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/xyy_R01/xt_minimap.png",
+          "bytes": 9456,
+          "md5": "c849b124760f288dfc3d0a120da6c0c5"
+        }
+      }
+    },
+    "xyy_R02": {
+      "sourceId": "xyy_R02",
+      "gameType": "speed",
+      "laps": 2,
+      "blocked": null,
+      "status": "scene_checked",
+      "reasons": [],
+      "scene": {
+        "archive": "track_00003.rho5",
+        "path": "track_/xyy_R02/track.1s",
+        "bytes": 2099322,
+        "md5": "36cf0c21c68b77e218e0f3b79f38ef46",
+        "objectCount": 3129,
+        "roadRecords": 328,
+        "hasCourse": true,
+        "missingCourseRoads": [],
+        "hasSeparateFinish": false,
+        "startDummies": [
+          "start"
+        ],
+        "hasMinimap": true
+      },
+      "sky": {
+        "archive": "track_00003.rho5",
+        "path": "track_/xyy_R02/skydome.1s",
+        "bytes": 8249,
+        "md5": "17dea206e7eb27e391f44f964754ff19",
+        "objectCount": 8
+      },
+      "images": {
+        "xt_trackCard.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/xyy_R02/xt_trackCard.png",
+          "bytes": 60746,
+          "md5": "39622ed14ac0bf8dc5f7ae4447afb978"
+        },
+        "xt_trackThumb.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/xyy_R02/xt_trackThumb.png",
+          "bytes": 30644,
+          "md5": "25bfdc8a7edf981a1f3da0bda9c198f3"
+        },
+        "xt_minimap.png": {
+          "archive": "track_00003.rho5",
+          "path": "track_/xyy_R02/xt_minimap.png",
+          "bytes": 9875,
+          "md5": "f04531fa8ce917a88a4b6d3374f0fd43"
+        }
+      }
+    }
+  }
+}

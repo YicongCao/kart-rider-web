@@ -40,7 +40,7 @@ def scene_signature(cache):
     return h.hexdigest()
 
 
-def scene_job(item, cache, signature):
+def scene_job(item, cache, signature, *, texture_source=None):
     from scene import convert
     i, row = item
     folder = row.get('folder', i); stem = 'track_'+folder; theme=i.split('_')[0]
@@ -50,13 +50,17 @@ def scene_job(item, cache, signature):
     try:
         if (dst/'signature').is_file() and (dst/'signature').read_text()==token and all((dst/f).is_file() for f in expected):
             return i, None
-        texbase=cache/'unpacked'
-        prefs=[src/'texture',src,texbase/('theme_'+row.get('texTheme',theme))/'texture',texbase/('theme_'+theme)/'texture',texbase/'theme_common/texture']
-        roots=list(dict.fromkeys(prefs+sorted(texbase.glob('theme_*/texture'))))
+        roots = []
+        if texture_source is None:
+            texbase=cache/'unpacked'
+            prefs=[src/'texture',src,texbase/('theme_'+row.get('texTheme',theme))/'texture',texbase/('theme_'+theme)/'texture',texbase/'theme_common/texture']
+            roots=list(dict.fromkeys(prefs+sorted(texbase.glob('theme_*/texture'))))
         dst.mkdir(parents=True,exist_ok=True)
         with TemporaryDirectory(dir=dst.parent) as tmp:
             tmp=Path(tmp)
-            stats={base:convert(src/f,tmp,base,roots,cache/'textures') for f,base in [('track.1s','track'),('skydome.1s','sky')]}
+            stats = {base: convert(src/f, tmp, base, roots, cache/'textures',
+                                   texture_source=texture_source)
+                     for f, base in [('track.1s','track'), ('skydome.1s','sky')]}
             dump(tmp/'render.json',stats);(tmp/'signature').write_text(token)
             for name in expected+['signature']:(tmp/name).replace(dst/name)
         return i, None
@@ -68,10 +72,11 @@ def install(src,dst):
     dst.parent.mkdir(exist_ok=True,parents=True)
     if dst.is_file() and os.path.samefile(src,dst): return
     # Never modify cache contents through a hard link. Replace the directory entry instead.
-    tmp=dst.with_name(dst.name+'.installing')
-    try: os.link(src,tmp)
-    except OSError: shutil.copyfile(src,tmp)
-    tmp.replace(dst)
+    with TemporaryDirectory(dir=dst.parent) as stage:
+        tmp = Path(stage) / dst.name
+        try: os.link(src,tmp)
+        except OSError: shutil.copyfile(src,tmp)
+        tmp.replace(dst)
 
 
 def course_style(meta, theme, legacy):
@@ -112,7 +117,7 @@ def route_reason(choice, row):
     return status
 
 
-def publish_one(i, row, cache, assets, report):
+def publish_one(i, row, cache, assets, report, *, media=None, route_hold=None):
     from route import build_route
     theme=i.split('_')[0]; out=assets/'tracks'/i; raw=cache/'scenes'/i; un=cache/'unpacked'; card=un/('track_'+i)
     meta=load(raw/'track_meta.json'); report['render']=load(raw/'render.json')
@@ -120,25 +125,45 @@ def publish_one(i, row, cache, assets, report):
     paths=dict(card='card.png',thumb='thumb.png',minimap='minimap.png',music='music.ogg',scene='track.gltf',sky='sky.gltf')
     if not mm or not all(math.isfinite(mm[k]) for k in ('centerX','centerY','scale')) or mm['scale']<=0:
         raise ValueError('no valid ToMinimap projection')
-    entry={**{k:f'tracks/{i}/{v}' for k,v in paths.items()},'id':i,'theme':THEMES[theme],'name':row['name'],'difficulty':int(row.get('difficulty',2)),
+    native = media is not None
+    theme_name = THEMES.get(theme, theme) if native else THEMES[theme]
+    entry={**{k:f'tracks/{i}/{v}' for k,v in paths.items()},'id':i,'theme':theme_name,'name':row['name'],'difficulty':int(row.get('difficulty',2)),
         **{k:style[k] for k in ('accent','skyColor','fogColor')},'halfWidth':half,
         'minimapProjection':{k:mm[k] for k in ('centerX','centerY','scale')}}
-    music=sorted((un/('sound_bgm_'+theme)).glob('*.ogg'),key=lambda p:(not p.name.lower().startswith(theme),p.name))
-    report['musicSource']=music[0].name
-    files={f:raw/f for f in ('track.gltf','sky.gltf','track.bin','sky.bin')};files.update({'card.png':card/'xt_trackCard.png','thumb.png':card/'xt_trackThumb.png','minimap.png':(card/'single/xt_minimap.png' if (card/'single/xt_minimap.png').is_file() else card/'xt_minimap.png'),'music.ogg':music[0]})
+    if native:
+        entry.update(sourceId=row['folder'], laps=row['laps'])
+    else:
+        music=sorted((un/('sound_bgm_'+theme)).glob('*.ogg'),key=lambda p:(not p.name.lower().startswith(theme),p.name))
+        media = {'card.png':card/'xt_trackCard.png','thumb.png':card/'xt_trackThumb.png',
+                 'minimap.png':(card/'single/xt_minimap.png' if (card/'single/xt_minimap.png').is_file() else card/'xt_minimap.png'),
+                 'music.ogg':music[0]}
+    report['musicSource'] = media['music.ogg'].name
+    files = {f:raw/f for f in ('track.gltf','sky.gltf','track.bin','sky.bin')}
+    files.update(media)
     if not all(src.is_file() for src in files.values()): raise ValueError('missing source image/audio')
-    for f in ('track.gltf','sky.gltf'):
-        for image in load(raw/f)['images']:
+    scenes = {f: load(raw/f) for f in ('track.gltf','sky.gltf')}
+    if native and not any(mesh.get('extras', {}).get('roadRanges') for mesh in scenes['track.gltf']['meshes']):
+        raise ValueError('track.gltf has no source road triangle ranges')
+    for scene in scenes.values():
+        for image in scene['images']:
             name=Path(image['uri']).name; install(cache/'textures'/name,assets/'tracks/textures'/name)
     for f,src in files.items(): install(src,out/f)
     report['assets']='exported'
-    if row.get('gameType') in ('flag','bossGame'):
+    if native and route_hold is not None:
+        route, choice = {}, {'status': route_hold['status']}
+    elif native and (row.get('blocked') == 'true' or row.get('choosable') == 'false'):
+        route, choice = {}, {'status': 'blocked'}
+    elif native and (not row.get('gameType') or row['laps'] is None):
+        route, choice = {}, {'status': 'missing_race_config'}
+    elif native and (row.get('gameType') not in ('speed', 'item') or not row['laps']):
+        route, choice = {}, {'status': f"unsupported_mode:{row.get('gameType')}"}
+    elif row.get('gameType') in ('flag','bossGame'):
         route={}; choice={'status': 'unsupported_mode:'+row['gameType']}
     else:
         # The race catalog uses authored ToRoad only, with optional static-surface joins.
         # KAP bridge candidates are a separate investigation, not automatically promoted.
         route,choice=build_route(meta,half,scene_gltf=raw/'track.gltf')
-    choice['explanation'] = route_reason(choice, row)
+    choice['explanation'] = route_hold['reason'] if native and route_hold is not None else route_reason(choice, row)
     report['route']=choice
     if not route:
         dump(out/'meta.json',entry,True)
@@ -174,7 +199,9 @@ def main():
         p=assets/'tracks'/t['id']/'meta.json'
         if load(p)!=t:dump(p,t,True)
     reportdir=assets.parents[1]/'docs/track-export'; manifest=reportdir/'manifest.json'
-    reports=load(manifest)['tracks'] if manifest.exists() and args.ids else {}
+    reports = load(manifest)['tracks'] if manifest.exists() else {}
+    if not args.ids:
+        reports = {i: row for i, row in reports.items() if row.get('sourceFormat') == 'rho5'}
     for i,row in selected.items():
         report={'name':row['name'],'source':row.get('folder',i),'gameType':row.get('gameType')};reports[i]=report
         try:
