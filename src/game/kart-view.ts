@@ -1,9 +1,12 @@
 import {
+  AdditiveBlending,
   type AnimationAction,
   AnimationMixer,
+  Box3,
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
+  DoubleSide,
   Group,
   LinearFilter,
   LoadingManager,
@@ -14,6 +17,8 @@ import {
   PlaneGeometry,
   RepeatWrapping,
   Scene,
+  Sprite,
+  SpriteMaterial,
   SRGBColorSpace,
   type Texture,
   TextureLoader,
@@ -48,6 +53,8 @@ const WAVE_EFFECT_URL = "/assets/effects/default-wave.glb";
 const SMOKE_TEXTURE_URL = "/assets/effects/exhaust.png";
 const MAX_TRAIL_VERTICES = 4200;
 const REAR_TIRE_EDGES = [-0.76, -0.48, 0.48, 0.76];
+const HEADLAMP_NODE_NAMES = ["lamp0", "lamp1"] as const;
+const HEADLAMP_WARM_WHITE = 0xfff3d4;
 
 export interface KartRigDebugInfo {
   kartId: string;
@@ -60,6 +67,7 @@ export interface KartRigDebugInfo {
   wheelNames: string[];
   ports: string[];
   firePorts: string[];
+  lamps: string[];
   hideCharacter: boolean;
   linkCharacterId: string | number | null;
   characterId: string | null;
@@ -68,7 +76,15 @@ export interface KartRigDebugInfo {
   hasHandle: boolean;
   wheelCount: number;
   portCount: number;
+  lampCount: number;
   warnings: string[];
+}
+
+interface HeadlampBinding {
+  name: string;
+  node: Object3D;
+  overlays: Mesh[];
+  halo: Sprite;
 }
 
 interface WheelBinding {
@@ -194,6 +210,9 @@ export class KartView {
   private loadPromise: Promise<void> | null = null;
   private loadingKey: string | null = null;
   private shadow: Mesh | null = null;
+  private headlampHaloTexture: CanvasTexture | null = null;
+  private headlamps: HeadlampBinding[] = [];
+  private headlampsLitValue = false;
   private exhaust: KartExhaust | null = null;
   private localTexturesLoaded = false;
   private roll = 0;
@@ -238,6 +257,14 @@ export class KartView {
 
   get rigInfo(): KartRigDebugInfo | null {
     return this.currentRigInfo;
+  }
+
+  get headlampsLit(): boolean {
+    return this.headlampsLitValue && this.headlamps.length > 0 && this.loaded && this.root.visible;
+  }
+
+  get headlampNames(): string[] {
+    return this.headlamps.map((lamp) => lamp.name);
   }
 
   isLoadedFor(kartId: string, characterId?: string): boolean {
@@ -566,6 +593,9 @@ export class KartView {
         animationsData,
       );
 
+      this.headlamps = this.buildHeadlamps(rekart, kartScene);
+      this.headlampsLitValue = false;
+
       if (characterModel) {
         const rider = characterModel;
         characterModel = null;
@@ -592,6 +622,7 @@ export class KartView {
         wheelNames,
         ports: resolvedPorts.map(port => port.name),
         firePorts: firePorts.map(port => port.name),
+        lamps: this.headlamps.map(lamp => lamp.name),
         hideCharacter,
         linkCharacterId: kart.linkCharacterId ?? null,
         characterId: this.rider ? selectedCharacter.id : null,
@@ -600,6 +631,7 @@ export class KartView {
         hasHandle: this.handle !== null,
         wheelCount: this.wheels.filter(Boolean).length,
         portCount: resolvedPorts.length,
+        lampCount: this.headlamps.length,
         warnings,
       };
       this.loaded = true;
@@ -629,6 +661,7 @@ export class KartView {
     steer = 0,
     groundHeight?: (x: number, y: number, z: number) => number | null,
     snap = false,
+    throttle?: boolean,
   ) {
     if (!this.loaded) {
       return;
@@ -667,16 +700,21 @@ export class KartView {
     this.wheelSpin = (this.wheelSpin + rollSpeed * dt * 3.2) % (Math.PI * 2);
     this.updateSteeringParts(state, steer, dt, snap);
     this.updateTransform(state, dt, snap);
+    if (throttle !== undefined) {
+      this.setHeadlamps(throttle);
+    }
 
     this.updateExhaust(state, dt);
     this.updateTrail(state, groundHeight);
   }
 
-  /** Allow pre-start left/right steering pose, handle, and front wheel articulation on the grid. */
-  updateGrid(state: VehicleState, dt: number, steer = 0) {
+  /** Allow pre-start or post-finish parked steering pose, handle, front wheels, and headlamps without moving the kart root. */
+  updateGrid(state: VehicleState, dt: number, steer = 0, throttle = false) {
     if (!this.loaded) {
       return;
     }
+    this.roll += (0 - this.roll) * (1 - Math.exp(-8 * dt));
+    this.model.rotation.z = this.roll + (state.suspension?.roll ?? 0);
     const atNeutralPose =
       steer === 0 &&
       this.activeRiderAction?.getClip().name === RIDER_CLIPS.forward &&
@@ -686,7 +724,19 @@ export class KartView {
     }
     this.updateSteeringParts(state, steer, dt, false);
     this.updateTransform(state, dt, false);
+    this.setHeadlamps(throttle);
     this.updateExhaust(state, dt);
+  }
+
+  setHeadlamps(lit: boolean) {
+    this.headlampsLitValue = Boolean(lit);
+    const visible = this.headlampsLitValue && this.loaded && this.root.visible;
+    for (const lamp of this.headlamps) {
+      for (const overlay of lamp.overlays) {
+        overlay.visible = visible;
+      }
+      lamp.halo.visible = visible;
+    }
   }
 
   private updateSteeringParts(state: VehicleState, steer: number, dt: number, snap: boolean) {
@@ -739,6 +789,7 @@ export class KartView {
   resetTrail() {
     this.exhaust?.reset();
     this.kartAnimator?.reset();
+    this.setHeadlamps(false);
     this.trailStarted = false;
     this.trailVertexCount = 0;
     this.trailCursor = 0;
@@ -749,7 +800,12 @@ export class KartView {
   setVisible(visible: boolean) {
     this.root.visible = visible && this.loaded;
     if (!visible && this.shadow) this.shadow.visible = false;
-    if (!visible) this.exhaust?.reset();
+    if (!visible) {
+      this.exhaust?.reset();
+      this.setHeadlamps(false);
+    } else {
+      this.setHeadlamps(this.headlampsLitValue);
+    }
   }
 
   private bindRider(character: CharacterModel) {
@@ -819,6 +875,7 @@ export class KartView {
 
     this.exhaust?.dispose();
     this.exhaust = null;
+    this.clearHeadlamps();
 
     this.handle = null;
     this.handleTargets = [];
@@ -856,10 +913,130 @@ export class KartView {
       material.map?.dispose();
       material.dispose();
     }
+    this.headlampHaloTexture?.dispose();
+    this.headlampHaloTexture = null;
     this.trailGeometry.dispose();
     const trailMaterial = this.trailMesh.material as MeshBasicMaterial;
     trailMaterial.map?.dispose();
     trailMaterial.dispose();
+  }
+
+  private buildHeadlamps(rekart: Object3D, kartScene: Object3D): HeadlampBinding[] {
+    const bindings: HeadlampBinding[] = [];
+    const bounds = new Box3();
+    const meshBounds = new Box3();
+    const center = new Vector3();
+    const size = new Vector3();
+
+    for (const name of HEADLAMP_NODE_NAMES) {
+      const node = findNode(rekart, kartScene, name);
+      const meshes = collectMeshes(node);
+      if (!node || meshes.length === 0) continue;
+
+      const overlays: Mesh[] = [];
+      bounds.makeEmpty();
+      for (const mesh of meshes) {
+        mesh.geometry.computeBoundingBox();
+        if (mesh.geometry.boundingBox) {
+          meshBounds.copy(mesh.geometry.boundingBox);
+          if (mesh !== node) {
+            mesh.updateMatrix();
+            meshBounds.applyMatrix4(mesh.matrix);
+          }
+          bounds.union(meshBounds);
+        }
+        const overlayMaterial = new MeshBasicMaterial({
+          color: HEADLAMP_WARM_WHITE,
+          transparent: true,
+          opacity: 0.85,
+          blending: AdditiveBlending,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+          polygonOffsetUnits: -2,
+          toneMapped: false,
+          side: DoubleSide,
+        });
+        overlayMaterial.userData = { role: "headlamp-lens-glow", lamp: name, additive: true };
+        const overlay = new Mesh(mesh.geometry, overlayMaterial);
+        overlay.name = `${name}-glow-lens`;
+        overlay.position.copy(mesh.position);
+        overlay.quaternion.copy(mesh.quaternion);
+        overlay.scale.copy(mesh.scale);
+        overlay.renderOrder = 4;
+        overlay.frustumCulled = false;
+        overlay.visible = false;
+        (mesh.parent ?? node).add(overlay);
+        overlays.push(overlay);
+      }
+
+      if (bounds.isEmpty()) {
+        center.set(0, 0, 0);
+        size.set(0.2, 0.08, 0.12);
+      } else {
+        bounds.getCenter(center);
+        bounds.getSize(size);
+      }
+      const maxExtent = Math.max(size.x, size.y, size.z);
+      const haloSize = Math.max(0.34, Math.min(0.72, maxExtent * 2.4));
+      const haloMaterial = new SpriteMaterial({
+        map: this.getHeadlampHaloTexture(),
+        color: HEADLAMP_WARM_WHITE,
+        transparent: true,
+        opacity: 0.88,
+        blending: AdditiveBlending,
+        depthWrite: false,
+        depthTest: true,
+        toneMapped: false,
+      });
+      haloMaterial.userData = { role: "headlamp-halo", lamp: name, additive: true };
+      const halo = new Sprite(haloMaterial);
+      halo.name = `${name}-glow-halo`;
+      // Kart models face -Y in ReKart local space, so offset slightly forward of the lens.
+      halo.position.set(center.x, center.y - 0.04, center.z);
+      halo.scale.set(haloSize, haloSize, 1);
+      halo.renderOrder = 5;
+      halo.frustumCulled = false;
+      halo.visible = false;
+      node.add(halo);
+
+      bindings.push({ name, node, overlays, halo });
+    }
+    return bindings;
+  }
+
+  private clearHeadlamps() {
+    this.headlampsLitValue = false;
+    for (const lamp of this.headlamps) {
+      for (const overlay of lamp.overlays) {
+        overlay.removeFromParent();
+        (overlay.material as MeshBasicMaterial).dispose();
+      }
+      lamp.halo.removeFromParent();
+      lamp.halo.material.dispose();
+    }
+    this.headlamps = [];
+  }
+
+  private getHeadlampHaloTexture(): CanvasTexture {
+    if (this.headlampHaloTexture) return this.headlampHaloTexture;
+    const canvas = document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 128;
+    const context = canvas.getContext("2d");
+    if (context) {
+      const gradient = context.createRadialGradient(64, 64, 2, 64, 64, 62);
+      gradient.addColorStop(0, "rgba(255, 253, 242, 0.98)");
+      gradient.addColorStop(0.28, "rgba(255, 244, 214, 0.72)");
+      gradient.addColorStop(0.62, "rgba(255, 232, 180, 0.24)");
+      gradient.addColorStop(1, "rgba(255, 220, 150, 0)");
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, 128, 128);
+    }
+    const texture = new CanvasTexture(canvas);
+    texture.colorSpace = SRGBColorSpace;
+    this.headlampHaloTexture = texture;
+    return texture;
   }
 
   private prepareModel(root: Object3D, isKart: boolean) {

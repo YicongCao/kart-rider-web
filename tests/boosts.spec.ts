@@ -175,17 +175,36 @@ test("[2004/Web] straight, early, expired and respawn cases give no mini", () =>
   expect(drive(kart, 20, { throttle: 1 }).miniBoostCount).toBe(0);
 });
 
-test("[Web] start boost is a 0.5 s one-shot cue", () => {
-  // Product rule: the Web start cue is 0.5 s and latched. The 2004 demo uses
-  // a 1000 ms timed boost and has no equivalent one-shot latch.
+test("[Web] start boost requires Shift+throttle in the start window and is one-shot", () => {
+  // Product rule: start boost triggers only when Shift (drift) + throttle are
+  // held within the start window; throttle alone does not ignite start boost.
+  const throttleOnly = new KartVehicle({ startAtSeconds: 0 });
+  const noStart = drive(throttleOnly, 10, { throttle: 1 });
+  expect(noStart.boostKind).toBe("none");
+  expect(noStart.boostCount).toBe(0);
+  drive(throttleOnly, 400, { throttle: 1 });
+
   const kart = new KartVehicle({ startAtSeconds: 0 });
-  const started = drive(kart, 10, { throttle: 1 });
+  const started = drive(kart, 10, { throttle: 1, drift: true });
   expect(started.boostKind).toBe("start");
+  expect(started.drifting).toBe(false);
   expect(started.miniBoostCount + started.nitroCount).toBe(0);
+  expect(started.boostCount).toBe(1);
+  // Release and re-press Shift+throttle inside the start window: must not double-trigger.
   drive(kart, 20, {});
-  drive(kart, 550, { throttle: 1 });
+  const afterBoost = drive(kart, 380, { throttle: 1, drift: true });
+  expect(afterBoost.speed - throttleOnly.state.speed).toBeGreaterThan(1);
+  drive(kart, 200, { throttle: 1 });
   expect(kart.state.boostCount).toBe(1);
   expect(kart.state.lastBoostKind).toBe("start");
+  expect(kart.state.boostKind).toBe("none");
+
+  // Pressing Shift+throttle after the start window expires must not trigger start boost.
+  const late = new KartVehicle({ startAtSeconds: 0 });
+  drive(late, 150, {});
+  const lateAttempt = drive(late, 10, { throttle: 1, drift: true });
+  expect(lateAttempt.boostKind).toBe("none");
+  expect(lateAttempt.boostCount).toBe(0);
 });
 
 interface PracticeRun {
