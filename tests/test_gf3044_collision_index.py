@@ -19,7 +19,8 @@ from collision_evidence import accessor
 class RuntimeCollisionIndexTest(unittest.TestCase):
     def test_catalog_coverage_and_disjoint_source_triangles(self):
         catalog = json.loads((ROOT / 'docs/track-export/manifest.json').read_bytes())['tracks']
-        exported = {key for key, row in catalog.items() if row['status'] == 'exported'}
+        exported = {key for key, row in catalog.items()
+                    if row['status'] == 'exported' and row.get('sourceFormat', 'rho') == 'rho'}
         index = json.loads((ROOT / 'src/game/collision-mesh-ranges.json').read_bytes())
         manual = json.loads((ROOT / 'scripts/gf3044/collision-exceptions.json').read_bytes())
         # Independent review counts are in original faces, including for clipped MASK faces.
@@ -58,7 +59,8 @@ class RuntimeCollisionIndexTest(unittest.TestCase):
                             self.assertRegex(row['source'], r'^road:\d+$')
                 self.assertEqual(tuple(counts[k] for k in ('ground', 'wall', 'reset')), expected[track])
         self.assertEqual(dict(used), {t: {(e['issue'], e['node'], e['texture']) for e in entries}
-                                      for t, entries in manual.items()})
+                                      for t, entries in manual.items()
+                                      if catalog.get(t, {}).get('sourceFormat', 'rho') == 'rho'})
 
     def test_no_reset_face_is_reintroduced_by_another_mesh(self):
         index = json.loads((ROOT / 'src/game/collision-mesh-ranges.json').read_bytes())

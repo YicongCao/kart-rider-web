@@ -1,5 +1,6 @@
-"""Run the local export CLI against small, generated archives and an original oval."""
+"""Run the local export CLI against generated archives containing an authored oval."""
 from base64 import b64decode
+from contextlib import ExitStack
 from hashlib import md5
 from io import BytesIO
 import json
@@ -19,6 +20,7 @@ from test_gf3044_parser import node, obj, pack, text, track
 PROJECT = Path(__file__).resolve().parents[1]
 SCRIPTS = PROJECT / 'scripts/gf3044'
 sys.path.insert(0, str(SCRIPTS))
+import export_collision
 import export_native_tracks as exporter
 from export_tracks import dump, publish_one, scene_job, scene_signature
 import rho5_unpack as rho5
@@ -31,6 +33,7 @@ SILENCE = b64decode(
     'IuEhLoiI0mWaE9nZ1MAAAAAAAAAAAAAAQAAAAEAAAByZf6LASyEAAAoIAAAAHJlZmVyZW5jZSBsaWJGTEFDIDEuNS4wIDIw'
     'MjUwMjExAAAAAE9nZ1MABHIDAAAAAAAAAQAAAAIAAACKS/BOAQ3/+HkIAANxDgAAAAHg'
 )
+RESET_RANGE = {'first': 192, 'count': 3, 'kind': 'reset', 'node': 6, 'source': 'road:20'}
 
 
 def bml(tag, attrs=None, children=()):
@@ -111,9 +114,14 @@ def png(color):
     return result.getvalue()
 
 
-def mesh(name, texture, positions, indices):
-    texture_slot = obj(0x1A790496, 2, pack('IBHH', 0, 1, 0x27AA, 0)
-                       + text(texture) + bytes(6 * 4 + 5 + 4 + 2))
+def mesh(name, texture, positions, indices, *, node_id=1, surface=None):
+    typed_id = 3 * node_id
+    road_property = b'\0'
+    if surface is not None:
+        road_property = (pack('BHH', 1, 0x27AA, typed_id + 2)
+                         + bml('properties', children=(bml('road', {'surface': surface}),)))
+    texture_slot = obj(0x1A790496, node_id + 1, pack('IBHH', 0, 1, 0x27AA, typed_id)
+                       + text(texture) + bytes(6 * 4 + 5 + 4 + 1) + road_property)
     vertex_data = (
         pack('HB', len(positions), 1) + b''.join(pack('3f', *p) for p in positions)
         + pack('B3f', 1, 0, 0, 1)
@@ -121,11 +129,11 @@ def mesh(name, texture, positions, indices):
         + pack('BH', 0, 1) + pack('2f', 0.5, 0.5) * len(positions) + b'\0'
         + pack('H', len(indices)) + pack(f'{len(indices)}H', *indices)
     )
-    return obj(0x10D40382, 1, node(name)[:-12] + b'\1' + texture_slot + bytes(11)
-               + pack('fHH', 0, 0x27AA, 1) + vertex_data)
+    return obj(0x10D40382, node_id, node(name)[:-12] + b'\1' + texture_slot + bytes(11)
+               + pack('fHH', 0, 0x27AA, typed_id + 1) + vertex_data)
 
 
-def original_course(separate_finish=False):
+def original_course(separate_finish=False, *, include_reset=False):
     angles = [index * tau / 32 for index in range(32)]
     positions = [(radius * cos(angle), radius * sin(angle), 0)
                  for angle in angles for radius in (56, 24)]
@@ -145,7 +153,12 @@ def original_course(separate_finish=False):
         bounds['final'] = 'detour_finish'
     course = bml('config', children=(bml('course', children=(bml('road', bounds),)),))
     rule = obj(0x1953044C, 5, text('track') + pack('BHH', 1, 0x27AA, 2) + course)
-    return track(mesh('RoadOval', 'local road', positions, indices), (road, minimap, rule))
+    scene = mesh('RoadOval', 'local road', positions, indices)
+    if include_reset:
+        reset = mesh('ResetEdge', 'local road', ((-53, 0, 0), (-49, -3, 0), (-49, 3, 0)),
+                     (0, 1, 2), node_id=6, surface='reset')
+        scene = obj(0x0E07033C, 8, node('scene', (scene, reset)))
+    return track(scene, (road, minimap, rule))
 
 
 class NativeExportTest(unittest.TestCase):
@@ -165,7 +178,7 @@ class NativeExportTest(unittest.TestCase):
         audio_fixture(self.audio / 'sound_bgm_shape.rho')
         self.write_archives()
 
-    def write_archives(self, damaged=False):
+    def write_archives(self, damaged=False, *, include_reset=True):
         rows = [
             {'id': 'shape_R01', 'folder': 'shape_Source', 'gameType': 'speed',
              'laps': '2', 'texTheme': 'absent|warm'},
@@ -180,7 +193,7 @@ class NativeExportTest(unittest.TestCase):
         rho5_fixture(self.archives / 'track_00001.rho5', {'track/shape_R01/xt_trackCard.PNG': self.localized})
         contents = {}
         for prefix, separate in (('track_/shape_Source', False), ('track/shape_I02', True)):
-            course = original_course(separate)
+            course = original_course(separate, include_reset=include_reset)
             contents.update({
                 f'{prefix}/track.1s': course + (b'\0' if damaged and not separate else b''),
                 f'{prefix}/skydome.1s': mesh('Sky', 'local sky', ((0, 0, 0), (12, 0, 0), (0, 12, 0)), (0, 1, 2)),
@@ -216,7 +229,14 @@ class NativeExportTest(unittest.TestCase):
         self.assertEqual(json.loads((track_dir / 'meta.json').read_text()), entry)
         self.assertEqual((track_dir / 'card.png').read_bytes(), self.localized)
         self.assertEqual((track_dir / 'music.ogg').read_bytes(), SILENCE)
-        self.assertFalse((self.assets / 'tracks/shape_I02/route.json').exists())
+        visual_only = self.assets / 'tracks/shape_I02'
+        self.assertFalse((visual_only / 'route.json').exists())
+        self.assertNotIn('gf3044Collision', exporter.load(visual_only / 'track.gltf').get('extras', {}))
+        track_gltf = track_dir / 'track.gltf'
+        self.assertEqual(exporter.load(track_gltf)['extras']['gf3044Collision'], {'0': [RESET_RANGE]})
+        cached, = (self.root / 'cache/rho5').glob('*/scenes/shape_R01/track.gltf')
+        self.assertFalse(track_gltf.samefile(cached))
+        self.assertNotIn('gf3044Collision', exporter.load(cached).get('extras', {}))
         surface = RoadSurface(track_dir / 'track.gltf')
         route_points = json.loads((track_dir / 'route.json').read_text())['points']
         self.assertTrue(all(surface.contact(point['p']) is not None for point in route_points))
@@ -234,10 +254,55 @@ class NativeExportTest(unittest.TestCase):
             audit = subprocess.run(['node', str(PROJECT / 'scripts/audit-tracks.mjs'), str(self.assets)],
                                    text=True, capture_output=True, timeout=30)
             self.assertEqual(audit.returncode, 0, audit.stdout + audit.stderr)
-        previous = (index_path.read_bytes(), self.manifest.read_bytes())
+        published = (index_path, self.manifest, track_gltf, track_dir / 'track.bin', track_dir / 'route.json')
+        previous = [path.read_bytes() for path in published]
         repeat = self.cli('shape_I02', 'shape_R01')
         self.assertEqual(repeat.returncode, 0, repeat.stderr)
-        self.assertEqual((index_path.read_bytes(), self.manifest.read_bytes()), previous)
+        self.assertEqual([path.read_bytes() for path in published], previous)
+
+    def test_collision_preserves_other_root_extras_and_omits_an_empty_index(self):
+        initial = self.cli('shape_R01')
+        self.assertEqual(initial.returncode, 0, initial.stderr)
+        target = self.assets / 'tracks/shape_R01/track.gltf'
+        cached, = (self.root / 'cache/rho5').glob('*/scenes/shape_R01/track.gltf')
+        source = exporter.load(cached)
+        source['extras'] = {'fixture': ['original']}
+        dump(cached, source)
+        previous = cached.read_bytes()
+        repeat = self.cli('shape_R01')
+        self.assertEqual(repeat.returncode, 0, repeat.stderr)
+        self.assertEqual(exporter.load(target)['extras'],
+                         {'fixture': ['original'], 'gf3044Collision': {'0': [RESET_RANGE]}})
+        self.assertEqual(cached.read_bytes(), previous)
+
+        self.write_archives(include_reset=False)
+        empty = self.cli('shape_R01')
+        self.assertEqual(empty.returncode, 0, empty.stderr)
+        self.assertNotIn('gf3044Collision', exporter.load(target).get('extras', {}))
+        self.assertTrue((target.parent / 'route.json').is_file())
+
+    def test_collision_uses_logical_id_exceptions_and_keeps_outputs_on_failed_retry(self):
+        reviews = self.root / 'exceptions.json'
+        reviewed = {'issue': 'COL-fixture', 'node': 1, 'texture': 'local road',
+                    'xz': [-56, -56, 56, 56], 'kind': 'ground'}
+        dump(reviews, {'shape_R01': [reviewed]})
+        track_dir = self.assets / 'tracks/shape_R01'
+        published = [track_dir / name for name in ('track.gltf', 'track.bin', 'route.json')]
+        published.append(self.assets / 'tracks.json')
+        with ExitStack() as stack, patch.object(export_collision, 'EXCEPTIONS_PATH', reviews):
+            inputs = exporter.NativeTrackInputs(self.archives, self.root / 'cache', stack)
+            self.assertEqual(exporter.export(inputs, self.assets, self.audio, ['shape_R01']), 0)
+            ground = {'first': 0, 'count': 192, 'kind': 'ground', 'node': 1, 'source': 'COL-fixture'}
+            self.assertEqual(exporter.load(published[0])['extras']['gf3044Collision'],
+                             {'0': [ground, RESET_RANGE]})
+            previous = [path.read_bytes() for path in published]
+            dump(reviews, {'shape_R01': [{**reviewed, 'texture': 'wrong texture'}]})
+            self.assertEqual(exporter.export(inputs, self.assets, self.audio, ['shape_R01']), 1)
+        self.assertEqual([path.read_bytes() for path in published], previous)
+        row = exporter.load(self.manifest)['tracks']['shape_R01']
+        self.assertEqual(row['status'], 'exported')
+        self.assertEqual(row['lastFailure']['stage'], 'collision')
+        self.assertIn('source changed', row['lastFailure']['reason'])
 
     def test_failed_retry_retains_good_outputs_and_protects_legacy_entries(self):
         result = self.cli('shape_R01')
@@ -311,7 +376,7 @@ class NativeExportTest(unittest.TestCase):
         music_dir = cache / 'unpacked/sound_bgm_forest'
         track_dir.mkdir(parents=True)
         music_dir.mkdir(parents=True)
-        (track_dir / 'track.1s').write_bytes(original_course())
+        (track_dir / 'track.1s').write_bytes(original_course(include_reset=True))
         (track_dir / 'skydome.1s').write_bytes(
             mesh('Sky', 'local sky', ((0, 0, 0), (12, 0, 0), (0, 12, 0)), (0, 1, 2)))
         for name in ('xt_trackCard.png', 'xt_trackThumb.png', 'xt_minimap.png', 'local_road.png', 'local_sky.png'):
@@ -327,3 +392,17 @@ class NativeExportTest(unittest.TestCase):
         self.assertEqual(entry['route'], f'tracks/{track_id}/route.json')
         self.assertNotIn('sourceId', entry)
         self.assertNotIn('laps', entry)
+        self.assertNotIn('gf3044Collision', exporter.load(self.assets / entry['scene']).get('extras', {}))
+
+        dump(self.manifest, {'tracks': {
+            track_id: {'source': track_id, 'status': 'exported'},
+            'shape_R01': {'source': 'shape_Source', 'sourceFormat': 'rho5', 'status': 'exported'},
+        }})
+        reviews = self.root / 'mixed-exceptions.json'
+        dump(reviews, {'shape_R01': [{'node': 6}]})
+        output = self.root / 'legacy-ranges.json'
+        args = ['export_collision.py', str(cache / 'unpacked'), '--output', str(output)]
+        with (patch.object(sys, 'argv', args), patch.object(export_collision, 'ROOT', self.assets.parents[1]),
+              patch.object(export_collision, 'EXCEPTIONS_PATH', reviews)):
+            export_collision.main()
+        self.assertEqual(exporter.load(output), {track_id: {'0': [RESET_RANGE]}})
