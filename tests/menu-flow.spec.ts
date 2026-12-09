@@ -176,7 +176,9 @@ test("track paging and F5 mount the selected canal equipment across restart, ret
     const search = trackPicker.getByRole("searchbox");
     const themes = trackPicker.getByRole("navigation", { name: "赛道主题" });
     await themes.getByRole("button", { name: "全部赛道", exact: true }).click();
-    await expect(trackPicker.locator("[data-track-count]")).toHaveText("184 / 184");
+    const trackCount = await page.evaluate(() => (window as any).kartGame.tracks().length);
+    const pageCount = Math.ceil(trackCount / 10);
+    await expect(trackPicker.locator("[data-track-count]")).toHaveText(`${trackCount} / ${trackCount}`);
     const grid = trackPicker.locator("[data-picker-results]");
     const firstGroup = grid.locator(".trial-track-page").first().locator("[data-track-id]");
     await expect(firstGroup).toHaveCount(10);
@@ -190,7 +192,7 @@ test("track paging and F5 mount the selected canal equipment across restart, ret
     });
     expect(trackLayout).toEqual({ columns: 5, rows: 2 });
     await trackPicker.getByRole("button", { name: "下一页" }).click();
-    await expect(trackPicker.locator("[data-page-label]")).toHaveText("2 / 19");
+    await expect(trackPicker.locator("[data-page-label]")).toHaveText(`2 / ${pageCount}`);
     await expect(firstGroup.first()).not.toBeInViewport();
     const secondGroup = grid.locator(".trial-track-page").nth(1).locator("[data-track-id]");
     await expect(secondGroup.last()).toBeInViewport({ ratio: 1 });
@@ -198,7 +200,7 @@ test("track paging and F5 mount the selected canal equipment across restart, ret
     await expect(secondGroup.first()).toBeFocused();
     await grid.hover();
     await page.mouse.wheel(0, -500);
-    await expect(trackPicker.locator("[data-page-label]")).toHaveText("1 / 19");
+    await expect(trackPicker.locator("[data-page-label]")).toHaveText(`1 / ${pageCount}`);
     await expect(firstGroup.first()).toBeInViewport({ ratio: 1 });
     await themes.getByRole("button", { name: "森林", exact: true }).click();
     await search.fill("VILLAGE_I04");
