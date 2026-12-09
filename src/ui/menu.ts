@@ -1,5 +1,4 @@
 import "./menu.css";
-import missionTargets from "./practice-missions.json";
 import { isSelectableCharacter, readPersistedCharacterId, writePersistedCharacterId } from "../game/character-catalog";
 import type { CharacterModel } from "../game/character-model";
 import { isSelectableKart } from "../game/kart-catalog";
@@ -19,7 +18,6 @@ interface MenuActions {
   onFullscreen: () => void;
 }
 
-type Screen = "home" | "room";
 type EquipmentTab = "karts" | "characters";
 type RoomChannel = Extract<SpeedChannelId, "cn-s7" | "cn-s4" | "kr-retro-l3">;
 type PageState = { query: string; page: number };
@@ -131,17 +129,12 @@ function themeIcon(trackId: string) {
   return `${MENU_ART}/themes/${THEME_ICONS.has(theme) ? theme : "random"}.png`;
 }
 
-function practiceObjectives(trackId: string) {
-  const rules = (missionTargets as Record<string, number[]>)[trackId];
-  if (!rules) return "";
-  const [finishes, nitros, safeRuns, maxCollisions] = rules;
+function projectIntro() {
   const rows = [
-    ["【练习】完成赛道", finishes],
-    ["【飞驰】使用加速器道具（完成时累积）", nitros],
-    [`【安全】撞击次数${maxCollisions}次以内`, safeRuns],
-  ] as const;
-  return rows.map(([title, target]) => `<li><strong>${title}</strong>
-    <span>1阶段</span><span class="mission-count"><b>0</b> / ${target}</span></li>`).join("");
+    ["目标", "用 Web 技术忠实还原 GF3044 单机版画面、车辆、赛道和驾驶手感"],
+    ["技术", "原版资源解包与溯源、RHO5 赛道导出、Three.js / WebGL 渲染、原版二进制对齐的车辆物理、原生按键回放与差分测试、位图 UI 字体与原始控件资源"],
+  ];
+  return rows.map(([label, text]) => `<li><strong>${label}</strong>${text}</li>`).join("");
 }
 
 function difficultyBadge(level: number) {
@@ -186,7 +179,6 @@ export class Menu {
   private selectedKartId: string;
   private selectedCharacterId = "";
   private channel: SpeedChannelId = DEFAULT_SPEED_CHANNEL_ID;
-  private page: Screen = "home";
   private shown = false;
   private muted = false;
   private view: HTMLElement | null = null;
@@ -235,13 +227,12 @@ export class Menu {
   show(trackId?: string) {
     if (this.shown && trackId && this.tracks.some((track) => track.id === trackId)) {
       this.selectedId = trackId;
-      this.page = "room";
     }
     const returning = this.shown;
     this.shown = true;
     this.root.classList.remove("is-hidden");
     this.render();
-    if (returning) this.focusArrival();
+    if (!returning) this.focusArrival();
   }
 
   hide() {
@@ -334,15 +325,12 @@ export class Menu {
       if (apply?.disabled) return;
       this.closePicker(false);
       if (picker.kind === "tracks") {
-        this.page = "room";
         this.setSelected(picker.draftId);
         this.focusAction("tracks");
       } else {
         this.commitEquipment(picker);
         this.focusAction("karts");
       }
-    } else if (this.page === "home") {
-      if (this.selectedId) this.navigate("room");
     } else if (this.selectedId && this.findKart(this.selectedKartId)) {
       this.actions.onStart(this.selectedId, this.channel);
     }
@@ -381,32 +369,18 @@ export class Menu {
       ?.focus();
   }
 
-  private navigate(page: Screen) {
-    this.closePicker(false);
-    this.page = page;
-    if (this.view) this.view.scrollTop = 0;
-    this.render();
-    if (page === "home") this.focusAction("room");
-    else this.focusArrival();
-  }
-
   private render() {
     if (!this.view) return;
     this.comboboxes?.close(false);
     const track = this.tracks.find((entry) => entry.id === this.selectedId);
     const kart = this.findKart(this.selectedKartId);
     const character = this.findCharacter(this.selectedCharacterId);
-    const home = this.page === "home";
-    this.view.dataset.screen = this.page;
+    this.view.dataset.screen = "room";
     this.view.innerHTML = `<div class="trial-frame">
       <header class="trial-header">
-        ${home ? '<h1 tabindex="-1" data-arrival>计时赛</h1>' : `
-          <div class="trial-heading">
-            <button type="button" class="trial-back" data-menu-action="home" aria-label="返回计时赛菜单">×</button>
-            <h1 tabindex="-1" data-arrival>练习计时赛</h1>
-          </div>`}
+        <h1 tabindex="-1" data-arrival>练习计时赛</h1>
         <div class="trial-tools">
-          ${home ? "" : renderGfCombobox({
+          ${renderGfCombobox({
             id: "trial-speed-channel",
             ariaLabel: "速度频道",
             dataAttribute: "data-speed-channel",
@@ -417,38 +391,17 @@ export class Menu {
           <button type="button" class="gf-tool-btn" data-menu-action="fullscreen"></button>
         </div>
       </header>
-      ${!track ? '<p role="status">没有可用赛道</p>' : home ? this.renderHome(track, kart, character) : this.renderRoom(track, kart, character)}
+      ${!track ? '<p role="status">没有可用赛道</p>' : this.renderRoom(track, kart, character)}
     </div>`;
     this.setMuted(this.muted);
     this.syncFullscreen();
     this.showPreview();
   }
 
-  private renderHome(track: TrackInfo, kart: KartCatalogEntry | undefined, character: CharacterCatalogEntry | undefined) {
-    return `<div class="trial-home">
-      <section class="trial-modes" aria-label="计时赛模式">
-        <img class="trial-mode-tab" src="${MENU_ART}/practice/tab.png" alt="计时赛">
-        <button type="button" class="trial-practice" data-menu-action="room" aria-label="练习计时赛"></button>
-        <img class="trial-disabled-mode" src="${MENU_ART}/practice/ranked.png" alt="排位计时赛（离线不可用）">
-        <img class="trial-disabled-mode" src="${MENU_ART}/practice/competitive.png" alt="竞争排位赛（暂未开放）">
-      </section>
-      <section class="trial-panel trial-resume" aria-label="当前练习设置">
-        ${this.trackCard(track)}
-        <div class="trial-resume-equipment">
-          ${equipmentNames(kart, character)}
-          <button type="button" data-menu-action="karts">我的物品</button>
-        </div>
-      </section>
-    </div>`;
-  }
-
   private trackCard(track: TrackInfo) {
     const media = `<img src="/assets/${escape(track.card)}" alt="" fetchpriority="high">
       <span class="trial-course-label" style="--theme-icon:url('${themeIcon(track.id)}')"><strong>${escape(track.name)}</strong></span>`;
-    return this.page === "room" ? `<section class="p-course trial-course" aria-label="当前赛道">${media}${difficultyBadge(track.difficulty)}</section>` :
-      `<button type="button" class="p-course trial-course" data-menu-action="tracks" aria-label="选择赛道，当前 ${escape(track.name)}">
-        ${media}
-      </button>`;
+    return `<section class="p-course trial-course" aria-label="当前赛道">${media}${difficultyBadge(track.difficulty)}</section>`;
   }
 
   private renderRoom(track: TrackInfo, kart: KartCatalogEntry | undefined, character: CharacterCatalogEntry | undefined) {
@@ -459,8 +412,9 @@ export class Menu {
     return `<div class="trial-room">
       <div class="trial-stage">
         <section class="trial-equipment" aria-label="当前装备">${previewMarkup(kart, character)}</section>
-        <section class="practice-objectives" aria-label="练习目标">
-          <ul>${practiceObjectives(track.id)}</ul>
+        <section class="project-intro" aria-label="项目简介">
+          <h2>项目简介</h2>
+          <ul>${projectIntro()}</ul>
         </section>
       </div>
       <section class="trial-panel trial-records" aria-label="当前赛道及纪录">
@@ -824,8 +778,7 @@ export class Menu {
       return;
     }
     const action = button.dataset.menuAction;
-    if (action === "home" || action === "room") this.navigate(action);
-    else if (action === "tracks") this.openTrackPicker(button);
+    if (action === "tracks") this.openTrackPicker(button);
     else if (action === "karts") this.openEquipment(button);
     else if (action === "cancel") this.closePicker();
     else if (action === "apply" || action === "start") this.confirm();
@@ -872,17 +825,16 @@ export class Menu {
   private onKeyDown = (event: KeyboardEvent) => {
     if (!this.isInteractive() || event.defaultPrevented || event.isComposing) return;
     if (this.comboboxes?.handleKeyDown(event)) return;
-    if (event.key === "F5" && (this.picker || this.page === "room") &&
+    if (event.key === "F5" &&
       !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
       event.preventDefault();
       if (!event.repeat && !this.picker) this.confirm();
       return;
     }
     if (event.repeat) return;
-    if (event.key === "Escape" && (this.picker || this.page === "room")) {
+    if (event.key === "Escape" && this.picker) {
       event.preventDefault();
       if (this.picker) this.closePicker();
-      else this.navigate("home");
       return;
     }
     if (this.picker && event.target instanceof HTMLInputElement && event.target.type === "search" &&

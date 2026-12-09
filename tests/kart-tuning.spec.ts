@@ -725,7 +725,6 @@ test.describe("production browser entry kart tuning integration", () => {
     await page.waitForFunction(() => Boolean((window as any).kartGame), null, { timeout: 30_000 });
 
     // 1. Normal menu entry: practice room -> village -> cotton6 -> start race.
-    await page.locator('[data-menu-action="room"]').first().click();
     await page.locator('[data-menu-action="tracks"]').first().click();
     await page.locator('[data-track-id="village"]').click();
     await page.locator('[data-menu-action="apply"]').click();

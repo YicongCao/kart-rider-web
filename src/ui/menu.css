@@ -27,12 +27,12 @@
   border: 1px solid #82939d; border-radius: 3px; background-color: #f2f4f6;
 }
 .trial-picker input { min-width: 0; user-select: text; }
-.trial-frame, .trial-equipment-picker, .trial-resume {
+.trial-frame, .trial-equipment-picker {
   position: relative; isolation: isolate; min-width: 0;
 }
 .trial-frame { width: min(970px,100%); }
 .trial-menu[data-screen=room] .trial-frame::before,
-.trial-equipment-picker::before, .trial-resume::before {
+.trial-equipment-picker::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   border: solid transparent; border-width: 41px 18px 13px;
   border-image: var(--caption) 41 18 13 fill / 41px 18px 13px stretch;
@@ -41,15 +41,14 @@
 .trial-equipment-picker::before {
   top: -5px;
 }
-.trial-header, .trial-heading, .trial-tools, .trial-picker-header,
+.trial-header, .trial-tools, .trial-picker-header,
 .trial-picker-footer, .trial-picker-actions, .trial-pagination { display: flex; align-items: center; gap: 6px; }
 .trial-header { position: relative; height: 41px; align-items: center; justify-content: space-between; padding: 0 10px; }
-.trial-heading { display: contents; }
 .trial-header h1, .trial-equipment-picker h2 {
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #fff;
   line-height: 1.2; white-space: nowrap; text-shadow: 0 1px 2px #24374b;
 }
-.trial-back, .trial-close {
+.trial-close {
   min-width: 26px; min-height: 24px; padding: 1px 6px; font-size: 12px;
   font-family: var(--bitmap-ui-bold-font, var(--bitmap-ui-font, "KartRiderUI", sans-serif));
 }
@@ -347,16 +346,6 @@
   -webkit-appearance: none;
   appearance: none;
 }
-.trial-menu[data-screen=home] .trial-frame { max-width: 790px; }
-.trial-menu[data-screen=home] .trial-header { align-items: start; padding: 6px 10px; }
-.trial-menu[data-screen=home] .trial-header h1 { position: static; transform: none; }
-.trial-home { display: grid; grid-template-columns: 406fr 378fr; gap: 6px; align-items: start; min-height: 482px; }
-.trial-modes { position: relative; display: flex; align-items: center; flex-direction: column; margin-top: 60px; padding: 8px 0 24px; background: #20303f88; border: 1px solid #ccd6d8; border-radius: 7px; }
-.trial-mode-tab { position: absolute; bottom: 100%; left: 0; width: 78px; height: 88px; }
-.trial-menu .trial-practice, .trial-disabled-mode { display: block; width: min(335px,94%); max-width: 100%; aspect-ratio: 335/78; object-fit: contain; }
-.trial-disabled-mode { margin-top: -10px; pointer-events: none; }
-.trial-resume { padding: 41px 16px 18px; }
-.trial-resume-equipment { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 9px 2px; }
 .trial-course, .trial-menu button.trial-course { display: block; width: 100%; overflow: hidden; padding: 0; border: 0; }
 .trial-course img { display: block; width: 100%; object-fit: cover; }
 .trial-course-label { display: block; text-align: left; font-size: 13px; }
@@ -380,21 +369,26 @@
 .trial-preview-status { position: absolute; bottom: 6px; left: 8px; color: white; text-shadow: 0 1px 1px #000; font-size: 12px; }
 .trial-stage .trial-equipment-names { position: absolute; left: 9px; bottom: 6px; color: #eff6ff; font-size: 12px; text-shadow: 0 1px 1px #16263b; }
 .trial-stage .trial-equipment-names > div { display: flex; gap: 4px; }
-.practice-objectives {
+.project-intro {
   position: relative; min-width: 0; width: 97.74%; align-self: start; margin: 2.26% 2.26% 0 0; aspect-ratio: 346/339;
   color: #ecf4ff; font-size: clamp(10px,1.16vw,12px);
-  background: url("/assets/ui/gf3044/practice-room/mission-title.png") top center / 100% 9.44% no-repeat,
-    url("/assets/ui/gf3044/practice-room/mission-panel.png") bottom center / 100% 90.56% no-repeat;
+  background: url("/assets/ui/gf3044/practice-room/mission-panel.png") center / 100% 100% no-repeat;
 }
-.practice-objectives ul { padding: 12.14% 2.31% 0; list-style: none; }
-.practice-objectives li {
-  position: relative; width: 100%; aspect-ratio: 330/66; margin-bottom: 2.42%;
-  background: url("/assets/ui/gf3044/practice-room/mission-row.png") center / 100% 100%;
+.project-intro h2 {
+  position: absolute; top: 0; left: 0; right: 0; height: 9.44%; margin: 0;
+  display: grid; place-items: center;
+  color: #fff; font-size: 13px; text-shadow: 0 1px 1px #16304d;
+  font-weight: 700;
+  background:
+    repeating-linear-gradient(115deg, rgba(255,255,255,0.28) 0 14px, rgba(255,255,255,0) 14px 34px),
+    linear-gradient(180deg, #2057a1 0%, #113d80 100%);
 }
-.practice-objectives li strong { position: absolute; left: 4%; top: 13%; font-size: inherit; white-space: nowrap; }
-.practice-objectives li > span { position: absolute; left: 4%; top: 52%; }
-.practice-objectives li > .mission-count { left: auto; right: 22%; }
-.mission-count b { color: #ffdc24; }
+.project-intro ul {
+  position: absolute; top: 9.44%; right: 0; bottom: 0; left: 0; margin: 0;
+  padding: 5% 6% 4%; list-style: none; display: flex; flex-direction: column; gap: 6%; overflow: hidden;
+}
+.project-intro li { line-height: 1.5; }
+.project-intro li strong { margin-right: 0.4em; color: #ffdc24; }
 .trial-records, .trial-settings { position: relative; min-width: 0; align-self: stretch; }
 .trial-records {
   grid-area: records; aspect-ratio: 521/196;
@@ -423,18 +417,12 @@
 .trial-room-actions { grid-area: actions; display: grid; grid-template-rows: 64fr 8fr 58fr 8fr 58fr; }
 .trial-room-actions [data-menu-action=karts] { grid-row: 3; }
 .trial-room-actions [data-menu-action=tracks] { grid-row: 5; }
-.trial-menu :is(.trial-practice,.practice-switch button,.trial-room-actions button) {
+.trial-menu :is(.practice-switch button,.trial-room-actions button) {
   min-width: 0; border: 0; padding: 0; border-radius: 0; background: transparent var(--normal) center / 100% 100% no-repeat;
 }
-.trial-menu :is(.trial-practice,.practice-switch button,.trial-room-actions button):hover { background-image: var(--hover); }
-.trial-menu :is(.trial-practice,.practice-switch button,.trial-room-actions button):active { background-image: var(--pressed); }
-.trial-menu :is(.trial-practice,.practice-switch button,.trial-room-actions button):disabled { background-image: var(--disabled); }
-.trial-practice {
-  --normal: url("/assets/ui/gf3044/menu/practice/entry-1.png");
-  --hover: url("/assets/ui/gf3044/menu/practice/entry-2.png");
-  --pressed: url("/assets/ui/gf3044/menu/practice/entry-3.png");
-  --disabled: url("/assets/ui/gf3044/menu/practice/entry-4.png");
-}
+.trial-menu :is(.practice-switch button,.trial-room-actions button):hover { background-image: var(--hover); }
+.trial-menu :is(.practice-switch button,.trial-room-actions button):active { background-image: var(--pressed); }
+.trial-menu :is(.practice-switch button,.trial-room-actions button):disabled { background-image: var(--disabled); }
 .trial-room-actions [data-menu-action=start] {
   --normal: url("/assets/ui/gf3044/practice-room/start-1.png");
   --hover: url("/assets/ui/gf3044/practice-room/start-2.png");
@@ -582,19 +570,8 @@
   --theme-press: url("/assets/ui/gf3044/menu/tracks/favorites-on-3.png");
 }
 
-@media (min-width: 1000px) {
-  /* GF3044 1024×768 uses the center of the client area as the anchor. */
-  .trial-menu[data-screen=home] .trial-frame { top: -28px; }
-  .trial-home { min-height: 483px; grid-template-columns: 415fr 369fr; }
-}
 @media (max-width: 700px) {
   .trial-menu { padding: max(6px,env(safe-area-inset-top)) 6px max(10px,env(safe-area-inset-bottom)); }
-  .trial-home { grid-template-columns: 1fr; min-height: 0; }
-  .trial-mode-tab { height: 68px; width: auto; }
-  .trial-modes { margin: 55px 4px 4px; padding-bottom: 6px; }
-  .trial-resume { padding-top: 30px; }
-  .trial-resume .trial-course { display: flex; gap: 8px; align-items: center; }
-  .trial-resume .trial-course img { width: 39%; }
   .trial-tools { gap: 4px; }
   .trial-tools button.gf-combobox-trigger { min-width: 0; max-width: 108px; padding: 2px 5px 2px 7px; font-size: 11px; }
   .trial-tools button.gf-tool-btn { min-width: 28px; padding: 2px 6px; }
@@ -608,8 +585,11 @@
     gap: 5px; padding: 3px 10px 11px;
   }
   .trial-stage { height: clamp(158px,44vw,275px); width: 100%; aspect-ratio: auto; margin: 0; grid-template-columns: minmax(0,1fr) minmax(0,44%); background-size: 23% auto,100% 100%; }
-  .practice-objectives { font-size: 8px; margin-top: 7px; align-self: center; }
-  .practice-objectives li strong { white-space: normal; line-height: 1.05; width: 86%; }
+  .project-intro { font-size: 10px; margin-top: 7px; align-self: center; }
+  .project-intro h2 { font-size: 10px; }
+  .project-intro ul { gap: 2%; padding: 3% 4.5% 2%; }
+  .project-intro li { line-height: 1.3; }
+  .project-intro li strong { margin-right: 0.25em; }
   .trial-stage .trial-equipment-names { font-size: 10px; gap: 4px; }
   .trial-stage .trial-equipment-names dt { display: none; }
   .trial-room-actions { display: flex; align-items: stretch; gap: 3px; }
@@ -640,6 +620,13 @@
   .trial-picker-actions button, .trial-pagination button { min-height: 42px; }
 }
 
+@media (min-width: 386px) and (max-width: 700px) {
+  .project-intro { font-size: 11px; }
+  .project-intro h2 { font-size: 11px; }
+  .project-intro ul { gap: 1.5%; padding: 2.5% 4.5% 1.5%; }
+  .project-intro li { line-height: 1.12; }
+}
+
 .trial-records .trial-course-label::before {
   content: ""; width: 20px; height: 20px; margin-right: 8px; background: var(--theme-icon) center / contain no-repeat;
 }
@@ -653,16 +640,12 @@
   .trial-picker:not(.trial-equipment-picker) {
     inset: min(51px,max(4px,calc(100dvh - 470px))) 0 auto; margin: 0 auto;
   }
-  .trial-menu[data-screen=room] .trial-back {
-    position: absolute; right: 9px; top: 50%; transform: translateY(-50%); min-width: 17px; min-height: 16px; height: 16px;
-    padding: 0; border-color: #2f465a; color: white; background-color: #bd4545; line-height: 12px;
-  }
   .trial-menu[data-screen=room] .trial-tools { position: fixed; right: 8px; top: 5px; }
 }
 .practice-record-values dt { color: rgb(85 90 100); }
 .practice-record-values dd { color: rgb(60 60 60); }
 :root:is([data-bitmap-ui-font], [data-bitmap-ui-bold-font]) .practice-record-values :is(dt,dd),
-:root:is([data-bitmap-ui-font], [data-bitmap-ui-bold-font]) .practice-objectives {
+:root:is([data-bitmap-ui-font], [data-bitmap-ui-bold-font]) .project-intro {
   font-family: var(--bitmap-ui-bold-font, var(--bitmap-ui-font)); font-weight: 700; font-size: 12px; text-rendering: geometricPrecision;
 }
 :root:is([data-bitmap-ui-font], [data-bitmap-ui-bold-font]) :is(
@@ -670,6 +653,7 @@
   .trial-stage .trial-equipment-names,
   .practice-record-values h2,
   .trial-settings h2,
+  .project-intro h2,
   .practice-setting,
   .trial-picker .trial-themes button,
   .trial-track-option strong,
@@ -685,5 +669,8 @@
   text-rendering: geometricPrecision;
 }
 @media (max-width: 700px) {
-  :root:is([data-bitmap-ui-font], [data-bitmap-ui-bold-font]) .practice-objectives { font-size: 9px; }
+  :root:is([data-bitmap-ui-font], [data-bitmap-ui-bold-font]) .project-intro { font-size: 10px; }
+}
+@media (min-width: 386px) and (max-width: 700px) {
+  :root:is([data-bitmap-ui-font], [data-bitmap-ui-bold-font]) .project-intro { font-size: 11px; }
 }

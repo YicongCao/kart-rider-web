@@ -1,6 +1,6 @@
 import { localRaceAsset } from "./local-race-assets";
 
-type SoundName = "click" | "start" | "countdown" | "booster" | "boostStart" | "boostDrift" | "finalLap" | "collide" | "crash" | "finish";
+type SoundName = "click" | "countdown" | "booster" | "boostStart" | "boostDrift" | "finalLap" | "collide" | "crash" | "finish";
 
 const AUDIO_BASE = "/assets/audio";
 
@@ -8,15 +8,16 @@ export class AudioManager {
   private master = 1;
   private muted = false;
   private unlocked = false;
+  private unlockPromise: Promise<void> | null = null;
   private menuMusic = this.createLoop(`${AUDIO_BASE}/menu.ogg`, 0);
   private raceMusic = this.createLoop("", 0);
   private engine = this.createLoop(`${AUDIO_BASE}/engine.ogg`, 0);
   private engineBank = "common";
   private drift = this.createLoop(`${AUDIO_BASE}/drift.ogg`, 0);
+  private unlockProbe = new Audio(`${AUDIO_BASE}/click.ogg`);
   private sounds = new Map<SoundName, string>([
     ["click", `${AUDIO_BASE}/click.ogg`],
-    ["start", `${AUDIO_BASE}/start.ogg`],
-    ["countdown", `${AUDIO_BASE}/countdown.ogg`],
+    ["countdown", `${AUDIO_BASE}/countdown.flac`],
     ["booster", `${AUDIO_BASE}/booster.ogg`],
     ["boostStart", `${AUDIO_BASE}/booster.ogg`],
     ["finalLap", `${AUDIO_BASE}/final-lap.flac`],
@@ -42,14 +43,29 @@ export class AudioManager {
     this.drift.volume = 0;
     this.menuMusic.volume = 0;
     this.raceMusic.volume = 0;
+    this.unlockProbe.volume = 0;
   }
 
   async unlock() {
     if (this.unlocked) {
       return;
     }
-    this.unlocked = true;
-    await this.safePlay(this.menuMusic);
+    if (this.unlockPromise) return this.unlockPromise;
+    this.unlockPromise = this.unlockProbe.play().then(
+      () => {
+        this.unlocked = true;
+      },
+      () => {
+        this.unlocked = false;
+      },
+    ).finally(() => {
+      this.unlockPromise = null;
+    });
+    return this.unlockPromise;
+  }
+
+  isUnlocked() {
+    return this.unlocked;
   }
 
   setMuted(muted: boolean) {
@@ -156,6 +172,14 @@ export class AudioManager {
   }
 
   sfx(name: SoundName) {
+    if (!this.unlocked) {
+      void this.unlock().then(() => this.playSfx(name));
+      return;
+    }
+    this.playSfx(name);
+  }
+
+  private playSfx(name: SoundName) {
     const source = this.sounds.get(name);
     if (!source || !this.unlocked) {
       return;

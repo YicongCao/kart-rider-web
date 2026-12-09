@@ -116,7 +116,6 @@ test.describe("Finish coasting, parked sway, headlamps, and Shift+throttle start
 
     try {
       await page.goto(vite.resolvedUrls!.local[0]);
-      await page.locator('[data-menu-action="room"]').first().click();
       await selectKartInRoom(page, "cotton6");
       await page.locator('[data-menu-action="start"]').click();
       await waitForPhase(page, "countdown");
@@ -348,7 +347,6 @@ test.describe("Finish coasting, parked sway, headlamps, and Shift+throttle start
 
     try {
       await page.goto(vite.resolvedUrls!.local[0]);
-      await page.locator('[data-menu-action="room"]').first().click();
 
       // 1. cotton6 has lamp0 and lamp1.
       await selectKartInRoom(page, "cotton6");
@@ -463,7 +461,6 @@ test.describe("Finish coasting, parked sway, headlamps, and Shift+throttle start
 
     try {
       await page.goto(vite.resolvedUrls!.local[0]);
-      await page.locator('[data-menu-action="room"]').first().click();
       await selectKartInRoom(page, "cotton6");
       await page.locator('[data-menu-action="start"]').click();
       await waitForPhase(page, "countdown");

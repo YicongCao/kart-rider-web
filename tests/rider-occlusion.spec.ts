@@ -98,7 +98,7 @@ test("grid keeps both grips by the wheel and the entire lower eye patch unobstru
     for (const [width,height,dpr] of [[1280,720,1],[390,844,2]]) {
       const page=await browser.newPage({ viewport:{width,height}, deviceScaleFactor:dpr });
       await page.goto(vite.resolvedUrls!.local[0]);
-      await page.locator('[data-menu-action="room"]').first().click();
+      await expect(page.locator('[data-menu-action="start"]')).toBeEnabled();
       await page.locator('[data-menu-action="start"]').click();
       for (const entry of ["first", "restart", "return", "old-seat-control"]) {
         const legacy = entry === "old-seat-control";

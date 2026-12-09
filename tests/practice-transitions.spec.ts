@@ -22,7 +22,6 @@ async function waitForPhase(page: Page, phase: string) {
 
 async function openRoom(page: Page) {
   await page.goto(baseUrl());
-  await page.locator('[data-menu-action="room"]').first().click();
 }
 
 async function chooseTrack(page: Page, track: string) {

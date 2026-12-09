@@ -196,10 +196,10 @@ test("configured riders mount, animate, persist and release through the race run
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     page.setDefaultTimeout(20_000);
     const requests = await installRiderFixtures(page);
-    const room = page.locator('[data-menu-action="room"]').first();
     const start = page.locator('[data-menu-action="start"]');
     const preview = page.locator('[data-screen="room"] [data-equipment-preview]');
     const startToGrid = async () => {
+      await expect(start).toBeEnabled();
       await start.click();
       await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "countdown");
     };
@@ -207,7 +207,6 @@ test("configured riders mount, animate, persist and release through the race run
     const quit = () => page.evaluate(() => (window as any).kartGame.quit());
 
     await page.goto(vite.resolvedUrls!.local[0]);
-    await room.click();
     await expect(choose("unavailable")).rejects.toThrow("unavailable");
     await expect(preview).toHaveAttribute("data-preview-state", "ready");
     await startToGrid();
@@ -262,7 +261,6 @@ test("configured riders mount, animate, persist and release through the race run
     expect(await page.evaluate((key) => localStorage.getItem(key), CHARACTER_STORAGE_KEY)).toBe("block");
 
     await page.reload();
-    await room.click();
     await startToGrid();
     expect(await mountedRider(page)).toMatchObject({ id: "block", selected: "block" });
 

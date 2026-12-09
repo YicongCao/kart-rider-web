@@ -979,7 +979,6 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
       await expect(page.locator("[data-current-kart-name]").first()).toContainText("棉花糖 PRO");
 
       // 2. Enter race via normal room UI with transforming kart cotton19_fixture.
-      await page.locator('[data-menu-action="room"]').first().click();
       await expect(page.locator("[data-current-kart-name]").first()).toContainText("棉花糖 PRO");
       await page.locator('[data-menu-action="start"]').click();
       await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "countdown");
@@ -1199,7 +1198,6 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
       const errors: string[] = [];
       page.on("pageerror", error => errors.push(error.message));
       await page.goto(vite.resolvedUrls!.local[0]);
-      await page.locator('[data-menu-action="room"]').first().click();
       for (const id of ["cotton1", "cotton4", "cotton5", "cotton6", "cotton19", "megabox1", "bike1", "GstormXUN"]) {
         await page.locator('[data-menu-action="karts"]').first().click();
         await page.locator('[data-kart-search]').fill(id);
