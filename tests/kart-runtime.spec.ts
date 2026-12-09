@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { chromium, type Browser, type Page } from "playwright";
 import { expect, test } from "playwright/test";
 import {
+  AdditiveBlending,
   AnimationClip,
   Group,
   Mesh,
@@ -11,6 +12,7 @@ import {
   VectorKeyframeTrack,
 } from "three";
 import { createServer } from "vite";
+import { resolveKartBoosterProfile } from "../src/game/exhaust";
 import { KartAnimator } from "../src/game/kart-animator";
 import {
   deriveKartAnimationsUrl,
@@ -551,6 +553,14 @@ test.describe("Kart catalog & KartAnimator unit tests", () => {
   });
 });
 
+test("the transformed booster type selects the solo assets across kart grades", () => {
+  const meta = (enabled: boolean, BoosterType?: string): KartMeta => ({ transform: { enabled }, parameters: { BoosterType } });
+  expect(resolveKartBoosterProfile({ grade: 7 }, meta(true, "cotton6"))).toEqual({ nitroOnlyTransform: true, nitroStyle: "sr-cotton6" });
+  expect(resolveKartBoosterProfile({ grade: 6 }, meta(true, "zero5"))).toEqual({ nitroOnlyTransform: true, nitroStyle: "default" });
+  expect(resolveKartBoosterProfile({ grade: 5 }, meta(false, "cotton6"))).toEqual({ nitroOnlyTransform: false, nitroStyle: "default" });
+  expect(resolveKartBoosterProfile({ grade: 1 }, null)).toEqual({ nitroOnlyTransform: false, nitroStyle: "default" });
+});
+
 test.describe("Browser runtime: dynamic KartView, transform animation, menu picker, and 4-track regression", () => {
   const PORT = 5210;
 
@@ -906,7 +916,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
     );
   }
 
-  test("menu search/batching/persistence, kart switching, transform animation, missing rig, hideChar, load errors & race", async () => {
+  test("menu search/paging/persistence, kart switching, transform animation, missing rig, hideChar, load errors & race", async () => {
     test.setTimeout(180_000);
     const vite = await createServer({
       logLevel: "silent",
@@ -933,16 +943,19 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
       await page.goto(vite.resolvedUrls!.local[0]);
       await page.waitForFunction(() => Boolean((window as any).kartGame));
 
-      // 1. Open kart picker: verify exported-only + batched DOM (< 60 nodes, NOT 1320).
+      // 1. Open kart picker: verify exported-only and bounded pages.
       await page.locator('[data-menu-action="karts"]').first().click();
       await expect(page.locator("[data-kart-count]")).toHaveText("1320 / 1320");
-      const initialRendered = await page.locator("[data-kart-id]").count();
-      expect(initialRendered).toBeGreaterThan(0);
-      expect(initialRendered).toBeLessThanOrEqual(60);
+      const items = page.locator("[data-kart-id]");
+      const firstKart = await items.first().getAttribute("data-kart-id");
+      const pageSize = await items.count();
+      expect(pageSize).toBeGreaterThan(0);
+      expect(pageSize).toBeLessThanOrEqual(60);
 
-      // Clicking load-more appends next batch.
+      // Next page replaces the window of rows without growing the DOM.
       await page.locator('[data-menu-action="more-karts"]').click();
-      expect(await page.locator("[data-kart-id]").count()).toBeGreaterThan(initialRendered);
+      await expect(items).toHaveCount(pageSize);
+      await expect(items.first()).not.toHaveAttribute("data-kart-id", firstKart!);
 
       // Non-exported kart must not appear even when searched explicitly.
       await page.locator("[data-kart-search]").fill("not_selectable");
@@ -1368,6 +1381,116 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
         await page.evaluate(() => (window as any).kartGame.quit());
       }
       expect(errors).toEqual([]);
+    } finally {
+      await browser?.close();
+      await vite.close();
+    }
+  });
+
+  test("Cotton SR samples the solo controllers at each visible nozzle and clears interrupted effects", async ({}, testInfo) => {
+    const vite = await createServer({ logLevel: "silent", server: { host: "127.0.0.1", port: PORT + 3, strictPort: true } });
+    let browser: Browser | undefined;
+    try {
+      await vite.listen();
+      browser = await chromium.launch({ executablePath: chromeExecutable(), args: ["--ignore-gpu-blocklist"] });
+      const page = await browser.newPage({ viewport: { width: 960, height: 720 } });
+      await page.goto(vite.resolvedUrls!.local[0]);
+      await page.waitForFunction(() => (window as any).kartGame?.karts().includes("cotton6"));
+      const trace = await page.evaluate(async () => {
+        await (window as any).kartGame.startTrack("village", "cotton6");
+        const { game, world, kartView } = (window as any).__kartDebug;
+        cancelAnimationFrame(game.animationFrame);
+        game.updateGrid(10);
+        const initial = game.vehicle.state;
+        const road = world.route.query(initial.x, initial.z);
+        let count = 0;
+        let previous = "none";
+        function present(kind: string, ms: number, deltaMs: number) {
+          if (kind !== previous && kind !== "none") count++;
+          previous = kind;
+          const state = { ...initial, boostKind: kind, boostElapsed: ms / 1000, boosting: kind !== "none", boostCount: count };
+          kartView.update(state, deltaMs / 1000, road);
+          return state;
+        }
+        function read() {
+          const ex = kartView.exhaust;
+          return {
+            sequence: kartView.animator.activeSequence, wave: ex.wave.root.visible,
+            flames: ex.flames.filter((f: any) => f.root.visible).map((f: any) => f.port.name),
+            jets: ex.lightJets.map((j: any) => {
+              const cone = j.booster.root.getObjectByProperty("isMesh", true);
+              const flare = j.flare.root.getObjectByProperty("isSprite", true);
+              return { port: j.port.name, portVisible: j.port.visible, lit: j.root.visible,
+                cone: cone.material.opacity, halo: flare.material.opacity, core: j.core.material.opacity,
+                scale: flare.parent.scale.x, uv: cone.material.map.offset.toArray() };
+            }),
+          };
+        }
+        const rigs = kartView.exhaust.lightJets;
+        const sources = rigs.map((j: any) => {
+          const { material: cone } = j.booster.root.getObjectByProperty("isMesh", true);
+          const { material: flare } = j.flare.root.getObjectByProperty("isSprite", true);
+          return [cone.userData.source, flare.userData.source, cone.blending, flare.blending,
+            j.core.isSprite && j.core.material.map === flare.map];
+        });
+        const samples: Record<number, ReturnType<typeof read>> = {};
+        let last = 0;
+        for (const ms of [32, 34, 565, 567, 633, 650, 667, 700, 833, 1000, 1300, 1600, 4966, 4983, 5000]) {
+          present("nitro", ms, ms - last);
+          samples[ms] = read();
+          last = ms;
+        }
+        present("none", 0, 2);
+        const closing = read();
+        present("drift", 2, 2);
+        const miniDuringRetraction = read();
+        const lit = present("nitro", 650, 650);
+        rigs[1].port.visible = false;
+        kartView.updateExhaust(lit, 0);
+        const masked = read();
+        present("none", 0, 2);
+        const cutDuringOpening = read();
+        kartView.resetTrail();
+        present("nitro", 840, 840);
+        world.render();
+        await kartView.load(game.karts.find((k: KartCatalogEntry) => k.id === "cotton1"));
+        present("nitro", 850, 10);
+        const switched = { ...read(), detached: rigs.every((j: any) => !j.root.parent) };
+        return { sources, samples, closing, miniDuringRetraction, masked, cutDuringOpening, switched };
+      });
+      await testInfo.attach("nozzle-controllers", { body: JSON.stringify(trace), contentType: "application/json" });
+      const ports = ["mod1a1", "mod1a2", "mod1a3", "mod2a", "mod2b"];
+      expect(trace.sources).toEqual(ports.map(() => ["effect.rho/booster/cotton6/booster.1s",
+        "effect.rho/boosterFlare/cotton6/booster.1s", AdditiveBlending, AdditiveBlending, true]));
+      for (const [stamp, sample] of Object.entries(trace.samples)) {
+        const ms = Number(stamp);
+        expect(sample.sequence).toBe(ms < 666 ? "f01" : "f02");
+        expect(sample.wave).toBe(true);
+        expect(sample.flames).toEqual([]);
+        expect(sample.jets.map((j: any) => j.port)).toEqual(ports);
+        for (const jet of sample.jets) {
+          expect(jet.portVisible).toBe(ms >= 566);
+          expect(jet.lit).toBe(ms > 633 && ms < 5000);
+          if (ms < 566) continue;
+          const fade = Math.min(1, (5000 - ms) / 34);
+          const alpha = (riseMs: number) => Math.min(fade, Math.max(0, (ms - 633) / riseMs));
+          expect(jet.cone).toBeCloseTo(alpha(33), 4);
+          expect(jet.core).toBeCloseTo(alpha(33), 4);
+          expect(jet.halo).toBeCloseTo(alpha(200), 4);
+        }
+      }
+      for (const jet of trace.samples[1300].jets) expect(jet.scale).toBeCloseTo(3.2935, 3);
+      for (const jet of trace.samples[1600].jets) expect(jet.scale).toBeCloseTo(5.587, 3);
+      for (const jet of trace.samples[700].jets) expect(jet.uv).toEqual([0, 0.5]);
+      expect(trace.closing.sequence).toBe("f03");
+      for (const sample of [trace.closing, trace.cutDuringOpening, trace.miniDuringRetraction]) {
+        expect(sample.wave).toBe(false);
+        expect(sample.jets.every((j: any) => !j.lit && !j.core)).toBe(true);
+      }
+      expect(trace.miniDuringRetraction.sequence).toBe("f00");
+      expect(trace.miniDuringRetraction.flames).toEqual(["mod1c", "mod1d"]);
+      expect(trace.masked.jets.filter((j: any) => j.lit).map((j: any) => j.port)).toEqual(ports.filter(p => p !== "mod1a2"));
+      expect(trace.switched).toMatchObject({ detached: true, flames: ["port0"], jets: [], wave: true });
     } finally {
       await browser?.close();
       await vite.close();

@@ -7,6 +7,6 @@ export async function localRaceAsset(file: string): Promise<string | null> {
     .then((files) => new Set(Array.isArray(files) ? files : []))
     .catch(() => new Set<string>());
 
-  if (!/^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:png|ogg)$/.test(file)) return null;
+  if (!/^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:png|ogg|woff2)$/.test(file)) return null;
   return (await catalog).has(file) ? `/local-assets/${file}` : null;
 }

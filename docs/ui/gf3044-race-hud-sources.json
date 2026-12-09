@@ -1,0 +1,536 @@
+{
+  "client": "KartRider GF3044 CN Classic",
+  "referenceViewport": {
+    "width": 1024,
+    "height": 768
+  },
+  "purpose": "Native CN HUD controls, glyph sheets, gauge layers and placements used for the Web time trial.",
+  "archives": {
+    "gui_00000.rho5": {
+      "bytes": 25203712,
+      "sha256": "e1bd8eaa8efc96420bfa284f90b465c7b16c03f845a4d6f2b0eb51e8696f0500"
+    },
+    "item_00000.rho5": {
+      "bytes": 27511808,
+      "sha256": "c2977c1a9d67faee01371a1570dddaed52d94cb60d20d29ba5b36724aee2396d"
+    },
+    "stage_00000.rho5": {
+      "bytes": 359244800,
+      "sha256": "ab7b2e3a709fc0cc3d35d6c8ff21d0fa44a58be5ef27bdf77ce97644b3da6b14"
+    }
+  },
+  "kartEvidence": {
+    "cotton6": {
+      "catalogMeta": "public/assets/karts/cotton6/kart_meta.json",
+      "selectionRule": "Verified classic counter in the Cotton SR session. Stage tachometer has a zero-padded readout.",
+      "comparisonFrames": [
+        "16-live-racing.png",
+        "native-counter.png"
+      ],
+      "digitPlacementAt1024x768": {
+        "firstGlyph": [
+          854,
+          680
+        ],
+        "advance": 34,
+        "plate": [
+          842,
+          713
+        ],
+        "wordmark": [
+          884,
+          745
+        ]
+      }
+    },
+    "shefferV1": {
+      "catalogMeta": "public/assets/karts/shefferV1/kart_meta.json",
+      "selectionRule": "KartSpec TachometerType V1GenTacho, TachometerName v1_exceed and SpeedSlotCapacity 3. The sampled car has a centered counter.",
+      "comparisonFrames": [
+        "27-combined-f5-contact.jpg",
+        "28-v1-gauge.png",
+        "29-canal-pilot.jpg",
+        "30-canal-corner.png"
+      ]
+    }
+  },
+  "minimapAnchors": {
+    "comparisonFrames": ["47-sr-drift.png", "48-sr-map-toggle.png", "49-native-m-cycle.jpg"],
+    "size": [180, 180],
+    "cycleFromRaceStart": [
+      { "anchor": "inner-right", "topLeftAt1024x768": [592, 224] },
+      { "anchor": "inner-left", "topLeftAt1024x768": [252, 224] },
+      { "anchor": "outer-right", "topLeftAt1024x768": [827, 294] }
+    ]
+  },
+  "entries": [
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/tachometer.bml",
+      "bytes": 1566,
+      "sha256": "4897b62d695c13c745f59dc096b761631688699e379ccbb8f44dac659d9778d3"
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/boostGauge.bml",
+      "bytes": 950,
+      "sha256": "d4d88812d4be54a7c02f9f29c6b0f6e1c8116a427a788b54807dc90c8d7be819"
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/rankBoard.bml",
+      "bytes": 1528,
+      "sha256": "a2ecef7f6bb76c494005d55d02baf210b11d43af8f69c1ae3f321065ad14fc99"
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/ranklist_mySpot.bml",
+      "bytes": 3150,
+      "sha256": "f5ec7c0b740c41bc8ea9cc2972e5977e5e3a966a6fa1374ef6f1ea9c3edca847"
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/timeInfo.bml",
+      "bytes": 6258,
+      "sha256": "c15ac35c157d6e560aa51c63e03adc3e91346201a3b5f4d5e2c5b42f20ca5048"
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/screenui.bml",
+      "bytes": 1614,
+      "sha256": "b858f3a6494b7014d9572664d6b3d594f6f1cb55ef5a17955d2e67cf2267b8e7"
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/timeAttack/mq_window@cn.bml",
+      "bytes": 31760,
+      "sha256": "82dba9db806792e0bc19c069e0f9fae8bc94f18225a5d7c8cbd4c24aeaa042f1"
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/action2d@cn.bml",
+      "bytes": 11796,
+      "sha256": "8b02827f587020cae2b7e6e13b686fe4a35d02b61766fcc3a231feeb24c36423"
+    },
+    {
+      "archive": "item_00000.rho5",
+      "entry": "item/slot/slot_frameResource.bml",
+      "bytes": 1392,
+      "sha256": "6cce4a2c279821f1ee7cba7e99ee83693884fd1ff0986198ec84d39977873521"
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/font/font@cn.bml",
+      "bytes": 1286,
+      "sha256": "52e80b3f72d5e3af0ecb74028f139112845f7949d09a34bb29837639fcced31a"
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/tacho.png",
+      "role": "speedometer_plate",
+      "notes": "Full 146x32: KM/H unit + 19 slanted ticks (15 white + 4 red) + base hairline",
+      "bytes": 4067,
+      "sha256": "0abd8caa356b4ce4e78d2a2bf965aa45b3ad74931682b806415316c5613516fb",
+      "dimensions": [
+        146,
+        32
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/tacho_light.png",
+      "role": "speedometer_gauge_glyphs",
+      "notes": "3 glyphs 11x14 (fontStr=012, spaceOffset=-4, stride=7px): 0=off, 1=warm yellow lit, 2=red lit",
+      "bytes": 3410,
+      "sha256": "efbc9d4ba6e59325dabd86f14004ec3c4bf40d962038f5c63f092445b16f78d1",
+      "dimensions": [
+        33,
+        14
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/속도_num.png",
+      "role": "speedometer_digits",
+      "notes": "10 glyphs 38x44 (fontStr=0123456789, spaceOffset=-4, stride=34px), leading-zero 3-digit KM/H",
+      "bytes": 14180,
+      "sha256": "55fab9f34720b973f924064eaa5a112f313e7fa48d8eb64a5ae30747ccf0ac6a",
+      "dimensions": [
+        380,
+        44
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/bgp_01.png",
+      "role": "speedometer_bgp_off",
+      "notes": "Full 99x16: BGP SYSTEM inactive wordmark",
+      "bytes": 3370,
+      "sha256": "f0da2797516b166a3bb13bfd5051dc1dfb63bd123f4b196f4f84a675da4d29c5",
+      "dimensions": [
+        99,
+        16
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/bgp_02.png",
+      "role": "speedometer_bgp_on",
+      "notes": "Full 99x16: BGP SYSTEM active orange-red glow wordmark",
+      "bytes": 3977,
+      "sha256": "869c243cf28cfa50c5d80d46bdd8006e98d89e7ba2806eb4ef3e2f0b3ac73efa",
+      "dimensions": [
+        99,
+        16
+      ]
+    },
+    {
+      "archive": "item_00000.rho5",
+      "entry": "item/slot/slot.png",
+      "role": "item_slots_atlas",
+      "notes": "128x128 atlas: reserve slot uv=(0,0,56,56), current slot uv=(56,0,128,72)",
+      "bytes": 4350,
+      "sha256": "c20902f058bfedf16a5bcc9927017d68a7b3b247f61fe669e8647673c85c99f8",
+      "dimensions": [
+        128,
+        128
+      ]
+    },
+    {
+      "archive": "item_00000.rho5",
+      "entry": "item/slot/item6.png",
+      "role": "item_nitro_card",
+      "notes": "Full 64x64: GF3044 N2O booster item card",
+      "bytes": 2108,
+      "sha256": "fb0c0d4e9c25a4d07fec5540c80cf84c614a445d62f102f7f2420c26d23e9b34",
+      "dimensions": [
+        64,
+        64
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/big_num.png",
+      "role": "rank_and_lap_digits",
+      "notes": "10 glyphs 43x52 (fontStr=0123456789) for current rank & current lap",
+      "bytes": 16282,
+      "sha256": "3de4eda4eac5d1838b2185959ae7b722716b3c52eaeff386eaa24c481d4f2633",
+      "dimensions": [
+        430,
+        52
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/small_num.png",
+      "role": "total_count_digits",
+      "notes": "10 glyphs 20x25 (fontStr=0123456789) for rider total & lap total",
+      "bytes": 5439,
+      "sha256": "1fa9641bf21508e53fdaca1037360cbeb1958f9ae220415c5383e5af67966799",
+      "dimensions": [
+        200,
+        25
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/st.png",
+      "role": "rank_ordinal_suffix",
+      "notes": "4 glyphs 27x20 (st, nd, rd, th)",
+      "bytes": 5766,
+      "sha256": "c5d407c205d7d96776ee8b56784c1d1ccd90601591546f75a1997065b503d714",
+      "dimensions": [
+        108,
+        20
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/diagonal.png",
+      "role": "slash_separator",
+      "notes": "Full 14x26 italic slash separator",
+      "bytes": 1366,
+      "sha256": "b0aa762f3ff74b0c0bf385eb9c160f49960f72c44a32bcd7ab640e1bacbe44d2",
+      "dimensions": [
+        14,
+        26
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/laptime_line.png",
+      "role": "hud_divider_line",
+      "notes": "Full 174x5 translucent horizontal divider under rank and lap",
+      "bytes": 1258,
+      "sha256": "974c4e59133b308de0d1140ec77df76a0bde5ff72fc0141ebba327de8c8571df",
+      "dimensions": [
+        174,
+        5
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/내순위표시.png",
+      "role": "rank_self_row_bg",
+      "notes": "Full 220x34 checkered-to-gold translucent self rank row background",
+      "bytes": 7065,
+      "sha256": "f8619a6c6ee168dbc20f7a7f6697042a2a3b933970ec4d04864ebfabca2ba314",
+      "dimensions": [
+        220,
+        34
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/rank_slot_observer.png",
+      "role": "rank_badge_border",
+      "notes": "Full 18x18 1px black border overlay for rank square",
+      "bytes": 177,
+      "sha256": "da05915e4763a74d7f6eefaae17ec0b63951aca4c9cb41e73db720e66819e031",
+      "dimensions": [
+        18,
+        18
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/rank_slot_observer2.png",
+      "role": "rank_badge_fill",
+      "notes": "Full 18x18 white modulate mask for rank square (#e62410 red for P1)",
+      "bytes": 128,
+      "sha256": "63972cb39ecbbedaf6c5ac5e9f081c29a5dbea9d79e810baccc5ca7b4d9ffc61",
+      "dimensions": [
+        18,
+        18
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/digit_rank_basic.png",
+      "role": "rank_badge_digits",
+      "notes": "11 glyphs 13x17 (fontStr=0123456789X) for rank square digit",
+      "bytes": 5300,
+      "sha256": "2be81ac1410446550ed69a7a05e2862ca4649736bac219beff2414fcc3a2dbd6",
+      "dimensions": [
+        143,
+        17
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/laptime_time@cn.png",
+      "role": "clock_label_race_time",
+      "notes": "Full 80x22: 比赛时间 /",
+      "bytes": 3366,
+      "sha256": "abdc5326d41fff1550ceea18df2b06b3b4340b10c5e0e5cdc7467221440a6efb",
+      "dimensions": [
+        80,
+        22
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/laptime_best@cn.png",
+      "role": "clock_label_best_lap",
+      "notes": "Full 80x22: 最佳单圈 /",
+      "bytes": 3301,
+      "sha256": "3afed3e8dd7b0cf712775b1026251845304177c724d23a0f878b1a6d590c88e0",
+      "dimensions": [
+        80,
+        22
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/laptime_lap@cn.png",
+      "role": "clock_label_session_best",
+      "notes": "Full 80x22: 全场最佳 /",
+      "bytes": 3454,
+      "sha256": "fcd4549c017cf8085c73d7e38863f3503fa28172f9d3b4ed35f0a043b8ef4451",
+      "dimensions": [
+        80,
+        22
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/time_num.png",
+      "role": "clock_digits",
+      "notes": "11 glyphs 15x17 (fontStr=0123456789:, spaceOffset=-4, stride=11px, colon uv=150..165)",
+      "bytes": 4893,
+      "sha256": "09737a3bfb2bdbac5d8cc42c2e02fff96822497db50d2b09d61c46e95310d94b",
+      "dimensions": [
+        165,
+        17
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/n2o_solo.png",
+      "role": "nitro_gauge_shell",
+      "notes": "Full 198x26 solo N2O gauge base",
+      "bytes": 4580,
+      "sha256": "d8929d9855ab9990bb253e5c59ea6059a77d2236e2fe74bab13d173614dc7b96",
+      "dimensions": [
+        198,
+        26
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/n2o_solo_bar.png",
+      "role": "nitro_gauge_fill",
+      "notes": "198x26 atlas, active fill uv=(44,7,190,19) -> 146x12",
+      "bytes": 3031,
+      "sha256": "4017136a9fe6cf20d9127959f9f6f1251cd87d4bb826c193ab319ffc8392b42c",
+      "dimensions": [
+        198,
+        26
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/n2o_solo_full.png",
+      "role": "nitro_gauge_full",
+      "notes": "Full 198x26 full-bar highlight overlay",
+      "bytes": 4792,
+      "sha256": "3931895852a30a333c00cf6c609fa3dcb0247cf6228035292832aa70632c4e12",
+      "dimensions": [
+        198,
+        26
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/n2o_solo_marker.png",
+      "role": "nitro_gauge_marker",
+      "notes": "Full 8x22 moving charge head marker",
+      "bytes": 1220,
+      "sha256": "bad781cda1329c3ed0dd06d043d08b50a54ff50c678a4df72f66a9307c8e3d0d",
+      "dimensions": [
+        8,
+        22
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/미니맵빨강자신.png",
+      "role": "minimap_player_arrow",
+      "notes": "Full 64x64 directional arrow sprite (runtime red-modulated to #d6200b)",
+      "bytes": 4005,
+      "sha256": "5a89bd0a1bba2595699dffae4ed9d8a182de3b6d9b2810b6e7d8d8bae8a0c10c",
+      "dimensions": [
+        64,
+        64
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/timeAttack/timeAttack_ingame_infoBoxBG.png",
+      "role": "minimap_counter_bar_bg",
+      "notes": "Full 180x28 framed translucent bar for 撞击N次 / 加速N次",
+      "bytes": 244,
+      "sha256": "a82b3b6ce1ca0a471ca581da594b7c2aa0d2115493830829c96b5ab6ba94f818",
+      "dimensions": [
+        180,
+        28
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/s_03@cn.png",
+      "notes": "4 vertical 169x77 slices from 169x308 atlas (y=0,77,154,231); verified max RGBA diff=0",
+      "bytes": 24561,
+      "sha256": "1a5c69fff7676a30f60adef7caf4b55f6d3270f04f30b179b4ae782a426fbe0e",
+      "dimensions": [
+        169,
+        308
+      ]
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/2d_1S_통합@cn.png",
+      "notes": "UV slices from 512x512 atlas per action2d@cn.bml & timeAttack BML",
+      "bytes": 206563,
+      "sha256": "ae0835df87c7ce51cd9ff74198e3034277a3d48bfcbb07e976f8e5a9a1bad48d",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/tachometerSkin@cn.bml",
+      "role": "regional_tachometer_overrides",
+      "bytes": 196,
+      "sha256": "67f09db83ae2c9a30d084bdeedbbd8e464220b54262369aa8856ae56adbdf52c"
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/v1_exceed/tacho.bml",
+      "role": "v1_tachometer_layout",
+      "bytes": 15854,
+      "sha256": "40482e0d86f6a45a9866da9d8f5a60830b785dbcecfd0b3bf496a95db6003ac5"
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/v1_exceed/tacho_v1_baseBG_1.png",
+      "role": "v1_idle_plate",
+      "bytes": 17626,
+      "sha256": "8b3c245923cdcc597e720ef8c98bfebeeaa206d3cb2cdc90a4fcd9072e9fd8ff",
+      "dimensions": [
+        272,
+        117
+      ]
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/v1_exceed/tacho_v1_baseBG_2.png",
+      "role": "v1_alt_plate",
+      "bytes": 20856,
+      "sha256": "9aab854400f3b743f088b8c55693158856edd0b354e5b72f79e1fe5cb956ea77",
+      "dimensions": [
+        272,
+        117
+      ]
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/v1_exceed/tacho_v1_number_1.png",
+      "role": "v1_speed_digits",
+      "notes": "34×42 glyph box, 32 px advance, order 1234567890 from the origin.",
+      "bytes": 3529,
+      "sha256": "d02c0fe0ca2ae7ba793ac8fa422be9fabc7bfc9c4b2f6ea79724590d6e9c5fb9",
+      "dimensions": [
+        340,
+        42
+      ]
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/v1_exceed/tacho_v1_number_2.png",
+      "role": "v1_alt_speed_digits",
+      "notes": "34×42 glyph box, 32 px advance, order 1234567890 from the origin.",
+      "bytes": 12204,
+      "sha256": "6df9d2c097c98e5be58bfc95ac83a644c9eb5761dedbe1d2bd0d46bbf5d98564",
+      "dimensions": [
+        340,
+        42
+      ]
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/font/nsimsun_9.bmh",
+      "role": "cn_font_header",
+      "bytes": 111547,
+      "sha256": "628f9084229cda2b2e9fe20d679fb1fc91925f999515a874c542622ef57e735e"
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/font/nsimsun_9.bmx",
+      "role": "cn_font_bitmap",
+      "bytes": 396756,
+      "sha256": "26c7db42bd78f901b7626c3c5803cabdff311aa8be8c4f8d892c442ce90225a8"
+    }
+  ]
+}

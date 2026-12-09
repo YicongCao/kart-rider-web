@@ -1,4 +1,5 @@
 import { expect, test } from "playwright/test";
+import { PerspectiveCamera, Vector3 } from "three";
 import { ChaseCamera } from "../src/game/chase-camera";
 import { KartVehicle, type VehicleState } from "../src/game/vehicle";
 import { loadTrack } from "./support/drift-course";
@@ -7,6 +8,42 @@ function cameraPitchRad(pose: ReturnType<ChaseCamera["step"]>) {
   const horiz = Math.hypot(pose.targetX - pose.positionX, pose.targetZ - pose.positionZ);
   return Math.atan2(pose.targetY - pose.positionY, horiz);
 }
+
+test("race chase keeps the road horizon in frame through nitro pullback and recovery", () => {
+  const flat = { grade: 0, forwardX: 0, forwardZ: 1 };
+  const near = new KartVehicle({ speed: 200 / 3.6 }).state;
+  const fast = new KartVehicle({ speed: 240 / 3.6 }).state;
+  const nitro: VehicleState = { ...fast, boosting: true, boostKind: "nitro", boostRemaining: 2 };
+  const camera = new ChaseCamera();
+  const nearPose = camera.step(0, near, flat, null, true);
+  const horizon = (pose: typeof nearPose) =>
+    360 * (1 + Math.tan(cameraPitchRad(pose)) / Math.tan(pose.fov * Math.PI / 360));
+  const distance = (pose: typeof nearPose) => Math.hypot(pose.positionX - fast.x, pose.positionZ - fast.z);
+  expect(distance(nearPose)).toBeCloseTo(6.05, 2);
+  expect(Math.abs(horizon(nearPose) - 192)).toBeLessThan(720 * 0.03);
+  let last = nearPose;
+  for (let frame = 0; frame < 50; frame++) {
+    const next = camera.step(1 / 60, nitro, flat);
+    expect(distance(next)).toBeGreaterThan(distance(last));
+    expect(distance(next) - distance(last)).toBeLessThan(0.15);
+    last = next;
+  }
+  expect(distance(last)).toBeGreaterThan(7.6);
+  expect(last.fov).toBeGreaterThan(68);
+  expect(Math.abs(horizon(last) - 202)).toBeLessThan(720 * 0.03);
+  for (let frame = 0; frame < 90; frame++) {
+    const next = camera.step(1 / 60, fast, flat);
+    expect(distance(next)).toBeLessThan(distance(last));
+    expect(distance(last) - distance(next)).toBeLessThan(0.1);
+    last = next;
+  }
+  expect(distance(last) - distance(nearPose)).toBeLessThan(0.012);
+  const grid = new KartVehicle().state;
+  camera.reset(grid.yaw, grid.y);
+  const stationary = camera.step(0, grid, flat, null, true);
+  expect(stationary.fov).toBe(60);
+  expect(stationary.positionZ - grid.z).toBeCloseTo(-6.6);
+});
 
 test("uneven grounded seams keep suspension pitch and chase sightline smooth", () => {
   // Piecewise-planar uneven road with slope kinks and a 5 cm non-airborne step.
@@ -61,6 +98,46 @@ test("uneven grounded seams keep suspension pitch and chase sightline smooth", (
   // Chassis tracks the real slope smoothly without sharp seam snaps or overshoot.
   expect(maxChassisPitchStep).toBeLessThan(1.5 * Math.PI / 180);
   expect(maxChassisPitch).toBeLessThan(0.08);
+});
+
+test("the rear axle stays in view through both Town Highway landings", async () => {
+  const { route, collision } = await loadTrack("village");
+  const floor = collision.groundHeight.bind(collision);
+  const approach = route.points.findIndex(p => p.s > 3297);
+  const a = route.points[approach - 1], b = route.points[approach];
+  const fraction = (3297 - a.s) / (b.s - a.s);
+  const x = a.p[0] + (b.p[0] - a.p[0]) * fraction;
+  const yaw = Math.atan2(b.p[0] - a.p[0], b.p[2] - a.p[2]);
+  for (const [offset, speed] of [[0, 56.5], [10, 48]]) {
+    const z = a.p[2] + (b.p[2] - a.p[2]) * fraction + offset;
+    const kart = new KartVehicle({
+      position: { x, y: floor(x, a.p[1], z)!, z }, yaw, speed,
+      sweepGround: collision.sweepGround.bind(collision),
+      groundHeightAt: (px, pz, _s, height, ceiling) => floor(px, height, pz, ceiling),
+    });
+    const chase = new ChaseCamera();
+    const lens = new PerspectiveCamera(60, 960 / 720);
+    const axle = new Vector3();
+    let sample = route.query(x, z, approach - 1, kart.state.y);
+    chase.step(0, kart.state, route.sampleGrade(sample), floor, true);
+    let grounded = true, landings = 0, lowestPixel = 0;
+    for (let frame = 0; frame < 360 && sample.s < 3510; frame++) {
+      const state = kart.step(1 / 60, { throttle: 1 });
+      sample = route.query(state.x, state.z, sample.index, state.y);
+      const pose = chase.step(1 / 60, state, route.sampleGrade(sample), floor);
+      lens.position.set(pose.positionX, pose.positionY, pose.positionZ);
+      lens.lookAt(pose.targetX, pose.targetY, pose.targetZ);
+      lens.fov = pose.fov;
+      lens.updateProjectionMatrix();
+      lens.updateMatrixWorld();
+      axle.set(state.x - 0.65 * Math.sin(state.yaw), state.y + 0.2, state.z - 0.65 * Math.cos(state.yaw));
+      lowestPixel = Math.max(lowestPixel, (1 - axle.project(lens).y) * 360);
+      if (!grounded && state.suspension!.grounded) landings++;
+      grounded = state.suspension!.grounded;
+    }
+    expect(landings).toBe(2);
+    expect(lowestPixel).toBeLessThan(610);
+  }
 });
 
 test("airborne transitions and concave floor clearance smooth camera pitch without clipping", () => {

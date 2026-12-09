@@ -10,20 +10,28 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 | `public/assets/tracks/forest/` | `track_forest_R02` | Track and skydome meshes to glTF; card, thumbnail, and minimap to PNG; BGM to Ogg Vorbis |
 | `public/assets/tracks/desert/` | `track_desert_R01` | Track and skydome meshes to glTF; card, thumbnail, and minimap to PNG; BGM to Ogg Vorbis |
 | `public/assets/tracks/ice/` | `track_ice_R01` | Track and skydome meshes to glTF; card, thumbnail, and minimap to PNG; BGM to Ogg Vorbis |
-| `public/assets/characters/dao/` | `character_dao/model.1s` | Character mesh and textures to glTF |
+| `public/assets/characters/dao/dao.gltf` | `character_dao/model.1s` | Original single-rider Web asset |
+| `public/assets/characters/index.json` and `<id>/character.gltf` | GF3044 `character_00000.rho5` models, skins and five driving clips, `etc_00000.rho5` catalogs, `zeta_00000.rho5` CN names | 395 selectable riders from 460 source entries, with shared content-addressed PNGs and animation bundles. [Rider format and rebuild](character-export/runtime.md) |
+| `public/assets/characters/inventory/` | GF3044 `character_00000.rho5` standing `f00.1s` and 凤炎 `f02.1s` | 395 riders, 228 shared GLBs. Inventory renders these poses against the published skinned models. [Card evidence and rebuild](ui/gf3044-inventory-portraits.md) |
 | `public/assets/karts/` | GF3044 `DataPack2_*.rho5` kart models, parameters, textures and sequences, `etc_/itemTable.kml` catalog and CN overrides | Per-kart source, model inheritance, exceptions and measurements in `docs/kart-export/manifest.json` and `docs/kart-export/all-karts.md` |
 | `public/assets/karts/cotton1/` | `DataPack2_00007/kart_/cotton1/model.1s` | Kart mesh and textures to glTF |
 | `public/assets/ui/` | KartRider 1.0 UI archive | PNG images |
-| `public/assets/ui/countdown/` | `stage_speedIndiGame.rho/s_03@cn.png` | Four 250×98 frames from the Chinese start-signal atlas, with their original alpha and alignment |
+| `public/assets/ui/countdown/` | GF3044 `stage_00000.rho5/stage/speedIndiGame/s_03@cn.png` | Four 169×77 RGBA frames from the Chinese start-signal atlas |
+| `public/assets/ui/race/callouts/slices/` | GF3044 `stage/speedIndiGame/2d_1S_통합@cn.png` | Last lap, finish and new record, cut at the UV rectangles in the race and time-trial BMLs. [Source hashes and rectangles](playtests/l3-cotton-sr/implementation.md) |
 | `public/assets/ui/race/` | `gui_tachometer/v1_exceed/` | Original speedometer plates, digits and indicators |
+| `public/assets/ui/gf3044/fonts/` | GF3044 `gui_00000.rho5/gui/font/nsimsun_9.bmh` + `.bmx` | 12 px CN bitmap subset rebuilt as regular and bold WOFF2; source and output hashes in the [font manifest](../public/assets/ui/gf3044/fonts/manifest.json) |
+| `public/assets/ui/gf3044/menu/` | GF3044 `gui_00000.rho5`, `stage_00000.rho5`, `zeta_cn_stage.rho` | 62 PNG controls and cards, including practice entry four-state, window frames, theme icons, difficulty lamps and track-picker panels. [Source hashes and rectangles](../public/assets/ui/gf3044/menu/manifest.json) |
 | `public/assets/ui/race/n2o_solo*.png` | P3563 `stage_speedIndiGame.rho/boostGauge.bml` | Original 198×26 solo nitro bar, 146×12 fill, 8×22 marker and full-bar highlight |
 | `public/assets/ui/race/item6.png`, `slot.png` | P3563 `item.rho/slot/` | Original N₂O item card and the 72×72 / 92×92 Ctrl slot frames from `slot_template.bml` |
 | `public/assets/ui/race/laptime_*.png`, `time_num.png` | P3563 `stage_speedIndiGame.rho` | Chinese race-time, best-lap and best-of-session labels plus the 198×22 numeric atlas used by the race clocks |
 | `public/assets/ui/lobby/` | P3563 `myRoom.rho/2026_Face-lift_main` tomb courtyard and local field captures of the lobby, time-trial menus and practice room | Projected courtyard scenery, rider, kart and menu illustrations exported to WebP |
 | `public/assets/effects/default-booster.glb` | P3563 `effect.rho/booster/default/booster.1s` and its atlases | Six animated meshes for the orange Cotton C1 exhaust jet, attached to its original left-hand port |
 | `public/assets/effects/default-wave.glb` | P3563 `effect.rho/boosterWave/effect.1s` and its textures | Original chassis-level air trails visible on either side of the kart during a boost |
+| `public/assets/effects/sr/sr-cotton6-{booster,flare}.glb` | GF3044 `effect.rho/booster/cotton6/` and `boosterFlare/cotton6/` | Personal short jet and camera-facing glow, sampled on the kart's visible transform ports. [Model, texture and source hashes](../public/assets/effects/sr/manifest.json) |
 | `public/assets/effects/exhaust.png`, `boost-blur-mask.png` | P3563 `effect.rho/exhaust/exhaust.png`, `boosterBlur/blurMask.png` | Original exhaust puff sprite and screen-space radial blur mask |
 | `public/assets/audio/booster.ogg`, `boosterDrift.ogg` | P3563 `sound_fx_kart.rho/engine_common/` | Cotton C1 uses the common bank for boost sounds. The archive supplies identical audio for `boosterStart.ogg` and `booster.ogg`, and a separate cue for drift boosts |
+| `public/assets/audio/cotton6/{motor,booster}.ogg` | GF3044 `sound_00000.rho5/sound/fx/kart/engine_cotton6/` | 原始 Ogg 字节。按车辆 `EngineSound` 选用引擎循环和个人氮气声，小喷与起步仍取通用声库。 |
+| `public/assets/audio/{final-lap,race-finish}.flac` | GF3044 `sound_00000.rho5/sound/fx/etc/{final_lab,race_over}.flac` | 原始 FLAC 字节，分别在进入最后一圈和冲线时各触发一次。`final_lab` 为包内拼写。 |
 | `public/assets/audio/` | KartRider 1.0 sound archive | Ogg Vorbis |
 
 ## GF3044 赛道
@@ -43,7 +51,7 @@ GF3044 的 307 个赛道包中，221 个能在 `track_common.rho/trackLocale@cn.
 
 `src/game/collision-mesh-ranges.json` 大小为 **160,300 B**，SHA-256 为 `e21215bb8815ea386c60dc255e3fc883dbaf10e464584a9b3d6114f991bab773`。180 张比赛地图中，16 张有补充地面或墙，126 张仅排除复位面，38 张无补充索引。运河使用既有网格的 32 个桥面三角形，企鹅岛使用两处可见冰壁的 6 个侧面。月光之城 #656 和 WKC #1850 分别保留 744 和 124 个按 alpha 裁剪的多边形。原版树体代理形状、其他主题的障碍行为和 14 个待确认候选仍待验证。[逐点坐标与生成规则](track-export/collision-format.md)
 
-SR 的 N₂O 光柱由 Web 运行时代码生成。完赛提示使用系统字体和 Web 样式。
+棉花糖 SR 的个人氮气从车模的五个变形挂点采样光焰；小喷沿用两个普通排气口。末圈、完赛和破纪录提示使用 GF3044 中文图集，读屏提示随比赛事件更新。
 
 ### 本地重建
 
@@ -60,14 +68,18 @@ node scripts/audit-tracks.mjs
 
 ## 比赛画面素材审查
 
+GF3044 国服实机帧、车参、HUD 资源条目与 Web 接入范围见[国服计时赛 HUD](ui/gf3044-race-hud.md)。
+
 | 画面元素 | 当前来源 |
 | --- | --- |
-| 道具栏 | 使用 P3563 `item.rho` 的 72×72 备用槽和 92×92 当前槽相框；集满一管集气后立即在空槽显示原版 N₂O 道具卡，槽位上限为两个。 |
-| 小地图 | 全图和局部地图均使用已导出的原版 PNG，车标按赛道 `ToMinimap` 数据定位。可提供本地授权箭头图。 |
+| 氮气槽与集气条 | 从国服 RHO5 提取个人槽框、氮气图标、连续集气底板、填充和闪光。槽数及进度取车辆实值。 |
+| 码表、圈数、计时及名次 | 国服位图按 BML 的字序、字距和小图矩形显示。经典 SR 与 V1 使用各自的数字表。44 张 HUD 位图可按归档清单复核。[HUD 位图归档清单](../public/assets/ui/gf3044/hud/manifest.json) |
+| 随车仪表 | 国服 `gui_00000.rho5/gui/tachometer/` 的 27 张原始 PNG 用于八种命名仪表，含 `dual` 的四张底盘图。字格、排版和针轴来自 BML，`dual` 开合取自对应的 `.1s` 场景。[仪表归档清单](../public/assets/ui/gf3044/skins/manifest.json) |
+| 小地图 | 从赛道 PNG 和 `ToMinimap` 数据绘制路线与国服车标。计数板随三个位置一起移动。可提供本地授权箭头图。 |
 | 广告牌与缺失材质 | 保留 glTF 自带贴图。缺贴图的 `ad_*` 从本地授权素材目录加载。缺失的广告面和导出器生成的灰色占位面不绘制。 |
 | 赛道粒子、车底阴影和轮胎拖痕 | 优先加载本地授权贴图，缺省由 Web 运行时生成。喷气、加速气浪、尾气贴图与加速模糊遮罩的来源见上表。 |
-| 撞击与完赛反馈 | 已导出的红色碰撞码表图层用于短时碰撞反馈。正向碰撞速度达到 10 m/s 时播放 `crash.ogg`，其余碰撞播放 `collide.ogg`。可提供本地授权的完赛音效。 |
-| 暂停、声音、全屏和底栏导航 | Web 控件使用 SVG 图标。码表、集气条、道具槽、计时钟、每圈成绩和起跑倒计时使用上表列出的资源。 |
+| 撞击与完赛反馈 | V1 码表切换撞击底图，复古 L3 短时高亮表盘。正向碰撞速度达到 10 m/s 时播放 `crash.ogg`，其余碰撞播放 `collide.ogg`。本地 `finish.ogg` 可覆盖随包的完赛音效。 |
+| 暂停、声音、全屏和地图切换 | HUD 入口使用 SVG 图标。赛中计时用位图，DOM 提供可访问文本。练习赛暂停窗口、倒数和完赛计时沿用 GF3044 资源。[画面衔接与原生切片](ui/gf3044-race-transitions.md) |
 
 ### 本地素材入口
 
@@ -77,14 +89,20 @@ node scripts/audit-tracks.mjs
 ["item-slot.png", "minimap-arrow.png", "kart-shadow.png", "skidmark.png", "finish.ogg", "tracks/village/ads/ad_start.png", "tracks/village/particle.png"]
 ```
 
-箭头 PNG 以朝上为初始方向。阴影、拖痕和粒子 PNG 使用透明背景。广告文件名对应 glTF 材质名。未列出的广告面保持透明。其他未列出的文件使用缺省素材，完赛不播放单独音效。
+箭头 PNG 以朝上为初始方向。阴影、拖痕和粒子 PNG 使用透明背景。广告文件名对应 glTF 材质名。未列出的广告面保持透明。其他未列出的文件使用随包素材。
 
 ## Font
 
 `public/assets/fonts/SourceHanSansCN-Bold.otf` is Source Han Sans CN Bold, distributed by Adobe under the SIL Open Font License 1.1.
+
+HUD 名称、地图计数和房卡纪录默认加载从原包重建的 12 px 位图字体，也可通过本地资产清单覆盖。原包条目、输出哈希和原机参考位置见 [12 px 小字发布契约](ui/gf3044-small-ui-font.md)。
 
 ## Rights
 
 KartRider, its characters, karts, tracks, music, artwork, logos, and related marks remain the property of Nexon and their respective rights holders, including Tiancity in relevant markets. This project is unofficial and is not affiliated with or endorsed by either company.
 
 No license is granted here to redistribute the converted game assets. Use them only with assets you are entitled to use and in compliance with the terms that apply to your copy of the game.
+
+## GF3044 练习计时赛菜单
+
+计时赛入口、房间、选图、库存和装备界面用可访问的 HTML 控件与响应式样式。窗框、计时图标、按钮四态、主题图标、难度灯和卡框从 GF3044 原包导出为 62 张 PNG；练习房操作按钮四态、预览背景、任务板、纪录和设置底板沿用 `stage_00000.rho5/stage/timeAttackReady` 的 31 张原图。赛道卡图、缩略图由赛道目录提供；物品候选用国服模型和动作绘制卡片，装备组合用同一套车辆与车手模型采样中性驾驶姿势。原包条目与逐图 SHA-256 见[菜单来源清单](../public/assets/ui/gf3044/menu/manifest.json)与[练习房资源清单](../public/assets/ui/gf3044/practice-room/manifest.json)，实机证据与交互路径见[菜单流程](ui/gf3044-room-flow.md)。

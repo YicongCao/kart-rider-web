@@ -1,5 +1,6 @@
 import "./style.css";
 import { Game } from "./game/game";
+import { installBitmapUiFont } from "./ui/bitmap-ui-font";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game-canvas");
 const app = document.querySelector<HTMLElement>("#app");
@@ -28,6 +29,7 @@ if (!menuRoot || !gameUiRoot) {
 }
 
 const game = new Game(canvas, menuRoot, gameUiRoot);
+installBitmapUiFont();
 game
   .init()
   .then(() => {

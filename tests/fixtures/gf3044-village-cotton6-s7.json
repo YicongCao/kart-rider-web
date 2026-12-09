@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "source": "Windows GF3044 live client capture (solo practice time attack, standard speed / 标准速度, 棉花糖SR itemId=82, 城镇高速公路 village_R01)",
+  "sourceFiles": {
+    "nativeJson": "work/playtests/BV1aXfJBREz6/execution/gf-client/native.json",
+    "nativeHud": "work/playtests/BV1aXfJBREz6/execution/gf-client/native-hud.jpg",
+    "landmarkViews": [
+      "work/playtests/BV1aXfJBREz6/execution/gf-client/view-00.jpg",
+      "work/playtests/BV1aXfJBREz6/execution/gf-client/view-07.jpg",
+      "work/playtests/BV1aXfJBREz6/execution/gf-client/view-09.jpg",
+      "work/playtests/BV1aXfJBREz6/execution/gf-client/view-12.jpg",
+      "work/playtests/BV1aXfJBREz6/execution/gf-client/view-15.jpg",
+      "work/playtests/BV1aXfJBREz6/execution/gf-client/view-18.jpg",
+      "work/playtests/BV1aXfJBREz6/execution/gf-client/native-race-contact.jpg"
+    ]
+  },
+  "capturedAt": "2026-12-09T10:16:00+08:00",
+  "car": "cotton6",
+  "kartItemId": 82,
+  "track": "village",
+  "nativeTrackId": "village_R01",
+  "channel": "cn-s7",
+  "mode": "GF3044 standard speed solo practice",
+  "perfectStartBoost": false,
+  "limitations": [
+    "Single-screen capture only: world XYZ coordinates, exact lateral offset, and yaw angle are not directly readable from the native client.",
+    "Speedometer readings (nativeKmh) are manual readings from native-hud.jpg taken within each [before, after] acquisition window.",
+    "The native run starts stationary well past GO (no perfect start boost) and impacts the right-hand black-yellow inside curb of bend 1 between 6.65 s and 7.00 s (撞击1次 / 加速0次), stopping under the gray lamp post by 8.0–9.0 s.",
+    "Do not tune or fit physics constants to force post-collision agreement; record exact pre-collision errors and post-collision divergences."
+  ],
+  "keys": [
+    [0.007035800023004413, "up", 1],
+    [5.255254400079139, "right", 1],
+    [5.287024300079793, "shift", 1],
+    [5.646218500100076, "shift", 0],
+    [5.88056439999491, "right", 0],
+    [5.912420000066049, "left", 1],
+    [6.3181094999890774, "left", 0],
+    [6.349773399997503, "up", 0],
+    [6.458924400038086, "up", 1],
+    [7.911786900018342, "ctrl", 1],
+    [8.067885700031184, "ctrl", 0],
+    [8.568550900090486, "up", 0]
+  ],
+  "samples": [
+    {
+      "request": -0.12,
+      "before": -0.11974709993228316,
+      "after": -0.06511179998051375,
+      "nativeKmh": 0,
+      "phase": "grid",
+      "landmark": "view-00.jpg: stationary on orange-white checkered start strip, centered on yellow line, 撞击0次 / 加速0次"
+    },
+    { "request": 0.5, "before": 0.5002843000693247, "after": 0.5322593000018969, "nativeKmh": 40, "phase": "straight" },
+    { "request": 1.0, "before": 1.0004570001037791, "after": 1.0305443000979722, "nativeKmh": 76, "phase": "straight" },
+    { "request": 2.0, "before": 2.0003473000833765, "after": 2.029536999994889, "nativeKmh": 130, "phase": "straight" },
+    { "request": 3.0, "before": 3.000501200091094, "after": 3.057437000097707, "nativeKmh": 167, "phase": "straight" },
+    { "request": 4.0, "before": 4.000523700029589, "after": 4.028557500103489, "nativeKmh": 184, "phase": "straight" },
+    { "request": 5.0, "before": 5.0001043000957, "after": 5.027823400101624, "nativeKmh": 193, "phase": "straight" },
+    {
+      "request": 5.2,
+      "before": 5.2002317000878975,
+      "after": 5.243395900004543,
+      "nativeKmh": 194,
+      "phase": "straight",
+      "landmark": "view-07.jpg: centered on yellow line beneath final overhead flags approaching yellow right-turn sign (↱), 撞击0次"
+    },
+    { "request": 5.42, "before": 5.42030060000252, "after": 5.4631861000088975, "nativeKmh": 195, "phase": "drift-entry" },
+    {
+      "request": 5.62,
+      "before": 5.620040100067854,
+      "after": 5.6499243000289425,
+      "nativeKmh": 193,
+      "phase": "drift-active",
+      "landmark": "view-09.jpg: beside yellow right-turn sign (↱), initiating right drift across yellow centerline with twin skidmarks, 撞击0次"
+    },
+    { "request": 5.82, "before": 5.820243800058961, "after": 5.868221400072798, "nativeKmh": 188, "phase": "drift-active" },
+    { "request": 6.05, "before": 6.050355900079012, "after": 6.088983200024813, "nativeKmh": 175, "phase": "drift-countersteer" },
+    {
+      "request": 6.24,
+      "before": 6.240313000045717,
+      "after": 6.307241300004534,
+      "nativeKmh": 161,
+      "phase": "drift-countersteer",
+      "landmark": "view-12.jpg: past bend 1 apex heading toward right-hand black-yellow inside curb by orange/cyan billboards, N2O ~45% (0 slots), 撞击0次"
+    },
+    {
+      "request": 6.43,
+      "before": 6.430074900039472,
+      "after": 6.462802299996838,
+      "nativeKmh": 151,
+      "phase": "drift-exit",
+      "landmark": "native-counter-thumb.jpg: right-hand lane just before inside curb, N2O ~55% (0 slots), 撞击0次"
+    },
+    { "request": 6.65, "before": 6.650331500102766, "after": 6.7133464000653476, "nativeKmh": 144, "phase": "drift-exit" },
+    {
+      "request": 7.0,
+      "before": 7.000112500041723,
+      "after": 7.059669700101949,
+      "nativeKmh": 101,
+      "phase": "post-collision",
+      "landmark": "view-15.jpg: FIRST NATIVE COLLISION already occurred (撞击1次 / 加速0次) against right-hand black-yellow inside curb, N2O gauge wiped to 0%"
+    },
+    { "request": 7.5, "before": 7.500421500066295, "after": 7.559497300069779, "nativeKmh": 85, "phase": "post-collision" },
+    { "request": 8.0, "before": 8.000358400051482, "after": 8.057237400091253, "nativeKmh": 2, "phase": "post-collision" },
+    {
+      "request": 8.5,
+      "before": 8.500147900078446,
+      "after": 8.529975700075738,
+      "nativeKmh": 3,
+      "phase": "post-collision",
+      "landmark": "view-18.jpg: wedged/stopped against right-hand black-yellow inside curb directly beneath gray lamp post, 撞击1次 / 加速0次"
+    },
+    { "request": 9.0, "before": 9.000472899992019, "after": 9.027857600012794, "nativeKmh": 0, "phase": "post-collision" }
+  ]
+}

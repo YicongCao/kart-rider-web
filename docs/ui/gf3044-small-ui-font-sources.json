@@ -1,0 +1,67 @@
+{
+  "client": "GF3044 CN",
+  "webBaseline": "0124311d334c05373c8256dca9a48a9453d7c718",
+  "references": {
+    "gui_00000.rho5": [
+      { "entry": "gui/font/font@cn.bml", "bytes": 1286, "sha256": "52e80b3f72d5e3af0ecb74028f139112845f7949d09a34bb29837639fcced31a" },
+      { "entry": "gui/font/nsimsun_9.bmh", "bytes": 111547, "sha256": "628f9084229cda2b2e9fe20d679fb1fc91925f999515a874c542622ef57e735e" },
+      { "entry": "gui/font/nsimsun_9.bmx", "bytes": 396756, "sha256": "26c7db42bd78f901b7626c3c5803cabdff311aa8be8c4f8d892c442ce90225a8" }
+    ],
+    "stage_00000.rho5": [
+      { "entry": "stage/speedIndiGame/ranklist_mySpot.bml", "control": "rid", "textRender": "outline", "sha256": "f5ec7c0b740c41bc8ea9cc2972e5977e5e3a966a6fa1374ef6f1ea9c3edca847" },
+      { "entry": "stage/timeAttack/mq_window@cn.bml", "control": "miniInfo/summary", "textRender": "bold", "sha256": "82dba9db806792e0bc19c069e0f9fae8bc94f18225a5d7c8cbd4c24aeaa042f1" },
+      { "entry": "stage/timeAttackReady/mq_window@cn.bml", "control": "recordInfoPanel", "textRender": "bold", "sha256": "7b5315554e3fc4cc3c848d9762150c58b3dd777a7d769b6b8605459ab65d40d2" }
+    ]
+  },
+  "fontHeader": {
+    "littleEndianHeader": [191, 12, 12, 1],
+    "layout": "<HIII>, then <HH> followed by that interval's <BI> records, then <I>",
+    "glyphs": 22153,
+    "widthCounts": { "6": 222, "12": 21931 },
+    "bitmapBytes": 396756,
+    "bitmapOrder": "row-major packed LSB-first"
+  },
+  "nativeForegroundChecks": [
+    { "frame": "16", "control": "rid", "origin": [103, 236], "rgb": [255, 255, 255], "matchingPixels": 58, "advancePadding": 2, "boldRightOffset": 0 },
+    { "frame": "16", "control": "summary", "sample": "撞击0次", "origin": [625, 408], "rgb": [254, 254, 254], "matchingPixels": 249, "advancePadding": 1, "boldRightOffset": 1 },
+    { "frame": "32", "control": "record/value", "origin": [423, 555], "rgb": [60, 60, 60], "matchingPixels": 168, "advancePadding": 1, "boldRightOffset": 1 },
+    { "frame": "36", "control": "record/value", "origin": [423, 555], "rgb": [60, 60, 60], "matchingPixels": 167, "advancePadding": 1, "boldRightOffset": 1 },
+    { "frame": "36", "control": "record/label", "sample": "最高纪录", "origin": [346, 555], "rgb": [85, 90, 100], "matchingPixels": 296, "advancePadding": 1, "boldRightOffset": 1 }
+  ],
+  "releaseContract": {
+    "catalog": "public/local-assets/race-assets.json",
+    "regular": "ui-bitmap-12.woff2",
+    "bold": "ui-bitmap-12-bold.woff2",
+    "exportedNativeFontFiles": [
+      {
+        "path": "public/assets/ui/gf3044/fonts/ui-bitmap-12.woff2",
+        "bytes": 33324,
+        "sha256": "6fd519ff66fe508a7a802b5c4620b6c587db355dbf9da2e44b86533e2748005f"
+      },
+      {
+        "path": "public/assets/ui/gf3044/fonts/ui-bitmap-12-bold.woff2",
+        "bytes": 29760,
+        "sha256": "23e3a680f39f1d5f60f946f9c2f565c63b5426049a99ea6e41dff427726284ab"
+      }
+    ],
+    "subsetGlyphs": 1144,
+    "exportedNativePngs": []
+  },
+  "testFixture": {
+    "kind": "independently drawn monochrome rectangles",
+    "source": "tests/fixtures/ui-bitmap-sample.json",
+    "sourceSha256": "ee635ee38706684e661150a966eaab05d48ac5edf188e4fb504dc42408fabda3",
+    "woff2": "tests/fixtures/ui-bitmap-sample.woff2",
+    "woff2Sha256": "0fd4b6a8c5149d666f552a4985bb7504bfae9c8c24f4cdd8a30ba38111c1c943",
+    "pixelSample": {
+      "file": "synthetic-glyph-strip-12px.png",
+      "pixels": [120, 36],
+      "sha256": "d0de1fed78c4d39da228354654231aeb59bc2423cab769b6bf81c32d92c57cbf",
+      "browser": "Chrome 158.0.8127.108",
+      "devicePixelRatio": 1,
+      "matchingForegroundPixels": 193,
+      "matchingBackgroundPixels": 4127
+    },
+    "browserScreenshots": ["room-1024.png", "race-1024.png", "room-390.png", "race-390.png"]
+  }
+}

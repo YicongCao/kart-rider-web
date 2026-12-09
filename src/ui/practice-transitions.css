@@ -1,0 +1,305 @@
+.practice-launch[hidden],
+.practice-launch-progress[hidden],
+.practice-launch-error[hidden],
+.practice-finish[hidden],
+.practice-finish-result[hidden],
+.practice-finish-record[hidden],
+.practice-pause:not([open]) {
+  display: none;
+}
+
+.practice-launch {
+  position: absolute;
+  inset-inline: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  color: white;
+  font: 13px/1.4 Arial, "Microsoft YaHei", sans-serif;
+}
+
+.practice-launch-progress,
+.practice-launch-error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(100%, 420px);
+  padding: 6px 10px;
+  border: 1px solid #7497bb;
+  border-radius: 4px;
+  background: #142e4b;
+}
+
+.practice-launch-progress {
+  animation: practice-launch-reveal 0s 1s both;
+  outline: none;
+}
+
+.practice-launch-progress progress {
+  width: min(32vw, 180px);
+  height: 8px;
+  accent-color: #6ec2ff;
+}
+
+.practice-launch-progress button {
+  animation: practice-launch-controls 0s 1s both;
+}
+
+.practice-launch button {
+  flex: none;
+  padding: 5px 10px;
+  border: 1px solid #91bfe3;
+  border-radius: 3px;
+  background: #215c90;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.practice-launch-error {
+  pointer-events: auto;
+}
+
+.practice-launch-error [role="alert"] {
+  overflow-wrap: anywhere;
+}
+
+@keyframes practice-launch-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; pointer-events: auto; }
+}
+
+@keyframes practice-launch-controls {
+  from { visibility: hidden; }
+  to { visibility: visible; }
+}
+
+.practice-pause {
+  position: fixed;
+  inset: 0;
+  width: 230px;
+  height: 160px;
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: #201d1c;
+  font: 12px/1.2 SimSun, "Songti SC", serif;
+  pointer-events: auto;
+}
+
+.practice-pause::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: solid transparent;
+  border-width: 41px 18px 13px;
+  border-image: url("/assets/ui/gf3044/race-dialogs/caption.png") 41 18 13 fill stretch;
+  pointer-events: none;
+}
+
+.practice-pause::after {
+  content: "";
+  position: absolute;
+  top: 131px;
+  left: 20px;
+  width: 190px;
+  height: 2px;
+  background: url("/assets/ui/gf3044/race-dialogs/section.png") repeat-x;
+  pointer-events: none;
+}
+
+.practice-pause::backdrop {
+  background: rgb(0 0 0 / 39.2157%);
+}
+
+.practice-pause h2 {
+  position: absolute;
+  inset-inline: 18px;
+  top: 17px;
+  margin: 0;
+  color: white;
+  font: inherit;
+  text-align: center;
+}
+
+.practice-pause-button {
+  position: absolute;
+  top: 53px;
+  width: 64px;
+  height: 74px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.practice-pause-button img {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.practice-pause-button img[data-state="1"],
+.practice-pause-button:not(:disabled, :active):is(:hover, :focus-visible) img[data-state="2"],
+.practice-pause-button:not(:disabled):active img[data-state="3"],
+.practice-pause-button:disabled img[data-state="4"] {
+  visibility: visible;
+}
+
+.practice-pause-button:is(:focus-visible, :hover, :active, :disabled) img[data-state="1"] {
+  visibility: hidden;
+}
+
+.practice-pause-button:disabled {
+  cursor: default;
+}
+
+.practice-pause-button:focus-visible,
+.practice-launch button:focus-visible {
+  outline: 2px solid #fbcf60;
+  outline-offset: 2px;
+}
+
+.practice-pause-button span {
+  position: absolute;
+  inset-inline: 0;
+  top: 55px;
+}
+
+.practice-pause-button:not(:disabled):is(:hover, :focus-visible) span {
+  color: #004296;
+}
+
+.practice-pause-restart { left: 40px; }
+.practice-pause-quit { left: 126px; }
+
+.practice-pause-close {
+  top: 16px;
+  left: 192px;
+  width: 20px;
+  height: 20px;
+}
+
+.practice-pause-close::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+.practice-finish,
+.practice-finish-result {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.practice-finish::before,
+.practice-finish::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 9.375%;
+  background: #000;
+}
+
+.practice-finish::before { top: 0; }
+.practice-finish::after { bottom: 0; }
+
+.hud.is-finishing .race-callout[data-kind="finish"] {
+  top: calc(50% - 80px);
+}
+
+.hud.is-finishing .race-callout[data-kind="finish"] .race-callout-art {
+  width: 143px;
+  height: 67px;
+}
+
+.practice-finish-record {
+  position: absolute;
+  left: calc(50% - 96px);
+  top: calc(50% - 115px);
+}
+
+.practice-finish-record img {
+  display: block;
+  animation: race-callout-pop 100ms ease-out both;
+}
+
+.practice-finish-result {
+  outline: none;
+}
+
+.practice-result-sheet {
+  position: absolute;
+  left: calc(50% - 109px);
+  top: calc(50% - 22px);
+  width: 218px;
+  height: 43px;
+  margin: 0;
+  background: url("/assets/ui/gf3044/race-dialogs/shine-line.png") top / 100% 1px no-repeat,
+    url("/assets/ui/gf3044/race-dialogs/shine-line.png") bottom / 100% 1px no-repeat,
+    rgb(0 0 0 / 39.2157%);
+  overflow: hidden;
+}
+
+.practice-result-counts {
+  top: calc(50% + 22px);
+}
+
+.practice-result-row {
+  position: relative;
+  height: 20px;
+}
+
+.practice-result-row dt {
+  position: absolute;
+  left: 22px;
+}
+
+.practice-result-row dd {
+  position: absolute;
+  top: 3px;
+  margin: 0;
+}
+
+.practice-result-time { left: 107px; }
+
+.practice-result-count {
+  right: 55px;
+  display: flex;
+}
+
+.practice-result-counts .practice-result-row::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 167px;
+  width: 19px;
+  height: 22px;
+  background: url("/assets/ui/gf3044/race-dialogs/count-unit.png") no-repeat;
+}
+
+.practice-result-row dd i {
+  display: block;
+  width: 15px;
+  height: 17px;
+  background: url("/assets/ui/gf3044/race-dialogs/time-digits.png") var(--glyph-x) 0 no-repeat;
+}
+
+.practice-result-time i {
+  position: absolute;
+  left: var(--digit-x);
+}
+
+.practice-result-count i + i { margin-left: -4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .practice-finish-record img { animation: none; }
+}

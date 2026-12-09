@@ -2,6 +2,7 @@ import type {
   KartCatalog,
   KartCatalogEntry,
   KartCatalogStatus,
+  KartMeta,
 } from "../types";
 
 export const KART_CATALOG_URL = "/assets/karts/index.json";
@@ -127,6 +128,12 @@ export function deriveKartAnimationsUrl(modelUrl: string): string {
   const slashIndex = cleanPath.lastIndexOf("/");
   const baseDir = slashIndex >= 0 ? cleanPath.slice(0, slashIndex + 1) : "/";
   return `${baseDir}kart_animations.json`;
+}
+
+export function isKnownStaticKart(meta: KartMeta | null): boolean {
+  const states = meta?.transform?.states;
+  return Array.isArray(meta?.animations) && meta.animations.length === 0 &&
+    meta.transform?.enabled === false && states != null && Object.keys(states).length === 0;
 }
 
 export function createLegacyCotton1Catalog(): KartCatalog {

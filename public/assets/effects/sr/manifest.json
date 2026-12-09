@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "clientBuild": "KartRider GF3044",
+  "sourceRho": "effect.rho",
+  "exportCommit": "e5cfea939f9eacb47b26dc4c8498521c189a1112",
+  "exportedGlbs": [
+    {
+      "webPath": "/assets/effects/sr/sr-cotton6-booster.glb",
+      "source1s": "booster/cotton6/booster.1s",
+      "source1sSha256": "465d77634067e15c59c931219bf498bcdf3991f89b292dabe2159932badadb84",
+      "sourceTexture": "booster/cotton6/6buster000.png",
+      "sourceTextureSha256": "2e4c8639203d1bb309885a91a5267ab6448494e9874c891d8e7f1d96486dba10",
+      "bytes": 46912,
+      "sha256": "9f7e3cafdfdcfcdb9f4531ed2e2716a40fc24af16ea9247a4e42ca1e7222a57e"
+    },
+    {
+      "webPath": "/assets/effects/sr/sr-cotton6-flare.glb",
+      "source1s": "boosterFlare/cotton6/booster.1s",
+      "source1sSha256": "f8eb50d534b8299283778608d1e2114b5e36747fc7b3f7eeacebb02833c94ca1",
+      "sourceTexture": "boosterFlare/cotton6/6buster001.png",
+      "sourceTextureSha256": "54a3e28f1834fea650e2839a5bc5355d5fc71d48ce134baa9d8f7b73336f2efe",
+      "bytes": 9100,
+      "sha256": "db5a6ce02fa8be81704a75bfeb303c2ccd32b7effb9dd3a16e6ce04cb8f3654b"
+    }
+  ]
+}

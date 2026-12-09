@@ -24,11 +24,11 @@ npm exec --yes --package=wabt@1.0.39 -- wat2wasm scripts/physics-wasm/lateral-st
 npm test -- tests/physics-wasm.spec.ts --workers=1
 ```
 
-试件独立于比赛车辆的默认物理。它没有 GF3044 的 x86 指令、全局状态或 Win32 依赖。当前试验也没有同车、同速度、同转向与 Shift 时序的 GF3044 数值回放，因此不能据此判断漂移手感是否等价。
+WASM 试件独立于比赛车辆的默认物理。原生漂移整段的执行与世界坐标复现仍待验证。后续已用 GF3044 标准速度、棉花糖 SR 的实机按键和整数码表做同输入复演，直线与反打段分别记录偏差。[同车实机对照](playtests/l3-cotton-sr/implementation.md)
 
 ## Web 体验修复
 
 - R4、PRO 车在未声明独立火焰挂点时，保留已有排气口并解析车模已有的 `fire0`、`fire1`。模型没有挂点时保持可用口数。
-- 有变形序列的 SR 仅在 N₂O 请求时展形。漂移小喷仍用普通排气口，N₂O 的展开姿态使用自行生成的加法光柱。
+- 有变形序列的 SR 仅在 N₂O 请求时展形。棉花糖 SR 的漂移小喷沿用普通排气口，个人 N₂O 按原始时间轨点亮展开车尾的短焰、贴口核心和光晕。[特效来源](../public/assets/effects/sr/manifest.json)
 - 运河桥面和企鹅岛的两处漏碰撞恢复到既有几何范围。 [逐点对照](track-export/collision-format.md#web-运行时修复与实车复验)
-- 「最后一圈」和「完成」使用简化的 Web 提示牌、系统字体及现有完赛事件。原版艺术字仍属于对照材料。
+- 「最后一圈」「完成」和「新纪录」采用 GF3044 原版中文图集。HUD 在冲线时收起，车辆继续滑行，镜头绕到车侧与前方，随后揭晓成绩。[位图与演出时序](playtests/l3-cotton-sr/implementation.md)
