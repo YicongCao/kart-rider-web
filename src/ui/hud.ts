@@ -11,23 +11,23 @@ const RACE_CALLOUTS = {
     duration: 1100,
     exitLeadMs: 260,
     src: "/assets/ui/race/callouts/slices/finallap.png",
-    width: 363,
-    height: 95,
+    width: 248,
+    height: 67,
   },
   finish: {
     text: "完成",
     duration: null,
     exitLeadMs: 0,
     src: "/assets/ui/race/callouts/slices/finish.png",
-    width: 210,
-    height: 110,
+    width: 143,
+    height: 67,
   },
 } as const;
 
 const NEW_RECORD_ART = {
   src: "/assets/ui/race/callouts/slices/newrecord.png",
-  width: 297,
-  height: 109,
+  width: 192,
+  height: 70,
 } as const;
 
 const TACHO_MAX_KMH = 360;
@@ -326,7 +326,7 @@ export class Hud {
 
       <div class="countdown-layer is-hidden" data-countdown-layer role="status" aria-live="assertive" aria-atomic="true">
         <span class="sr-only" data-countdown></span>
-        ${GRID_SIGNALS.map(signal => `<img hidden alt="" width="250" height="98" data-signal="${signal}" src="/assets/ui/countdown/${signal === "开始" ? "start" : signal}.png">`).join("")}
+        ${GRID_SIGNALS.map(signal => `<img hidden alt="" width="169" height="77" data-signal="${signal}" src="/assets/ui/countdown/${signal === "开始" ? "start" : signal}.png">`).join("")}
       </div>
 
       <div class="loading-screen is-hidden" data-loading>
