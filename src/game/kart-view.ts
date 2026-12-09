@@ -346,9 +346,17 @@ export class KartView {
     };
 
     try {
+      const metadata = metaUrl ? fetchOptionalJson<KartMeta>(metaUrl, "kart_meta.json", kart.id, false) : Promise.resolve(null);
+      const visibility = metadata.then(meta => {
+        const states = meta?.transform?.states;
+        if (meta?.animations?.length === 0 && meta.transform?.enabled === false && states && Object.keys(states).length === 0) {
+          return null;
+        }
+        return fetchOptionalJson<KartAnimationsData>(animationsUrl, "kart_animations.json", kart.id, true);
+      });
       const pending = [
-        metaUrl ? fetchOptionalJson<KartMeta>(metaUrl, "kart_meta.json", kart.id, false) : Promise.resolve(null),
-        fetchOptionalJson<KartAnimationsData>(animationsUrl, "kart_animations.json", kart.id, true),
+        metadata,
+        visibility,
         loader.loadAsync(modelUrl).catch((error: unknown) => {
           const detail = error instanceof Error ? error.message : String(error);
           throw new Error(`车辆 ${kart.id} 模型加载失败 (${modelUrl}): ${detail}`);
