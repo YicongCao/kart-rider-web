@@ -138,6 +138,22 @@ test("GF3044 comboboxes, mute/fullscreen tools, and equipment filters work via k
     const listbox = page.locator(`#${listId}`);
     await expect(listbox).toBeHidden();
 
+    // Caret texture states: opening while hovering must show the active arrow
+    // even with the pointer still over the trigger; closing restores the hover
+    // texture and leaving the trigger restores normal.
+    await expect(page.locator("#menu-root")).toHaveClass(/has-gf-polish-assets/);
+    const speedCaret = speed.locator(".gf-combobox-caret");
+    await speed.hover();
+    await expect(speedCaret).toHaveCSS("background-image", /combo-inner-dropdown-hover/);
+    await speed.click();
+    await expect(speed).toHaveAttribute("aria-expanded", "true");
+    await expect(speedCaret).toHaveCSS("background-image", /combo-inner-dropdown-active/);
+    await page.keyboard.press("Escape");
+    await expect(speed).toHaveAttribute("aria-expanded", "false");
+    await expect(speedCaret).toHaveCSS("background-image", /combo-inner-dropdown-hover/);
+    await page.mouse.move(5, 5);
+    await expect(speedCaret).toHaveCSS("background-image", /combo-inner-dropdown-normal/);
+
     // Listen for bubbling change event on root
     await page.evaluate(() => {
       (window as any).__speedChanges = [];

@@ -202,8 +202,12 @@
 .has-gf-polish-assets .gf-combobox-trigger:not(:disabled):hover .gf-combobox-caret {
   background-image: url("/assets/ui/gf3044/polish/combo-inner-dropdown-hover.png");
 }
-.has-gf-polish-assets .gf-combobox-trigger:not(:disabled):active .gf-combobox-caret,
-.has-gf-polish-assets .gf-combobox.is-open .gf-combobox-caret {
+.has-gf-polish-assets .gf-combobox-trigger:not(:disabled):active .gf-combobox-caret {
+  background-image: url("/assets/ui/gf3044/polish/combo-inner-dropdown-active.png");
+}
+/* Beats the hover rule while the listbox is open, even with the pointer
+   still over the trigger. */
+.has-gf-polish-assets .gf-combobox.is-open .gf-combobox-trigger:not(:disabled) .gf-combobox-caret {
   background-image: url("/assets/ui/gf3044/polish/combo-inner-dropdown-active.png");
 }
 .has-gf-polish-assets .gf-combobox-trigger:disabled .gf-combobox-caret {
