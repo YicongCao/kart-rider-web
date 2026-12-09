@@ -87,6 +87,12 @@ export interface TrackRecord {
   bestTime: number | null;
   bestLap: number | null;
   runs: number;
+  bestRun?: {
+    laps: number;
+    kartId: string;
+    collisionCount: number;
+    nitroCount: number;
+  };
 }
 
 export type RacePhase = "menu" | "loading" | "countdown" | "racing" | "paused" | "finished";

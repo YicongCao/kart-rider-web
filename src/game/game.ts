@@ -4,7 +4,6 @@ import type {
   KartTransformState,
   RacePhase,
   TrackInfo,
-  TrackRecord,
   Vec3,
 } from "../types";
 import { AudioManager } from "./audio";
@@ -20,7 +19,6 @@ import { RaceWorld } from "./world";
 import {
   DEFAULT_SPEED_CHANNEL_ID,
   isSpeedChannelId,
-  raceRecordKey,
   resolveKartTuning,
   SPEED_CHANNEL_IDS,
   type ResolvedKartTuning,
@@ -33,27 +31,34 @@ import {
   type VehicleTuning,
 } from "./vehicle";
 import { automaticRecoveryIndex, courseRecoveryDelay } from "./course-recovery";
+import {
+  practiceLapRule,
+  practiceRecordKey,
+  readPracticeRecords,
+  roomPracticeRecords,
+  writePracticeRecords,
+  type PracticeRecords,
+} from "./practice-records";
 import { trackSurface } from "./track-surface";
 import { Menu } from "../ui/menu";
 import { GRID_SIGNALS, Hud, type RaceResult } from "../ui/hud";
 
-const TOTAL_LAPS = 2;
-const RECORD_KEY = "kart-rider-remake.records.v1";
 const GRID_INTRO_SECONDS = 3.6;
 const START_SIGNAL_SECONDS = 1.3;
-// Visible seconds after the line. The final three seconds leave time to read the result.
-const FINISH_GAP_AT = 2;
-const FINISH_TIMES_AT = 3;
-const FINISH_RESULT_AT = 6;
+const FINISH_CALLOUT_END = 1.2;
+const FINISH_STATS_AT = 2.8;
+const FINISH_ROOM_AT = 8.15;
 
 interface FinishPlayback {
   elapsed: number;
-  stage: "finish" | "gap" | "times" | "result";
+  stage: "callout" | "camera" | "stats";
   result: RaceResult;
 }
 
-interface StoredRecords {
-  [trackId: string]: TrackRecord;
+interface RaceSelection {
+  trackId: string;
+  kartId: string;
+  channel: SpeedChannelId;
 }
 
 interface DebugSnapshot {
@@ -67,6 +72,8 @@ interface DebugSnapshot {
   transformState: KartTransformState;
   time: number;
   lap: number;
+  totalLaps: number;
+  nativeLaps: number | null;
   speedKmh: number;
   gauge: number;
   n2oCharges: number;
@@ -85,9 +92,6 @@ interface DebugSnapshot {
   suspension: VehicleState["suspension"];
 }
 
-const sleep = (milliseconds: number) =>
-  new Promise((resolve) => window.setTimeout(resolve, milliseconds));
-
 function normalizeAngle(value: number) {
   let angle = value % (Math.PI * 2);
   if (angle > Math.PI) angle -= Math.PI * 2;
@@ -105,7 +109,8 @@ export class Game {
   private gameUiRoot: HTMLElement;
   private tracks: TrackInfo[] = [];
   private karts: KartCatalogEntry[] = [];
-  private records: StoredRecords = {};
+  private records: PracticeRecords = {};
+  private roomRecordsChanged = false;
   private menu: Menu;
   private hud: Hud;
   private audio = new AudioManager();
@@ -125,22 +130,25 @@ export class Game {
   private lastFrame = 0;
   private animationFrame = 0;
   private raceGeneration = 0;
+  private worldLoad: Promise<void> | null = null;
+  private loadedTrackId: string | null = null;
+  private pendingStart: RaceSelection | null = null;
+  private failedStart: RaceSelection | null = null;
+  private launchFocus: HTMLElement | null = null;
+  private lapRule = practiceLapRule("");
   private lapStartTime = 0;
-  private laps: number[] = [];
   private currentLap = 0;
   private previousProgress = 0;
   private routeHint = -1;
   private lastRacePosition: Vec3 = [0, 0, 0];
   private offCourseSeconds = 0;
   private lastGroundedRouteIndex = 0;
-  private progressInitialized = false;
   private lapArmed = false;
   private bestLap = Number.POSITIVE_INFINITY;
   private wrongWay = false;
   private previousBoostCount = 0;
   private previousNitroEarned = 0;
   private previousCollisionCount = 0;
-  private kartLoaded = false;
   private gridElapsed = 0;
   private countdownBeat = 0;
   private chaseCamera = new ChaseCamera();
@@ -161,11 +169,16 @@ export class Game {
       onResume: () => this.resume(),
       onRestart: () => void this.restart(),
       onQuit: () => this.quitToMenu(),
-      onRetry: () => void this.startRace(this.selectedTrackId),
-      onSkipFinish: () => this.showFinishResult(),
+      onRetry: () => {
+        if (this.failedStart) void this.startRace(this.failedStart);
+      },
+      onCancelLoad: () => this.cancelLaunch(),
       onToggleMute: () => this.toggleMute(),
       onFullscreen: () => void this.toggleFullscreen(),
     });
+    window.addEventListener("keydown", this.onTransitionKey, true);
+    menuRoot.addEventListener("click", this.onRoomInteract, true);
+    menuRoot.addEventListener("change", this.clearLoadError, true);
     this.menu = new Menu(menuRoot, [], [], this.records, {
       onSelect: (trackId) => {
         this.selectedTrackId = trackId;
@@ -190,7 +203,7 @@ export class Game {
   }
 
   async init() {
-    this.records = this.readRecords();
+    this.records = readPracticeRecords();
     const [response, kartCatalog] = await Promise.all([
       fetch("/assets/tracks.json"),
       loadKartCatalog(),
@@ -203,7 +216,7 @@ export class Game {
     if (this.karts.length === 0) {
       throw new Error("没有可用的已导出车辆");
     }
-    this.menu = new Menu(this.menuRoot, this.tracks, this.karts, this.records, {
+    this.menu = new Menu(this.menuRoot, this.tracks, this.karts, roomPracticeRecords(this.tracks, this.records), {
       onSelect: (trackId) => {
         this.selectedTrackId = trackId;
         void this.audio.unlock().then(() => this.audio.playMenu());
@@ -278,129 +291,184 @@ export class Game {
     this.world.render(blur);
   };
 
-  private async startRace(trackId: string) {
+  private async startRace(selection: RaceSelection) {
+    const { trackId, kartId, channel } = selection;
     const track = this.tracks.find((candidate) => candidate.id === trackId);
-    if (!track) {
-      return;
-    }
-    const kartId = this.selectedKartId || this.menu.getSelectedKartId();
+    if (!track) return;
     const kart = this.karts.find((candidate) => candidate.id === kartId);
-    this.raceGeneration += 1;
-    const generation = this.raceGeneration;
+    const generation = ++this.raceGeneration;
+    if (this.menuRoot.contains(document.activeElement)) {
+      this.launchFocus = document.activeElement as HTMLElement;
+    }
+    this.failedStart = null;
+    this.pendingStart = selection;
     this.selectedTrackId = trackId;
     this.phase = "loading";
     this.finishPlayback = null;
     this.input.releaseAll();
-    (document.activeElement as HTMLElement | null)?.blur();
-    this.world.update(0);
-    this.world.render();
-    this.menu.hide();
     if (!this.hud.touchRoot) {
       this.hud.mount();
       this.input.bindTouch(this.hud.touchRoot ?? this.gameUiRoot);
     }
     this.hud.hide();
-    if (!isSelectableKart(kart)) {
-      this.phase = "menu";
-      this.hud.showLoadError(`所选车辆不可用 (${kartId || "unknown"})`);
-      return;
-    }
-    void this.audio.unlock();
-    this.audio.stopRace();
-    this.audio.playRace(track.music);
-    this.audio.sfx("click");
-
-    const needTrackLoad = !(
-      this.currentTrack?.id === track.id &&
-      this.world.route !== null &&
-      this.world.track?.id === track.id
-    );
-    const needKartLoad = !(
-      this.kartLoaded &&
-      this.currentKart?.id === kart.id &&
-      this.kartView.isLoadedFor(kart.id)
-    );
 
     try {
-      if (needTrackLoad || needKartLoad) {
-        this.hud.showLoading(track);
-        let worldProgress = needTrackLoad ? 0 : 1;
-        let kartProgress = needKartLoad ? 0 : 1;
+      if (!isSelectableKart(kart)) {
+        throw new Error(`所选车辆不可用 (${kartId || "unknown"})`);
+      }
+      void this.audio.unlock();
+      this.audio.stopRace();
+      this.audio.sfx("click");
+
+      const hasTrack = this.hasLoadedTrack(track);
+      const hasKart = this.kartView.isLoadedFor(kart.id);
+      if (!hasTrack || !hasKart) {
+        this.menuRoot.inert = true;
+        this.hud.showLoading();
+        let worldProgress = hasTrack ? 1 : 0;
+        let kartProgress = hasKart ? 1 : 0;
         const report = () => {
-          if (generation !== this.raceGeneration || this.phase !== "loading") return;
-          const total = worldProgress * 0.82 + kartProgress * 0.18;
-          this.hud.setLoadingProgress(total, total >= 0.99 ? "准备起跑" : "加载中");
+          if (generation === this.raceGeneration && this.phase === "loading") {
+            this.hud.setLoadingProgress(worldProgress * 0.82 + kartProgress * 0.18);
+          }
         };
-        const tasks: Array<Promise<void>> = [];
-        if (needTrackLoad) {
-          tasks.push(
-            this.world.load(track, (progress, hint) => {
-              if (generation !== this.raceGeneration || this.phase !== "loading") return;
-              worldProgress = Math.max(worldProgress, progress);
-              this.hud.setLoadingProgress(worldProgress * 0.82 + kartProgress * 0.18, hint);
-            }),
-          );
-        }
-        if (needKartLoad) {
-          this.kartLoaded = false;
-          this.currentKart = null;
-          tasks.push(
-            this.kartView.load(kart, (progress) => {
-              kartProgress = progress;
-              report();
-            }),
-          );
-        }
-        await Promise.all(tasks);
-        if (generation !== this.raceGeneration) {
-          return;
-        }
-        this.kartLoaded = true;
-        this.currentKart = kart;
-        this.currentTrack = track;
-        this.hud.setLoadingProgress(1, "准备起跑");
-        await sleep(150);
-        this.hud.hideLoading();
+        report();
+        await Promise.all([
+          this.loadWorld(track, generation, (progress) => {
+            worldProgress = progress;
+            report();
+          }),
+          hasKart ? undefined : this.kartView.load(kart, (progress) => {
+            kartProgress = Math.max(kartProgress, progress);
+            report();
+          }).then(() => {
+            kartProgress = 1;
+            report();
+          }),
+        ]);
       }
+      if (generation !== this.raceGeneration) return;
+      if (!this.hasLoadedTrack(track) || !this.kartView.isLoadedFor(kart.id)) {
+        throw new Error("赛道或车辆加载失败");
+      }
+
+      this.currentTrack = track;
+      this.currentKart = kart;
+      this.hud.show(track);
+      this.hud.setMuted(this.audio.isMuted());
+      this.resetRaceState(track, channel);
+      this.world.update(0);
+      this.world.render();
+      this.menu.hide();
+      this.endLaunch();
+      this.audio.playRace(track.music);
     } catch (error) {
-      if (generation !== this.raceGeneration) {
-        return;
-      }
-      if (!this.kartView.isLoadedFor(kart.id)) {
-        this.kartLoaded = false;
-        this.currentKart = null;
-      }
+      if (generation !== this.raceGeneration) return;
+      this.raceGeneration += 1;
+      this.endLaunch();
       this.phase = "menu";
+      this.failedStart = selection;
+      if (this.menuRoot.classList.contains("is-hidden")) this.menu.show(trackId);
+      this.hud.hide();
       this.hud.showLoadError(
         error instanceof Error && error.message ? error.message : "赛道或车辆加载失败",
       );
       this.audio.stopRace();
       this.audio.playMenu();
-      return;
     }
+  }
 
-    if (generation !== this.raceGeneration) {
+  private raceSelection(trackId: string): RaceSelection {
+    return {
+      trackId,
+      kartId: this.selectedKartId || this.menu.getSelectedKartId(),
+      channel: this.selectedSpeedChannelId,
+    };
+  }
+
+  private hasLoadedTrack(track: TrackInfo) {
+    return this.loadedTrackId === track.id && this.world.track?.id === track.id &&
+      this.world.route !== null && this.world.collision !== null;
+  }
+
+  private async loadWorld(track: TrackInfo, generation: number, report: (progress: number) => void) {
+    // RaceWorld publishes into a single scene. Let its prior writer settle before
+    // touching that scene, and skip any queued launch that has been superseded.
+    while (this.worldLoad) {
+      await this.worldLoad.catch(() => {});
+      if (generation !== this.raceGeneration) return;
+    }
+    if (this.hasLoadedTrack(track)) {
+      report(1);
       return;
     }
-    this.currentTrack = track;
-    this.currentKart = kart;
-    this.beginSession(track);
+    this.loadedTrackId = null;
+    const load = this.world.load(track, report);
+    this.worldLoad = load;
+    try {
+      await load;
+      this.loadedTrackId = track.id;
+    } finally {
+      this.worldLoad = null;
+    }
+  }
+
+  private endLaunch() {
+    this.pendingStart = null;
+    this.menuRoot.inert = false;
     this.hud.hideLoading();
-    this.hud.show(track);
-    this.hud.setMuted(this.audio.isMuted());
-    this.kartView.setVisible(true);
-    this.resetRaceState(track);
   }
 
-  private beginSession(track: TrackInfo) {
-    if (!this.world.route) {
-      throw new Error("赛道路线缺失");
+  private clearLoadError = () => {
+    if (!this.failedStart) return;
+    this.failedStart = null;
+    this.hud.hideLoading();
+  };
+
+  private onRoomInteract = (event: MouseEvent) => {
+    if (event.target instanceof Element && event.target.closest("button, a[href]")) {
+      this.clearLoadError();
     }
-    this.world.route.query(track.start[0], track.start[2]);
-    this.vehicle = null;
+  };
+
+  private onTransitionKey = (event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.isComposing) return;
+    if (event.key === "F5" && (this.phase !== "menu" ||
+        (event.repeat && this.menuRoot.querySelector('[data-menu-action="start"]')))) {
+      event.preventDefault();
+    }
+    if (event.key !== "Escape") return;
+    if (this.pendingStart || this.failedStart) {
+      event.preventDefault();
+      if (!event.repeat) this.cancelLaunch();
+    } else if (this.phase === "racing" || this.phase === "paused") {
+      // Suppress the native cancel event on the dialog opened by this same key.
+      event.preventDefault();
+      if (event.repeat) return;
+      if (this.phase === "paused") this.resume();
+      else this.pause();
+    }
+  };
+
+  private cancelLaunch() {
+    if (!this.pendingStart && !this.failedStart) return;
+    this.raceGeneration += 1;
+    this.phase = "menu";
+    this.clearLoadError();
+    this.endLaunch();
+    if (this.menuRoot.classList.contains("is-hidden")) this.menu.show(this.selectedTrackId);
+    this.audio.playMenu();
+    this.focusRoomStart();
   }
 
-  private resetRaceState(track: TrackInfo) {
+  private focusRoomStart() {
+    const prior = this.launchFocus;
+    this.launchFocus = null;
+    const target = prior?.isConnected ? prior : this.menuRoot.querySelector<HTMLElement>('[data-menu-action="start"]');
+    target?.focus({ preventScroll: true });
+  }
+
+  private resetRaceState(track: TrackInfo, channel: SpeedChannelId) {
     const { route, collision } = this.world;
     if (!route || !collision) {
       return;
@@ -429,7 +497,7 @@ export class Game {
     const surfaceAt = () => trackSurface(track.id);
     const startHeight = collision.groundHeight(start.p[0], start.p[1], start.p[2]) ?? start.p[1];
     this.currentTuning = resolveKartTuning(
-      this.selectedSpeedChannelId,
+      channel,
       this.currentKart?.id ?? null,
       this.kartView.meta,
     );
@@ -446,8 +514,8 @@ export class Game {
       surfaceAt,
     });
     this.finishPlayback = null;
+    this.lapRule = practiceLapRule(track.id);
     this.lapStartTime = 0;
-    this.laps = [];
     this.currentLap = 0;
     this.bestLap = Number.POSITIVE_INFINITY;
     this.previousBoostCount = 0;
@@ -455,7 +523,7 @@ export class Game {
     this.previousCollisionCount = 0;
     this.routeForward = [start.f[0], start.f[1], start.f[2]];
     this.wrongWay = false;
-    this.hud.setLap(0, TOTAL_LAPS);
+    this.hud.setLap(1, this.lapRule.laps);
     this.hud.setTime(0);
     this.hud.setGauge(0, 0);
     this.hud.setDrift(false, 0);
@@ -468,7 +536,6 @@ export class Game {
     this.lastGroundedRouteIndex = 0;
     this.lastRacePosition = [start.p[0], startHeight, start.p[2]];
     this.offCourseSeconds = 0;
-    this.progressInitialized = true;
     this.lapArmed = false;
     this.kartView.update(this.vehicle.state, 0.016, sample, 0, undefined, true);
     this.updateMinimap(this.vehicle.state);
@@ -498,7 +565,7 @@ export class Game {
       return;
     }
     this.phase = "racing";
-    this.hud.setLap(1, TOTAL_LAPS);
+    this.hud.setLap(1, this.lapRule.laps);
     this.vehicle.setStartAt(0);
     this.vehicle.primeThrottleHeld(this.input.snapshot().throttle);
     this.hud.showCountdown("开始");
@@ -593,17 +660,20 @@ export class Game {
     }
 
     const progressDelta = sample.s - this.previousProgress;
+    const halfLap = route.length * 0.5;
+    // A backward pass through the start line invalidates the armed lap.
+    if (progressDelta > halfLap) this.lapArmed = false;
     if (
       !this.lapArmed &&
+      progressDelta > 0 && progressDelta <= halfLap &&
       sample.s > route.length * 0.2 &&
       sample.s < route.length * 0.8
     ) {
       this.lapArmed = true;
     }
     const wrappedForward =
-      this.progressInitialized &&
       this.lapArmed &&
-      progressDelta < -route.length * 0.5 &&
+      progressDelta < -halfLap &&
       this.previousProgress > route.length * 0.7 &&
       sample.s < route.length * 0.3;
     this.previousProgress = sample.s;
@@ -612,21 +682,20 @@ export class Game {
       this.lapArmed = false;
       this.currentLap += 1;
       const lapTime = state.time - this.lapStartTime;
-      this.laps.push(lapTime);
       this.bestLap = Math.min(this.bestLap, lapTime);
       this.hud.setBestLap(this.bestLap * 1000);
       this.lapStartTime = state.time;
-      if (this.currentLap >= TOTAL_LAPS) {
+      if (this.currentLap >= this.lapRule.laps) {
         this.finishRace(timeMs);
         return;
       }
-      this.hud.setLap(this.currentLap + 1, TOTAL_LAPS);
+      this.hud.setLap(this.currentLap + 1, this.lapRule.laps);
       this.hud.noticeLap(
         this.currentLap,
         lapTime * 1000,
         lapTime <= this.bestLap,
       );
-      if (this.currentLap === TOTAL_LAPS - 1) {
+      if (this.currentLap === this.lapRule.laps - 1) {
         this.hud.showFinalLap();
         this.audio.sfx("finalLap");
       }
@@ -721,92 +790,70 @@ export class Game {
   }
 
   private finishRace(timeMs: number) {
-    if (this.phase !== "racing" || !this.currentTrack || !this.vehicle) {
+    if (this.phase !== "racing" || !this.currentTrack || !this.currentKart || !this.vehicle) {
       return;
     }
     this.phase = "finished";
     this.input.releaseAll();
     this.audio.sfx("finish");
-    const key = raceRecordKey(this.currentTrack.id, this.currentTuning?.channelId ?? this.selectedSpeedChannelId);
-    const previous = this.records[key] ?? null;
-    const previousBest = previous?.bestTime ?? null;
-    const isRecord = previousBest === null || timeMs < previousBest;
-    this.records[key] = {
-      bestTime: isRecord ? timeMs : previousBest,
-      bestLap: Math.min(
-        previous?.bestLap ?? Number.POSITIVE_INFINITY,
-        this.bestLap * 1000,
-      ),
-      runs: (previous?.runs ?? 0) + 1,
-    };
-    if (!Number.isFinite(this.records[key].bestLap)) {
-      this.records[key].bestLap = null;
-    }
-    this.writeRecords(this.records);
-    this.menu.refreshRecords(this.records);
+    const channel = this.currentTuning?.channelId ?? this.selectedSpeedChannelId;
+    const key = practiceRecordKey(this.currentTrack.id, channel, this.lapRule.laps);
+    const previous = this.records[key];
+    const previousBest = previous?.bestTime ?? Infinity;
+    const isRecord = timeMs < previousBest;
+    const bestTime = isRecord ? timeMs : previousBest;
+    const { collisionCount, nitroCount } = this.vehicle.state;
     const result: RaceResult = {
-      trackName: this.currentTrack.name,
       totalTime: timeMs,
-      laps: this.laps.map((lap) => lap * 1000),
-      bestLap: this.bestLap * 1000,
+      bestTime,
       isRecord,
-      previousBest,
+      collisionCount,
+      nitroCount,
     };
+    this.records[key] = {
+      bestTime,
+      bestLap: Math.min(previous?.bestLap ?? Infinity, this.bestLap * 1000),
+      runs: (previous?.runs ?? 0) + 1,
+      bestRun: isRecord
+        ? { laps: this.lapRule.laps, kartId: this.currentKart.id, collisionCount, nitroCount }
+        : previous?.bestRun,
+    };
+    writePracticeRecords(this.records);
+    this.roomRecordsChanged = true;
+
     this.hud.setTime(timeMs, false);
     this.hud.setBoost(false);
     this.hud.showFinish();
-    this.finishPlayback = { result, elapsed: 0, stage: "finish" };
+    this.finishPlayback = { result, elapsed: 0, stage: "callout" };
     if (!this.reducedMotion.matches) this.updateFinishCamera(this.vehicle.state, 0);
   }
 
   private updateFinish(elapsed: number, delta: number) {
     const playback = this.finishPlayback;
-    if (!playback || playback.stage === "result") {
-      this.audio.update(delta, 0, false, false, false);
-      return;
+    if (!playback) return;
+    playback.elapsed += Math.min(1, elapsed);
+    this.audio.update(delta, 0, false, false, false);
+    if (this.vehicle && !this.reducedMotion.matches) {
+      this.updateFinishCamera(this.vehicle.state, playback.elapsed);
     }
-    playback.elapsed += elapsed;
-    const { vehicle, world } = this;
-    const route = world.route;
-    // Coast on the actual road. The results and lap gates have already been sealed.
-    if (vehicle && route && !this.reducedMotion.matches) {
-      const desiredYaw = Math.atan2(this.routeForward[0], this.routeForward[2]);
-      const steer = MathUtils.clamp(normalizeAngle(desiredYaw - vehicle.state.yaw), -0.65, 0.65);
-      const state = vehicle.step(delta, { steer });
-      const sample = route.query(state.x, state.z, this.routeHint, state.y);
-      this.routeHint = sample.index;
-      this.routeForward = sample.forward;
-      this.kartView.update(state, delta, sample, -steer, world.collision?.groundHeight.bind(world.collision));
-      this.updateFinishCamera(state, playback.elapsed);
-      this.audio.update(delta, groundSpeed(state), false, false, false);
-    } else {
-      this.audio.update(delta, 0, false, false, false);
-    }
-    if (playback.elapsed >= FINISH_RESULT_AT) {
-      this.showFinishResult();
-    } else if (playback.elapsed >= FINISH_TIMES_AT && playback.stage !== "times") {
-      playback.stage = "times";
+    if (playback.stage === "stats") {
+      if (playback.elapsed >= FINISH_ROOM_AT) this.quitToMenu();
+    } else if (playback.elapsed >= FINISH_STATS_AT) {
+      playback.stage = "stats";
       this.hud.showFinishTimes(playback.result);
-    } else if (playback.elapsed >= FINISH_GAP_AT && playback.stage === "finish") {
-      playback.stage = "gap";
-      this.hud.showFinishGap();
+    } else if (playback.stage === "callout" && playback.elapsed >= FINISH_CALLOUT_END) {
+      playback.stage = "camera";
+      this.hud.hideFinishCallout();
     }
   }
 
   private updateFinishCamera(state: VehicleState, elapsed: number) {
-    const arc = MathUtils.smootherstep(elapsed, 0, FINISH_RESULT_AT);
+    const arc = MathUtils.smootherstep(elapsed, 0, FINISH_ROOM_AT);
     const fov = MathUtils.radToDeg(2 * Math.atan(
       Math.tan(MathUtils.degToRad(45 / 2)) * Math.max(1, 0.76 / this.world.camera.aspect),
     ));
     this.placeCamera(state, state.yaw + MathUtils.lerp(1.9, 3.55, arc),
       MathUtils.lerp(6.8, 7.5, arc), MathUtils.lerp(2.5, 1.85, arc), state.yaw, 0.18, fov, 0.77);
-  }
-
-  private showFinishResult() {
-    const playback = this.finishPlayback;
-    if (this.phase !== "finished" || !playback || playback.stage === "result") return;
-    playback.stage = "result";
-    this.hud.showResult(playback.result);
   }
 
   private pause() {
@@ -826,47 +873,37 @@ export class Game {
     this.lastFrame = performance.now();
     this.input.releaseAll();
     this.hud.hidePause();
-    (document.activeElement as HTMLElement | null)?.blur();
   }
 
   private restart() {
-    if (!this.selectedTrackId) {
-      return;
-    }
-    this.raceGeneration += 1;
-    this.hud.hidePause();
-    this.hud.hideResult();
-    this.input.releaseAll();
     const track = this.currentTrack;
-    if (!track) {
-      return;
-    }
+    if (this.phase !== "paused" || !track || !this.currentTuning) return;
+    this.input.releaseAll();
     this.hud.show(track);
-    this.kartView.resetTrail();
-    this.kartView.setVisible(true);
-    this.hud.setSpeed(0);
-    this.hud.setBoost(false);
-    this.hud.setGauge(0, 0);
-    this.resetRaceState(track);
+    this.resetRaceState(track, this.currentTuning.channelId);
     this.audio.stopRace();
     this.audio.playRace(track.music);
   }
 
   private quitToMenu() {
+    const trackId = this.pendingStart?.trackId ?? this.failedStart?.trackId ?? this.currentTrack?.id;
     this.raceGeneration += 1;
     this.finishPlayback = null;
     this.phase = "menu";
+    this.clearLoadError();
+    this.endLaunch();
     this.input.releaseAll();
     this.hud.hide();
     this.kartView.setVisible(false);
     this.kartView.resetTrail();
     this.audio.stopRace();
     this.audio.playMenu();
-    if (this.currentTrack) {
-      this.menu.show(this.currentTrack.id);
-    } else {
-      this.menu.show();
+    if (this.roomRecordsChanged) {
+      this.menu.refreshRecords(roomPracticeRecords(this.tracks, this.records));
+      this.roomRecordsChanged = false;
     }
+    this.menu.show(trackId);
+    this.focusRoomStart();
   }
 
   private resetVehicle(automatic = false) {
@@ -903,11 +940,10 @@ export class Game {
     this.offCourseSeconds = 0;
     this.routeGrade = route.sampleGrade(sample);
     this.chaseCamera.reset(yaw, height, this.routeGrade.grade);
+    if (Math.abs(sample.s - this.previousProgress) > route.length * 0.5) this.lapArmed = false;
     this.previousProgress = sample.s;
     this.routeHint = sample.index;
     this.lastGroundedRouteIndex = sample.index;
-    this.lapArmed =
-      sample.s > route.length * 0.2 && sample.s < route.length * 0.8;
     this.kartView.resetTrail();
     this.hud.notice("重置", 900, "warn");
   }
@@ -923,9 +959,6 @@ export class Game {
     } else if (action === "confirm") {
       if (this.phase === "menu") {
         this.menu.confirm();
-      } else if (this.phase === "finished") {
-        if (this.finishPlayback?.stage === "result") void this.restart();
-        else this.showFinishResult();
       } else if (this.phase === "paused") {
         this.resume();
       }
@@ -957,23 +990,6 @@ export class Game {
     }
   }
 
-  private readRecords(): StoredRecords {
-    try {
-      const raw = localStorage.getItem(RECORD_KEY);
-      return raw ? (JSON.parse(raw) as StoredRecords) : {};
-    } catch {
-      return {};
-    }
-  }
-
-  private writeRecords(records: StoredRecords) {
-    try {
-      localStorage.setItem(RECORD_KEY, JSON.stringify(records));
-    } catch {
-      // Private browsing can reject storage; records simply remain in memory.
-    }
-  }
-
   private selectKart(kartId: string) {
     if (!this.karts.some((entry) => entry.id === kartId)) {
       throw new Error(`车辆 ${kartId} 不在已导出车辆列表中`);
@@ -983,8 +999,9 @@ export class Game {
   }
 
   private startFromRoom(trackId: string, channel: SpeedChannelId) {
+    if (this.phase !== "menu") return;
     this.selectedSpeedChannelId = channel;
-    void this.startRace(trackId);
+    void this.startRace(this.raceSelection(trackId));
   }
 
   private setSpeedChannel(channelId: string) {
@@ -1009,6 +1026,8 @@ export class Game {
           transformState: this.kartView.animator?.state ?? "idle",
           time: this.finishPlayback ? this.finishPlayback.result.totalTime / 1000 : state?.time ?? 0,
           lap: this.currentLap,
+          totalLaps: this.lapRule.laps,
+          nativeLaps: this.lapRule.native,
           speedKmh: state ? groundSpeed(state) * 3.6 : 0,
           gauge: state?.gauge ?? 0,
           n2oCharges: state?.n2oCharges ?? 0,
@@ -1030,7 +1049,7 @@ export class Game {
       startTrack: (id: string, kartId?: string, channelId?: string) => {
         if (kartId) this.selectKart(kartId);
         if (channelId) this.setSpeedChannel(channelId);
-        return this.startRace(id);
+        return this.startRace(this.raceSelection(id));
       },
       selectKart: (id: string) => this.selectKart(id),
       setSpeedChannel: (channelId: string) => this.setSpeedChannel(channelId),

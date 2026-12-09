@@ -1,7 +1,7 @@
 import "./race-hud.css";
+import "./practice-transitions.css";
 import type { TrackInfo } from "../types";
 import { localRaceAsset } from "../game/local-race-assets";
-import { formatTime } from "../util/format";
 
 export const GRID_SIGNALS = ["开始", "1", "2", "3"] as const;
 
@@ -29,6 +29,7 @@ const NEW_RECORD_ART = {
   width: 192,
   height: 70,
 } as const;
+const PRACTICE_ART = "/assets/ui/gf3044/race-dialogs";
 
 const TACHO_MAX_KMH = 360;
 const TACHO_MIN_ANGLE = -180;
@@ -42,18 +43,17 @@ export interface HudActions {
   onRestart: () => void;
   onQuit: () => void;
   onRetry: () => void;
+  onCancelLoad: () => void;
   onToggleMute: () => boolean;
   onFullscreen: () => void;
-  onSkipFinish?: () => void;
 }
 
 export interface RaceResult {
-  trackName: string;
   totalTime: number;
-  laps: number[];
-  bestLap: number;
+  bestTime: number;
   isRecord: boolean;
-  previousBest: number | null;
+  collisionCount: number;
+  nitroCount: number;
 }
 
 const pauseIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>`;
@@ -65,6 +65,22 @@ function raceClock(milliseconds: number) {
   const hundredths = Math.max(0, Math.floor(milliseconds / 10));
   return [Math.floor(hundredths / 6000), Math.floor(hundredths / 100) % 60, hundredths % 100]
     .map((part) => String(part).padStart(2, "0")).join(":");
+}
+
+function pauseArt(name: string, width: number, height: number) {
+  return [1, 2, 3, 4].map((state) =>
+    `<img src="${PRACTICE_ART}/${name}-${state}.png" data-state="${state}" width="${width}" height="${height}" alt="">`,
+  ).join("");
+}
+
+function practiceGlyphs(text: string) {
+  const timePositions = [0, 11, 19, 27, 38, 45, 53, 64];
+  const extraMinutes = Math.max(0, text.length - timePositions.length);
+  return Array.from(text, (digit, index) => {
+    const glyph = digit === ":" ? 10 : Number(digit);
+    const position = index < extraMinutes ? index * 11 : (timePositions[index - extraMinutes] ?? 0) + extraMinutes * 11;
+    return `<i style="--glyph-x:${glyph * -15}px;--digit-x:${position}px"></i>`;
+  }).join("");
 }
 
 function artTimeMarkup(text: string) {
@@ -123,7 +139,6 @@ export class Hud {
   private mapPosition = { x: 128, y: 128, heading: 0 };
   private lastSpeed = -1;
   private lastNeedleSpeed = -1;
-  private finishing = false;
 
   constructor(root: HTMLElement, actions: HudActions) {
     this.root = root;
@@ -301,26 +316,34 @@ export class Hud {
           </div>
         </div>
 
-        <div class="finish-stage" data-finish-stage hidden>
-          <div class="finish-bar finish-bar-top" aria-hidden="true"></div>
-          <div class="finish-bar finish-bar-bottom" aria-hidden="true"></div>
-          <div class="finish-times" data-finish-times hidden role="status" aria-live="polite" aria-atomic="true">
-            <span class="sr-only" data-finish-times-status></span>
-            <div class="finish-newrecord" data-finish-newrecord hidden>
-              <img class="finish-newrecord-art" src="${NEW_RECORD_ART.src}" width="${NEW_RECORD_ART.width}" height="${NEW_RECORD_ART.height}" alt="" aria-hidden="true">
+        <div class="practice-finish" data-finish-stage hidden>
+          <div class="practice-finish-result" data-finish-times hidden tabindex="-1" role="region" aria-label="比赛结果"
+            aria-describedby="practice-finish-status">
+            <span class="sr-only" id="practice-finish-status" data-finish-times-status role="status" aria-atomic="true"></span>
+            <div class="practice-finish-record" data-finish-newrecord hidden aria-hidden="true">
+              <img src="${NEW_RECORD_ART.src}" width="${NEW_RECORD_ART.width}" height="${NEW_RECORD_ART.height}" alt="">
             </div>
-            <dl class="finish-time-rows" data-finish-time-rows>
-              <div class="finish-time-row" data-finish-best-row>
-                <dt class="finish-time-key">BEST<span class="sr-only"> 最佳纪录</span></dt>
-                <dd class="finish-time-val" data-finish-best></dd>
+            <dl class="practice-result-sheet" data-finish-time-rows aria-hidden="true">
+              <div class="practice-result-row">
+                <dt><img src="${PRACTICE_ART}/time-total.png" width="80" height="22" alt="比赛时间"></dt>
+                <dd class="practice-result-time" data-finish-total></dd>
               </div>
-              <div class="finish-time-row" data-finish-total-row>
-                <dt class="finish-time-key">TIME<span class="sr-only"> 本次成绩</span></dt>
-                <dd class="finish-time-val" data-finish-total></dd>
+              <div class="practice-result-row">
+                <dt><img src="${PRACTICE_ART}/time-best.png" width="80" height="22" alt="最佳单圈"></dt>
+                <dd class="practice-result-time" data-finish-best></dd>
+              </div>
+            </dl>
+            <dl class="practice-result-sheet practice-result-counts" aria-hidden="true">
+              <div class="practice-result-row">
+                <dt><img src="${PRACTICE_ART}/count-crash.png" width="80" height="22" alt="撞击"></dt>
+                <dd class="practice-result-count" data-finish-crash></dd>
+              </div>
+              <div class="practice-result-row">
+                <dt><img src="${PRACTICE_ART}/count-boost.png" width="80" height="22" alt="加速"></dt>
+                <dd class="practice-result-count" data-finish-boost></dd>
               </div>
             </dl>
           </div>
-          <button type="button" class="finish-skip" data-finish-skip aria-label="跳过完赛演出">跳过</button>
         </div>
       </section>
 
@@ -329,48 +352,34 @@ export class Hud {
         ${GRID_SIGNALS.map(signal => `<img hidden alt="" width="169" height="77" data-signal="${signal}" src="/assets/ui/countdown/${signal === "开始" ? "start" : signal}.png">`).join("")}
       </div>
 
-      <div class="loading-screen is-hidden" data-loading>
-        <div class="loading-art"><img data-loading-art alt="" /></div>
-        <div class="loading-panel">
-          <span class="loading-kicker">赛道加载</span>
-          <h2 data-loading-name></h2>
-          <div class="loading-progress"><i data-loading-progress></i></div>
-          <span class="loading-hint" data-loading-hint>准备中</span>
-          <button type="button" class="loading-retry is-hidden" data-modal-action="retry">重试</button>
+      <div class="practice-launch" data-loading hidden>
+        <div class="practice-launch-progress" data-loading-panel role="region" aria-label="准备比赛" tabindex="-1" hidden>
+          <progress data-loading-progress aria-label="赛道和车辆加载进度" max="100" value="0"></progress>
+          <span role="status" class="sr-only" data-loading-status></span>
+          <button type="button" data-modal-action="cancel-load">取消</button>
+        </div>
+        <div class="practice-launch-error" data-loading-error hidden>
+          <span role="alert" class="is-error" data-loading-hint></span>
+          <button type="button" data-modal-action="retry">重试</button>
         </div>
       </div>
 
-      <div class="modal-layer is-hidden" data-pause-overlay>
-        <section class="modal-card pause-card" role="dialog" aria-modal="true" aria-label="暂停">
-          <h2 class="window-title">菜单</h2>
-          <button type="button" class="window-close" data-modal-action="resume" aria-label="继续比赛">×</button>
-          <div class="pause-actions">
-            <button type="button" data-modal-action="restart"><span aria-hidden="true">⟲</span>重新开始</button>
-            <button type="button" data-modal-action="quit"><span aria-hidden="true">☰</span>返回计时赛</button>
-          </div>
-        </section>
-      </div>
-
-      <div class="modal-layer is-hidden" data-result-overlay>
-        <section class="modal-card result-card" role="dialog" aria-modal="true" aria-label="比赛结果">
-          <h2 class="window-title">计时赛成绩</h2>
-          <h3 data-result-name></h3>
-          <div class="result-time race-art-time" data-result-time></div>
-          <div class="record-badge is-hidden" data-record-badge>新纪录</div>
-          <div class="result-stats">
-            <div><img loading="lazy" src="/assets/ui/race/laptime_lap.png" width="80" height="22" alt="全场最佳"><strong data-result-best-lap class="race-art-time"></strong></div>
-            <div><span>上次最佳</span><strong data-result-previous>--:--.---</strong></div>
-          </div>
-          <div class="lap-list" data-result-laps></div>
-          <div class="modal-actions">
-            <button type="button" class="primary-button" data-modal-action="restart">再来一次</button>
-            <button type="button" data-modal-action="quit">返回计时赛</button>
-          </div>
-        </section>
-      </div>
+      <dialog class="practice-pause" data-pause-overlay aria-labelledby="practice-pause-title">
+        <h2 id="practice-pause-title">菜单</h2>
+        <button type="button" class="practice-pause-button practice-pause-close" data-modal-action="resume"
+          aria-label="继续比赛" autofocus>${pauseArt("close", 20, 20)}</button>
+        <button type="button" class="practice-pause-button practice-pause-restart"
+          data-modal-action="restart">${pauseArt("restart", 64, 50)}<span>重新开始</span></button>
+        <button type="button" class="practice-pause-button practice-pause-quit"
+          data-modal-action="quit" aria-label="菜单，返回练习房">${pauseArt("menu", 64, 50)}<span>菜单</span></button>
+      </dialog>
     `;
 
     this.root.addEventListener("click", this.onClick);
+    this.query("[data-pause-overlay]")?.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      this.actions.onResume();
+    });
     this.hideAll();
   }
 
@@ -398,8 +407,6 @@ export class Hud {
       ).join("");
     }
     this.setGridPreview(true);
-    this.setText("[data-total-laps]", "2");
-    this.setLap(1, 2);
     this.setTime(0);
     this.setBestLap(null);
     this.setRaceCounts(0, 0);
@@ -413,7 +420,6 @@ export class Hud {
     this.setBoost(false);
     this.setWrongWay(false);
     this.hidePause();
-    this.hideResult();
   }
 
   hide() {
@@ -635,106 +641,63 @@ export class Hud {
     this.hideCountdown();
     this.setWrongWay(false);
     this.setGridPreview(false);
-    this.enterFinishStage();
-    this.hideFinishTimes();
+    this.query(".hud")?.classList.add("is-finishing");
+    this.touchRoot?.setAttribute("inert", "");
+    this.query("[data-finish-stage]")?.removeAttribute("hidden");
     this.showRaceCallout("finish");
   }
 
-  showFinishGap() {
-    this.hideCountdown();
-    this.setWrongWay(false);
-    this.setGridPreview(false);
-    this.enterFinishStage();
+  hideFinishCallout() {
     this.hideRaceCallout();
-    this.hideFinishTimes();
   }
 
   showFinishTimes(result: RaceResult) {
-    this.hideCountdown();
-    this.setWrongWay(false);
-    this.setGridPreview(false);
-    this.enterFinishStage();
     this.hideRaceCallout();
-
     const times = this.query<HTMLElement>("[data-finish-times]");
-    const newRecord = this.query<HTMLElement>("[data-finish-newrecord]");
-    const bestEl = this.query<HTMLElement>("[data-finish-best]");
-    const totalEl = this.query<HTMLElement>("[data-finish-total]");
     if (!times) return;
 
     const totalText = raceClock(result.totalTime);
-    const bestMs = result.isRecord ? result.totalTime : (result.previousBest ?? result.totalTime);
-    const bestText = raceClock(bestMs);
-
-    times.dataset.record = result.isRecord ? "true" : "false";
-    if (newRecord) newRecord.hidden = !result.isRecord;
-    if (bestEl) {
-      bestEl.dataset.value = bestText;
-      bestEl.innerHTML = `<span class="sr-only">${bestText}</span><span class="race-art-time finish-art-time" aria-hidden="true">${artTimeMarkup(bestText)}</span>`;
+    // GF3044 displays the overall PB beside the authored “最佳单圈” artwork.
+    const bestText = raceClock(result.bestTime);
+    const values = {
+      total: totalText,
+      best: bestText,
+      crash: String(result.collisionCount),
+      boost: String(result.nitroCount),
+    };
+    for (const [field, value] of Object.entries(values)) {
+      const cell = this.query(`[data-finish-${field}]`);
+      if (!cell) continue;
+      cell.dataset.value = value;
+      cell.innerHTML = practiceGlyphs(value);
     }
-    if (totalEl) {
-      totalEl.dataset.value = totalText;
-      totalEl.innerHTML = `<span class="sr-only">${totalText}</span><span class="race-art-time finish-art-time" aria-hidden="true">${artTimeMarkup(totalText)}</span>`;
-    }
+    times.dataset.record = String(result.isRecord);
+    this.query("[data-finish-newrecord]")?.toggleAttribute("hidden", !result.isRecord);
+    times.hidden = false;
     this.setText(
       "[data-finish-times-status]",
-      result.isRecord
-        ? `新纪录，最佳纪录 ${bestText}，本次成绩 ${totalText}`
-        : `完赛成绩，最佳纪录 ${bestText}，本次成绩 ${totalText}`,
+      `${result.isRecord ? "新纪录，" : ""}比赛时间 ${totalText}，` +
+        `最佳单圈栏显示整场最佳纪录 ${bestText}，` +
+        `撞击 ${result.collisionCount} 次，氮气使用 ${result.nitroCount} 次`,
     );
-    times.hidden = false;
-  }
-
-  private enterFinishStage() {
-    const hud = this.query(".hud");
-    hud?.classList.add("is-finishing");
-    this.touchRoot?.setAttribute("inert", "");
-    const stage = this.query<HTMLElement>("[data-finish-stage]");
-    if (stage) stage.hidden = false;
-    if (!this.finishing) {
-      this.finishing = true;
-      window.addEventListener("keydown", this.onFinishKeyDown);
-    }
-  }
-
-  private hideFinishTimes() {
-    const times = this.query<HTMLElement>("[data-finish-times]");
-    if (times) {
-      times.hidden = true;
-      delete times.dataset.record;
-    }
-    const newRecord = this.query<HTMLElement>("[data-finish-newrecord]");
-    if (newRecord) newRecord.hidden = true;
-    this.setText("[data-finish-times-status]", "");
+    times.focus({ preventScroll: true });
   }
 
   private clearFinishStage() {
-    if (this.finishing) {
-      this.finishing = false;
-      window.removeEventListener("keydown", this.onFinishKeyDown);
-    }
     this.query(".hud")?.classList.remove("is-finishing");
     this.touchRoot?.removeAttribute("inert");
-    const stage = this.query<HTMLElement>("[data-finish-stage]");
-    if (stage) stage.hidden = true;
-    this.hideFinishTimes();
+    this.query("[data-finish-stage]")?.setAttribute("hidden", "");
+    const times = this.query("[data-finish-times]");
+    times?.setAttribute("hidden", "");
+    times?.removeAttribute("data-record");
+    for (const cell of times?.querySelectorAll("[data-value]") ?? []) {
+      cell.replaceChildren();
+      cell.removeAttribute("data-value");
+    }
+    this.query("[data-finish-newrecord]")?.setAttribute("hidden", "");
+    this.setText("[data-finish-times-status]", "");
     this.hideRaceCallout();
   }
-
-  private triggerSkipFinish() {
-    if (!this.finishing) return;
-    this.actions.onSkipFinish?.();
-  }
-
-  private onFinishKeyDown = (event: KeyboardEvent) => {
-    if (!this.finishing || event.repeat) return;
-    if (event.key !== "Enter" && event.key !== " " && event.key !== "Escape") return;
-    const target = event.target as HTMLElement | null;
-    // Let the skip button handle its own click activation cleanly without firing twice.
-    if (target?.closest("[data-finish-skip]") && (event.key === "Enter" || event.key === " ")) return;
-    event.preventDefault();
-    this.triggerSkipFinish();
-  };
 
   private showRaceCallout(kind: RaceCallout) {
     const callout = this.query("[data-race-callout]");
@@ -800,83 +763,46 @@ export class Hud {
     this.query("[data-countdown-layer]")?.classList.add("is-hidden");
   }
 
-  showLoading(track: TrackInfo) {
-    const loading = this.query("[data-loading]");
-    loading?.classList.remove("is-hidden");
-    const art = this.query<HTMLImageElement>("[data-loading-art]");
-    if (art) {
-      art.src = `/assets/${track.card}`;
-      art.alt = "";
-    }
-    this.setText("[data-loading-name]", track.name);
-    this.query("[data-loading-hint]")?.classList.remove("is-hidden", "is-error");
-    this.query(".loading-retry")?.classList.add("is-hidden");
-    this.setLoadingProgress(0, "准备中");
+  showLoading() {
+    this.query("[data-loading]")?.removeAttribute("hidden");
+    const panel = this.query("[data-loading-panel]");
+    panel?.removeAttribute("hidden");
+    panel?.focus({ preventScroll: true });
+    this.setLoadingProgress(0);
   }
 
-  setLoadingProgress(progress: number, hint: string) {
-    const bar = this.query<HTMLElement>("[data-loading-progress]");
-    if (bar) {
-      bar.style.transform = `scaleX(${Math.max(0.03, Math.min(1, progress))})`;
-    }
-    this.setText("[data-loading-hint]", hint);
+  setLoadingProgress(progress: number) {
+    const bar = this.query<HTMLProgressElement>("[data-loading-progress]");
+    const value = Math.max(0, Math.min(100, Math.floor(progress * 100)));
+    if (bar) bar.value = value;
+    const step = Math.floor(value / 25) * 25;
+    const text = step === 100 ? "准备起跑" : step > 0 ? `加载中 ${step}%` : "加载赛道和车辆";
+    const status = this.query("[data-loading-status]");
+    if (status && status.textContent !== text) status.textContent = text;
   }
 
   hideLoading() {
-    this.query("[data-loading]")?.classList.add("is-hidden");
-    this.query("[data-loading-hint]")?.classList.remove("is-error");
-    this.query("[data-loading-hint]")?.classList.add("is-hidden");
-    this.query(".loading-retry")?.classList.add("is-hidden");
+    this.query("[data-loading]")?.setAttribute("hidden", "");
+    this.query("[data-loading-panel]")?.setAttribute("hidden", "");
+    this.query("[data-loading-error]")?.setAttribute("hidden", "");
+    this.setText("[data-loading-hint]", "");
+    this.setText("[data-loading-status]", "");
   }
 
   showLoadError(message: string) {
-    this.query("[data-loading]")?.classList.remove("is-hidden");
-    const hint = this.query("[data-loading-hint]");
-    if (hint) {
-      hint.textContent = message;
-      hint.classList.remove("is-hidden");
-      hint.classList.add("is-error");
-    }
-    this.query(".loading-retry")?.classList.remove("is-hidden");
+    this.query("[data-loading]")?.removeAttribute("hidden");
+    this.query("[data-loading-error]")?.removeAttribute("hidden");
+    this.setText("[data-loading-hint]", message);
+    this.query('[data-modal-action="retry"]')?.focus({ preventScroll: true });
   }
 
   showPause() {
-    this.query("[data-pause-overlay]")?.classList.remove("is-hidden");
-    this.query(".hud")?.setAttribute("inert", "");
-    this.query('[data-modal-action="resume"]')?.focus();
+    const dialog = this.query<HTMLDialogElement>("[data-pause-overlay]");
+    if (dialog && !dialog.open) dialog.showModal();
   }
 
   hidePause() {
-    this.query("[data-pause-overlay]")?.classList.add("is-hidden");
-    this.query(".hud")?.removeAttribute("inert");
-  }
-
-  showResult(result: RaceResult) {
-    this.clearFinishStage();
-    this.hidePause();
-    this.query(".hud")?.classList.add("is-hidden");
-    this.query("[data-result-overlay]")?.classList.remove("is-hidden");
-    this.query(".hud")?.setAttribute("inert", "");
-    this.query('[data-result-overlay] [data-modal-action="restart"]')?.focus();
-    this.setText("[data-result-name]", result.trackName);
-    setArtTime(this.query("[data-result-time]"), formatTime(result.totalTime));
-    setArtTime(this.query("[data-result-best-lap]"), formatTime(result.bestLap));
-    this.setText("[data-result-previous]", formatTime(result.previousBest));
-    const lapList = this.query<HTMLElement>("[data-result-laps]");
-    if (lapList) {
-      lapList.innerHTML = result.laps
-        .map(
-          (time, index) =>
-            `<div class="lap-row"><span>第 ${index + 1} 圈</span><strong class="race-art-time">${artTimeMarkup(formatTime(time))}</strong></div>`,
-        )
-        .join("");
-    }
-    this.query("[data-record-badge]")?.classList.toggle("is-hidden", !result.isRecord);
-  }
-
-  hideResult() {
-    this.query("[data-result-overlay]")?.classList.add("is-hidden");
-    this.query(".hud")?.removeAttribute("inert");
+    this.query<HTMLDialogElement>("[data-pause-overlay]")?.close();
   }
 
   setMuted(muted: boolean) {
@@ -893,22 +819,13 @@ export class Hud {
     this.clearFinishStage();
     this.clearImpact();
     this.clearRaceFeedback();
-    for (const selector of [
-      "[data-loading]",
-      "[data-countdown-layer]",
-      "[data-pause-overlay]",
-      "[data-result-overlay]",
-    ]) {
-      this.query(selector)?.classList.add("is-hidden");
-    }
+    this.hideLoading();
+    this.hideCountdown();
+    this.hidePause();
   }
 
   private onClick = (event: MouseEvent) => {
     const target = event.target as HTMLElement;
-    if (target.closest("[data-finish-skip]") || target.closest("[data-finish-stage]")) {
-      this.triggerSkipFinish();
-      return;
-    }
 
     const hudAction = target.closest<HTMLElement>("[data-hud-action]")?.dataset.hudAction;
     if (hudAction === "map") {
@@ -941,6 +858,8 @@ export class Hud {
       this.actions.onQuit();
     } else if (modalAction === "retry") {
       this.actions.onRetry();
+    } else if (modalAction === "cancel-load") {
+      this.actions.onCancelLoad();
     }
   };
 

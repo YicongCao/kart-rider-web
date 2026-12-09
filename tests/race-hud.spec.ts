@@ -55,7 +55,7 @@ async function saveShot(page: Page, testInfo: { attach: (name: string, options: 
   }
 }
 
-test("classic race HUD, analog speedometer, GF3044 callouts, and finish choreography", async ({}, testInfo) => {
+test("classic race HUD, analog speedometer, GF3044 callouts and practice results", async ({}, testInfo) => {
   test.setTimeout(180_000);
   const vite = await createServer({ logLevel: "silent", server: { host: "127.0.0.1", port: 5194, hmr: false } });
   let browser: Browser | undefined;
@@ -65,7 +65,7 @@ test("classic race HUD, analog speedometer, GF3044 callouts, and finish choreogr
     const baseUrl = vite.resolvedUrls!.local[0];
 
     const viewports = [
-      { width: 960, height: 720, mobile: false },
+      { width: 1024, height: 768, mobile: false },
       { width: 1280, height: 720, mobile: false },
       { width: 390, height: 844, mobile: true },
     ];
@@ -195,6 +195,7 @@ test("classic race HUD, analog speedometer, GF3044 callouts, and finish choreogr
       await expect(callout.locator("[data-race-callout-label]")).toHaveText("最后一圈");
       const finalLapImg = callout.locator("img.race-callout-art");
       await expect(finalLapImg).toBeVisible();
+      await finalLapImg.evaluate((img: HTMLImageElement) => img.decode());
       const finalLapCheck = await finalLapImg.evaluate((img: HTMLImageElement) => {
         const style = getComputedStyle(img.parentElement!);
         return {
@@ -223,158 +224,64 @@ test("classic race HUD, analog speedometer, GF3044 callouts, and finish choreogr
       // Confirm ~1.1s auto-hide
       await expect(callout).toBeHidden({ timeout: 2000 });
 
-      // Finish choreography stage 1: showFinish() hides racing HUD/touch, displays GF3044 "完成" & skip
-      const skipCount = await page.evaluate(() => {
-        const hud = (window as any).__kartDebug.game.hud;
-        let skips = 0;
-        hud.actions.onSkipFinish = () => {
-          skips += 1;
-          (window as any).__skipCount = skips;
-        };
-        (window as any).__skipCount = 0;
-        hud.showFinish();
-        return skips;
-      });
-      expect(skipCount).toBe(0);
-      await expect(page.locator(".race-slots")).toBeHidden();
-      await expect(page.locator(".race-score")).toBeHidden();
-      await expect(page.locator("[data-race-map]")).toBeHidden();
-      await expect(page.locator("[data-tacho]")).toBeHidden();
-      await expect(page.locator("[data-nitro-shell]")).toBeHidden();
-      await expect(page.locator("[data-touch-controls]")).toBeHidden();
+      // The CN finish uses the scene and tiled timing panels from the practice BML.
+      await page.evaluate(() => (window as any).__kartDebug.game.hud.showFinish());
       await expect(page.locator("[data-finish-stage]")).toBeVisible();
-      await expect(page.locator("[data-finish-skip]")).toBeVisible();
+      await expect(page.locator("[data-finish-times]")).toBeHidden();
+      await expect(page.locator("[data-tacho]")).toBeHidden();
       await expect(callout).toHaveAttribute("data-kind", "finish");
-      await expect(callout.locator("[data-race-callout-label]")).toHaveText("完成");
       const finishImg = callout.locator("img.race-callout-art");
       await expect(finishImg).toBeVisible();
-      const finishInfo = await finishImg.evaluate((img: HTMLImageElement) => ({
-        src: img.getAttribute("src"),
-        w: img.naturalWidth,
-        h: img.naturalHeight,
-        attrW: img.getAttribute("width"),
-        attrH: img.getAttribute("height"),
-      }));
-      expect(finishInfo).toEqual({
-        src: "/assets/ui/race/callouts/slices/finish.png",
-        w: 143,
-        h: 70,
-        attrW: "143",
-        attrH: "67",
-      });
-      await page.waitForFunction(() => {
-        const art = document.querySelector(".race-callout-art");
-        return !!art && !art.getAnimations().some((a) => a.playState === "running");
-      });
+      await expect(finishImg).toHaveAttribute("src", "/assets/ui/race/callouts/slices/finish.png");
       await saveShot(page, testInfo, `${viewport.width}x${viewport.height}-finish`);
 
-      // Skip works via both pointer button and keyboard Enter/Space
-      await page.locator("[data-finish-skip]").click();
-      expect(await page.evaluate(() => (window as any).__skipCount)).toBe(1);
-      await page.locator("[data-finish-skip]").blur();
-      await page.keyboard.press("Enter");
-      expect(await page.evaluate(() => (window as any).__skipCount)).toBe(2);
-
-      // Finish choreography stage 2: showFinishGap() hides "完成" while keeping choreography active
-      await page.evaluate(() => (window as any).__kartDebug.game.hud.showFinishGap());
+      await page.evaluate(() => (window as any).__kartDebug.game.hud.hideFinishCallout());
       await expect(callout).toBeHidden();
-      await expect(page.locator("[data-finish-stage]")).toBeVisible();
       await expect(page.locator("[data-finish-times]")).toBeHidden();
-      await expect(page.locator("[data-tacho]")).toBeHidden();
-      await saveShot(page, testInfo, `${viewport.width}x${viewport.height}-finish-gap`);
-
-      // Finish choreography stage 3a: showFinishTimes() with NEW RECORD
       const recordResult = {
-        trackName: "城镇高速公路",
-        totalTime: 104_640,
-        laps: [53_760, 50_880],
-        bestLap: 50_880,
+        totalTime: 106_410,
+        bestTime: 106_410,
+        collisionCount: 17,
+        nitroCount: 0,
         isRecord: true,
-        previousBest: 108_120,
       };
-      await page.evaluate((res) => (window as any).__kartDebug.game.hud.showFinishTimes(res), recordResult);
-      const finishTimes = page.locator("[data-finish-times]");
-      await expect(finishTimes).toBeVisible();
-      await expect(finishTimes).toHaveRole("status");
-      const newRecordImg = page.locator("[data-finish-newrecord] img");
-      await expect(newRecordImg).toBeVisible();
-      expect(await newRecordImg.evaluate((img: HTMLImageElement) => ({
-        src: img.getAttribute("src"),
-        w: img.naturalWidth,
-        h: img.naturalHeight,
-        attrW: img.getAttribute("width"),
-        attrH: img.getAttribute("height"),
-      }))).toEqual({
-        src: "/assets/ui/race/callouts/slices/newrecord.png",
-        w: 194,
-        h: 70,
-        attrW: "192",
-        attrH: "70",
+      await page.evaluate((result) => (window as any).__kartDebug.game.hud.showFinishTimes(result), recordResult);
+      const times = page.getByRole("region", { name: "比赛结果" });
+      await expect(times).toBeFocused();
+      const badge = times.locator("[data-finish-newrecord] img");
+      await expect(badge).toBeVisible();
+      await expect(badge).toHaveAttribute("src", "/assets/ui/race/callouts/slices/newrecord.png");
+      await expect(times.locator("[data-finish-total]")).toHaveAttribute("data-value", "01:46:41");
+      await expect(times.locator("[data-finish-best]")).toHaveAttribute("data-value", "01:46:41");
+      await expect(times.locator("[data-finish-crash]")).toHaveAttribute("data-value", "17");
+      await expect(times.locator("[data-finish-boost]")).toHaveAttribute("data-value", "0");
+      const panels = times.locator(".practice-result-sheet");
+      expect(await mustBox(panels.nth(0))).toEqual({
+        x: viewport.width / 2 - 109, y: viewport.height / 2 - 22, width: 218, height: 43,
       });
-      await expect(page.locator("[data-finish-best-row]")).toContainText("BEST");
-      await expect(page.locator("[data-finish-best]")).toContainText("01:44:64");
-      await expect(page.locator("[data-finish-total-row]")).toContainText("TIME");
-      await expect(page.locator("[data-finish-total]")).toContainText("01:44:64");
-      await page.waitForFunction(() => {
-        const rows = document.querySelector("[data-finish-time-rows]");
-        const badge = document.querySelector(".finish-newrecord-art");
-        return !!rows &&
-          !rows.getAnimations().some((a) => a.playState === "running") &&
-          (!badge || !badge.getAnimations().some((a) => a.playState === "running"));
+      expect(await mustBox(panels.nth(1))).toEqual({
+        x: viewport.width / 2 - 109, y: viewport.height / 2 + 22, width: 218, height: 43,
       });
+      const glyph = times.locator("[data-finish-total] i").first();
+      expect(await mustBox(glyph)).toMatchObject({ width: 15, height: 17 });
+      await expect(glyph).toHaveCSS("background-image", /race-dialogs\/time-digits\.png/);
+      await expect(times.locator("button")).toHaveCount(0);
       await saveShot(page, testInfo, `${viewport.width}x${viewport.height}-finish-newrecord`);
 
-      // Finish choreography stage 3b: showFinishTimes() WITHOUT new record
-      const normalResult = {
-        trackName: "城镇高速公路",
-        totalTime: 109_250,
-        laps: [55_100, 54_150],
-        bestLap: 54_150,
-        isRecord: false,
-        previousBest: 104_640,
-      };
-      await page.evaluate((res) => (window as any).__kartDebug.game.hud.showFinishTimes(res), normalResult);
-      await expect(finishTimes).toBeVisible();
-      await expect(page.locator("[data-finish-newrecord]")).toBeHidden();
-      await expect(page.locator("[data-finish-best]")).toContainText("01:44:64");
-      await expect(page.locator("[data-finish-total]")).toContainText("01:49:25");
-      await expect(page.locator("[data-finish-times-status]")).not.toContainText("新纪录");
-      await page.waitForFunction(() => {
-        const rows = document.querySelector("[data-finish-time-rows]");
-        return !!rows && !rows.getAnimations().some((a) => a.playState === "running");
-      });
+      const normalResult = { ...recordResult, totalTime: 128_340, collisionCount: 0, isRecord: false };
+      await page.evaluate((result) => (window as any).__kartDebug.game.hud.showFinishTimes(result), normalResult);
+      await expect(badge).toBeHidden();
+      await expect(times.locator("[data-finish-best]")).toHaveAttribute("data-value", "01:46:41");
+      await expect(times.locator("[data-finish-total]")).toHaveAttribute("data-value", "02:08:34");
+      await expect(times.getByRole("status")).toHaveText(
+        "比赛时间 02:08:34，最佳单圈栏显示整场最佳纪录 01:46:41，撞击 0 次，氮气使用 0 次",
+      );
       await saveShot(page, testInfo, `${viewport.width}x${viewport.height}-finish-normal`);
 
-      // Reduced motion disables choreography & callout animations
       await page.emulateMedia({ reducedMotion: "reduce" });
-      const reducedAnims = await page.evaluate(() => {
-        const hud = (window as any).__kartDebug.game.hud;
-        hud.showCountdown("开始");
-        const startImg = document.querySelector('[data-countdown-layer] img[data-signal="开始"]')!;
-        const countdownAnim = getComputedStyle(startImg).animationName;
-        hud.showFinish();
-        const calloutArt = document.querySelector(".race-callout-art")!;
-        const barTop = document.querySelector(".finish-bar-top")!;
-        return {
-          countdownAnim,
-          calloutAnim: getComputedStyle(calloutArt).animationName,
-          barAnim: getComputedStyle(barTop).animationName,
-        };
-      });
-      expect(reducedAnims).toEqual({ countdownAnim: "none", calloutAnim: "none", barAnim: "none" });
+      await page.evaluate((result) => (window as any).__kartDebug.game.hud.showFinishTimes(result), recordResult);
+      await expect(badge).toHaveCSS("animation-name", "none");
       await page.emulateMedia({ reducedMotion: "no-preference" });
-
-      // Stage 4: showResult() cleans up all finish layers and restores actionable result modal
-      await page.evaluate((res) => (window as any).__kartDebug.game.hud.showResult(res), recordResult);
-      await expect(page.locator("[data-finish-stage]")).toBeHidden();
-      await expect(page.locator("[data-finish-times]")).toBeHidden();
-      await expect(callout).toBeHidden();
-      const resultOverlay = page.locator("[data-result-overlay]");
-      await expect(resultOverlay).toBeVisible();
-      await expect(page.locator("[data-tacho]")).toBeHidden();
-      await expect(page.locator("[data-race-map]")).toBeHidden();
-      await expect(resultOverlay.locator('[data-modal-action="restart"]')).toBeVisible();
-      await expect(resultOverlay.locator('[data-modal-action="quit"]')).toBeVisible();
 
       // show() / hide() cleanup checks
       await page.evaluate(() => {
