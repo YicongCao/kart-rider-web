@@ -1,16 +1,17 @@
 /*
- * GF3044 0xA39040 surface-0 force kernel, transcribed from:
+ * GF3044 0xA39040 surface-0/1/2 force kernel, transcribed from:
  *   - Ghidra 12.2 decompile: /private/tmp/rea/out/A39040.c
  *   - capstone disassembly:  /private/tmp/rea/A39040.asm
  *   - GF3044 PE dump: /private/tmp/gf3044_dump.bin
  *     SHA-256 7aa1c9d9ba6ae63c77944b0eb7be68635825d3fe61b7e0aebfecd6c6fb6e895f
  *
- * This is a P0 research transcription of the surface-mode-0 paths only.
+ * This is a research transcription of the surface-mode 0/1/2 paths.
  * Op order and f32 rounding follow the asm; helper routines are inlined as
  * f32-only code. Engine side effects (event/audio calls, the vtable time
  * source, the world-space force application through the +0x9c matrix into
  * +0x5fc/+0x608) are stubbed or lifted into the shim inputs documented in
- * gf3044_abi.h. Surface modes 1/2 return GF3044_KERNEL_SURFACE_UNSUPPORTED.
+ * gf3044_abi.h. Surface modes 1/2 use the lifted per-mode record rows
+ * (P3-A); modes >2 return GF3044_KERNEL_SURFACE_UNSUPPORTED.
  */
 #include "gf3044_abi.h"
 
@@ -77,7 +78,7 @@ static void gf_drift_counter_update(gf3044_state *s) {
 }
 
 /*
- * 0xA39040 surface-0 kernel. Mirrors the asm branch order:
+ * 0xA39040 surface kernel. Mirrors the asm branch order:
  *   speed <= 5   -> low-speed tire branch, clears drift flags
  *   trigger      -> front = 0, rear = -mass*grip*raw*triggerFactor (*1.08)
  *   drift/linger -> slip formulas x driftSlipFactor
@@ -89,7 +90,14 @@ int gf3044_a39040_surface0(gf3044_state *s) {
   float speed, travel_sign, yaw_term, lat_term;
   float front, rear, roll = 0.0f; /* fStack_20 starts at 0 (0xA3963C) */
   float was_active_or_slip;
-  int surfaced = 0;
+  int saved_mode = (int)s->surface_mode;
+  int surface_switch = 0;
+
+  /* P3-A: modes >2 are outside the lifted record rows. */
+  if (saved_mode < 0 || saved_mode > 2) {
+    s->status = GF3044_KERNEL_SURFACE_UNSUPPORTED;
+    return s->status;
+  }
 
   /* 0xA3905F..0xA390DF */
   speed = __builtin_sqrtf(s->v_forward * s->v_forward +
@@ -118,6 +126,25 @@ int gf3044_a39040_surface0(gf3044_state *s) {
       t = gf_minf(t, 0.99f);
       /* the 0.9 constant in the binary is 0x3F666667, not f32(0.9) */
       lat_term = lat_term / (0.9000000357627869f * t + 1.14f);
+    }
+
+    /* 0xA3948D..0xA39586: auto-slip surface switch. Fires only when the
+       surface mode is nonzero, +0x63c is set, |lat_term| exceeds the row's
+       auto-slip gate, the +0xac4 timer is not positive and the +0xe00
+       phase byte is 0. Native zeroes +0x1d0 in place, so every later row
+       lookup and mode branch sees mode 0; the saved mode is restored at
+       the end of the call. */
+    if (saved_mode != 0 && s->b63c != 0.0f) {
+      float gate = s->rec_autoslip_gate[saved_mode];
+      if (gate < __builtin_fabsf(lat_term)) {
+        if (s->timer_ac4 <= 0.0f && s->e00_phase == 0.0f) {
+          surface_switch = 1;
+          s->surface_mode = 0.0f;
+          s->miniboost_window = 0.0f; /* 0x822470(+0xad0, 0) */
+          s->timer_ac4 = 0.5f;        /* 0x822470(+0xac4, 0.5) */
+          s->drift_event_fired += 1;  /* 0xA2EE40(0,2) stub */
+        }
+      }
     }
 
     /* 0xA395E0..0xA39634: automatic slip into +0xa7c */
@@ -163,24 +190,70 @@ int gf3044_a39040_surface0(gf3044_state *s) {
                s->slip_state != 0.0f || s->slip_force_640 > 0.0f) {
       /* 0xA398FE..0xA39A05: active drift or linger.
          +0x5b4 = vtable time (int ms) -> shim time_prev_drift. */
+      int mode = (int)s->surface_mode; /* live mode (auto-slip may reset it) */
       s->corner_draw = 0.0f; /* cStack_15 is 0 on drift/linger */
       s->time_prev_drift = (float)(int)s->time_now;
-      if (s->surface_mode != 0.0f) {
-        surfaced = 1; /* surface-1 blend / record tables are P1 */
-      }
-      if (s->drift_input != 0.0f) {
-        /* 0xA39DD5..0xA39F5F: active drift, raw steer, mode-0 record */
+      if (mode == 1) {
+        /* 0xA3995C..0xA39DBE: surface-1 drift/linger blend. */
+        float ratio = speed / s->rec_drift_div[1]; /* row +0x2c divisor */
+        float ratio2 = ratio * ratio;
+        if (ratio2 > 1.0f) {
+          ratio2 = 1.0f;
+        }
+        float f48 = 0.0f, f40 = 0.0f, f44 = 0.0f;
+        if (s->drift_input != 0.0f) {
+          /* 0xA399E6..0xA39B6A: active drift */
+          s->blend_a30 =
+              ((1.0f - s->blend_a30) * 1e-6f) * ratio2 + s->blend_a30;
+          s->blend_a34 = (1.0f - s->blend_a34) * 0.005f + s->blend_a34;
+          /* 0xA09820(this+0x5fc, 1-a34): scale the accumulator in place */
+          {
+            float k = 1.0f - s->blend_a34;
+            s->acc5fc_x *= k;
+            s->acc5fc_y *= k;
+            s->acc5fc_z *= k;
+          }
+          /* signed raw steer (0xA434E0 x 0xA43410) x row +0x50 scale */
+          f48 = gf_raw_steer(s) * s->rec_drift_steer_scale[1];
+          f40 = s->rec_front_add[1];
+          f44 = s->rec_rear_add[1];
+          /* row +0x38 drift mul is loaded but unused in this branch */
+        } else {
+          /* 0xA39B6F..0xA39C52: linger */
+          s->blend_a30 =
+              (1.0f - s->blend_a30) * 0.001f + s->blend_a30;
+          s->blend_a34 = 0.0f;
+          f48 = s->steer * s->rec_linger_steer_scale[1]; /* +0xa24 x +0x54 */
+          f40 = s->rec_linger_front_add[1];              /* row +0x3c */
+          f44 = s->rec_linger_rear_add[1];               /* row +0x40 */
+          /* row +0x44 linger mul is loaded but unused in this branch */
+        }
+        {
+          float grip_front = s->front_grip + f40;
+          float grip_rear;
+          if (s->blend_a30 > 1.0f) {
+            s->blend_a30 = 1.0f;
+          }
+          grip_rear = (s->rear_grip + f44) - s->blend_a34;
+          front = s->mass * grip_front *
+                  ((f48 * travel_sign - lat_term) - yaw_term);
+          rear = s->mass * grip_rear * ((0.0f - lat_term) + yaw_term);
+          front = (s->drift_slip_factor * s->blend_a30) * front;
+          rear = (s->drift_slip_factor * s->blend_a30) * rear;
+        }
+        /* 0xA39D7A..0xA39DB8: slip force decays only on this path */
+        s->slip_force_640 = gf_maxf(s->slip_force_640 - dt, 0.0f);
+      } else if (s->drift_input != 0.0f) {
+        /* 0xA39DD5..0xA39F5F: active drift, raw steer, row rec add/mul */
         float raw = gf_raw_steer(s);
-        /* record base = this + mode*0x58 + 0xc98; front add +0x30, rear
-           add +0x34, drift mul +0x38 (mode-0: +0xcc8/+0xccc/+0xcd0) */
-        float grip_front = s->front_grip + s->rec_front_add;
-        float grip_rear = s->rear_grip + s->rec_rear_add;
+        float grip_front = s->front_grip + s->rec_front_add[mode];
+        float grip_rear = s->rear_grip + s->rec_rear_add[mode];
         front = s->mass * grip_front *
                 ((raw * travel_sign - lat_term) - yaw_term);
         rear = s->mass * grip_rear * ((0.0f - lat_term) + yaw_term);
         /* mulss order in asm: (slipFactor * recMul) * front, same for rear */
-        front = (s->drift_slip_factor * s->rec_drift_mul) * front;
-        rear = (s->drift_slip_factor * s->rec_drift_mul) * rear;
+        front = (s->drift_slip_factor * s->rec_drift_mul[mode]) * front;
+        rear = (s->drift_slip_factor * s->rec_drift_mul[mode]) * rear;
       } else {
         /* 0xA39F64..0xA3A014: linger uses the attenuated +0xa24 */
         front = s->mass * s->front_grip *
@@ -207,6 +280,7 @@ int gf3044_a39040_surface0(gf3044_state *s) {
       s->linger = gf_maxf(s->linger - dt, 0.0f);
     } else {
       /* 0xA3A1A9..0xA3A647: ordinary grip */
+      int mode = (int)s->surface_mode; /* live mode (auto-slip may reset it) */
       s->drift_intensity = 0.0f;
       /* +0x5b0 decays toward 0 at 0.002/substep */
       if (s->drift_cnt <= 0.0f) {
@@ -216,12 +290,31 @@ int gf3044_a39040_surface0(gf3044_state *s) {
       } else {
         s->drift_cnt = gf_maxf(s->drift_cnt - 0.002f, 0.0f);
       }
-      if (s->surface_mode != 0.0f) {
-        surfaced = 1; /* +0xc98 record blend is P1 */
+      if (mode == 0) {
+        /* 0xA3A46D..0xA3A4CE: surface-0 grip formulas */
+        front = s->mass * s->front_grip *
+                ((s->steer * travel_sign - lat_term) - yaw_term);
+        rear = s->mass * s->rear_grip * ((0.0f - lat_term) + yaw_term);
+      } else {
+        /* 0xA3A26E..0xA3A46C: surface blend on grip */
+        float ratio = speed / s->rec_div[mode];
+        float blend = (s->c634 * ratio) * ratio + s->c638;
+        float f74;
+        if (blend > 1.0f) {
+          blend = 1.0f;
+        }
+        if (mode == 2) {
+          /* signed raw steer x blend */
+          f74 = gf_raw_steer(s) * blend;
+        } else {
+          f74 = (1.0f + blend) * s->steer;
+        }
+        front = s->mass * s->front_grip *
+                ((f74 * travel_sign - lat_term) - yaw_term);
+        rear = s->mass * s->rear_grip * ((0.0f - lat_term) + yaw_term);
+        front = (s->drift_slip_factor * s->rec_blend_mul[mode]) * front;
+        rear = (s->drift_slip_factor * s->rec_blend_mul[mode]) * rear;
       }
-      front = s->mass * s->front_grip *
-              ((s->steer * travel_sign - lat_term) - yaw_term);
-      rear = s->mass * s->rear_grip * ((0.0f - lat_term) + yaw_term);
       /* steer-lean roll (0xA3A4D6..0xA3A554): with +0x6b9 the *-4.0 branch
          only fires when elapsed = time_now - time_prev_drift > 0x2bc ms,
          otherwise the roll stays 0. */
@@ -285,7 +378,16 @@ int gf3044_a39040_surface0(gf3044_state *s) {
   s->lateral_force = front + rear;
   s->yaw_torque = 0.5f * front - 0.5f * rear;
   s->roll_torque = roll;
-  s->status = surfaced ? GF3044_KERNEL_SURFACE_UNSUPPORTED : GF3044_KERNEL_OK;
+  /* 0xA3A6B7..0xA3A75A: world apply through the identity +0x9c matrix adds
+     (front+rear, corner draw) into the +0x5fc accumulator. */
+  s->acc5fc_x += s->lateral_force;
+  s->acc5fc_y += s->corner_draw;
+  /* 0xA3AC38..0xA3AC49: restore the saved surface mode when the auto-slip
+     switch fired for this substep. */
+  if (surface_switch) {
+    s->surface_mode = (float)saved_mode;
+  }
+  s->status = GF3044_KERNEL_OK;
   return s->status;
 }
 

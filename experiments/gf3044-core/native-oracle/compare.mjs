@@ -37,7 +37,8 @@ const FIELDS = [
   "drift_cnt_rate", "drift_intensity", "time_prev_drift", "miniboost_latch",
   "miniboost_window", "drift_event", "drift_input", "slip_state",
   "front_force", "rear_force", "lateral_force", "yaw_torque", "roll_torque",
-  "corner_draw",
+  "corner_draw", "slip_force_640", "blend_a30", "blend_a34", "timer_ac4",
+  "surface_mode", "acc5fc_x", "acc5fc_y", "acc5fc_z",
 ];
 
 /* front/rear are only intermediates in native code; the oracle captures the

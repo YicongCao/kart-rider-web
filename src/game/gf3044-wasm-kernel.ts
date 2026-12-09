@@ -1,5 +1,5 @@
 /**
- * GF3044 0xA39040 surface-0 WASM force-kernel adapter (P1 wiring).
+ * GF3044 0xA39040 surface-0/1/2 WASM force-kernel adapter (P1/P3 wiring).
  *
  * This module is deliberately free of Vite `?url` / fetch imports so it runs
  * in Node tests and the browser alike. The compiled WASM module is supplied
@@ -8,20 +8,23 @@
  * instance built from the checked-in `experiments/gf3044-core/gf3044-core.wasm`
  * bytes.
  *
- * Scope and contracts (see docs/gf3044-drift-wasm-research.md):
- * - Only native surface mode 0 is supported. `step` returns null for any
- *   other mode and the caller must fall back to lateral-physics.ts.
+ * Scope and contracts (see docs/gf3044-drift-wasm-research.md and
+ * docs/gf3044-drift-wasm-state-map.md):
+ * - Surface modes 0/1/2 are supported once the per-mode record rows are
+ *   complete (gf3044-surface-records.ts). Incomplete rows make `step`
+ *   return null and the caller falls back to lateral-physics.ts.
  * - GF3044 multiplies mass x grip directly; the x9.8 of the TS weight term
  *   is folded into the grip value at the ABI boundary:
  *   front_grip = FrontGripFactor * 9.8, rear_grip = RearGripFactor * 9.8.
- * - The mode-0 record slots (rec_front_add / rec_rear_add / rec_drift_mul)
- *   are wired to the P3563 runtime row values (0 / 0 / 1). The P3563 and
- *   GF3044 surface row numbers differ; see
- *   docs/gf3044-drift-wasm-p3563-map.md.
- * - flag6B9 (drift counters / roll gates) and the +0x640 traction slip force
- *   have no TS tuning equivalents yet. Their optional inputs default to the
- *   P3563 straight-capture values (0/0), and the vehicle keeps its own
- *   mini-boost timing. These are documented limitations, not guessed values.
+ * - The GF3044 row 0/2 static values come from 0xA36890; the P3563 proxy
+ *   values only fill the rec_* slots (0/0/1) and flag6B9 (0), as documented
+ *   in docs/gf3044-drift-wasm-p3563-map.md. GF3044 row 1 is not statically
+ *   initialized, so mode 1 remains a TS fallback until a live sample lands.
+ * - flag6B9 has no TS tuning equivalent; it defaults to the P3563 capture
+ *   value and can be overridden for native-state tests. The +0x640 slip
+ *   force is a float carried through the kernel (decay on the surface-1
+ *   drift/linger path, release refill 10*(speed/120)^2 from the 0xA2EC60
+ *   input latch), maintained across substeps.
  * - The kernel stores corner draw as -|front+rear|*factor in the native
  *   frame; the TS body frame applies it as a positive forward force, so the
  *   adapter negates the kernel value.
@@ -36,10 +39,10 @@ import {
   type OriginalDriftState,
 } from "./lateral-physics";
 import {
-  GF3044_P3563_FLAG_6E5,
-  GF3044_P3563_SLIP_FORCE_65C,
-  gf3044P3563SurfaceRow,
-} from "./gf3044-p3563-state";
+  GF3044_SURFACE_RECORDS,
+  gf3044RowComplete,
+} from "./gf3044-surface-records";
+import { GF3044_P3563_FLAG_6E5 } from "./gf3044-p3563-state";
 
 export const GF3044_KERNEL_OK = 0;
 export const GF3044_KERNEL_SURFACE_UNSUPPORTED = -1;
@@ -92,12 +95,12 @@ export interface Gf3044KernelStepInput {
   /** Monotonic simulation time in seconds; the kernel sees milliseconds. */
   timeNowSeconds: number;
   dt: number;
-  /** Native surface mode; the P1 adapter only supports 0. */
+  /** Native surface mode, 0/1/2. */
   surfaceMode: number;
   drift: OriginalDriftState;
   /** Native +0x6b9 configuration byte; defaults to the P3563 capture value. */
   flag6B9?: number;
-  /** Native +0x640 decaying slip force; defaults to the P3563 capture value. */
+  /** Native +0x640 slip force for this substep; defaults to kernel history. */
   slipForce640?: number;
 }
 
@@ -131,6 +134,11 @@ interface KernelHistory {
   driftCntRate: number;
   driftCntLimit: number;
   timePrevDrift: number;
+  driftInputPrev: number;
+  slipForce640: number;
+  blendA30: number;
+  blendA34: number;
+  timerAc4: number;
 }
 
 const NEUTRAL_HISTORY: KernelHistory = {
@@ -139,6 +147,13 @@ const NEUTRAL_HISTORY: KernelHistory = {
   driftCntRate: 0,
   driftCntLimit: 0,
   timePrevDrift: 0,
+  driftInputPrev: 0,
+  /* +0x640 post-init value: the 0xA36890 surface reset zeroes the
+     constructor seed (0x102acbc = 0.05) at spawn. */
+  slipForce640: 0,
+  blendA30: 0,
+  blendA34: 0,
+  timerAc4: 0,
 };
 
 export class Gf3044VehicleKernel {
@@ -153,14 +168,34 @@ export class Gf3044VehicleKernel {
 
   /**
    * Pack one substep, run the kernel and unpack the outputs. Returns null
-   * when the surface mode is unsupported (caller must fall back to
-   * lateral-physics.ts). Only mode 0 is supported in P1.
+   * when the surface mode is out of range or its record rows are not yet
+   * captured (caller must fall back to lateral-physics.ts).
    */
   step(input: Gf3044KernelStepInput): Gf3044KernelStepResult | null {
-    if (input.surfaceMode !== 0) return null;
-    const record = gf3044P3563SurfaceRow(0);
-    if (!record) return null;
+    const surfaceMode = input.surfaceMode | 0;
+    if (
+      surfaceMode < 0 ||
+      surfaceMode > 2 ||
+      !gf3044RowComplete(surfaceMode, GF3044_SURFACE_RECORDS.b63c)
+    ) {
+      return null;
+    }
     const drift = input.drift;
+    const driftInput = drift.inputActive ? 1 : 0;
+    /* 0xA2EC60 release edge: surface-1 drift release refills the slip
+       force from world speed when it has decayed to <= 0. */
+    if (
+      this.history.driftInputPrev !== 0 &&
+      driftInput === 0 &&
+      surfaceMode === 1 &&
+      this.history.slipForce640 <= 0
+    ) {
+      const t = Math.fround(input.worldSpeed / 120);
+      this.history.slipForce640 = Math.fround(Math.fround(10 * t) * t);
+    }
+    this.history.driftInputPrev = driftInput;
+
+    const records = GF3044_SURFACE_RECORDS;
     const state: Record<string, number> = {
       steer_mag: Math.abs(input.steerTarget),
       steer_sign: input.steerTarget < 0 ? -1 : 1,
@@ -170,7 +205,7 @@ export class Gf3044VehicleKernel {
       v_lateral: input.lateralVelocity,
       yaw_rate: input.yawRate,
       speed_world: input.worldSpeed,
-      slip_force_640: input.slipForce640 ?? GF3044_P3563_SLIP_FORCE_65C,
+      slip_force_640: input.slipForce640 ?? this.history.slipForce640,
       mass: input.mass,
       front_grip: input.frontGripFactor * GF3044_WASM_GRIP_FOLD,
       rear_grip: input.rearGripFactor * GF3044_WASM_GRIP_FOLD,
@@ -182,16 +217,48 @@ export class Gf3044VehicleKernel {
       corner_draw_factor: input.cornerDrawFactor,
       steer_constraint: input.steerConstraint,
       steer_factor: 1,
-      /* P3563 mode-0 runtime record values: 0 / 0 / 1. */
-      rec_front_add: record.frontAdd,
-      rec_rear_add: record.rearAdd,
-      rec_drift_mul: record.driftMul,
-      drift_input: drift.inputActive ? 1 : 0,
+      rec_div0: records.rows[0].div ?? 0,
+      rec_div1: records.rows[1].div ?? 0,
+      rec_div2: records.rows[2].div ?? 0,
+      rec_blend_mul0: records.rows[0].blendMul ?? 0,
+      rec_blend_mul1: records.rows[1].blendMul ?? 0,
+      rec_blend_mul2: records.rows[2].blendMul ?? 0,
+      rec_autoslip_gate0: records.rows[0].autoSlipGate ?? 0,
+      rec_autoslip_gate1: records.rows[1].autoSlipGate ?? 0,
+      rec_autoslip_gate2: records.rows[2].autoSlipGate ?? 0,
+      rec_drift_div0: records.rows[0].driftDiv ?? 0,
+      rec_drift_div1: records.rows[1].driftDiv ?? 0,
+      rec_drift_div2: records.rows[2].driftDiv ?? 0,
+      rec_front_add0: records.rows[0].frontAdd ?? 0,
+      rec_front_add1: records.rows[1].frontAdd ?? 0,
+      rec_front_add2: records.rows[2].frontAdd ?? 0,
+      rec_rear_add0: records.rows[0].rearAdd ?? 0,
+      rec_rear_add1: records.rows[1].rearAdd ?? 0,
+      rec_rear_add2: records.rows[2].rearAdd ?? 0,
+      rec_drift_mul0: records.rows[0].driftMul ?? 0,
+      rec_drift_mul1: records.rows[1].driftMul ?? 0,
+      rec_drift_mul2: records.rows[2].driftMul ?? 0,
+      rec_linger_front_add0: records.rows[0].lingerFrontAdd ?? 0,
+      rec_linger_front_add1: records.rows[1].lingerFrontAdd ?? 0,
+      rec_linger_front_add2: records.rows[2].lingerFrontAdd ?? 0,
+      rec_linger_rear_add0: records.rows[0].lingerRearAdd ?? 0,
+      rec_linger_rear_add1: records.rows[1].lingerRearAdd ?? 0,
+      rec_linger_rear_add2: records.rows[2].lingerRearAdd ?? 0,
+      rec_linger_drift_mul0: records.rows[0].lingerDriftMul ?? 0,
+      rec_linger_drift_mul1: records.rows[1].lingerDriftMul ?? 0,
+      rec_linger_drift_mul2: records.rows[2].lingerDriftMul ?? 0,
+      rec_drift_steer_scale0: records.rows[0].driftSteerScale ?? 0,
+      rec_drift_steer_scale1: records.rows[1].driftSteerScale ?? 0,
+      rec_drift_steer_scale2: records.rows[2].driftSteerScale ?? 0,
+      rec_linger_steer_scale0: records.rows[0].lingerSteerScale ?? 0,
+      rec_linger_steer_scale1: records.rows[1].lingerSteerScale ?? 0,
+      rec_linger_steer_scale2: records.rows[2].lingerSteerScale ?? 0,
+      drift_input: driftInput,
       linger: drift.lingerTimer,
       trigger: drift.triggerActive ? 1 : 0,
       trigger_timer: drift.triggerTimer,
       slip_state: drift.slipDetected ? 1 : 0,
-      surface_mode: input.surfaceMode,
+      surface_mode: surfaceMode,
       flag_6b9: input.flag6B9 ?? GF3044_P3563_FLAG_6E5,
       drift_event: this.history.driftEvent,
       miniboost_latch: 0,
@@ -213,6 +280,16 @@ export class Gf3044VehicleKernel {
       drift_intensity: 0,
       status: 0,
       drift_event_fired: 0,
+      blend_a30: this.history.blendA30,
+      blend_a34: this.history.blendA34,
+      c634: records.c634,
+      c638: records.c638,
+      b63c: records.b63c,
+      timer_ac4: this.history.timerAc4,
+      e00_phase: 0,
+      acc5fc_x: 0,
+      acc5fc_y: 0,
+      acc5fc_z: 0,
     };
     writeState(this.module.memory, state, 0);
     const status = this.module.run(0);
@@ -223,6 +300,11 @@ export class Gf3044VehicleKernel {
       driftCntRate: out.drift_cnt_rate,
       driftCntLimit: out.drift_cnt_limit,
       timePrevDrift: out.time_prev_drift,
+      driftInputPrev: this.history.driftInputPrev,
+      slipForce640: out.slip_force_640,
+      blendA30: out.blend_a30,
+      blendA34: out.blend_a34,
+      timerAc4: out.timer_ac4,
     };
     if (status !== GF3044_KERNEL_OK) return null;
 
@@ -251,7 +333,7 @@ export class Gf3044VehicleKernel {
   }
 }
 
-/** Sanity guard for layout/ABI drift; STATE_SIZE is 50 fields x 4 bytes. */
+/** Sanity guard for layout/ABI drift (v1 + surface rows + gauge v2 fields). */
 export function gf3044KernelStateSize(): number {
   return STATE_SIZE;
 }
