@@ -31,18 +31,19 @@ async function mustBox(locator: Locator): Promise<Box> {
   return box!;
 }
 
-async function startVillageCotton6(page: Page, url: string) {
+async function enterRace(page: Page, url: string, kartId: string, trackId: string) {
   await page.goto(url);
   await page.locator('[data-menu-action="room"]').first().click();
-  await page.evaluate(() => {
-    const api = (window as any).kartGame;
-    api.selectKart("cotton6");
-  });
-  await page.locator('[data-menu-action="start"]').click();
-  await page.waitForFunction(() => {
-    const state = (window as any).kartGame.snapshot();
-    return state.phase === "racing" && state.time > 0.2;
-  });
+  await page.locator('[data-menu-action="karts"]').first().click();
+  await page.locator("[data-kart-search]").fill(kartId);
+  await page.locator(`[data-kart-id="${kartId}"]`).click();
+  await page.locator('[data-menu-action="apply"]').click();
+  await page.locator('.p-course[data-menu-action="tracks"]').click();
+  await page.locator("[data-search]").fill(trackId);
+  await page.locator(`[data-track-id="${trackId}"]`).click();
+  await page.locator('[data-menu-action="apply"]').click();
+  await page.keyboard.press("F5");
+  await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "countdown");
 }
 
 async function saveShot(page: Page, testInfo: { attach: (name: string, options: { body: Buffer; contentType: string }) => Promise<void> }, name: string) {
@@ -52,10 +53,18 @@ async function saveShot(page: Page, testInfo: { attach: (name: string, options: 
   if (dir) {
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, `${name}.png`), body);
+    if (name.endsWith("-parking") || name.includes("-map-")) {
+      const selectors = [".race-slots", ".race-standing", ".race-score", "[data-race-map]", "[data-nitro-shell]", "[data-tacho]"];
+      const boxes = await page.evaluate((selectors) => Object.fromEntries(selectors.map((selector) => {
+        const rect = document.querySelector(selector)!.getBoundingClientRect();
+        return [selector, { x: rect.x, y: rect.y, width: rect.width, height: rect.height }];
+      })), selectors);
+      writeFileSync(join(dir, `${name}.json`), JSON.stringify(boxes, null, 2));
+    }
   }
 }
 
-test("classic race HUD, analog speedometer, GF3044 callouts and practice results", async ({}, testInfo) => {
+test("kart-specific telemetry, three minimap positions, and practice results", async ({}, testInfo) => {
   test.setTimeout(180_000);
   const vite = await createServer({ logLevel: "silent", server: { host: "127.0.0.1", port: 5194, hmr: false } });
   let browser: Browser | undefined;
@@ -65,27 +74,58 @@ test("classic race HUD, analog speedometer, GF3044 callouts and practice results
     const baseUrl = vite.resolvedUrls!.local[0];
 
     const viewports = [
-      { width: 1024, height: 768, mobile: false },
-      { width: 1280, height: 720, mobile: false },
-      { width: 390, height: 844, mobile: true },
+      { width: 1024, height: 768, mobile: false, kartId: "cotton6", trackId: "village" },
+      { width: 1280, height: 720, mobile: false, kartId: "shefferV1", trackId: "village_I04" },
+      { width: 390, height: 844, mobile: true, kartId: "cotton6", trackId: "village" },
     ];
 
     for (const viewport of viewports) {
       const page = await browser.newPage({
         viewport: { width: viewport.width, height: viewport.height },
+        hasTouch: viewport.mobile,
         reducedMotion: "no-preference",
       });
       page.setDefaultTimeout(15_000);
-      await startVillageCotton6(page, baseUrl);
+      await enterRace(page, baseUrl, viewport.kartId, viewport.trackId);
 
-      // Verify real GF countdown art (4x 169x77) and screen-reader support
+      const v1 = viewport.kartId === "shefferV1";
+      const view = `${viewport.width}x${viewport.height}`;
+      const gridCard = page.locator("[data-grid-preview]");
+      const speedometer = page.locator("[data-tacho]");
+      const speed = page.locator("[data-speed]");
+      const lap = page.locator("[data-lap]");
+      const lapTarget = page.locator("[data-total-laps]");
+      const slot = page.locator("[data-item-slot]:visible");
+      const targetLaps = v1 ? 3 : 2;
+      const map = page.locator("[data-race-map]");
+      const mapToggle = map.getByRole("button", { name: "移动小地图" });
+      const mute = page.locator('[data-hud-action="mute"]');
+      await expect(page.locator(".race-hud")).toHaveAttribute("data-instrument", v1 ? "v1" : "classic");
+      await expect(slot).toHaveCount(v1 ? 3 : 2);
+      await expect(lap).toHaveText("1");
+      await expect(lapTarget).toHaveText(String(targetLaps));
+      await expect(gridCard).toBeVisible();
+      await expect(gridCard.locator("[data-grid-name]")).toHaveText(v1 ? "城镇 运河" : "城镇高速公路");
+      await expect(speed).toHaveText(v1 ? "0" : "000");
+      if (v1) await expect(speedometer).toBeVisible();
+      else await expect(speedometer).toBeHidden();
+      const previewBox = await mustBox(gridCard);
+      expect(previewBox.x).toBeGreaterThan(viewport.width / 2);
+      expect(previewBox.y + previewBox.height).toBeLessThanOrEqual(viewport.height);
+      await saveShot(page, testInfo, `${view}-grid-${v1 ? "v1" : "sr"}`);
+
       const countdownLayer = page.locator("[data-countdown-layer]");
       await expect(countdownLayer).toHaveRole("status");
       for (const signal of ["3", "2", "1", "开始"] as const) {
-        await page.evaluate((s) => (window as any).__kartDebug.game.hud.showCountdown(s), signal);
-        await expect(countdownLayer.locator("[data-countdown]")).toHaveText(signal);
         const signalImg = countdownLayer.locator(`img[data-signal="${signal}"]`);
-        await expect(signalImg).toBeVisible();
+        await expect(signalImg).toBeVisible({ timeout: 10_000 });
+        await expect(countdownLayer.locator("[data-countdown]")).toHaveText(signal);
+        if (signal === "3") {
+          await expect(mapToggle).toBeDisabled();
+          await page.keyboard.press("m");
+          await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
+          await expect(mute).toHaveAccessibleName("静音");
+        }
         const signalDims = await signalImg.evaluate((img: HTMLImageElement) => ({
           w: img.naturalWidth,
           h: img.naturalHeight,
@@ -94,26 +134,33 @@ test("classic race HUD, analog speedometer, GF3044 callouts and practice results
         }));
         expect(signalDims).toEqual({ w: 169, h: 77, attrW: "169", attrH: "77" });
       }
-      await page.evaluate(() => (window as any).__kartDebug.game.hud.hideCountdown());
 
-      // Wait for start signal & grid preview to settle so racing HUD is clean
-      await page.waitForFunction(() => (window as any).kartGame.snapshot().time > 1.35);
+      await page.waitForFunction(() => {
+        const state = (window as any).kartGame.snapshot();
+        return state.phase === "racing" && state.time > 1.35;
+      });
+      await expect(gridCard).toBeHidden();
+      await expect(countdownLayer).toBeHidden();
+      await expect(mapToggle).toBeEnabled();
 
-      // Verify classic HUD placement and zero overlap
       const slotsBox = await mustBox(page.locator(".race-slots"));
       const scoreBox = await mustBox(page.locator(".race-score"));
       const mapBox = await mustBox(page.locator("[data-race-map]"));
       const nitroBox = await mustBox(page.locator("[data-nitro-shell]"));
-      const tachoBox = await mustBox(page.locator("[data-tacho]"));
+      const tachoBox = await mustBox(speedometer);
       const utilityBox = await mustBox(page.locator(".race-utility"));
 
       expect(slotsBox.x).toBeLessThan(viewport.width * 0.25);
       expect(scoreBox.x + scoreBox.width).toBeGreaterThan(viewport.width * 0.72);
-      expect(mapBox.x + mapBox.width).toBeGreaterThan(viewport.width * 0.72);
+      expect(mapBox.x + mapBox.width / 2).toBeGreaterThan(viewport.width / 2);
       expect(mapBox.y).toBeGreaterThan(scoreBox.y + scoreBox.height);
 
-      // Speedometer in bottom-right, nitro centered near bottom, separated cleanly
-      expect(tachoBox.x + tachoBox.width).toBeGreaterThan(viewport.width * 0.75);
+      if (v1) {
+        expect(tachoBox.x + tachoBox.width / 2).toBeCloseTo(viewport.width / 2, 0);
+        expect(nitroBox.y + nitroBox.height).toBeLessThan(tachoBox.y);
+      } else {
+        expect(tachoBox.x + tachoBox.width).toBeGreaterThan(viewport.width * 0.75);
+      }
       expect(tachoBox.y).toBeGreaterThan(mapBox.y + mapBox.height - 1);
       expect(tachoBox.x + tachoBox.width).toBeLessThanOrEqual(viewport.width);
       expect(tachoBox.y + tachoBox.height).toBeLessThanOrEqual(viewport.height);
@@ -122,18 +169,61 @@ test("classic race HUD, analog speedometer, GF3044 callouts and practice results
       expect(overlaps(tachoBox, mapBox)).toBe(false);
       expect(overlaps(slotsBox, scoreBox)).toBe(false);
 
-      // Practice counters folded by default; expand on demand
-      const statsDrawer = page.locator("[data-race-stats]");
-      await expect(statsDrawer).not.toHaveAttribute("open", "");
-      await expect(page.locator("[data-hit-count]")).toBeHidden();
-      await statsDrawer.locator("summary").click();
-      await expect(statsDrawer).toHaveAttribute("open", "");
-      await expect(page.locator("[data-hit-count]")).toBeVisible();
-      await expect(page.locator("[data-boost-count]")).toBeVisible();
-      await statsDrawer.locator("summary").click();
-      await expect(page.locator("[data-hit-count]")).toBeHidden();
+      const mapWindow = map.locator(".race-map-window");
+      const stats = map.locator("[data-race-stats]");
+      const road = map.locator("[data-minimap]");
+      const initialMapBox = await mustBox(mapWindow);
+      const statsOffset = (await mustBox(stats)).y - initialMapBox.y;
+      const projection = await road.evaluate((element) => getComputedStyle(element).transform);
+      await expect(map.locator("[data-hit-count]")).toHaveText("0 次");
+      await expect(map.locator("[data-boost-count]")).toHaveText("0 次");
+      await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
+      const mapPositions = [
+        { anchor: "inner-left", x: 252, y: 224 },
+        { anchor: "outer-right", x: 827, y: 294 },
+        { anchor: "inner-right", x: 592, y: 224 },
+      ];
+      for (let cycle = 0; cycle < 2; cycle++) {
+        for (const { anchor, x, y } of mapPositions) {
+          await page.keyboard.press("m");
+          await expect(map).toHaveAttribute("data-map-anchor", anchor);
+          const frame = await mustBox(mapWindow);
+          const counters = await mustBox(stats);
+          expect(frame.width).toBe(initialMapBox.width);
+          expect(frame.height).toBe(initialMapBox.height);
+          expect(counters.x).toBeCloseTo(frame.x, 0);
+          expect(counters.y - frame.y).toBeCloseTo(statsOffset, 0);
+          expect(await road.evaluate((element) => getComputedStyle(element).transform)).toBe(projection);
+          expect(await mustBox(page.locator(".race-score"))).toEqual(scoreBox);
+          expect(frame.x).toBeGreaterThanOrEqual(0);
+          expect(frame.x + frame.width).toBeLessThanOrEqual(viewport.width);
+          expect(overlaps(await mustBox(map), tachoBox)).toBe(false);
+          if (anchor === "inner-left") expect(frame.x).toBeLessThan(initialMapBox.x);
+          if (anchor === "outer-right") expect(frame.x).toBeGreaterThan(initialMapBox.x);
+          if (viewport.width === 1024 && viewport.height === 768) {
+            expect(frame).toEqual({ x, y, width: 180, height: 180 });
+            if (cycle === 0) await saveShot(page, testInfo, `${view}-sr-map-${anchor}`);
+          }
+        }
+      }
 
-      // Mobile touch safe area checks
+      await expect(mute).toHaveAccessibleName("静音");
+      await page.keyboard.down("m");
+      await page.keyboard.down("m");
+      await page.keyboard.up("m");
+      await expect(map).toHaveAttribute("data-map-anchor", "inner-left");
+      await expect(map.getByRole("status")).toHaveText("小地图位于内侧左方");
+      if (viewport.mobile) await mapToggle.tap();
+      else await mapToggle.click();
+      await expect(map).toHaveAttribute("data-map-anchor", "outer-right");
+      await page.keyboard.press("m");
+      await page.keyboard.press("Alt+m");
+      await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
+      await expect(mute).toHaveAccessibleName("开启声音");
+      await mute.click();
+      await expect(mute).toHaveAccessibleName("静音");
+
+      const kartSpeed = () => page.evaluate(() => (window as any).kartGame.snapshot().speedKmh as number);
       if (viewport.mobile) {
         const touch = page.locator("[data-touch-controls]");
         await expect(touch).toBeVisible();
@@ -144,51 +234,107 @@ test("classic race HUD, analog speedometer, GF3044 callouts and practice results
         expect(overlaps(nitroBox, pedalsBox)).toBe(false);
         expect(overlaps(nitroBox, steerBox)).toBe(false);
         expect(overlaps(utilityBox, steerBox)).toBe(false);
+        const throttle = touch.getByRole("button", { name: "加速" });
+        const { x, y, width, height } = await mustBox(throttle);
+        const session = await page.context().newCDPSession(page);
+        await session.send("Input.dispatchTouchEvent", {
+          type: "touchStart", touchPoints: [{ x: x + width / 2, y: y + height / 2 }],
+        });
+        await expect(throttle).toHaveClass(/is-down/);
+        await expect.poll(kartSpeed).toBeGreaterThan(5);
+        await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await expect(throttle).not.toHaveClass(/is-down/);
+        await session.detach();
       } else {
         await expect(page.locator("[data-touch-controls]")).toBeHidden();
+        await page.keyboard.down("ArrowUp");
+        await expect.poll(kartSpeed).toBeGreaterThan(8);
+        await page.keyboard.up("ArrowUp");
       }
 
-      // Pause the simulation so manual setSpeed checks aren't overwritten by frame ticks
+      if (v1) {
+        for (let count = 1; count <= 3; count++) {
+          await page.evaluate(() => {
+            const vehicle = (window as any).__kartDebug.game.vehicle;
+            vehicle.committedGauge = vehicle.configuration.driftMaxGauge;
+          });
+          await expect.poll(() => page.evaluate(() => (window as any).kartGame.snapshot().n2oCharges)).toBe(count);
+          await expect(page.locator(`.is-ready[data-item-slot="${count - 1}"]`)).toBeVisible();
+        }
+        await mapToggle.click();
+        await page.keyboard.down("ArrowUp");
+        await page.keyboard.down("Space");
+        await expect.poll(() => page.evaluate(() => (window as any).kartGame.snapshot().nitroCount)).toBe(1);
+        await page.keyboard.up("Space");
+        await page.keyboard.up("ArrowUp");
+        await expect(page.locator('[data-item-slot="2"]')).toHaveAccessibleName("空道具栏");
+        await page.keyboard.press("m");
+        await page.keyboard.press("m");
+      }
+
+      await page.keyboard.press("Escape");
+      const pauseDialog = page.getByRole("dialog", { name: "菜单", exact: true });
+      await expect(pauseDialog).toBeVisible();
+      await page.keyboard.press("m");
+      await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
+      await expect(mute).toHaveAttribute("aria-label", "静音");
+      await pauseDialog.getByRole("button", { name: "继续比赛" }).click();
+      await expect(pauseDialog).toBeHidden();
+      await page.keyboard.press("m");
+      await expect(map).toHaveAttribute("data-map-anchor", "inner-left");
+
+      // Freeze the simulation for deterministic HUD samples at exact speeds.
       await page.evaluate(() => {
         const game = (window as any).__kartDebug.game;
         game.phase = "paused";
       });
 
-      // Verify pre-start 0/2 lap display support & real speed-driven needle
-      for (const [speed, expectedAngle] of [[0, -180], [120, -90], [240, 0], [300, 45]] as const) {
-        await page.evaluate((kmh) => {
-          const hud = (window as any).__kartDebug.game.hud;
-          hud.setSpeed(kmh);
-        }, speed);
-        await expect(page.locator("[data-speed]")).toHaveText(String(speed));
-        await expect(page.locator("[data-tacho]")).toHaveAttribute("data-speed-angle", String(expectedAngle));
-        await expect(page.locator("[data-tacho-needle]")).toHaveAttribute("transform", `rotate(${expectedAngle} 80 80)`);
+      const scale = page.locator("[data-speed-scale]");
+      if (v1) await expect(scale).toBeHidden();
+      else await expect(scale).toBeVisible();
+      for (const [sample, segments] of [[0, 0], [5, 0], [79, 3], [149, 7], [193, 9], [200, 10], [242, 12], [40, 2]] as const) {
+        await page.evaluate((kmh) => (window as any).__kartDebug.game.hud.setSpeed(kmh), sample);
+        await expect(speed).toHaveText(String(sample).padStart(v1 ? 1 : 3, "0"));
+        if (!v1) await expect(scale.locator(".is-lit")).toHaveCount(segments);
+        if (sample === 0 && !viewport.mobile) {
+          if (v1) await page.setViewportSize({ width: 1024, height: 768 });
+          await page.evaluate((laps) => {
+            const hud = (window as any).__kartDebug.game.hud;
+            hud.setBoost(false);
+            hud.setGauge(0, 0);
+            hud.setLap(1, laps);
+          }, targetLaps);
+          await saveShot(page, testInfo, `1024x768-${v1 ? "v1" : "sr"}-parking`);
+          if (v1) await page.setViewportSize({ width: viewport.width, height: viewport.height });
+        } else if (sample === 149 && !viewport.mobile) {
+          await saveShot(page, testInfo, `${view}-${v1 ? "v1" : "sr"}-149`);
+        }
       }
-      await expect(page.locator("[data-tacho]")).toHaveClass(/is-fast/);
 
-      // Set lap 0/2 -> 1/2 check and nitro gauge + slot visual check
-      await page.evaluate(() => {
+      await page.evaluate((targetLaps) => {
         const hud = (window as any).__kartDebug.game.hud;
-        hud.setLap(0, 2);
-      });
-      await expect(page.locator("[data-lap]")).toHaveText("0");
-      await page.evaluate(() => {
-        const hud = (window as any).__kartDebug.game.hud;
-        hud.setLap(1, 2);
+        hud.setLap(0, targetLaps);
         hud.setGauge(0.72, 1);
         hud.setSpeed(242);
         hud.setBoost(true);
-      });
-      await saveShot(page, testInfo, `${viewport.width}x${viewport.height}-racing-hud`);
+      }, targetLaps);
+      await expect(lap).toHaveText("1");
+      await expect(lapTarget).toHaveText(String(targetLaps));
+      await expect(page.getByRole("meter", { name: "漂移集气" })).toHaveAttribute("aria-valuenow", "72");
+      await expect(speedometer).toHaveCSS("pointer-events", "none");
+      await expect(speedometer).toHaveCSS("border-top-color", "rgb(133, 221, 251)");
+      await expect(map).toHaveAttribute("data-map-anchor", "inner-left");
+      await saveShot(page, testInfo, `${view}-racing-hud`);
 
       // Final lap GF3044 bitmap callout (~1s, upper-middle, no opaque box)
-      await page.evaluate(() => {
+      await page.evaluate((targetLaps) => {
         const hud = (window as any).__kartDebug.game.hud;
         hud.setBoost(false);
-        hud.setLap(2, 2);
+        hud.setLap(targetLaps, targetLaps);
         hud.setBestLap(53_760);
         hud.showFinalLap();
-      });
+      }, targetLaps);
+      await expect(page.locator("[data-best-lap]")).toHaveText("00:53:76");
       const callout = page.locator("[data-race-callout]");
       await expect(callout).toHaveAttribute("data-kind", "last-lap");
       await expect(callout).toHaveRole("status");
@@ -226,6 +372,11 @@ test("classic race HUD, analog speedometer, GF3044 callouts and practice results
 
       // The CN finish uses the scene and tiled timing panels from the practice BML.
       await page.evaluate(() => (window as any).__kartDebug.game.hud.showFinish());
+      await expect(page.locator(".race-slots")).toBeHidden();
+      await expect(page.locator(".race-score")).toBeHidden();
+      await expect(map).toBeHidden();
+      await expect(page.locator("[data-nitro-shell]")).toBeHidden();
+      await expect(page.locator("[data-touch-controls]")).toHaveJSProperty("inert", true);
       await expect(page.locator("[data-finish-stage]")).toBeVisible();
       await expect(page.locator("[data-finish-times]")).toBeHidden();
       await expect(page.locator("[data-tacho]")).toBeHidden();
@@ -284,14 +435,23 @@ test("classic race HUD, analog speedometer, GF3044 callouts and practice results
       await page.emulateMedia({ reducedMotion: "no-preference" });
 
       // show() / hide() cleanup checks
-      await page.evaluate(() => {
+      await page.evaluate((laps) => {
         const game = (window as any).__kartDebug.game;
         game.hud.showFinish();
-        game.hud.show(game.currentTrack);
-      });
+        game.hud.show(game.currentTrack, {
+          kartId: game.currentKart.id,
+          nitroCapacity: game.currentTuning.tuning.n2oCapacity,
+          targetLaps: laps,
+        });
+        game.hud.setGridPreview(false);
+      }, targetLaps);
       await expect(page.locator("[data-finish-stage]")).toBeHidden();
-      await expect(page.locator("[data-tacho]")).toBeVisible();
-      await expect(page.locator("[data-speed]")).toHaveText("0");
+      await expect(page.locator("[data-touch-controls]")).toHaveJSProperty("inert", false);
+      await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
+      await expect(speedometer).toBeVisible();
+      await expect(speed).toHaveText(v1 ? "0" : "000");
+      await expect(lap).toHaveText("1");
+      await expect(lapTarget).toHaveText(String(targetLaps));
 
       await page.evaluate(() => {
         const game = (window as any).__kartDebug.game;

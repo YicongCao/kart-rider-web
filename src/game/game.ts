@@ -354,8 +354,6 @@ export class Game {
 
       this.currentTrack = track;
       this.currentKart = kart;
-      this.hud.show(track);
-      this.hud.setMuted(this.audio.isMuted());
       this.resetRaceState(track, channel);
       this.world.update(0);
       this.world.render();
@@ -523,11 +521,12 @@ export class Game {
     this.previousCollisionCount = 0;
     this.routeForward = [start.f[0], start.f[1], start.f[2]];
     this.wrongWay = false;
-    this.hud.setLap(1, this.lapRule.laps);
-    this.hud.setTime(0);
-    this.hud.setGauge(0, 0);
-    this.hud.setDrift(false, 0);
-    this.hud.setWrongWay(false);
+    this.hud.show(track, {
+      kartId: this.currentKart?.id ?? null,
+      nitroCapacity: this.currentTuning.tuning.n2oCapacity,
+      targetLaps: this.lapRule.laps,
+    });
+    this.hud.setMuted(this.audio.isMuted());
     this.kartView.resetTrail();
     this.kartView.setVisible(true);
     const sample = route.query(start.p[0], start.p[2]);
@@ -565,6 +564,7 @@ export class Game {
       return;
     }
     this.phase = "racing";
+    this.hud.setMapEnabled(true);
     this.hud.setLap(1, this.lapRule.laps);
     this.vehicle.setStartAt(0);
     this.vehicle.primeThrottleHeld(this.input.snapshot().throttle);
@@ -879,7 +879,6 @@ export class Game {
     const track = this.currentTrack;
     if (this.phase !== "paused" || !track || !this.currentTuning) return;
     this.input.releaseAll();
-    this.hud.show(track);
     this.resetRaceState(track, this.currentTuning.channelId);
     this.audio.stopRace();
     this.audio.playRace(track.music);

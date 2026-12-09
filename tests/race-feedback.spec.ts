@@ -117,6 +117,10 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
       expect(await snapshot()).toMatchObject({
         track: id, kart: "cotton6", speedChannel: channel, lap: 0, time: 0, totalLaps: laps, nativeLaps: laps,
       });
+      if (channel === "kr-retro-l3") {
+        const motor = await page.evaluate(() => (window as any).__kartDebug.game.audio.engine.src);
+        expect(new URL(motor).pathname).toBe("/assets/audio/cotton6/motor.ogg");
+      }
       await waitForPhase(page, "racing");
       await expect(page.locator("[data-lap]")).toHaveText("1");
       const callout = page.locator("[data-race-callout]");
@@ -154,7 +158,7 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
         await crossLine(page, seconds);
         if (index + 1 === laps) break;
         await expect(page.locator("[data-lap]")).toHaveText(String(index + 2));
-        await expect(page.locator("[data-best-lap]")).toHaveAttribute("data-value", /^00:[34]\d:/);
+        await expect(page.locator("[data-best-lap]")).toHaveText(/^00:[34]\d:/);
         if (index + 2 === laps) await expect(callout).toHaveAttribute("data-kind", "last-lap");
         else await expect(callout).toBeHidden();
       }
@@ -165,6 +169,8 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
       const isRecord = laps !== 2;
       const result = page.locator("[data-finish-times]");
       await expect(result).toBeVisible();
+      await expect(result).toBeFocused();
+      await page.keyboard.press("F5");
       await expect(result).toBeFocused();
       await expect(room).toBeHidden();
       await expect(result).toHaveAttribute("data-record", String(isRecord));
