@@ -620,6 +620,13 @@
   .trial-picker-actions button, .trial-pagination button { min-height: 42px; }
 }
 
+@media (min-width: 386px) and (max-width: 700px) {
+  .project-intro { font-size: 11px; }
+  .project-intro h2 { font-size: 11px; }
+  .project-intro ul { gap: 1.5%; padding: 2.5% 4.5% 1.5%; }
+  .project-intro li { line-height: 1.12; }
+}
+
 .trial-records .trial-course-label::before {
   content: ""; width: 20px; height: 20px; margin-right: 8px; background: var(--theme-icon) center / contain no-repeat;
 }
@@ -662,4 +669,7 @@
 }
 @media (max-width: 700px) {
   :root:is([data-bitmap-ui-font], [data-bitmap-ui-bold-font]) .project-intro { font-size: 10px; }
+}
+@media (min-width: 386px) and (max-width: 700px) {
+  :root:is([data-bitmap-ui-font], [data-bitmap-ui-bold-font]) .project-intro { font-size: 11px; }
 }

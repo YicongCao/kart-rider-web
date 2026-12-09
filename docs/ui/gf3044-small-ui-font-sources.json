@@ -35,20 +35,24 @@
     "exportedNativeFontFiles": [
       {
         "path": "public/assets/ui/gf3044/fonts/ui-bitmap-12.woff2",
-        "bytes": 35020,
-        "sha256": "c6372743ec555c6a2935d70e228d1382efa1c75c2ab288b38182663e5e69777f"
+        "bytes": 35480,
+        "sha256": "0ee3ed09ee3927ab5da7dc19d2a917da55e8636f9e403de7737cd17e5024fbc9"
       },
       {
         "path": "public/assets/ui/gf3044/fonts/ui-bitmap-12-bold.woff2",
-        "bytes": 31012,
-        "sha256": "eb49dddc4de25c81a92b2c6c39d5ab4578fab8349557d64b1dfcc5e7f0691dfd"
+        "bytes": 31432,
+        "sha256": "411872785b8a5e08b98ccc0a270086714a7eacbbe6464aef06a8bbcfac4499ca"
       }
     ],
-    "subsetGlyphs": 1194,
+    "subsetGlyphs": 1216,
     "coverageAdditions": {
       "pauseAndLaunchCopy": "菜单重新开始退出继续确定取消",
       "uiPunctuation": "·×",
-      "reason": "pause dialog, launch panel, room record separator and trial-back close glyph previously fell back to PingFang SC"
+      "reason": "pause dialog, launch panel, room record separator and trial-back close glyph previously fell back to PingFang SC",
+      "projectIntroCopy": {
+        "characters": "与二介制字导差感控染测渲溯画解资还键项驾齐、",
+        "reason": "room 项目简介 panel title and body (项目简介/目标/技术/渲染/二进制对齐 etc.) previously fell back to system fonts because 项、介、顿号 and 19 body glyphs were absent from the subset"
+      }
     },
     "exportedNativePngs": []
   },
