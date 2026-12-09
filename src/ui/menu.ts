@@ -1,31 +1,22 @@
 /// <reference types="vite/client" />
 import "./menu.css";
+import { isSelectableCharacter, readPersistedCharacterId, writePersistedCharacterId } from "../game/character-catalog";
+import type { CharacterModel } from "../game/character-model";
 import { isSelectableKart } from "../game/kart-catalog";
 import { DEFAULT_SPEED_CHANNEL_ID, raceRecordKey, type SpeedChannelId } from "../game/kart-tuning";
-import type { KartCatalogEntry, TrackInfo, TrackRecord } from "../types";
-import { formatDistance, formatTime } from "../util/format";
-import { EquipmentPreview, type PreviewRider, type PreviewRiderLoader } from "./equipment-preview";
+import type { CharacterCatalogEntry, KartCatalogEntry, TrackInfo, TrackRecord } from "../types";
+import { formatDistance } from "../util/format";
+import { EquipmentPreview } from "./equipment-preview";
 
 interface MenuActions {
   onSelect: (trackId: string) => void;
   onSelectKart: (kartId: string) => void;
-  onSelectCharacter?: (characterId: string) => void;
-  loadCharacterPreview?: PreviewRiderLoader;
+  onSelectCharacter: (characterId: string) => void;
+  loadCharacterPreview: (characterId: string) => Promise<CharacterModel>;
   onStart: (trackId: string, channel: SpeedChannelId) => void;
   onToggleMute: () => boolean;
   onFullscreen: () => void;
 }
-
-// The menu consumes the display fields from the runtime's character catalog.
-interface MenuCharacter extends PreviewRider {
-  name: string;
-  displayName: string;
-  status: string;
-}
-
-type MenuRecord = TrackRecord & {
-  bestRun?: { laps: number; kartId: string; collisionCount: number; nitroCount: number };
-};
 
 type Screen = "home" | "room";
 type EquipmentTab = "karts" | "characters";
@@ -53,7 +44,6 @@ type Picker = TrackPicker | EquipmentPicker;
 
 const TRACK_STORAGE_KEY = "kart-rider-remake.menu-track.v1";
 const KART_STORAGE_KEY = "kart-rider-remake.menu-kart.v1";
-const CHARACTER_STORAGE_KEY = "kart-rider-remake.menu-character.v1";
 const CHANNEL_STORAGE_KEY = "kart-rider-remake.menu-channel.v1";
 const FAVORITES_STORAGE_KEY = "kart-rider-remake.menu-track-favorites.v1";
 const FAVORITES = "favorites";
@@ -66,13 +56,6 @@ const ROOM_SPEED_LABELS: Partial<Record<SpeedChannelId, string>> = {
 };
 const ROOM_ART = "/assets/ui/gf3044/practice-room";
 const availableRoomArt = new Set(Object.keys(import.meta.glob("/public/assets/ui/gf3044/practice-room/*.png")));
-const LEGACY_RIDER: MenuCharacter = {
-  id: "dao",
-  name: "dao",
-  displayName: "皮蛋",
-  status: "exported",
-  modelUrl: "/assets/characters/dao/dao.gltf",
-};
 
 function readSetting(key: string): string | null {
   try {
@@ -104,7 +87,7 @@ function normalizeQuery(value: string) {
   return value.replace(/\s/g, "").toLowerCase();
 }
 
-function displayName(entry: KartCatalogEntry | MenuCharacter) {
+function displayName(entry: KartCatalogEntry | CharacterCatalogEntry) {
   return entry.displayName || entry.name || entry.id;
 }
 
@@ -134,8 +117,11 @@ function recordRow(label: string, value: string | number | null | undefined) {
 
 function formatRoomRecord(milliseconds: number | null | undefined) {
   if (milliseconds == null || !Number.isFinite(milliseconds)) return null;
-  const [minutes, seconds, millis] = formatTime(milliseconds).split(/[:.]/);
-  return `${minutes}′${seconds}″${millis.slice(0, 2)}`;
+  const hundredths = Math.floor(Math.max(0, milliseconds) / 10);
+  const [minutes, seconds, fraction] = [
+    Math.floor(hundredths / 6000), Math.floor(hundredths / 100) % 60, hundredths % 100,
+  ].map((part) => String(part).padStart(2, "0"));
+  return `${minutes}′${seconds}″${fraction}`;
 }
 
 function roomArt(file: string) {
@@ -161,7 +147,7 @@ function roomPanelArt(file: "record-panel" | "options-panel") {
   return url ? `style="--trial-panel-art: url('${url}')"` : "";
 }
 
-function previewMarkup(kart: KartCatalogEntry | undefined, character: MenuCharacter | undefined) {
+function previewMarkup(kart: KartCatalogEntry | undefined, character: CharacterCatalogEntry | undefined) {
   const background = roomArt("room-bg");
   const paint = background ? `style="--trial-preview-art: url('${background}')"` : "";
   return `<div class="trial-preview" data-equipment-preview ${paint}>
@@ -176,10 +162,10 @@ function previewMarkup(kart: KartCatalogEntry | undefined, character: MenuCharac
 export class Menu {
   private readonly karts: KartCatalogEntry[];
   private readonly favorites = new Set<string>();
-  private characters: MenuCharacter[] = [LEGACY_RIDER];
+  private characters: CharacterCatalogEntry[] = [];
   private selectedId: string;
   private selectedKartId: string;
-  private selectedCharacterId = LEGACY_RIDER.id;
+  private selectedCharacterId = "";
   private channel: SpeedChannelId = DEFAULT_SPEED_CHANNEL_ID;
   private page: Screen = "home";
   private shown = false;
@@ -192,7 +178,7 @@ export class Menu {
     private root: HTMLElement,
     private tracks: TrackInfo[],
     karts: KartCatalogEntry[],
-    private records: Record<string, MenuRecord>,
+    private records: Record<string, TrackRecord>,
     private actions: MenuActions,
   ) {
     this.karts = karts.filter(isSelectableKart);
@@ -227,7 +213,6 @@ export class Menu {
   show(trackId?: string) {
     if (this.shown && trackId && this.tracks.some((track) => track.id === trackId)) {
       this.selectedId = trackId;
-      saveSetting(TRACK_STORAGE_KEY, trackId);
       this.page = "room";
     }
     const returning = this.shown;
@@ -271,12 +256,9 @@ export class Menu {
     this.render();
   }
 
-  setCharacters(entries: readonly MenuCharacter[]) {
-    this.characters = entries.filter((entry) => entry.status === "exported" && entry.modelUrl);
-    const current = this.findCharacter(readSetting(CHARACTER_STORAGE_KEY))
-      ?? this.findCharacter(this.selectedCharacterId)
-      ?? this.findCharacter(LEGACY_RIDER.id) ?? this.characters[0];
-    this.selectedCharacterId = current?.id ?? "";
+  setCharacters(entries: readonly CharacterCatalogEntry[]) {
+    this.characters = entries.filter(isSelectableCharacter);
+    this.selectedCharacterId = readPersistedCharacterId(this.characters, undefined, this.selectedCharacterId);
     if (this.picker?.kind === "equipment") {
       if (!this.findCharacter(this.picker.draftCharacterId)) this.picker.draftCharacterId = this.selectedCharacterId;
       this.renderPickerPage(this.picker);
@@ -285,14 +267,14 @@ export class Menu {
     this.render();
   }
 
-  setSelectedCharacter(characterId: string) {
+  setSelectedCharacter(characterId: string, { persist = true } = {}) {
     if (!this.findCharacter(characterId)) return;
     this.selectedCharacterId = characterId;
-    saveSetting(CHARACTER_STORAGE_KEY, characterId);
+    if (persist) writePersistedCharacterId(characterId);
     this.render();
   }
 
-  refreshRecords(records: Record<string, MenuRecord>) {
+  refreshRecords(records: Record<string, TrackRecord>) {
     this.records = records;
     this.render();
   }
@@ -333,15 +315,9 @@ export class Menu {
     this.selectedKartId = picker.draftKartId;
     this.selectedCharacterId = picker.draftCharacterId;
     if (kartChanged) saveSetting(KART_STORAGE_KEY, this.selectedKartId);
-    if (characterChanged) saveSetting(CHARACTER_STORAGE_KEY, this.selectedCharacterId);
+    if (characterChanged) writePersistedCharacterId(this.selectedCharacterId);
     if (kartChanged) this.actions.onSelectKart(this.selectedKartId);
-    if (characterChanged) {
-      if (this.actions.onSelectCharacter) this.actions.onSelectCharacter(this.selectedCharacterId);
-      else this.root.dispatchEvent(new CustomEvent("kart-rider:character-select", {
-        bubbles: true,
-        detail: { characterId: this.selectedCharacterId },
-      }));
-    }
+    if (characterChanged) this.actions.onSelectCharacter(this.selectedCharacterId);
     this.render();
   }
 
@@ -400,7 +376,7 @@ export class Menu {
     this.showPreview();
   }
 
-  private renderHome(track: TrackInfo, kart: KartCatalogEntry | undefined, character: MenuCharacter | undefined) {
+  private renderHome(track: TrackInfo, kart: KartCatalogEntry | undefined, character: CharacterCatalogEntry | undefined) {
     return `<div class="trial-home">
       <section class="trial-modes" aria-label="计时赛模式">
         <button type="button" class="trial-primary trial-practice" data-menu-action="room">
@@ -433,7 +409,7 @@ export class Menu {
     </button>`;
   }
 
-  private renderRoom(track: TrackInfo, kart: KartCatalogEntry | undefined, character: MenuCharacter | undefined) {
+  private renderRoom(track: TrackInfo, kart: KartCatalogEntry | undefined, character: CharacterCatalogEntry | undefined) {
     const record = this.records[raceRecordKey(track.id, this.channel)];
     const bestTime = formatRoomRecord(record?.bestTime);
     const run = record?.bestRun;
@@ -456,8 +432,8 @@ export class Menu {
         <section class="trial-panel trial-records" ${roomPanelArt("record-panel")}>
           <h2>目前记录</h2>
           <dl>
-            ${recordRow("行驶设定", bestTime ? `${ROOM_SPEED_LABELS[this.channel]} · 个人赛` : null)}
-            ${recordRow("最高纪录", bestTime)}
+            <div><dt>行驶设定</dt><dd>${bestTime ? escape(`${ROOM_SPEED_LABELS[this.channel]} · 个人赛`) : "—"}</dd></div>
+            <div><dt>最高纪录</dt><dd data-room-record="time">${bestTime ?? "—"}</dd></div>
             ${recordRow("卡丁车", recordKart ? displayName(recordKart) : run?.kartId)}
             ${recordRow("撞击次数", run?.collisionCount)}
             ${recordRow("加速次数", run?.nitroCount)}
@@ -670,7 +646,8 @@ export class Menu {
     }
     picker.dialog.querySelector<HTMLButtonElement>("[data-menu-action=apply]")!.disabled = isTrackPicker ?
       !this.matchTracks(picker).some((track) => track.id === picker.draftId) :
-      !this.findKart(picker.draftKartId) || Boolean(picker.dialog.querySelector("[data-no-matches]"));
+      !this.findKart(picker.draftKartId) || !this.findCharacter(picker.draftCharacterId) ||
+        Boolean(picker.dialog.querySelector("[data-no-matches]"));
   }
 
   private syncEquipmentPreview(picker: EquipmentPicker) {
@@ -691,13 +668,12 @@ export class Menu {
     const picker = this.picker?.kind === "equipment" ? this.picker : null;
     const host = (picker?.dialog ?? this.view)?.querySelector<HTMLElement>("[data-equipment-preview]");
     const kart = this.findKart(picker?.draftKartId ?? this.selectedKartId);
-    const character = this.findCharacter(picker?.draftCharacterId ?? this.selectedCharacterId);
     if (!host || !kart) {
       this.preview?.hide();
       return;
     }
     this.preview ??= new EquipmentPreview(this.actions.loadCharacterPreview);
-    this.preview.show(host, kart, character);
+    this.preview.show(host, kart, picker?.draftCharacterId ?? this.selectedCharacterId);
   }
 
   private onClick = (event: MouseEvent) => {
@@ -780,7 +756,7 @@ export class Menu {
 
   private onChange = (event: Event) => {
     const target = event.target;
-    if (!(target instanceof HTMLSelectElement)) return;
+    if (!(target instanceof HTMLSelectElement) || !this.isInteractive()) return;
     if (target.matches("[data-speed-channel]") && isRoomChannel(target.value)) {
       this.channel = target.value;
       saveSetting(CHANNEL_STORAGE_KEY, this.channel);

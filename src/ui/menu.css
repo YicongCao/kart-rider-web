@@ -410,7 +410,8 @@
   background: var(--room-active) center / contain no-repeat;
 }
 
-.trial-menu [data-room-art]:disabled {
+.trial-menu [data-room-art]:disabled,
+.trial-menu .trial-course:disabled [data-room-art] {
   background: var(--room-disabled) center / contain no-repeat;
   opacity: 1;
 }

@@ -32,7 +32,7 @@ async function chooseTrack(page: Page, track: string) {
 }
 
 test.beforeAll(async () => {
-  server = await createServer({ logLevel: "silent", server: { host: "127.0.0.1", port: 5296, hmr: false } });
+  server = await createServer({ logLevel: "silent", server: { host: "127.0.0.1", port: 0, hmr: false, watch: null } });
   await server.listen();
   browser = await chromium.launch({ executablePath: chrome, args: ["--ignore-gpu-blocklist"] });
 });

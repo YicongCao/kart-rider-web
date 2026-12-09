@@ -720,7 +720,7 @@ test.describe("production browser entry kart tuning integration", () => {
     }
   });
 
-  test("normal menu loads cotton6 tuning, persists across restart, switches to cotton1/practice0, and separates channel from kart", async () => {
+  test("normal menu loads cotton6 tuning, preserves it on restart, switches to cotton1, and isolates speed channels", async () => {
     test.setTimeout(120_000);
     const page = await browser!.newPage({ viewport: { width: 1280, height: 720 } });
     const errors: string[] = [];
@@ -760,11 +760,11 @@ test.describe("production browser entry kart tuning integration", () => {
       n2oCapacity: 2,
     });
 
-    // Step 5.0 s straight acceleration on cotton6 in the live production vehicle.
+    // Sample five seconds on the production vehicle before player input starts.
     const driveStraight = async () =>
       page.evaluate(() => {
         const { game } = (window as any).__kartDebug;
-        cancelAnimationFrame(game.animationFrame);
+        if (game.phase !== "countdown") throw new Error("Expected the starting grid");
         const vehicle = game.vehicle;
         for (let i = 0; i < 2500; i++) {
           vehicle.step(0.002, { throttle: 1 });
@@ -783,7 +783,9 @@ test.describe("production browser entry kart tuning integration", () => {
     const run1 = await driveStraight();
 
     // 2. Restart / retry race with cotton6: tuning and same-input outcome must match identically.
-    await page.evaluate(() => (window as any).__kartDebug.game.restart());
+    await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "racing");
+    await page.keyboard.press("Escape");
+    await page.locator('[data-pause-overlay] [data-modal-action="restart"]').click();
     await page.waitForFunction(() => (window as any).kartGame?.snapshot().phase === "countdown", null, {
       timeout: 30_000,
     });

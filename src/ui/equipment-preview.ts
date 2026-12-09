@@ -7,62 +7,19 @@ import {
   Mesh,
   OrthographicCamera,
   Scene,
-  SkinnedMesh,
-  Texture,
   Vector3,
   WebGLRenderer,
-  type AnimationClip,
-  type BufferGeometry,
-  type Material,
   type Object3D,
 } from "three";
+import { RIDER_CLIPS, type CharacterModel } from "../game/character-model";
 import { KartAnimator } from "../game/kart-animator";
 import { deriveKartAnimationsUrl } from "../game/kart-catalog";
+import { disposeObjectTree } from "../game/model-resources";
 import type { KartAnimationsData, KartCatalogEntry, KartMeta } from "../types";
 
 type PreviewState = "loading" | "ready" | "partial" | "unavailable";
-export interface PreviewRider {
-  id: string;
-  modelUrl: string | null;
-  animationsUrl?: string | null;
-}
-
-interface PreviewRiderModel {
-  scene: Object3D;
-  clips: AnimationClip[];
-}
-
-export type PreviewRiderLoader = (id: string) => Promise<PreviewRiderModel>;
 
 const cameraDirection = new Vector3(3.6, 2.25, 4.6).normalize();
-
-function disposeModels(models: Iterable<Object3D>) {
-  const geometries = new Set<BufferGeometry>();
-  const materials = new Set<Material>();
-  const textures = new Set<Texture>();
-  for (const model of models) {
-    model.removeFromParent();
-    model.traverse((node) => {
-      if (!(node instanceof Mesh)) return;
-      if (node instanceof SkinnedMesh) node.skeleton.dispose();
-      geometries.add(node.geometry);
-      for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
-        materials.add(material);
-        for (const value of Object.values(material)) {
-          if (value instanceof Texture) textures.add(value);
-        }
-      }
-    });
-  }
-  for (const geometry of geometries) geometry.dispose();
-  for (const material of materials) material.dispose();
-  for (const texture of textures) {
-    texture.dispose();
-    if (typeof ImageBitmap !== "undefined" && texture.source.data instanceof ImageBitmap) {
-      texture.source.data.close();
-    }
-  }
-}
 
 async function readPreviewData<T>(url: string): Promise<T | null> {
   const response = await fetch(url);
@@ -77,19 +34,19 @@ export class EquipmentPreview {
   private readonly bounds = new Box3();
   private host: HTMLElement | null = null;
   private renderer: WebGLRenderer | null = null;
-  private models: Object3D[] = [];
+  private model: Object3D | null = null;
   private generation = 0;
   private key = "";
   private state: PreviewState = "loading";
   private supported = true;
 
-  constructor(private loadRider?: PreviewRiderLoader) {
+  constructor(private loadRider: (id: string) => Promise<CharacterModel>) {
     const light = new DirectionalLight(0xffffff, 2);
     light.position.set(3, 5, 4);
     this.scene.add(new AmbientLight(0xffffff, 2), light);
   }
 
-  show(host: HTMLElement, kart: KartCatalogEntry, rider: PreviewRider | undefined) {
+  show(host: HTMLElement, kart: KartCatalogEntry, riderId: string) {
     if (this.host !== host) {
       this.resize.disconnect();
       this.host = host;
@@ -109,18 +66,18 @@ export class EquipmentPreview {
       return;
     }
     if (this.renderer.domElement.parentElement !== host) host.prepend(this.renderer.domElement);
-    const key = JSON.stringify([kart.id, kart.modelUrl, rider?.id, rider?.modelUrl, rider?.animationsUrl]);
+    const key = JSON.stringify([kart.id, kart.modelUrl, riderId]);
     if (this.key === key) {
       this.setState(this.state);
       this.draw();
       return;
     }
     this.key = key;
-    this.clearModels();
+    this.clearModel();
     const request = ++this.generation;
     this.setState("loading");
     this.draw();
-    void this.loadModels(kart, rider, request).catch(() => {
+    void this.loadModels(kart, riderId, request).catch(() => {
       if (request === this.generation) this.setState("unavailable");
     });
   }
@@ -132,12 +89,15 @@ export class EquipmentPreview {
     this.resize.disconnect();
     this.renderer?.domElement.remove();
     this.host = null;
-    this.clearModels();
+    this.clearModel();
   }
 
-  private clearModels() {
-    disposeModels(this.models);
-    this.models = [];
+  private clearModel() {
+    if (this.model) {
+      this.model.removeFromParent();
+      disposeObjectTree(this.model);
+      this.model = null;
+    }
     this.bounds.makeEmpty();
   }
 
@@ -152,7 +112,7 @@ export class EquipmentPreview {
     }
   }
 
-  private async loadModels(kart: KartCatalogEntry, rider: PreviewRider | undefined, request: number) {
+  private async loadModels(kart: KartCatalogEntry, riderId: string, request: number) {
     const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
     if (request !== this.generation) return;
     const loader = new GLTFLoader();
@@ -164,10 +124,9 @@ export class EquipmentPreview {
     if (model.status === "rejected") throw model.reason;
     const kartScene = model.value.scene;
     if (request !== this.generation) {
-      disposeModels([kartScene]);
+      disposeObjectTree(kartScene);
       return;
     }
-    const models = [kartScene] as Object3D[];
     const kartMeta = meta.status === "fulfilled" ? meta.value : null;
     const kartVisibility = visibility.status === "fulfilled" ? visibility.value : null;
     // Construction samples the authored idle transforms and visibility at time zero.
@@ -177,11 +136,11 @@ export class EquipmentPreview {
     const mount = mountName ? kartScene.getObjectByName(mountName) : undefined;
     const hideRider = kart.hideChar || rig?.hideCharacter;
     let hasRider = false;
-    if (request === this.generation && mount && rider && !hideRider) {
+    if (mount && riderId && !hideRider) {
       const riderModel = await Promise.resolve()
-        .then(() => this.loadRider ? this.loadRider(rider.id) : this.loadCatalogRider(rider, loader))
+        .then(() => this.loadRider(riderId))
         .catch(() => null);
-      const pose = riderModel?.clips.find((clip) => clip.name === "f40" && clip.tracks.length > 0);
+      const pose = riderModel?.clips.find((clip) => clip.name === RIDER_CLIPS.forward);
       if (riderModel && pose && request === this.generation) {
         mount.add(riderModel.scene);
         const mixer = new AnimationMixer(riderModel.scene);
@@ -189,11 +148,11 @@ export class EquipmentPreview {
         mixer.update(0);
         hasRider = true;
       } else if (riderModel) {
-        disposeModels([riderModel.scene]);
+        disposeObjectTree(riderModel.scene);
       }
     }
     if (request !== this.generation) {
-      disposeModels(models);
+      disposeObjectTree(kartScene);
       return;
     }
     kartScene.traverse((node) => {
@@ -204,41 +163,15 @@ export class EquipmentPreview {
       }
     });
     this.scene.add(kartScene);
-    this.models = models;
+    this.model = kartScene;
     this.bounds.setFromObject(kartScene, true);
     if (this.bounds.isEmpty() || !Number.isFinite(this.bounds.getSize(new Vector3()).length())) {
-      this.clearModels();
+      this.clearModel();
       this.setState("unavailable");
       return;
     }
-    this.setState(rider && !hideRider && !hasRider ? "partial" : "ready");
+    this.setState(riderId && !hideRider && !hasRider ? "partial" : "ready");
     this.draw();
-  }
-
-  private async loadCatalogRider(
-    rider: PreviewRider, loader: import("three/addons/loaders/GLTFLoader.js").GLTFLoader,
-  ): Promise<PreviewRiderModel | null> {
-    if (!rider.modelUrl) return null;
-    const [model, bundle] = await Promise.allSettled([
-      loader.loadAsync(rider.modelUrl),
-      rider.animationsUrl && rider.animationsUrl !== rider.modelUrl ? loader.loadAsync(rider.animationsUrl) : null,
-    ]);
-    const shared = bundle.status === "fulfilled" ? bundle.value : null;
-    if (shared?.scene) disposeModels([shared.scene]);
-    if (model.status === "rejected") throw model.reason;
-    const { scene } = model.value;
-    const parent = scene.getObjectByName("char_root")?.parent;
-    scene.updateMatrixWorld(true);
-    const determinant = parent?.matrixWorld.determinant();
-    if (!parent || !determinant || !Number.isFinite(determinant)) {
-      disposeModels([scene]);
-      return null;
-    }
-    // Match the seat's authored parent space while keeping all skin meshes and joints.
-    scene.matrix.premultiply(parent.matrixWorld.clone().invert());
-    scene.matrixAutoUpdate = false;
-    scene.matrixWorldNeedsUpdate = true;
-    return { scene, clips: [...model.value.animations, ...(shared?.animations ?? [])] };
   }
 
   private draw() {

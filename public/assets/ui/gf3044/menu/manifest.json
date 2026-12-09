@@ -55,6 +55,5 @@
     "karts": "/assets/karts/index.json",
     "characters": "/assets/characters/index.json"
   },
-  "retainedInThisTree": ["/assets/characters/dao/dao.gltf"],
   "exportedMenuImages": []
 }
