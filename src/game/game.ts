@@ -20,6 +20,7 @@ import { RaceWorld } from "./world";
 import {
   DEFAULT_SPEED_CHANNEL_ID,
   isSpeedChannelId,
+  raceRecordKey,
   resolveKartTuning,
   SPEED_CHANNEL_IDS,
   type ResolvedKartTuning,
@@ -174,7 +175,7 @@ export class Game {
         this.selectedKartId = kartId;
         void this.audio.unlock();
       },
-      onStart: (trackId) => void this.startRace(trackId),
+      onStart: (trackId, channel) => this.startFromRoom(trackId, channel),
       onToggleMute: () => this.toggleMute(),
       onFullscreen: () => void this.toggleFullscreen(),
     });
@@ -211,7 +212,7 @@ export class Game {
         this.selectedKartId = kartId;
         void this.audio.unlock().then(() => this.audio.playMenu());
       },
-      onStart: (trackId) => void this.startRace(trackId),
+      onStart: (trackId, channel) => this.startFromRoom(trackId, channel),
       onToggleMute: () => this.toggleMute(),
       onFullscreen: () => void this.toggleFullscreen(),
     });
@@ -726,10 +727,11 @@ export class Game {
     this.phase = "finished";
     this.input.releaseAll();
     this.audio.sfx("finish");
-    const previous = this.records[this.currentTrack.id] ?? null;
+    const key = raceRecordKey(this.currentTrack.id, this.currentTuning?.channelId ?? this.selectedSpeedChannelId);
+    const previous = this.records[key] ?? null;
     const previousBest = previous?.bestTime ?? null;
     const isRecord = previousBest === null || timeMs < previousBest;
-    this.records[this.currentTrack.id] = {
+    this.records[key] = {
       bestTime: isRecord ? timeMs : previousBest,
       bestLap: Math.min(
         previous?.bestLap ?? Number.POSITIVE_INFINITY,
@@ -737,8 +739,8 @@ export class Game {
       ),
       runs: (previous?.runs ?? 0) + 1,
     };
-    if (!Number.isFinite(this.records[this.currentTrack.id].bestLap)) {
-      this.records[this.currentTrack.id].bestLap = null;
+    if (!Number.isFinite(this.records[key].bestLap)) {
+      this.records[key].bestLap = null;
     }
     this.writeRecords(this.records);
     this.menu.refreshRecords(this.records);
@@ -978,6 +980,11 @@ export class Game {
     }
     this.selectedKartId = kartId;
     this.menu.setSelectedKart(kartId);
+  }
+
+  private startFromRoom(trackId: string, channel: SpeedChannelId) {
+    this.selectedSpeedChannelId = channel;
+    void this.startRace(trackId);
   }
 
   private setSpeedChannel(channelId: string) {

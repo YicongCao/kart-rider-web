@@ -75,6 +75,7 @@ test("nitro flashes at the gauge and slot, and lap and finish cues use the race 
       await page.locator('[data-menu-action="room"]').first().click();
       const useCottonSR = previousBest === null;
       if (useCottonSR) {
+        await page.getByLabel("速度频道").selectOption("kr-retro-l3");
         await page.locator('[data-menu-action="karts"]').first().click();
         await page.locator("[data-kart-search]").fill("cotton6");
         await page.locator('[data-kart-id="cotton6"]').click();
@@ -82,6 +83,8 @@ test("nitro flashes at the gauge and slot, and lap and finish cues use the race 
       }
       await page.locator('[data-menu-action="start"]').click();
       await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "countdown");
+      expect(await page.evaluate(() => (window as any).kartGame.snapshot().speedChannel))
+        .toBe(useCottonSR ? "kr-retro-l3" : "cn-s7");
       await expect(page.locator("[data-lap]")).toHaveText("0");
       const motor = await page.evaluate(() => (window as any).__kartDebug.game.audio.engine.src);
       expect(new URL(motor).pathname).toBe(useCottonSR ? "/assets/audio/cotton6/motor.ogg" : "/assets/audio/engine.ogg");
@@ -206,7 +209,9 @@ test("nitro flashes at the gauge and slot, and lap and finish cues use the race 
       expect(paths.filter(p => p === "/assets/audio/race-finish.flac")).toHaveLength(1);
       expect(paths).toContain(useCottonSR ? "/assets/audio/cotton6/booster.ogg" : "/assets/audio/booster.ogg");
       expect(await page.evaluate(() => (window as any).recordWrites)).toBe(1);
-      const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("kart-rider-remake.records.v1")!).village);
+      const records = await page.evaluate(() => JSON.parse(localStorage.getItem("kart-rider-remake.records.v1")!));
+      const stored = records[useCottonSR ? "kr-retro-l3/village" : "village"];
+      if (useCottonSR) expect(records.village).toBeUndefined();
       expect(stored.runs).toBe(previousBest === null ? 1 : 3);
       expect(stored.bestTime).toBeCloseTo(expectedRecord ? start.time * 1000 : previousBest!, 4);
       await result.locator('[data-modal-action="restart"]').click();

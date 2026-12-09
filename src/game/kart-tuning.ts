@@ -403,6 +403,11 @@ export const SPEED_CHANNELS: Readonly<Record<SpeedChannelId, SpeedChannelSpec>> 
 
 export const SPEED_CHANNEL_IDS = Object.keys(SPEED_CHANNELS) as SpeedChannelId[];
 
+export function raceRecordKey(trackId: string, channel: SpeedChannelId): string {
+  // Existing time trials are stored directly under the track ID.
+  return channel === DEFAULT_SPEED_CHANNEL_ID ? trackId : `${channel}/${trackId}`;
+}
+
 export function isSpeedChannelId(value: string): value is SpeedChannelId {
   return Object.prototype.hasOwnProperty.call(SPEED_CHANNELS, value);
 }

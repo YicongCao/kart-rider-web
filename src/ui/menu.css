@@ -500,6 +500,11 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+.p-spec select {
+  max-width: 100%;
+  font: inherit;
+  color: inherit;
+}
 .p-room-actions {
   display: flex;
   flex-direction: column;

@@ -1,12 +1,13 @@
 import "./menu.css";
 import { isSelectableKart } from "../game/kart-catalog";
+import { DEFAULT_SPEED_CHANNEL_ID, raceRecordKey, type SpeedChannelId } from "../game/kart-tuning";
 import type { KartCatalogEntry, TrackInfo, TrackRecord } from "../types";
 import { formatDistance, formatTime } from "../util/format";
 
 interface MenuActions {
   onSelect: (trackId: string) => void;
   onSelectKart: (kartId: string) => void;
-  onStart: (trackId: string) => void;
+  onStart: (trackId: string, channel: SpeedChannelId) => void;
   onToggleMute: () => boolean;
   onFullscreen: () => void;
 }
@@ -16,6 +17,7 @@ type PickerKind = "tracks" | "karts" | null;
 
 const TRACK_STORAGE_KEY = "kart-rider-remake.menu-track.v1";
 const KART_STORAGE_KEY = "kart-rider-remake.menu-kart.v1";
+const CHANNEL_STORAGE_KEY = "kart-rider-remake.menu-channel.v1";
 const KART_BATCH_SIZE = 48;
 const art = "/assets/ui/lobby/";
 
@@ -166,6 +168,7 @@ export class Menu {
   private readonly karts: KartCatalogEntry[];
   private selectedId: string;
   private selectedKartId: string;
+  private channel: SpeedChannelId = DEFAULT_SPEED_CHANNEL_ID;
   private page: Screen = "home";
   private mounted = false;
   private shown = false;
@@ -202,6 +205,7 @@ export class Menu {
       "";
     this.selectedKartId = defaultKart;
     try {
+      if (localStorage.getItem(CHANNEL_STORAGE_KEY) === "kr-retro-l3") this.channel = "kr-retro-l3";
       const savedKart = localStorage.getItem(KART_STORAGE_KEY);
       if (savedKart && this.karts.some((entry) => entry.id === savedKart)) {
         this.selectedKartId = savedKart;
@@ -307,7 +311,7 @@ export class Menu {
       }
       return;
     }
-    if (this.page === "room") this.actions.onStart(this.selectedId);
+    if (this.page === "room") this.actions.onStart(this.selectedId, this.channel);
     else
       this.navigate(
         this.page === "home"
@@ -387,13 +391,13 @@ export class Menu {
         ${quick("tracks", "选择赛道", "tracks", "track-rider")}
       </section>
       <section class="p-side"><h2 class="p-strip">${home ? "计时赛记录" : solo ? "单人游戏" : "计时赛"}</h2>
-        <div class="p-board">${home ? recordBoard(track, kart, this.records[track.id]) : modeCards}</div>
+        <div class="p-board">${home ? recordBoard(track, kart, this.records[raceRecordKey(track.id, this.channel)]) : modeCards}</div>
       </section>
     </div>`;
   }
 
   private room(track: TrackInfo, kart: KartCatalogEntry | undefined) {
-    const record = this.records[track.id];
+    const record = this.records[raceRecordKey(track.id, this.channel)];
     const row = (key: string, value: string) =>
       `<div><dt>${key}</dt><dd>${value}</dd></div>`;
     const kartName = kartDisplayName(kart);
@@ -433,6 +437,11 @@ export class Menu {
                 </button>
               </dd>
             </div>
+            <div><dt><label for="p-speed-channel">速度频道</label></dt><dd>
+              <select id="p-speed-channel" data-speed-channel>
+                <option value="cn-s7" ${this.channel === "cn-s7" ? "selected" : ""}>标准速度</option>
+                <option value="kr-retro-l3" ${this.channel === "kr-retro-l3" ? "selected" : ""}>复古 L3</option>
+              </select></dd></div>
             ${row("赛道圈数", "2 圈")}
             ${row("单圈距离", formatDistance(track.length))}
           </dl>
@@ -722,6 +731,13 @@ export class Menu {
 
   private onChange = (event: Event) => {
     const target = event.target as HTMLSelectElement;
+    if (target.matches("[data-speed-channel]") && (target.value === "cn-s7" || target.value === "kr-retro-l3")) {
+      this.channel = target.value;
+      this.render();
+      this.root.querySelector<HTMLSelectElement>("[data-speed-channel]")?.focus();
+      try { localStorage.setItem(CHANNEL_STORAGE_KEY, this.channel); } catch { /* Keep the session selection. */ }
+      return;
+    }
     if (target.matches("[data-kart-type]")) {
       this.kartTypeFilter = target.value;
       this.filterKarts();
