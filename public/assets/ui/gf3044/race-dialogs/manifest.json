@@ -1,0 +1,148 @@
+{
+  "client": "GF3044 CN",
+  "packages": {
+    "stage_00000.rho5": [
+      {
+        "entry": "stage/timeAttack/stage.bml",
+        "sha256": "58f55d692b94494a93f82c12fe4b6faa8516e164fdb904c85cd3a8c692630b23"
+      },
+      {
+        "entry": "stage/timeAttack/mq_window@cn.bml",
+        "sha256": "82dba9db806792e0bc19c069e0f9fae8bc94f18225a5d7c8cbd4c24aeaa042f1"
+      },
+      {
+        "entry": "stage/timeAttack/stage_stringBag.bml",
+        "sha256": "98e2d92e4495cba5612f77dd5df333b3bc930992846b7cf0590e6e961a17c02d"
+      },
+      {
+        "entry": "stage/common/btn_singleAgain_1.png",
+        "sha256": "20e33f4d04cce491f7b03d1b6c19179603680c9f5c7fc9c7df3347dd246ebc71",
+        "output": "restart-1.png"
+      },
+      {
+        "entry": "stage/common/btn_singleAgain_2.png",
+        "sha256": "22f9a3f9b95a47ff78a5185ba3edbf85c81dac03a503ad41503317603d419939",
+        "output": "restart-2.png"
+      },
+      {
+        "entry": "stage/common/btn_singleAgain_3.png",
+        "sha256": "674a0015b13041c1549bcad7a0dabfd56f5ad163e0dc55844db0f8871cdb6007",
+        "output": "restart-3.png"
+      },
+      {
+        "entry": "stage/common/btn_singleAgain_4.png",
+        "sha256": "82131938000fe721f947ae7ac3131ef1976986855c34e7faf3cc0007a7f3177b",
+        "output": "restart-4.png"
+      },
+      {
+        "entry": "stage/common/btn_menu_1.png",
+        "sha256": "399c6cd218f47bc4c22fb0004a609dcaf78bee97d0ef3f2333361118f87e85db",
+        "output": "menu-1.png"
+      },
+      {
+        "entry": "stage/common/btn_menu_2.png",
+        "sha256": "68d8e27fb59fc2ca9b03c2cfee27d4d762cefdb7c9dc782c8af4ff4ecfd3d613",
+        "output": "menu-2.png"
+      },
+      {
+        "entry": "stage/common/btn_menu_3.png",
+        "sha256": "3d118c430d477ffa93d300907204e1b5d343ec3e221cabef4aa27e8ced3a3ee5",
+        "output": "menu-3.png"
+      },
+      {
+        "entry": "stage/common/btn_menu_4.png",
+        "sha256": "47709d736ea979f87b9b6bd14d6111ad7bcf25df27d3f2a9e6081e37defb2309",
+        "output": "menu-4.png"
+      },
+      {
+        "entry": "stage/common/close_1.png",
+        "sha256": "35c879d6bbad734c085d8bb63f09ef3473c65eec2a685d5e931d0c01a6942ea0",
+        "output": "close-1.png"
+      },
+      {
+        "entry": "stage/common/close_2.png",
+        "sha256": "a3ef4c7ba63f7874b295e3785f966ae95855e029498a986dd1450123a382d9d0",
+        "output": "close-2.png"
+      },
+      {
+        "entry": "stage/common/close_3.png",
+        "sha256": "04a6f63bebefd09ae02e4c9d4e7bcf918aa886b4715aa0dd831d305e254039f2",
+        "output": "close-3.png"
+      },
+      {
+        "entry": "stage/common/close_4.png",
+        "sha256": "1193d77fbc1eaaf21bcd7c5f2d1ae281d2a0bd11dbb86dc7d0fd8b1d94e2687d",
+        "output": "close-4.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/time_num.png",
+        "sha256": "09737a3bfb2bdbac5d8cc42c2e02fff96822497db50d2b09d61c46e95310d94b",
+        "output": "time-digits.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/laptime_best@cn.png",
+        "sha256": "3afed3e8dd7b0cf712775b1026251845304177c724d23a0f878b1a6d590c88e0",
+        "output": "time-best.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/laptime_time@cn.png",
+        "sha256": "abdc5326d41fff1550ceea18df2b06b3b4340b10c5e0e5cdc7467221440a6efb",
+        "output": "time-total.png"
+      },
+      {
+        "entry": "stage/timeAttack/lapinfo_countCrash@cn.png",
+        "sha256": "14b020071d9e5ec027965d075cf64c73a08db9454d8f1409a52baef23847cda2",
+        "output": "count-crash.png"
+      },
+      {
+        "entry": "stage/timeAttack/lapinfo_countBooster@cn.png",
+        "sha256": "db40cfea5de37ecd246713368a2360ff136dcbbf36ce09e0ee5d0174c44ccee4",
+        "output": "count-boost.png"
+      },
+      {
+        "entry": "stage/timeAttack/lapinfo_countTXT@cn.png",
+        "sha256": "e96b6e4c62cfe46f95134ecb8126bc4d2c83c28a191c51b5f748406365e6bc4a",
+        "output": "count-unit.png"
+      }
+    ],
+    "gui_00000.rho5": [
+      {
+        "entry": "gui/monocoque/frame.bml",
+        "sha256": "2ad30c809cb11e0a4e13e05e88ad79a68a04ac7f69c7a9fa88c2c4dc32773d41"
+      },
+      {
+        "entry": "gui/monocoque/frame01.png",
+        "sha256": "8617846920f4bedda82d9b13d6d9ca7a4c09286e9e1123e518774f5dddaba67a",
+        "output": "caption.png",
+        "crop": [
+          182,
+          63,
+          219,
+          118
+        ]
+      },
+      {
+        "entry": "gui/monocoque/frame01.png",
+        "sha256": "8617846920f4bedda82d9b13d6d9ca7a4c09286e9e1123e518774f5dddaba67a",
+        "output": "section.png",
+        "crop": [
+          39,
+          0,
+          41,
+          2
+        ]
+      },
+      {
+        "entry": "gui/monocoque/minimaP_box.png",
+        "sha256": "aa7539c0d29f8c495e020317bd6bf8d20b541399e48033a134b984557c6179de",
+        "output": "shine-line.png",
+        "crop": [
+          0,
+          0,
+          147,
+          1
+        ]
+      }
+    ]
+  }
+}
