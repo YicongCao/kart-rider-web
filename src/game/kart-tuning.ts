@@ -4,20 +4,31 @@
  * This module has no Three.js or DOM dependencies.
  *
  * Provenance boundaries:
- * - GF3044 client archives (`DataPack4_00000.rho5/zeta_/cn/content/channel.xml`,
- *   `DataPack4_00001.rho5/zeta_/cn/content/class.xml`, `gameConfig.xml`,
- *   `newGameConfig.xml`, `DataPack1_00001.rho5/etc_/riderSchool/riderSchool@cn.xml`)
- *   define active channel speed codes (`createSpeed='7'` unified/S7, `'4'` infinite,
- *   legacy `'3'/'0'/'1'/'2'` for S0/S1/S2/S3, and legacy license tiers
- *   `rookie/lv3/lv2/lv1/Pro`), and each kart's `param@cn.xml` / `param.xml`
- *   `<BodyParam>` attributes (exported into `public/assets/karts/<id>/kart_meta.json`).
- * - The numeric base rows per speed channel and the `KartSpec` XML parsing /
- *   `GetDefaultSpac` additive synthesis rules come from P3563 `Launcher.dll`
- *   (`ExcData.SpeedType`, `KartRider.KartSpec::AssignKartProperties`,
- *   `KartRider.KartSpec::GetScaledValue`, `KartRider.StartGameData::GetDefaultSpac`).
- * - `DEFAULT_TUNING` in `vehicle.ts` remains unchanged as the P3563 S7 live-captured
- *   baseline (`S7 + KartSpec..ctor`, `forwardAccel=2304`, `dragFactor=0.667`,
- *   `driftEscapeForce=4200`) for direct `new KartVehicle()` callers and unsourced karts.
+ * - Actual GF3044 client archive (`bin/国服GF3044_经典画面版/KartRider_GF_3044.zip.001+.002`):
+ *   - `KartRider_GF_3044/Data/zeta_00000.rho5`: `zeta_/cn/content/channel.xml`
+ *     (25,608 B, MD5 `125c4d66d9bb8ccf2da87f48130b21bc`) defines active CN channel speed
+ *     codes (`createSpeed='7'` unified/标准速度, `'4'` infinite/无限, legacy `'3'/'0'/'1'/'2'`
+ *     for S0/S1/S2/S3), alongside `class.xml` (2,168 B, MD5 `4b4fa005f04a73a65d8cd08da2c8c8e0`),
+ *     `gameConfig.xml`, and `newGameConfig.xml`.
+ *   - `KartRider_GF_3044/Data/kart_00000.rho5`: per-kart `param@cn.xml` / `param.xml`
+ *     `<BodyParam>` attributes (e.g. `kart_/cotton6/param@cn.xml` 1,312 B MD5
+ *     `803ff98c0b904fcdcdb1fd654058813d`; `kart_/cotton1/param.xml` 274 B MD5
+ *     `bc07abf08b02ed55dcc6355bc9e921df`), exported into `public/assets/karts/<id>/kart_meta.json`.
+ *   - `KartRider_GF_3044/Launcher.exe` (3,908,096 B, SHA-256
+ *     `52d7e51e02d0982dff45e85239f9b87b4740c4669566669f22929d00d27ba401`):
+ *     `ExcData.SpeedType::SpeedTypeData` (codes `7` 标准/Integration, `3` S0, `0` S1, `1` S2,
+ *     `2` S3, `10` 复古初级&S1, `11` 复古L3&S2, `12` 复古L2, `13` 复古L1&S3, `14` 复古Pro),
+ *     `ExcData.SpeedPatch::SpeedPatcData` (disabled by default: `SpeedPatch_Use = 0`),
+ *     `KartRider.StartGameData::GetDefaultSpac` / `GetKartSpac` / `PrStartTimeAttack`,
+ *     and embedded `Profile\KartSpec.xml` (e.g. `<id82>` = `cotton6`, `<id11>` = `cotton1`,
+ *     `<id0>` = modern default V1/X kart).
+ * - Separate P3563 client (`work/client`, NOT GF3044):
+ *   - `Launcher.dll` confirms `KartSpec::GetScaledValue(raw * scale + fallback, default)`
+ *     parsing and is the sole source for the `kr-retro-l3` row (`ExcData.SpeedType::KR()`),
+ *     which does not exist in GF3044 `Launcher.exe`.
+ *   - `DEFAULT_TUNING` in `vehicle.ts` remains unchanged as the P3563 S7 live-captured
+ *     baseline (`forwardAccel=2304`, `dragFactor=0.667`, `driftEscapeForce=4200`, matching
+ *     GF3044 `KartSpec.xml` `<id0>`) for direct `new KartVehicle()` callers and unsourced karts.
  */
 
 import type { KartMeta } from "../types";
@@ -41,8 +52,10 @@ export interface SpeedChannelSpec {
   readonly id: SpeedChannelId;
   readonly label: string;
   readonly region: "cn" | "kr";
-  /** GF3044 `channel.xml` `createSpeed` code when applicable, otherwise null. */
+  /** GF3044 `zeta_00000.rho5/zeta_/cn/content/channel.xml` `createSpeed` code, or null. */
   readonly gf3044SpeedCode: number | null;
+  /** GF3044 `Launcher.exe` `ExcData.SpeedType` code (`0..14`), or null if P3563-only. */
+  readonly gf3044LauncherSpeedType: number | null;
   /** Explicit provenance of the numeric base row (never relabel S7 as L3). */
   readonly source: string;
   readonly mass: number;
@@ -126,14 +139,19 @@ const RETRO_L3_BASE = {
 } as const;
 
 /**
- * Sourced speed channel base rows from P3563 `Launcher.dll` (`ExcData.SpeedType`),
- * cross-referenced with GF3044 `DataPack4` `channel.xml` / `class.xml`.
+ * Sourced speed channel base rows from GF3044 `Launcher.exe`
+ * (`ExcData.SpeedType::SpeedTypeData` + embedded `Profile\KartSpec.xml` base),
+ * cross-referenced with GF3044 `zeta_00000.rho5/zeta_/cn/content/channel.xml`
+ * and `class.xml`.
  *
- * Note on `kr-retro-l3`: `ExcData.SpeedType::KR()` adds `DragFactor -0.005`,
- * `ForwardAccelForce -5`, `SteerConstraint +0.05`, `DriftEscapeForce +150`,
- * `CornerDrawFactor +0.005`, and `TransAccelFactor +0.18` on top of `L3()`.
- * That row is from the P3563 Launcher's `"韩服复古"` table, not an original
- * 2009 KR server dump.
+ * Differences vs P3563 `Launcher.dll` (`work/client`, separate client build):
+ * - 9 of 10 CN rows (`cn-s7`, `cn-s0..s4`, `cn-retro-rookie`, `cn-retro-l3`,
+ *   `cn-retro-l2`, `cn-retro-pro`) match identically.
+ * - `cn-retro-l1` uses GF3044 `Launcher.exe` `SpeedType=13` (`复古L1&S3`:
+ *   `dragFactor=0.801`, `forwardAccel=2900`, `driftEscapeForce=3700`,
+ *   `driftMaxGauge=6000`); P3563 `Launcher.dll` had `0.772 / 2700 / 3550 / 5550`.
+ * - `kr-retro-l3` exists only in P3563 `Launcher.dll` (`ExcData.SpeedType::KR()`,
+ *   not in GF3044 `Launcher.exe`) and is retained with explicit P3563 provenance.
  */
 export const SPEED_CHANNELS: Readonly<Record<SpeedChannelId, SpeedChannelSpec>> = {
   "cn-s7": {
@@ -141,7 +159,8 @@ export const SPEED_CHANNELS: Readonly<Record<SpeedChannelId, SpeedChannelSpec>> 
     label: "国服标准 (S7 统一速度)",
     region: "cn",
     gf3044SpeedCode: 7,
-    source: "GF3044 channel.xml createSpeed=7 + P3563 Launcher ExcData.SpeedType::Default()",
+    gf3044LauncherSpeedType: 7,
+    source: "GF3044 zeta_00000.rho5 channel.xml createSpeed=7 + GF3044 Launcher.exe SpeedType=7 (标准/Integration)",
     ...S7_BASE,
   },
   "cn-s0": {
@@ -149,7 +168,8 @@ export const SPEED_CHANNELS: Readonly<Record<SpeedChannelId, SpeedChannelSpec>> 
     label: "国服慢速 (S0)",
     region: "cn",
     gf3044SpeedCode: 3,
-    source: "GF3044 channel.xml createSpeed=3 + P3563 Launcher SpeedTypeData('国服', 3)",
+    gf3044LauncherSpeedType: 3,
+    source: "GF3044 zeta_00000.rho5 channel.xml createSpeed=3 + GF3044 Launcher.exe SpeedType=3 (慢速S0)",
     mass: 100,
     airFriction: 3,
     dragFactor: 0.7,
@@ -177,7 +197,8 @@ export const SPEED_CHANNELS: Readonly<Record<SpeedChannelId, SpeedChannelSpec>> 
     label: "国服普通 (S1)",
     region: "cn",
     gf3044SpeedCode: 0,
-    source: "GF3044 channel.xml createSpeed=0 + P3563 Launcher SpeedTypeData('国服', 0)",
+    gf3044LauncherSpeedType: 0,
+    source: "GF3044 zeta_00000.rho5 channel.xml createSpeed=0 + GF3044 Launcher.exe SpeedType=0 (普通S1)",
     mass: 100,
     airFriction: 3,
     dragFactor: 0.735,
@@ -205,7 +226,8 @@ export const SPEED_CHANNELS: Readonly<Record<SpeedChannelId, SpeedChannelSpec>> 
     label: "国服快速 (S2)",
     region: "cn",
     gf3044SpeedCode: 1,
-    source: "GF3044 channel.xml createSpeed=1 + P3563 Launcher SpeedTypeData('国服', 1)",
+    gf3044LauncherSpeedType: 1,
+    source: "GF3044 zeta_00000.rho5 channel.xml createSpeed=1 + GF3044 Launcher.exe SpeedType=1 (快速S2)",
     mass: 100,
     airFriction: 3,
     dragFactor: 0.7621,
@@ -233,7 +255,8 @@ export const SPEED_CHANNELS: Readonly<Record<SpeedChannelId, SpeedChannelSpec>> 
     label: "国服高速 (S3)",
     region: "cn",
     gf3044SpeedCode: 2,
-    source: "GF3044 channel.xml createSpeed=2 + P3563 Launcher SpeedTypeData('国服', 2)",
+    gf3044LauncherSpeedType: 2,
+    source: "GF3044 zeta_00000.rho5 channel.xml createSpeed=2 + GF3044 Launcher.exe SpeedType=2 (高速S3)",
     mass: 100,
     airFriction: 3,
     dragFactor: 0.79,
@@ -261,16 +284,18 @@ export const SPEED_CHANNELS: Readonly<Record<SpeedChannelId, SpeedChannelSpec>> 
     label: "国服无限加速 (S4)",
     region: "cn",
     gf3044SpeedCode: 4,
-    source: "GF3044 channel.xml createSpeed=4 + P3563 Launcher SpeedTypeData('国服', 4)",
+    gf3044LauncherSpeedType: 4,
+    source: "GF3044 zeta_00000.rho5 channel.xml createSpeed=4 + GF3044 Launcher.exe SpeedType=4 (Integration, S4_DriftMaxGauge=1)",
     ...S7_BASE,
     driftMaxGauge: 1,
   },
   "cn-retro-rookie": {
     id: "cn-retro-rookie",
-    label: "国服复古 · 初级/新手",
+    label: "国服复古 · 初级&S1",
     region: "cn",
     gf3044SpeedCode: null,
-    source: "GF3044 class.xml rookie + P3563 Launcher ExcData.SpeedType::Rookie()",
+    gf3044LauncherSpeedType: 10,
+    source: "GF3044 zeta_00000.rho5 class.xml rookie + GF3044 Launcher.exe SpeedType=10 (复古初级&S1)",
     mass: 100,
     airFriction: 3,
     dragFactor: 0.74,
@@ -295,10 +320,11 @@ export const SPEED_CHANNELS: Readonly<Record<SpeedChannelId, SpeedChannelSpec>> 
   },
   "cn-retro-l3": {
     id: "cn-retro-l3",
-    label: "国服复古 · L3",
+    label: "国服复古 · L3&S2",
     region: "cn",
     gf3044SpeedCode: null,
-    source: "GF3044 class.xml lv3 + P3563 Launcher ExcData.SpeedType::L3()",
+    gf3044LauncherSpeedType: 11,
+    source: "GF3044 zeta_00000.rho5 class.xml lv3 + GF3044 Launcher.exe SpeedType=11 (复古L3&S2)",
     ...RETRO_L3_BASE,
   },
   "cn-retro-l2": {
@@ -306,7 +332,8 @@ export const SPEED_CHANNELS: Readonly<Record<SpeedChannelId, SpeedChannelSpec>> 
     label: "国服复古 · L2",
     region: "cn",
     gf3044SpeedCode: null,
-    source: "GF3044 class.xml lv2 + P3563 Launcher SpeedTypeData('国服复古', 3)",
+    gf3044LauncherSpeedType: 12,
+    source: "GF3044 zeta_00000.rho5 class.xml lv2 + GF3044 Launcher.exe SpeedType=12 (复古L2)",
     mass: 100,
     airFriction: 3,
     dragFactor: 0.743,
@@ -331,17 +358,18 @@ export const SPEED_CHANNELS: Readonly<Record<SpeedChannelId, SpeedChannelSpec>> 
   },
   "cn-retro-l1": {
     id: "cn-retro-l1",
-    label: "国服复古 · L1",
+    label: "国服复古 · L1&S3",
     region: "cn",
     gf3044SpeedCode: null,
-    source: "GF3044 class.xml lv1 + P3563 Launcher SpeedTypeData('国服复古', 4)",
+    gf3044LauncherSpeedType: 13,
+    source: "GF3044 zeta_00000.rho5 class.xml lv1 + GF3044 Launcher.exe SpeedType=13 (复古L1&S3)",
     mass: 100,
     airFriction: 3,
-    dragFactor: 0.772,
-    forwardAccel: 2700,
-    backwardAccel: 2137,
-    gripBrake: 2510,
-    slipBrake: 1680,
+    dragFactor: 0.801,
+    forwardAccel: 2900,
+    backwardAccel: 2175,
+    gripBrake: 2610,
+    slipBrake: 1740,
     maxSteerDeg: 10,
     steerConstraint: 23,
     frontGripFactor: 5,
@@ -349,10 +377,10 @@ export const SPEED_CHANNELS: Readonly<Record<SpeedChannelId, SpeedChannelSpec>> 
     driftTriggerFactor: 0.2,
     driftTrigTime: 0.2,
     driftSlipFactor: 0.2,
-    driftEscapeForce: 3550,
+    driftEscapeForce: 3700,
     cornerDrawFactor: 0.2,
     steerLeanFactor: 0,
-    driftMaxGauge: 5550,
+    driftMaxGauge: 6000,
     transAccelFactorDelta: 0,
     boostAccelFactorDelta: 0,
     normalBoosterTimeMs: 0,
@@ -362,7 +390,8 @@ export const SPEED_CHANNELS: Readonly<Record<SpeedChannelId, SpeedChannelSpec>> 
     label: "国服复古 · Pro",
     region: "cn",
     gf3044SpeedCode: null,
-    source: "GF3044 class.xml Pro + P3563 Launcher ExcData.SpeedType::Pro()",
+    gf3044LauncherSpeedType: 14,
+    source: "GF3044 zeta_00000.rho5 class.xml Pro + GF3044 Launcher.exe SpeedType=14 (复古Pro)",
     mass: 100,
     airFriction: 3,
     dragFactor: 0.81,
@@ -387,10 +416,11 @@ export const SPEED_CHANNELS: Readonly<Record<SpeedChannelId, SpeedChannelSpec>> 
   },
   "kr-retro-l3": {
     id: "kr-retro-l3",
-    label: "韩服复古 · L3 (P3563 Launcher KR 增量)",
+    label: "韩服复古 · L3 (仅 P3563 Launcher KR 增量)",
     region: "kr",
     gf3044SpeedCode: null,
-    source: "P3563 Launcher ExcData.SpeedType::L3() + ExcData.SpeedType::KR()",
+    gf3044LauncherSpeedType: null,
+    source: "P3563 Launcher.dll ExcData.SpeedType::L3() + ExcData.SpeedType::KR() (not in GF3044)",
     ...RETRO_L3_BASE,
     dragFactor: roundFloat(RETRO_L3_BASE.dragFactor - 0.005),
     forwardAccel: RETRO_L3_BASE.forwardAccel - 5,
@@ -648,11 +678,19 @@ export function resolveKartTuning(
   const kartGaugePreserve = scaledParam(record, "DriftGaguePreservePercent", 0, 0);
   const kartSpeedSlots = scaledParam(record, "SpeedSlotCapacity", 0, 2);
   const kartNormalBoosterTimeMs = scaledParam(record, "NormalBoosterTime", 3000, 3000);
-  const kartBoostAccelFactor = scaledParam(record, "BoostAccelFactor", 0, 1.5);
-  const kartTransAccelFactor = scaledParam(record, "TransAccelFactor", 0, 1.5);
-
   const useTransformBooster =
     parseBoolean(record.UseTransformBooster) ?? Boolean(meta?.transform?.enabled);
+
+  // GF3044 `Launcher.exe` embedded `Profile\KartSpec.xml` gives `1.8 - 0.0045 = 1.7955`
+  // when `UseTransformBooster=true` omits `TransAccelFactor` (e.g. `formula2`, `marathon7`,
+  // `burst6_w`) and `1.5 - 0.0045 = 1.4955` when `UseTransformBooster=false`.
+  const kartBoostAccelFactor = scaledParam(record, "BoostAccelFactor", 0, 1.5);
+  const kartTransAccelFactor = scaledParam(
+    record,
+    "TransAccelFactor",
+    0,
+    useTransformBooster ? 1.8 : 1.5,
+  );
 
   // `GetDefaultSpac` channel + kart additive composition.
   const mass = Math.max(10, roundFloat(channel.mass + kartMass));

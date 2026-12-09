@@ -277,21 +277,24 @@ tracks/<track>/track.bin
 
 `src/game/kart-tuning.ts` 将频道基表与车型 `kart_meta.json` 的 `parameters` 合成为 `VehicleTuning`，并在 `Game.resetRaceState()` 注入当前选中车型的 `KartVehicle`：
 
-- **频道来源**：GF3044 `DataPack4_00000.rho5/zeta_/cn/content/channel.xml`（及 `etc_/riderSchool/riderSchool@cn.xml`、`zeta_cn_ksv.rho` 全部 31 份回放）确认国服现役默认速度码为 `createSpeed='7'`（统一速度 `S7`，代码 ID `cn-s7`），`createSpeed='4'` 为无限加速（`cn-s4`），`3/0/1/2` 对应停用的 `S0/S1/S2/S3`。GF3044 客户端归档本身不含数值基表；各频道的物理基础行和加性合成公式来自 P3563 `Launcher.dll` 的 `ExcData.SpeedType` 与 `KartRider.StartGameData::GetDefaultSpac`。
-- **频道与车型解耦**：默认频道固定为 `cn-s7`，不把 `S7` 误标为 `L3`，也不把选择 `cotton6` 隐式绑定成 `L3`。复古 `cn-retro-l3`（`ExcData.SpeedType::L3()`）与 `kr-retro-l3`（`L3() + KR()`，含 `+0.18` `TransAccelFactor`）作为独立频道显式标注来源，通过 `kartGame.setSpeedChannel(...)` / `startTrack(track, kart, channel)` 切换。
-- **字段量纲、缩放与生效阶段**（遵循 `KartSpec::AssignKartProperties` / `GetScaledValue(raw * scale + fallback, default)`）：
+- **实际 GF3044 来源**（`bin/国服GF3044_经典画面版/KartRider_GF_3044.zip.001+.002`，与 `work/client/` 的 P3563 独立区分）：
+  - `KartRider_GF_3044/Data/zeta_00000.rho5` 内 `zeta_/cn/content/channel.xml`（25,608 B，MD5 `125c4d66d9bb8ccf2da87f48130b21bc`）及 `class.xml`（2,168 B，MD5 `4b4fa005f04a73a65d8cd08da2c8c8e0`）确认现役默认速度码为 `createSpeed='7'`（统一/标准速度 `S7`，代码 ID `cn-s7`），`createSpeed='4'` 为无限加速（`cn-s4`），`3/0/1/2` 对应停用的 `S0/S1/S2/S3`。
+  - `KartRider_GF_3044/Data/kart_00000.rho5` 内 `kart_/cotton6/param@cn.xml`（1,312 B，MD5 `803ff98c0b904fcdcdb1fd654058813d`，与 `public/assets/karts/cotton6/kart_meta.json` 一致）与 `kart_/cotton1/param.xml`（274 B，MD5 `bc07abf08b02ed55dcc6355bc9e921df`）提供车型 `<BodyParam>` 属性。
+  - `KartRider_GF_3044/Launcher.exe`（3,908,096 B，SHA-256 `52d7e51e02d0982dff45e85239f9b87b4740c4669566669f22929d00d27ba401`）的 `ExcData.SpeedType::SpeedTypeData`、`ExcData.SpeedPatch::SpeedPatcData`（默认关闭 `SpeedPatch_Use=0`）、`KartRider.StartGameData::GetDefaultSpac`/`GetKartSpac`/`PrStartTimeAttack` 及内置资源 `Profile\KartSpec.xml` 直接给出国服全部 10 档速度基表（`7` 标准/Integration、`3` 慢速S0、`0` 普通S1、`1` 快速S2、`2` 高速S3、`4` 无限加速、`10` 复古初级&S1、`11` 复古L3&S2、`12` 复古L2、`13` 复古L1&S3、`14` 复古Pro）与加性合成后的单车参数。其中 `<id82>`（棉花糖SR `cotton6`）与 `<id11>`（`cotton1`）等 13 辆经典 C1~SR/Z7 车与公式 12/12 逐位一致；与 P3563 `Launcher.dll` 相比，10 档国服速度中 9 档完全相同，唯独 `cn-retro-l1`（`SpeedType=13` `复古L1&S3`）GF3044 为 `DragFactor=0.801 / ForwardAccelForce=2900 / DriftEscapeForce=3700 / DriftMaxGauge=6000`（P3563 为 `0.772 / 2700 / 3550 / 5550`），且 `kr-retro-l3` 仅存在于 P3563 `Launcher.dll`（GF3044 无韩服复古项）。
+- **频道与车型解耦**：默认频道固定为 `cn-s7`（对应 GF3044 计时赛菜单“标准速度”），不把 `S7` 误标为 `L3`，也不把选择 `cotton6` 隐式绑定成 `L3`。复古 `cn-retro-l3`（GF3044 `SpeedType=11` `复古L3&S2`）与 `kr-retro-l3`（仅 P3563 `L3() + KR()`，含 `+0.18` `TransAccelFactor`）作为独立频道显式标注来源，通过 `kartGame.setSpeedChannel(...)` / `startTrack(track, kart, channel)` 切换。
+- **字段量纲、缩放与生效阶段**（遵循 GF3044 `Launcher.exe` `GetKartSpac`/`GetDefaultSpac` 与 `KartSpec::GetScaledValue(raw * scale + fallback, default)`）：
   - `ForwardAccelForce` / `BackwardAccelForce` / `GripBrakeForce` / `SlipBrakeForce` / `DriftEscapeForce`（单位 N）：与频道基表相加，分别作用于普通抓地与按住 Shift 牵引、倒车、对齐/侧滑制动和自动滑移替代推力（`B53610`）。
   - `DragFactor`（N/(m/s)²）、`AirFriction`（N/(m/s)）、`Mass`（kg）、`SteerConstraint`（m/s）、`MaxSteerAngle`（deg）、`Front/RearGripFactor`、`CornerDrawFactor`：与频道基表相加。
   - `DriftLeanFactor`（m）：`raw + 0.07`（缺省 `0.07`），不与频道相加；`SteerLeanFactor`（m）：`SpeedType + raw + 0.01`。
-  - `DriftMaxGauge`：`S4` 强制 `1`，其余为 `SpeedType + raw`；`NormalBoosterTime`（ms → s）：`(SpeedType + 3000 + raw) / 1000`。
-  - **变形加速与小喷分阶段**：`BoostAccelFactor`（缺省 `1.5`，加频道 `BoostAccelFactor` 增量）用于普通 N₂O 与不展形小喷（`f00`，例如 `cotton1` 全部加速及 `cotton6` 小喷，S7 为 `1.494`、CN L3 为 `1.5`）；仅当 `UseTransformBooster=true` 且 `TransAccelFactor > 0.5` 时，N₂O（`boostKind === "nitro"`）生效 `nitroBoostAccelFactor = SpeedType.TransAccelFactor + TransAccelFactor`（`cotton6` 在 S7 为 `1.6155`、CN L3 为 `1.62`）。
-- **兼容与回退**：直接调用 `new KartVehicle()` 继续沿用 `DEFAULT_TUNING`（P3563 S7 实机采集基线），不破坏既有单测；缺少物理参数或 `kart_meta.json` 的车型（1,456 辆导出车中的 7 辆，含可选车 `rudolf8`、`wolverine`）在 `cn-s7` 下回退到 `DEFAULT_TUNING` 并标记 `fallback-default-tuning`，在非 S7 频道回退到频道基表 `fallback-channel-base`。
+  - `DriftMaxGauge`：`S4` 强制 `GameType.S4_DriftMaxGauge = 1`，其余为 `SpeedType + raw`；`NormalBoosterTime`（ms → s）：`(SpeedType + 3000 + raw) / 1000`。
+  - **变形加速与小喷分阶段**：`BoostAccelFactor`（缺省 `1.5`，加频道 `BoostAccelFactor` 增量）用于普通 N₂O 与不展形小喷（`f00`，例如 `cotton1` 全部加速及 `cotton6` 小喷，S7 为 `1.494`、CN L3 为 `1.5`）；仅当 `UseTransformBooster=true` 且 `TransAccelFactor > 0.5` 时，N₂O（`boostKind === "nitro"`）生效 `nitroBoostAccelFactor = SpeedType.TransAccelFactor + TransAccelFactor`（未显式声明 `TransAccelFactor` 的变形车按 GF3044 `KartSpec.xml` 缺省 `1.8`，如 `formula2` S7 为 `1.7955`；`cotton6` 显式声明 `1.62`，在 S7 为 `1.6155`、CN L3 为 `1.62`）。
+- **兼容与回退**：直接调用 `new KartVehicle()` 继续沿用 `DEFAULT_TUNING`（P3563 S7 实机采集基线，对应 GF3044 `KartSpec.xml` `<id0>`），不破坏既有单测；缺少物理参数或 `kart_meta.json` 的车型（1,456 辆导出车中的 7 辆，含可选车 `rudolf8`、`wolverine`）在 `cn-s7` 下回退到 `DEFAULT_TUNING` 并标记 `fallback-default-tuning`，在非 S7 频道回退到频道基表 `fallback-channel-base`。
 
-`tests/kart-tuning.spec.ts` 覆盖全量 1,456 车元数据校验、`cotton1` S7 复现 P3563 速度表小喷曲线（65→107 km/h）、`cotton6` N₂O 与小喷分阶段推力验证、城镇高速直线/首右弯/反向第二弯（单漂与二次起漂）的确定性同输入回放，以及独立端口浏览器正常菜单选车、重跑、换车和频道切换。
+`tests/kart-tuning.spec.ts` 覆盖 GF3044 频道与 `<id82>`/`<id11>`/`<id109>` 逐项核对、全量 1,456 车元数据校验、`cotton1` S7 复现 P3563 速度表小喷曲线（65→107 km/h）、`cotton6` N₂O 与小喷分阶段推力验证、城镇高速直线/首右弯/反向第二弯（单漂与二次起漂）的确定性同输入回放，以及独立端口浏览器正常菜单选车、重跑、换车和频道切换。
 
 ## 已知差距
 
-- **缺少同款 GF3044 国服 `cotton6` 原生同初态/同输入轨迹样本。** 本地检查了 `work/client/Data/zeta_cn_ksv.rho`（31 份回放均为 `speed=7` 与现代车 ID `1493/1503/1508`，无 `village_R01` + `cotton6`）、`etc_/riderSchool/outRun/*.ksv`（驾照关地图）、`aiPath/village_R01_*.kap`（仅 AI 路径坐标，无按键与车型参数），且当前工作主机为 macOS、无已连接的 Windows 原生客户端采样宿主机。因此 `docs/playtests/l3-cotton-sr/README.md` 要求的“原生与 Web 同初态重放（速度差 ≤5 km/h、出弯横向误差 ≤一车宽、回正时差 ≤0.10 s）”目前**尚未闭合**；Web 侧已固定可重放的直线、首右弯和反向第二弯数字，待在 Windows 侧正常进入 GF3044 单机客户端采集 `cotton6` 样本后做逐点对照。
+- **缺少同款 GF3044 国服 `cotton6` 原生同初态/同输入轨迹样本。** 已核对真实 GF3044 随包录像 `KartRider_GF_3044/Data/zeta_cn_ksv.rho`（29 份 KSV 均为 fast、装备数值 ID `1160`，覆盖 20 张图，城镇仅有 `village_R07`、无 `village_R01` 城镇高速，且 KSV 仅含位置/姿态/效果而不含按键边沿），以及 GF3044 安装目录与文档目录（无 `.ksv` 存档）；同时确认 `work/client/Data/zeta_cn_ksv.rho` 属于 P3563 而非 GF3044，不能替代同款 GF3044 真值。主 Agent 正在 Windows 测试机原游戏菜单选用“棉花糖SR”（ID 82）与城镇高速公路，采集国服“标准速度（`speedType=7`）”纯按键样本；在该实机样本交付前，`docs/playtests/l3-cotton-sr/README.md` 要求的“原生与 Web 同初态重放（速度差 ≤5 km/h、出弯横向误差 ≤一车宽、回正时差 ≤0.10 s）”**尚未闭合**，Web 侧不以自测轨迹冒充原版真值。
 - **表面模式 1/2 与 `+0x65C` 未移植。** 实机 paired trace 的 surface 都是 0。
   冰山等赛道目前使用 Web 的 grip 倍率，不是 P3563 的完整 surface 表；不能声称
   冰山漂移已逐帧等价。
