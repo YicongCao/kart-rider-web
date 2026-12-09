@@ -88,6 +88,8 @@ export interface OriginalLateralConfig {
 export interface OriginalLateralInput {
   forwardVelocity: number;
   lateralVelocity: number;
+  /** GF3044 A3A019 uses world speed for the drift roll moment. */
+  worldSpeed?: number;
   /** Chassis yaw rate in rad/s. */
   yawRate: number;
   /** -1..1 raw steering input. Positive turns toward chassis +right. */
@@ -257,7 +259,9 @@ export function computeOriginalLateralResponse(
       : 0;
   let rollTorque = 0;
   if (speed > ORIGINAL_LOW_SPEED && input.mode === "drift") {
-    const lowSpeedScale = speed <= ORIGINAL_LEAN_SPEED ? 0.5 : 1;
+    const lowSpeedScale = (input.worldSpeed ?? speed) <= ORIGINAL_LEAN_SPEED
+      ? 0.5
+      : 1;
     rollTorque =
       -lateralForce * config.driftLeanFactor * lowSpeedScale;
   } else if (speed > ORIGINAL_LOW_SPEED && input.mode === "grip") {
@@ -357,6 +361,7 @@ export function updateOriginalDriftSlip(
     state.triggerActive = false;
     state.inputActive = false;
     state.slipDetected = false;
+    state.entryWasForward = false;
     state.triggerTimer = 0;
     state.lingerTimer = 0;
     return;

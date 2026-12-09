@@ -13,6 +13,7 @@ import {
   SPEED_CHANNELS,
   type SpeedChannelId,
 } from "../src/game/kart-tuning";
+import { quatFromYawRoll } from "../src/game/original-kinematics";
 import { trackSurface } from "../src/game/track-surface";
 import {
   DEFAULT_TUNING,
@@ -203,12 +204,15 @@ test("cotton1 S7 synthesis matches GF3044 KartSpec <id11> and replays the P3563 
   expect(c1.tuning.boostAccelFactor).toBe(1.494);
   expect(c1.tuning.nitroBoostAccelFactor).toBe(1.494);
 
-  // Replay the recorded P3563 Cotton C1 mini-boost speedometer curve (65 -> 107 km/h).
-  const kart = new KartVehicle({ speed: 72 / 3.6, tuning: c1.tuning });
-  drive(kart, 80, { steer: 1, drift: true });
+  // Replay the recorded P3563 Cotton C1 mini-boost speedometer curve (65 -> 107 km/h)
+  // after a drift that genuinely enters and exits GF3044 automatic slip and
+  // straightens out inside the 0.5 s mini-boost window.
+  const kart = new KartVehicle({ speed: 114 / 3.6, tuning: c1.tuning });
+  drive(kart, 380, { steer: 1, drift: true });
   for (let elapsed = 0; elapsed < 2000 && kart.state.drifting; elapsed += 2) {
     kart.step(0.002, { steer: -1 });
   }
+  drive(kart, 350, {});
   expect(kart.state.drifting).toBe(false);
   expect(Math.abs(Math.hypot(kart.state.speed, kart.state.lateralSpeed) * 3.6 - 65)).toBeLessThan(1);
 
@@ -325,8 +329,9 @@ test("cotton6 applies TransAccelFactor only to N2O while mini-boost uses regular
   // Same starting speed (40 m/s): compare N2O vs mini-boost on cotton6.
   const srNitro = new KartVehicle({ speed: 40, initialN2oCharges: 1, tuning: sr });
   const srMini = new KartVehicle({ speed: 40, tuning: sr });
-  // Arm a mini-boost opportunity cleanly, then reset to identical speed 40 m/s for exact force comparison.
-  drive(srMini, 80, { throttle: 1, steer: 1, drift: true });
+  // Arm a mini-boost opportunity cleanly via automatic slip recovery, then reset
+  // to identical speed 40 m/s for exact force comparison.
+  drive(srMini, 360, { throttle: 1, steer: 1, drift: true });
   for (let i = 0; i < 1000 && srMini.state.drifting; i++) srMini.step(0.002, { throttle: 1, steer: -1 });
   const beforeMini = srMini.physicsSnapshot;
   srMini.restorePhysicsSnapshot({
@@ -357,6 +362,102 @@ test("cotton6 applies TransAccelFactor only to N2O while mini-boost uses regular
   drive(srNitro, 1000, { throttle: 1 });
   drive(c1Nitro, 1000, { throttle: 1 });
   expect(srNitro.state.speed * 3.6).toBeGreaterThan(c1Nitro.state.speed * 3.6 + 15);
+});
+
+test("GF3044 throttle, coast, and brake use the ordinary-road force selection", () => {
+  for (const kartId of ["cotton1", "cotton6"]) {
+    const { tuning } = resolveKartTuning("cn-s7", kartId, loadKartMeta(kartId));
+    const speed = 30;
+    const dt = FIXED_STEP_SECONDS;
+    const coast = new KartVehicle({ speed, tuning });
+    const throttle = new KartVehicle({ speed, tuning });
+    const brake = new KartVehicle({ speed, tuning });
+    const drag = (tuning.airFriction + speed * tuning.dragFactor) * speed;
+    const coastSpeed = speed - drag * dt / tuning.mass;
+    expect(coast.step(dt).speed).toBeCloseTo(coastSpeed, 10);
+    expect(throttle.step(dt, { throttle: 1, brake: 1 }).speed)
+      .toBeCloseTo(coastSpeed + tuning.forwardAccel * dt / tuning.mass, 10);
+    expect(brake.step(dt, { brake: 1 }).speed)
+      .toBeCloseTo(coastSpeed - tuning.gripBrake * dt / tuning.mass, 10);
+
+    const sideways = new KartVehicle({ tuning });
+    const sidewaysBrake = new KartVehicle({ tuning });
+    const snapshot = { ...sideways.physicsSnapshot, velocity: { x: 24, y: 0, z: 18 } };
+    sideways.restorePhysicsSnapshot(snapshot);
+    sidewaysBrake.restorePhysicsSnapshot(snapshot);
+    sideways.step(dt);
+    sidewaysBrake.step(dt, { brake: 1 });
+    const alongTravel = tuning.slipBrake * dt / tuning.mass;
+    expect(sideways.physicsSnapshot.velocity.x - sidewaysBrake.physicsSnapshot.velocity.x)
+      .toBeCloseTo(0.8 * alongTravel, 10);
+    expect(sideways.physicsSnapshot.velocity.z - sidewaysBrake.physicsSnapshot.velocity.z)
+      .toBeCloseTo(0.6 * alongTravel, 10);
+
+    const reverse = new KartVehicle({ tuning });
+    expect(reverse.step(0.18, { brake: 1 }).speed).toBe(0);
+    expect(reverse.step(0.06, { brake: 1 }).speed).toBeLessThan(-0.5);
+  }
+});
+
+test("GF3044 automatic slip uses speed projected into the chassis plane", () => {
+  const { tuning } = resolveKartTuning("cn-s7", "cotton6", loadKartMeta("cotton6"));
+  const kart = new KartVehicle({ tuning });
+  const roll = quatFromYawRoll(0, Math.PI / 3);
+  const pose = { ...kart.physicsSnapshot, orientation: roll };
+
+  // Both have enough horizontal world speed, but the 60-degree roll halves
+  // the lateral component seen by the tires.
+  kart.restorePhysicsSnapshot({ ...pose, velocity: { x: 20, y: 0, z: 3 } });
+  expect(kart.step(FIXED_STEP_SECONDS).driftPhase).toBe("none");
+  kart.restorePhysicsSnapshot({ ...pose, velocity: { x: 32, y: 0, z: 3 } });
+  expect(kart.step(FIXED_STEP_SECONDS).driftPhase).toBe("active");
+});
+
+test("GF3044 evaluates the tires and traction when either axle still has road support", () => {
+  const { tuning } = resolveKartTuning("cn-s7", "cotton6", loadKartMeta("cotton6"));
+  const dt = FIXED_STEP_SECONDS;
+  const fullRoad = new KartVehicle({ speed: 30, tuning, groundHeightAt: () => 0 });
+  const rearOnly = new KartVehicle({ speed: 30, tuning, groundHeightAt: (_, z) => z <= 0.3 ? 0 : null });
+  const frontOnly = new KartVehicle({ speed: 30, tuning, groundHeightAt: (_, z) => z >= -0.3 ? 0 : null });
+
+  fullRoad.step(dt);
+  expect(rearOnly.step(dt).suspension).toMatchObject({ grounded: true, frontContact: 0, rearContact: 1 });
+  expect(frontOnly.step(dt).suspension).toMatchObject({ grounded: true, frontContact: 1, rearContact: 0 });
+
+  const input = { throttle: 1, steer: 1 };
+  const full = fullRoad.step(dt, input);
+  const rearOnlyStep = rearOnly.step(dt, input);
+  const frontOnlyStep = frontOnly.step(dt, input);
+  expect(full.yawRate).toBeGreaterThan(0);
+  expect(rearOnlyStep.yawRate).toBeCloseTo(full.yawRate, 5);
+  // A 1-substep support pitch shifts frontOnly planarSpeed by ~1e-5 m/s, while
+  // losing rear traction would drop speed by forwardAccel * dt / mass (~0.0456 m/s).
+  expect(frontOnlyStep.planarSpeed).toBeCloseTo(full.planarSpeed, 4);
+  expect(frontOnlyStep.planarSpeed).toBeGreaterThan(30);
+});
+
+test("GF3044 arms mini-boost only on leaving automatic slip, not on linger-only Shift taps", () => {
+  const { tuning } = resolveKartTuning("cn-s7", "cotton6", loadKartMeta("cotton6"));
+
+  // Short Shift tap: linger expires without ever entering automatic slip -> no mini-boost.
+  const lingerOnly = new KartVehicle({ speed: 40, tuning });
+  drive(lingerOnly, 120, { throttle: 1, steer: 1, drift: true });
+  for (let i = 0; i < 600 && lingerOnly.state.drifting; i++) {
+    lingerOnly.step(FIXED_STEP_SECONDS, { throttle: 1, steer: -1 });
+  }
+  expect(lingerOnly.state.drifting).toBe(false);
+  drive(lingerOnly, 20, { throttle: 0 });
+  expect(drive(lingerOnly, 10, { throttle: 1 }).boostKind).toBe("none");
+
+  // Full drift that enters and exits automatic slip -> arms the 0.5 s mini-boost window.
+  const autoSlip = new KartVehicle({ speed: 40, tuning });
+  drive(autoSlip, 360, { throttle: 1, steer: 1, drift: true });
+  for (let i = 0; i < 1000 && autoSlip.state.drifting; i++) {
+    autoSlip.step(FIXED_STEP_SECONDS, { throttle: 1, steer: -1 });
+  }
+  expect(autoSlip.state.drifting).toBe(false);
+  drive(autoSlip, 20, { throttle: 0 });
+  expect(drive(autoSlip, 10, { throttle: 1 }).boostKind).toBe("drift");
 });
 
 test("same-input village straight, first right bend, and reverse second bend produce deterministic replay numbers", async () => {
@@ -479,13 +580,14 @@ test("same-input village straight, first right bend, and reverse second bend pro
     const dblOriginYaw = dbl.state.yaw;
     drive(dbl, 300, { throttle: 1, steer: 1, drift: true });
     drive(dbl, 360, { throttle: 1, steer: -1, drift: false });
-    const betweenDrifts = drive(dbl, 120, { throttle: 1, steer: 0, drift: false });
-    const reentered = drive(dbl, 260, { throttle: 1, steer: 1, drift: true });
+    drive(dbl, 120, { throttle: 1, steer: 0, drift: false });
+    const reentered = drive(dbl, 2, { throttle: 1, steer: 1, drift: true });
+    drive(dbl, 258, { throttle: 1, steer: 1, drift: true });
     drive(dbl, 320, { throttle: 1, steer: -1, drift: false });
     const dblEnd = drive(dbl, 440, { throttle: 1, steer: 0, drift: false });
 
-    expect(betweenDrifts.driftPhase).toBe("none");
-    expect(reentered.drifting).toBe(true);
+    // A new trigger distinguishes a second shift from a continuing auto-slip.
+    expect(reentered.driftPhase).toBe("trigger");
     expect(singleEnd.collisionCount, `${name} reverse single collisions`).toBe(0);
     expect(dblEnd.collisionCount, `${name} reverse double collisions`).toBe(0);
 
@@ -516,177 +618,69 @@ function chromeExecutable() {
   ].find((candidate): candidate is string => !!candidate && existsSync(candidate));
 }
 
-test("GF3044 Cotton SR matches the first run's speed readings at capture start through 6.65 seconds", async () => {
-  interface NativeSample {
-    request: number;
-    before: number;
-    after: number;
-    nativeKmh: number;
-    phase: string;
-  }
-  interface NativeFixture {
-    car: string;
-    track: string;
-    channel: SpeedChannelId;
-    perfectStartBoost: boolean;
-    keys: [number, string, number][];
-    samples: NativeSample[];
-  }
+interface NativeSpeedFixture {
+  car: string;
+  track: string;
+  channel: SpeedChannelId;
+  perfectStartBoost: boolean;
+  keys: [number, string, number][];
+  samples: { request: number; before: number; after: number; nativeKmh: number }[];
+}
 
-  const fixturePath = path.resolve(
-    process.cwd(),
-    "tests/fixtures/gf3044-village-cotton6-s7.json",
-  );
-  const fixture = JSON.parse(readFileSync(fixturePath, "utf8")) as NativeFixture;
-  expect(fixture.car).toBe("cotton6");
-  expect(fixture.track).toBe("village");
-  expect(fixture.channel).toBe("cn-s7");
-  expect(fixture.perfectStartBoost).toBe(false);
+for (const { file, through, count } of [
+  { file: "gf3044-village-cotton6-s7.json", through: 6.65, count: 14 },
+  { file: "gf3044-village-cotton6-later-turn.json", through: 9.5, count: 15 },
+]) {
+  test(`GF3044 speed stays within ±5 km/h through ${through} seconds (${file})`, async () => {
+    const fixture = JSON.parse(readFileSync(path.join("tests/fixtures", file), "utf8")) as NativeSpeedFixture;
+    expect(fixture).toMatchObject({ car: "cotton6", track: "village", channel: "cn-s7", perfectStartBoost: false });
+    const tuning = resolveKartTuning(fixture.channel, fixture.car, loadKartMeta(fixture.car));
+    expect(tuning.source).toBe("channel+kart-parameters");
 
-  const track = await loadTrack(fixture.track);
-  const resolved = resolveKartTuning(fixture.channel, fixture.car, loadKartMeta(fixture.car));
-  expect(resolved.source).toBe("channel+kart-parameters");
+    const tracked = fixture.samples.filter(({ request }) => request >= 0 && request <= through);
+    expect(tracked).toHaveLength(count);
 
-  const start = track.route.points[0];
-  const yaw0 = Math.atan2(start.f[0], start.f[2]);
-  const startY = track.collision.groundHeight(start.p[0], start.p[1], start.p[2]) ?? start.p[1];
-  const sampler = {
-    length: track.route.length,
-    nearest: (px: number, pz: number, hint = -1, height?: number) => {
-      const s = track.route.query(px, pz, hint, height);
-      return {
-        x: s.x,
-        y: s.y,
-        z: s.z,
-        tangentX: s.forward[0],
-        tangentZ: s.forward[2],
-        rightX: s.right[0],
-        rightZ: s.right[2],
-        progress: s.s,
-        lateral: s.lateral,
-        segment: s.index,
-      };
-    },
-  };
-
-  // Match Game.resetRaceState() spawn, stationary well past GO (no perfect start boost).
-  const vehicle = new KartVehicle({
-    position: { x: start.p[0], y: startY, z: start.p[2] },
-    yaw: yaw0,
-    speed: 0,
-    tuning: resolved.tuning,
-    startAtSeconds: -10,
-    route: sampler,
-    sweepGround: track.collision.sweepGround.bind(track.collision),
-    wallContactAt: track.collision.queryWall.bind(track.collision),
-    groundHeightAt: (x, z, _progress, height, ceiling) =>
-      track.collision.groundHeight(x, height, z, ceiling),
-    surfaceAt: () => trackSurface(fixture.track),
-  });
-  drive(vehicle, 120, { throttle: 0, brake: 0, steer: 0, drift: false, boost: false });
-
-  const steering = new SteeringOwnership();
-  const held = { up: false, down: false, shift: false, ctrl: false };
-  let evIdx = 0;
-  const activeSamples = fixture.samples.filter((s) => s.request >= 0);
-  const results = activeSamples.map((s) => ({
-    request: s.request,
-    before: s.before,
-    after: s.after,
-    nativeKmh: s.nativeKmh,
-    phase: s.phase,
-    webKmhBefore: NaN,
-    webKmhMin: Infinity,
-    webKmhMax: -Infinity,
-    progressM: 0,
-    lateralOffsetM: 0,
-    collisions: 0,
-    n2oCharges: 0,
-    boostKind: "none",
-    gauge: 0,
-  }));
-
-  let firstCollisionTime: number | null = null;
-  let prevColl = 0;
-  const totalSteps = Math.round(9.1 / FIXED_STEP_SECONDS);
-
-  for (let step = 0; step <= totalSteps; step++) {
-    const t = step * FIXED_STEP_SECONDS;
-    while (evIdx < fixture.keys.length && fixture.keys[evIdx][0] <= t + 1e-9) {
-      const [, key, down] = fixture.keys[evIdx++];
-      if (key === "up") held.up = down === 1;
-      else if (key === "down") held.down = down === 1;
-      else if (key === "shift") held.shift = down === 1;
-      else if (key === "ctrl") held.ctrl = down === 1;
-      else if (key === "left") {
-        if (down === 1) steering.press("left", -1);
-        else steering.release("left");
-      } else if (key === "right") {
-        if (down === 1) steering.press("right", 1);
-        else steering.release("right");
-      }
-    }
-
-    const kmh = Math.hypot(vehicle.state.speed, vehicle.state.lateralSpeed) * 3.6;
-    for (const row of results) {
-      if (Number.isNaN(row.webKmhBefore) && t >= row.before - 1e-9) {
-        row.webKmhBefore = Number(kmh.toFixed(2));
-        row.progressM = Number(vehicle.state.progress.toFixed(2));
-        row.lateralOffsetM = Number(vehicle.state.lateralOffset.toFixed(2));
-        row.collisions = vehicle.state.collisionCount;
-        row.n2oCharges = vehicle.state.n2oCharges;
-        row.boostKind = vehicle.state.boostKind;
-        row.gauge = Number(vehicle.state.gauge.toFixed(3));
-      }
-      if (t >= row.before - 1e-9 && t <= row.after + 1e-9) {
-        if (kmh < row.webKmhMin) row.webKmhMin = Number(kmh.toFixed(2));
-        if (kmh > row.webKmhMax) row.webKmhMax = Number(kmh.toFixed(2));
-      }
-    }
-
-    if (step < totalSteps) {
-      vehicle.step(FIXED_STEP_SECONDS, {
-        throttle: held.up ? 1 : 0,
-        brake: held.down ? 1 : 0,
-        steer: -steering.steer, // mirrors game.ts line 234
-        drift: held.shift,
-        boost: held.ctrl,
-      });
-      if (vehicle.state.collisionCount > prevColl) {
-        if (firstCollisionTime === null) {
-          firstCollisionTime = Number((t + FIXED_STEP_SECONDS).toFixed(3));
+    // Use the production spawn and collision mesh with a stationary, settled chassis after GO.
+    const vehicle = createVillageVehicle(await loadTrack(fixture.track), 0, 0, tuning.tuning);
+    drive(vehicle, 120, {});
+    const steering = new SteeringOwnership();
+    const held = new Set<string>();
+    const states = [vehicle.state];
+    const stepAt = (seconds: number) => Math.round(seconds / FIXED_STEP_SECONDS);
+    let edge = 0;
+    const last = stepAt(tracked.at(-1)!.after);
+    for (let step = 0; step < last; step++) {
+      const time = step * FIXED_STEP_SECONDS;
+      while (edge < fixture.keys.length && fixture.keys[edge][0] <= time + 1e-9) {
+        const [, key, value] = fixture.keys[edge++];
+        if (value) held.add(key);
+        else held.delete(key);
+        if (key === "left" || key === "right") {
+          if (value) steering.press(key, key === "left" ? -1 : 1);
+          else steering.release(key);
         }
-        prevColl = vehicle.state.collisionCount;
       }
+      states.push(vehicle.step(FIXED_STEP_SECONDS, {
+        throttle: Number(held.has("up")),
+        brake: Number(held.has("down")),
+        steer: -steering.steer,
+        drift: held.has("shift"),
+        boost: held.has("ctrl"),
+      }));
     }
-  }
 
-  // All 14 pre-collision samples (0.50 s .. 6.65 s) stay within ±5 km/h of GF3044 native HUD.
-  const preCollision = results.filter((r) => r.phase !== "post-collision");
-  expect(preCollision.length).toBe(14);
-  let maxPreCollisionAbsErr = 0;
-  for (const row of preCollision) {
-    const absErr = Math.abs(row.webKmhBefore - row.nativeKmh);
-    if (absErr > maxPreCollisionAbsErr) maxPreCollisionAbsErr = absErr;
-    expect(absErr, `GF3044 speed error at t=${row.request}s`).toBeLessThanOrEqual(5);
-    expect(row.collisions, `No collision expected before 6.65s at t=${row.request}s`).toBe(0);
-  }
-
-  // Keep the later wall contact and gauge observations available to compare future physics revisions.
-  console.log(
-    "GF3044_NATIVE_COTTON6_REPLAY",
-    JSON.stringify({
-      preCollisionCount: preCollision.length,
-      maxPreCollisionAbsErrKmh: Number(maxPreCollisionAbsErr.toFixed(2)),
-      firstWebCollisionSeconds: firstCollisionTime,
-      at624: results.find((r) => r.request === 6.24),
-      at665: results.find((r) => r.request === 6.65),
-      at643: results.find((r) => r.request === 6.43),
-      at700: results.find((r) => r.request === 7.0),
-      at800: results.find((r) => r.request === 8.0),
-    }),
-  );
-});
+    for (const { request, before, after, nativeKmh } of tracked) {
+      const first = stepAt(before);
+      const final = stepAt(after);
+      const midpoint = states[stepAt((before + after) / 2)];
+      const window = states.slice(first, final + 1);
+      const error = Math.max(...window.map((state) => Math.abs(state.worldSpeed * 3.6 - nativeKmh)));
+      expect(error, `${request}s capture window (${midpoint.worldSpeed * 3.6} at midpoint)`).toBeLessThanOrEqual(5);
+      expect(states[final].collisionCount, `${request}s collision count`).toBe(0);
+      expect(states[final].boostCount, `${request}s boost count`).toBe(0);
+    }
+  });
+}
 
 test.describe("production browser entry kart tuning integration", () => {
   let server: ViteDevServer | null = null;

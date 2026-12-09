@@ -670,7 +670,7 @@ export class Game {
 
     const timeMs = state.time * 1000;
     this.hud.setTime(timeMs, this.phase === "racing");
-    this.hud.setSpeed(groundSpeed(state) * 3.6);
+    this.hud.setSpeed(state.worldSpeed * 3.6);
     this.hud.setGauge(state.gauge, state.n2oCharges);
     this.hud.setDrift(state.drifting, state.gauge);
     this.hud.setBoost(state.boostKind === "start" || state.boostKind === "nitro", state.boostKind === "nitro");
@@ -1085,7 +1085,7 @@ export class Game {
           lap: this.currentLap,
           totalLaps: this.lapRule.laps,
           nativeLaps: this.lapRule.native,
-          speedKmh: state ? groundSpeed(state) * 3.6 : 0,
+          speedKmh: state ? state.worldSpeed * 3.6 : 0,
           gauge: state?.gauge ?? 0,
           n2oCharges: state?.n2oCharges ?? 0,
           drifting: state?.drifting ?? false,

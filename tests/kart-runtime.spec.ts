@@ -1266,7 +1266,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
             return { fired, samples };
           }
           const initial = id === "cotton19" ? pose() : [];
-          for (let i = 0; i < 45; i++) drive({ throttle: 1, steer: 1, drift: true });
+          for (let i = 0; i < 200; i++) drive({ throttle: 1, steer: 1, drift: true });
           for (let i = 0; i < 1000 && vehicle.state.drifting; i++) drive({ throttle: 1, steer: -1 });
           drive({});
           const trailVertices = kartView.trailGeometry.drawRange.count;

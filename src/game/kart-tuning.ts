@@ -32,6 +32,7 @@
  */
 
 import type { KartMeta } from "../types";
+import type { SupportDimensions } from "./contact-force";
 import { DEFAULT_TUNING, type VehicleTuning } from "./vehicle";
 
 export type SpeedChannelId =
@@ -89,6 +90,13 @@ export interface SpeedChannelSpec {
  * `speedIndiCombine` / `speedTeamCombine` / `speedIndiNewbie`).
  */
 export const DEFAULT_SPEED_CHANNEL_ID: SpeedChannelId = "cn-s7";
+
+// GF3044 kart_00000.rho5/kart_/cotton6/model.1s, ReKart.rootBounds.
+// The setup at A2E533–A2E592 caps the lateral half extent at 0.98 m.
+const COTTON6_SUPPORT_DIMENSIONS: SupportDimensions = Object.freeze({
+  halfWidth: 0.8389550447463989,
+  halfLength: (1.2145220041275024 + 1.1202284097671509) / 2,
+});
 
 const S7_BASE = {
   mass: 100,
@@ -605,7 +613,7 @@ function buildChannelBaseTuning(channel: SpeedChannelSpec): VehicleTuning {
  * Units and active phases:
  * - `forwardAccel` (N): grip and manual-drift drive force (`B53610`).
  * - `driftEscapeForce` (N): automatic-slip (`previousSlip`) traction replacement (`B53610`).
- * - `backwardAccel` (N): reverse drive force when `speed <= 0.5 m/s`.
+ * - `backwardAccel` (N): reverse drive force after the low-speed braking interval.
  * - `gripBrake` / `slipBrake` (N): aligned vs slipping brake force.
  * - `dragFactor` (N/(m/s)^2) & `airFriction` (N/(m/s)): grounded quadratic + linear drag (`computeDrag`).
  * - `steerConstraint` (m/s) & `maxSteerDeg` (deg): grip speed attenuation & drift full lock (`B53F80`).
@@ -763,6 +771,7 @@ export function resolveKartTuning(
 
   const n2oCapacity = clamp(Math.trunc(kartSpeedSlots), 1, 4);
   const driftGaugePreserveOnImpact = clamp(kartGaugePreserve, 0, 1);
+  const usesGf3044Tuning = channel.gf3044LauncherSpeedType !== null;
 
   return {
     channelId: channel.id,
@@ -788,6 +797,12 @@ export function resolveKartTuning(
       driftTriggerFactor,
       driftTrigTime,
       driftSlipFactor,
+      // GF3044 A39F64 uses the speed-attenuated angle during linger/auto-slip.
+      assistDriftExit: !usesGf3044Tuning,
+      gf3044RoadForces: usesGf3044Tuning,
+      supportDimensions: usesGf3044Tuning && kartId === "cotton6"
+        ? COTTON6_SUPPORT_DIMENSIONS
+        : undefined,
       driftEscapeForce,
       cornerDrawFactor,
       driftLeanFactor,
