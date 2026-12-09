@@ -13,7 +13,7 @@ import {
 } from "three";
 import { RIDER_CLIPS, type CharacterModel } from "../game/character-model";
 import { KartAnimator } from "../game/kart-animator";
-import { deriveKartAnimationsUrl } from "../game/kart-catalog";
+import { deriveKartAnimationsUrl, isKnownStaticKart } from "../game/kart-catalog";
 import { disposeObjectTree } from "../game/model-resources";
 import type { KartAnimationsData, KartCatalogEntry, KartMeta } from "../types";
 
@@ -116,10 +116,15 @@ export class EquipmentPreview {
     const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
     if (request !== this.generation) return;
     const loader = new GLTFLoader();
+    const metaTask = kart.metaUrl ? readPreviewData<KartMeta>(kart.metaUrl).catch(() => null) : Promise.resolve(null);
+    const visibilityTask = metaTask.then((meta) => {
+      if (request !== this.generation || isKnownStaticKart(meta)) return null;
+      return readPreviewData<KartAnimationsData>(deriveKartAnimationsUrl(kart.modelUrl!));
+    });
     const [model, meta, visibility] = await Promise.allSettled([
       loader.loadAsync(kart.modelUrl!),
-      kart.metaUrl ? readPreviewData<KartMeta>(kart.metaUrl) : null,
-      readPreviewData<KartAnimationsData>(deriveKartAnimationsUrl(kart.modelUrl!)),
+      metaTask,
+      visibilityTask,
     ]);
     if (model.status === "rejected") throw model.reason;
     const kartScene = model.value.scene;

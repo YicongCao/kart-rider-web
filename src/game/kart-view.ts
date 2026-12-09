@@ -23,7 +23,7 @@ import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { LEGACY_DAO_ENTRY } from "./character-catalog";
 import { loadCharacterModel, RIDER_CLIPS, type CharacterModel } from "./character-model";
 import { KartAnimator } from "./kart-animator";
-import { deriveKartAnimationsUrl, isSelectableKart } from "./kart-catalog";
+import { deriveKartAnimationsUrl, isKnownStaticKart, isSelectableKart } from "./kart-catalog";
 import {
   KartExhaust,
   type KartBoosterProfile,
@@ -335,6 +335,10 @@ export class KartView {
       const metaTask = metaUrl
         ? fetchOptionalJson<KartMeta>(metaUrl, "kart_meta.json", kart.id, false)
         : Promise.resolve(null);
+      const visibilityTask = metaTask.then((meta) => {
+        if (generation !== this.loadGeneration || isKnownStaticKart(meta)) return null;
+        return fetchOptionalJson<KartAnimationsData>(animationsUrl, "kart_animations.json", kart.id, true);
+      });
       const characterTask = metaTask.then((meta) => {
         if (generation !== this.loadGeneration || kart.hideChar ||
           meta?.rig?.hideCharacter || !riderMountName(meta)) {
@@ -344,7 +348,7 @@ export class KartView {
       });
       const pending = [
         metaTask,
-        fetchOptionalJson<KartAnimationsData>(animationsUrl, "kart_animations.json", kart.id, true),
+        visibilityTask,
         loader.loadAsync(modelUrl).catch((error: unknown) => {
           const detail = error instanceof Error ? error.message : String(error);
           throw new Error(`车辆 ${kart.id} 模型加载失败 (${modelUrl}): ${detail}`);

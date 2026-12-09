@@ -290,10 +290,16 @@ test("narrow menu renders saved best-run counters and isolates records by speed"
   }
 });
 
-test("a failed rider launch keeps the chosen room card and retries that equipment", async () => {
+test("a failed rider launch can retry a static kart without requesting an animation sidecar", async () => {
   test.setTimeout(45_000);
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   const riderUrl = "**/assets/characters/bongyeom/character.gltf";
+  const staticSidecarRequests: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/assets/karts/cotton1/kart_animations.json") {
+      staticSidecarRequests.push(request.url());
+    }
+  });
   try {
     await openRoom(page);
     await action(page, "tracks").click();
@@ -325,6 +331,8 @@ test("a failed rider launch keeps the chosen room card and retries that equipmen
     await page.keyboard.press("Escape");
     await page.locator('[data-pause-overlay] [data-modal-action="quit"]').click();
     await expect(card).toBeVisible();
+    await expect(page.locator('[data-equipment-preview][data-preview-state="ready"]')).toBeVisible();
+    expect(staticSidecarRequests).toEqual([]);
   } finally {
     await page.close();
   }
