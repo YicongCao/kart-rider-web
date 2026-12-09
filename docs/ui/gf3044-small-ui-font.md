@@ -4,18 +4,26 @@
 
 ## 已发布字体
 
-`public/assets/ui/gf3044/fonts/` 保存从原包重建的两套 12 px 子集字面，浏览器默认加载它们；`public/local-assets/` 仍可作为本地授权覆盖。两个字面都包含本界面实际使用的 1,144 个字符，内部家族名为 `GF3044 CN Small`，常规面 400、粗体面 700。
+`public/assets/ui/gf3044/fonts/` 保存从原包重建的两套 12 px 子集字面，浏览器默认加载它们；`public/local-assets/` 仍可作为本地授权覆盖。两个字面都包含本界面实际使用的 1,194 个字符，内部家族名为 `GF3044 CN Small`，常规面 400、粗体面 700。
 
 | 文件 | 字节 | SHA-256 |
 | --- | ---: | --- |
-| `ui-bitmap-12.woff2` | 33,324 | `6fd519ff66fe508a7a802b5c4620b6c587db355dbf9da2e44b86533e2748005f` |
-| `ui-bitmap-12-bold.woff2` | 29,760 | `23e3a680f39f1d5f60f946f9c2f565c63b5426049a99ea6e41dff427726284ab` |
+| `ui-bitmap-12.woff2` | 35,020 | `c6372743ec555c6a2935d70e228d1382efa1c75c2ab288b38182663e5e69777f` |
+| `ui-bitmap-12-bold.woff2` | 31,012 | `eb49dddc4de25c81a92b2c6c39d5ab4578fab8349557d64b1dfcc5e7f0691dfd` |
+
+子集在 1,144 字基础上补充暂停窗和加载按钮文案所需字形（`菜单`、`重新开始`、`退出`、`继续`、`确定`、`取消`），以及房卡纪录分隔号和练习房返回按钮所需的 `·`、`×`；同时扫描 `hud.ts`、`menu.ts`、`gf-combobox.ts` 中全部 12 px 位图小字文案，确保暂停窗、房卡纪录、HUD 名称/统计/时钟与加载面板的文字都出自这两个字面。补充的 50 个字符全部来自原包 `nsimsun_9.bmh/.bmx` 点阵记录；原包确实没有的字形仅有韩文占位标签 `더미`，中文界面不会绘制。
 
 重建命令在已授权的 GF3044 原始包目录上执行，`--check` 会逐字节核对发布文件和清单哈希：
 
 ```sh
 /tmp/gf3044-font-venv/bin/python -IB scripts/gf3044/export_ui_font.py \
   --archives /path/to/gf3044-ui/archives --check
+```
+
+覆盖校验由 `scripts/gf3044/check_ui_font_coverage.py` 完成：核对清单字节数与 SHA-256，并用 FontTools 读取两份 WOFF2 的 cmap，断言清单字符集、暂停/加载文案以及三个 UI 源文件里的全部汉字都在 cmap 中。
+
+```sh
+/tmp/gf3044-font-venv/bin/python -IB scripts/gf3044/check_ui_font_coverage.py
 ```
 
 ## 原包核验
@@ -55,6 +63,8 @@ python3 -m venv /tmp/bitmap-ui-venv
 ```
 
 合成样本只用于测试位图到 WOFF2 的构建链路。真实 `nsimsun_9` 子集已在 Chrome 158.0.8127.108、DPR 1、12 CSS px、`geometricPrecision` 下通过平台字形查询，房卡纪录、HUD 名称和地图计数都实际绘制为 `GF3044 CN Small`。非整数设备像素比和触控尺寸的字形暂按浏览器缩放验收。
+
+暂停窗字面验收由 `tests/gf3044-ui-polish-font.spec.ts` 执行：对 `npm run build` 产出的生产构建做静态伺服，在 1024×768 与 390×844 实际打开练习房、发车、Esc/触控暂停，通过 CDP `CSS.getPlatformFontsForNode` 逐节点断言暂停窗标题与按钮、房卡纪录与练习目标、HUD 名称/统计/时钟只绘制 `GF3044 CN Small`，任何 PingFang/宋体/黑体等系统字体回退都会使测试失败。截图写入 `/tmp/gf3044-ui-polish-font-shots/`（可经 `GF3044_PAUSE_FONT_SHOT_DIR` 覆盖），不入库。
 
 ## 浏览器验收
 

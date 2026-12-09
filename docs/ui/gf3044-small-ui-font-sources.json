@@ -35,16 +35,21 @@
     "exportedNativeFontFiles": [
       {
         "path": "public/assets/ui/gf3044/fonts/ui-bitmap-12.woff2",
-        "bytes": 33324,
-        "sha256": "6fd519ff66fe508a7a802b5c4620b6c587db355dbf9da2e44b86533e2748005f"
+        "bytes": 35020,
+        "sha256": "c6372743ec555c6a2935d70e228d1382efa1c75c2ab288b38182663e5e69777f"
       },
       {
         "path": "public/assets/ui/gf3044/fonts/ui-bitmap-12-bold.woff2",
-        "bytes": 29760,
-        "sha256": "23e3a680f39f1d5f60f946f9c2f565c63b5426049a99ea6e41dff427726284ab"
+        "bytes": 31012,
+        "sha256": "eb49dddc4de25c81a92b2c6c39d5ab4578fab8349557d64b1dfcc5e7f0691dfd"
       }
     ],
-    "subsetGlyphs": 1144,
+    "subsetGlyphs": 1194,
+    "coverageAdditions": {
+      "pauseAndLaunchCopy": "菜单重新开始退出继续确定取消",
+      "uiPunctuation": "·×",
+      "reason": "pause dialog, launch panel, room record separator and trial-back close glyph previously fell back to PingFang SC"
+    },
     "exportedNativePngs": []
   },
   "testFixture": {
