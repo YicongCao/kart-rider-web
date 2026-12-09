@@ -31,14 +31,14 @@
 
 国服练习赛从车辆元数据读取 `parameters.TachometerName`。具有 `ht`、`bike`、`angel`、`pylon`、`cotton`、`nine`、`nine_lodi` 或 `dual` 的 578 辆可选车按名称加载对应面板。前五种使用 BML 提供的针轴、速度刻度和图集字距。两种 nine 仪表共用排版逻辑，各自读取原包底盘和数字。专用仪表在氮气生效时切换对应图层，起跑加速仍触发现有 HUD 喷光。结算时隐藏仪表，回房或更换车辆时释放画布和贴图监听。
 
-23 张原始 PNG 共 437,459 字节。可用以下命令对照安装包的 BML 和每个 PNG 的 SHA-256 复查。[车型清单与原包条目](../../public/assets/ui/gf3044/skins/manifest.json)
+专用仪表共有 27 张原始 PNG，其中四张用于 `dual` 底盘。可用以下命令对照安装包的 BML 和每个 PNG 的 SHA-256 复查。[车型清单与原包条目](../../public/assets/ui/gf3044/skins/manifest.json)
 
 ```sh
 python3 -I scripts/gf3044/export_ui.py --archives "$GF3044_ARCHIVES" \
   --manifest public/assets/ui/gf3044/skins/manifest.json --check
 ```
 
-`dual` 当前绘制二维数字、氮气指示和静态图层，三维底盘变形仍需读取 Play1SPanel。`xun`、`Xun` 和独立阵营皮肤的完整渲染配置待核，这些车使用经典读数。韩服复古 L3 继续使用参考录像的指针布局。
+`dual` 在二维数字下绘制国服 Play1SPanel 底盘。实际氮气开始和结束时分别播放 433 ms 的开合曲线。XUN 在已核对的 GF3044 包表中无对应车型和仪表，Web 继续使用经典读数。韩服复古 L3 继续使用参考录像的指针布局。[底盘与 XUN 来源核对](gf3044-dual-instrument.md)
 
 ## 核验范围
 

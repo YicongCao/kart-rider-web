@@ -430,10 +430,13 @@
 .race-kart-skin :is([data-kart-instrument="nine"], [data-kart-instrument="nine_lodi"], [data-kart-instrument="dual"]) {
   left: 50%; right: auto; translate: -50% 0;
 }
-.race-kart-skin [data-kart-instrument="dual"] { margin-left: 1.5em; --skin-bottom: -12em; }
+.race-kart-skin [data-kart-instrument="dual"] { margin-left: 1.5em; }
 .race-hud[data-instrument="skin"] .race-tacho { display: none; }
-.race-hud:has([data-kart-instrument="nine"], [data-kart-instrument="nine_lodi"], [data-kart-instrument="dual"]) .race-instruments {
+.race-hud:has([data-kart-instrument="nine"], [data-kart-instrument="nine_lodi"]) .race-instruments {
   bottom: calc(82em + var(--touch-clearance));
+}
+.race-hud:has([data-kart-instrument="dual"]) .race-instruments {
+  bottom: calc(max(var(--touch-clearance), env(safe-area-inset-bottom)) + 150em);
 }
 .race-hud:has(.grid-preview:not(.is-hidden)) .race-kart-skin { visibility: hidden; }
 @media (pointer: coarse), (max-width: 600px) {

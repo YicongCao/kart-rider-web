@@ -14,7 +14,7 @@ GF3044 国服分卷的 `kart_00000.rho5/kart_/cottonX/param@cn.xml` 声明 `XGen
 
 宿主将实时 km/h 传给 `setSpeed`，将 `boostKind === "nitro"` 传给 `setBoost`。基线 `Game` 用于通用 HUD 提示的布尔值也包含起步喷。仪表需要单独的 N₂O 信号。`cottonX` CN 车参还声明 `dualBoosterTickMin=40` 和 `dualBoosterTickMax=60`，BML 另设 `dualBoostReady`、`dualboostUse` 和 `dualBoostManualAlarm`。这批控件的触发条件、集气遮罩和跟车指示器属于暂未接入的状态。
 
-画布为 343×194，BML 仪表内坐标原点在画布内 `(70,118)`。底盘视口在画布内 `(42,0)`，接入时可用原点将画布对齐已有 HUD。载入图集、绘制数字、切车 `dispose()` 仍经 `mountKartInstrument`。
+画布为 343×194，BML 仪表内坐标原点在画布内 `(70,118)`。底盘视口在画布内 `(42,0)`。Web 将画布置于驾驶视口底部，在上方留出独立集气条的位置。载入图集、绘制数字、切车 `dispose()` 仍经 `mountKartInstrument`。
 
 ## XUN 的版本边界
 

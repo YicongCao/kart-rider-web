@@ -79,6 +79,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   test.setTimeout(60_000);
+  vite?.httpServer?.closeAllConnections();
   await Promise.all([browser?.close(), vite?.close()]);
 });
 
@@ -608,6 +609,98 @@ test("practice equipment selects the native instrument and releases it on return
     await expect(page.locator("[data-tacho-needle]")).toBeVisible();
     await expect(instruments).toHaveCount(0);
     expect(errors).toEqual([]);
+  } finally {
+    await page.close();
+  }
+});
+
+test("cottonX opens and closes the native dual dashboard with N2O", async ({}, testInfo) => {
+  test.setTimeout(90_000);
+  const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  const loaded = new Set<string>();
+  page.on("response", (response) => {
+    if (response.ok()) loaded.add(decodeURIComponent(new URL(response.url()).pathname));
+  });
+  try {
+    await enterRace(page, vite.resolvedUrls!.local[0], "cottonX", "village");
+    const instrument = page.locator('[data-kart-instrument="dual"]');
+    const canvas = instrument.locator("canvas");
+    const snapshot = () => page.evaluate(() => (window as any).kartGame.snapshot());
+    await expect(instrument).toHaveAttribute("data-texture-state", "ready");
+    await expect(canvas).toBeVisible({ timeout: 15_000 });
+    expect(await snapshot()).toMatchObject({ phase: "racing", kart: "cottonX", speedChannel: "cn-s7" });
+    await expect(canvas).toHaveJSProperty("width", 343);
+    await expect(canvas).toHaveJSProperty("height", 194);
+    const canvasBox = await mustBox(canvas);
+    expect(canvasBox.y + canvasBox.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    const plates = [...loaded].filter(path => path.startsWith("/assets/ui/gf3044/skins/dual/타코_"));
+    expect(plates.map(path => path.split("/").at(-1)).sort()).toEqual([
+      "타코_1단변신_0.png", "타코_1단변신_1.png", "타코_1단변신_2.png", "타코_기본.png",
+    ]);
+    expect(loaded.has("/assets/karts/cottonX/kart_animations.json")).toBe(true);
+
+    const otherBoosts = await page.evaluate(() => {
+      const { game } = (window as any).__kartDebug;
+      const instrument = game.hud.skin;
+      const original = instrument.setBoost;
+      const signals: boolean[] = [];
+      instrument.setBoost = (active: boolean) => {
+        signals.push(active);
+        original.call(instrument, active);
+      };
+      try {
+        for (const boostKind of ["start", "drift"]) {
+          game.updateRace({ ...game.vehicle.state, boostKind }, 0);
+        }
+      } finally {
+        instrument.setBoost = original;
+      }
+      return signals;
+    });
+    expect(otherBoosts).toEqual([false, false]);
+
+    // Observe the original plate texture drawn to the canvas without sampling moving digits.
+    await canvas.evaluate((element: HTMLCanvasElement) => {
+      const context = element.getContext("2d")!;
+      const drawImage = context.drawImage;
+      context.drawImage = (image: CanvasImageSource, ...bounds: number[]) => {
+        Reflect.apply(drawImage, context, [image, ...bounds]);
+        if (!(image instanceof HTMLImageElement)) return;
+        const name = decodeURIComponent(new URL(image.src).pathname.split("/").at(-1)!);
+        if (name === "타코_기본.png" || name === "타코_1단변신_0.png") element.dataset.drawnPlate = name;
+      };
+    });
+    await page.keyboard.down("ArrowUp");
+    try {
+      await expect(canvas).toHaveAttribute("data-drawn-plate", "타코_기본.png");
+    } finally {
+      await page.keyboard.up("ArrowUp");
+    }
+    await saveShot(page, testInfo, "cottonX-dual-idle");
+    await page.evaluate(() => {
+      const { vehicle } = (window as any).__kartDebug.game;
+      vehicle.committedGauge = vehicle.configuration.driftMaxGauge;
+    });
+    await expect.poll(async () => (await snapshot()).n2oCharges).toBeGreaterThan(0);
+    await page.keyboard.down("ArrowUp");
+    await page.keyboard.down("Control");
+    try {
+      await expect.poll(async () => (await snapshot()).boostKind).toBe("nitro");
+      await expect(canvas).toHaveAttribute("data-drawn-plate", "타코_1단변신_0.png");
+      await saveShot(page, testInfo, "cottonX-dual-boost");
+    } finally {
+      await page.keyboard.up("Control");
+      await page.keyboard.up("ArrowUp");
+    }
+    await expect.poll(async () => (await snapshot()).boostKind, { timeout: 15_000 }).toBe("none");
+    await expect(canvas).toHaveAttribute("data-drawn-plate", "타코_기본.png");
+
+    const oldCanvas = await canvas.elementHandle();
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "菜单，返回练习房" }).click();
+    await expect(page.locator('[data-screen="room"]')).toBeVisible();
+    await expect(instrument).toHaveCount(0);
+    expect(await oldCanvas!.evaluate(element => [element.isConnected, element.width, element.height])).toEqual([false, 0, 0]);
   } finally {
     await page.close();
   }
