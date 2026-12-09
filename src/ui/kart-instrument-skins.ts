@@ -1,3 +1,5 @@
+import { DUAL_DASHBOARD_ORIGIN } from "./kart-instrument-dual";
+
 type Point = readonly [x: number, y: number];
 type Size = readonly [width: number, height: number];
 type Range = readonly [min: number, max: number];
@@ -32,7 +34,7 @@ interface Graduation extends TextureLayer {
   values: Range;
 }
 
-export type InstrumentLayer = Panel | CharPanel | Graduation;
+export type InstrumentLayer = Panel | CharPanel | Graduation | { kind: "Play1SPanel" };
 
 export interface InstrumentSkin {
   size: Size;
@@ -57,6 +59,10 @@ const nine: InstrumentSkin = {
     },
   ],
 };
+
+function dualFrame(x: number, y: number, width: number, height: number): Rect {
+  return [x + DUAL_DASHBOARD_ORIGIN[0], y + DUAL_DASHBOARD_ORIGIN[1], width, height];
+}
 
 export const KART_INSTRUMENT_SKINS: Readonly<Record<string, InstrumentSkin>> = {
   ht: {
@@ -142,21 +148,22 @@ export const KART_INSTRUMENT_SKINS: Readonly<Record<string, InstrumentSkin>> = {
   nine,
   nine_lodi: nine,
   dual: {
-    // Dashboard-local positions translated by (70, 0) to fit the supported 2D layers.
-    size: [343, 76],
+    // Keep the dashboard bottom and include the scene above the digits.
+    size: [343, 76 + DUAL_DASHBOARD_ORIGIN[1]],
     layers: [
-      { kind: "Panel", texture: "X_Draft_Off_0.png", frame: [243, 28, 100, 45] },
-      { kind: "Panel", texture: "X_N2O_Off.png", frame: [0, 28, 100, 45] },
-      { kind: "Panel", texture: "X_N2O_On.png", frame: [0, 28, 100, 45], when: "boost" },
+      { kind: "Panel", texture: "X_Draft_Off_0.png", frame: dualFrame(173, 28, 100, 45) },
+      { kind: "Panel", texture: "X_N2O_Off.png", frame: dualFrame(-70, 28, 100, 45) },
+      { kind: "Panel", texture: "X_N2O_On.png", frame: dualFrame(-70, 28, 100, 45), when: "boost" },
+      { kind: "Play1SPanel" },
       {
-        kind: "CharPanel", texture: "X_Num_2.png", frame: [135, 3, 66, 45],
+        kind: "CharPanel", texture: "X_Num_2.png", frame: dualFrame(65, 3, 66, 45),
         fontPos: [0, 0], fontSize: [24, 42], fontStr: "1234567890", spaceOffset: -2, minDigits: 1, centerAlign: true,
       },
       {
-        kind: "CharPanel", texture: "X_Num_1.png", frame: [135, 3, 66, 45],
+        kind: "CharPanel", texture: "X_Num_1.png", frame: dualFrame(65, 3, 66, 45),
         fontPos: [0, 0], fontSize: [24, 42], fontStr: "1234567890", spaceOffset: -2, minDigits: 1, centerAlign: true,
       },
-      { kind: "Panel", texture: "X_BlinkRoad_1.png", frame: [112, 47, 120, 29], uv: [0, 0, 120, 29] },
+      { kind: "Panel", texture: "X_BlinkRoad_1.png", frame: dualFrame(42, 47, 120, 29), uv: [0, 0, 120, 29] },
     ],
   },
 };

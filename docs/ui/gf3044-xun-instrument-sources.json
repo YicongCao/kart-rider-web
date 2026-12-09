@@ -1,0 +1,539 @@
+{
+  "catalog": {
+    "source": "DataPack2 catalog",
+    "index": "public/assets/karts/index.json",
+    "sha256": "140654344d1b1a86e16058b14ae9ed20676b2d18c0f90be25fa625818448adb6",
+    "selectable": {
+      "dual": 117,
+      "xun": 119,
+      "Xun": 6
+    }
+  },
+  "nativeGF3044": {
+    "packageTables": [
+      {
+        "archive": "gui_00000.rho5",
+        "entries": 1014,
+        "xunPaths": [],
+        "bytes": 25203712,
+        "sha256": "e1bd8eaa8efc96420bfa284f90b465c7b16c03f845a4d6f2b0eb51e8696f0500"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entries": 12385,
+        "xunPaths": [],
+        "bytes": 359244800,
+        "sha256": "ab7b2e3a709fc0cc3d35d6c8ff21d0fa44a58be5ef27bdf77ce97644b3da6b14"
+      },
+      {
+        "archive": "kart_00000.rho5",
+        "entries": 15139,
+        "xunPaths": [],
+        "bytes": 184741888,
+        "sha256": "35736c4cf38c9c5d6900fe0a528d5f3675e0739adaaac2f952c61fe256049044",
+        "kartDirectories": 1333
+      },
+      {
+        "archive": "kart_00001.rho5",
+        "entries": 932,
+        "xunPaths": [],
+        "bytes": 10708992,
+        "sha256": "726b5247aa332f21ff659a7b21d151123d6e4b7adfa49696c934c4a80b09e625",
+        "kartDirectories": 88
+      },
+      {
+        "archive": "etc_00000.rho5",
+        "entries": 2544,
+        "xunPaths": [],
+        "bytes": 12908544,
+        "sha256": "00b4f5d14a2e2d621eb493ec1673934f9139f6d631813c6046fd78aa1b58e288"
+      },
+      {
+        "archive": "zeta_00000.rho5",
+        "entries": 762,
+        "xunPaths": [],
+        "bytes": 31240192,
+        "sha256": "4f99930c6304430d655950120de53c3b7173476dd987ac7cbc483bcbb029a87f"
+      },
+      {
+        "archive": "zeta_cn_.rho",
+        "entries": 0,
+        "xunPaths": [],
+        "bytes": 768,
+        "sha256": "3a6a9f53b7469238dacd5a5636e415e57a0e4a4c24fe6e22c23d946a42a795dc"
+      },
+      {
+        "archive": "zeta_cn_attend.rho",
+        "entries": 27,
+        "xunPaths": [],
+        "bytes": 1056512,
+        "sha256": "87afc6bf04a94cf16d221d0fe79fa381c68954713c00e9ec68bc8e41f0e2cd3b"
+      },
+      {
+        "archive": "zeta_cn_challenger.rho",
+        "entries": 252,
+        "xunPaths": [],
+        "bytes": 2469120,
+        "sha256": "aec4d6687f36aa635a78aae6dc803c4ed336a464aa105bd0fc74517db0256e77"
+      },
+      {
+        "archive": "zeta_cn_grandprix.rho",
+        "entries": 30,
+        "xunPaths": [],
+        "bytes": 1669120,
+        "sha256": "5e670e41258a1a6fc57eae7ba6452cc9b7db228a89fbba4749e21c5e62d66e04"
+      },
+      {
+        "archive": "zeta_cn_guild.rho",
+        "entries": 6,
+        "xunPaths": [],
+        "bytes": 278784,
+        "sha256": "d2a5ea8da8d00b3b44523189f6de202a079205b87b1ea1869414114d830dd861"
+      },
+      {
+        "archive": "zeta_cn_help.rho",
+        "entries": 1,
+        "xunPaths": [],
+        "bytes": 21504,
+        "sha256": "ad8e33a79d4c6abafebea933a7bebe8a4e1b486922efcbf8b83319026b4ee78d"
+      },
+      {
+        "archive": "zeta_cn_ksv.rho",
+        "entries": 32,
+        "xunPaths": [],
+        "bytes": 3931392,
+        "sha256": "63037b5d1dc3dc0e95cb4162093111cce2c18fcedf7d6b0d25f20e7e0e0a5946"
+      },
+      {
+        "archive": "zeta_cn_launcher.rho",
+        "entries": 121,
+        "xunPaths": [],
+        "bytes": 2004992,
+        "sha256": "4a5807619050dea81e325bfb12bd93728c4c0ccdc608187cc3b5072f856d94c0"
+      },
+      {
+        "archive": "zeta_cn_logo.rho",
+        "entries": 60,
+        "xunPaths": [],
+        "bytes": 5511680,
+        "sha256": "bf0ec1283450d11f959c34efdf130e307ab719163848cb98b2663dba9f445bfe"
+      },
+      {
+        "archive": "zeta_cn_ppl.rho",
+        "entries": 529,
+        "xunPaths": [],
+        "bytes": 13443328,
+        "sha256": "7223c5981f950b62891f9698413d3627ddbcd273d056a4f78d5dc3faeff77793"
+      },
+      {
+        "archive": "zeta_cn_quest.rho",
+        "entries": 26,
+        "xunPaths": [],
+        "bytes": 368896,
+        "sha256": "966cad4f4823736306aefea7d42de671f01331de63cccc96fd748da923e21ea6"
+      },
+      {
+        "archive": "zeta_cn_scenario.rho",
+        "entries": 3028,
+        "xunPaths": [],
+        "bytes": 47558912,
+        "sha256": "a90f54f0b93209391eb26d10811b5ee204d82f18bc9dca68cfa36ae4ff0b970a"
+      },
+      {
+        "archive": "zeta_cn_sound.rho",
+        "entries": 0,
+        "xunPaths": [],
+        "bytes": 768,
+        "sha256": "68e655dc9f4a1c404a20675ef01c14a2ca2ab39c9b7c2458744f8be3f9730331"
+      },
+      {
+        "archive": "zeta_cn_stage.rho",
+        "entries": 787,
+        "xunPaths": [],
+        "bytes": 18505984,
+        "sha256": "500a22a709e105899e01746ba0659647ebff5a27bec45bc0d099057d94af30f2"
+      },
+      {
+        "archive": "zeta_cn_survival.rho",
+        "entries": 9,
+        "xunPaths": [],
+        "bytes": 401152,
+        "sha256": "25adc8c39daa6e51870811680beb95e458331a7a2136e586c8b9df42dd858f47"
+      },
+      {
+        "archive": "zeta_cn_TierMatching.rho",
+        "entries": 11,
+        "xunPaths": [],
+        "bytes": 619520,
+        "sha256": "101ab4d5b01c9f94357a424861062405f67f05d48cd855d7c5febe215c92d9c2"
+      },
+      {
+        "archive": "zeta_cn_versusMode.rho",
+        "entries": 83,
+        "xunPaths": [],
+        "bytes": 382208,
+        "sha256": "2f07119d8889c84d0c6d2cd97dcd103527d3674b0d7eae884dc97179f4abe4cd"
+      }
+    ],
+    "sourceControls": [
+      {
+        "archive": "gui_00000.rho5",
+        "entry": "gui/tachometer/default/tacho.bml",
+        "bytes": 1792,
+        "sha256": "4c2646f238295ae4a2afa8c047ff2471937a90eb8962d0866b56feeadb897f4c",
+        "root": "Panel",
+        "attributes": {
+          "name": "dashboard",
+          "windowSize": "225 175",
+          "adjust": "4 6",
+          "align": "right;bottom",
+          "uvRect": "0 0 225 175",
+          "texture": "aw_01@zz",
+          "alphaBlend": "true"
+        }
+      },
+      {
+        "archive": "gui_00000.rho5",
+        "entry": "gui/tachometer/tachometerSkin@cn.bml",
+        "bytes": 196,
+        "sha256": "67f09db83ae2c9a30d084bdeedbbd8e464220b54262369aa8856ae56adbdf52c",
+        "root": "Tachometer",
+        "attributes": {},
+        "skinAliases": [
+          {
+            "name": "택시타코미터카드@cn",
+            "TachometerType": "TaxiTacho",
+            "TachometerName": "taxi"
+          }
+        ]
+      },
+      {
+        "archive": "gui_00000.rho5",
+        "entry": "gui/tachometer/dual/tacho.bml",
+        "bytes": 12144,
+        "sha256": "de8861c2ff50a49f8a96bd401410c90575c14afa24e3129f3c1db1e441db9eea",
+        "root": "Container",
+        "attributes": {
+          "name": "dual",
+          "windowRect": "0 0 256 200",
+          "align": "hcenter;bottom",
+          "enable": "false",
+          "indiGaugeFullLenth": "500",
+          "teamGaugeFullLenth": "1000",
+          "indiGaugeDegree": "194.0",
+          "teamGaugeDegree": "194.0",
+          "indiBoostMaskCount": "3",
+          "teamBoostMaskCount": "3",
+          "itemIconLife": "500",
+          "alarmBlinkTime": "100"
+        }
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/tachometer1024.bml",
+        "bytes": 1674,
+        "sha256": "31574de52ee4aee97b39d35574d3d930dd21e5b5456e4dfdabf0ef947c08a8a8",
+        "root": "Panel",
+        "attributes": {
+          "name": "dashboard",
+          "windowSize": "185 91",
+          "align": "right;bottom",
+          "texture": "1024_04@zz",
+          "uvRect": "0 99 185 180",
+          "alphaBlend": "true"
+        }
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/tachometer.bml",
+        "bytes": 1566,
+        "sha256": "4897b62d695c13c745f59dc096b761631688699e379ccbb8f44dac659d9778d3",
+        "root": "Window",
+        "attributes": {
+          "name": "dashboard",
+          "windowSize": "185 91",
+          "align": "right;bottom",
+          "alphaBlend": "true"
+        }
+      }
+    ],
+    "kartParameters": [
+      {
+        "archive": "kart_00000.rho5",
+        "entry": "kart_/cotton6/param.xml",
+        "bytes": 1260,
+        "sha256": "0de45397d8ac15676a89dc347a084982862fa351a24e5f3014465a334db71b16",
+        "selectors": {
+          "UseTransformBooster": "true"
+        }
+      },
+      {
+        "archive": "kart_00000.rho5",
+        "entry": "kart_/cotton6/param@cn.xml",
+        "bytes": 1312,
+        "sha256": "826b483cb9bb2c491bf52c4b8a2b0bb9b8fbef4a005c04054e63440c811341ab",
+        "selectors": {
+          "UseTransformBooster": "true"
+        }
+      },
+      {
+        "archive": "kart_00000.rho5",
+        "entry": "kart_/cottonX/param.xml",
+        "bytes": 2712,
+        "sha256": "6575926c66a32d30654356e29b46e1564e7252c1839d2eb3e307ce4980b8d780",
+        "selectors": {
+          "TransformTime": "700"
+        }
+      },
+      {
+        "archive": "kart_00000.rho5",
+        "entry": "kart_/cottonX/param@cn.xml",
+        "bytes": 3192,
+        "sha256": "0c8134bb90fada71e8ac0077c64edacab8d396ee25820e89717c5b791a44ff16",
+        "selectors": {
+          "TachometerType": "XGenTacho",
+          "TachometerName": "dual",
+          "UseTransformBooster": "true",
+          "TransformTime": "700",
+          "dualBoosterTickMin": "40",
+          "dualBoosterTickMax": "60"
+        }
+      }
+    ],
+    "catalogIdOverlap": {
+      "dual": 117,
+      "xun": 0,
+      "Xun": 0
+    }
+  },
+  "comparisonP3563": {
+    "kartParameters": [
+      {
+        "archive": "DataPack2_00002.rho5",
+        "entry": "kart_/protoXUN_speed/param.xml",
+        "bytes": 2694,
+        "sha256": "3c42f084a8072c92ad0adb8aba07c336c213272b81493793ef4c2ebbff5d4d5d",
+        "selectors": {
+          "TransformTime": "700"
+        }
+      },
+      {
+        "archive": "DataPack2_00002.rho5",
+        "entry": "kart_/protoXUN_speed/param@cn.xml",
+        "bytes": 4304,
+        "sha256": "9be1cb46fed5cac35774efdeaf73329c3ed77cb8bf25affe499615293118510e",
+        "selectors": {
+          "TachometerType": "XunGenTacho",
+          "TachometerName": "xun",
+          "UseTransformBooster": "true",
+          "TransformTime": "700",
+          "dualBoosterTickMin": "20",
+          "dualBoosterTickMax": "30"
+        }
+      },
+      {
+        "archive": "DataPack2_00001.rho5",
+        "entry": "kart_/bluesnakeXUN/param.xml",
+        "bytes": 2590,
+        "sha256": "b94096c84bf4c92beb1dbe07720b70e75c1b7230cebbcc0e9df42ba9f5e57275",
+        "selectors": {
+          "TransformTime": "700"
+        }
+      },
+      {
+        "archive": "DataPack2_00001.rho5",
+        "entry": "kart_/bluesnakeXUN/param@cn.xml",
+        "bytes": 3616,
+        "sha256": "4c307700c2bddfedc46c3718ec6f4d5722540119c755e2311f594a82b2265ec1",
+        "selectors": {
+          "TachometerType": "XunGenTacho",
+          "TachometerName": "Xun",
+          "UseTransformBooster": "true",
+          "TransformTime": "700",
+          "dualBoosterTickMin": "20",
+          "dualBoosterTickMax": "30"
+        }
+      }
+    ],
+    "dataPack2Index": [
+      {
+        "archive": "DataPack2_00000.rho5",
+        "indexedKartEntries": 452,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00001.rho5",
+        "indexedKartEntries": 429,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00002.rho5",
+        "indexedKartEntries": 452,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00003.rho5",
+        "indexedKartEntries": 597,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00004.rho5",
+        "indexedKartEntries": 922,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00005.rho5",
+        "indexedKartEntries": 861,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00006.rho5",
+        "indexedKartEntries": 867,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00007.rho5",
+        "indexedKartEntries": 848,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00008.rho5",
+        "indexedKartEntries": 828,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00009.rho5",
+        "indexedKartEntries": 859,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00010.rho5",
+        "indexedKartEntries": 831,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00011.rho5",
+        "indexedKartEntries": 911,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00012.rho5",
+        "indexedKartEntries": 920,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00013.rho5",
+        "indexedKartEntries": 891,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00014.rho5",
+        "indexedKartEntries": 964,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00015.rho5",
+        "indexedKartEntries": 863,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00016.rho5",
+        "indexedKartEntries": 832,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00017.rho5",
+        "indexedKartEntries": 905,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00018.rho5",
+        "indexedKartEntries": 1155,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00019.rho5",
+        "indexedKartEntries": 868,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00020.rho5",
+        "indexedKartEntries": 343,
+        "instrumentPaths": []
+      },
+      {
+        "archive": "DataPack2_00021.rho5",
+        "indexedKartEntries": 168,
+        "instrumentPaths": []
+      }
+    ],
+    "regionalPackageTables": [
+      {
+        "archive": "DataPack4_00000.rho5",
+        "entries": 418,
+        "xunPaths": []
+      },
+      {
+        "archive": "DataPack4_00001.rho5",
+        "entries": 368,
+        "xunPaths": []
+      },
+      {
+        "archive": "DataPack4_00002.rho5",
+        "entries": 21,
+        "xunPaths": []
+      },
+      {
+        "archive": "DataPack4_00003.rho5",
+        "entries": 10,
+        "xunPaths": []
+      },
+      {
+        "archive": "DataPack4_00004.rho5",
+        "entries": 4,
+        "xunPaths": []
+      },
+      {
+        "archive": "DataPack4_00005.rho5",
+        "entries": 49,
+        "xunPaths": []
+      },
+      {
+        "archive": "DataPack4_00006.rho5",
+        "entries": 32,
+        "xunPaths": []
+      },
+      {
+        "archive": "DataPack4_00007.rho5",
+        "entries": 11,
+        "xunPaths": []
+      }
+    ],
+    "control": {
+      "archive": "gui_tachometer.rho",
+      "entry": "xun/tacho.bml",
+      "bytes": 20410,
+      "sha256": "d0eadcea8e1377f6ea270fa58cf055ef0d7381926bf5494c39c1258298e3b1c2",
+      "packageSha256": "af932e36dbb531d47a5805bae9f13fabdad2ed4eab00eb084dc46e318a8661fd",
+      "root": "Container",
+      "attributes": {
+        "name": "dual",
+        "windowRect": "0 0 256 200",
+        "align": "hcenter;bottom",
+        "enable": "false",
+        "indiGaugeFullLenth": "1000",
+        "teamGaugeFullLenth": "1000",
+        "indiGaugeDegree": "194.0",
+        "teamGaugeDegree": "194.0",
+        "indiBoostMaskCount": "3",
+        "teamBoostMaskCount": "3",
+        "itemIconLife": "500",
+        "alarmBlinkTime": "100"
+      },
+      "resourceFolders": [
+        "xun"
+      ],
+      "resourceCount": 76
+    }
+  }
+}
