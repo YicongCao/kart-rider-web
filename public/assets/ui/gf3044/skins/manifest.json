@@ -1,0 +1,574 @@
+{
+  "schemaVersion": 1,
+  "client": "KartRider GF3044 CN Classic",
+  "archiveRegion": "CN",
+  "archives": {
+    "gui_00000.rho5": {
+      "bytes": 25203712,
+      "sha256": "e1bd8eaa8efc96420bfa284f90b465c7b16c03f845a4d6f2b0eb51e8696f0500"
+    },
+    "stage_00000.rho5": {
+      "bytes": 359244800,
+      "sha256": "ab7b2e3a709fc0cc3d35d6c8ff21d0fa44a58be5ef27bdf77ce97644b3da6b14"
+    }
+  },
+  "vehicleInventory": {
+    "catalog": "public/assets/karts/index.json",
+    "sha256": "140654344d1b1a86e16058b14ae9ed20676b2d18c0f90be25fa625818448adb6",
+    "selection": "status=exported with modelUrl, grouped by exact kart_meta.parameters.TachometerName",
+    "selectableKarts": 1424,
+    "inspectedPackages": [
+      "character_00000.rho5",
+      "dialog2_00000.rho5",
+      "dialog_00000.rho5",
+      "etc_00000.rho5",
+      "gui_00000.rho5",
+      "item_00000.rho5",
+      "myRoom_00000.rho5",
+      "stage_00000.rho5",
+      "theme_00000.rho5",
+      "track_00000.rho5",
+      "track_00001.rho5",
+      "track_00002.rho5",
+      "track_00003.rho5",
+      "zeta_00000.rho5",
+      "zeta_cn_stage.rho"
+    ]
+  },
+  "textureSelection": "The BML supplies the UVs and glyph slots. For the four localized analog atlases, use the layout-compatible @cn PNG when available. HT has only @zz. Nine and Nine Lodi retain their own folders.",
+  "export": "Copy each selected archive payload byte-for-byte to its output path. Only the entries list specifies runtime PNG exports. Source BML and PNG files are supplied locally.",
+  "integration": "Mount with the exact kart metadata name. The host positions the canvas using the source container and dashboard anchors. The renderer handles dashboard-local coordinates. Supply the active N2O state to setBoost and dispose the handle when changing vehicles or leaving the race.",
+  "verification": "The normalized controls were checked against the decoded CN BML. Package configuration and Web renders establish this coverage. Native GF3044 in-race frames were unavailable for these families.",
+  "skins": {
+    "ht": {
+      "status": "speed-and-boost",
+      "selectableKarts": 230,
+      "exampleKart": "cotton15",
+      "exampleTachometerType": "Tacho1",
+      "control": {
+        "archive": "gui_00000.rho5",
+        "entry": "gui/tachometer/ht/tacho.bml",
+        "bytes": 2712,
+        "sha256": "02df013a0cc747b1c1e3f24090dab0440e5f183b583aac3f1d06bd17dd35f982"
+      },
+      "bmlContainer": {
+        "size": [
+          256,
+          200
+        ],
+        "align": "right;bottom",
+        "adjust": [
+          0,
+          0
+        ]
+      },
+      "canvasSize": [
+        256,
+        200
+      ],
+      "scope": "Plate, speed needle, zero-padded speed, and N2O on/off icon. Native charge masks require a charge input."
+    },
+    "bike": {
+      "status": "speed-and-boost",
+      "selectableKarts": 31,
+      "exampleKart": "bike3",
+      "exampleTachometerType": "Tacho1",
+      "control": {
+        "archive": "gui_00000.rho5",
+        "entry": "gui/tachometer/bike/tacho.bml",
+        "bytes": 2616,
+        "sha256": "30d596d238748751c4ff8e65f1e2560cdbd649668b27128807d45d178b1a50cf"
+      },
+      "bmlContainer": {
+        "size": [
+          240,
+          189
+        ],
+        "align": "right;bottom",
+        "adjust": [
+          10,
+          -7
+        ]
+      },
+      "canvasSize": [
+        240,
+        172
+      ],
+      "scope": "Plate, speed needle, zero-padded speed, and N2O on/off icon. Native charge masks require a charge input."
+    },
+    "angel": {
+      "status": "speed-and-boost",
+      "selectableKarts": 4,
+      "exampleKart": "bike5",
+      "exampleTachometerType": "Tacho1",
+      "control": {
+        "archive": "gui_00000.rho5",
+        "entry": "gui/tachometer/angel/tacho.bml",
+        "bytes": 2628,
+        "sha256": "c1cf649531f0d72984459aff77818b6c4b6153c455fbcc0f8f8b11db3ad92bd1"
+      },
+      "bmlContainer": {
+        "size": [
+          243,
+          189
+        ],
+        "align": "right;bottom",
+        "adjust": [
+          10,
+          -7
+        ]
+      },
+      "canvasSize": [
+        243,
+        177
+      ],
+      "scope": "Plate, speed needle, zero-padded speed, and N2O on/off icon. Native charge masks require a charge input."
+    },
+    "pylon": {
+      "status": "speed-and-boost",
+      "selectableKarts": 16,
+      "exampleKart": "lodi4",
+      "exampleTachometerType": "Tacho1",
+      "control": {
+        "archive": "gui_00000.rho5",
+        "entry": "gui/tachometer/pylon/tacho.bml",
+        "bytes": 2640,
+        "sha256": "1b66f2e05bd26253d959d6625f4631c527a40897257c9cfe16e2c5cafa279fdb"
+      },
+      "bmlContainer": {
+        "size": [
+          285,
+          175
+        ],
+        "align": "right;bottom",
+        "adjust": [
+          5,
+          5
+        ]
+      },
+      "canvasSize": [
+        285,
+        171
+      ],
+      "scope": "Plate, speed needle, zero-padded speed, and N2O on/off icon. Native charge masks require a charge input."
+    },
+    "cotton": {
+      "status": "speed-and-boost",
+      "selectableKarts": 1,
+      "exampleKart": "cotton6_b",
+      "exampleTachometerType": "Tacho1",
+      "control": {
+        "archive": "gui_00000.rho5",
+        "entry": "gui/tachometer/cotton/tacho.bml",
+        "bytes": 2656,
+        "sha256": "1f68259f589aaf9ad4631e623f5e883e3da4b5741f8c161b4bde5ddc9d0b7acf"
+      },
+      "bmlContainer": {
+        "size": [
+          249,
+          175
+        ],
+        "align": "right;bottom",
+        "adjust": [
+          10,
+          -7
+        ]
+      },
+      "canvasSize": [
+        249,
+        160
+      ],
+      "scope": "Plate, speed needle, zero-padded speed, and N2O on/off icon. Native charge masks require a charge input."
+    },
+    "nine": {
+      "status": "speed-and-boost",
+      "selectableKarts": 177,
+      "exampleKart": "proto9",
+      "exampleTachometerType": "NineTacho",
+      "control": {
+        "archive": "gui_00000.rho5",
+        "entry": "gui/tachometer/nine/tacho.bml",
+        "bytes": 4350,
+        "sha256": "5236b4847862732501dd28a53819aa0f5802698389575725f9f12d98144aed7a"
+      },
+      "bmlContainer": {
+        "size": [
+          256,
+          200
+        ],
+        "align": "hcenter;bottom",
+        "adjust": [
+          0,
+          0
+        ]
+      },
+      "bmlDashboard": {
+        "leftTopWH": [0, 0, 200, 74],
+        "align": "hcenter;bottom"
+      },
+      "canvasSize": [
+        200,
+        74
+      ],
+      "scope": "Dashboard, idle draft and gauge indicators, and zero-padded speed. The Web boost boolean selects the second plate and digit row. Animated side and faction overlays need their own runtime signals."
+    },
+    "nine_lodi": {
+      "status": "speed-and-boost",
+      "selectableKarts": 2,
+      "exampleKart": "lodi_November",
+      "exampleTachometerType": "NineTacho",
+      "control": {
+        "archive": "gui_00000.rho5",
+        "entry": "gui/tachometer/nine_lodi/tacho.bml",
+        "bytes": 4350,
+        "sha256": "5236b4847862732501dd28a53819aa0f5802698389575725f9f12d98144aed7a"
+      },
+      "bmlContainer": {
+        "size": [
+          256,
+          200
+        ],
+        "align": "hcenter;bottom",
+        "adjust": [
+          0,
+          0
+        ]
+      },
+      "bmlDashboard": {
+        "leftTopWH": [0, 0, 200, 74],
+        "align": "hcenter;bottom"
+      },
+      "canvasSize": [
+        200,
+        74
+      ],
+      "scope": "Dashboard, idle draft and gauge indicators, and zero-padded speed. The Web boost boolean selects the second plate and digit row. Animated side and faction overlays need their own runtime signals."
+    },
+    "dual": {
+      "status": "2d-overlay",
+      "selectableKarts": 117,
+      "exampleKart": "cottonX",
+      "exampleTachometerType": "XGenTacho",
+      "control": {
+        "archive": "gui_00000.rho5",
+        "entry": "gui/tachometer/dual/tacho.bml",
+        "bytes": 12144,
+        "sha256": "de8861c2ff50a49f8a96bd401410c90575c14afa24e3129f3c1db1e441db9eea"
+      },
+      "bmlContainer": {
+        "size": [
+          256,
+          200
+        ],
+        "align": "hcenter;bottom",
+        "adjust": [
+          0,
+          0
+        ]
+      },
+      "bmlDashboard": {
+        "leftTopWH": [0, 10, 200, 74],
+        "align": "hcenter;bottom"
+      },
+      "canvasSize": [
+        343,
+        76
+      ],
+      "dashboardOffsetInCanvas": [
+        70,
+        0
+      ],
+      "scope": "Declared 2D speed glyph stack, N2O indicator, idle draft and first road panel. The main plate and transitions require Play1SPanel scenes. Rotary charge masks and draft state require additional runtime signals.",
+      "sceneEntries": [
+        "gui/tachometer/dual/타코_기본.1s",
+        "gui/tachometer/dual/타코_1단변신.1s",
+        "gui/tachometer/dual/타코_1단변신해제.1s",
+        "gui/tachometer/dual/booster_출력.1s",
+        "gui/tachometer/dual/booster_on.1s"
+      ]
+    },
+    "xun": {
+      "status": "missing-entry",
+      "selectableKarts": 119,
+      "exampleKart": "protoXUN_speed",
+      "exampleTachometerType": "XunGenTacho",
+      "scope": "No matching tachometer GUI or stage control in the inspected package tables."
+    },
+    "Xun": {
+      "status": "missing-entry",
+      "selectableKarts": 6,
+      "exampleKart": "bluesnakeXUN",
+      "exampleTachometerType": "XunGenTacho",
+      "scope": "No matching tachometer GUI or stage control in the inspected package tables."
+    },
+    "nine디셉티콘": {
+      "status": "missing-entry",
+      "selectableKarts": 2,
+      "exampleKart": "soundWave",
+      "exampleTachometerType": "NineTacho",
+      "scope": "No matching tachometer GUI or stage control in the inspected package tables."
+    },
+    "nine오토봇": {
+      "status": "missing-entry",
+      "selectableKarts": 3,
+      "exampleKart": "ratchet",
+      "exampleTachometerType": "NineTacho",
+      "scope": "No matching tachometer GUI or stage control in the inspected package tables."
+    },
+    "디셉티콘": {
+      "status": "stage-control-missing-textures",
+      "selectableKarts": 3,
+      "exampleKart": "galvatron",
+      "exampleTachometerType": null,
+      "control": {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/tachometer디셉티콘1024.bml",
+        "bytes": 1488,
+        "sha256": "166d15b00fb0f7fa005733249a9050735d15ed7cecb1721acff0c071e33c3062"
+      },
+      "missingTextureIds": [
+        "1024_04@zz",
+        "800_디셉티콘"
+      ],
+      "scope": "Stage-specific 1024-pixel control. The specified dashboard and speed-gauge textures are absent from the inspected package tables."
+    },
+    "오토봇": {
+      "status": "stage-control-missing-textures",
+      "selectableKarts": 2,
+      "exampleKart": "optimusPrime",
+      "exampleTachometerType": null,
+      "control": {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/tachometer오토봇1024.bml",
+        "bytes": 1478,
+        "sha256": "d5efc34b71fc58732fdeea372aad11cf5df2dc20e8d972b637fd87941f75c717"
+      },
+      "missingTextureIds": [
+        "1024_오토봇",
+        "800_오토봇"
+      ],
+      "scope": "Stage-specific 1024-pixel control. The specified dashboard and speed-gauge textures are absent from the inspected package tables."
+    },
+    "v1_exceed": {
+      "status": "provided-by-hud",
+      "selectableKarts": 154,
+      "exampleKart": "shefferV1",
+      "exampleTachometerType": "V1GenTacho"
+    },
+    "(unset)": {
+      "status": "provided-by-hud",
+      "selectableKarts": 557,
+      "exampleKart": "cotton6",
+      "exampleTachometerType": null
+    }
+  },
+  "entries": [
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/ht/ht@zz.png",
+      "output": "public/assets/ui/gf3044/skins/ht/ht@zz.png",
+      "sha256": "4a78faebe18aa3de2b332fd7fd11cb4856e1e75fe259e0d25dd6eef566301c7b",
+      "bytes": 61078,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/bike/bike@cn.png",
+      "output": "public/assets/ui/gf3044/skins/bike/bike@cn.png",
+      "sha256": "e4c4b8aea16f44970898b2803f0e0547072e211e640134f3e5aa95cccbe0968f",
+      "bytes": 52620,
+      "width": 339,
+      "height": 204
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/angel/angel@cn.png",
+      "output": "public/assets/ui/gf3044/skins/angel/angel@cn.png",
+      "sha256": "6957ecd9e90a5e2461d2cebd1368c5dd819cbb3eae93f522e528a68f53a9b2b6",
+      "bytes": 54972,
+      "width": 339,
+      "height": 204
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/pylon/pylon@cn.png",
+      "output": "public/assets/ui/gf3044/skins/pylon/pylon@cn.png",
+      "sha256": "6e60de9695eb0b3068db51b48928ed9ce49f6dc7397e75ad9d97d8e3047c74f2",
+      "bytes": 58222,
+      "width": 339,
+      "height": 204
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/cotton/cotton@cn.png",
+      "output": "public/assets/ui/gf3044/skins/cotton/cotton@cn.png",
+      "sha256": "e6f40c71c34410a3f918dff5847b74a2235905acd0d81995e8581eebb1323e5d",
+      "bytes": 59349,
+      "width": 339,
+      "height": 204
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/nine/tachoBG_1.png",
+      "output": "public/assets/ui/gf3044/skins/nine/tachoBG_1.png",
+      "sha256": "40c26206bf9697275a6277d4f546b19a45b0a70625d9f1b9e1caf5f054cb75f0",
+      "bytes": 12769,
+      "width": 200,
+      "height": 74
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/nine/tachoBG_2.png",
+      "output": "public/assets/ui/gf3044/skins/nine/tachoBG_2.png",
+      "sha256": "000488ca5f4bfdfcc0a8df9315bf57200a121023189790abc814138b3ec421af",
+      "bytes": 17320,
+      "width": 200,
+      "height": 74
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/nine/icon1_1.png",
+      "output": "public/assets/ui/gf3044/skins/nine/icon1_1.png",
+      "sha256": "5b4de66e52de8636ec1f7d4f9b3453be50a1d40b39fe52a50ddb9e7327883f12",
+      "bytes": 3783,
+      "width": 32,
+      "height": 22
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/nine/icon2_1.png",
+      "output": "public/assets/ui/gf3044/skins/nine/icon2_1.png",
+      "sha256": "3173f258b0160d5499fb22e1dda870b827e301fd21a82c62293882fa6dfe8343",
+      "bytes": 3822,
+      "width": 32,
+      "height": 22
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/nine/number1.png",
+      "output": "public/assets/ui/gf3044/skins/nine/number1.png",
+      "sha256": "365bd0ebb8214d21ecc1908c2c767183d5b5defa55c9c67a53afc98cd66db22b",
+      "bytes": 7344,
+      "width": 270,
+      "height": 33
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/nine/number2.png",
+      "output": "public/assets/ui/gf3044/skins/nine/number2.png",
+      "sha256": "5e9b330f87a18a3152d4a06cba48348ccbedc81622cab9715801e5661c50a6f0",
+      "bytes": 7612,
+      "width": 270,
+      "height": 33
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/nine_lodi/tachoBG_1.png",
+      "output": "public/assets/ui/gf3044/skins/nine_lodi/tachoBG_1.png",
+      "sha256": "40c26206bf9697275a6277d4f546b19a45b0a70625d9f1b9e1caf5f054cb75f0",
+      "bytes": 12769,
+      "width": 200,
+      "height": 74
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/nine_lodi/tachoBG_2.png",
+      "output": "public/assets/ui/gf3044/skins/nine_lodi/tachoBG_2.png",
+      "sha256": "b720adffe5263baaea03b45a96082aeb5d497cac307f10e950199276d6ff02ea",
+      "bytes": 15908,
+      "width": 200,
+      "height": 74
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/nine_lodi/icon1_1.png",
+      "output": "public/assets/ui/gf3044/skins/nine_lodi/icon1_1.png",
+      "sha256": "5b4de66e52de8636ec1f7d4f9b3453be50a1d40b39fe52a50ddb9e7327883f12",
+      "bytes": 3783,
+      "width": 32,
+      "height": 22
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/nine_lodi/icon2_1.png",
+      "output": "public/assets/ui/gf3044/skins/nine_lodi/icon2_1.png",
+      "sha256": "3173f258b0160d5499fb22e1dda870b827e301fd21a82c62293882fa6dfe8343",
+      "bytes": 3822,
+      "width": 32,
+      "height": 22
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/nine_lodi/number1.png",
+      "output": "public/assets/ui/gf3044/skins/nine_lodi/number1.png",
+      "sha256": "365bd0ebb8214d21ecc1908c2c767183d5b5defa55c9c67a53afc98cd66db22b",
+      "bytes": 7344,
+      "width": 270,
+      "height": 33
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/nine_lodi/number2.png",
+      "output": "public/assets/ui/gf3044/skins/nine_lodi/number2.png",
+      "sha256": "a5d397fb5ac4a1fb11b28c369d343df08cdf748b22dd388093a8fbc2f6326007",
+      "bytes": 17889,
+      "width": 270,
+      "height": 33
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/dual/X_Draft_Off_0.png",
+      "output": "public/assets/ui/gf3044/skins/dual/X_Draft_Off_0.png",
+      "sha256": "20f514e17a8cdf2183d343883035176ed9318243cd74e6a6c9982092de68f8ad",
+      "bytes": 2135,
+      "width": 100,
+      "height": 45
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/dual/X_N2O_Off.png",
+      "output": "public/assets/ui/gf3044/skins/dual/X_N2O_Off.png",
+      "sha256": "948bfe9c48a1a6950cee83633a11e65440a2fe6f16d814a352f7fe18300c5181",
+      "bytes": 2090,
+      "width": 100,
+      "height": 45
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/dual/X_N2O_On.png",
+      "output": "public/assets/ui/gf3044/skins/dual/X_N2O_On.png",
+      "sha256": "1cbec3daa44c21ba66980e6959c5fc995202b3a6cd0d795ddec9a9d44a0d996c",
+      "bytes": 6828,
+      "width": 100,
+      "height": 45
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/dual/X_Num_2.png",
+      "output": "public/assets/ui/gf3044/skins/dual/X_Num_2.png",
+      "sha256": "22ef92029e06cf06ad6ab7170848918c07660cfed617821ab67167e6b036b22d",
+      "bytes": 11598,
+      "width": 240,
+      "height": 42
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/dual/X_Num_1.png",
+      "output": "public/assets/ui/gf3044/skins/dual/X_Num_1.png",
+      "sha256": "d8dd8a9328e6959b537e7bbf5e586af1b8cd4da79486b9c0d4c6764e796af163",
+      "bytes": 10571,
+      "width": 240,
+      "height": 42
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/tachometer/dual/X_BlinkRoad_1.png",
+      "output": "public/assets/ui/gf3044/skins/dual/X_BlinkRoad_1.png",
+      "sha256": "9038b27adf2ba4bac9fd2d79ffcf00ad772333bf3ef188b4c9b21a3bcb0204de",
+      "bytes": 3831,
+      "width": 120,
+      "height": 29
+    }
+  ]
+}
