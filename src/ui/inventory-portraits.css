@@ -1,0 +1,21 @@
+@layer inventory-portrait-fallback {
+  .trial-equipment-picker .trial-inventory-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .trial-item .inventory-card-portrait {
+    display: grid;
+    width: 100%;
+    max-width: 136px;
+    aspect-ratio: 136 / 100;
+    justify-self: center;
+    pointer-events: none;
+  }
+
+  .inventory-card-portrait canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}

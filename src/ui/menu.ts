@@ -7,6 +7,7 @@ import { DEFAULT_SPEED_CHANNEL_ID, raceRecordKey, type SpeedChannelId } from "..
 import type { CharacterCatalogEntry, KartCatalogEntry, TrackInfo, TrackRecord } from "../types";
 import { formatDistance } from "../util/format";
 import { EquipmentPreview } from "./equipment-preview";
+import { InventoryPortraits } from "./inventory-portraits";
 
 interface MenuActions {
   onSelect: (trackId: string) => void;
@@ -177,6 +178,7 @@ export class Menu {
   private view: HTMLElement | null = null;
   private picker: Picker | null = null;
   private preview: EquipmentPreview | null = null;
+  private readonly inventoryPortraits = new InventoryPortraits();
 
   constructor(
     private root: HTMLElement,
@@ -556,6 +558,7 @@ export class Menu {
   private closePicker(restoreFocus = true) {
     const picker = this.picker;
     if (!picker) return;
+    if (picker.kind === "equipment") this.inventoryPortraits.hide();
     this.picker = null;
     picker.dialog.close();
     picker.dialog.remove();
@@ -617,13 +620,14 @@ export class Menu {
       results.innerHTML = groups.join("");
       this.scrollToTrackPage(results, view.page);
     } else {
-      const items = isKartTab ? karts : characters;
+      const items = (isKartTab ? karts : characters).slice(start, end);
       const idAttribute = isKartTab ? "data-kart-id" : "data-character-id";
-      results.innerHTML = items.slice(start, end).map((item) => `<button type="button" class="trial-item" ${idAttribute}="${escape(item.id)}">
+      results.innerHTML = items.map((item) => `<button type="button" class="trial-item" ${idAttribute}="${escape(item.id)}">
         <span class="inventory-card-portrait" aria-hidden="true"></span>
         <strong>${escape(displayName(item))}</strong>
         <small>${escape(item.id)}</small>
       </button>`).join("");
+      this.inventoryPortraits.showPage(results, items);
     }
     const empty = isTrackPicker && picker.theme === FAVORITES && !query ? "暂无星标赛道" :
       isTrackPicker ? "没有匹配的赛道" : isKartTab ? "没有匹配的车辆" : "没有可用车手";
@@ -668,6 +672,7 @@ export class Menu {
 
   private updatePickerSelection(picker: Picker) {
     const isTrackPicker = picker.kind === "tracks";
+    if (!isTrackPicker) this.inventoryPortraits.selectRider(picker.draftCharacterId);
     for (const button of picker.dialog.querySelectorAll<HTMLButtonElement>("[data-track-id], [data-kart-id], [data-character-id]")) {
       const selected = isTrackPicker ? button.dataset.trackId === picker.draftId :
         button.dataset.kartId === picker.draftKartId || button.dataset.characterId === picker.draftCharacterId;

@@ -76,7 +76,7 @@
     "practiceRoomAssets": "/assets/ui/gf3044/practice-room/manifest.json",
     "previewScene": "Runtime-loaded kart and rider with the original room backdrop",
     "trackMedia": "Existing card and thumb fields in /assets/tracks.json",
-    "inventoryCards": "Existing localized display names and catalog IDs",
+    "inventoryCards": "Visible catalog models rendered in their normal vehicle or standing rider poses with localized names and IDs",
     "colors": {
       "surface": "#fcfaf2",
       "preview": "#193c3a",
@@ -93,6 +93,8 @@
     "overrides": "etc_/itemTable@cn.xml",
     "localizedNames": "zeta_/cn/shop/data/item.kml",
     "cardImageBinding": "Unresolved for the four checked entries",
+    "webRenderer": "src/ui/inventory-portraits.ts",
+    "riderPoseManifest": "/assets/characters/inventory/index.json",
     "items": [
       { "id": "cotton6", "itemKey": [3, 82], "archive": "kart_00000.rho5", "model": "kart_/cotton6/model.1s", "byteMatchingMirror": "DataPack2_00007.rho5", "checkedTexture": "1.png" },
       { "id": "shefferV1", "itemKey": [3, 1512], "archive": "kart_00000.rho5", "model": "kart_/shefferV1/model.1s", "byteMatchingMirror": "DataPack2_00002.rho5", "checkedTexture": "1.png" },

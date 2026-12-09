@@ -39,7 +39,7 @@
 | 练习房 | `stage_00000.rho5/stage/timeAttackReady/mq_window@cn.bml` 的标题、房间操作、速度频道和加速设置。 | 右侧面板展示当前赛道。练习目标和奖励依赖独立运行时数据。开始、物品、选图使用原图四态，并保留可访问名称与独立键盘焦点。 |
 | 计时赛入口 | `stage_00000.rho5/stage/mainMenu/mq_window@cn.bml` 的 `timeAttack_train` 指向 `btn_timeAttack01_`，四态位于 `zeta_cn_stage.rho/mainMenu/btn_timeAttack01_{1..4}.png`，每张 335×78。 | 复核四图 SHA-256。普通态在 `07` 的 `(157, 204)` 处有 16,594 个不透明像素逐一匹配。Web 入口采用 CSS 计时图形与控件样式。 |
 | 选择赛道 | `dialog2_00000.rho5/dialog2/selectTrackEx/` 的 `selectTrackEx@zz.bml`、`themeTemplate.bml`、`trackThumbCard@zz.bml` 和 `trackSelect_img_mainBG.png`。已有 Web 卡图和缩略图来自赛道目录。 | 主题图集与 `themeSelect_btn_slot_*` 已定位，Web 筛选行使用文字。Web 提供星标、主题与搜索，原机道具筛选、随机及 AI 标记仅有控件证据。 |
-| 我的物品 | `dialog_00000.rho5` 的 `dialog/garageDialog/myGarageDialog@cn.bml`，配合 `gui_00000.rho5` 的 `gui/windowTemplate/garageCard@cn.bml`。 | 已检查 `item`、`stuff`、`stuff2`、`zeta`、`etc` 和对应模型目录，棉花糖 SR、刀锋 V1、凤炎、皮蛋四件的成品货品位图未找到。物品格显示既有名称与 ID。 |
+| 我的物品 | `dialog_00000.rho5` 的 `dialog/garageDialog/myGarageDialog@cn.bml`，配合 `gui_00000.rho5` 的 `gui/windowTemplate/garageCard@cn.bml`。 | 棉花糖 SR、刀锋 V1、凤炎、皮蛋的卡片用对应国服模型、贴图和动作绘制。点击区域保留名称与 ID。[候选卡证据与动作来源](gf3044-inventory-portraits.md) |
 | 装备组合 | `kart_00000.rho5/kart_/cotton6/model.1s`、`kart_00000.rho5/kart_/shefferV1/model.1s` 与 `DataPack2_00007.rho5`、`DataPack2_00002.rho5` 同目录车模逐字节一致。两车手来自 `character_00000.rho5/character/{bongyeom,dao}/model.1s`。 | 整车沿用已有 glTF 与中性驾姿。实机 `21`、`22`、`25` 可见凤炎卡片的站姿和起跳。`05`、`24`、`40` 中刀锋 V1 的卡片图区域相同，左侧组合随选装变化。 |
 | 大厅场景 | `myRoom_00000.rho5` 的国服 `myRoom/*_main_cn/` 多个候选。 | 本轮未确认当前节庆实际世界资源绑定。房间和选装在各自的局部预览绘制，用户资料和原机截图不作为背景。 |
 
@@ -47,7 +47,7 @@
 
 产品部以物品类别和 ID 核对 `etc_/itemTable@cn.xml` 的覆盖，用有效的 `name` 定位资源目录，并在 `zeta_/cn/shop/data/item.kml` 用同一键查国服名称。`3/82 cotton6`、`3/1512 shefferV1`、`1/469 bongyeom`、`1/2 dao` 均沿用基础目录。地区覆盖的对照样本有 `3/583` 的 `jetski1` → `aegis1` 与 `1/56` 的 `contender` → `contender_cn`。四件的材质样本及入口四图哈希见[菜单清单](../../public/assets/ui/gf3044/menu/manifest.json)。
 
-卡片渲染器可在 `button[data-kart-id]` 和 `button[data-character-id]` 下查找位于名称之前的直接子节点 `.inventory-card-portrait[aria-hidden="true"]`。图片区透明，视觉上位于名称栏下方，保持 136∶100 比例并随卡宽缩放。`img` 或 `canvas` 作为直接子节点可填满槽位，按钮接收鼠标和触控事件。搜索、分页和分类切换会重建结果节点，图片及渲染生命周期由独立的卡片渲染器管理。
+`InventoryPortraits` 在候选按钮的直接子节点 `.inventory-card-portrait[aria-hidden="true"]` 内绘制画布。透明图片区位于名称栏下方，保持 136∶100 比例并随卡宽缩放，鼠标、键盘和触控由按钮处理。搜索、分页和分类切换会释放旧页模型并只请求新页所需资源。关闭后释放卡片的离屏渲染上下文，菜单恢复房间预览和打开按钮的焦点。
 
 ## 原图来源交接
 
@@ -79,6 +79,6 @@ node scripts/gf3044/audit-characters.mjs
 git diff --check
 ```
 
-浏览器专项用正常入口验证桌面物品 3×3、选图 5×2、滚动与分页同步、跨主题搜索、空结果、选装回滚与同次确定、刷新后的选装、键盘与窄屏触控、S4 发车、实际城镇运河驾驶、暂停重开和返回。资源失败回归通过正常界面确认真实车手并发车，检查当前房卡的实际图片和可重试的发车动作。
+浏览器专项用正常入口验证桌面物品 3×3、选图 5×2、滚动与分页同步、跨主题搜索、空结果、选装回滚与同次确定、刷新后的选装、键盘与窄屏触控、S4 发车、实际城镇运河驾驶、暂停重开和返回。`tests/inventory-portraits.spec.ts` 检查单车画布、车手姿势、当页资源请求、过期请求丢弃及关闭后的上下文释放。资源失败回归覆盖肖像加载失败时的选择与取消，以及车手发车失败时保留房卡并重试。
 
 本地对照与操作脚本在 `work/gf3044-ui/web/menu/`。`capture-menu.mjs` 用正式目录核查 395 个车手和三个主按钮的四态，保存 1024×768 和 390×844 的页面。`verify-three-finishes.mjs` 从正常菜单确认刀锋 V1、凤炎和城镇运河，刷新后检查两项装备和 3D 预览，再按 F5 发车。为复现原机时间，脚本借助调试接口定位实际车辆至圈门，并设定圈末时钟与碰撞、氮气计数，由生产比赛循环完成结算、写盘和自动回房。第三局的 4 撞和 2 氮用于区分本场和历史最佳。脚本还验证第四次 F5 回到同一赛道和装备。Web 三局截图启用浏览器的减弱动效设置。原机录像提供完整实驾证据，合体对照图位于 `work/gf3044-ui/web/menu/integration/`。

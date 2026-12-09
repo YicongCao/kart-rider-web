@@ -444,8 +444,7 @@ def build_shared_animation_glb(clip_payloads: dict[str, bytes]) -> tuple[bytes, 
     animations = []
     clip_meta = {}
 
-    for clip_name in DRIVING_CLIPS:
-        raw_clip = clip_payloads[clip_name]
+    for clip_name, raw_clip in clip_payloads.items():
         root = parse_s1_strict(raw_clip)
         seq = unwrap(root)
         if not isinstance(seq, dict) or seq.get('className') != 'CharSequence':
