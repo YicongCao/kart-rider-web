@@ -1,0 +1,29 @@
+{
+ "flag": "gf3044WasmDrivetrain",
+ "offRows": 391,
+ "onRows": 391,
+ "offErrors": [],
+ "onErrors": [],
+ "offFirstHit": {
+  "t": 2.2802,
+  "s": 3563.723,
+  "kmh": 28.384
+ },
+ "onFirstHit": {
+  "t": 2.2794,
+  "s": 3563.729,
+  "kmh": 28.394
+ },
+ "offExitLateral": 12.627,
+ "onExitLateral": 12.628,
+ "exitLateralDelta": 0.0009999999999994458,
+ "firstHitSDelta": 0.005999999999858119,
+ "maxSpeedDelta": 17.304000000000002,
+ "maxSDelta": 0.5709999999999127,
+ "wasmInstalls": [
+  [
+   "gf3044DrivetrainStateSize",
+   "gf3044A387C0Drivetrain"
+  ]
+ ]
+}

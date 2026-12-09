@@ -1,0 +1,10 @@
+group,states,compared,bit_exact,max_ulp,max_rel
+downhill-accel,500,5000,5000,0,0.000e+0
+brake-061,31,248,248,0,0.000e+0
+coast,30,240,240,0,0.000e+0
+reverse-low,20,190,190,0,0.000e+0
+boundary,15,124,124,0,0.000e+0
+phase-sweep,36,336,336,0,0.000e+0
+random,60,562,562,0,0.000e+0
+telemetry,40,400,400,0,0.000e+0
+TOTAL,732,7100,7100,0,0.000e+0
