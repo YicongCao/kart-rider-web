@@ -313,3 +313,99 @@ test("deep U-turn drifts keep chase camera yaw monotonic without whiplash and re
   expect(reverseKart.state.speed).toBeLessThan(-3);
   expect(Math.abs(reversePose.yaw)).toBeLessThan(0.05);
 });
+
+test("drift chase banks into the slide with bounded roll and pitch that settle after release", () => {
+  const flat = { grade: 0, forwardX: 0, forwardZ: 1 };
+  const slipState = (lateralSpeed: number): VehicleState => {
+    const base = new KartVehicle({ speed: 20 }).state;
+    return { ...base, speed: 20, lateralSpeed, drifting: true, boostKind: "none" };
+  };
+
+  const right = new ChaseCamera();
+  right.reset(0, 0, 0);
+  const start = right.step(0, slipState(0), flat, null, true);
+  expect(start.roll).toBe(0);
+  let previousRoll = 0;
+  let maxRollStep = 0;
+  let pose = start;
+  for (let frame = 0; frame < 60; frame++) {
+    const next = right.step(1 / 60, slipState(34), flat);
+    expect(Math.abs(next.roll)).toBeLessThanOrEqual(6 * Math.PI / 180);
+    maxRollStep = Math.max(maxRollStep, Math.abs(next.roll - previousRoll));
+    previousRoll = next.roll;
+    pose = next;
+  }
+  // Deep rightward slip (~59°) banks within the 3-6 degree band, into the slide.
+  expect(pose.roll * 180 / Math.PI).toBeGreaterThan(3);
+  expect(pose.roll * 180 / Math.PI).toBeLessThan(6);
+  expect(maxRollStep * 180 / Math.PI).toBeLessThan(0.6);
+
+  // The same deep slip mirrored left banks the mirrored amount.
+  const left = new ChaseCamera();
+  left.reset(0, 0, 0);
+  let leftPose = left.step(0, slipState(0), flat, null, true);
+  for (let frame = 0; frame < 60; frame++) {
+    leftPose = left.step(1 / 60, slipState(-34), flat);
+  }
+  expect(leftPose.roll).toBeCloseTo(-pose.roll, 4);
+
+  // Releasing the drift settles the bank below 1 degree within 0.5 s and the
+  // pitch response is smaller than the roll, without frame-to-frame jolts.
+  const released = { ...slipState(34), drifting: false };
+  let previousPitch = cameraPitchRad(pose);
+  let maxPitchStep = 0;
+  let peakPitchSwing = 0;
+  const settledPitch = cameraPitchRad(start);
+  let last = pose;
+  for (let frame = 0; frame < 30; frame++) {
+    const next = right.step(1 / 60, released, flat);
+    const pitch = cameraPitchRad(next);
+    peakPitchSwing = Math.max(peakPitchSwing, Math.abs(pitch - settledPitch));
+    maxPitchStep = Math.max(maxPitchStep, Math.abs(pitch - previousPitch));
+    previousPitch = pitch;
+    last = next;
+  }
+  expect(Math.abs(last.roll) * 180 / Math.PI).toBeLessThan(1);
+  expect(maxPitchStep * 180 / Math.PI).toBeLessThan(0.45);
+  expect(peakPitchSwing).toBeLessThan(6 * Math.PI / 180);
+
+  // Grip driving keeps the bank at zero.
+  const grip = new ChaseCamera();
+  grip.reset(0, 0, 0);
+  let gripPose = grip.step(0, slipState(0), flat, null, true);
+  const gripKart = new KartVehicle({ speed: 40 });
+  for (let frame = 0; frame < 30; frame++) {
+    gripPose = grip.step(1 / 60, gripKart.step(1 / 60, { throttle: 1 }), flat);
+    expect(gripPose.roll).toBe(0);
+  }
+});
+
+test("steep descents keep the horizon readable without changing flat-road framing", () => {
+  const fast = new KartVehicle({ speed: 200 / 3.6 }).state;
+  const flat = { grade: 0, forwardX: 0, forwardZ: 1 };
+  const descent = { grade: -0.22, forwardX: 0, forwardZ: 1 };
+  const horizon = (pose: ReturnType<ChaseCamera["step"]>) =>
+    360 * (1 + Math.tan(cameraPitchRad(pose)) / Math.tan(pose.fov * Math.PI / 360));
+
+  const onFlat = new ChaseCamera();
+  onFlat.reset(0, 0, 0);
+  onFlat.step(0, fast, flat, null, true);
+  let flatPose = onFlat.step(0, fast, flat, null, true);
+  for (let frame = 0; frame < 120; frame++) flatPose = onFlat.step(1 / 60, fast, flat);
+
+  const onDescent = new ChaseCamera();
+  onDescent.reset(0, 0, 0);
+  onDescent.step(0, fast, descent, null, true);
+  let descentPose = onDescent.step(0, fast, descent, null, true);
+  for (let frame = 0; frame < 120; frame++) descentPose = onDescent.step(1 / 60, fast, descent);
+
+  expect(horizon(descentPose)).toBeGreaterThanOrEqual(90);
+  expect(horizon(descentPose)).toBeLessThanOrEqual(160);
+  // Flat-road framing and steady-state geometry are untouched.
+  expect(horizon(flatPose)).toBeGreaterThan(165);
+  expect(Math.abs(horizon(flatPose) - 178)).toBeLessThan(720 * 0.03);
+  const distance = (pose: typeof flatPose) =>
+    Math.hypot(pose.positionX - fast.x, pose.positionZ - fast.z);
+  expect(distance(flatPose)).toBeCloseTo(distance(descentPose), 5);
+  expect(flatPose.fov).toBeCloseTo(descentPose.fov, 5);
+});

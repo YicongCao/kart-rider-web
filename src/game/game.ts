@@ -815,6 +815,9 @@ export class Game {
     camera.position.set(pose.positionX, pose.positionY, pose.positionZ);
     this.cameraTarget.set(pose.targetX, pose.targetY, pose.targetZ);
     camera.lookAt(this.cameraTarget);
+    if (Math.abs(pose.roll) > 1e-5) {
+      camera.rotateZ(pose.roll);
+    }
     if (Math.abs(camera.fov - pose.fov) > 0.001) {
       camera.fov = pose.fov;
       camera.updateProjectionMatrix();
