@@ -40,6 +40,16 @@ function action(page: Page, name: string) {
   return page.locator(`[data-menu-action="${name}"]`);
 }
 
+async function selectCombobox(page: Page, name: string, value: string, touch = false) {
+  const trigger = page.getByRole("combobox", { name });
+  if (touch) await trigger.tap();
+  else await trigger.click();
+  const listbox = page.getByRole("listbox", { name });
+  const option = listbox.locator(`[data-option-value="${value}"]`);
+  if (touch) await option.tap();
+  else await option.click();
+}
+
 async function openRoom(page: Page) {
   await page.goto(url, { waitUntil: "domcontentloaded" });
   await action(page, "room").click();
@@ -219,10 +229,14 @@ test("track paging and F5 mount the selected canal equipment across restart, ret
     await inventory.getByRole("searchbox", { name: "搜索车手" }).fill("bongyeom");
     await inventory.locator("[data-character-id=bongyeom]").click();
     await acceptEquipment.click();
-    const speed = page.getByLabel("速度频道");
-    await speed.selectOption("cn-s4");
+    const speed = page.getByRole("combobox", { name: "速度频道" });
+    await speed.click();
+    const speedList = page.getByRole("listbox", { name: "速度频道" });
+    await expect(speedList.getByRole("separator", { name: "复古设置" })).toBeVisible();
+    await expect(speedList.locator('[data-option-value="kr-retro-l3"]')).toBeVisible();
+    await speedList.locator('[data-option-value="cn-s4"]').click();
+    await expect(speed).toHaveAttribute("data-value", "cn-s4");
     await expect(speed).toBeFocused();
-    await expect(speed.locator('optgroup[label="复古设置"] option')).toHaveAttribute("value", "kr-retro-l3");
     const hud = page.locator(".hud");
     const riderUrl = "/assets/characters/bongyeom/character.gltf";
 
@@ -275,7 +289,7 @@ test("track paging and F5 mount the selected canal equipment across restart, ret
     await pause.locator('[data-modal-action="quit"]').click();
     await expect(page.locator("[data-screen=room] :focus")).toHaveCount(1);
     await expect(action(page, "tracks")).toHaveAccessibleName(/城镇 运河/);
-    await expect(speed).toHaveValue("cn-s4");
+    await expect(speed).toHaveAttribute("data-value", "cn-s4");
     await expect(page.locator("[data-current-kart-name]")).toHaveText("刀锋 V1");
     await action(page, "karts").click();
     await kartSearch.fill("cotton6");
@@ -321,13 +335,13 @@ test("narrow menu renders saved best-run counters and isolates records by speed"
     await expect(record.getByText("刀锋 V1")).toBeVisible();
     await expect(record.getByText("0", { exact: true })).toHaveCount(2);
     await expect(record.getByText("00′31″02")).toHaveCount(0);
-    await page.getByLabel("速度频道").selectOption("cn-s4");
+    await selectCombobox(page, "速度频道", "cn-s4", true);
     await expect(record.getByText("02′08″34")).toBeVisible();
     await expect(record.getByText("—", { exact: true })).toHaveCount(3);
-    await page.getByLabel("速度频道").selectOption("kr-retro-l3");
+    await selectCombobox(page, "速度频道", "kr-retro-l3", true);
     await expect(record.getByText("02′14″56")).toBeVisible();
     await expect(record.getByText("韩服复古 L3 · 个人赛")).toBeVisible();
-    await page.getByLabel("速度频道").selectOption("cn-s7");
+    await selectCombobox(page, "速度频道", "cn-s7", true);
     await expect(record.getByText("01′46″41")).toBeVisible();
 
     for (const name of ["start", "tracks", "karts"]) {
@@ -440,7 +454,7 @@ test("practice uses the native CN controls and the selected track's offline obje
     await expect(room.getByText("【安全】撞击次数40次以内")).toBeVisible();
     await expect(room.locator(".mission-count")).toHaveText(["0 / 1", "0 / 5", "0 / 3"]);
     await room.getByRole("button", { name: "无限", exact: true }).click();
-    await expect(page.getByLabel("速度频道")).toHaveValue("cn-s4");
+    await expect(page.getByRole("combobox", { name: "速度频道" })).toHaveAttribute("data-value", "cn-s4");
   } finally {
     await page.close();
   }

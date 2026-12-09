@@ -138,7 +138,7 @@ for (const viewport of viewports) {
         if (signal === "3") {
           await expect(mapToggle).toBeDisabled();
           await page.keyboard.press("m");
-          await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
+          await expect(map).toHaveAttribute("data-map-anchor", "outer-right");
           await expect(mute).toHaveAccessibleName("静音");
         }
         const signalDims = await signalImg.evaluate((img: HTMLImageElement) => ({
@@ -194,11 +194,11 @@ for (const viewport of viewports) {
       const projection = await road.evaluate((element) => getComputedStyle(element).transform);
       await expect(map.locator("[data-hit-count]")).toHaveText("0 次");
       await expect(map.locator("[data-boost-count]")).toHaveText("0 次");
-      await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
+      await expect(map).toHaveAttribute("data-map-anchor", "outer-right");
       const mapPositions = [
+        { anchor: "inner-right", x: 592, y: 224 },
         { anchor: "inner-left", x: 252, y: 224 },
         { anchor: "outer-right", x: 827, y: 294 },
-        { anchor: "inner-right", x: 592, y: 224 },
       ];
       for (let cycle = 0; cycle < 2; cycle++) {
         for (const { anchor, x, y } of mapPositions) {
@@ -217,8 +217,8 @@ for (const viewport of viewports) {
           const currentMapBox = await mustBox(map);
           expect(overlaps(currentMapBox, tachoBox)).toBe(false);
           expect(overlaps(currentMapBox, standingBox)).toBe(false);
-          if (anchor === "inner-left") expect(frame.x).toBeLessThan(initialMapBox.x);
-          if (anchor === "outer-right") expect(frame.x).toBeGreaterThan(initialMapBox.x);
+          if (anchor === "inner-left" || anchor === "inner-right") expect(frame.x).toBeLessThan(initialMapBox.x);
+          if (anchor === "outer-right") expect(frame.x).toBeCloseTo(initialMapBox.x, 0);
           if (viewport.width === 1024 && viewport.height === 768) {
             expect(frame).toEqual({ x, y, width: 180, height: 180 });
           }
@@ -230,14 +230,14 @@ for (const viewport of viewports) {
       await page.keyboard.down("m");
       await page.keyboard.down("m");
       await page.keyboard.up("m");
-      await expect(map).toHaveAttribute("data-map-anchor", "inner-left");
-      await expect(map.getByRole("status")).toHaveText("小地图位于内侧左方");
+      await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
+      await expect(map.getByRole("status")).toHaveText("小地图位于内侧右方");
       if (viewport.mobile) await mapToggle.tap();
       else await mapToggle.click();
-      await expect(map).toHaveAttribute("data-map-anchor", "outer-right");
+      await expect(map).toHaveAttribute("data-map-anchor", "inner-left");
       await page.keyboard.press("m");
       await page.keyboard.press("Alt+m");
-      await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
+      await expect(map).toHaveAttribute("data-map-anchor", "outer-right");
       await expect(mute).toHaveAccessibleName("开启声音");
       await mute.click();
       await expect(mute).toHaveAccessibleName("静音");
@@ -295,12 +295,12 @@ for (const viewport of viewports) {
       const pauseDialog = page.getByRole("dialog", { name: "菜单", exact: true });
       await expect(pauseDialog).toBeVisible();
       await page.keyboard.press("m");
-      await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
+      await expect(map).toHaveAttribute("data-map-anchor", "outer-right");
       await expect(mute).toHaveAttribute("aria-label", "静音");
       await pauseDialog.getByRole("button", { name: "继续比赛" }).click();
       await expect(pauseDialog).toBeHidden();
       await page.keyboard.press("m");
-      await expect(map).toHaveAttribute("data-map-anchor", "inner-left");
+      await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
 
       // Freeze the simulation for deterministic HUD samples at exact speeds.
       await page.evaluate(() => {
@@ -357,7 +357,7 @@ for (const viewport of viewports) {
         expect([digit.x, digit.y, digit.width, digit.height]).toEqual([854, 680, 38, 44]);
         expect((await mustBox(speed.locator("i").nth(1))).x - digit.x).toBe(34);
       }
-      await expect(map).toHaveAttribute("data-map-anchor", "inner-left");
+      await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
       await saveShot(page, testInfo, `${view}-racing-hud`);
 
       // Final lap GF3044 bitmap callout (~1s, upper-middle, no opaque box)
@@ -483,7 +483,7 @@ for (const viewport of viewports) {
       }, targetLaps);
       await expect(page.locator("[data-finish-stage]")).toBeHidden();
       await expect(page.locator("[data-touch-controls]")).toHaveJSProperty("inert", false);
-      await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
+      await expect(map).toHaveAttribute("data-map-anchor", "outer-right");
       await expect(speedometer).toBeVisible();
       await expect(speed).toHaveText(v1 ? "0" : "000");
       await expect(lap).toHaveText("1");
@@ -520,7 +520,7 @@ test("practice equipment selects the native instrument and releases it on return
     const pause = page.getByRole("dialog", { name: "菜单", exact: true });
     const room = page.locator('[data-screen="room"]');
     const inventory = page.getByRole("dialog", { name: "我的物品" });
-    const speedChannel = page.getByLabel("速度频道");
+    const speedChannel = page.getByRole("combobox", { name: "速度频道" });
     const instruments = page.locator("[data-kart-instrument]");
     const snapshot = () => page.evaluate(() => (window as any).kartGame.snapshot());
     const waitForRacing = () => page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "racing");
@@ -532,7 +532,8 @@ test("practice equipment selects the native instrument and releases it on return
         await inventory.getByRole("searchbox", { name: "搜索车辆" }).fill(kart);
         await inventory.locator(`[data-kart-id="${kart}"]`).click();
         await inventory.getByRole("button", { name: "确定" }).click();
-        await speedChannel.selectOption("cn-s4");
+        await speedChannel.click();
+        await page.getByRole("listbox", { name: "速度频道" }).locator('[data-option-value="cn-s4"]').click();
         await page.keyboard.press("F5");
       }
       const instrument = instruments.and(page.locator(`[data-kart-instrument="${skin}"]`));
@@ -601,7 +602,8 @@ test("practice equipment selects the native instrument and releases it on return
       await expect(room.locator('[data-menu-action="start"]')).toBeVisible({ timeout: 15_000 });
       await expect(instruments).toHaveCount(0);
     }
-    await speedChannel.selectOption("kr-retro-l3");
+    await speedChannel.click();
+    await page.getByRole("listbox", { name: "速度频道" }).locator('[data-option-value="kr-retro-l3"]').click();
     await page.keyboard.press("F5");
     await waitForRacing();
     expect(await snapshot()).toMatchObject({ kart: "proto9", speedChannel: "kr-retro-l3", totalLaps: 3 });

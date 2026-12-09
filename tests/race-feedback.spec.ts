@@ -103,7 +103,10 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
       await page.goto(vite.resolvedUrls!.local[0]);
       await page.locator('[data-menu-action="room"]').first().click();
       if (id !== "village") await chooseTrack(page, id);
-      if (channel !== "cn-s7") await page.getByLabel("速度频道").selectOption(channel);
+      if (channel !== "cn-s7") {
+        await page.getByRole("combobox", { name: "速度频道" }).click();
+        await page.getByRole("listbox", { name: "速度频道" }).locator(`[data-option-value="${channel}"]`).click();
+      }
       await page.locator('[data-screen="room"] [data-menu-action="karts"]').first().click();
       await page.locator("[data-kart-search]").fill("cotton6");
       await page.locator('[data-kart-id="cotton6"]').click();

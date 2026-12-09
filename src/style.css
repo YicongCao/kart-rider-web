@@ -300,6 +300,7 @@ kbd {
 
 .loading-kicker, .loading-hint {
   color: #c5d8e9;
+  font-family: var(--bitmap-ui-font, "KartRiderUI", sans-serif);
   font-size: 13px;
 }
 
@@ -459,6 +460,7 @@ kbd {
 
 .result-stats span {
   display: block;
+  font-family: var(--bitmap-ui-font, "KartRiderUI", sans-serif);
   font-size: 12px;
   color: #576779;
 }

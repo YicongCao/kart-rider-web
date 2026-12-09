@@ -6,6 +6,7 @@ import { isSelectableKart } from "../game/kart-catalog";
 import { DEFAULT_SPEED_CHANNEL_ID, raceRecordKey, type SpeedChannelId } from "../game/kart-tuning";
 import type { CharacterCatalogEntry, KartCatalogEntry, TrackInfo, TrackRecord } from "../types";
 import { EquipmentPreview } from "./equipment-preview";
+import { GfComboboxController, renderGfCombobox, type GfComboboxOption } from "./gf-combobox";
 import { InventoryPortraits } from "./inventory-portraits";
 
 interface MenuActions {
@@ -54,6 +55,16 @@ const ROOM_SPEED_LABELS: Partial<Record<SpeedChannelId, string>> = {
   "cn-s4": "无限",
   "kr-retro-l3": "韩服复古 L3",
 };
+const SPEED_CHANNEL_OPTIONS: readonly GfComboboxOption[] = [
+  { value: "cn-s7", label: "标准速度" },
+  { value: "cn-s4", label: "无限" },
+  { value: "kr-retro-l3", label: "韩服复古 L3", groupBefore: "复古设置" },
+];
+const SPEAKER_ICON = `<svg class="gf-tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 5.8v4.4h2.7l3.3 2.8V3L5.2 5.8H2.5Z"/><path class="gf-tool-stroke" d="M10.7 5.5a3.5 3.5 0 0 1 0 5M12.6 3.7a6 6 0 0 1 0 8.6"/></svg>`;
+const MUTED_ICON = `<svg class="gf-tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 5.8v4.4h2.7l3.3 2.8V3L5.2 5.8H2.5Z"/><path class="gf-tool-stroke" d="m10.5 5.7 3.8 4.6m0-4.6-3.8 4.6"/></svg>`;
+const FULLSCREEN_ENTER_ICON = `<svg class="gf-tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="gf-tool-stroke" d="M5.6 2.5H2.5v3.1M10.4 2.5h3.1v3.1M5.6 13.5H2.5v-3.1M10.4 13.5h3.1v-3.1"/></svg>`;
+const FULLSCREEN_EXIT_ICON = `<svg class="gf-tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="gf-tool-stroke" d="M2.5 5.6h3.1V2.5M13.5 5.6h-3.1V2.5M2.5 10.4h3.1v3.1M13.5 10.4h-3.1v3.1"/></svg>`;
+const SEARCH_ICON = `<svg class="gf-search-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.3"/><path d="m10.4 10.4 3.1 3.1"/></svg>`;
 const MENU_ART = "/assets/ui/gf3044/menu";
 const THEME_ICONS = new Set([
   "beach", "brodi", "castle", "china", "desert", "factory", "fairy", "forest",
@@ -106,13 +117,13 @@ function kartMatches(kart: KartCatalogEntry, query: string, grade: string, type:
   ].some((field) => normalizeQuery(field).includes(query));
 }
 
-function filterOptions(values: Array<number | null>, label: string, unknown: string, value: string) {
-  const options = [...new Set(values)]
-    .filter((item): item is number => item !== null)
-    .sort((a, b) => a - b)
-    .map((item) => `<option value="${item}" ${value === String(item) ? "selected" : ""}>${label} ${item}</option>`);
-  if (values.includes(null)) options.push(`<option value="none" ${value === "none" ? "selected" : ""}>${unknown}</option>`);
-  return `<option value="all">全部${label}</option>${options.join("")}`;
+function filterOptions(values: Array<number | null>, label: string, unknown: string): GfComboboxOption[] {
+  const options: GfComboboxOption[] = [{ value: "all", label: `全部${label}` }];
+  for (const item of [...new Set(values)].filter((entry): entry is number => entry !== null).sort((a, b) => a - b)) {
+    options.push({ value: String(item), label: `${label} ${item}` });
+  }
+  if (values.includes(null)) options.push({ value: "none", label: unknown });
+  return options;
 }
 
 function themeIcon(trackId: string) {
@@ -181,6 +192,7 @@ export class Menu {
   private view: HTMLElement | null = null;
   private picker: Picker | null = null;
   private preview: EquipmentPreview | null = null;
+  private comboboxes: GfComboboxController | null = null;
   private readonly inventoryPortraits = new InventoryPortraits();
 
   constructor(
@@ -212,9 +224,10 @@ export class Menu {
     this.view = document.createElement("main");
     this.view.className = "p-lobby trial-menu";
     this.root.append(this.view);
+    this.comboboxes = new GfComboboxController(this.root, this.onComboboxChange);
     this.root.addEventListener("click", this.onClick);
     this.root.addEventListener("input", this.onInput);
-    this.root.addEventListener("change", this.onChange);
+    document.addEventListener("fullscreenchange", this.syncFullscreen);
     window.addEventListener("keydown", this.onKeyDown, { capture: true });
     this.render();
   }
@@ -232,6 +245,7 @@ export class Menu {
   }
 
   hide() {
+    this.comboboxes?.close(false);
     this.root.classList.add("is-hidden");
     this.closePicker(false);
     this.preview?.hide();
@@ -292,9 +306,25 @@ export class Menu {
     this.muted = muted;
     const button = this.view?.querySelector<HTMLButtonElement>("[data-menu-action=mute]");
     if (!button) return;
-    button.textContent = muted ? "开启声音" : "静音";
+    const label = muted ? "开启声音" : "静音";
+    button.innerHTML = `${muted ? MUTED_ICON : SPEAKER_ICON}<span class="gf-tool-btn-label">${label}</span>`;
+    button.setAttribute("aria-label", label);
     button.setAttribute("aria-pressed", String(muted));
+    button.dataset.state = muted ? "muted" : "unmuted";
+    button.title = label;
   }
+
+  private syncFullscreen = () => {
+    const button = this.view?.querySelector<HTMLButtonElement>("[data-menu-action=fullscreen]");
+    if (!button) return;
+    const active = Boolean(document.fullscreenElement);
+    const label = active ? "退出全屏" : "全屏";
+    button.innerHTML = `${active ? FULLSCREEN_EXIT_ICON : FULLSCREEN_ENTER_ICON}<span class="gf-tool-btn-label">${label}</span>`;
+    button.setAttribute("aria-label", label);
+    button.setAttribute("aria-pressed", String(active));
+    button.dataset.state = active ? "fullscreen" : "windowed";
+    button.title = label;
+  };
 
   confirm() {
     if (!this.isInteractive()) return;
@@ -362,6 +392,7 @@ export class Menu {
 
   private render() {
     if (!this.view) return;
+    this.comboboxes?.close(false);
     const track = this.tracks.find((entry) => entry.id === this.selectedId);
     const kart = this.findKart(this.selectedKartId);
     const character = this.findCharacter(this.selectedCharacterId);
@@ -375,18 +406,21 @@ export class Menu {
             <h1 tabindex="-1" data-arrival>练习计时赛</h1>
           </div>`}
         <div class="trial-tools">
-          ${home ? "" : `<select id="trial-speed-channel" data-speed-channel aria-label="速度频道">
-            <option value="cn-s7" ${this.channel === "cn-s7" ? "selected" : ""}>标准速度</option>
-            <option value="cn-s4" ${this.channel === "cn-s4" ? "selected" : ""}>无限</option>
-            <optgroup label="复古设置"><option value="kr-retro-l3" ${this.channel === "kr-retro-l3" ? "selected" : ""}>韩服复古 L3</option></optgroup>
-          </select>`}
-          <button type="button" data-menu-action="mute"></button>
-          <button type="button" data-menu-action="fullscreen">全屏</button>
+          ${home ? "" : renderGfCombobox({
+            id: "trial-speed-channel",
+            ariaLabel: "速度频道",
+            dataAttribute: "data-speed-channel",
+            value: this.channel,
+            options: SPEED_CHANNEL_OPTIONS,
+          })}
+          <button type="button" class="gf-tool-btn" data-menu-action="mute"></button>
+          <button type="button" class="gf-tool-btn" data-menu-action="fullscreen"></button>
         </div>
       </header>
       ${!track ? '<p role="status">没有可用赛道</p>' : home ? this.renderHome(track, kart, character) : this.renderRoom(track, kart, character)}
     </div>`;
     this.setMuted(this.muted);
+    this.syncFullscreen();
     this.showPreview();
   }
 
@@ -505,7 +539,7 @@ export class Menu {
       ${themeButton(FAVORITES, "星标赛道")}${themeButton("", "全部赛道")}${themes.map((entry) => themeButton(entry, entry)).join("")}
     </nav>
     <div class="trial-picker-toolbar">
-      <input data-search type="search" aria-label="搜索全部赛道" placeholder="赛道名称或编号" autofocus>
+      <span class="gf-search-field">${SEARCH_ICON}<input data-search type="search" aria-label="搜索全部赛道" placeholder="赛道名称或编号" autofocus></span>
       <span class="trial-count" data-track-count aria-live="polite"></span>
     </div>
     <div class="trial-track-grid" data-picker-results></div>`;
@@ -559,6 +593,7 @@ export class Menu {
   private closePicker(restoreFocus = true) {
     const picker = this.picker;
     if (!picker) return;
+    this.comboboxes?.close(false);
     if (picker.kind === "equipment") this.inventoryPortraits.hide();
     this.picker = null;
     picker.dialog.close();
@@ -571,6 +606,7 @@ export class Menu {
   }
 
   private renderEquipmentTab(picker: EquipmentPicker) {
+    this.comboboxes?.close(false);
     const isKartTab = picker.tab === "karts";
     const view = picker.views[picker.tab];
     for (const tab of picker.dialog.querySelectorAll<HTMLButtonElement>("[data-equipment-tab]")) {
@@ -578,10 +614,24 @@ export class Menu {
     }
     picker.dialog.querySelector("[data-equipment-catalog]")!.innerHTML = `<div class="trial-picker-toolbar">
       ${isKartTab ? `
-        <select data-kart-grade aria-label="按分级筛选">${filterOptions(this.karts.map((kart) => kart.grade), "分级", "未分级", picker.grade)}</select>
-        <select data-kart-type aria-label="按类型筛选">${filterOptions(this.karts.map((kart) => kart.kartType), "类型", "未分类", picker.type)}</select>` : ""}
-      <input ${isKartTab ? "data-kart-search" : "data-character-search"} type="search" value="${escape(view.query)}"
-        aria-label="${isKartTab ? "搜索车辆" : "搜索车手"}" placeholder="${isKartTab ? "名称 / ID / 分级 / 类型" : "名称 / ID"}" autofocus>
+        ${renderGfCombobox({
+          id: "trial-kart-grade",
+          ariaLabel: "按分级筛选",
+          dataAttribute: "data-kart-grade",
+          value: picker.grade,
+          options: filterOptions(this.karts.map((kart) => kart.grade), "分级", "未分级"),
+          compact: true,
+        })}
+        ${renderGfCombobox({
+          id: "trial-kart-type",
+          ariaLabel: "按类型筛选",
+          dataAttribute: "data-kart-type",
+          value: picker.type,
+          options: filterOptions(this.karts.map((kart) => kart.kartType), "类型", "未分类"),
+          compact: true,
+        })}` : ""}
+      <span class="gf-search-field">${SEARCH_ICON}<input ${isKartTab ? "data-kart-search" : "data-character-search"} type="search" value="${escape(view.query)}"
+        aria-label="${isKartTab ? "搜索车辆" : "搜索车手"}" placeholder="${isKartTab ? "名称 / ID / 分级 / 类型" : "名称 / ID"}" autofocus></span>
       <span class="trial-count" ${isKartTab ? "data-kart-count" : "data-character-count"} aria-live="polite"></span>
     </div>
     <div class="trial-inventory-grid" data-picker-results></div>`;
@@ -803,24 +853,25 @@ export class Menu {
     this.renderPickerPage(picker);
   };
 
-  private onChange = (event: Event) => {
-    const target = event.target;
-    if (!(target instanceof HTMLSelectElement) || !this.isInteractive()) return;
-    if (target.matches("[data-speed-channel]") && isRoomChannel(target.value)) {
-      this.channel = target.value;
+  private onComboboxChange = (trigger: HTMLButtonElement, value: string) => {
+    if (!this.isInteractive()) return;
+    if (trigger.matches("[data-speed-channel]") && isRoomChannel(value)) {
+      this.channel = value;
       saveSetting(CHANNEL_STORAGE_KEY, this.channel);
       this.render();
       this.view?.querySelector<HTMLElement>("[data-speed-channel]")?.focus({ preventScroll: true });
-    } else if (this.picker?.kind === "equipment" && target.matches("[data-kart-grade], [data-kart-type]")) {
-      if (target.matches("[data-kart-grade]")) this.picker.grade = target.value;
-      else this.picker.type = target.value;
+    } else if (this.picker?.kind === "equipment" && trigger.matches("[data-kart-grade], [data-kart-type]")) {
+      if (trigger.matches("[data-kart-grade]")) this.picker.grade = value;
+      else this.picker.type = value;
       this.picker.views.karts.page = 0;
       this.renderPickerPage(this.picker);
+      trigger.focus({ preventScroll: true });
     }
   };
 
   private onKeyDown = (event: KeyboardEvent) => {
     if (!this.isInteractive() || event.defaultPrevented || event.isComposing) return;
+    if (this.comboboxes?.handleKeyDown(event)) return;
     if (event.key === "F5" && (this.picker || this.page === "room") &&
       !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
       event.preventDefault();

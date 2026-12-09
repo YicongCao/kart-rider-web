@@ -39,9 +39,9 @@ const SPEED_SEGMENTS = 19;
 const SPEED_SCALE_KMH = 350;
 const MAX_NITRO_SLOTS = 4;
 const MAP_ANCHORS = [
+  { position: "outer-right", label: "小地图位于外侧右方" },
   { position: "inner-right", label: "小地图位于内侧右方" },
   { position: "inner-left", label: "小地图位于内侧左方" },
-  { position: "outer-right", label: "小地图位于外侧右方" },
 ] as const;
 
 type RaceCallout = keyof typeof RACE_CALLOUTS;
@@ -186,7 +186,7 @@ export class Hud {
           <div class="race-clock"><span>最佳单圈</span><strong data-best-lap></strong></div>
         </div>
 
-        <div class="race-map" data-race-map data-map-anchor="inner-right">
+        <div class="race-map" data-race-map data-map-anchor="outer-right">
           <div class="race-map-window">
             <button type="button" class="race-map-switch" data-hud-action="map" aria-label="移动小地图" aria-keyshortcuts="M" title="移动小地图（M）" disabled>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14m-4-4 4 4-4 4m4 4H3m4-4-4 4 4 4"/></svg>
@@ -607,6 +607,7 @@ export class Hud {
   showFinish() {
     this.clearRaceFeedback();
     this.hideCountdown();
+    this.setMapEnabled(false);
     this.setWrongWay(false);
     this.setGridPreview(false);
     this.query(".hud")?.classList.add("is-finishing");

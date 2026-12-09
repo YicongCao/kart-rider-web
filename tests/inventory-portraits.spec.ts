@@ -243,7 +243,8 @@ test("390px touch selection, filters and cancellation survive a portrait resourc
     await page.route("**/assets/characters/inventory/*.glb", (route) => route.abort());
     const karts = dialog.getByRole("searchbox", { name: "搜索车辆" });
     await karts.fill("cotton6");
-    await dialog.getByRole("combobox", { name: "按分级筛选" }).selectOption("6");
+    await dialog.getByRole("combobox", { name: "按分级筛选" }).tap();
+    await dialog.getByRole("listbox", { name: "按分级筛选" }).locator('[data-option-value="6"]').tap();
     const cotton = card(dialog, "kart", "cotton6");
     expect((await readPortrait(cotton)).painted).toBeGreaterThan(1000);
     await cotton.tap();

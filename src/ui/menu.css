@@ -5,16 +5,25 @@
   font: 14px/1.3 "KartRiderUI", "Microsoft YaHei", sans-serif;
   --caption: url("/assets/ui/gf3044/menu/caption.png");
   --focus: #ffe371;
+  /* Extension tokens for optional art overrides from public/assets/ui/gf3044/polish/manifest.json */
+  --gf-control-border: #1a3558;
+  --gf-control-highlight: rgba(255, 251, 240, 0.78);
+  --gf-control-bg: linear-gradient(180deg, #74c4ff 0%, #3a96f5 46%, #1872dd 52%, #1d7de8 100%);
+  --gf-control-bg-hover: linear-gradient(180deg, #96d4ff 0%, #52a9ff 46%, #2482ec 52%, #298df4 100%);
+  --gf-control-bg-active: linear-gradient(180deg, #2773cc 0%, #175cb6 52%, #1e6bc9 100%);
+  --gf-control-bg-disabled: linear-gradient(180deg, #778798 0%, #59697b 100%);
+  --gf-listbox-bg: linear-gradient(180deg, #f8fbff 0%, #e4eef9 100%);
+  --gf-option-active-bg: linear-gradient(180deg, #56b0ff 0%, #1d79df 52%, #1668cc 100%);
 }
 .trial-menu { display: grid; place-items: safe center; height: 100%; overflow: auto; padding: 8px; background: #526777 url("/assets/ui/lobby/courtyard.webp") center / cover; }
 .trial-menu :is(h1,h2,dl,dd,ul), .trial-picker :is(h2,dl,dd) { margin: 0; }
 .trial-menu :is(h1,h2), .trial-picker h2 { font-size: 15px; }
 .trial-menu h1:focus { outline: none; }
-.trial-menu :is(button,select), .trial-picker :is(button,select,input) { font: inherit; color: inherit; }
+.trial-menu button, .trial-picker :is(button,input) { font: inherit; color: inherit; }
 .trial-menu button, .trial-picker button { cursor: pointer; }
 .trial-menu button:disabled, .trial-picker button:disabled { cursor: default; }
 .trial-menu :focus-visible, .trial-picker :focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.trial-menu button, .trial-tools select, .trial-picker button, .trial-picker select, .trial-picker input {
+.trial-menu button, .trial-picker button {
   border: 1px solid #82939d; border-radius: 3px; background-color: #f2f4f6;
 }
 .trial-picker input { min-width: 0; user-select: text; }
@@ -28,20 +37,280 @@
   border: solid transparent; border-width: 41px 18px 13px;
   border-image: var(--caption) 41 18 13 fill / 41px 18px 13px stretch;
 }
+.trial-menu[data-screen=room] .trial-frame::before,
+.trial-equipment-picker::before {
+  top: -5px;
+}
 .trial-header, .trial-heading, .trial-tools, .trial-picker-header,
 .trial-picker-footer, .trial-picker-actions, .trial-pagination { display: flex; align-items: center; gap: 6px; }
-.trial-header { position: relative; height: 41px; align-items: start; justify-content: space-between; padding: 6px 10px; }
+.trial-header { position: relative; height: 41px; align-items: center; justify-content: space-between; padding: 0 10px; }
 .trial-heading { display: contents; }
 .trial-header h1, .trial-equipment-picker h2 {
-  position: absolute; top: 7px; left: 50%; transform: translateX(-50%); color: #fff;
-  white-space: nowrap; text-shadow: 0 1px 2px #24374b;
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #fff;
+  line-height: 1.2; white-space: nowrap; text-shadow: 0 1px 2px #24374b;
 }
-.trial-back, .trial-tools :is(button,select), .trial-close {
-  min-height: 24px; padding: 1px 6px; font-size: 12px;
+.trial-back, .trial-close {
+  min-width: 26px; min-height: 24px; padding: 1px 6px; font-size: 12px;
+  font-family: var(--bitmap-ui-bold-font, var(--bitmap-ui-font, "KartRiderUI", sans-serif));
 }
-.trial-back, .trial-close { min-width: 26px; }
-.trial-tools { margin-left: auto; }
+.trial-tools { margin-left: auto; z-index: 4; }
+.trial-menu button.gf-tool-btn,
+.trial-menu button.gf-combobox-trigger,
+.trial-picker button.gf-combobox-trigger {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 2px 9px;
+  border: 1px solid var(--gf-control-border);
+  border-radius: 5px;
+  background: var(--gf-control-bg);
+  color: #fff;
+  font-family: var(--bitmap-ui-bold-font, var(--bitmap-ui-font, "KartRiderUI", sans-serif));
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.1;
+  text-shadow: 0 1px 1px rgba(10, 31, 61, 0.72);
+  box-shadow:
+    inset 0 1px 0 var(--gf-control-highlight),
+    inset 0 -1px 0 rgba(12, 39, 82, 0.55),
+    0 1px 2px rgba(9, 22, 39, 0.35);
+  white-space: nowrap;
+}
+.trial-menu button.gf-tool-btn:not(:disabled):hover,
+.trial-menu button.gf-combobox-trigger:not(:disabled):hover,
+.trial-picker button.gf-combobox-trigger:not(:disabled):hover {
+  background: var(--gf-control-bg-hover);
+  border-color: #132a47;
+}
+.trial-menu button.gf-tool-btn:not(:disabled):active,
+.trial-menu button.gf-combobox-trigger:not(:disabled):active,
+.trial-picker button.gf-combobox-trigger:not(:disabled):active,
+.gf-combobox.is-open > button.gf-combobox-trigger {
+  background: var(--gf-control-bg-active);
+  box-shadow:
+    inset 0 1px 2px rgba(8, 28, 58, 0.65),
+    inset 0 -1px 0 rgba(135, 205, 255, 0.45);
+}
+.trial-menu button.gf-tool-btn:disabled,
+.trial-menu button.gf-combobox-trigger:disabled,
+.trial-picker button.gf-combobox-trigger:disabled {
+  background: var(--gf-control-bg-disabled);
+  border-color: #465363;
+  color: #cbd5e1;
+  text-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  opacity: 0.78;
+}
+.trial-menu button.gf-tool-btn:focus-visible,
+.trial-menu button.gf-combobox-trigger:focus-visible,
+.trial-picker button.gf-combobox-trigger:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+  box-shadow:
+    inset 0 1px 0 var(--gf-control-highlight),
+    0 0 0 3px rgba(255, 227, 113, 0.32);
+}
+.trial-menu button.gf-tool-btn[data-state="muted"] {
+  background: linear-gradient(180deg, #ff9966 0%, #df5839 48%, #ba3a22 54%, #c6442a 100%);
+  border-color: #591c12;
+}
+.trial-menu button.gf-tool-btn[data-state="muted"]:not(:disabled):hover {
+  background: linear-gradient(180deg, #ffae82 0%, #ec6a4b 48%, #ca452b 54%, #d64f33 100%);
+}
+.trial-menu button.gf-tool-btn[data-state="fullscreen"] {
+  background: linear-gradient(180deg, #63d8ff 0%, #1c9be8 48%, #1078c7 54%, #1584d6 100%);
+  border-color: #103a61;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 240, 0.9),
+    0 0 0 1px rgba(151, 229, 255, 0.45);
+}
+.gf-tool-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: currentColor;
+  filter: drop-shadow(0 1px 1px rgba(10, 31, 61, 0.6));
+}
+.gf-tool-icon .gf-tool-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gf-combobox {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+}
+.trial-menu button.gf-combobox-trigger,
+.trial-picker button.gf-combobox-trigger {
+  justify-content: space-between;
+  min-width: 102px;
+  padding: 2px 7px 2px 9px;
+  gap: 6px;
+}
+.gf-combobox-compact > button.gf-combobox-trigger {
+  min-width: 82px;
+  min-height: 26px;
+}
+.gf-combobox-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gf-combobox-caret {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 3px;
+  background: rgba(11, 35, 70, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.gf-combobox-caret svg {
+  width: 10px;
+  height: 10px;
+  fill: #fff8e6;
+  transition: transform 110ms ease;
+}
+.gf-combobox.is-open .gf-combobox-caret svg {
+  transform: rotate(180deg);
+}
+.gf-combobox-listbox {
+  position: fixed;
+  z-index: 40;
+  margin: 0;
+  padding: 3px;
+  overflow-y: auto;
+  border: 2px solid var(--gf-control-border);
+  border-radius: 6px;
+  background: var(--gf-listbox-bg);
+  color: #1a2d44;
+  font-family: var(--bitmap-ui-bold-font, var(--bitmap-ui-font, "KartRiderUI", sans-serif));
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.25;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 253, 245, 0.9),
+    0 8px 20px rgba(8, 22, 42, 0.45);
+}
+.gf-combobox-listbox[hidden] {
+  display: none;
+}
+.gf-combobox-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 4px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.gf-combobox-option[aria-selected="true"] {
+  background: #d3e8ff;
+  color: #0f3f7a;
+}
+.gf-combobox-option[data-active="true"],
+.gf-combobox-option:not([aria-disabled="true"]):hover {
+  background: var(--gf-option-active-bg);
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(10, 32, 64, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 252, 240, 0.55);
+}
+.gf-combobox-option[aria-disabled="true"] {
+  color: #8b99aa;
+  cursor: default;
+  background: transparent;
+}
+.gf-combobox-option-check {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+}
+.gf-combobox-option[aria-selected="true"] .gf-combobox-option-check::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1770d8;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+.gf-combobox-option[aria-selected="true"][data-active="true"] .gf-combobox-option-check::before,
+.gf-combobox-option[aria-selected="true"]:hover .gf-combobox-option-check::before {
+  background: #ffe371;
+  box-shadow: 0 0 0 1px rgba(10, 32, 64, 0.45);
+}
+.gf-combobox-separator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 4px 2px;
+  padding-top: 3px;
+  border-top: 1px solid #b4c8de;
+  color: #4f6782;
+  font-size: 11px;
+  pointer-events: none;
+}
+.gf-search-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 0 7px;
+  border: 1px solid var(--gf-control-border);
+  border-radius: 5px;
+  background: linear-gradient(180deg, #e7f0fa 0%, #ffffff 35%, #f6faff 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(19, 44, 77, 0.25),
+    0 1px 0 rgba(255, 252, 240, 0.7);
+  max-width: 100%;
+}
+.gf-search-field:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+  border-color: #1668cc;
+}
+.gf-search-icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  fill: none;
+  stroke: #346297;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.trial-picker .gf-search-field input[type="search"] {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  padding: 2px 0;
+  min-height: 22px;
+  color: #1a2d44;
+  font-family: var(--bitmap-ui-bold-font, var(--bitmap-ui-font, "KartRiderUI", sans-serif));
+  font-size: 12px;
+  box-shadow: none;
+}
+.trial-picker .gf-search-field input[type="search"]::-webkit-search-decoration,
+.trial-picker .gf-search-field input[type="search"]::-webkit-search-cancel-button,
+.trial-picker .gf-search-field input[type="search"]::-webkit-search-results-button,
+.trial-picker .gf-search-field input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
 .trial-menu[data-screen=home] .trial-frame { max-width: 790px; }
+.trial-menu[data-screen=home] .trial-header { align-items: start; padding: 6px 10px; }
 .trial-menu[data-screen=home] .trial-header h1 { position: static; transform: none; }
 .trial-home { display: grid; grid-template-columns: 406fr 378fr; gap: 6px; align-items: start; min-height: 482px; }
 .trial-modes { position: relative; display: flex; align-items: center; flex-direction: column; margin-top: 60px; padding: 8px 0 24px; background: #20303f88; border: 1px solid #ccd6d8; border-radius: 7px; }
@@ -188,10 +457,9 @@
 .trial-picker .trial-themes button:hover { background-image: var(--theme-over); }
 .trial-picker .trial-themes button:active { background-image: var(--theme-press); }
 .trial-picker .trial-themes [data-theme=favorites] { flex-basis: 11.75%; }
-.trial-picker-toolbar { display: flex; gap: 4px; align-items: center; justify-content: flex-end; padding: 4px 8px; min-width: 0; }
-.trial-picker-toolbar :is(input,select) { max-width: 100%; min-height: 26px; padding: 2px 5px; font-size: 12px; }
-.trial-picker-toolbar input { width: 160px; }
-.trial-count, .trial-pagination span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.trial-picker-toolbar { display: flex; gap: 6px; align-items: center; justify-content: flex-end; padding: 4px 8px; min-width: 0; }
+.trial-picker-toolbar .gf-search-field input { width: 150px; }
+.trial-count, .trial-pagination span { white-space: nowrap; font-variant-numeric: tabular-nums; font-family: var(--bitmap-ui-bold-font, var(--bitmap-ui-font, "KartRiderUI", sans-serif)); font-size: 12px; }
 .trial-picker:not(.trial-equipment-picker) .trial-count { color: #f0f6ff; text-shadow: 0 1px 1px #182938; }
 .trial-track-grid { position: relative; overflow-y: auto; scrollbar-gutter: stable; scrollbar-width: thin; height: 100%; min-height: 0; }
 .trial-track-page {
@@ -231,7 +499,7 @@
 .trial-picker-actions .trial-primary { min-width: 85px; color: white; background: #1688c8; }
 .trial-picker-actions .trial-primary:disabled { color: #6a7480; background: #ccc; }
 .trial-equipment-picker { width: min(792px,calc(100vw - 16px)); height: min(595px,calc(100dvh - 16px)); padding: 0 17px 12px; }
-.trial-equipment-picker .trial-picker-header { height: 41px; flex: 0 0 41px; justify-content: flex-end; }
+.trial-equipment-picker .trial-picker-header { position: relative; height: 41px; flex: 0 0 41px; align-items: center; justify-content: flex-end; }
 .trial-equipment-picker .trial-picker-body { flex: 1 1 auto; padding: 5px 0; }
 .trial-equipment-picker .trial-picker-footer { flex: 0 0 44px; }
 .trial-inventory { height: 100%; display: grid; grid-template-columns: 230fr 522fr; gap: 5px; }
@@ -289,8 +557,13 @@
   .trial-resume { padding-top: 30px; }
   .trial-resume .trial-course { display: flex; gap: 8px; align-items: center; }
   .trial-resume .trial-course img { width: 39%; }
-  .trial-tools { gap: 2px; }
-  .trial-tools select { max-width: 66px; }
+  .trial-tools { gap: 4px; }
+  .trial-tools button.gf-combobox-trigger { min-width: 0; max-width: 108px; padding: 2px 5px 2px 7px; font-size: 11px; }
+  .trial-tools button.gf-tool-btn { min-width: 28px; padding: 2px 6px; }
+  .trial-tools .gf-tool-btn-label {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
   .trial-header h1 { position: static; transform: none; margin-right: auto; }
   .trial-room {
     grid-template-columns: 1fr; grid-template-areas: "stage" "actions" "records" "settings";
@@ -314,7 +587,7 @@
   .trial-picker .trial-themes button { flex-basis: 70px; }
   .trial-picker .trial-themes [data-theme=favorites] { flex-basis: 94px; }
   .trial-picker-toolbar { padding-inline: 3px; }
-  .trial-picker-toolbar input { width: 130px; font-size: 16px; }
+  .trial-picker-toolbar .gf-search-field input { width: 120px; font-size: 16px; }
   .trial-track-page { height: auto; min-height: 100%; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: none; grid-auto-rows: 123px; gap: 3px; }
   .trial-equipment-picker { padding: 0 8px 8px; height: min(720px,calc(100dvh - 16px)); }
   .trial-inventory { grid-template-columns: minmax(0,1fr); height: auto; gap: 3px; }
@@ -343,7 +616,7 @@
     inset: min(51px,max(4px,calc(100dvh - 470px))) 0 auto; margin: 0 auto;
   }
   .trial-menu[data-screen=room] .trial-back {
-    position: absolute; right: 9px; top: 8px; min-width: 17px; min-height: 16px; height: 16px;
+    position: absolute; right: 9px; top: 50%; transform: translateY(-50%); min-width: 17px; min-height: 16px; height: 16px;
     padding: 0; border-color: #2f465a; color: white; background-color: #bd4545; line-height: 12px;
   }
   .trial-menu[data-screen=room] .trial-tools { position: fixed; right: 8px; top: 5px; }
@@ -353,6 +626,25 @@
 :root:is([data-bitmap-ui-font], [data-bitmap-ui-bold-font]) .practice-record-values :is(dt,dd),
 :root:is([data-bitmap-ui-font], [data-bitmap-ui-bold-font]) .practice-objectives {
   font-family: var(--bitmap-ui-bold-font, var(--bitmap-ui-font)); font-weight: 700; font-size: 12px; text-rendering: geometricPrecision;
+}
+:root:is([data-bitmap-ui-font], [data-bitmap-ui-bold-font]) :is(
+  .trial-preview-status,
+  .trial-stage .trial-equipment-names,
+  .practice-record-values h2,
+  .trial-settings h2,
+  .practice-setting,
+  .trial-picker .trial-themes button,
+  .trial-track-option strong,
+  .track-difficulty,
+  .trial-pagination,
+  .trial-item strong,
+  .gf-tool-btn,
+  .gf-combobox-trigger,
+  .gf-combobox-listbox,
+  .gf-search-field input
+) {
+  font-family: var(--bitmap-ui-bold-font, var(--bitmap-ui-font));
+  text-rendering: geometricPrecision;
 }
 @media (max-width: 700px) {
   :root:is([data-bitmap-ui-font], [data-bitmap-ui-bold-font]) .practice-objectives { font-size: 9px; }
