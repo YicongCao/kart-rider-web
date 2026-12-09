@@ -135,7 +135,7 @@ for (const width of [1024, 390]) {
         const toggle = page.getByRole("button", { name: "移动小地图" });
         await expect(toggle).toBeInViewport();
         await toggle.tap();
-        await expect(page.locator("[data-race-map]")).toHaveAttribute("data-map-anchor", "inner-left");
+        await expect(page.locator("[data-race-map]")).toHaveAttribute("data-map-anchor", "inner-right");
       }
     } finally {
       await page.close();

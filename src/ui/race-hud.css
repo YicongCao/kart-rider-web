@@ -91,7 +91,7 @@
   left: max(15px, calc(30 * var(--native-unit)));
   color: white;
   text-shadow: 1px 1px 1px black;
-  font: 12px/1.1 "KartRiderUI", sans-serif;
+  font: 700 12px/1.1 var(--bitmap-ui-bold-font, var(--bitmap-ui-font, "KartRiderUI", sans-serif));
 }
 .race-item-tip small { display: none; }
 .race-standing, .race-score { font-size: var(--native-unit); }
@@ -268,7 +268,7 @@
 .race-map-stats dd:first-of-type::after { content: " /"; }
 
 :root[data-bitmap-ui-font] .race-driver > span,
-:root:is([data-bitmap-ui-font], [data-bitmap-ui-bold-font]) .race-map-stats {
+:root:is([data-bitmap-ui-font], [data-bitmap-ui-bold-font]) :is(.race-map-stats, .race-item-tip, .grid-card > strong, .grid-difficulty b, .finish-skip) {
   text-rendering: geometricPrecision;
 }
 
@@ -287,6 +287,7 @@
 .grid-card > strong {
   display: block;
   padding: 6px 8px;
+  font-family: var(--bitmap-ui-bold-font, var(--bitmap-ui-font, "KartRiderUI", sans-serif));
   font-size: max(11px, 15em);
 }
 .grid-card img { display: block; width: 100%; aspect-ratio: 352/200; object-fit: cover; }
@@ -301,7 +302,10 @@
   border-radius: 3px;
   background: var(--hud-panel);
 }
-.grid-difficulty b { font-size: 10px; }
+.grid-difficulty b {
+  font-family: var(--bitmap-ui-bold-font, var(--bitmap-ui-font, "KartRiderUI", sans-serif));
+  font-size: 10px;
+}
 .grid-difficulty span { display: flex; gap: 2px; }
 .grid-difficulty i { width: max(4px, 7em); height: max(4px, 7em); background: #536679; }
 .grid-difficulty i.filled { background: var(--hud-amber); }
@@ -369,8 +373,7 @@
 }
 .race-tacho-plate {
   position: absolute; inset: 0;
-  background: url("/assets/ui/gf3044/hud/tacho.png") 3em 36em / 146em 32em no-repeat,
-              url("/assets/ui/gf3044/hud/bgp_01.png") 45em 68em / 99em 16em no-repeat;
+  background: url("/assets/ui/gf3044/hud/tacho.png") 3em 36em / 146em 32em no-repeat;
 }
 .race-speed, .race-speed-scale { position: absolute; display: flex; }
 .race-speed {
@@ -701,7 +704,7 @@
   border-radius: 4px;
   background: rgba(16, 30, 48, 0.88);
   color: #f2f8ff;
-  font: 700 13px/1 "KartRiderUI", sans-serif;
+  font: 700 12px/1 var(--bitmap-ui-bold-font, var(--bitmap-ui-font, "KartRiderUI", sans-serif));
   letter-spacing: 0.04em;
   pointer-events: auto;
   transition: background-color 120ms ease, border-color 120ms ease;

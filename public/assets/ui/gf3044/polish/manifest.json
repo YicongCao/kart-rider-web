@@ -1,0 +1,798 @@
+{
+  "client": "GF3044 CN",
+  "scope": "practice-room combobox, native button, dropdown and scroll chrome plus start lamp textures",
+  "generatedBy": "scripts/gf3044/export_ui.py --polish",
+  "frameDefinition": "work/gf3044-ui/controls/gui/monocoque/frame.xml",
+  "frameTexture": {
+    "archive": "gui_00000.rho5",
+    "entry": "gui/monocoque/frame01.png",
+    "width": 256,
+    "height": 256,
+    "sha256": "8617846920f4bedda82d9b13d6d9ca7a4c09286e9e1123e518774f5dddaba67a"
+  },
+  "exports": [
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        79,
+        161,
+        93,
+        190
+      ],
+      "output": "button-normal.png",
+      "bytes": 3325,
+      "width": 14,
+      "height": 29,
+      "sha256": "6a161d0746880a84ba5317a1274bb556328dec6bd24a3e6419cc754eab12a47e",
+      "purpose": "TextButton/DefaultStaticButton 普通态九宫格按钮外框",
+      "slice": {
+        "caption": [
+          0,
+          0,
+          14,
+          6
+        ],
+        "left": [
+          0,
+          6,
+          6,
+          22
+        ],
+        "right": [
+          8,
+          6,
+          14,
+          22
+        ],
+        "client": [
+          6,
+          6,
+          8,
+          22
+        ],
+        "bottom": [
+          0,
+          22,
+          14,
+          29
+        ]
+      }
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        93,
+        161,
+        107,
+        190
+      ],
+      "output": "button-hover.png",
+      "bytes": 3307,
+      "width": 14,
+      "height": 29,
+      "sha256": "63877b76b937756f0e34d88f44b70f1811e71ba804ca3b7e2f49fee92b31a47e",
+      "purpose": "TextButton/DefaultStaticButton MouseOn 态九宫格按钮外框",
+      "slice": {
+        "caption": [
+          0,
+          0,
+          14,
+          6
+        ],
+        "left": [
+          0,
+          6,
+          6,
+          22
+        ],
+        "right": [
+          8,
+          6,
+          14,
+          22
+        ],
+        "client": [
+          6,
+          6,
+          8,
+          22
+        ],
+        "bottom": [
+          0,
+          22,
+          14,
+          29
+        ]
+      }
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        107,
+        161,
+        121,
+        190
+      ],
+      "output": "button-active.png",
+      "bytes": 3271,
+      "width": 14,
+      "height": 29,
+      "sha256": "a4afd9fd6ce582964696bf10e6c7dfbf0cdb5cf2710e53ed7ea0399dff029f39",
+      "purpose": "TextButton/DefaultStaticButton Clicked 态九宫格按钮外框",
+      "slice": {
+        "caption": [
+          0,
+          0,
+          14,
+          6
+        ],
+        "left": [
+          0,
+          6,
+          6,
+          22
+        ],
+        "right": [
+          8,
+          6,
+          14,
+          22
+        ],
+        "client": [
+          6,
+          6,
+          8,
+          22
+        ],
+        "bottom": [
+          0,
+          22,
+          14,
+          29
+        ]
+      }
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        121,
+        161,
+        135,
+        190
+      ],
+      "output": "button-disabled.png",
+      "bytes": 3301,
+      "width": 14,
+      "height": 29,
+      "sha256": "bcaa9057f7631342de3c2c016acd569532a66f55f266f5c2f80866bb952d7a7d",
+      "purpose": "TextButton/DefaultStaticButton Disabled 态九宫格按钮外框",
+      "slice": {
+        "caption": [
+          0,
+          0,
+          14,
+          6
+        ],
+        "left": [
+          0,
+          6,
+          6,
+          22
+        ],
+        "right": [
+          8,
+          6,
+          14,
+          22
+        ],
+        "client": [
+          6,
+          6,
+          8,
+          22
+        ],
+        "bottom": [
+          0,
+          22,
+          14,
+          29
+        ]
+      }
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        151,
+        50,
+        162,
+        61
+      ],
+      "output": "combobox.png",
+      "bytes": 2995,
+      "width": 11,
+      "height": 11,
+      "sha256": "4e1726a1ac03d75c5b3c105a0fe24a75a268f7d9810e7201f2c4723003e170fd",
+      "purpose": "ComboBox 九宫格面板；原包 Normal 与 Disabled 使用同一 UV 区域",
+      "slice": {
+        "caption": [
+          0,
+          0,
+          11,
+          5
+        ],
+        "left": [
+          0,
+          5,
+          5,
+          6
+        ],
+        "right": [
+          6,
+          5,
+          11,
+          6
+        ],
+        "client": [
+          5,
+          5,
+          6,
+          6
+        ],
+        "bottom": [
+          0,
+          6,
+          11,
+          11
+        ]
+      }
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        37,
+        102,
+        54,
+        120
+      ],
+      "output": "combo-list.png",
+      "bytes": 3274,
+      "width": 17,
+      "height": 18,
+      "sha256": "d6dfa024642681358fde2528d6e92c933f499f3fd1cffd05179d3f979ecca965",
+      "purpose": "ComboList 下拉列表面板九宫格；原包 Normal 与 Disabled 使用同一 UV 区域",
+      "slice": {
+        "caption": [
+          0,
+          0,
+          17,
+          8
+        ],
+        "left": [
+          0,
+          8,
+          8,
+          9
+        ],
+        "right": [
+          9,
+          8,
+          17,
+          9
+        ],
+        "client": [
+          8,
+          8,
+          9,
+          9
+        ],
+        "bottom": [
+          0,
+          9,
+          17,
+          18
+        ]
+      }
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        61,
+        0,
+        81,
+        20
+      ],
+      "output": "combo-inner-dropdown-normal.png",
+      "bytes": 2887,
+      "width": 20,
+      "height": 20,
+      "sha256": "a0f9ad9041b8485e62d690c1e23fb2951044abe13c80b949d0502c07546af94f",
+      "purpose": "ComboInnerDropDownButton 普通态（含下拉箭头）",
+      "slice": {
+        "caption": [
+          0,
+          0,
+          20,
+          5
+        ],
+        "left": [
+          0,
+          5,
+          5,
+          15
+        ],
+        "right": [
+          15,
+          5,
+          20,
+          15
+        ],
+        "client": [
+          5,
+          5,
+          15,
+          15
+        ],
+        "bottom": [
+          0,
+          15,
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        81,
+        0,
+        101,
+        20
+      ],
+      "output": "combo-inner-dropdown-hover.png",
+      "bytes": 2956,
+      "width": 20,
+      "height": 20,
+      "sha256": "2c307a3c470f018534e2ed0cd9acd00a02ee12321c6ba7144eef0f7bd9b38ea8",
+      "purpose": "ComboInnerDropDownButton MouseOn 态（含下拉箭头）",
+      "slice": {
+        "caption": [
+          0,
+          0,
+          20,
+          5
+        ],
+        "left": [
+          0,
+          5,
+          5,
+          15
+        ],
+        "right": [
+          15,
+          5,
+          20,
+          15
+        ],
+        "client": [
+          5,
+          5,
+          15,
+          15
+        ],
+        "bottom": [
+          0,
+          15,
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        101,
+        0,
+        121,
+        20
+      ],
+      "output": "combo-inner-dropdown-active.png",
+      "bytes": 2961,
+      "width": 20,
+      "height": 20,
+      "sha256": "799139c1087a4dd496be075331d446b5787fecbb570145a03219156db84c7c49",
+      "purpose": "ComboInnerDropDownButton Clicked 态（含下拉箭头）",
+      "slice": {
+        "caption": [
+          0,
+          0,
+          20,
+          5
+        ],
+        "left": [
+          0,
+          5,
+          5,
+          15
+        ],
+        "right": [
+          15,
+          5,
+          20,
+          15
+        ],
+        "client": [
+          5,
+          5,
+          15,
+          15
+        ],
+        "bottom": [
+          0,
+          15,
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        121,
+        0,
+        141,
+        20
+      ],
+      "output": "combo-inner-dropdown-disabled.png",
+      "bytes": 2859,
+      "width": 20,
+      "height": 20,
+      "sha256": "9b67cce260948c3f5648854da5f6d3d95b9a360fcdb88f69390b7b50dbc77b77",
+      "purpose": "ComboInnerDropDownButton Disabled 态（含下拉箭头）",
+      "slice": {
+        "caption": [
+          0,
+          0,
+          20,
+          5
+        ],
+        "left": [
+          0,
+          5,
+          5,
+          15
+        ],
+        "right": [
+          15,
+          5,
+          20,
+          15
+        ],
+        "client": [
+          5,
+          5,
+          15,
+          15
+        ],
+        "bottom": [
+          0,
+          15,
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        26,
+        52,
+        37,
+        63
+      ],
+      "output": "combo-select-button-hover.png",
+      "bytes": 2762,
+      "width": 11,
+      "height": 11,
+      "sha256": "c42e14b8187dbb1aa8d3db60ab00de0078b773446a0a59f2bb0e1c04e3c50c41",
+      "purpose": "ComboSelectButton/SelectBtn 的 MouseOn 与 Clicked 共用视觉；原包 Normal 态为 transFill 0 0 1 1（不绘制）",
+      "slice": {
+        "caption": [
+          0,
+          0,
+          11,
+          4
+        ],
+        "left": [
+          0,
+          4,
+          5,
+          6
+        ],
+        "right": [
+          6,
+          4,
+          11,
+          6
+        ],
+        "client": [
+          5,
+          4,
+          6,
+          6
+        ],
+        "bottom": [
+          0,
+          6,
+          11,
+          11
+        ]
+      }
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        168,
+        232,
+        179,
+        255
+      ],
+      "output": "combo-select-button2-normal.png",
+      "bytes": 3100,
+      "width": 11,
+      "height": 23,
+      "sha256": "18aa996d4b355a0e0afdafe43efa7dca4ba123150bef0198cdc8d687036bf57b",
+      "purpose": "ComboSelectButton2 普通/MouseOn 态九宫格按钮",
+      "slice": {
+        "caption": [
+          0,
+          0,
+          11,
+          11
+        ],
+        "left": [
+          0,
+          11,
+          5,
+          12
+        ],
+        "right": [
+          6,
+          11,
+          11,
+          12
+        ],
+        "client": [
+          5,
+          11,
+          6,
+          12
+        ],
+        "bottom": [
+          0,
+          12,
+          11,
+          23
+        ]
+      }
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        179,
+        232,
+        190,
+        255
+      ],
+      "output": "combo-select-button2-active.png",
+      "bytes": 3154,
+      "width": 11,
+      "height": 23,
+      "sha256": "0fcba1a4436a88b4e5721c56fe4ef22cd0e97e95568cca1749f152d2cfb6596d",
+      "purpose": "ComboSelectButton2 Clicked 态九宫格按钮；Disabled 态复用同一 UV 区域",
+      "slice": {
+        "caption": [
+          0,
+          0,
+          11,
+          11
+        ],
+        "left": [
+          0,
+          11,
+          5,
+          12
+        ],
+        "right": [
+          6,
+          11,
+          11,
+          12
+        ],
+        "client": [
+          5,
+          11,
+          6,
+          12
+        ],
+        "bottom": [
+          0,
+          12,
+          11,
+          23
+        ]
+      }
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        9,
+        21,
+        22,
+        34
+      ],
+      "output": "scroll-up-normal.png",
+      "bytes": 3160,
+      "width": 13,
+      "height": 13,
+      "sha256": "d3a77f3dad1eb8a6bedc0593b10ecd224fb53c268ca83293377f9eaaea2f143b",
+      "purpose": "UpButton 普通态箭头（frame.xml 中 Disabled 拼写为 Diabled，仍取第四段 UV）"
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        22,
+        21,
+        35,
+        34
+      ],
+      "output": "scroll-up-hover.png",
+      "bytes": 3157,
+      "width": 13,
+      "height": 13,
+      "sha256": "a1b2d814ecf1b4b284664ef44e8e6bfeed3ff52b069b98b52ffffd3906d833e1",
+      "purpose": "UpButton MouseOn 态箭头"
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        35,
+        21,
+        48,
+        34
+      ],
+      "output": "scroll-up-active.png",
+      "bytes": 3158,
+      "width": 13,
+      "height": 13,
+      "sha256": "eea3853e16b3b8cdfba2d37c6fd24225664827eae5ef34ee3ad3841eae907682",
+      "purpose": "UpButton Clicked 态箭头"
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        48,
+        21,
+        61,
+        34
+      ],
+      "output": "scroll-up-disabled.png",
+      "bytes": 3145,
+      "width": 13,
+      "height": 13,
+      "sha256": "d23be4c69cd7e0a2977dd86a0348c40ce8da3d37be5ff5f06e3edb2454516dcf",
+      "purpose": "UpButton Disabled 态箭头"
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        9,
+        8,
+        22,
+        21
+      ],
+      "output": "scroll-down-normal.png",
+      "bytes": 3173,
+      "width": 13,
+      "height": 13,
+      "sha256": "d73e2d187c125718d4cef320413b55aadf243d72b73974374ffe586d38f2fa46",
+      "purpose": "DownButton 普通态箭头"
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        22,
+        8,
+        35,
+        21
+      ],
+      "output": "scroll-down-hover.png",
+      "bytes": 3159,
+      "width": 13,
+      "height": 13,
+      "sha256": "e727cc28f3f8839d69ce68dbf5da9059a0229498a2b2b0d32496e206d27a69b2",
+      "purpose": "DownButton MouseOn 态箭头"
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        35,
+        8,
+        48,
+        21
+      ],
+      "output": "scroll-down-active.png",
+      "bytes": 3177,
+      "width": 13,
+      "height": 13,
+      "sha256": "a0c1a6d29d7612ba656b0a70e3d1f1f9bba9c810388ed241c74dcc52cb63ca3c",
+      "purpose": "DownButton Clicked 态箭头"
+    },
+    {
+      "archive": "gui_00000.rho5",
+      "entry": "gui/monocoque/frame01.png",
+      "crop": [
+        48,
+        8,
+        61,
+        21
+      ],
+      "output": "scroll-down-disabled.png",
+      "bytes": 3145,
+      "width": 13,
+      "height": 13,
+      "sha256": "fffc5cae42e564130ca1d2fe34ad6c22f19601e3112b6a2bac1c17bd36e13eee",
+      "purpose": "DownButton Disabled 态箭头"
+    },
+    {
+      "archive": "effect.rho",
+      "entry": "lampFlare/default/front.png",
+      "output": "lamp/front.png",
+      "bytes": 6993,
+      "width": 64,
+      "height": 64,
+      "sha256": "2b7b03bb162038adea8b81bafe7f10fbb96b5d2315971cf309445ba924dabf30",
+      "purpose": "起步车灯光晕正面贴图，原包整图字节直出"
+    },
+    {
+      "archive": "effect.rho",
+      "entry": "lampFlare/default/back.png",
+      "output": "lamp/back.png",
+      "bytes": 4467,
+      "width": 64,
+      "height": 64,
+      "sha256": "82bb010ad9b021c7c3974e705fac31cea6d4ff648982381e854c0fdff8b8ddb2",
+      "purpose": "起步车灯光晕背面贴图，原包整图字节直出"
+    },
+    {
+      "archive": "effect.rho",
+      "entry": "tailLamp/tailLamp0.png",
+      "output": "lamp/tail-lamp-0.png",
+      "bytes": 4254,
+      "width": 64,
+      "height": 64,
+      "sha256": "0c50e1d44d1c62fdcde42952a32d8ba85441033186c74b68580aaec859003673",
+      "purpose": "起步车尾灯贴图，原包整图字节直出"
+    }
+  ],
+  "reused": []
+}

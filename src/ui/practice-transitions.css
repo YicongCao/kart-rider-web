@@ -16,7 +16,8 @@
   display: grid;
   justify-items: center;
   color: white;
-  font: 13px/1.4 Arial, "Microsoft YaHei", sans-serif;
+  font: 700 12px/1.3 var(--bitmap-ui-bold-font, var(--bitmap-ui-font, "KartRiderUI", sans-serif));
+  text-rendering: geometricPrecision;
 }
 
 .practice-launch-progress,
@@ -88,7 +89,8 @@
   overflow: visible;
   background: transparent;
   color: #201d1c;
-  font: 12px/1.2 SimSun, "Songti SC", serif;
+  font: 700 12px/1.2 var(--bitmap-ui-bold-font, var(--bitmap-ui-font, "KartRiderUI", sans-serif));
+  text-rendering: geometricPrecision;
   pointer-events: auto;
 }
 

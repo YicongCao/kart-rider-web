@@ -138,7 +138,10 @@ for (const viewport of [{ width: 1024, height: 768 }, { width: 390, height: 844 
       const room = page.locator('[data-screen="room"]');
       const kartId = touch ? "cotton6" : "shefferV1";
       const speedChannel = touch ? "kr-retro-l3" : "cn-s7";
-      if (touch) await room.getByLabel("速度频道").selectOption(speedChannel);
+      if (touch) {
+        await room.getByRole("combobox", { name: "速度频道" }).tap();
+        await page.getByRole("listbox", { name: "速度频道" }).locator(`[data-option-value="${speedChannel}"]`).tap();
+      }
       await room.locator('[data-menu-action="karts"]').first().click();
       await page.locator("[data-kart-search]").fill(kartId);
       await page.locator(`[data-kart-id="${kartId}"]`).click();
@@ -165,13 +168,13 @@ for (const viewport of [{ width: 1024, height: 768 }, { width: 390, height: 844 
       await pauseGame();
       await expect(dialog).toBeVisible();
       await expect(resume).toBeFocused();
-      await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
+      await expect(map).toHaveAttribute("data-map-anchor", "outer-right");
       await expect(mute).toHaveAttribute("aria-label", "静音");
       await page.keyboard.press("m");
-      await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
+      await expect(map).toHaveAttribute("data-map-anchor", "outer-right");
       await expect(mute).toHaveAttribute("aria-label", "静音");
       await page.keyboard.press("Alt+m");
-      await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
+      await expect(map).toHaveAttribute("data-map-anchor", "outer-right");
       await expect(mute).toHaveAttribute("aria-label", "开启声音");
       await page.keyboard.press("F5");
       await expect(dialog).toBeVisible();
@@ -206,15 +209,15 @@ for (const viewport of [{ width: 1024, height: 768 }, { width: 390, height: 844 
       await expect(mapToggle).toHaveAttribute("aria-keyshortcuts", "M");
       await expect(mute).toHaveAttribute("aria-keyshortcuts", "Alt+M");
       await page.keyboard.press("Shift+m");
-      await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
+      await expect(map).toHaveAttribute("data-map-anchor", "outer-right");
       await map.evaluate(element => element.setAttribute("inert", ""));
       await page.keyboard.press("m");
-      await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
+      await expect(map).toHaveAttribute("data-map-anchor", "outer-right");
       await map.evaluate(element => element.removeAttribute("inert"));
       await page.keyboard.down("m");
       await page.keyboard.down("m");
       await page.keyboard.up("m");
-      await expect(map).toHaveAttribute("data-map-anchor", "inner-left");
+      await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
       await expect(mute).toHaveAccessibleName("开启声音");
       if (touch) {
         await mapToggle.tap();
@@ -223,7 +226,7 @@ for (const viewport of [{ width: 1024, height: 768 }, { width: 390, height: 844 
         await mapToggle.click();
         await mute.click();
       }
-      await expect(map).toHaveAttribute("data-map-anchor", "outer-right");
+      await expect(map).toHaveAttribute("data-map-anchor", "inner-left");
       await expect(mute).toHaveAccessibleName("静音");
 
       await pauseGame();
@@ -239,7 +242,7 @@ for (const viewport of [{ width: 1024, height: 768 }, { width: 390, height: 844 
       await expect(mapToggle).toBeDisabled();
       await page.keyboard.press("F5");
       await page.keyboard.press("m");
-      await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
+      await expect(map).toHaveAttribute("data-map-anchor", "outer-right");
       await expect(mute).toHaveAttribute("aria-label", "静音");
       expect(await page.evaluate(() => (window as any).kartGame.snapshot())).toMatchObject({
         track: paused.track, kart: kartId, speedChannel, time: 0, lap: 0, totalLaps: 2,
@@ -255,7 +258,7 @@ for (const viewport of [{ width: 1024, height: 768 }, { width: 390, height: 844 
       await expect(dialog).toBeHidden();
       await expect(menu).toHaveJSProperty("inert", false);
       await page.keyboard.press("m");
-      await expect(map).toHaveAttribute("data-map-anchor", "inner-right");
+      await expect(map).toHaveAttribute("data-map-anchor", "outer-right");
       await expect(mute).toHaveAttribute("aria-label", "静音");
       await page.keyboard.press("F5");
       await waitForPhase(page, "countdown");
