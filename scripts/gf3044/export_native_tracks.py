@@ -50,9 +50,9 @@ def native_row(track_id, config, locale):
 
 
 def embed_collision(track_id, source, course):
-    from export_collision import EXCEPTIONS_PATH, build_course
+    from export_collision import EXCEPTIONS_PATH, NATIVE_EXCEPTIONS_PATH, build_course
 
-    exceptions = load(EXCEPTIONS_PATH).get(track_id, [])
+    exceptions = [*load(EXCEPTIONS_PATH).get(track_id, []), *load(NATIVE_EXCEPTIONS_PATH).get(track_id, [])]
     stats = dict(roadParts=0, roadTriangles=0, movables=Counter())
     meshes = build_course(track_id, source, course, exceptions, stats, source_format='rho5')
     if not meshes:
