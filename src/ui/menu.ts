@@ -416,7 +416,7 @@ export class Menu {
         <button type="button" class="p-course" data-menu-action="tracks">
           <img src="/assets/${track.card}" alt=""><strong>${trackName(track)}</strong>
         </button>
-        <div class="p-spec">
+        <div class="p-spec p-room-records">
           <h2>目前记录</h2>
           <dl>
             ${row("最高纪录", formatTime(record?.bestTime ?? null))}

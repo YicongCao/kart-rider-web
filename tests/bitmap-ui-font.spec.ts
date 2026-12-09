@@ -1,0 +1,146 @@
+import { existsSync, mkdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { chromium, type Browser, type Page } from "playwright";
+import { expect, test } from "playwright/test";
+import { createServer, type ViteDevServer } from "vite";
+
+const fixture = resolve("tests/fixtures/ui-bitmap-sample.woff2");
+const fontFiles = ["ui-bitmap-12.woff2", "ui-bitmap-12-bold.woff2"];
+const driver = ".race-driver > span";
+const record = ".p-room-records dd";
+const hitCount = "[data-hit-count]";
+
+let server: ViteDevServer;
+let browser: Browser;
+let url: string;
+
+test.beforeAll(async () => {
+  server = await createServer({ logLevel: "silent", server: { host: "127.0.0.1", port: 0, hmr: false } });
+  await server.listen();
+  url = server.resolvedUrls!.local[0];
+  const executablePath = [
+    process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium",
+  ].find((path) => path && existsSync(path));
+  browser = await chromium.launch({ executablePath, args: ["--ignore-gpu-blocklist"] });
+});
+
+test.afterAll(async () => {
+  test.setTimeout(60_000);
+  await browser?.close();
+  server?.httpServer?.closeAllConnections();
+  await server?.close();
+});
+
+async function openRoom(page: Page, touch = false) {
+  await page.addInitScript(() => {
+    localStorage.setItem("kart-rider-remake.menu-track.v1", "village");
+    localStorage.setItem("kart-rider-remake.menu-kart.v1", "cotton6");
+    localStorage.setItem("kart-rider-remake.records.v2", JSON.stringify({
+      "2/village": { bestTime: 106410, bestLap: 40520, runs: 3 },
+    }));
+  });
+  await page.goto(url);
+  const opener = page.locator('[data-menu-action="room"]').first();
+  if (touch) await opener.tap();
+  else await opener.click();
+  await expect(page.locator(record).first()).toHaveText("01:46.410");
+}
+
+async function configureFont(page: Page, state: "loaded" | "bad-file" | "absent") {
+  await page.route("**/local-assets/race-assets.json", (route) => route.fulfill({
+    json: state === "absent" ? [] : fontFiles,
+  }));
+  await page.route("**/local-assets/*.woff2", (route) => state === "loaded"
+    ? route.fulfill({ path: fixture, contentType: "font/woff2" })
+    : route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html>" }));
+}
+
+async function saveShot(page: Page, name: string) {
+  const output = process.env.UI_BITMAP_SCREENSHOT_DIR;
+  if (!output) return;
+  mkdirSync(output, { recursive: true });
+  await page.screenshot({ path: join(output, `${name}.png`) });
+}
+
+for (const width of [1024, 390]) {
+  test(`room and live HUD render the supplied bitmap face at ${width}px`, async () => {
+    test.setTimeout(90_000);
+    const mobile = width === 390;
+    const page = await browser.newPage({
+      viewport: { width, height: mobile ? 844 : 768 },
+      isMobile: mobile,
+      hasTouch: mobile,
+    });
+    const inspect = await page.context().newCDPSession(page);
+    try {
+      await configureFont(page, "loaded");
+      await openRoom(page, mobile);
+      await expect(page.locator("html")).toHaveAttribute("data-bitmap-ui-font", "");
+      await expect(page.locator("html")).toHaveAttribute("data-bitmap-ui-bold-font", "");
+      await inspect.send("DOM.enable");
+      await inspect.send("CSS.enable");
+      const { root } = await inspect.send("DOM.getDocument");
+      const paintedFonts = async (selector: string) => {
+        const { nodeId } = await inspect.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+        const { fonts } = await inspect.send("CSS.getPlatformFontsForNode", { nodeId });
+        return fonts.map((font) => font.familyName);
+      };
+
+      await expect(page.locator(record).first()).toHaveCSS("font-family", /BitmapUi12Bold/);
+      await expect(page.locator(record).first()).toHaveCSS("font-size", "12px");
+      expect(await paintedFonts(record)).toEqual(["Bitmap UI"]);
+      await saveShot(page, `room-${width}`);
+
+      if (mobile) await page.locator('[data-menu-action="start"]').tap();
+      else await page.keyboard.press("F5");
+      await page.waitForFunction(() => {
+        const state = (window as any).kartGame?.snapshot();
+        return state?.phase === "racing" && state.time > 1.35;
+      });
+      await expect(page.locator(driver)).toHaveText("车手");
+      expect(await paintedFonts(driver)).toEqual(["Bitmap UI"]);
+      await expect(page.locator("[data-hit-count]")).toHaveText("0 次");
+      await expect(page.locator("[data-race-stats]")).toHaveCSS("font-family", /BitmapUi12Bold/);
+      await expect(page.locator(driver)).toHaveCSS("font-size", mobile ? "10px" : "12px");
+      await page.evaluate(() => document.fonts.ready);
+      const counterFonts = await paintedFonts(hitCount);
+      expect(counterFonts).toContain("Bitmap UI");
+      expect(counterFonts.some((family) => family !== "Bitmap UI")).toBe(true);
+      await saveShot(page, `race-${width}`);
+
+      if (mobile) {
+        const toggle = page.getByRole("button", { name: "移动小地图" });
+        await expect(toggle).toBeInViewport();
+        await toggle.tap();
+        await expect(page.locator("[data-race-map]")).toHaveAttribute("data-map-anchor", "inner-left");
+      }
+    } finally {
+      await page.close();
+    }
+  });
+}
+
+test("missing or invalid font files keep the original HTML text visible", async () => {
+  for (const state of ["absent", "bad-file"] as const) {
+    const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+    const fontRequests = new Set<string>();
+    page.on("response", (response) => {
+      if (response.url().endsWith(".woff2")) fontRequests.add(new URL(response.url()).pathname);
+    });
+    try {
+      await configureFont(page, state);
+      await openRoom(page);
+      if (state === "bad-file") await expect.poll(() => fontRequests.size).toBe(2);
+      else expect(fontRequests.size).toBe(0);
+      await expect(page.locator(record).first()).toBeVisible();
+      await expect(page.locator(record).first()).not.toHaveCSS("font-family", /BitmapUi12/);
+      await expect(page.locator("html")).not.toHaveAttribute("data-bitmap-ui-font", "");
+      await expect(page.locator("html")).not.toHaveAttribute("data-bitmap-ui-bold-font", "");
+    } finally {
+      await page.close();
+    }
+  }
+});

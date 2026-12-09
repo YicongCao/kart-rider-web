@@ -131,7 +131,12 @@
               #c51b09;
 }
 .race-driver i::before { display: block; content: ""; margin: 3em auto; width: 13em; height: 17em; background: url("/assets/ui/gf3044/hud/digit_rank_basic.png") -13em 0 / 143em 17em; }
-.race-driver > span { margin-left: 4.1em; color: #fff; text-shadow: 1px 1px #161820; font: 700 max(10px, calc(12 * var(--native-unit)))/1 "KartRiderUI", sans-serif; }
+.race-driver > span {
+  margin-left: 4.1em;
+  color: #fff;
+  text-shadow: 1px 1px #161820;
+  font: 700 max(10px, calc(12 * var(--native-unit)))/1 var(--bitmap-ui-font, "KartRiderUI", sans-serif);
+}
 .race-score {
   top: max(20em, env(safe-area-inset-top)); right: env(safe-area-inset-right, 0px);
   width: 218em; height: 115em;
@@ -253,12 +258,18 @@
 .race-map-stats {
   display: flex; justify-content: center; align-items: center;
   gap: .2em; width: 100%; aspect-ratio: 180 / 28; margin: 3px 0 0; padding: 0;
-  color: #fff; font: 700 max(10px, calc(12 * var(--native-unit)))/1 "KartRiderUI", sans-serif;
+  color: #fff;
+  font: 700 max(10px, calc(12 * var(--native-unit)))/1 var(--bitmap-ui-bold-font, var(--bitmap-ui-font, "KartRiderUI", sans-serif));
   background: url("/assets/ui/gf3044/hud/timeattack_infobox_bg.png") center / 100% 100% no-repeat;
   white-space: nowrap;
 }
 .race-map-stats dd { margin: 0; }
 .race-map-stats dd:first-of-type::after { content: " /"; }
+
+:root[data-bitmap-ui-font] .race-driver > span,
+:root:is([data-bitmap-ui-font], [data-bitmap-ui-bold-font]) .race-map-stats {
+  text-rendering: geometricPrecision;
+}
 
 .grid-preview {
   width: clamp(124px, 236em, 255px);

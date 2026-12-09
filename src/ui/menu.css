@@ -488,6 +488,11 @@
   text-align: center;
   padding: 0.5em;
 }
+:root:is([data-bitmap-ui-font], [data-bitmap-ui-bold-font]) .p-room-records :is(dt, dd) {
+  font-family: var(--bitmap-ui-bold-font, var(--bitmap-ui-font));
+  font-size: 12px;
+  text-rendering: geometricPrecision;
+}
 .p-spec dl > div {
   display: flex;
   align-items: center;
