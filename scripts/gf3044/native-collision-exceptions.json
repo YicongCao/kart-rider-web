@@ -20,6 +20,7 @@
       "propertyId": 71,
       "alphaMode": "MASK",
       "collisionProxy": true,
+      "overlay": true,
       "kind": "ground",
       "xz": [677.9, -542.2, 767.8, -523.7],
       "minY": 61.3

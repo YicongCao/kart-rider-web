@@ -209,8 +209,13 @@ def build_course(track, source, folder, exceptions, stats, *, source_format='rho
                     except ValueError as exc:
                         raise ValueError(f'{location} / first {first} / TEXCOORD_0 accessor {uv_id}: {exc}') from exc
                     if polygons:
-                        meshes[row['mesh']].append(dict(first=first, count=3,
-                            kind=kind, node=node, source=manual['issue'], clips=polygons))
+                        entry = dict(first=first, count=3,
+                            kind=kind, node=node, source=manual['issue'], clips=polygons)
+                        if manual.get('overlay', False):
+                            if not proxy or kind != 'ground':
+                                raise ValueError(f'{track} #{node}: overlay requires a ground collision proxy')
+                            entry['overlay'] = True
+                        meshes[row['mesh']].append(entry)
                         used.add(node)
             return
         for kind, mask in masks.items():

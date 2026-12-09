@@ -180,3 +180,30 @@ class RuntimeCollisionIndexTest(unittest.TestCase):
                         self.assertGreaterEqual(alpha[y0:y1+1, x0:x1+1].min(), mat['alphaCutoff'] * 255)
                         polygons[track, row['node']] += 1
         self.assertEqual(polygons, {('moonhill_I02', 656): 744, ('wkc_R01', 1850): 124, ('village_I04', 148): 32})
+
+    def test_overlay_flag_is_absent_from_legacy_index_and_scoped_to_castle_ramp(self):
+        index = json.loads((ROOT / 'src/game/collision-mesh-ranges.json').read_bytes())
+        legacy_overlays = [
+            (track, mesh_id, row['node'])
+            for track, meshes in index.items()
+            for mesh_id, rows in meshes.items()
+            for row in rows
+            if row.get('overlay')
+        ]
+        self.assertEqual(legacy_overlays, [])
+
+        castle = json.loads((ROOT / 'public/assets/tracks/castle_R02/track.gltf').read_bytes())
+        castle_rows = [row for rows in castle['extras']['gf3044Collision'].values() for row in rows]
+        self.assertEqual(
+            Counter(row['node'] for row in castle_rows if row.get('overlay')),
+            Counter({901: 6}),
+        )
+        self.assertTrue(any(row['node'] == 894 and not row.get('overlay') for row in castle_rows))
+
+        r14 = json.loads((ROOT / 'public/assets/tracks/village_R14/track.gltf').read_bytes())
+        r14_rows = [row for rows in r14['extras']['gf3044Collision'].values() for row in rows]
+        self.assertFalse(any(row.get('overlay') for row in r14_rows))
+
+        i15 = json.loads((ROOT / 'public/assets/tracks/village_I15/track.gltf').read_bytes())
+        self.assertNotIn('gf3044Collision', i15.get('extras', {}))
+        self.assertFalse((ROOT / 'public/assets/tracks/village_I15/route.json').exists())

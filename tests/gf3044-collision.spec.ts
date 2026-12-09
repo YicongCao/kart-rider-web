@@ -321,9 +321,25 @@ test("castle_R02 ramp overlay #901 climbs above #943 within step ceiling and #89
   expect(bridgeY).not.toBeNull();
   expect(bridgeY!).toBeGreaterThan(48.5);
   expect(bridgeY!).toBeLessThan(50.2);
-  // village_R14 embedded supplement also constructs cleanly.
+  // Only castle_R02's explicit #901 ramp proxy activates overlay behavior.
+  expect((collision as unknown as { hasOverlay: boolean }).hasOverlay).toBe(true);
+  // village_R14 embedded supplement also constructs cleanly without overlay enabled.
   const r14 = await loadTrackUncached("village_R14");
   expect(r14.collision.groundHeight(735.67, 117.33, -850.25, 118.0)).toBeCloseTo(117.39, 1);
+  expect((r14.collision as unknown as { hasOverlay: boolean }).hasOverlay).toBe(false);
+  // Existing 180-track ground+clips course (village_I04 COL-011) must not activate overlay behavior.
+  const canal = await loadTrackUncached("village_I04");
+  expect((canal.collision as unknown as { hasOverlay: boolean }).hasOverlay).toBe(false);
+  // Reject overlay flag on non-ground or non-MASK supplement ranges.
+  const opaque = await groundMesh([0]);
+  opaque.parser.json.meshes[0].primitives[0].material = 0;
+  expect(() => new TrackCollision(opaque, "opaque-overlay", {
+    0: [{ first: 0, count: 3, kind: "ground", node: 1, source: "fixture", overlay: true }],
+  })).toThrow("Invalid collision range opaque-overlay/0/0");
+  const maskedWall = await groundMesh([0]);
+  expect(() => new TrackCollision(maskedWall, "wall-overlay", {
+    0: [{ first: 0, count: 3, kind: "wall", node: 1, source: "fixture", clips: [[0,0,.5,0,0,.5]], overlay: true }],
+  })).toThrow("Invalid collision range wall-overlay/0/0");
 });
 
 test("all published supplements construct against their actual scene meshes", async () => {
