@@ -290,11 +290,18 @@ tracks/<track>/track.bin
   - **变形加速与小喷分阶段**：`BoostAccelFactor`（缺省 `1.5`，加频道 `BoostAccelFactor` 增量）用于普通 N₂O 与不展形小喷（`f00`，例如 `cotton1` 全部加速及 `cotton6` 小喷，S7 为 `1.494`、CN L3 为 `1.5`）；仅当 `UseTransformBooster=true` 且 `TransAccelFactor > 0.5` 时，N₂O（`boostKind === "nitro"`）生效 `nitroBoostAccelFactor = SpeedType.TransAccelFactor + TransAccelFactor`（未显式声明 `TransAccelFactor` 的变形车按 GF3044 `KartSpec.xml` 缺省 `1.8`，如 `formula2` S7 为 `1.7955`；`cotton6` 显式声明 `1.62`，在 S7 为 `1.6155`、CN L3 为 `1.62`）。
 - **兼容与回退**：直接调用 `new KartVehicle()` 继续沿用 `DEFAULT_TUNING`（P3563 S7 实机采集基线，对应 GF3044 `KartSpec.xml` `<id0>`），不破坏既有单测；缺少物理参数或 `kart_meta.json` 的车型（1,456 辆导出车中的 7 辆，含可选车 `rudolf8`、`wolverine`）在 `cn-s7` 下回退到 `DEFAULT_TUNING` 并标记 `fallback-default-tuning`，在非 S7 频道回退到频道基表 `fallback-channel-base`。
 
-`tests/kart-tuning.spec.ts` 覆盖 GF3044 频道与 `<id82>`/`<id11>`/`<id109>` 逐项核对、全量 1,456 车元数据校验、`cotton1` S7 复现 P3563 速度表小喷曲线（65→107 km/h）、`cotton6` N₂O 与小喷分阶段推力验证、城镇高速直线/首右弯/反向第二弯（单漂与二次起漂）的确定性同输入回放，以及独立端口浏览器正常菜单选车、重跑、换车和频道切换。
+`tests/kart-tuning.spec.ts` 覆盖 GF3044 频道与 `<id82>`/`<id11>`/`<id109>` 逐项核对、全量 1,456 车元数据校验、`cotton1` S7 复现 P3563 速度表小喷曲线（65→107 km/h）、`cotton6` N₂O 与小喷分阶段推力验证、城镇高速直线/首右弯/反向第二弯（单漂与二次起漂）的确定性同输入回放、Windows GF3044 实机同按键回放对照（`tests/fixtures/gf3044-village-cotton6-s7.json` + `scripts/compare-gf3044-native.mjs`），以及独立端口浏览器正常菜单选车、重跑、换车和频道切换。
 
 ## 已知差距
 
-- **缺少同款 GF3044 国服 `cotton6` 原生同初态/同输入轨迹样本。** 已核对真实 GF3044 随包录像 `KartRider_GF_3044/Data/zeta_cn_ksv.rho`（29 份 KSV 均为 fast、装备数值 ID `1160`，覆盖 20 张图，城镇仅有 `village_R07`、无 `village_R01` 城镇高速，且 KSV 仅含位置/姿态/效果而不含按键边沿），以及 GF3044 安装目录与文档目录（无 `.ksv` 存档）；同时确认 `work/client/Data/zeta_cn_ksv.rho` 属于 P3563 而非 GF3044，不能替代同款 GF3044 真值。主 Agent 正在 Windows 测试机原游戏菜单选用“棉花糖SR”（ID 82）与城镇高速公路，采集国服“标准速度（`speedType=7`）”纯按键样本；在该实机样本交付前，`docs/playtests/l3-cotton-sr/README.md` 要求的“原生与 Web 同初态重放（速度差 ≤5 km/h、出弯横向误差 ≤一车宽、回正时差 ≤0.10 s）”**尚未闭合**，Web 侧不以自测轨迹冒充原版真值。
+- **GF3044 国服 `cotton6` / `village_R01` / 标准速度（`cn-s7`）实机同按键回放对照及残余差异。** 现已用 Windows GF3044 实机采样的 `native.json` / `native-hud.jpg`（静止过 GO、无完美起步，纳入 `tests/fixtures/gf3044-village-cotton6-s7.json`）在生产入口 `cn-s7/cotton6` 做确切按键重放：
+  - **已通过项（0.50 s–6.65 s，撞墙前全部 14/14 点）**：直道加速与首右弯起漂/反打/出弯段，Web 固定步长与实机浏览器码表全部落在原版 `±5 km/h` 内（固定步长最大误差 `4.5 km/h` @ `6.05 s`，实机浏览器最大误差 `3.7 km/h` @ `6.05 s`；`5.20 s` `194.3 vs 194`、`5.62 s` `193.9 vs 193`、`6.24 s` `160.4 vs 161`、`6.43 s` `150.6 vs 151`、`6.65 s` `146.1 vs 144`）。
+  - **单屏限制（无法验证项）**：单张实机屏幕无法读出原版世界坐标、精确侧偏（m）与偏航角，仅能以路标（黄黑内弯路沿、右转牌、路灯柱）做定性地标对照。
+  - **三项未闭合实测差异（未调参凑数）**：
+    1. **首次地标/横向分叉（`6.24 s`）**：原版 `view-12.jpg` 已切近右内弯黄黑路沿；Web 同期仍偏外/略晚约 1–1.5 m，导致原版在 `6.65–7.00 s` 撞上右内弯路沿（`view-15.jpg` `撞击1次`、`101 km/h`），Web 直到 `7.586 s`（`s=317.65 m`、`lat=-13.98 m`）才首次擦墙（`+39.0 km/h` @ `7.00 s`）。
+    2. **晚段墙面碰撞阻停差异（`7.00–9.00 s`）**：原版沿右内弯路沿急剧减速并卡停在灰灯柱前（`101 → 85 → 2 → 3 → 0 km/h`）；Web 仅以 `impactSpeed=2.89 m/s` 轻擦滑出（保留 `149.5 km/h`）。
+    3. **漂移集气速率过快（`driftGaugeScale=3.7`）**：原版 `6.24–6.43 s` 集气仅约 45%–55%（`0` 张氮气，撞墙清零，`7.912 s` 按 `ctrl` 无效、`加速0次`）；Web 在 `6.24 s` 已达 `96%`、`6.43 s` 攒满 `1` 张氮气，致使 `7.912 s` 按 `ctrl` 触发 N₂O（飙升至 `200.5 km/h`）。
+  - 注：GF3044 随包 `zeta_cn_ksv.rho`（29 份 KSV 均为 fast、装备 ID `1160`、城镇仅 `village_R07` 且无按键边沿）仍不适合作为 `village_R01` + `cotton6` 输入真值。
 - **表面模式 1/2 与 `+0x65C` 未移植。** 实机 paired trace 的 surface 都是 0。
   冰山等赛道目前使用 Web 的 grip 倍率，不是 P3563 的完整 surface 表；不能声称
   冰山漂移已逐帧等价。
