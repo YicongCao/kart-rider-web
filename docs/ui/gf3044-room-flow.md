@@ -1,14 +1,14 @@
 # GF3044 国服练习计时赛菜单
 
-合体分支以 `56521dcb2d35487007d1b7380d5ecc89dab4ac60` 为基线，接入菜单 `7281b738`、车手运行时 `1de9d946`、车手资产 `286bdb6e` 和练习房按钮 `d32cc898`。正常入口从 `src/main.ts` 创建 `Game`。`Game.init` 加载 184 张可跑赛道、1,424 辆可选赛车和国服车手目录，再挂载 `Menu`。国服目录共有 460 项，其中 395 人可选、64 项缺模型、1 项为隐身占位。默认使用皮蛋。[菜单资产来源](../../public/assets/ui/gf3044/menu/manifest.json)
+合体分支接入 `f70a99a5` 的面板布局和物品分页，沿用 `d32cc898` 的 31 张练习房源图、`1de9d946` 的车手运行时和 `286bdb6e` 的国服车手资产。正常入口从 `src/main.ts` 创建 `Game`。`Game.init` 加载 184 张可跑赛道、1,424 辆可选赛车和国服车手目录，再挂载 `Menu`。国服目录共有 460 项，其中 395 人可选、64 项缺模型、1 项为隐身占位。默认使用皮蛋。[菜单资产来源](../../public/assets/ui/gf3044/menu/manifest.json)
 
 ## 局外路径
 
 | 路径 | 实机证据 | Web 房间行为 |
 | --- | --- | --- |
 | 计时赛 → 练习计时赛 | `07`、`08`、`09`。房间关闭回到计时赛入口。 | 打开练习房。房间返回按钮或 Esc 回到入口，并把焦点放回练习按钮。 |
-| 选择赛道 | `03`、`18`–`20`，`selectTrackEx@zz.bml` 的主题、赛道列表和确认/取消。 | 打开当前赛道的主题页。搜索可跨主题按名称和 ID 查询。星标本地保存。一次渲染 12 张，选择后确认，Esc 或取消回到打开按钮。 |
-| 我的物品 → 卡丁车／角色 | `04`–`06`、`21`–`26`，`selectItemEx@zz.bml` 的分类、分页和确定/取消。 | 同一个选装草案跨两个分类保留，列表一次渲染 18 项。车辆单击或键盘激活更新预览。一次「确定」写入两个 ID，并通知运行时。关闭、取消、Esc 丢弃草案。 |
+| 选择赛道 | `03`、`18`–`20`，`selectTrackEx@zz.bml` 的主题、赛道列表和确认/取消。 | 打开当前赛道所在的主题和页面。桌面视口显示五列两行，滚动和分页浏览同一结果集。搜索可跨主题按名称和 ID 查询。星标本地保存。选择后确认，Esc 或取消回到打开按钮。 |
+| 我的物品 → 卡丁车／角色 | `04`–`06`、`21`–`26`，`selectItemEx@zz.bml` 的分类、分页和确定/取消。 | 桌面左侧显示整车预览，右侧每页三列三行。同一个选装草案跨分类保留。物品单击或键盘激活更新预览。一次「确定」写入两个 ID，并通知运行时。关闭、取消、Esc 丢弃草案。 |
 | 设置 → 开始 | `02`、`09`、`26`–`28`，`mq_window@cn.bml` 的 `S7`、`S4`、`indiBoosterBtn`。 | 标准速度使用 `cn-s7`，无限使用 `cn-s4`，加速模式为个人赛。旧 `kr-retro-l3` 在「复古设置」中继续读写自身成绩和设置。房间可点开始或按 F5。 |
 | 返回房间／重开 | `27`–`28`、`32`–`38`。同一房间可再次 F5。 | 过场通过 `Menu.hide()`／`Menu.show(trackId)` 保留房间状态。菜单关闭、`inert` 或 `aria-busy` 时放弃热键处理。Esc 在选择对话框内仅取消当前草案。发生加载错误时，重试使用发车时的赛道、车辆、车手和速度。 |
 
@@ -28,18 +28,24 @@
 
 原机 `37` 将 `02:08:34` 放在「比赛时间」，将该设定的历史最佳整场 `01:46:41` 放在「最佳单圈」。第三局没有「新纪录」。过场负责上述计时层、纪录写入、按实测圈数结束和自动回房，菜单只展示最终房间纪录。完整合体复验应在同一房间通过 F5 三次起跑，验证第三局结算和再次回房仍采用第二局的最佳整场与车辆、撞击、加速计数。
 
-## 资源定位与预览
+## 版式与资源定位
+
+1024×768 下，练习房以 970 像素窗框和 349 像素预览区为布局基准。上部左侧为整车预览，右侧显示当前赛道、难度和距离，下部并列纪录、频道及三个房间操作。房间使用原图按钮、预览背景和面板图层，正文沿用 Source Han Sans CN 字体，成绩数字使用系统等宽字。
+
+390×844 下，房间操作排在预览下方。库存预览和结果上下排布，选图改为两列可滚动。对话框的取消、确认和分页位于固定在对话框底部的操作栏。
 
 | 面板 | 路径和使用位置 | 差异或待核实 |
 | --- | --- | --- |
-| 练习房 | `stage_00000.rho5/stage/timeAttackReady/mq_window@cn.bml`。使用资源分支的 `room-bg.png`、`record-panel.png`、`options-panel.png`、速度和加速图标，以及开始、物品、选图各四态。速度和加速图标取原机实际生效的 `iconMode0` 和 `iconBooster0`。 | Web 使用独立响应式布局。源客户端 `970×606` 窗口及 `940×349` 背景作为对照基准。背景、面板、图标和按钮的精确归档条目及 Web 使用位置见菜单 manifest。 |
-| 计时赛入口 | `stage_00000.rho5/stage/mainMenu/mq_window@cn.bml` 的 `timeAttack_train`、`timeAttack_ranking` 和 `timeAttack_competitive`。 | BML 指向 `btn_timeAttack01_`、`btn_timeAttack02_` 和 `btn_timeAttackCompetitive_`。当前已查的 RHO5 清单未匹配这些前缀的地区图，实际地区包仍待确认。 |
+| 练习房 | `stage_00000.rho5/stage/timeAttackReady/mq_window@cn.bml` 的标题、房间操作、速度频道和加速设置。 | 右侧面板展示当前赛道。练习目标和奖励依赖独立运行时数据。开始、物品、选图使用原图四态，并保留可访问名称与独立键盘焦点。 |
+| 计时赛入口 | `stage_00000.rho5/stage/mainMenu/mq_window@cn.bml` 的 `timeAttack_train` 指向 `btn_timeAttack01_`，四态位于 `zeta_cn_stage.rho/mainMenu/btn_timeAttack01_{1..4}.png`，每张 335×78。 | 复核四图 SHA-256。普通态在 `07` 的 `(157, 204)` 处有 16,594 个不透明像素逐一匹配。Web 入口采用 CSS 计时图形与控件样式。 |
 | 选择赛道 | `dialog2_00000.rho5/dialog2/selectTrackEx/` 的 `selectTrackEx@zz.bml`、`themeTemplate.bml`、`trackThumbCard@zz.bml` 和 `trackSelect_img_mainBG.png`。已有 Web 卡图和缩略图来自赛道目录。 | 主题图集与 `themeSelect_btn_slot_*` 已定位，Web 筛选行使用文字。Web 提供星标、主题与搜索，原机道具筛选、随机及 AI 标记仅有控件证据。 |
-| 我的物品 | `dialog2_00000.rho5/dialog2/selectItemEx/selectItemEx@zz.bml` 的 `itemCatTab`、`itemList`、`prevPage`、`nextPage`、`OK`、`Cancel`。`gui_00000.rho5/gui/monocoque/frame.bml` 的 `CaptionDialog` 指向同目录 `frame01.png`。 | 窗口框和分页图已定位为参考。车与车手候选保留名称查询，现有目录缺少经核验的独立货品图及玩家染色参数。 |
-| 装备组合 | `DataPack2_00007.rho5/kart_/cotton6`、`DataPack2_00002.rho5/kart_/shefferV1`、`character_00000.rho5/character/bongyeom/{model,f40}.1s`，沿用已导出 glTF 与中性驾姿。 | `39`、`42`–`46` 显示棉花糖 SR 的绿色货品图和玩家红色车身是两份数据。当前预览用模型材质，候选列表用目录名称，车手脸部 UV 留给模型材质。 |
+| 我的物品 | `dialog2_00000.rho5/dialog2/selectItemEx/selectItemEx@zz.bml` 的 `itemCatTab`、`itemList`、`prevPage`、`nextPage`、`OK`、`Cancel`。 | 已检查 `item`、`stuff`、`stuff2`、`zeta`、`etc` 和对应模型目录，棉花糖 SR、刀锋 V1、凤炎、皮蛋四件的成品货品位图未找到。物品格显示既有名称与 ID。 |
+| 装备组合 | `kart_00000.rho5/kart_/cotton6/model.1s`、`kart_00000.rho5/kart_/shefferV1/model.1s` 与 `DataPack2_00007.rho5`、`DataPack2_00002.rho5` 同目录车模逐字节一致。两车手来自 `character_00000.rho5/character/{bongyeom,dao}/model.1s`。 | 整车沿用已有 glTF 与中性驾姿。实机 `21`、`22`、`25` 可见凤炎卡片的站姿和起跳。`05`、`24`、`40` 中刀锋 V1 的卡片图区域相同，左侧组合随选装变化。 |
 | 大厅场景 | `myRoom_00000.rho5` 的国服 `myRoom/*_main_cn/` 多个候选。 | 本轮未确认当前节庆实际世界资源绑定。房间和选装在各自的局部预览绘制，用户资料和原机截图不作为背景。 |
 
 实时预览根据车模 `rig.riderMount`（旧车缺该字段时用 `Relement`）挂接整副车手场景、蒙皮和骨架，采样 `f40` 首帧。明确隐藏车手时只展示车。缺挂点、无 `f40` 或资源失败时显示车和局部预览状态。新草案接管预览，过期加载释放资源。`Game.init` 用 `setCharacters(entries)` 注入目录，用 `setSelectedCharacter(id, { persist: false })` 同步存档或目录默认项。玩家确认时，`Menu` 写入两项装备并调用类型化 `onSelectCharacter`。预览经 `loadCharacterPreview(id)` 复用比赛的 `loadCharacterModel(entry)`，分别持有各自的模型实例。
+
+产品部以物品类别和 ID 核对 `etc_/itemTable@cn.xml` 的覆盖，用有效的 `name` 定位资源目录，并在 `zeta_/cn/shop/data/item.kml` 用同一键查国服名称。`3/82 cotton6`、`3/1512 shefferV1`、`1/469 bongyeom`、`1/2 dao` 均沿用基础目录。地区覆盖的对照样本有 `3/583` 的 `jetski1` → `aegis1` 与 `1/56` 的 `contender` → `contender_cn`。四件的材质样本及入口四图哈希见[菜单清单](../../public/assets/ui/gf3044/menu/manifest.json)。
 
 ## 定向复验
 
@@ -54,6 +60,6 @@ node scripts/gf3044/audit-characters.mjs
 git diff --check
 ```
 
-浏览器专项用正常入口验证分页范围、跨主题搜索、空结果、选装回滚与同次确定、刷新后的选装、键盘/窄屏触控、S4 发车、实际城镇运河驾驶、暂停重开和返回。房间纪录用带三局统计的存档夹具验证。资源失败回归通过正常界面确认真实车手并发车，检查选中房卡可见且可以重试。
+浏览器专项用正常入口验证桌面物品 3×3、选图 5×2、滚动与分页同步、跨主题搜索、空结果、选装回滚与同次确定、刷新后的选装、键盘与窄屏触控、S4 发车、实际城镇运河驾驶、暂停重开和返回。资源失败回归通过正常界面确认真实车手并发车，检查当前房卡的实际图片和可重试的发车动作。
 
 本地对照与操作脚本在 `work/gf3044-ui/web/menu/`。`capture-menu.mjs` 用正式目录核查 395 个车手和三个主按钮的四态，保存 1024×768 和 390×844 的页面。`verify-three-finishes.mjs` 从正常菜单确认刀锋 V1、凤炎和城镇运河，刷新后检查两项装备和 3D 预览，再按 F5 发车。为复现原机时间，脚本借助调试接口定位实际车辆至圈门，并设定圈末时钟与碰撞、氮气计数，由生产比赛循环完成结算、写盘和自动回房。第三局的 4 撞和 2 氮用于区分本场和历史最佳。脚本还验证第四次 F5 回到同一赛道和装备。Web 三局截图启用浏览器的减弱动效设置。原机录像提供完整实驾证据，合体对照图位于 `work/gf3044-ui/web/menu/integration/`。

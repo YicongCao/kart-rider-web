@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "clientReference": "GF3044 CN",
   "menuImplementation": "src/ui/menu.ts",
   "layout": "src/ui/menu.css",
@@ -8,6 +8,19 @@
       "archive": "stage_00000.rho5",
       "entries": ["stage/mainMenu/stage@cn.bml", "stage/mainMenu/mq_window@cn.bml"],
       "use": "time trial mode route and availability"
+    },
+    {
+      "archive": "zeta_cn_stage.rho",
+      "entryPattern": "mainMenu/btn_timeAttack01_{1..4}.png",
+      "use": "native practice entry comparison",
+      "pixels": [335, 78],
+      "sha256InStateOrder": [
+        "86848b917eaacbd9d0430a6a7f5d1bc56f4824a5206d4dcf047c1b99408f038b",
+        "e4fda76c761876cd7e04df8cdf8300766a8e4849f8c386d896b655c9dd632111",
+        "af6dd6565a7a630b82208685b2172523b6947bdd9296877b17ec07f23669034b",
+        "56f790908c7b432c1c7422d61b1ca856135183af14c49ef623d0680d5be8b3a0"
+      ],
+      "normalStateReference": { "frame": "07-room-close", "position": [157, 204], "matchingOpaquePixels": 16594 }
     },
     {
       "archive": "stage_00000.rho5",
@@ -35,25 +48,34 @@
       "use": "CN speed channel mapping"
     }
   ],
-  "roomArt": {
-    "root": "/assets/ui/gf3044/practice-room/",
-    "upstreamManifest": "../practice-room/manifest.json",
-    "upstreamCommit": "d32cc8984fb59ebac57d6419b9c90fe3be6554ca",
-    "sources": [
-      { "entry": "stage/timeAttackReady/btn_gameStart_{1..4}@cn.png", "files": "start-{1..4}.png", "use": "start button" },
-      { "entry": "stage/timeAttackReady/btn_myItem_{1..4}@cn.png", "files": "inventory-{1..4}.png", "use": "equipment opener" },
-      { "entry": "stage/timeAttackReady/btn_myItem_trackSelect_{1..4}@cn.png", "files": "tracks-{1..4}.png", "use": "track opener" },
-      { "entry": "stage/timeAttackReady/timeAttack_main_bg.png", "files": "room-bg.png", "use": "room and inventory preview backdrop" },
-      { "entry": "stage/timeAttackReady/timeAttack_main_trackInfoCover1.png", "files": "record-panel.png", "use": "record panel surface" },
-      { "entry": "stage/timeAttackReady/timeAttack_main_setupBG1.png", "files": "options-panel.png", "use": "settings panel surface" },
-      { "entry": "stage/timeAttackReady/timeAttack_main_iconMode0.png", "files": "speed-icon.png", "use": "speed setting icon" },
-      { "entry": "stage/timeAttackReady/timeAttack_main_iconBooster0.png", "files": "booster-icon.png", "use": "acceleration mode icon" }
-    ]
+  "roomPresentation": {
+    "controls": "HTML actions using original room button images in all four states",
+    "practiceRoomAssets": "/assets/ui/gf3044/practice-room/manifest.json",
+    "previewScene": "Runtime-loaded kart and rider with the original room backdrop",
+    "trackMedia": "Existing card and thumb fields in /assets/tracks.json",
+    "inventoryCards": "Existing localized display names and catalog IDs",
+    "colors": {
+      "surface": "#fcfaf2",
+      "preview": "#193c3a",
+      "primaryAction": "#ff9974"
+    }
   },
   "catalogs": {
     "tracks": "/assets/tracks.json",
     "karts": "/assets/karts/index.json",
     "characters": "/assets/characters/index.json"
+  },
+  "inventoryReference": {
+    "entryKey": ["itemCatId", "itemId"],
+    "overrides": "etc_/itemTable@cn.xml",
+    "localizedNames": "zeta_/cn/shop/data/item.kml",
+    "cardImageBinding": "Unresolved for the four checked entries",
+    "items": [
+      { "id": "cotton6", "itemKey": [3, 82], "archive": "kart_00000.rho5", "model": "kart_/cotton6/model.1s", "byteMatchingMirror": "DataPack2_00007.rho5", "checkedTexture": "1.png" },
+      { "id": "shefferV1", "itemKey": [3, 1512], "archive": "kart_00000.rho5", "model": "kart_/shefferV1/model.1s", "byteMatchingMirror": "DataPack2_00002.rho5", "checkedTexture": "1.png" },
+      { "id": "bongyeom", "itemKey": [1, 469], "archive": "character_00000.rho5", "model": "character/bongyeom/model.1s", "checkedTexture": "f00.png" },
+      { "id": "dao", "itemKey": [1, 2], "archive": "character_00000.rho5", "model": "character/dao/model.1s", "checkedTexture": "f00.png" }
+    ]
   },
   "exportedMenuImages": []
 }
