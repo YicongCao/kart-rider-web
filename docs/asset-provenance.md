@@ -12,6 +12,7 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 | `public/assets/tracks/ice/` | `track_ice_R01` | Track and skydome meshes to glTF; card, thumbnail, and minimap to PNG; BGM to Ogg Vorbis |
 | `public/assets/characters/dao/dao.gltf` | `character_dao/model.1s` | Original single-rider Web asset |
 | `public/assets/characters/index.json` and `<id>/character.gltf` | GF3044 `character_00000.rho5` models, skins and five driving clips, `etc_00000.rho5` catalogs, `zeta_00000.rho5` CN names | 395 selectable riders from 460 source entries, with shared content-addressed PNGs and animation bundles. [Rider format and rebuild](character-export/runtime.md) |
+| `public/assets/characters/inventory/` | GF3044 `character_00000.rho5` standing `f00.1s` and 凤炎 `f02.1s` | 395 riders, 228 shared GLBs. Inventory renders these poses against the published skinned models. [Card evidence and rebuild](ui/gf3044-inventory-portraits.md) |
 | `public/assets/karts/` | GF3044 `DataPack2_*.rho5` kart models, parameters, textures and sequences, `etc_/itemTable.kml` catalog and CN overrides | Per-kart source, model inheritance, exceptions and measurements in `docs/kart-export/manifest.json` and `docs/kart-export/all-karts.md` |
 | `public/assets/karts/cotton1/` | `DataPack2_00007/kart_/cotton1/model.1s` | Kart mesh and textures to glTF |
 | `public/assets/ui/` | KartRider 1.0 UI archive | PNG images |

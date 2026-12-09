@@ -7,6 +7,7 @@ import { DEFAULT_SPEED_CHANNEL_ID, raceRecordKey, type SpeedChannelId } from "..
 import type { CharacterCatalogEntry, KartCatalogEntry, TrackInfo, TrackRecord } from "../types";
 import { formatDistance } from "../util/format";
 import { EquipmentPreview } from "./equipment-preview";
+import { InventoryPortraits } from "./inventory-portraits";
 
 interface MenuActions {
   onSelect: (trackId: string) => void;
@@ -48,7 +49,7 @@ const CHANNEL_STORAGE_KEY = "kart-rider-remake.menu-channel.v1";
 const FAVORITES_STORAGE_KEY = "kart-rider-remake.menu-track-favorites.v1";
 const FAVORITES = "favorites";
 const TRACK_PAGE_SIZE = 12;
-const EQUIPMENT_PAGE_SIZE = 18;
+const EQUIPMENT_PAGE_SIZE = 9;
 const ROOM_SPEED_LABELS: Partial<Record<SpeedChannelId, string>> = {
   "cn-s7": "标准速度",
   "cn-s4": "无限",
@@ -173,6 +174,7 @@ export class Menu {
   private view: HTMLElement | null = null;
   private picker: Picker | null = null;
   private preview: EquipmentPreview | null = null;
+  private readonly inventoryPortraits = new InventoryPortraits();
 
   constructor(
     private root: HTMLElement,
@@ -540,6 +542,7 @@ export class Menu {
   private closePicker(restoreFocus = true) {
     const picker = this.picker;
     if (!picker) return;
+    if (picker.kind === "equipment") this.inventoryPortraits.hide();
     this.picker = null;
     picker.dialog.close();
     picker.dialog.remove();
@@ -597,10 +600,12 @@ export class Menu {
       results.innerHTML = tracks.slice(start, end).map((track) => this.trackOption(track)).join("");
     } else if (isKartTab) {
       results.innerHTML = karts.slice(start, end).map((kart) => `<button type="button" class="trial-item" data-kart-id="${escape(kart.id)}">
+        <span class="inventory-card-portrait" aria-hidden="true"></span>
         <strong>${escape(displayName(kart))}</strong><small>${escape(kart.id)}</small>
       </button>`).join("");
     } else {
       results.innerHTML = characters.slice(start, end).map((character) => `<button type="button" class="trial-item" data-character-id="${escape(character.id)}">
+        <span class="inventory-card-portrait" aria-hidden="true"></span>
         <strong>${escape(displayName(character))}</strong><small>${escape(character.id)}</small>
       </button>`).join("");
     }
@@ -622,6 +627,7 @@ export class Menu {
     if (focus === next && next.disabled) {
       (prev.disabled ? picker.dialog.querySelector<HTMLInputElement>("input") : prev)?.focus();
     }
+    if (!isTrackPicker) this.inventoryPortraits.showPage(results, (isKartTab ? karts : characters).slice(start, end));
     this.updatePickerSelection(picker);
   }
 
@@ -639,6 +645,7 @@ export class Menu {
 
   private updatePickerSelection(picker: Picker) {
     const isTrackPicker = picker.kind === "tracks";
+    if (!isTrackPicker) this.inventoryPortraits.selectRider(picker.draftCharacterId);
     for (const button of picker.dialog.querySelectorAll<HTMLButtonElement>("[data-track-id], [data-kart-id], [data-character-id]")) {
       const selected = isTrackPicker ? button.dataset.trackId === picker.draftId :
         button.dataset.kartId === picker.draftKartId || button.dataset.characterId === picker.draftCharacterId;
