@@ -108,3 +108,25 @@ python3 scripts/gf3044/export_ui.py \
 `--polish-check` 会重读 `frame01.png` 与原包车灯条目，逐项比对输出文件的
 字节数、SHA-256、尺寸与 RGBA 像素。本包 24 个 PNG 合计 81,140 字节，已按
 清单独立解码并通过 `git diff --check`。
+
+## 集成记录（`integration/gf3044-ui-assets-polish`）
+
+`src/ui/menu.css` 在探测到本包关键贴图全部可用后切换皮肤
+（`src/ui/gf-combobox.ts` 给菜单根节点加 `has-gf-polish-assets`）；任一贴图
+缺失时类不添加，界面保留既有 CSS 自绘回退（内联 SVG 箭头、2px 边框），
+不会出现坏图或双箭头。
+
+- 已接入 `combo-inner-dropdown-{normal,hover,active,disabled}.png`：替换
+  `gf-combobox-caret` 的内联 SVG，箭头 20×20 原尺寸显示、不缩放；为保持与
+  蓝色 trigger 的对比保留现有深色圆角小底作衬底，禁用态不发亮。
+- 已接入 `combo-list.png`：按 `slice` 8/8/9/8 做九宫格 `border-image` 作为
+  下拉面板边框；面板底色继续用 `--gf-listbox-bg` 渐变，不铺中心贴图。
+- 未接入 `button-*.png`：14×29 原包灰框（主色 `#7f8488`）压在 26px 高的蓝色
+  工具栏按钮上会形成粗灰边框，与蓝色工具栏不协调、降低可读性，故只接
+  箭头与面板框，按钮外框继续用现有 `--gf-control-*` 渐变。
+- 未接入 `scroll-up/down-*.png`：不接滚动贴图即不隐藏原生滚动条。速度下拉
+  3 项无溢出；物品选择器「分级」下拉 14 项在 260px 上限下溢出，继续由
+  原生滚动条承载，键盘方向键、滚轮与触摸滚动行为不变。
+- 未接入 `combobox.png`、`combo-select-button-*.png`、`lamp/*`：面板底色与
+  选择按钮已由 `--gf-*` 渐变自绘；起步灯属于运行时灯光，不在本轮控件
+  集成范围内，贴图留待灯光接入时使用。

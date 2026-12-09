@@ -183,6 +183,32 @@
 .gf-combobox.is-open .gf-combobox-caret svg {
   transform: rotate(180deg);
 }
+/* Original 20x20 caret arrow textures (combo-inner-dropdown-*) replace the
+   inline SVG once all polish assets are available; the dark chip backing stays
+   for contrast and the CSS-drawn caret remains the fallback otherwise. */
+.has-gf-polish-assets .gf-combobox-caret {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background-color: rgba(11, 35, 70, 0.28);
+  background-image: url("/assets/ui/gf3044/polish/combo-inner-dropdown-normal.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 20px 20px;
+}
+.has-gf-polish-assets .gf-combobox-caret svg {
+  display: none;
+}
+.has-gf-polish-assets .gf-combobox-trigger:not(:disabled):hover .gf-combobox-caret {
+  background-image: url("/assets/ui/gf3044/polish/combo-inner-dropdown-hover.png");
+}
+.has-gf-polish-assets .gf-combobox-trigger:not(:disabled):active .gf-combobox-caret,
+.has-gf-polish-assets .gf-combobox.is-open .gf-combobox-caret {
+  background-image: url("/assets/ui/gf3044/polish/combo-inner-dropdown-active.png");
+}
+.has-gf-polish-assets .gf-combobox-trigger:disabled .gf-combobox-caret {
+  background-image: url("/assets/ui/gf3044/polish/combo-inner-dropdown-disabled.png");
+}
 .gf-combobox-listbox {
   position: fixed;
   z-index: 40;
@@ -200,6 +226,14 @@
   box-shadow:
     inset 0 0 0 1px rgba(255, 253, 245, 0.9),
     0 8px 20px rgba(8, 22, 42, 0.45);
+}
+.has-gf-polish-assets .gf-combobox-listbox {
+  padding: 3px 4px;
+  border: solid transparent;
+  border-width: 8px 8px 9px;
+  border-image: url("/assets/ui/gf3044/polish/combo-list.png") 8 8 9 8 / 8px 8px 9px 8px stretch;
+  border-radius: 0;
+  box-shadow: 0 8px 20px rgba(8, 22, 42, 0.45);
 }
 .gf-combobox-listbox[hidden] {
   display: none;

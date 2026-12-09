@@ -15,6 +15,37 @@ export interface GfComboboxConfig {
   compact?: boolean;
 }
 
+const POLISH_ASSET_DIR = "/assets/ui/gf3044/polish";
+const POLISH_ASSET_FILES = [
+  "combo-inner-dropdown-normal.png",
+  "combo-inner-dropdown-hover.png",
+  "combo-inner-dropdown-active.png",
+  "combo-inner-dropdown-disabled.png",
+  "combo-list.png",
+] as const;
+
+/**
+ * Marks the root once every original polish texture used by menu.css has
+ * loaded, so the caret and dropdown frame switch to the exported 20x20 arrow
+ * and nine-slice panel. When any texture is unavailable the class is never
+ * added and menu.css keeps its CSS-drawn caret and border as fallback.
+ */
+function enablePolishAssets(root: HTMLElement) {
+  let remaining = POLISH_ASSET_FILES.length;
+  let failed = false;
+  for (const file of POLISH_ASSET_FILES) {
+    const image = new Image();
+    image.onload = () => {
+      remaining -= 1;
+      if (remaining === 0 && !failed) root.classList.add("has-gf-polish-assets");
+    };
+    image.onerror = () => {
+      failed = true;
+    };
+    image.src = `${POLISH_ASSET_DIR}/${file}`;
+  }
+}
+
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (character) => ({
     "&": "&amp;",
@@ -96,6 +127,7 @@ export class GfComboboxController {
     window.addEventListener("scroll", this.onViewportChange, { capture: true, passive: true });
     this.root.addEventListener("pointermove", this.onPointerMove);
     this.root.addEventListener("click", this.onClick);
+    enablePolishAssets(this.root);
   }
 
   hasOpen(): boolean {
