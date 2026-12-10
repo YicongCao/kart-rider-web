@@ -1,0 +1,45 @@
+{
+ "product": "65b6ee51711b84d87e65e72a444d62f6becc7f69",
+ "toolCommit": "22c546df87bf00f8ddc9161373b7a036b8f7a169",
+ "driverSha256": "f3126f5887a54d8f543ffec773df05e5b000836e851b5d6a43fd0f6206bf9b77",
+ "scriptSha256": "9f1b5c630725a8a3909e6e4c6529378aa781d0c14cab476a7b73d3591d2c3e15",
+ "reportSha256": "2d347dba010452c5d3eae1bfe01ff2faa4cd14aa8956aa4ed89ebc9401feafc1",
+ "comparisonSha256": "0a7d93b969d6d8d3241754698f81a02bcdb926feec72cd03761158ac6d75733c",
+ "finalRunDir": "/Volumes/SNDK/private-tmp/gf3044-ground-batch/runs/final-22c546df-20261211-021826",
+ "negativeRunDir": "/Volumes/SNDK/private-tmp/gf3044-ground-batch/runs/baseline-control-20261211-022841",
+ "unpackedData": "/Volumes/SNDK/private-tmp/gf3044-unpacked-merged-1796806905",
+ "tracks": {
+  "jurassic_I01": {
+   "source1s": "/Volumes/SNDK/private-tmp/gf3044-unpacked-merged-1796806905/track_jurassic_I01/track.1s",
+   "source1sSha256": "3bd656150833637e7f2926efd6552b1e63207c40e5403c4a324183ecb9d81fed",
+   "gltfSha256": "f1d88bb68f9946feb71401c673b9ea4ba814e58cefa558161b2526563f1ab47a",
+   "finalRun": "/Volumes/SNDK/private-tmp/gf3044-ground-batch/runs/final-22c546df-20261211-021826/jurassic_I01.json",
+   "finalRunSha256": "9ac0a18c4b724a867d16bc0eba80de46ba34f3e2a6d256fbd257121a4ce94ceb"
+  },
+  "forest_I07": {
+   "source1s": "/Volumes/SNDK/private-tmp/gf3044-unpacked-merged-1796806905/track_forest_I07/track.1s",
+   "source1sSha256": "228338d374b6b4b2566f210a103ce2241bef17f82b2484512cace993bc227a81",
+   "gltfSha256": "cc0947d5485167b08ee36125d1776669d1f9431b17fe7060978733797dfd75dd",
+   "finalRun": "/Volumes/SNDK/private-tmp/gf3044-ground-batch/runs/final-22c546df-20261211-021826/forest_I07.json",
+   "finalRunSha256": "e34662ba5149d4992b74bd29b6b5338e8ae61fba1f72447ba8eaf7a1cf721f99"
+  },
+  "fairy_I04": {
+   "source1s": "/Volumes/SNDK/private-tmp/gf3044-unpacked-merged-1796806905/track_fairy_I04/track.1s",
+   "source1sSha256": "56608831b824276588d15bb47929d2a9e9d1ba2ade125d6bd6854382cc4e6932",
+   "gltfSha256": "221cef1b12bc71e943f75a404f1fd54b16e4b0559e5477a3abe53b3f3328caf6",
+   "finalRun": "/Volumes/SNDK/private-tmp/gf3044-ground-batch/runs/final-22c546df-20261211-021826/fairy_I04.json",
+   "finalRunSha256": "24fc135607de4d87229adf779e75d2c1575769d688b9c8da0fc0919d50ef500f"
+  },
+  "village_I06": {
+   "source1s": "/Volumes/SNDK/private-tmp/gf3044-unpacked-merged-1796806905/track_village_I06/track.1s",
+   "source1sSha256": "138e66300871c4af1370594f190cebdaa16292711bfaa15309a7a858c6a56403",
+   "gltfSha256": "1b516a9d3dbb777683238250b852ca2e99e65ba8eb98e9975ca88b7ea35932f2",
+   "finalRun": "/Volumes/SNDK/private-tmp/gf3044-ground-batch/runs/final-22c546df-20261211-021826/village_I06.json",
+   "finalRunSha256": "857508306a4ff7a579d58fb78de99c4d621117bbd97ddcdbcfa0ea2683c0406b"
+  }
+ },
+ "negativeControl": {
+  "result": "/Volumes/SNDK/private-tmp/gf3044-ground-batch/runs/baseline-control-20261211-022841/jurassic_I01.json",
+  "sha256": "8b423e185b895971946f0caeab1ba91d6396de65a0663be24b84552ef354a66d"
+ }
+}

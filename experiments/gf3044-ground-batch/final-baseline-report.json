@@ -1,0 +1,854 @@
+{
+ "version": 2,
+ "mode": "write",
+ "rule": {
+  "add": "authored <road/> triangle contains a route sample and is within 1.0 m of its height",
+  "remove": "water triangle without <road/> below the route and absent from route heights",
+  "floorNormalY": 0.65,
+  "gapTolerance": 1.0,
+  "writeTarget": "mesh.extras.roadRanges only"
+ },
+ "tracks": [
+  {
+   "track": "jurassic_I01",
+   "source": "track_jurassic_I01/track.1s",
+   "gltf": "public/assets/tracks/jurassic_I01/track.gltf",
+   "counts": {
+    "candidates": 2909,
+    "published": 2501
+   },
+   "samples": 5024,
+   "gapSamples": 26,
+   "additions": {
+    "72": 14,
+    "74": 2,
+    "77": 1
+   },
+   "removals": {},
+   "additionDetails": [
+    {
+     "mesh": 72,
+     "first": 27,
+     "node": "Object274364502@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Object274364502@s0"
+     ],
+     "texture": "ds_br_00",
+     "height": 18.473,
+     "routeSample": [
+      295.299,
+      18.471,
+      -604.999
+     ]
+    },
+    {
+     "mesh": 72,
+     "first": 33,
+     "node": "Object274364502@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Object274364502@s0"
+     ],
+     "texture": "ds_br_00",
+     "height": 17.472,
+     "routeSample": [
+      303.451,
+      18.071,
+      -604.991
+     ]
+    },
+    {
+     "mesh": 72,
+     "first": 48,
+     "node": "Object274364502@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Object274364502@s0"
+     ],
+     "texture": "ds_br_00",
+     "height": 18.506,
+     "routeSample": [
+      425.129,
+      18.381,
+      -605.004
+     ]
+    },
+    {
+     "mesh": 72,
+     "first": 51,
+     "node": "Object274364502@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Object274364502@s0"
+     ],
+     "texture": "ds_br_00",
+     "height": 16.591,
+     "routeSample": [
+      409.337,
+      17.081,
+      -605.019
+     ]
+    },
+    {
+     "mesh": 72,
+     "first": 54,
+     "node": "Object274364502@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Object274364502@s0"
+     ],
+     "texture": "ds_br_00",
+     "height": 18.503,
+     "routeSample": [
+      436.653,
+      18.493,
+      -605.0
+     ]
+    },
+    {
+     "mesh": 72,
+     "first": 57,
+     "node": "Object274364502@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Object274364502@s0"
+     ],
+     "texture": "ds_br_00",
+     "height": 17.589,
+     "routeSample": [
+      417.469,
+      17.796,
+      -605.012
+     ]
+    },
+    {
+     "mesh": 72,
+     "first": 60,
+     "node": "Object274364502@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Object274364502@s0"
+     ],
+     "texture": "ds_br_00",
+     "height": 16.0,
+     "routeSample": [
+      392.061,
+      16.532,
+      -605.018
+     ]
+    },
+    {
+     "mesh": 72,
+     "first": 66,
+     "node": "Object274364502@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Object274364502@s0"
+     ],
+     "texture": "ds_br_00",
+     "height": 16.0,
+     "routeSample": [
+      391.1,
+      16.529,
+      -605.017
+     ]
+    },
+    {
+     "mesh": 72,
+     "first": 72,
+     "node": "Object274364502@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Object274364502@s0"
+     ],
+     "texture": "ds_br_00",
+     "height": 16.0,
+     "routeSample": [
+      327.407,
+      16.554,
+      -605.0
+     ]
+    },
+    {
+     "mesh": 72,
+     "first": 75,
+     "node": "Object274364502@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Object274364502@s0"
+     ],
+     "texture": "ds_br_00",
+     "height": 16.002,
+     "routeSample": [
+      393.021,
+      16.535,
+      -605.018
+     ]
+    },
+    {
+     "mesh": 72,
+     "first": 78,
+     "node": "Object274364502@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Object274364502@s0"
+     ],
+     "texture": "ds_br_00",
+     "height": 16.0,
+     "routeSample": [
+      328.367,
+      16.525,
+      -605.0
+     ]
+    },
+    {
+     "mesh": 72,
+     "first": 81,
+     "node": "Object274364502@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Object274364502@s0"
+     ],
+     "texture": "ds_br_00",
+     "height": 16.28,
+     "routeSample": [
+      401.182,
+      16.746,
+      -605.02
+     ]
+    },
+    {
+     "mesh": 72,
+     "first": 84,
+     "node": "Object274364502@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Object274364502@s0"
+     ],
+     "texture": "ds_br_00",
+     "height": 16.266,
+     "routeSample": [
+      319.247,
+      16.798,
+      -604.999
+     ]
+    },
+    {
+     "mesh": 72,
+     "first": 90,
+     "node": "Object274364502@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Object274364502@s0"
+     ],
+     "texture": "ds_br_00",
+     "height": 16.544,
+     "routeSample": [
+      311.109,
+      17.443,
+      -604.995
+     ]
+    },
+    {
+     "mesh": 74,
+     "first": 18,
+     "node": "Object274364504@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Object274364504@s0"
+     ],
+     "texture": "ds_v_bott_00",
+     "height": 16.0,
+     "routeSample": [
+      329.328,
+      16.501,
+      -605.0
+     ]
+    },
+    {
+     "mesh": 74,
+     "first": 21,
+     "node": "Object274364504@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Object274364504@s0"
+     ],
+     "texture": "ds_v_bott_00",
+     "height": 16.0,
+     "routeSample": [
+      360.366,
+      16.47,
+      -605.004
+     ]
+    },
+    {
+     "mesh": 77,
+     "first": 456,
+     "node": "Object274366551@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Object274366551@s0"
+     ],
+     "texture": "ds_side",
+     "height": 18.433,
+     "routeSample": [
+      295.299,
+      18.471,
+      -604.999
+     ]
+    }
+   ],
+   "removalDetails": [],
+   "gapExamples": [
+    {
+     "x": 764.99,
+     "y": 25.548,
+     "z": -518.417,
+     "ground": 24.535,
+     "delta": 1.013,
+     "source": null
+    },
+    {
+     "x": 764.99,
+     "y": 25.442,
+     "z": -517.948,
+     "ground": 24.397,
+     "delta": 1.045,
+     "source": null
+    },
+    {
+     "x": 764.99,
+     "y": 25.335,
+     "z": -517.48,
+     "ground": 24.258,
+     "delta": 1.077,
+     "source": null
+    },
+    {
+     "x": 764.99,
+     "y": 25.229,
+     "z": -517.012,
+     "ground": 24.119,
+     "delta": 1.109,
+     "source": null
+    },
+    {
+     "x": 764.99,
+     "y": 25.116,
+     "z": -516.545,
+     "ground": 23.982,
+     "delta": 1.134,
+     "source": null
+    },
+    {
+     "x": 764.99,
+     "y": 25.003,
+     "z": -516.078,
+     "ground": 23.844,
+     "delta": 1.159,
+     "source": null
+    },
+    {
+     "x": 764.99,
+     "y": 24.89,
+     "z": -515.612,
+     "ground": 23.706,
+     "delta": 1.184,
+     "source": null
+    },
+    {
+     "x": 764.99,
+     "y": 24.777,
+     "z": -515.145,
+     "ground": 23.568,
+     "delta": 1.209,
+     "source": null
+    }
+   ],
+   "waterExamples": [],
+   "changed": true,
+   "iterations": 2,
+   "written": true
+  },
+  {
+   "track": "forest_I07",
+   "source": "track_forest_I07/track.1s",
+   "gltf": "public/assets/tracks/forest_I07/track.gltf",
+   "counts": {
+    "published": 957,
+    "candidates": 562
+   },
+   "samples": 4085,
+   "gapSamples": 0,
+   "additions": {
+    "39": 8
+   },
+   "removals": {},
+   "additionDetails": [
+    {
+     "mesh": 39,
+     "first": 0,
+     "node": "Box43@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Box43@s0"
+     ],
+     "texture": "f_overpass01",
+     "height": 65.34,
+     "routeSample": [
+      316.758,
+      65.575,
+      -829.845
+     ]
+    },
+    {
+     "mesh": 39,
+     "first": 3,
+     "node": "Box43@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Box43@s0"
+     ],
+     "texture": "f_overpass01",
+     "height": 65.317,
+     "routeSample": [
+      317.114,
+      65.32,
+      -809.198
+     ]
+    },
+    {
+     "mesh": 39,
+     "first": 6,
+     "node": "Box43@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Box43@s0"
+     ],
+     "texture": "f_overpass01",
+     "height": 66.357,
+     "routeSample": [
+      317.625,
+      66.258,
+      -881.675
+     ]
+    },
+    {
+     "mesh": 39,
+     "first": 9,
+     "node": "Box43@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Box43@s0"
+     ],
+     "texture": "f_overpass01",
+     "height": 66.389,
+     "routeSample": [
+      317.415,
+      66.198,
+      -877.358
+     ]
+    },
+    {
+     "mesh": 39,
+     "first": 12,
+     "node": "Box43@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Box43@s0"
+     ],
+     "texture": "f_overpass01",
+     "height": 66.089,
+     "routeSample": [
+      317.018,
+      66.085,
+      -869.204
+     ]
+    },
+    {
+     "mesh": 39,
+     "first": 15,
+     "node": "Box43@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Box43@s0"
+     ],
+     "texture": "f_overpass01",
+     "height": 65.769,
+     "routeSample": [
+      316.621,
+      65.973,
+      -861.049
+     ]
+    },
+    {
+     "mesh": 39,
+     "first": 18,
+     "node": "Box43@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Box43@s0"
+     ],
+     "texture": "f_overpass01",
+     "height": 65.564,
+     "routeSample": [
+      316.373,
+      65.9,
+      -855.773
+     ]
+    },
+    {
+     "mesh": 39,
+     "first": 21,
+     "node": "Box43@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Box43@s0"
+     ],
+     "texture": "f_overpass01",
+     "height": 65.378,
+     "routeSample": [
+      316.376,
+      65.838,
+      -850.973
+     ]
+    }
+   ],
+   "removalDetails": [],
+   "gapExamples": [],
+   "waterExamples": [],
+   "changed": true,
+   "iterations": 2,
+   "written": true
+  },
+  {
+   "track": "fairy_I04",
+   "source": "track_fairy_I04/track.1s",
+   "gltf": "public/assets/tracks/fairy_I04/track.gltf",
+   "counts": {
+    "candidates": 822,
+    "published": 2625
+   },
+   "samples": 4080,
+   "gapSamples": 0,
+   "additions": {
+    "43": 4,
+    "85": 1
+   },
+   "removals": {},
+   "additionDetails": [
+    {
+     "mesh": 43,
+     "first": 0,
+     "node": "Plane4206@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Plane4206@s0"
+     ],
+     "texture": "fai_fence_j_다리",
+     "height": 117.415,
+     "routeSample": [
+      531.954,
+      116.8,
+      -235.793
+     ]
+    },
+    {
+     "mesh": 43,
+     "first": 3,
+     "node": "Plane4206@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Plane4206@s0"
+     ],
+     "texture": "fai_fence_j_다리",
+     "height": 118.537,
+     "routeSample": [
+      521.477,
+      118.185,
+      -235.783
+     ]
+    },
+    {
+     "mesh": 43,
+     "first": 6,
+     "node": "Plane4206@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Plane4206@s0"
+     ],
+     "texture": "fai_fence_j_다리",
+     "height": 119.926,
+     "routeSample": [
+      509.572,
+      119.758,
+      -235.773
+     ]
+    },
+    {
+     "mesh": 43,
+     "first": 9,
+     "node": "Plane4206@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Plane4206@s0"
+     ],
+     "texture": "fai_fence_j_다리",
+     "height": 121.329,
+     "routeSample": [
+      497.663,
+      121.269,
+      -235.763
+     ]
+    },
+    {
+     "mesh": 85,
+     "first": 78,
+     "node": "Object274356936@s0",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Object274356936@s0"
+     ],
+     "texture": "fai_ob_4차원_다리기둥",
+     "height": 121.727,
+     "routeSample": [
+      276.889,
+      121.354,
+      -586.969
+     ]
+    }
+   ],
+   "removalDetails": [],
+   "gapExamples": [],
+   "waterExamples": [],
+   "changed": true,
+   "iterations": 2,
+   "written": true
+  },
+  {
+   "track": "village_I06",
+   "source": "track_village_I06/track.1s",
+   "gltf": "public/assets/tracks/village_I06/track.gltf",
+   "counts": {
+    "published": 1054,
+    "candidates": 473
+   },
+   "samples": 4337,
+   "gapSamples": 0,
+   "additions": {
+    "85": 10
+   },
+   "removals": {},
+   "additionDetails": [
+    {
+     "mesh": 85,
+     "first": 0,
+     "node": "Box01@s2",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Box01@s2"
+     ],
+     "texture": "cement_19",
+     "height": 267.344,
+     "routeSample": [
+      302.655,
+      267.319,
+      -839.271
+     ]
+    },
+    {
+     "mesh": 85,
+     "first": 3,
+     "node": "Box01@s2",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Box01@s2"
+     ],
+     "texture": "cement_19",
+     "height": 267.356,
+     "routeSample": [
+      280.21,
+      267.348,
+      -837.951
+     ]
+    },
+    {
+     "mesh": 85,
+     "first": 6,
+     "node": "Box01@s2",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Box01@s2"
+     ],
+     "texture": "cement_19",
+     "height": 267.357,
+     "routeSample": [
+      280.607,
+      267.348,
+      -837.076
+     ]
+    },
+    {
+     "mesh": 85,
+     "first": 9,
+     "node": "Box01@s2",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Box01@s2"
+     ],
+     "texture": "cement_19",
+     "height": 267.345,
+     "routeSample": [
+      302.142,
+      267.319,
+      -838.459
+     ]
+    },
+    {
+     "mesh": 85,
+     "first": 12,
+     "node": "Box01@s2",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Box01@s2"
+     ],
+     "texture": "cement_19",
+     "height": 267.346,
+     "routeSample": [
+      301.629,
+      267.32,
+      -837.648
+     ]
+    },
+    {
+     "mesh": 85,
+     "first": 27,
+     "node": "Box01@s2",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Box01@s2"
+     ],
+     "texture": "cement_19",
+     "height": 267.357,
+     "routeSample": [
+      281.004,
+      267.349,
+      -836.202
+     ]
+    },
+    {
+     "mesh": 85,
+     "first": 30,
+     "node": "Box01@s2",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Box01@s2"
+     ],
+     "texture": "cement_19",
+     "height": 267.361,
+     "routeSample": [
+      296.066,
+      267.339,
+      -826.292
+     ]
+    },
+    {
+     "mesh": 85,
+     "first": 33,
+     "node": "Box01@s2",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Box01@s2"
+     ],
+     "texture": "cement_19",
+     "height": 267.361,
+     "routeSample": [
+      296.062,
+      267.346,
+      -824.852
+     ]
+    },
+    {
+     "mesh": 85,
+     "first": 36,
+     "node": "Box01@s2",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Box01@s2"
+     ],
+     "texture": "cement_19",
+     "height": 267.361,
+     "routeSample": [
+      296.057,
+      267.353,
+      -822.931
+     ]
+    },
+    {
+     "mesh": 85,
+     "first": 39,
+     "node": "Box01@s2",
+     "path": [
+      "rootRelement",
+      "Scene Root",
+      "Box01@s2"
+     ],
+     "texture": "cement_19",
+     "height": 267.35,
+     "routeSample": [
+      273.302,
+      267.4,
+      -849.429
+     ]
+    }
+   ],
+   "removalDetails": [],
+   "gapExamples": [],
+   "waterExamples": [],
+   "changed": true,
+   "iterations": 2,
+   "written": true
+  }
+ ],
+ "failures": []
+}
