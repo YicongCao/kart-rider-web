@@ -33,8 +33,9 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 | `public/assets/audio/booster.ogg`, `boosterDrift.ogg` | P3563 `sound_fx_kart.rho/engine_common/` | Cotton C1 uses the common bank for boost sounds. The archive supplies identical audio for `boosterStart.ogg` and `booster.ogg`, and a separate cue for drift boosts |
 | `public/assets/audio/cotton6/{motor,booster}.ogg` | GF3044 `sound_00000.rho5/sound/fx/kart/engine_cotton6/` | 原始 Ogg 字节。按车辆 `EngineSound` 选用引擎循环和个人氮气声，小喷与起步仍取通用声库。 |
 | `public/assets/audio/{final-lap,race-finish}.flac` | GF3044 `sound_00000.rho5/sound/fx/etc/{final_lab,race_over}.flac` | 原始 FLAC 字节，分别在进入最后一圈和冲线时各触发一次。`final_lab` 为包内拼写。 |
-| `public/assets/audio/countdown.flac` | GF3044 `sound_fx_etc.rho`（GF3044 CN 客户端 Data，归档 SHA-256 `ff6a3275f516a6967ec0acfc8463b88befbb8b5405dd692691af213b4df34c61`）条目 `count_n.flac` | 3/2/1 倒计时原版 FLAC 字节（SHA-256 `b8c3c470687c6b857fd1499ff910a9ad4447e17d5e1bee148d956721c830b6dc`），每个数秒节拍播放一次。GO/起步复用菜单开始音效 `click.ogg`。 |
-| `public/assets/audio/click.ogg` | GF3044 `sound_fx_interface.rho` 条目 `click.flac`（SHA-256 `9a0f0e260a992db96c65f598d6d666d8191488b249c54b66426c5dbc7122a9a1`）的 Ogg 转码 | 菜单点击音；起步/GO 复用同一菜单开始音效。旧 `start.ogg`（`startButton.flac` 转码）与 `countdown.ogg`（`waitingroom_countdown.ogg` 转码）已移除。 |
+| `public/assets/audio/countdown.flac` | GF3044 `sound_fx_etc.rho`（GF3044 CN 客户端 Data，归档 SHA-256 `ff6a3275f516a6967ec0acfc8463b88befbb8b5405dd692691af213b4df34c61`）条目 `count_n.flac` | 3/2/1 倒计时原版 FLAC 字节（SHA-256 `b8c3c470687c6b857fd1499ff910a9ad4447e17d5e1bee148d956721c830b6dc`），每个数秒节拍播放一次。 |
+| `public/assets/audio/count-go.flac` | GF3044 `sound_fx_etc.rho` 条目 `count_go.flac` | GO/起步瞬间原版 FLAC 字节（SHA-256 `572d2dc8e2f0f44417837dc90c50e75f2b54b2dd2bb32e4f605c8639eece6dc8`），在最后一个数秒节拍之后播放一次。 |
+| `public/assets/audio/click.ogg` | GF3044 `sound_fx_interface.rho` 条目 `click.flac`（SHA-256 `9a0f0e260a992db96c65f598d6d666d8191488b249c54b66426c5dbc7122a9a1`）的 Ogg 转码 | 菜单点击音（含按下开始比赛时的菜单反馈音）。旧 `start.ogg`（`startButton.flac` 转码）与 `countdown.ogg`（`waitingroom_countdown.ogg` 转码）已移除。 |
 | `public/assets/audio/` | KartRider 1.0 sound archive | Ogg Vorbis |
 
 ## GF3044 赛道

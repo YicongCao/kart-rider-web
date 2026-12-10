@@ -113,6 +113,17 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
       const room = page.locator('[data-screen="room"]');
       const roomRecord = room.locator('[data-room-record="time"]');
       await expect(roomRecord).toHaveText(laps === 2 ? roomTime(legacy.bestTime) : "—");
+      if (id === "village_I04") {
+        await page.evaluate(() => {
+          const audio = (window as any).__kartDebug.game.audio;
+          const sfx = audio.sfx.bind(audio);
+          (window as any).raceSfxCalls = [];
+          audio.sfx = (name: string) => {
+            (window as any).raceSfxCalls.push(name);
+            return sfx(name);
+          };
+        });
+      }
       const start = page.locator(startSelector);
       if (touch) await start.tap();
       else await page.keyboard.press("F5");
@@ -130,6 +141,10 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
         await expect(page.locator(".race-hud")).toHaveAttribute("data-instrument", "retro");
       }
       await waitForPhase(page, "racing");
+      if (id === "village_I04") {
+        const calls: string[] = await page.evaluate(() => (window as any).raceSfxCalls);
+        expect(calls).toEqual(["click", "countdown", "countdown", "countdown", "countGo"]);
+      }
       await expect(page.locator("[data-lap]")).toHaveText("1");
       const callout = page.locator("[data-race-callout]");
       const activeSlot = page.locator('[data-item-slot="0"]');
