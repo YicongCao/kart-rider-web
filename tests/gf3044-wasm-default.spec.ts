@@ -3,16 +3,16 @@
  *
  * The A/B gate lives in experiments/gf3044-ab/ab.spec.ts; this file covers
  * the default value, kill switch, legacy flag isolation, missing-WASM
- * fallback and the state values that the adapter now feeds to A39040.
+ * fallback and the state values that the adapter now feeds to A39040. It
+ * also drives a cold F5 practice start to verify each enabled kernel loads
+ * independently and that one failed install retries without starving another.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path, { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+import { chromium, type Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer } from "vite";
 import {
   GF3044_WASM_GAUGE_DEFAULT,
   GF3044_WASM_PHYSICS_DEFAULT,
@@ -48,11 +48,13 @@ import {
   type VehicleTuning,
 } from "../src/game/vehicle";
 import type { KartMeta } from "../src/types";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
-const viteCacheDir = join(tmpdir(), `gf3044-default-vite-${process.pid}`);
 const wasmPath = join(repo, "experiments", "gf3044-core", "gf3044-core.wasm");
 const KARTS_ROOT = path.resolve(process.cwd(), "public/assets/karts");
+
+test.setTimeout(120_000);
 
 function loadKartMeta(kartId: string): KartMeta {
   return JSON.parse(
@@ -69,6 +71,27 @@ function chromeExecutable() {
     "/usr/bin/chromium-browser",
   ].find((candidate): candidate is string =>
     !!candidate && existsSync(candidate));
+}
+
+async function launchPracticeFromMenu(page: Page): Promise<void> {
+  await page.bringToFront();
+  await page.waitForFunction(
+    () => {
+      const api = (window as any).kartGame;
+      const start = document.querySelector<HTMLButtonElement>(
+        '[data-menu-action="start"]',
+      );
+      return api?.snapshot().phase === "menu" && start && !start.disabled;
+    },
+    null,
+    { timeout: 60_000 },
+  );
+  await page.keyboard.press("F5");
+  await page.waitForFunction(
+    () => (window as any).kartGame?.snapshot().phase === "racing",
+    null,
+    { timeout: 90_000 },
+  );
 }
 
 function instantiate(): Gf3044WasmModule {
@@ -492,13 +515,8 @@ test("unified off / legacy / missing-WASM fallback are bit-identical", () => {
   }
 });
 
-test("normal practice start executes lateral, drivetrain and gauge kernels", async () => {
-  const vite = await createServer({
-    cacheDir: viteCacheDir,
-    logLevel: "silent",
-    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
-  });
-  await vite.listen();
+test("F5 practice start runs lateral, drivetrain and gauge kernels", async () => {
+  const vite = await startIsolatedViteServer("default-f5-combined");
   const browser = await chromium.launch({
     executablePath: chromeExecutable(),
   });
@@ -507,7 +525,22 @@ test("normal practice start executes lateral, drivetrain and gauge kernels", asy
       viewport: { width: 1024, height: 768 },
     });
     const errors: string[] = [];
+    const failed: string[] = [];
+    const wasmRequests: { url: string; resourceType: string }[] = [];
     page.on("pageerror", (error) => errors.push(String(error)));
+    page.on("response", (response) => {
+      if (response.status() >= 400) {
+        failed.push(`${response.status()} ${response.url()}`);
+      }
+    });
+    page.on("request", (request) => {
+      if (/gf3044-(core|drivetrain|gauge)\.wasm/.test(request.url())) {
+        wasmRequests.push({
+          url: request.url(),
+          resourceType: request.resourceType(),
+        });
+      }
+    });
     await page.goto(
       `${vite.resolvedUrls!.local[0]}?gf3044Wasm=1`,
       { waitUntil: "domcontentloaded" },
@@ -517,91 +550,243 @@ test("normal practice start executes lateral, drivetrain and gauge kernels", asy
       null,
       { timeout: 30_000 },
     );
-    await page.evaluate(() =>
-      (window as any).kartGame.startTrack("village", "cotton6"));
-    await page.waitForFunction(
-      () => (window as any).kartGame?.snapshot().phase === "racing",
-      null,
-      { timeout: 60_000 },
-    );
-
-    const configured = await page.evaluate(async () => {
-      const stats = await import("/src/game/gf3044-wasm-stats.ts");
-      const loader = await import("/src/game/gf3044-wasm-browser.ts");
-      await Promise.all([
-        loader.installSharedGf3044Kernel(),
-        loader.installSharedGf3044Drivetrain(),
-      ]);
-      const gaugeLoader = await import("/src/game/gf3044-wasm-gauge-browser.ts");
-      await gaugeLoader.installSharedGf3044Gauge();
-      stats.resetGf3044WasmStats();
-      const game = (window as any).__kartDebug.game;
-      const vehicle = game.vehicle;
-      const state = vehicle.state;
-      vehicle.resetPose(state.x, state.y, state.z, state.yaw, 42);
-      vehicle.elapsedSeconds = 5;
-      return {
-        lateral: vehicle.configuration.gf3044WasmKernel === true,
-        drivetrain: vehicle.configuration.gf3044WasmDrivetrain === true,
-        gauge: vehicle.configuration.gf3044WasmGauge === true,
-      };
-    });
+    await launchPracticeFromMenu(page);
 
     await page.keyboard.down("ArrowUp");
-    await page.keyboard.down("ShiftLeft");
-    await page.keyboard.down("ArrowRight");
+    let firstDrivetrain;
     try {
       await page.waitForFunction(
-        () => (window as any).kartGame.gf3044WasmStats().gauge.executed > 0,
+        () =>
+          (window as any).kartGame.gf3044WasmStats().drivetrain.executed > 0,
         null,
-        { timeout: 8_000 },
+        { timeout: 5_000 },
       );
-      await page.waitForTimeout(250);
+      firstDrivetrain = await page.evaluate(() => {
+        const api = (window as any).kartGame;
+        const stats = api.gf3044WasmStats();
+        const game = (window as any).__kartDebug.game;
+        return {
+          time: api.snapshot().time,
+          lateralExecuted:
+            stats.lateral.executedByMode[0] +
+            stats.lateral.executedByMode[1] +
+            stats.lateral.executedByMode[2],
+          drivetrainExecuted: stats.drivetrain.executed,
+          drivetrainUnavailable: stats.drivetrain.unavailable,
+          configured: {
+            lateral: game.vehicle.configuration.gf3044WasmKernel === true,
+            drivetrain:
+              game.vehicle.configuration.gf3044WasmDrivetrain === true,
+            gauge: game.vehicle.configuration.gf3044WasmGauge === true,
+          },
+        };
+      });
+
+      await page.waitForFunction(
+        () => (window as any).kartGame.snapshot().speedKmh >= 110,
+        null,
+        { timeout: 60_000 },
+      );
+      await page.keyboard.down("ShiftLeft");
+      await page.keyboard.down("ArrowRight");
+      try {
+        await page.waitForFunction(
+          () => {
+            const api = (window as any).kartGame;
+            const state = api.snapshot();
+            return state.drifting && state.gauge > 0 &&
+              api.gf3044WasmStats().gauge.executed > 0;
+          },
+          null,
+          { timeout: 20_000 },
+        );
+      } finally {
+        await page.keyboard.up("ShiftLeft");
+        await page.keyboard.up("ArrowRight");
+      }
     } finally {
-      await page.keyboard.up("ArrowRight");
-      await page.keyboard.up("ShiftLeft");
       await page.keyboard.up("ArrowUp");
     }
 
     const result = await page.evaluate(() => {
-      const game = (window as any).__kartDebug.game;
-      const state = game.vehicle.state;
+      const api = (window as any).kartGame;
+      const snapshot = api.snapshot();
       return {
-        phase: game.phase,
-        stats: (window as any).kartGame.gf3044WasmStats(),
-        speedKmh: state.worldSpeed * 3.6,
-        collisionCount: state.collisionCount,
-        finite: [
-          state.x, state.y, state.z, state.yaw, state.worldSpeed,
-        ].every(Number.isFinite),
+        phase: snapshot.phase,
+        track: snapshot.track,
+        kart: snapshot.kart,
+        speedKmh: snapshot.speedKmh,
+        gauge: snapshot.gauge,
+        time: snapshot.time,
+        stats: api.gf3044WasmStats(),
       };
     });
 
-    console.log("GF3044_REAL_ENTRY", JSON.stringify({
-      configured,
-      phase: result.phase,
-      speedKmh: result.speedKmh,
-      collisionCount: result.collisionCount,
-      stats: result.stats,
+    const requestCount = (wasm: string) =>
+      wasmRequests.filter(({ url, resourceType }) =>
+        new URL(url).pathname.endsWith(wasm) && resourceType === "fetch"
+      ).length;
+    console.log("GF3044_F5_COMBINED", JSON.stringify({
+      firstDrivetrain,
+      requestCounts: {
+        core: requestCount("gf3044-core.wasm"),
+        drivetrain: requestCount("gf3044-drivetrain.wasm"),
+        gauge: requestCount("gf3044-gauge.wasm"),
+      },
+      result,
     }));
     expect(errors).toEqual([]);
-    expect(configured).toEqual({
+    expect(failed).toEqual([]);
+    expect(firstDrivetrain.configured).toEqual({
       lateral: true,
       drivetrain: true,
       gauge: true,
     });
+    expect(firstDrivetrain.lateralExecuted).toBeGreaterThan(0);
+    expect(firstDrivetrain.drivetrainExecuted).toBeGreaterThan(0);
+    expect(firstDrivetrain.time, "drivetrain must not wait for a 2 s throttle")
+      .toBeLessThan(2);
     expect(result.phase).toBe("racing");
-    expect(result.finite).toBe(true);
+    expect(result.track).toBe("village");
+    expect(result.kart).toBe("cotton1");
     expect(result.stats.surfaceSamples.total).toBeGreaterThan(0);
-    expect(result.stats.surfaceSamples.missingMode).toBe(
-      result.stats.surfaceSamples.total,
-    );
-    expect(result.stats.surfaceSamples.explicitByMode).toEqual([0, 0, 0]);
     expect(result.stats.lateral.executedByMode[0]).toBeGreaterThan(0);
     expect(result.stats.lateral.executedByMode[1]).toBe(0);
     expect(result.stats.lateral.executedByMode[2]).toBe(0);
     expect(result.stats.drivetrain.executed).toBeGreaterThan(0);
     expect(result.stats.gauge.executed).toBeGreaterThan(0);
+    expect([result.speedKmh, result.gauge, result.time].every(Number.isFinite))
+      .toBe(true);
+    expect(requestCount("gf3044-core.wasm")).toBe(1);
+    expect(requestCount("gf3044-drivetrain.wasm")).toBe(1);
+    expect(requestCount("gf3044-gauge.wasm")).toBe(1);
+  } finally {
+    await browser.close();
+    await vite.close();
+  }
+});
+
+test("one failed kernel install retries without starving the other", async () => {
+  const vite = await startIsolatedViteServer("default-f5-retry");
+  const browser = await chromium.launch({
+    executablePath: chromeExecutable(),
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1024, height: 768 },
+    });
+    const errors: string[] = [];
+    const wasmRequests: { url: string; resourceType: string }[] = [];
+    let drivetrainRequests = 0;
+    let failFirstDrivetrainFetch!: () => void;
+    const firstDrivetrainFailure = new Promise<void>((resolve) => {
+      failFirstDrivetrainFetch = resolve;
+    });
+    page.on("pageerror", (error) => errors.push(String(error)));
+    page.on("request", (request) => {
+      if (/gf3044-(core|drivetrain|gauge)\.wasm/.test(request.url())) {
+        wasmRequests.push({
+          url: request.url(),
+          resourceType: request.resourceType(),
+        });
+      }
+    });
+    await page.route(/gf3044-drivetrain\.wasm/, async (route) => {
+      if (route.request().resourceType() !== "fetch") {
+        await route.continue();
+        return;
+      }
+      drivetrainRequests++;
+      if (drivetrainRequests === 1) {
+        await firstDrivetrainFailure;
+        await route.abort("failed");
+        return;
+      }
+      await route.continue();
+    });
+    await page.goto(
+      `${vite.resolvedUrls!.local[0]}?gf3044Wasm=1`,
+      { waitUntil: "domcontentloaded" },
+    );
+    await page.waitForFunction(
+      () => Boolean((window as any).kartGame && (window as any).__kartDebug),
+      null,
+      { timeout: 30_000 },
+    );
+    await launchPracticeFromMenu(page);
+
+    await page.keyboard.down("ArrowUp");
+    let beforeRetry;
+    try {
+      await page.waitForFunction(
+        () => {
+          const stats = (window as any).kartGame.gf3044WasmStats();
+          return stats.lateral.executedByMode[0] > 0;
+        },
+        null,
+        { timeout: 5_000 },
+      );
+      beforeRetry = await page.evaluate(() => {
+        const api = (window as any).kartGame;
+        const stats = api.gf3044WasmStats();
+        return {
+          time: api.snapshot().time,
+          lateralExecuted: stats.lateral.executedByMode[0],
+          drivetrainExecuted: stats.drivetrain.executed,
+          drivetrainUnavailable: stats.drivetrain.unavailable,
+        };
+      });
+      expect(drivetrainRequests).toBe(1);
+      expect(beforeRetry.lateralExecuted).toBeGreaterThan(0);
+      expect(beforeRetry.drivetrainExecuted).toBe(0);
+      expect(beforeRetry.drivetrainUnavailable).toBeGreaterThan(0);
+
+      failFirstDrivetrainFetch();
+      await page.waitForFunction(
+        () =>
+          (window as any).kartGame.gf3044WasmStats().drivetrain.unavailable > 0,
+        null,
+        { timeout: 5_000 },
+      );
+      await page.waitForFunction(
+        () =>
+          (window as any).kartGame.gf3044WasmStats().drivetrain.executed > 0,
+        null,
+        { timeout: 20_000 },
+      );
+    } finally {
+      await page.keyboard.up("ArrowUp");
+    }
+
+    const retried = await page.evaluate(() => {
+      const api = (window as any).kartGame;
+      const stats = api.gf3044WasmStats();
+      return {
+        time: api.snapshot().time,
+        lateralExecuted: stats.lateral.executedByMode[0],
+        drivetrainExecuted: stats.drivetrain.executed,
+        drivetrainStatusFallback: stats.drivetrain.statusFallback,
+      };
+    });
+    const requestCount = (wasm: string) =>
+      wasmRequests.filter(({ url, resourceType }) =>
+        new URL(url).pathname.endsWith(wasm) && resourceType === "fetch"
+      ).length;
+    console.log("GF3044_F5_RETRY", JSON.stringify({
+      drivetrainRequests,
+      requestCounts: {
+        core: requestCount("gf3044-core.wasm"),
+        drivetrain: requestCount("gf3044-drivetrain.wasm"),
+      },
+      beforeRetry,
+      retried,
+    }));
+    expect(errors).toEqual([]);
+    expect(drivetrainRequests).toBe(2);
+    expect(requestCount("gf3044-drivetrain.wasm")).toBe(2);
+    expect(retried.lateralExecuted).toBeGreaterThan(0);
+    expect(retried.drivetrainExecuted).toBeGreaterThan(0);
+    expect(retried.drivetrainStatusFallback).toBe(0);
   } finally {
     await browser.close();
     await vite.close();

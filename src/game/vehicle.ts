@@ -85,10 +85,11 @@ const GF3044_REVERSE_SPEED = 0.5;
 const GF3044_REVERSE_DELAY_SECONDS = Math.fround(0.2);
 const GF3044_STOP_LATERAL_SPEED = Math.fround(0.2);
 const GF3044_BRAKE_ALIGNMENT = Math.fround(0.8);
-/** Last lazy-install attempt (ms); failed installs retry after a pause. */
-let gf3044KernelInstallAttemptAt = -Infinity;
+/** Per-kernel lazy-install attempts (ms); failed installs retry after a pause. */
+let gf3044LateralInstallAttemptAt = -Infinity;
+let gf3044DrivetrainInstallAttemptAt = -Infinity;
 let gf3044GaugeInstallAttemptAt = -Infinity;
-const GF3044_KERNEL_INSTALL_RETRY_MS = 2000;
+const GF3044_WASM_INSTALL_RETRY_MS = 2000;
 
 export type DriftPhase = "none" | "trigger" | "active" | "decay";
 export type BoostKind = "none" | "start" | "drift" | "nitro";
@@ -952,6 +953,58 @@ export class KartVehicle {
     return this.state;
   }
 
+  /** Start the enabled WASM installs in parallel during race preparation. */
+  prepareGf3044Wasm(): void {
+    if (this.configuration.gf3044WasmKernel === true) {
+      this.ensureGf3044KernelInstall();
+    }
+    if (this.configuration.gf3044WasmDrivetrain === true) {
+      this.ensureGf3044DrivetrainInstall();
+    }
+    if (this.configuration.gf3044WasmGauge === true) {
+      this.ensureGf3044GaugeInstall();
+    }
+  }
+
+  private ensureGf3044KernelInstall(): void {
+    if (getSharedGf3044Kernel()) return;
+    const now = performance.now();
+    if (now - gf3044LateralInstallAttemptAt <= GF3044_WASM_INSTALL_RETRY_MS) {
+      return;
+    }
+    gf3044LateralInstallAttemptAt = now;
+    void import("./gf3044-wasm-browser")
+      .then((loader) => loader.installSharedGf3044Kernel())
+      .catch(() => {});
+  }
+
+  private ensureGf3044DrivetrainInstall(): void {
+    if (getSharedGf3044Drivetrain()) return;
+    const now = performance.now();
+    if (
+      now - gf3044DrivetrainInstallAttemptAt <=
+      GF3044_WASM_INSTALL_RETRY_MS
+    ) {
+      return;
+    }
+    gf3044DrivetrainInstallAttemptAt = now;
+    void import("./gf3044-wasm-browser")
+      .then((loader) => loader.installSharedGf3044Drivetrain())
+      .catch(() => {});
+  }
+
+  private ensureGf3044GaugeInstall(): void {
+    if (getSharedGf3044Gauge()) return;
+    const now = performance.now();
+    if (now - gf3044GaugeInstallAttemptAt <= GF3044_WASM_INSTALL_RETRY_MS) {
+      return;
+    }
+    gf3044GaugeInstallAttemptAt = now;
+    void import("./gf3044-wasm-gauge-browser")
+      .then((loader) => loader.installSharedGf3044Gauge())
+      .catch(() => {});
+  }
+
   /**
    * Resolve the WASM kernel for this substep. Returns null (TS fallback)
    * when the experiment switch is off or the module has not been installed
@@ -961,13 +1014,7 @@ export class KartVehicle {
     if (this.configuration.gf3044WasmKernel !== true) return null;
     const shared = getSharedGf3044Kernel();
     if (!shared) {
-      if (performance.now() - gf3044KernelInstallAttemptAt >
-          GF3044_KERNEL_INSTALL_RETRY_MS) {
-        gf3044KernelInstallAttemptAt = performance.now();
-        void import("./gf3044-wasm-browser")
-          .then((loader) => loader.installSharedGf3044Kernel())
-          .catch(() => {});
-      }
+      this.ensureGf3044KernelInstall();
       return null;
     }
     this.gf3044Kernel ??= new Gf3044VehicleKernel(shared);
@@ -975,26 +1022,15 @@ export class KartVehicle {
   }
 
   /**
-   * Resolve the A387C0 drivetrain WASM module for this substep. Shares the
-   * lazy-install throttle with the lateral kernel; a failed fetch retries
-   * after the same pause instead of being lost (P2-D fix).
+   * Resolve the A387C0 drivetrain WASM module for this substep. The
+   * drivetrain has its own lazy-install throttle so a lateral first load
+   * cannot starve it; a failed fetch retries after the retry pause.
    */
   private gf3044DrivetrainForSubstep(): Gf3044DrivetrainModule | null {
-    if (
-      this.configuration.gf3044WasmKernel !== true &&
-      this.configuration.gf3044WasmDrivetrain !== true
-    ) {
-      return null;
-    }
+    if (this.configuration.gf3044WasmDrivetrain !== true) return null;
     const shared = getSharedGf3044Drivetrain();
     if (!shared) {
-      if (performance.now() - gf3044KernelInstallAttemptAt >
-          GF3044_KERNEL_INSTALL_RETRY_MS) {
-        gf3044KernelInstallAttemptAt = performance.now();
-        void import("./gf3044-wasm-browser")
-          .then((loader) => loader.installSharedGf3044Drivetrain())
-          .catch(() => {});
-      }
+      this.ensureGf3044DrivetrainInstall();
       return null;
     }
     return shared;
@@ -1003,19 +1039,13 @@ export class KartVehicle {
   /**
    * Resolve the 0xA35D60 drift-gauge module. Missing modules fall back to
    * the TS formula for that substep while the lazy browser install runs;
-   * failed installs retry after the shared 2 s pause.
+   * failed installs retry after the gauge's own retry pause.
    */
   private gf3044GaugeForSubstep(): Gf3044DriftGaugeKernel | null {
     if (this.configuration.gf3044WasmGauge !== true) return null;
     const shared = getSharedGf3044Gauge();
     if (!shared) {
-      if (performance.now() - gf3044GaugeInstallAttemptAt >
-          GF3044_KERNEL_INSTALL_RETRY_MS) {
-        gf3044GaugeInstallAttemptAt = performance.now();
-        void import("./gf3044-wasm-gauge-browser")
-          .then((loader) => loader.installSharedGf3044Gauge())
-          .catch(() => {});
-      }
+      this.ensureGf3044GaugeInstall();
       return null;
     }
     this.gf3044GaugeKernel ??= new Gf3044DriftGaugeKernel(shared);

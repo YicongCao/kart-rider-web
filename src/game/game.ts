@@ -612,6 +612,7 @@ export class Game {
       groundHeightAt: (x, z, _progress, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
       surfaceAt,
     });
+    this.vehicle.prepareGf3044Wasm();
     this.finishPlayback = null;
     this.lapRule = practiceLapRule(track.id);
     this.lapStartTime = 0;
