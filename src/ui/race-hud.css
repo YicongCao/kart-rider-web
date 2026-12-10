@@ -569,12 +569,18 @@
 }
 
 .race-hud:not([data-hud-era="late"]) .race-callout[data-kind="last-lap"] .race-callout-art {
-  width: clamp(260px, min(54vw, 60vh), 620px);
+  width: 45vw;
+  max-width: 90vw;
   aspect-ratio: 1284 / 179;
 }
 
+.race-hud:not([data-hud-era="late"]) .race-callout[data-kind="finish"] {
+  top: 30.9%;
+}
+
 .race-hud:not([data-hud-era="late"]) .race-callout[data-kind="finish"] .race-callout-art {
-  width: clamp(180px, min(36vw, 40vh), 360px);
+  width: 39.6vw;
+  max-width: 90vw;
   aspect-ratio: 825 / 185;
 }
 
@@ -876,8 +882,8 @@
    falls back to the GF3044 classic early set (no data-hud-era attribute). */
 .race-portrait,
 .race-odometer,
-.race-nitro-plate,
-.race-tacho-needle { display: none; }
+.race-nitro-plate { display: none; }
+.race-hud:not([data-instrument="retro"]) .race-tacho-needle { display: none; }
 
 .race-hud[data-hud-era="early-ref"] .race-standing {
   top: 100em;
@@ -943,9 +949,9 @@
   position: absolute;
   left: 0;
   top: 2em;
-  width: 65em;
+  width: 73em;
   height: 22em;
-  background: url("/assets/ui/gf3044/hud-early/laps_label.png") left center / 65em 18em no-repeat;
+  background: url("/assets/ui/gf3044/hud-early/laps_label.png") left center / 73em 18em no-repeat;
 }
 .race-hud[data-hud-era="early-ref"] .race-lap-value {
   position: absolute;
@@ -1095,11 +1101,13 @@
 /* The reference HUD has no track preview card; keep the dial and score clean. */
 .race-hud[data-hud-era="early-ref"] .grid-preview { display: none; }
 .race-hud[data-hud-era="early-ref"] .race-tacho-plate {
+  display: block;
   inset: 0 auto auto 0;
   width: 185em;
   height: 185em;
   background: url("/assets/ui/gf3044/hud-early/gauge.png") center / 100% 100% no-repeat;
 }
+.race-hud[data-hud-era="early-ref"] :is(.race-tacho-dial, .race-kart-skin) { display: none; }
 .race-hud[data-hud-era="early-ref"] .race-tacho-needle {
   display: block;
   position: absolute;

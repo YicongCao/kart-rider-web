@@ -314,7 +314,7 @@ village_L04_02 village_L04_03 village_L04_05 village_S01
 
 - **原片核对通过。** 本地成片 SHA-256 尾段 `2b45442bca49f` 和 `source.json` 一致。韩服 L3 城镇高速、棉花糖 SR 两圈，首圈 `0:53.76`、总计 `1:44.64`，由总时推得第二圈 `0:50.88`。`product/ref-frames/ref_67.0s.png`、`ref_120.6s.png`。
 - **Web 两圈运行有证。** 标准速度 `dafd8fd2` 从练习房按键满跑 `4:19.272`，两圈 `2:08.278 / 2:10.994`，6 小喷、1 次实攒实用 N₂O，零碰撞、救援或页面错误。韩服频道 `7852fb75` 的两圈日志为 `4:14.672`，同样零碰撞、救援和页面错误。两份均以完赛与可读反馈为验证目标。`two-laps-final/{race.json,result.png}`、`two-laps-kr/race.json`。
-- **末圈与冲线节奏通过已测状态。** 原片约 67.0 秒进 `2/2` 并出 `FINAL LAP`，117.57 秒出 `FINISH`，120.6 秒出纪录和两行时间。Web 有一次末圈和一次完赛音、冲线锁时和持续滑行，约 2 秒退完成字、3 秒亮成绩、6 秒可操作。`two-laps-final/race.json` 记录演出，`independent/4f2379e/result-hud-check.json` 确认结果页 HUD 已退、重开恢复。
+- **末圈与冲线节奏通过已测状态。** 原片约 67.0 秒进 `2/2` 并出 `FINAL LAP`，117.57 秒出 `FINISH`，约 121.0 秒出纪录和两行时间。Web 有一次末圈和一次完赛音、冲线锁时和持续滑行，约 2 秒退完成字、3 秒亮成绩、6 秒可操作。`two-laps-final/race.json` 记录演出，`independent/4f2379e/result-hud-check.json` 确认结果页 HUD 已退、重开恢复。
 - **追尾取样通过原方案画幅容差。** 960×720、200/240 km/h 两点的 Web 后轮外缘宽为 154/108 px，原片约 160/114 px，均差画面宽 0.625 个百分点。原片人工取边约 ±3 px，240 点 Web 用预置氮气，正常集气另有两圈运行证据。`p1-visuals/comparison.json`。
 - **SR 真实喷口区分通过。** 原片首弯小喷收拢两口，个人 N₂O 展开中央三口、外侧两口。Web 小喷 `f00` 两个普通挂点，N₂O `f01→f02` 由 GF3044 短焰/光晕资源驱动五个挂点，约 633–666 ms 点火，随后回收。原片 19.0 秒、21.17 秒和 `p1-visuals` 采样见证。[喷口证据](../playtests/l3-cotton-sr/implementation.md)
 - **漂移同输入未通过，手感仍待验证。** `gf-client/`、`gf-linked/` 是 GF3044 标准速度首右弯样本，按截图采集窗中点，早/晚起漂最大偏差分别为 −5.48、+11.05 km/h，均超 ±5 km/h。韩服原版同输入、世界轨迹、出弯一车宽与回正 0.10 秒容差未验证。`paired-drift-speed.png`。

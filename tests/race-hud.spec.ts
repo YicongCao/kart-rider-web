@@ -2,7 +2,8 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 function chromeExecutable() {
   return [
@@ -32,6 +33,9 @@ async function mustBox(locator: Locator): Promise<Box> {
 }
 
 async function enterRace(page: Page, url: string, kartId: string, trackId: string) {
+  // These viewport tests pin the classic GF3044 HUD; the reference early skin
+  // has its own coverage in tests/hud-era.spec.ts.
+  await page.route("**/assets/ui/gf3044/hud-early/gauge.png", (route) => route.abort());
   await page.goto(url);
   await page.locator('[data-menu-action="karts"]').first().click();
   await page.locator("[data-kart-search]").fill(kartId);
@@ -67,12 +71,10 @@ let vite: ViteDevServer;
 let browser: Browser;
 
 test.beforeAll(async () => {
-  vite = await createServer({
+  vite = await startIsolatedViteServer("race-hud", {
     logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
-    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
   });
-  await vite.listen();
   browser = await chromium.launch({ executablePath: chromeExecutable(), args: ["--ignore-gpu-blocklist"] });
 });
 

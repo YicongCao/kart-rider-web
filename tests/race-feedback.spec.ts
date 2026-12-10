@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import { chromium, type Browser, type Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer } from "vite";
 import { PRACTICE_RECORDS_KEY, practiceLapRule } from "../src/game/practice-records";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 function chromeExecutable() {
   return [
@@ -66,10 +66,9 @@ function roomTime(ms: number) {
 
 test("room starts use GF3044 lap counts and return with the correct PB and vehicle statistics", async ({}, testInfo) => {
   test.setTimeout(180_000);
-  const vite = await createServer({ logLevel: "silent", server: { host: "127.0.0.1", port: 5190, hmr: false } });
+  const vite = await startIsolatedViteServer("race-feedback", { logLevel: "silent" });
   let browser: Browser | undefined;
   try {
-    await vite.listen();
     browser = await chromium.launch({ executablePath: chromeExecutable(), args: ["--ignore-gpu-blocklist"] });
     const scenarios = [
       { viewport: { width: 1024, height: 768 }, id: "village_I04", laps: 3, touch: false },
@@ -100,6 +99,9 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
         };
       }, { legacyKey: LEGACY_KEY, storageKey: PRACTICE_RECORDS_KEY, legacyRecords });
 
+      // Keep the classic HUD (slots, 1-based lap, classic dial) in this suite;
+      // the reference early skin is covered by tests/hud-era.spec.ts.
+      await page.route("**/assets/ui/gf3044/hud-early/gauge.png", (route) => route.abort());
       await page.goto(vite.resolvedUrls!.local[0]);
       if (id !== "village") await chooseTrack(page, id);
       if (channel !== "cn-s7") {

@@ -27,6 +27,6 @@ details.
 `references/user-countdown-2-960x720.png` and
 `references/user-final-lap-960x720.png` are the supplied 960x720 screenshots.
 `references/reference-finish-118.0s-960x720.png` and
-`references/reference-new-record-120.5s-960x720.png` are viewport crops from
+`references/reference-new-record-121.0s-960x720.png` are viewport crops from
 Bilibili `BV1aXfJBREz6`. They support the `FINISH` approximate classification and
 the `NEW RECORD` missing classification in the asset manifest.

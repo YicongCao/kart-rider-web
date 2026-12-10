@@ -31,8 +31,8 @@
     "finalLapScreenshotSha256": "78bae4d5d10078e51bb95eb58cf559fe35620ba8212d3eb3c985840a05a8979f",
     "finishFrame": "../../../../../test-evidence/gf3044-hud-era-art/references/reference-finish-118.0s-960x720.png",
     "finishFrameSha256": "09057744575a6a80c26575e3afb477a77f1b244d7aa66e14942e8c89a28d943b",
-    "newRecordFrame": "../../../../../test-evidence/gf3044-hud-era-art/references/reference-new-record-120.5s-960x720.png",
-    "newRecordFrameSha256": "2d5b6b532c0013e7137a00594a0d724be3037253a4b4c6c4b83f497b5d64c608"
+    "newRecordFrame": "../../../../../test-evidence/gf3044-hud-era-art/references/reference-new-record-121.0s-960x720.png",
+    "newRecordFrameSha256": "8a3c9bbbd49ccb01613e29153dfe3ba3147817545038183080dce360792ae709"
   },
   "packages": {
     "stage_00000.rho5": [
@@ -245,7 +245,7 @@
         "sha256": "a8ae62bb145f83ac233c9244f3b5108d10da9d4e5cd9d28b013231708a57a19e",
         "output": "gf3044/hud-early/laps_label.png",
         "crop": [
-          168,
+          160,
           176,
           233,
           194

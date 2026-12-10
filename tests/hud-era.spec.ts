@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import type { Locator, Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 const chrome = [
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
@@ -13,6 +14,7 @@ const chrome = [
 
 const eraKey = "kart-rider-remake.menu-hud-era.v1";
 const hudLateUrl = (asset: string) => `/assets/ui/gf3044/hud-late/${asset}`;
+const hudEarlyUrl = (asset: string) => `/assets/ui/gf3044/hud-early/${asset}`;
 const lateAssets = [
   "big_num.png", "st.png", "diagonal.png", "small_num.png", "digit_rank_basic.png",
   "rank_self_bg.png", "rank_strip_line.png", "rank_slot_frame.png", "rank_slot_fill.png",
@@ -32,12 +34,10 @@ const baseUrl = () => server.resolvedUrls!.local[0];
 test.use({ launchOptions: { executablePath: chrome, args: ["--ignore-gpu-blocklist"] } });
 
 test.beforeAll(async () => {
-  server = await createServer({
+  server = await startIsolatedViteServer("hud-era", {
     logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
-    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
   });
-  await server.listen();
 });
 
 test.afterAll(async () => {
@@ -62,6 +62,60 @@ async function pickEra(page: Page, era: "early" | "late") {
 async function startRace(page: Page) {
   await page.keyboard.press("F5");
   await waitForPhase(page, "countdown");
+}
+
+async function chooseTrack(page: Page, id: string) {
+  await page.locator('[data-screen="room"] [data-menu-action="tracks"]').first().click();
+  await page.locator("[data-search]").fill(id);
+  await page.locator(`[data-track-id="${id}"]`).click();
+  await page.locator('[data-menu-action="apply"]').click();
+}
+
+async function positionOnLap(page: Page, progress: number, time?: number) {
+  await page.evaluate(({ progress, time }) => {
+    const { game, world: { route, collision } } = (window as any).__kartDebug;
+    const index = route.points.findIndex((point: { s: number }) => point.s >= progress * route.length);
+    const { p: [x, height, z], f: forward } = route.points[index];
+    const y = collision.groundHeight(x, height, z);
+    if (y === null) throw new Error(`Missing road at ${progress} on ${route.length} m test route`);
+    game.routeHint = index;
+    game.vehicle.resetPose(x, y, z, Math.atan2(forward[0], forward[2]));
+    if (time !== undefined) game.vehicle.elapsedSeconds = time;
+  }, { progress, time });
+  await page.waitForFunction((progress) => {
+    const { game, world: { route } } = (window as any).__kartDebug;
+    return Math.abs(game.previousProgress / route.length - progress) < .012;
+  }, progress);
+}
+
+async function crossLine(page: Page, seconds: number) {
+  await positionOnLap(page, .48);
+  await positionOnLap(page, .96);
+  await positionOnLap(page, .02, seconds);
+}
+
+async function armCalloutTiming(page: Page) {
+  await page.evaluate(() => {
+    const callout = document.querySelector("[data-race-callout]") as HTMLElement | null;
+    if (!callout) throw new Error("missing race callout");
+    (window as any).__calloutTiming = { shown: 0, hidden: 0 };
+    const observer = new MutationObserver(() => {
+      const timing = (window as any).__calloutTiming;
+      if (!callout.hidden && !timing.shown) timing.shown = performance.now();
+      if (callout.hidden && timing.shown) {
+        timing.hidden = performance.now();
+        observer.disconnect();
+      }
+    });
+    observer.observe(callout, { attributes: true, attributeFilter: ["hidden"] });
+  });
+}
+
+async function calloutVisibleMs(page: Page) {
+  return page.evaluate(() => {
+    const timing = (window as any).__calloutTiming;
+    return timing.hidden - timing.shown;
+  });
 }
 
 async function waitForRacing(page: Page) {
@@ -122,7 +176,7 @@ test("HUD 风格 defaults to early and persists late across reloads", async ({ b
   expect(await page.evaluate((eraKey) => localStorage.getItem(eraKey), eraKey)).toBe("early");
 });
 
-test("early era keeps the existing asset paths in race", async ({ browser }) => {
+test("early era renders the reference HUD and early countdown art", async ({ browser }) => {
   test.setTimeout(120_000);
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   const lateRequests: string[] = [];
@@ -133,10 +187,16 @@ test("early era keeps the existing asset paths in race", async ({ browser }) => 
   await startRace(page);
   const hud = page.locator(".race-hud");
   await expect(hud).toHaveAttribute("data-instrument", "classic");
-  expect(await hud.getAttribute("data-hud-era")).toBeNull();
+  await expect(hud).toHaveAttribute("data-hud-era", "early-ref");
   expect(await hud.getAttribute("data-texture-state")).toBeNull();
-  expect(await backgroundImage(page.locator(".race-place"), "::before")).toContain("/assets/ui/gf3044/hud/big_num.png");
-  expect(await backgroundImage(page.locator(".race-nitro"))).toContain("/assets/ui/gf3044/hud/n2o_solo.png");
+  expect(await backgroundImage(page.locator(".race-place"))).toContain(hudEarlyUrl("rank_ordinals.png"));
+  expect(await backgroundImage(page.locator(".race-nitro"))).toContain(hudEarlyUrl("n2o_solo.png"));
+  expect(await backgroundImage(page.locator(".race-tacho-plate"))).toContain(hudEarlyUrl("gauge.png"));
+  await page.evaluate(() => (window as any).__kartDebug.game.hud.setStandings(2, 8));
+  const place = page.locator(".race-place");
+  await expect(place).toHaveAttribute("aria-label", "第 2 名，共 8 位车手");
+  await expect(place).toHaveAttribute("data-standing-position", "2");
+  expect(await place.evaluate((element) => element.style.getPropertyValue("--place-rank"))).toBe("68");
   await waitForRacing(page);
   for (const signal of ["3", "2", "1", "开始"] as const) {
     await showCountdown(page, signal);
@@ -154,7 +214,9 @@ test("early era keeps the existing asset paths in race", async ({ browser }) => 
     await expectInsideViewport(image, 1024, 768);
   }
   await page.evaluate(() => (window as any).__kartDebug.game.hud.hideCountdown());
+  await armCalloutTiming(page);
   await page.evaluate(() => (window as any).__kartDebug.game.hud.showFinalLap());
+  const callout = page.locator("[data-race-callout]");
   const finalLap = page.locator("[data-race-callout] img.race-callout-art");
   await expect(finalLap).toBeVisible();
   await expectNaturalSize(finalLap, 1284, 179);
@@ -166,6 +228,10 @@ test("early era keeps the existing asset paths in race", async ({ browser }) => 
     attrHeight: "179",
   });
   await expectInsideViewport(finalLap, 1024, 768);
+  await expect(callout).toBeHidden({ timeout: 2000 });
+  const visibleMs = await calloutVisibleMs(page);
+  expect(visibleMs).toBeGreaterThanOrEqual(800);
+  expect(visibleMs).toBeLessThanOrEqual(1400);
   await page.evaluate(() => (window as any).__kartDebug.game.hud.hideRaceCallout());
   await page.evaluate(() => (window as any).__kartDebug.game.hud.showFinish());
   const finish = page.locator("[data-race-callout] img.race-callout-art");
@@ -187,6 +253,121 @@ test("early era keeps the existing asset paths in race", async ({ browser }) => 
   });
   expect(lateRequests).toEqual([]);
 });
+
+test("a missing early reference asset falls back to the classic early HUD", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  await page.route("**/assets/ui/gf3044/hud-early/gauge.png", (route) => route.abort());
+  await openRoom(page);
+  await startRace(page);
+  const hud = page.locator(".race-hud");
+  expect(await hud.getAttribute("data-hud-era")).toBeNull();
+  expect(await hud.getAttribute("data-texture-state")).toBeNull();
+  expect(await backgroundImage(page.locator(".race-place"), "::before")).toContain("/assets/ui/gf3044/hud/big_num.png");
+  expect(await backgroundImage(page.locator(".race-nitro"))).toContain("/assets/ui/gf3044/hud/n2o_solo.png");
+  await expect(page.locator("[data-lap]")).toHaveText("1");
+  await waitForRacing(page);
+  await showCountdown(page, "2");
+  const countdown = page.locator('[data-countdown-layer] img[data-signal="2"]');
+  await expect(countdown).toBeVisible();
+  await expectNaturalSize(countdown, 169, 77);
+  expect(await countdown.getAttribute("src")).toBe("/assets/ui/countdown/2.png");
+});
+
+test("early reference HUD replaces the retro dial without changing channel", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  await openRoom(page);
+  await page.getByRole("combobox", { name: "速度频道" }).click();
+  await page.getByRole("listbox", { name: "速度频道" }).locator('[data-option-value="kr-retro-l3"]').click();
+  await startRace(page);
+  const hud = page.locator(".race-hud");
+  await expect(hud).toHaveAttribute("data-instrument", "retro");
+  await expect(hud).toHaveAttribute("data-hud-era", "early-ref");
+  await expect(page.locator(".race-tacho-dial")).toBeHidden();
+  await expect(page.locator(".race-kart-skin")).toBeHidden();
+  await expect(page.locator(".race-tacho-plate")).toBeVisible();
+  expect(await backgroundImage(page.locator(".race-tacho-plate"))).toContain(hudEarlyUrl("gauge.png"));
+  await expect(page.locator("[data-era-needle]")).toBeVisible();
+  await expect(page.locator("[data-tacho-needle]")).toBeHidden();
+});
+
+for (const viewport of [
+  { width: 960, height: 720, touch: false },
+  { width: 1024, height: 768, touch: false },
+  { width: 844, height: 390, touch: true },
+] as const) {
+  test(`normal practice entry shows the real early countdown and last-lap callout at ${viewport.width}×${viewport.height}`, async ({ browser }, testInfo) => {
+    test.setTimeout(120_000);
+    const page = await browser.newPage({ viewport, hasTouch: viewport.touch });
+    await openRoom(page);
+    await chooseTrack(page, "village");
+    await expect(page.locator('[data-room-hud-era="early"]')).toHaveAttribute("aria-pressed", "true");
+    await page.locator('[data-menu-action="start"]').click();
+    await waitForPhase(page, "countdown");
+    const hud = page.locator(".race-hud");
+    await expect(hud).toHaveAttribute("data-hud-era", "early-ref");
+    await expect(page.locator("[data-lap]")).toHaveText("0");
+    await expect(page.locator("[data-total-laps]")).toHaveText("2");
+
+    const three = page.locator('[data-countdown-layer] img[data-signal="3"]');
+    await expect(three).toBeVisible();
+    await expectNaturalSize(three, 169, 77);
+    expect(await three.getAttribute("src")).toBe("/assets/ui/countdown/3.png");
+    const two = page.locator('[data-countdown-layer] img[data-signal="2"]');
+    await expect(two).toBeVisible();
+    const countdownLayer = page.locator("[data-countdown-layer]");
+    const twoBox = await countdownLayer.boundingBox();
+    expect((twoBox!.y + twoBox!.height / 2) / viewport.height).toBeCloseTo(0.505, 2);
+    await expect(page.locator("[data-lap]")).toHaveText("0");
+    await expect(page.locator("[data-total-laps]")).toHaveText("2");
+    await expect(page.locator("[data-speed]")).toHaveText("000");
+    await expect(page.locator("[data-nitro-shell]")).toHaveAttribute("aria-valuenow", "0");
+    await expect(page.locator("[data-grid-preview]")).toBeHidden();
+    const start = page.locator('[data-countdown-layer] img[data-signal="开始"]');
+    await expect(start).toBeVisible({ timeout: 10_000 });
+    await expectNaturalSize(start, 260, 77);
+    expect(await start.getAttribute("src")).toBe("/assets/ui/countdown/start.png");
+    const startBox = await countdownLayer.boundingBox();
+    expect(startBox!.width / viewport.width).toBeCloseTo(0.565, 2);
+    expect((startBox!.y + startBox!.height / 2) / viewport.height).toBeCloseTo(0.507, 2);
+
+    await waitForRacing(page);
+    await expect(page.locator("[data-lap]")).toHaveText("1");
+    await page.waitForFunction(() => (window as any).kartGame.snapshot().time > 1.35);
+    await armCalloutTiming(page);
+    await crossLine(page, 53);
+    await expect(page.locator("[data-lap]")).toHaveText("2");
+    const callout = page.locator("[data-race-callout]");
+    await expect(callout).toHaveAttribute("data-kind", "last-lap");
+    await expect(page.locator("[data-race-notice]")).toBeHidden();
+    const lastLap = callout.locator("img.race-callout-art");
+    await expect(lastLap).toBeVisible();
+    await expectNaturalSize(lastLap, 1284, 179);
+    expect(await lastLap.getAttribute("src")).toBe("/assets/ui/race/callouts/slices/finallap.png");
+    await expectInsideViewport(lastLap, viewport.width, viewport.height);
+    const lastLapBox = await callout.boundingBox();
+    expect(lastLapBox!.width / viewport.width).toBeCloseTo(0.45, 2);
+    expect((lastLapBox!.y + lastLapBox!.height / 2) / viewport.height).toBeCloseTo(0.3, 2);
+    await testInfo.attach(`natural-last-lap-${viewport.width}x${viewport.height}`, {
+      body: await page.screenshot(),
+      contentType: "image/png",
+    });
+    await expect(callout).toBeHidden({ timeout: 3000 });
+    const visibleMs = await calloutVisibleMs(page);
+    expect(visibleMs).toBeGreaterThanOrEqual(800);
+    expect(visibleMs).toBeLessThanOrEqual(1400);
+
+    await crossLine(page, 106);
+    await expect(page.locator("[data-finish-stage]")).toBeVisible({ timeout: 5000 });
+    const finishCallout = page.locator('[data-race-callout][data-kind="finish"]');
+    await expect(finishCallout.locator("img.race-callout-art")).toBeVisible();
+    const finishBox = await finishCallout.boundingBox();
+    expect(finishBox!.width / viewport.width).toBeCloseTo(0.396, 2);
+    expect((finishBox!.y + finishBox!.height / 2) / viewport.height).toBeCloseTo(0.309, 2);
+    await expectInsideViewport(finishCallout, viewport.width, viewport.height);
+  });
+}
 
 test("late era loads the whole hud-late group and stamps the HUD root", async ({ browser }) => {
   test.setTimeout(120_000);
@@ -225,7 +406,9 @@ test("late era loads the whole hud-late group and stamps the HUD root", async ({
     await expectInsideViewport(image, 1024, 768);
   }
   await page.evaluate(() => (window as any).__kartDebug.game.hud.hideCountdown());
+  await armCalloutTiming(page);
   await page.evaluate(() => (window as any).__kartDebug.game.hud.showFinalLap());
+  const callout = page.locator("[data-race-callout]");
   const finalLap = page.locator("[data-race-callout] img.race-callout-art");
   await expect(finalLap).toBeVisible();
   await expectNaturalSize(finalLap, 363, 95);
@@ -237,6 +420,10 @@ test("late era loads the whole hud-late group and stamps the HUD root", async ({
     attrHeight: "95",
   });
   await expectInsideViewport(finalLap, 1024, 768);
+  await expect(callout).toBeHidden({ timeout: 2000 });
+  const lateMs = await calloutVisibleMs(page);
+  expect(lateMs).toBeGreaterThanOrEqual(550);
+  expect(lateMs).toBeLessThanOrEqual(1000);
   await page.evaluate(() => (window as any).__kartDebug.game.hud.hideRaceCallout());
   await page.evaluate(() => (window as any).__kartDebug.game.hud.showFinish());
   const finish = page.locator("[data-race-callout] img.race-callout-art");

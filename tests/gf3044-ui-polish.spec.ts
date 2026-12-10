@@ -2,7 +2,8 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Locator, Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 const executablePath = [
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
@@ -18,12 +19,10 @@ let baseUrl: string;
 test.use({ launchOptions: { executablePath, args: ["--ignore-gpu-blocklist"] } });
 
 test.beforeAll(async () => {
-  server = await createServer({
+  server = await startIsolatedViteServer("gf3044-ui-polish", {
     logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
-    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
   });
-  await server.listen();
   baseUrl = server.resolvedUrls!.local[0];
 });
 
@@ -301,6 +300,8 @@ test("race HUD defaults minimap to outer-right, drops BGP watermark, and renders
     if (/bgp_0[12]\.png/i.test(request.url())) bgpRequests.push(request.url());
   });
   try {
+    // Keep the classic tacho plate in this watermark regression test.
+    await page.route("**/assets/ui/gf3044/hud-early/gauge.png", (route) => route.abort());
     await page.addInitScript(() => {
       localStorage.setItem("kart-rider-remake.menu-track.v1", "village");
       localStorage.setItem("kart-rider-remake.menu-kart.v1", "cotton6");

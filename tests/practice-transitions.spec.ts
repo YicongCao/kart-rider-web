@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import type { Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 const chrome = [
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
@@ -32,12 +33,10 @@ async function chooseTrack(page: Page, track: string) {
 }
 
 test.beforeAll(async () => {
-  server = await createServer({
+  server = await startIsolatedViteServer("practice-transitions", {
     logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
-    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
   });
-  await server.listen();
 });
 
 test.afterAll(async () => {
@@ -132,6 +131,8 @@ for (const viewport of [{ width: 1024, height: 768 }, { width: 390, height: 844 
       page.on("request", request => {
         if (request.url().endsWith("/tracks/village/route.json")) routeRequests++;
       });
+      // These transitions cover the classic HUD layout and item slots.
+      await page.route("**/assets/ui/gf3044/hud-early/gauge.png", (route) => route.abort());
       await openRoom(page);
       const menu = page.locator("#menu-root");
       const room = page.locator('[data-screen="room"]');

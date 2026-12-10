@@ -43,8 +43,10 @@ const COUNTDOWN_ART = {
 const RACE_CALLOUTS = {
   "last-lap": {
     text: "最后一圈",
-    duration: 1100,
+    duration: 1000,
+    lateDuration: 700,
     exitLeadMs: 260,
+    lateExitLeadMs: 300,
     src: "/assets/ui/race/callouts/slices/finallap.png",
     width: 1284,
     height: 179,
@@ -401,8 +403,8 @@ export class Hud {
   private eraFailed = false;
   private earlyRefReady = false;
   private earlyRefFailed = false;
-  private standingPosition = 1;
-  private standingTotal = 1;
+  private standingPosition = 0;
+  private standingTotal = 0;
   private readonly riderPortrait = new RiderPortrait();
 
   constructor(root: HTMLElement, actions: HudActions) {
@@ -756,7 +758,15 @@ export class Hud {
     if (place === this.standingPosition && count === this.standingTotal) return;
     this.standingPosition = place;
     this.standingTotal = count;
+    const group = this.query(".race-standing");
     const placeElement = this.query(".race-place");
+    for (const element of [group, placeElement]) {
+      if (!element) continue;
+      element.dataset.standingPosition = String(place);
+      element.dataset.standingTotal = String(count);
+      element.style.setProperty("--standings-position", String(place));
+      element.style.setProperty("--standings-total", String(count));
+    }
     if (placeElement) {
       const offset = Hud.RANK_OFFSETS[Math.min(place, Hud.RANK_OFFSETS.length) - 1];
       placeElement.style.setProperty("--place-rank", String(offset));
@@ -961,6 +971,8 @@ export class Hud {
   }
 
   showFinalLap() {
+    window.clearTimeout(this.noticeTimer);
+    this.query("[data-race-notice]")?.classList.remove("is-visible");
     this.showRaceCallout("last-lap");
   }
 
@@ -1054,6 +1066,8 @@ export class Hud {
     window.clearTimeout(this.calloutExitTimer);
     const spec = RACE_CALLOUTS[kind];
     const late = this.hudEra === "late";
+    const duration = late && "lateDuration" in spec ? spec.lateDuration : spec.duration;
+    const exitLeadMs = late && "lateExitLeadMs" in spec ? spec.lateExitLeadMs : spec.exitLeadMs;
     const art = document.createElement("img");
     art.className = "race-callout-art";
     art.src = late ? spec.lateSrc : spec.src;
@@ -1067,13 +1081,13 @@ export class Hud {
     callout.dataset.kind = kind;
     callout.hidden = false;
     this.setText("[data-race-callout-label]", spec.text);
-    if (spec.duration !== null) {
-      if (spec.exitLeadMs > 0 && spec.duration > spec.exitLeadMs) {
+    if (duration !== null) {
+      if (exitLeadMs > 0 && duration > exitLeadMs) {
         this.calloutExitTimer = window.setTimeout(() => {
           callout.classList.add("is-exiting");
-        }, spec.duration - spec.exitLeadMs);
+        }, duration - exitLeadMs);
       }
-      this.calloutTimer = window.setTimeout(() => this.hideRaceCallout(), spec.duration);
+      this.calloutTimer = window.setTimeout(() => this.hideRaceCallout(), duration);
     }
   }
 

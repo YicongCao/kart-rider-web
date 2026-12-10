@@ -20,7 +20,7 @@
 | LUCCI 黄字 + 黑色里程窗 | **approx** | `bossGame/aw_01@zz.png` LUCCI 黄字黑边（#ffce00 系，与参考 #f9b904 同族）；里程数字 `aw_02@zz.png` 白字行 |
 | 底部 N₂O 槽（蓝底/橙红渐变/右端 N₂O 灰牌） | **match（结构）** | `stage/speedIndiGame/n2o_solo*.png`（198×26 四件套，五版逐字节同源，d8929d98/4017136a/39318958/bad781cd） |
 | 透明黑底大地图 + 黄色自车三角指针 | **match（结构）** | `stage_00000.rho5:stage/common/minimap.1s`（me 三角/other 星形/kart00-07 标记/xt_minimap 纹理）；视频用黄色指针，gf3044 数据内 me 材质 emissive 为 0xFF2A00FF（蓝紫），颜色差异见 §3.6 |
-| 金色 3D 倒数 “2” | 归艺术字组（5a5dad6b），不在本报告 | 参考帧 `ref_11.5s.png` 中心 |
+| 金色 3D 倒数 “2” | **match** | 已由 `feat/gf3044-hud-era-art` 提供：`s_03@cn.png` 帧 2（169×77），见 §十三 |
 
 ## 二、参考图精确测量（960×720 帧坐标，x=160 偏移前的视口）
 
@@ -234,7 +234,7 @@
 - 里程窗数字用 aw_02 黄数字条（参考 #fbba03 同族），数值暂无来源。
 - 头像帧构图随角色模型包围盒计算（面部高度/正面 -Z 朝向按 dao 实测校准），
   其他角色需逐个体验微调。
-- 金色 3D 倒数、FINAL LAP 等艺术字不在本次范围（5a5dad6b）。
+- 金色 3D 倒数、FINAL LAP、FINISH 已由艺术字分支并入（§十三）；NEW RECORD 仍缺参考的青色英文源。
 
 ### 12.3 cotton/bike 表分件结论（主 Agent 验收新证据）
 
@@ -256,9 +256,103 @@
   countdown/racing 两态，与参考两帧并排见
   `work/playtests/reference-early-hud/era-early-ref/compare-*.png`；
   `portrait=3d`、`era=early-ref` 三分辨率均成立；整组回退验证通过。
-- 测试注意：仓库既有 `tests/hud-era.spec.ts` 中“early era 保持 hud/ 路径、
-  无 data-hud-era”的期望随本次口径变化（early 现为 early-ref），主线集成时
-  需由测试部更新为 `data-hud-era="early-ref"` + `hud-early/` 路径的期望；
-  本次按授权未改 tests/。
-- 待接：真实名次（影子组 4e54fc76）、LUCCI/里程数值源、艺术字（5a5dad6b）、
-  实机截图仍按 §十 待补。
+- 测试已在本分支更新（见 §十三）：`tests/hud-era.spec.ts` 改为
+  `data-hud-era="early-ref"` + `hud-early/` 路径，并覆盖自然入口、回落、
+  后期与横屏；需要 classic 布局的既有套件在入口中断一个 `hud-early` 资源，
+  固定走回退路径。
+- 待接：真实名次（影子组 `09a668e2`，接口兼容）、LUCCI/里程数值源、
+  NEW RECORD 青色英文源、START 时长、实机截图仍按 §十 待补。
+
+## 十三、艺术字合流与验收收口（2026-12-10）
+
+集成分支 `integration/reference-early-hud-art` 从 `e42f2c7d` 起，合并
+`origin/feat/gf3044-hud-era-art@60805f06`（合并提交 `1f66b7bd`），并 cherry-pick
+旧 main 审计 `28363962`（已在审计文件头标注其基线只到 `0ebfe63c`）。未合
+`main`，未占用 Windows 客户端或 5173。
+
+### 13.1 共用 manifest 与预加载
+
+- `public/assets/ui/gf3044/hud-early/manifest.json` 现同时记录早期拟物 HUD
+  分件与早期倒数/callout：35 张 PNG + 2 张网格重建，共 37 个输出；单一
+  `outputBase="../../"`，原 `countdown/`、`race/callouts/slices/` 路径不变。
+  `python3 scripts/gf3044/export_ui.py --archives … --manifest
+  public/assets/ui/gf3044/hud-early/manifest.json --public-root public/assets/ui
+  --check --rerender` 输出 `Verified 37 UI images`。
+- `HUD_EARLY_REF_ASSETS`（16 张）整组预加载；任一张失败 → 整组回退 classic
+  early（无 `data-hud-era`）。`HUD_LATE_ASSETS` 扩为 27 张（20 张 HUD + 4 张
+  late 倒数 + 3 张 late callout），任一失败 → classic + `data-texture-state="missing"`。
+- 倒数与 callout 由 `Hud.hudEra` 选择 URL：`late` 用 `hud-late/…`，其余用原
+  早期 URL。因此 `early-ref` 与 classic 回退共用原版早期倒数/callout，切换
+  时代不会串用后期图。
+
+### 13.2 原包艺术字逐项结论
+
+| 项目 | 来源 | 输出/分类 |
+| --- | --- | --- |
+| 倒数 3/2/1 | `stage/speedIndiGame/s_03@cn.png` 帧 1–3 | 169×77，**exact**；CN/ZZ 同帧逐像素相同 |
+| START | `s_03@zz.png` 帧 4；`action2d@cn.bml` `start@zz` | 260×77，**exact**；金色英文 START，ARIA 仍中文「开始」 |
+| FINAL LAP | `stage/common/action/finallap@zz.1s` + `3D_final lap.dds` | 1284×179 网格重建，**exact**；粉色/黑描边与参考同源 |
+| FINISH | `stage/common/action/finish@zz.1s` + `3D_finish.dds` | 825×185，**approximate**；原纹理蓝青，参考白灰，五版无同款 |
+| NEW RECORD | 仅 `2d_1S_통합@cn.png` 金色中文与金色 2D 英文图集 | 194×70，**missing**；参考帧 121.0 s 为青色英文，本地无源；现用有据可查的 CN 「新纪录」切片 |
+
+`NEW RECORD` 的缺失不是“未找到条目”而是“无同款”：manifest 的
+`classification:"missing"` 与 `difference` 字段保留该口径。金色中文切片不是
+参考帧的青色英文，验收时不得按同款通过。正确参考帧为 121.0 s（此前
+120.5 s 的取帧尚未出现叠字），归档于
+`test-evidence/gf3044-hud-era-art/references/reference-new-record-121.0s-960x720.png`
+（SHA-256 `8a3c9bbbd49ccb01613e29153dfe3ba3147817545038183080dce360792ae709`）。
+
+### 13.3 表盘、时长与起跑状态
+
+- 表盘仍是近似：五版没有参考帧 0..300 蓝面+LUCCI 里程窗的精确圆表；现用
+  `stage/bossGame/aw_01@zz.png` 132×132 圆盘（approx），红色指针是唯一
+  CSS 复现件（0..300 → -120°..+120°）。cotton/bike 表分件结论见 §12.3。
+- FINAL LAP 时长按版本证据分开：早期 1000 ms（参考帧 66.75–67.75 s），
+  后期 700 ms + 300 ms 退出（GF3229/P3415/P3563 `action2d` BML）。不再用
+  国服 1100 ms 常数同时套两版。
+- `showFinalLap()` 会清除同屏的「最佳单圈/第 N 圈」通知，避免 34% 位置的
+  文本通知压住 30% 的 FINAL LAP 艺术字。
+- 布局按玩家参考帧收敛，并在 960×720、1024×768、844×390 横屏实测：
+  倒数层中心 50.50%；START 宽 56.50%、中心 50.70%；FINAL LAP 宽 45.00%、
+  中心 30.00%；FINISH 宽 39.60%、中心 30.90%。早期 FINISH 仍是蓝青原纹理，
+  与参考白灰为近似关系，不按同款验收。
+- 普通入口三档视口实测：倒数 2 时 `0/2`、`000`、N₂O `aria-valuenow=0`、
+  无赛道卡；GO 后 `1/2`；沿真实路线跨线后 `2/2` 并显示 FINAL LAP；通知隐藏；
+  可见时长 1000.2/1001.0/1001.7 ms。
+- 跨线方式是测试用 `__kartDebug` 把车辆沿真实路线注入到 0.48/0.96/0.02 位置，
+  由生产 `Game` 循环判定过线；这不是完整跑完一圈，不能表述为“全程跑圈通过”。
+- LAPS 标签 UV 修正为 `[160,176,233,194]`（73×18），原 `[168,…]` 会裁掉
+  L 的左缘；`laps_label.png` SHA-256 `d82b29fc4a37db839c9d8db18c47a6ef9b2b2636ade40e7610e3678de82b74a8`。
+
+### 13.4 验证与证据
+
+- `npx tsc --noEmit` 通过。
+- `export_ui.py --check --rerender`：37/37 通过。
+- `export_ui.py --archives …/gf3229 --manifest public/assets/ui/gf3044/hud-late/manifest.json --check`：
+  27/27 通过。
+- `npx playwright test tests/hud-era.spec.ts`：13 passed（early-ref、回落、
+  retro 隔离、960×720/1024×768/844×390 自然入口、后期、横屏 callout、时长断言）。
+- `tests/race-hud.spec.ts`、`tests/practice-transitions.spec.ts`、
+  `tests/race-feedback.spec.ts`、`tests/gf3044-ui-polish.spec.ts` 首次合跑
+  15 passed / 1 failed：`race-feedback` 在测试内对已启动的隔离 Vite 又调用
+  `listen()`；删除该重复调用后单跑 1 passed，合计 16/16。
+- HUD 测试统一经 `tests/support/isolated-vite.ts` 启动真实非零端口，
+  `strictPort`、独立 `cacheDir`，并保留 4178/5173/5188/60801 不占用。
+- 桌面/横屏截图与 `metrics.json`：
+  `work/playtests/reference-early-hud/integration-2026-12-10/`
+  （`960x720-…`、`1024x768-…`、`844x390-…` 的
+  `{countdown-2,countdown-start,go-racing,final-lap,finish}.png`）。计时记录：
+  `calloutMs` 1000.2 / 1001.0 / 1001.7。
+- 旧 main 审计保留：`docs/research/gf3044-hud-diff-audit.md` 与
+  `gf3044-hud-diff-audit-evidence.jpg`，文件头已标注其基线不是当前分支。
+
+### 13.5 未覆盖与待确认
+
+- 影子排名 `09a668e2`：本分支的 `Hud.setStandings(position,total)` 与其签名
+  一致，并额外写入 `--standings-position`/`--standings-total` 与
+  `data-standing-position/total`；合流时保留该接口即可，不合并该分支。
+- Xun 仪表按主 Agent 口径单列，不扩入本批。
+- late 的 `START` 仍按 1.3 s 隐藏，与 BML `showLength 3900` 不一致；早期参照
+  只能证明 GO 后 0.62 s 仍可见，没有消失帧，本批不凭国服常数改韩服时长。
+- LUCCI/里程数值源、NEW RECORD 青色英文、实机 960×720/1602×927 截图仍待补；
+  121.0 s 参考帧只修正取帧时间，不代表已找到该艺术字源。

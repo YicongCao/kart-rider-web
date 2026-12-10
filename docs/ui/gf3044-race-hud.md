@@ -42,7 +42,11 @@ python3 -I scripts/gf3044/export_ui.py --archives "$GF3044_ARCHIVES" \
 
 ## HUD 时代切换（早期/后期）
 
-练习房设置面板提供「HUD 风格」早期/后期二选一。`early` 为 GF3044 经典拟物画面（默认，URL 不变）；`late` 为 GF3229 / P3415 / P3563 后期扁平族，导出源取 GF3229 `stage_00000.rho5`。选择持久化在 `kart-rider-remake.menu-hud-era.v1`，非法值回退 `early`；切换只对下一场比赛生效，比赛中不闪变。
+练习房设置面板提供「HUD 风格」早期/后期二选一。`early` 为用户参照帧的早期拟物外观（默认，HUD 根节点 `data-hud-era="early-ref"`，整组预加载 `public/assets/ui/gf3044/hud-early/`）；任一张预加载失败时整组回退 GF3044 classic（无 `data-hud-era`）。`late` 为 GF3229 / P3415 / P3563 后期扁平族，导出源取 GF3229 `stage_00000.rho5`。选择持久化在 `kart-rider-remake.menu-hud-era.v1`，非法值回退 `early`；切换只对下一场比赛生效，比赛中不闪变。
+
+起跑状态按时代区分：早期外观在倒数阶段显示 `0/2`、`000` 与空 N₂O，并隐藏赛道预览卡；GO 后圈数自然变为 `1/2`。早期 `FINAL LAP` 显示 1000 ms（参照帧 66.75–67.75 s），后期按 GF3229/P3415/P3563 `action2d` BML 显示 700 ms、退出 300 ms；末圈提示出现时清除同屏的「最佳单圈/第 N 圈」通知，避免遮挡。`START` 时长本批未改，仍待按版本单独验收。
+
+早期布局按玩家参考帧收敛并在 960×720、1024×768、844×390 横屏验证：倒数层中心 50.50% 屏高；`START` 宽 56.50%、中心 50.70%；`FINAL LAP` 宽 45.00%、中心 30.00%；`FINISH` 宽 39.60%、中心 30.90%。早期 `FINISH` 仍为蓝青原纹理，视觉上只是近似参考的白灰字。
 
 后期资源全部放在独立目录 `public/assets/ui/gf3044/hud-late/`，HUD 根节点输出 `data-hud-era="late"`，CSS 按该作用域换用后期图集：左上名次（空心大数字、30×30 名次槽、220×30 条底）、右上圈数/计时（64×80 圈数、18×22 计时、84×22 标签）、右下经典仪表与底部气槽（两时代字节相同的条目同样从 `hud-late` 目录加载）。倒数和比赛艺术字在 `countdown/`、`callouts/` 子目录，按 `Hud.hudEra` 选择 URL；倒数时序、callout 触发时机、时长与 DOM 语义不变。发车前整组预加载 27 张 PNG，任何一张缺失或加载失败时整组回退早期并标记 `data-texture-state="missing"`，不允许半套混用。暂停、加载、结算、小地图与槽图标不属 §4 后期表，保持现状。
 
@@ -61,7 +65,7 @@ CSS 为后期倒数层使用 250/98 纵横比，并把后期完成字按 210×11
 
 ### 早期艺术字补证（`feat/gf3044-hud-era-art`）
 
-早期文件仍放在原有 URL（`public/assets/ui/countdown/`、`public/assets/ui/race/callouts/slices/`），逐条来源、BML 控件、网格 UV、输出尺寸和 SHA-256 见[早期 HUD 清单](../../public/assets/ui/gf3044/hud-early/manifest.json)。GF3044 归档 SHA-256 为 `ab7b2e3a…`；`action2d@cn.bml`（11,796 B，`8b02827f…`）给出 `start@zz` 的 `windowSize=169 77`、`fontSize=169 77`、`fontStr=3210` 与纵向 `autoScroll`，`action.bml`（788 B，`2101c984…`）登记 `finallap@zz` 和 `finish@zz`。
+早期文件仍放在原有 URL（`public/assets/ui/countdown/`、`public/assets/ui/race/callouts/slices/`），逐条来源、BML 控件、网格 UV、输出尺寸和 SHA-256 见[早期 HUD 清单](../../public/assets/ui/gf3044/hud-early/manifest.json)。该清单已与早期 HUD 拟物分件合并（35 张 PNG + 2 张网格重建，共 37 个输出，单一 `outputBase`），`--check --rerender` 一次核验全部。GF3044 归档 SHA-256 为 `ab7b2e3a…`；`action2d@cn.bml`（11,796 B，`8b02827f…`）给出 `start@zz` 的 `windowSize=169 77`、`fontSize=169 77`、`fontStr=3210` 与纵向 `autoScroll`，`action.bml`（788 B，`2101c984…`）登记 `finallap@zz` 和 `finish@zz`。
 
 用户提供的 960×720 计数与末圈截图已归档在 `test-evidence/gf3044-hud-era-art/references/`。逐项核对结果：
 
@@ -72,9 +76,9 @@ CSS 为后期倒数层使用 250/98 纵横比，并把后期完成字按 210×11
 | START | `s_03@zz.png` 第 4 帧，260×77；BML 的 `start@zz` 正指向 `s_03@zz` | **同款**：参考视频为金色英文 `START`；ARIA 仍为中文「开始」 |
 | FINAL LAP | `stage/common/action/finallap@zz.1s` 的 `ReTriList`（1,152 顶点 / 576 三角形）+ `3D_final lap.dds`（128×128） | **同款**：粉紫渐变与黑描边和用户图同源，网格 UV 见清单 |
 | FINISH | `stage/common/action/finish@zz.1s`（978 / 520）+ `3D_finish.dds`（128×128） | **近似**：同目录确有英文 FINISH 原包证据，但本地纹理为蓝青渐变；参考视频偏白灰，不能称为截图复现 |
-| NEW RECORD | 仅找到 `2d_1S_통합@cn.png` 的金色中文切片与金色 2D 英文图集 | **缺失**：本地未找到参考视频的青色英文 3D 源，保留有据可查的 CN 金色「新纪录」 |
+| NEW RECORD | 仅找到 `2d_1S_통합@cn.png` 的金色中文切片与金色 2D 英文图集 | **缺失**：参考帧 121.0 s 为青色英文，本地无源；保留有据可查的 CN 金色「新纪录」 |
 
-生产构建证据在 `test-evidence/gf3044-hud-era-art/`：含 1024×768 与 844×390 横屏的早期/后期 `2`、`START`、`FINAL LAP` 截图，实际发车后自然跨入末圈的截图，以及来源比对图和 `SHA256SUMS.txt`。自然跨圈记录为 `village`、`cotton6`、中文 UI、`early`，内部圈数从 0 增至 1。
+生产构建证据在 `test-evidence/gf3044-hud-era-art/`：含 1024×768 与 844×390 横屏的早期/后期 `2`、`START`、`FINAL LAP` 截图，正常入口发车后的截图，以及来源比对图和 `SHA256SUMS.txt`；960×720 等三档集成 QA 截图在 `work/playtests/reference-early-hud/integration-2026-12-10/`。自然跨圈记录为 `village`、`cotton6`、中文 UI、`early`，内部圈数从 0 增至 1；末圈用例用 `__kartDebug` 沿真实路线注入 0.48/0.96/0.02 位置跨线，由生产 `Game` 循环判定，不是完整跑完一圈。NEW RECORD 的正确参考帧为 121.0 s，归档于 `test-evidence/gf3044-hud-era-art/references/reference-new-record-121.0s-960x720.png`。
 
 复古韩服 L3 的 SVG 指针盘替换为原版 `gui_tachometer/default/tachometer.png` 需重构仪表适配器的针轴分层（PNG 内嵌表盘与指针，不能按现有 `[data-tacho-needle]` 旋转变换直接复用），与时代开关解耦，留待独立任务。
 
