@@ -32,7 +32,7 @@
  */
 
 import type { KartMeta } from "../types";
-import type { SupportDimensions } from "./contact-force";
+import { GF3044_SUPPORT_GEOMETRY } from "./gf3044-support-geometry";
 import { DEFAULT_TUNING, type VehicleTuning } from "./vehicle";
 
 export type SpeedChannelId =
@@ -90,13 +90,6 @@ export interface SpeedChannelSpec {
  * `speedIndiCombine` / `speedTeamCombine` / `speedIndiNewbie`).
  */
 export const DEFAULT_SPEED_CHANNEL_ID: SpeedChannelId = "cn-s7";
-
-// GF3044 kart_00000.rho5/kart_/cotton6/model.1s, ReKart.rootBounds.
-// The setup at A2E533–A2E592 caps the lateral half extent at 0.98 m.
-const COTTON6_SUPPORT_DIMENSIONS: SupportDimensions = Object.freeze({
-  halfWidth: 0.8389550447463989,
-  halfLength: (1.2145220041275024 + 1.1202284097671509) / 2,
-});
 
 const S7_BASE = {
   mass: 100,
@@ -800,8 +793,10 @@ export function resolveKartTuning(
       // GF3044 A39F64 uses the speed-attenuated angle during linger/auto-slip.
       assistDriftExit: !usesGf3044Tuning,
       gf3044RoadForces: usesGf3044Tuning,
-      supportDimensions: usesGf3044Tuning && kartId === "cotton6"
-        ? COTTON6_SUPPORT_DIMENSIONS
+      // GF3044 0xA2E533-0xA2E59A reads ReKart.rootBounds from every kart
+      // model. Missing models keep the P3563 shared fallback in KartVehicle.
+      supportDimensions: usesGf3044Tuning && kartId
+        ? GF3044_SUPPORT_GEOMETRY[kartId]
         : undefined,
       driftEscapeForce,
       cornerDrawFactor,

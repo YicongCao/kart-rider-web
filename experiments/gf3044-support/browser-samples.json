@@ -1,0 +1,145 @@
+{
+  "source": "normal room selection + F5",
+  "track": "village_I02",
+  "errors": [],
+  "cotton1": {
+    "kart": "cotton1",
+    "expectedKart": "cotton1",
+    "track": "village_I02",
+    "phase": "racing",
+    "speedKmh": 37.858031569535854,
+    "grounded": true,
+    "tuning": {
+      "halfWidth": 0.8075599670410156,
+      "halfLength": 0.8544110059738159
+    },
+    "probes": [
+      {
+        "index": 0,
+        "side": 1,
+        "end": 1,
+        "active": true,
+        "compression": 0.5,
+        "right": 0.6460479736328125,
+        "forward": 0.6835288047790528,
+        "position": {
+          "x": 118.61675202636718,
+          "y": 8.57801818847649,
+          "z": -340.14657799639434
+        }
+      },
+      {
+        "index": 1,
+        "side": -1,
+        "end": 1,
+        "active": true,
+        "compression": 0.5,
+        "right": -0.6460479736328125,
+        "forward": 0.6835288047790528,
+        "position": {
+          "x": 119.90884797363282,
+          "y": 8.57801818847649,
+          "z": -340.14657799639434
+        }
+      },
+      {
+        "index": 2,
+        "side": 1,
+        "end": -1,
+        "active": true,
+        "compression": 0.5,
+        "right": 0.6460479736328125,
+        "forward": -0.6835288047790528,
+        "position": {
+          "x": 118.61675202636718,
+          "y": 8.57801818847649,
+          "z": -338.7795203868363
+        }
+      },
+      {
+        "index": 3,
+        "side": -1,
+        "end": -1,
+        "active": true,
+        "compression": 0.5,
+        "right": -0.6460479736328125,
+        "forward": -0.6835288047790528,
+        "position": {
+          "x": 119.90884797363282,
+          "y": 8.57801818847649,
+          "z": -338.7795203868363
+        }
+      }
+    ]
+  },
+  "shefferV1": {
+    "kart": "shefferV1",
+    "expectedKart": "shefferV1",
+    "track": "village_I02",
+    "phase": "racing",
+    "speedKmh": 40.41888517818371,
+    "grounded": true,
+    "tuning": {
+      "halfWidth": 0.7625786066055298,
+      "halfLength": 1.0661582946777344
+    },
+    "probes": [
+      {
+        "index": 0,
+        "side": 1,
+        "end": 1,
+        "active": true,
+        "compression": 0.5,
+        "right": 0.6100628852844239,
+        "forward": 0.8529266357421875,
+        "position": {
+          "x": 118.65273711471558,
+          "y": 8.57801818847649,
+          "z": -340.58247165044406
+        }
+      },
+      {
+        "index": 1,
+        "side": -1,
+        "end": 1,
+        "active": true,
+        "compression": 0.5,
+        "right": -0.6100628852844239,
+        "forward": 0.8529266357421875,
+        "position": {
+          "x": 119.87286288528442,
+          "y": 8.57801818847649,
+          "z": -340.58247165044406
+        }
+      },
+      {
+        "index": 2,
+        "side": 1,
+        "end": -1,
+        "active": true,
+        "compression": 0.5,
+        "right": 0.6100628852844239,
+        "forward": -0.8529266357421875,
+        "position": {
+          "x": 118.65273711471558,
+          "y": 8.57801818847649,
+          "z": -338.87661837895973
+        }
+      },
+      {
+        "index": 3,
+        "side": -1,
+        "end": -1,
+        "active": true,
+        "compression": 0.5,
+        "right": -0.6100628852844239,
+        "forward": -0.8529266357421875,
+        "position": {
+          "x": 119.87286288528442,
+          "y": 8.57801818847649,
+          "z": -338.87661837895973
+        }
+      }
+    ]
+  }
+}
