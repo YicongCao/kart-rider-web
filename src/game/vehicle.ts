@@ -63,6 +63,10 @@ import {
   type Gf3044DrivetrainModule,
   type Gf3044DrivetrainResult,
 } from "./gf3044-wasm-drivetrain";
+import {
+  Gf3044DriftGaugeKernel,
+  getSharedGf3044Gauge,
+} from "./gf3044-wasm-gauge";
 
 export const FIXED_STEP_SECONDS = 0.002;
 /** Planar speed below which post-finish coasting comes to a full park (m/s). */
@@ -75,6 +79,7 @@ const GF3044_STOP_LATERAL_SPEED = Math.fround(0.2);
 const GF3044_BRAKE_ALIGNMENT = Math.fround(0.8);
 /** Last lazy-install attempt (ms); failed installs retry after a pause. */
 let gf3044KernelInstallAttemptAt = -Infinity;
+let gf3044GaugeInstallAttemptAt = -Infinity;
 const GF3044_KERNEL_INSTALL_RETRY_MS = 2000;
 
 export type DriftPhase = "none" | "trigger" | "active" | "decay";
@@ -221,6 +226,14 @@ export interface VehicleTuning {
    * is bit-for-bit identical to the previous releases.
    */
   gf3044WasmDrivetrain?: boolean;
+  /**
+   * Runtime experiment switch (default off): replace only the drift-gauge
+   * fill with the GF3044 `0xA35D60` WASM kernel. Traction/lateral forces,
+   * the TS full-gauge inventory event and all HUD timing stay unchanged.
+   * When off, `fillDriftGauge` is bit-for-bit identical to the previous
+   * releases.
+   */
+  gf3044WasmGauge?: boolean;
   /** Chassis half extents used for support, independent of the wall proxy. */
   supportDimensions?: SupportDimensions;
   driftEscapeForce: number;
@@ -550,6 +563,7 @@ export class KartVehicle {
   private driftPhaseValue: DriftPhase;
   private driftState = createOriginalDriftState();
   private gf3044Kernel: Gf3044VehicleKernel | null = null;
+  private gf3044GaugeKernel: Gf3044DriftGaugeKernel | null = null;
   private reverseReadySeconds = 0;
   private driftExitSteering: DriftExitSteering | null;
   private driftGaugeElapsed: number;
@@ -970,6 +984,28 @@ export class KartVehicle {
       return null;
     }
     return shared;
+  }
+
+  /**
+   * Resolve the 0xA35D60 drift-gauge module. Missing modules fall back to
+   * the TS formula for that substep while the lazy browser install runs;
+   * failed installs retry after the shared 2 s pause.
+   */
+  private gf3044GaugeForSubstep(): Gf3044DriftGaugeKernel | null {
+    if (this.configuration.gf3044WasmGauge !== true) return null;
+    const shared = getSharedGf3044Gauge();
+    if (!shared) {
+      if (performance.now() - gf3044GaugeInstallAttemptAt >
+          GF3044_KERNEL_INSTALL_RETRY_MS) {
+        gf3044GaugeInstallAttemptAt = performance.now();
+        void import("./gf3044-wasm-gauge-browser")
+          .then((loader) => loader.installSharedGf3044Gauge())
+          .catch(() => {});
+      }
+      return null;
+    }
+    this.gf3044GaugeKernel ??= new Gf3044DriftGaugeKernel(shared);
+    return this.gf3044GaugeKernel;
   }
 
   /**
@@ -1714,6 +1750,41 @@ export class KartVehicle {
     surfaceMultiplier: number,
     deltaSeconds: number,
   ): void {
+    if (this.configuration.gf3044WasmGauge === true) {
+      const kernel = this.gf3044GaugeForSubstep();
+      if (kernel) {
+        const result = kernel.step({
+          dt: deltaSeconds,
+          forwardVelocity: this.forwardSpeed,
+          lateralVelocity: this.lateralVelocity,
+          maxGauge: this.configuration.driftMaxGauge,
+          elapsed: this.driftGaugeElapsed,
+          gauge: this.pendingGauge,
+          driftEvent: 1,
+          /* +0x1cc state machine has no TS equivalent: neutral 0. */
+          mode1cc: 0,
+          /* Fill is only called inside an active drift session. */
+          driftLatch188: 1,
+          /* getter(+0xe00) gate: no TS equivalent, neutral 0. */
+          stateE00: 0,
+          /* Evidence-only native fields; the kernel never reads them. */
+          perDriftCap6bc: 6000,
+          driftCapB44: 1,
+        });
+        this.pendingGauge = result.gauge;
+        this.driftGaugeElapsed = result.elapsed;
+        return;
+      }
+      /* Missing WASM: use the TS formula for this substep, then retry. */
+    }
+    this.fillDriftGaugeTs(surfaceMultiplier, deltaSeconds);
+  }
+
+  /** Pre-WASM calibration path; unchanged when the switch is off. */
+  private fillDriftGaugeTs(
+    surfaceMultiplier: number,
+    deltaSeconds: number,
+  ): void {
     if (this.forwardSpeed < 0) return;
 
     this.driftGaugeElapsed += deltaSeconds;
@@ -1743,6 +1814,10 @@ export class KartVehicle {
     this.n2oChargesValue++;
     this.committedGauge = 0;
     this.pendingGauge = 0;
+    /* Native 0xA41C50 clears +0xaa0 when it banks +0xaac. */
+    if (this.configuration.gf3044WasmGauge === true) {
+      this.driftGaugeElapsed = 0;
+    }
   }
 
   private updateRoute(

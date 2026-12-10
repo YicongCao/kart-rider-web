@@ -13,6 +13,13 @@ const GF3044_WASM_DRIVETRAIN_QUERY =
   typeof window !== "undefined" &&
   new URLSearchParams(window.location.search).get("gf3044WasmDrivetrain") ===
     "1";
+/**
+ * Runtime experiment switch (off by default): `?gf3044WasmGauge=1` enables
+ * the GF3044 0xA35D60 drift-gauge kernel. Only the gauge fill changes.
+ */
+const GF3044_WASM_GAUGE_QUERY =
+  typeof window !== "undefined" &&
+  new URLSearchParams(window.location.search).get("gf3044WasmGauge") === "1";
 
 import type {
   CharacterCatalog,
@@ -581,11 +588,14 @@ export class Game {
       position: { x: start.p[0], y: startHeight, z: start.p[2] },
       yaw,
       speed: 0,
-      tuning: GF3044_WASM_KERNEL_QUERY
-        ? { ...this.currentTuning.tuning, gf3044WasmKernel: true }
-        : GF3044_WASM_DRIVETRAIN_QUERY
-          ? { ...this.currentTuning.tuning, gf3044WasmDrivetrain: true }
-        : this.currentTuning.tuning,
+      tuning: {
+        ...this.currentTuning.tuning,
+        ...(GF3044_WASM_KERNEL_QUERY ? { gf3044WasmKernel: true } : {}),
+        ...(GF3044_WASM_DRIVETRAIN_QUERY
+          ? { gf3044WasmDrivetrain: true }
+          : {}),
+        ...(GF3044_WASM_GAUGE_QUERY ? { gf3044WasmGauge: true } : {}),
+      },
       startAtSeconds: 0,
       route: localSampler,
       sweepGround: collision.sweepGround.bind(collision),

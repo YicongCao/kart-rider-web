@@ -18,6 +18,11 @@ export const FIELDS = [
   "front_force", "rear_force", "lateral_force", "yaw_torque",
   "roll_torque", "corner_draw", "drift_intensity", "status",
   "drift_event_fired",
+  /* ABI v2 (0xA35D60 gauge): appended, v1 offsets unchanged. */
+  "gauge_mode_1cc", "gauge_flag_188", "gauge_state_e00",
+  "drift_max_gauge", "gauge_elapsed", "gauge",
+  "per_drift_cap_6bc", "drift_cap_b44", "gauge_charge",
+  "gauge_branch", "gauge_status",
 ];
 
 export const OFFSETS = Object.fromEntries(
@@ -25,7 +30,10 @@ export const OFFSETS = Object.fromEntries(
 );
 export const STATE_SIZE = FIELDS.length * 4;
 
-const INT_FIELDS = new Set(["drift_cnt_limit", "status", "drift_event_fired"]);
+const INT_FIELDS = new Set([
+  "drift_cnt_limit", "status", "drift_event_fired",
+  "gauge_branch", "gauge_status",
+]);
 
 export function writeState(view, state, base = 0) {
   for (const name of FIELDS) {
