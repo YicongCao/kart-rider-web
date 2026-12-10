@@ -23,6 +23,10 @@ import {
   type Gf3044WasmModule,
 } from "../../src/game/gf3044-wasm-kernel";
 import {
+  getGf3044WasmStats,
+  resetGf3044WasmStats,
+} from "../../src/game/gf3044-wasm-stats";
+import {
   setSharedGf3044Drivetrain,
   type Gf3044DrivetrainModule,
 } from "../../src/game/gf3044-wasm-drivetrain";
@@ -732,6 +736,63 @@ function runStraight(
   return { rows, final: vehicle.state };
 }
 
+interface SurfaceGroup {
+  name: string;
+  speed: number;
+  steer: number;
+  drift: boolean;
+}
+
+const SURFACE_GROUPS: SurfaceGroup[] = [
+  { name: "low-grip", speed: 18, steer: 0.35, drift: false },
+  { name: "drift", speed: 38, steer: 0.9, drift: true },
+  { name: "high-grip", speed: 52, steer: -0.25, drift: false },
+];
+
+function runSurfaceMode(
+  tuning: VehicleTuning,
+  mode: 0 | 1 | 2,
+  kernel: Gf3044WasmModule | null,
+) {
+  const results = SURFACE_GROUPS.map((group) => {
+    resetGf3044WasmStats();
+    setSharedGf3044Kernel(kernel);
+    const vehicle = new KartVehicle({
+      speed: group.speed,
+      tuning,
+      surfaceAt: () => ({
+        surfaceMode: mode,
+        grip: 1,
+        drag: 1,
+        acceleration: 1,
+        driftGauge: 1,
+      }),
+    });
+    const rows: { kmh: number; x: number; z: number; collisionCount: number }[] = [];
+    for (let step = 0; step < 240; step++) {
+      const state = vehicle.step(FIXED_STEP_SECONDS, {
+        throttle: 1,
+        steer: group.steer,
+        drift: group.drift,
+      });
+      rows.push({
+        kmh: state.worldSpeed * 3.6,
+        x: state.x,
+        z: state.z,
+        collisionCount: state.collisionCount,
+      });
+    }
+    setSharedGf3044Kernel(null);
+    return {
+      name: group.name,
+      rows,
+      final: vehicle.state,
+      stats: getGf3044WasmStats(),
+    };
+  });
+  return results;
+}
+
 test("unified gf3044WasmPhysics gate: straight and corner 11", async () => {
   const track = await loadTrack("village");
   const kernelBase = instantiateKernel();
@@ -824,12 +885,76 @@ test("unified gf3044WasmPhysics gate: straight and corner 11", async () => {
     !Number.isFinite(row.x) || !Number.isFinite(row.z)
   );
 
-  const surface12 = {
-    wasmSupported: false,
-    reason:
-      "A39040 adapter returns null for surface modes 1/2; PHYS-B03 is not on main",
-  };
   const noiseBudgetKmh = 0.1;
+  const surfaceModes = [0, 1, 2].map((mode) => {
+    const off = runSurfaceMode(baseTuning, mode as 0 | 1 | 2, null);
+    const on = runSurfaceMode(
+      { ...baseTuning, gf3044WasmKernel: true },
+      mode as 0 | 1 | 2,
+      kernel,
+    );
+    const groups = off.map((offGroup, index) => {
+      const onGroup = on[index];
+      const speedDeltaMax = Math.max(
+        ...offGroup.rows.map((row, rowIndex) =>
+          Math.abs(onGroup.rows[rowIndex].kmh - row.kmh)
+        ),
+      );
+      const sDeltaMax = Math.max(
+        ...offGroup.rows.map((row, rowIndex) =>
+          Math.hypot(
+            onGroup.rows[rowIndex].x - row.x,
+            onGroup.rows[rowIndex].z - row.z,
+          )
+        ),
+      );
+      const nan = [...offGroup.rows, ...onGroup.rows].some((row) =>
+        !Number.isFinite(row.kmh) || !Number.isFinite(row.x) ||
+        !Number.isFinite(row.z)
+      );
+      const collisionsOff = offGroup.final.collisionCount;
+      const collisionsOn = onGroup.final.collisionCount;
+      const executed =
+        onGroup.stats.lateral.executedByMode[mode as 0 | 1 | 2];
+      const unsupported =
+        onGroup.stats.lateral.unsupportedByMode[mode as 0 | 1 | 2];
+      return {
+        name: offGroup.name,
+        speedDeltaMaxKmh: speedDeltaMax,
+        sDeltaMax,
+        nan,
+        collisionsOff,
+        collisionsOn,
+        executed,
+        unsupported,
+        pass:
+          speedDeltaMax <= noiseBudgetKmh &&
+          !nan &&
+          collisionsOff === collisionsOn,
+      };
+    });
+    const supported = groups.every((group) => group.executed > 0);
+    return {
+      mode,
+      supported,
+      reason: supported
+        ? null
+        : "GF3044 surface row 1 has no static writer; adapter falls back to TS",
+      groups,
+      pass: supported && groups.every((group) => group.pass),
+      maxSpeedDeltaKmh: Math.max(
+        ...groups.map((group) => group.speedDeltaMaxKmh),
+      ),
+    };
+  });
+  const surface12 = {
+    modes: surfaceModes,
+    wasmSupported: surfaceModes.every((mode) => mode.supported),
+    pass: surfaceModes.every((mode) => mode.pass),
+    missing: surfaceModes
+      .filter((mode) => !mode.supported)
+      .map((mode) => `surface ${mode.mode}: ${mode.reason}`),
+  };
   const straightPass =
     straightMaxDeltaKmh <= noiseBudgetKmh && !straightNan &&
     straightOff.final.collisionCount === straightOn.final.collisionCount;
@@ -868,11 +993,9 @@ test("unified gf3044WasmPhysics gate: straight and corner 11", async () => {
       noiseBudgetKmh,
       straightPass,
       cornerPass,
-      surface12Pass: surface12.wasmSupported,
-      passed: straightPass && cornerPass && surface12.wasmSupported,
-      missing: surface12.wasmSupported
-        ? []
-        : ["surface 1/2 WASM support not on main (PHYS-B03)"],
+      surface12Pass: surface12.pass,
+      passed: straightPass && cornerPass && surface12.pass,
+      missing: surface12.missing,
     },
   };
   write(
@@ -888,7 +1011,7 @@ test("unified gf3044WasmPhysics gate: straight and corner 11", async () => {
   );
   expect(cornerOff.hits).toBe(cornerOn.hits);
   expect(summary.gate.passed).toBe(false);
-  expect(summary.gate.missing).toContain(
-    "surface 1/2 WASM support not on main (PHYS-B03)",
-  );
+  expect(
+    summary.gate.missing.some((item) => item.startsWith("surface 1:")),
+  ).toBe(true);
 });

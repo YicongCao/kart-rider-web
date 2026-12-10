@@ -1,7 +1,7 @@
 # P3563 漂移状态字段 → GF3044 偏移映射（PHYS-B04）
 
 状态：**部分完成**。已确认的字段已接入 `gf3044-wasm-kernel.ts`；`+0x80c/+0x818`
-等字段仍为未定，默认物理开关保持 off。最后更新：2026-12-10。
+等字段仍为未定，统一开关默认保持 off。最后更新：2026-12-10。
 
 ## 1. 证据与采集口径
 
@@ -114,18 +114,87 @@ GF3044 mode N 分支。
   P3563 字段语义证据，尤其是 `raw_b614`（u8 读 vec3 的首字节）。
 - 4096B 快照：全部不可用；不要声称做过 snapshot byte diff。
 
-## 6. 适配层结论
+## 6. 集成分支运行期证据（2026-12-10）
+
+### 6.1 正常练习房入口实际执行
+
+同版页面从练习房发车，URL 为 `?gf3044Wasm=1`（横向 + 纵向 + 集气）。
+计数器来自 `src/game/gf3044-wasm-stats.ts`，只读，不参与物理计算。
+
+集成测试先调用正常 `kartGame.startTrack("village", "cotton6")` 进入 racing，
+持续输入 141 个物理子步：
+
+| 计数器 | 实测 | 解释 |
+|---|---:|---|
+| `surfaceSamples.total` | 141 | 每子步采样一次 |
+| `surfaceSamples.missingMode` | 141 | `trackSurface(track.id)` 未提供 `surfaceMode` |
+| `surfaceSamples.explicitByMode` | `[0,0,0]` | 正常入口没有真实接触 mode |
+| `lateral.requestedByMode` | `[141,0,0]` | 车辆回落为 mode 0 |
+| `lateral.executedByMode` | `[141,0,0]` | A39040 实际执行 141 次 |
+| `lateral.unavailable` | 0 | 模块已装载 |
+| `drivetrain.requested/executed/unsupported` | `141/8/133` | 漂移/boost 相位按约定回退 TS |
+| `gauge.requested/executed/gated` | `134/134/0` | 漂移中集气核实际执行 |
+
+浏览器 A/B 再走真实菜单点击（tracks → village → karts → cotton6 → start），
+用 `experiments/gf3044-ab/browser-ab.mjs --flag=gf3044Wasm --tag=all`
+重复两次，整场计数为：
+
+| 计数器 | 两次实测 | 解释 |
+|---|---:|---|
+| `surfaceSamples.total` | `3483 / 3491` | 整场子步采样 |
+| `surfaceSamples.missingMode` | `3483 / 3491` | `trackSurface(track.id)` 不提供 mode |
+| `surfaceSamples.explicitByMode` | `[0,0,0] / [0,0,0]` | 没有真实接触 mode |
+| `lateral.executedByMode` | `[3235,0,0] / [3251,0,0]` | A39040 只执行 mode 0 |
+| `lateral.unavailable` | `16 / 8` | 首次子步早于 WASM 懒加载，回退 TS |
+| `drivetrain.requested/executed/unsupported/unavailable` | `2467/1926/541/784`、`2475/1925/550/784` | 漂移/boost/未装载回退 TS |
+| `gauge.requested/executed/gated/unavailable` | `534/517/17/7`、`534/517/17/16` | 集气核实际执行 |
+
+两轮都没有执行 mode 1/2。原因不是标签映射遗漏，而是
+`Game.resetRaceState` 只传整图 `trackSurface(track.id)`；碰撞
+`GroundHit` 也只有位置/坡度，没有面材质或原生 A39040 mode。未用草地/沥青
+等名字硬映射，`KartVehicle.substep` 继续以 0 回退。正常入口的“真实接触面
+来源”仍是**未接**状态。
+
+### 6.2 角 11 碰撞对照（两版本分栏）
+
+两组样本来自不同客户端版本/输入口径，不能合并成一条“原生一致”结论：
+
+| 证据 | 版本/口径 | 首次碰墙/减速 | 关键数字 |
+|---|---|---|---|
+| P3563 角 11 近似入弯 | P3563 实机 proxy；2130 帧 `surface=0` | 起漂后约 `t=0.439 s` 减速/碰墙 | `s=3565.44`、横向偏移 `-13.98 m`、速度 `59.336 m/s` |
+| GF3044 Web A/B | Web 同版 `village` 角 11，Node 与浏览器分别跑 | Node 首碰 `s=3563.2123`；浏览器两次 off/on 首碰 `3563.732/3563.732`、`3563.732/3563.729` | 首碰点差 `0–0.003 m`；碰前最大速度差 `0.056–0.141 km/h`（实时帧时序抖动），`s` 差 `0.136 m`；off/on 各 1 次碰墙、无 pageerror |
+
+P3563 这一列是单次近似入弯的实机结果，不是与 Web 同一输入的逐帧对照；两列
+只共同说明“该弯高速起漂会碰外墙”，不能据此判定两版本轨迹 bit-exact。
+
+### 6.3 surface 0/1/2 A/B 与默认 gate
+
+使用显式 `surfaceMode` 的合成采样器（非真实接触）做 3 组状态（低速、漂移、
+高速），每组 240 子步：
+
+| mode | WASM 执行 | 最大速度差 | 结论 |
+|---|---:|---:|---|
+| 0 | 240/240 每组 | `1.70e-6 km/h` | 通过 |
+| 1 | 0/240 每组 | `0 km/h` | 记录行不完整，完整回退 TS；不算支持 |
+| 2 | 240/240 每组 | `1.495 km/h` | 执行成功，但超出 `0.1 km/h` 噪声门限 |
+
+mode 1 的 0 差值是因为现已先判定记录行完整性，再决定是否走 WASM；不完整的
+row 1 会走完整 TS 路径，避免“半 WASM/半 TS”的状态机差异。它仍然不满足
+“surface 1/2 已实测”的门槛。mode 2 虽有静态记录，但没有同版真实接触样本，
+且合成 A/B 速度差超门限。因此 `PHYS-B09` 不通过，默认保持 off；
+`?gf3044Wasm=1` 只是试玩入口。
+
+## 7. 适配层结论
 
 - `gf3044-wasm-kernel.ts` 已接：mode-0 `rec_front_add=0`、`rec_rear_add=0`、
   `rec_drift_mul=1`；`flag6B9`/`slipForce640` 作为可选输入，默认 0（P3563
   straight 值）。生产车辆没有这两个字段的真实来源，仍保持中性并注明。
 - `gf3044-wasm-drivetrain.ts` 的 `g_80c=30`、`g_818=0` 仍是 GF3044 静态
   fixture，不是 P3563 映射；没有把未定值写死成“真实”值。
-- surface 1/2 的 A39040 分支不在 main（PHYS-B03 在
-  `feat/gf3044-p3-telemetry` 上），因此本分支不能声称完成 surface 1/2
-  实机 A/B，也不能据此把默认开关打开。
+- surface 1/2 的 A39040 分支已进集成分支；mode 2 可执行，mode 1 因 GF3044
+  row 1 无静态写入而完整回退。没有真实同版接触样本，不能据此把默认开关打开。
 
-## 7. 复现
+## 8. 复现
 
 ```sh
 # 只读解析（本地已上传副本；Windows 原文件路径见文首）

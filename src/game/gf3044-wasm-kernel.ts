@@ -43,6 +43,13 @@ import {
   gf3044RowComplete,
 } from "./gf3044-surface-records";
 import { GF3044_P3563_FLAG_6E5 } from "./gf3044-p3563-state";
+import {
+  recordLateralExecuted,
+  recordLateralRequest,
+  recordLateralStatusFallback,
+  recordLateralUnsupported,
+  type Gf3044Mode,
+} from "./gf3044-wasm-stats";
 
 export const GF3044_KERNEL_OK = 0;
 export const GF3044_KERNEL_SURFACE_UNSUPPORTED = -1;
@@ -166,6 +173,16 @@ export class Gf3044VehicleKernel {
     this.history = { ...NEUTRAL_HISTORY };
   }
 
+  /** True when the captured per-mode row is complete enough to execute. */
+  supportsSurface(mode: number): boolean {
+    const surfaceMode = mode | 0;
+    return (
+      surfaceMode >= 0 &&
+      surfaceMode <= 2 &&
+      gf3044RowComplete(surfaceMode, GF3044_SURFACE_RECORDS.b63c)
+    );
+  }
+
   /**
    * Pack one substep, run the kernel and unpack the outputs. Returns null
    * when the surface mode is out of range or its record rows are not yet
@@ -173,11 +190,11 @@ export class Gf3044VehicleKernel {
    */
   step(input: Gf3044KernelStepInput): Gf3044KernelStepResult | null {
     const surfaceMode = input.surfaceMode | 0;
+    recordLateralRequest(surfaceMode);
     if (
-      surfaceMode < 0 ||
-      surfaceMode > 2 ||
-      !gf3044RowComplete(surfaceMode, GF3044_SURFACE_RECORDS.b63c)
+      !this.supportsSurface(surfaceMode)
     ) {
+      recordLateralUnsupported(surfaceMode);
       return null;
     }
     const drift = input.drift;
@@ -306,7 +323,11 @@ export class Gf3044VehicleKernel {
       blendA34: out.blend_a34,
       timerAc4: out.timer_ac4,
     };
-    if (status !== GF3044_KERNEL_OK) return null;
+    if (status !== GF3044_KERNEL_OK) {
+      recordLateralStatusFallback();
+      return null;
+    }
+    recordLateralExecuted(surfaceMode as Gf3044Mode);
 
     const speed = Math.hypot(input.forwardVelocity, input.lateralVelocity);
     return {

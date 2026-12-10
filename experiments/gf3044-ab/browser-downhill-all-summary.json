@@ -1,0 +1,133 @@
+{
+ "flag": "gf3044Wasm",
+ "offRows": 391,
+ "onRows": 391,
+ "offErrors": [],
+ "onErrors": [],
+ "offFirstHit": {
+  "t": 2.2805,
+  "s": 3563.732,
+  "kmh": 28.399
+ },
+ "onFirstHit": {
+  "t": 2.2802,
+  "s": 3563.732,
+  "kmh": 28.399
+ },
+ "offExitLateral": 12.628,
+ "onExitLateral": 12.628,
+ "exitLateralDelta": 0,
+ "firstHitSDelta": 0,
+ "firstHitIndex": 136,
+ "preHitRows": 136,
+ "preHitMaxSpeedDelta": 0.055999999999997385,
+ "preHitMaxSDelta": 0.13599999999996726,
+ "maxSpeedDelta": 13.388,
+ "maxSDelta": 2.0030000000001564,
+ "wasmInstalls": [
+  [
+   "gf3044StateSize",
+   "gf3044SteerAttenuate",
+   "gf3044SteerUpdate",
+   "gf3044A39040Surface0"
+  ],
+  [
+   "gf3044DrivetrainStateSize",
+   "gf3044A387C0Drivetrain"
+  ],
+  [
+   "gf3044GaugeStateSize",
+   "gf3044A35D60Gauge"
+  ]
+ ],
+ "offStats": {
+  "surfaceSamples": {
+   "total": 3499,
+   "explicitByMode": [
+    0,
+    0,
+    0
+   ],
+   "missingMode": 3499,
+   "invalidMode": 0
+  },
+  "lateral": {
+   "requestedByMode": [
+    0,
+    0,
+    0
+   ],
+   "executedByMode": [
+    0,
+    0,
+    0
+   ],
+   "unsupportedByMode": [
+    0,
+    0,
+    0
+   ],
+   "unavailable": 0,
+   "statusFallback": 0,
+   "invalidModeRequests": 0
+  },
+  "drivetrain": {
+   "requested": 0,
+   "executed": 0,
+   "unsupported": 0,
+   "unavailable": 0,
+   "statusFallback": 0
+  },
+  "gauge": {
+   "requested": 0,
+   "executed": 0,
+   "gated": 0,
+   "unavailable": 0
+  }
+ },
+ "onStats": {
+  "surfaceSamples": {
+   "total": 3483,
+   "explicitByMode": [
+    0,
+    0,
+    0
+   ],
+   "missingMode": 3483,
+   "invalidMode": 0
+  },
+  "lateral": {
+   "requestedByMode": [
+    3235,
+    0,
+    0
+   ],
+   "executedByMode": [
+    3235,
+    0,
+    0
+   ],
+   "unsupportedByMode": [
+    0,
+    0,
+    0
+   ],
+   "unavailable": 16,
+   "statusFallback": 0,
+   "invalidModeRequests": 0
+  },
+  "drivetrain": {
+   "requested": 2467,
+   "executed": 1926,
+   "unsupported": 541,
+   "unavailable": 784,
+   "statusFallback": 0
+  },
+  "gauge": {
+   "requested": 534,
+   "executed": 517,
+   "gated": 17,
+   "unavailable": 7
+  }
+ }
+}

@@ -22,6 +22,11 @@ import {
   readState,
   writeState,
 } from "../../experiments/gf3044-core/layout.mjs";
+import {
+  recordGaugeExecuted,
+  recordGaugeGated,
+  recordGaugeRequest,
+} from "./gf3044-wasm-stats";
 
 export interface Gf3044GaugeModule {
   /** DataView over the exported linear memory. */
@@ -88,6 +93,7 @@ export class Gf3044DriftGaugeKernel {
    * case because the gate is part of the native contract.
    */
   step(input: Gf3044GaugeStepInput): Gf3044GaugeStepResult {
+    recordGaugeRequest();
     const state: Record<string, number> = {
       /* v1 inputs reused by the gauge kernel. */
       v_forward: input.forwardVelocity,
@@ -108,6 +114,11 @@ export class Gf3044DriftGaugeKernel {
     writeState(this.module.memory, state, ptr);
     const status = this.module.run(ptr);
     const out = readState(this.module.memory, ptr);
+    if (status === 0) {
+      recordGaugeExecuted();
+    } else {
+      recordGaugeGated();
+    }
     return {
       gauge: out.gauge,
       elapsed: out.gauge_elapsed,

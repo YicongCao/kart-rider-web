@@ -59,11 +59,11 @@
       "exact": true
     }
   },
-  "wasm_bytes": 419,
+  "wasm_bytes": 420,
   "wasm_imports": 0,
   "abi_version_offset_check": {
-    "gauge_offset": 220,
-    "gauge_charge_offset": 232,
-    "state_size": 244
+    "gauge_offset": 392,
+    "gauge_charge_offset": 404,
+    "state_size": 416
   }
 }

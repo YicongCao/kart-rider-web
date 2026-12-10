@@ -17,6 +17,8 @@
 | `browser-downhill-ab.csv` | 392 | 27.5 KB | 浏览器逐帧 off/on 表（391 数据帧） |
 | `browser-downhill-drivetrain-ab.csv` | 392 | 27.5 KB | 浏览器逐帧 drivetrain off/on 表（391 数据帧） |
 | `browser-downhill-drivetrain-summary.json` | 26 | 0.6 KB | drivetrain 跑摘要（碰墙 s=3563.72/3563.73、外抛 Δ=0.001 m、pageerror 0、装载成功） |
+| `browser-downhill-all-ab.csv` | 392 | 26 KB | `?gf3044Wasm=1` 三合一 off/on 逐帧表（391 数据帧） |
+| `browser-downhill-all-summary.json` | 133 | 2.0 KB | 三合一跑摘要；含真实 UI 发车的 surface/lateral/drivetrain/gauge 计数，两次碰前 Δspeed 0.056–0.141 km/h、Δs 0.136 m |
 
 ## 不建议提交
 

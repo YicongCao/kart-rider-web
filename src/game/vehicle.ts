@@ -67,6 +67,14 @@ import {
   Gf3044DriftGaugeKernel,
   getSharedGf3044Gauge,
 } from "./gf3044-wasm-gauge";
+import {
+  recordDrivetrainUnavailable,
+  recordGaugeUnavailable,
+  recordLateralRequest,
+  recordLateralUnavailable,
+  recordLateralUnsupported,
+  recordSurfaceSample,
+} from "./gf3044-wasm-stats";
 
 export const FIXED_STEP_SECONDS = 0.002;
 /** Planar speed below which post-finish coasting comes to a full park (m/s). */
@@ -1094,6 +1102,7 @@ export class KartVehicle {
 
     const surface =
       this.surfaceSampler?.(this.x, this.z, this.routeProgress) ?? {};
+    recordSurfaceSample(surface.surfaceMode);
     /* No shipped surface sampler maps track/material labels to a native
        A39040 mode yet. Keep the native-mode fallback at 0 unless the contact
        data supplies an explicit 0/1/2 value. */
@@ -1181,7 +1190,15 @@ export class KartVehicle {
     const spec = this.configuration;
     const gf3044RoadForces = spec.gf3044RoadForces === true;
     const wasmKernel = this.gf3044KernelForSubstep();
-    const useWasmKernel = wasmKernel !== null && grounded;
+    const surfaceSupported =
+      wasmKernel?.supportsSurface(surfaceMode) ?? false;
+    const useWasmKernel = wasmKernel !== null && grounded && surfaceSupported;
+    if (spec.gf3044WasmKernel === true && grounded && !wasmKernel) {
+      recordLateralUnavailable();
+    } else if (wasmKernel && grounded && !surfaceSupported) {
+      recordLateralRequest(surfaceMode);
+      recordLateralUnsupported(surfaceMode);
+    }
     /* P2-D: the A387C0 drivetrain stays behind its own switch so the
        `gf3044WasmKernel` A/B isolates the A39040 lateral kernel alone. */
     const useWasmDrivetrain =
@@ -1363,6 +1380,8 @@ export class KartVehicle {
         if (wasmDrive) {
           this.reverseReadySeconds = wasmDrive.reverseReadySeconds;
         }
+      } else {
+        recordDrivetrainUnavailable();
       }
     }
     const tractionForce = wasmDrive
@@ -1791,6 +1810,7 @@ export class KartVehicle {
         this.driftGaugeElapsed = result.elapsed;
         return;
       }
+      recordGaugeUnavailable();
       /* Missing WASM: use the TS formula for this substep, then retry. */
     }
     this.fillDriftGaugeTs(surfaceMultiplier, deltaSeconds);

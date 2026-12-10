@@ -32,6 +32,12 @@ import {
   readState,
   withVectors,
 } from "../../experiments/gf3044-drivetrain/layout.mjs";
+import {
+  recordDrivetrainExecuted,
+  recordDrivetrainRequest,
+  recordDrivetrainStatusFallback,
+  recordDrivetrainUnsupported,
+} from "./gf3044-wasm-stats";
 
 export const GF3044_DRIVETRAIN_OK = 0;
 export const GF3044_DRIVETRAIN_UNSUPPORTED = -1;
@@ -107,12 +113,14 @@ export function stepGf3044Drivetrain(
   module: Gf3044DrivetrainModule,
   input: Gf3044DrivetrainStepInput,
 ): Gf3044DrivetrainResult | null {
+  recordDrivetrainRequest();
   if (
     !input.grounded ||
     input.driftInputActive ||
     input.slipDetected ||
     input.boostActive
   ) {
+    recordDrivetrainUnsupported();
     return null;
   }
   const drive = input.driveForceN * input.accelerationMultiplier;
@@ -168,8 +176,12 @@ export function stepGf3044Drivetrain(
   });
   writeState(module.memory, state);
   const status = module.run(0);
-  if (status !== GF3044_DRIVETRAIN_OK) return null;
+  if (status !== GF3044_DRIVETRAIN_OK) {
+    recordDrivetrainStatusFallback();
+    return null;
+  }
   const out = readState(module.memory);
+  recordDrivetrainExecuted();
   return {
     supported: true,
     force: { x: out.acc_x, y: out.acc_y, z: out.acc_z },

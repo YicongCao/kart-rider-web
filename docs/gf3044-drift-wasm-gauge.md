@@ -2,7 +2,7 @@
 
 状态：实现 + native oracle + A/B 完成，默认关闭；PHYS-B09 默认上线未勾选。
 日期：2026-12-10。
-分支：`feat/gf3044-drift-wasm-gauge`。
+分支：原 `feat/gf3044-drift-wasm-gauge`；集成于 `feat/gf3044-wasm-integration`。
 
 ## 1. 结论
 
@@ -11,7 +11,8 @@
 - Unicorn 直接执行 GF3044 原生 x86 函数，157 个合成状态 **157/157 位级一致**
   （gauge、elapsed、charge 全 0 ulp），三分支、全 gate 组合、`maxGauge <= 1`
   短路均覆盖。
-- TS 侧 `?gf3044WasmGauge=1` 默认关闭；off 与原 TS 逐位相同，on 只替换
+- TS 侧 `?gf3044WasmGauge=1` 默认关闭；统一入口 `?gf3044Wasm=1` 会在同一场
+  同时启用横向/纵向/集气，`?gf3044Wasm=0` 为总 kill switch。off 与原 TS 逐位相同，on 只替换
   `fillDriftGauge`，牵引/横向力不变（A/B 整车动力学 20010/20010 项完全相等）。
 - 旧调研中的 `+0xaa0 = 容量` 说法不成立：`+0xaa0` 是**本次漂移已历时间**；
   `+0x6bc` 是漂移入口的 6000 快照，`0xA35D60` 不读取它。详见 §4。

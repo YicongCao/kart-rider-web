@@ -11,7 +11,8 @@
  *   - `?gf3044WasmDrivetrain=1` legacy A387C0-only isolation
  *
  * Defaults stay off until the PHYS-B09 gate has real same-version evidence
- * for straight, corner-11 and surface 1/2, plus the gauge trace/ABI gap.
+ * for straight, corner-11 and surface 1/2, including a real contact-mode
+ * source for the track surface sampler.
  */
 
 /** Gate decision for the unified physics pair. */

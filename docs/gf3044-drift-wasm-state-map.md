@@ -1,7 +1,8 @@
 # GF3044 内核状态字段 ↔ TypeScript 映射（P2-C）
 
-状态：P3-A 进行中。surface 1/2 分支已落入 C/WASM，并通过 GF3044 Unicorn
-oracle 226/226 状态 bit-exact；GF3044 运行期 `rec_*` 与 row 1 仍未直接采样。
+状态：集成分支已接 surface 1/2 C/WASM，并通过 GF3044 Unicorn oracle
+226/226 状态 bit-exact；mode 2 可执行，GF3044 运行期 `rec_*` 与 row 1
+仍未直接采样，mode 1 保持完整 TS 回退。
 P3563 实机映射见 `docs/gf3044-drift-wasm-p3563-map.md`。两版 surface
 行号不同，不能按同号直接复用；P3563 只作行为代理，不是 GF3044 oracle。
 证据来源：`/private/tmp/gf3044_dump.bin`（flat 布局，VA−0x400000=文件偏移）

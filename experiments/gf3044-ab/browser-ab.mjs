@@ -9,6 +9,7 @@
  *        node experiments/gf3044-ab/browser-ab.mjs --flag=gf3044WasmDrivetrain
  *        node experiments/gf3044-ab/browser-ab.mjs --flag=gf3044WasmKernel --tag=foo
  *        node experiments/gf3044-ab/browser-ab.mjs --flag=gf3044WasmPhysics
+ *        node experiments/gf3044-ab/browser-ab.mjs --flag=gf3044Wasm --tag=all
  *        GF3044_AB_FLAG=gf3044WasmDrivetrain node experiments/gf3044-ab/browser-ab.mjs
  */
 import fs from "node:fs";
@@ -27,8 +28,14 @@ const argFlag = args.find((a) => a.startsWith("--flag="))?.slice(7);
 const argTag = args.find((a) => a.startsWith("--tag="))?.slice(6);
 const flag = process.env.GF3044_AB_FLAG ?? argFlag ?? "gf3044WasmKernel";
 const defaultKernel = flag === "gf3044WasmKernel";
-const unified = flag === "gf3044WasmPhysics";
-const tag = argTag ?? (defaultKernel ? "ab" : unified ? "physics" : "drivetrain");
+const tag = argTag ??
+  (defaultKernel
+    ? "ab"
+    : flag === "gf3044Wasm"
+      ? "all"
+      : flag === "gf3044WasmPhysics"
+        ? "physics"
+        : "drivetrain");
 const stem = defaultKernel && !argTag
   ? "browser-downhill"
   : `browser-downhill-${tag}`;
@@ -196,8 +203,11 @@ async function run(kernelOn) {
   const wasmInstalls = await page.evaluate(
     () => window.__wasmInstantiations ?? [],
   );
+  const stats = await page.evaluate(
+    () => window.kartGame?.gf3044WasmStats?.() ?? null,
+  );
   await page.close();
-  return { rows, errors, wasmInstalls };
+  return { rows, errors, wasmInstalls, stats };
 }
 
 const off = await run(false);
@@ -283,6 +293,8 @@ const summary = {
   maxSpeedDelta: Math.max(...pairs.map((p) => Math.abs(p.deltaKmh))),
   maxSDelta: Math.max(...pairs.map((p) => Math.abs(p.deltaS))),
   wasmInstalls: on.wasmInstalls,
+  offStats: off.stats,
+  onStats: on.stats,
 };
 fs.writeFileSync(
   path.join(outDir, `${stem}-summary.json`),

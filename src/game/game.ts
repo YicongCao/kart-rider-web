@@ -20,6 +20,10 @@ import { ChaseCamera, type RouteGradeSample } from "./chase-camera";
 import { InputController, type GameAction } from "./input";
 import { resolveGf3044WasmFlags } from "./gf3044-wasm-flags";
 import {
+  getGf3044WasmStats,
+  resetGf3044WasmStats,
+} from "./gf3044-wasm-stats";
+import {
   getSelectableKarts,
   isSelectableKart,
   loadKartCatalog,
@@ -57,8 +61,9 @@ import { GRID_SIGNALS, Hud, type RaceResult } from "../ui/hud";
 import type { HudEra } from "../ui/hud-era";
 
 /**
- * Single physics-WASM entry: `?gf3044WasmPhysics=1` enables both kernels,
- * `=0` is the kill switch. Legacy per-kernel A/B flags remain supported.
+ * Unified WASM entry: `?gf3044Wasm=1` enables lateral + drivetrain + gauge,
+ * `=0` is the kill switch and wins over every per-subsystem flag. The
+ * physics-only and legacy per-kernel A/B flags remain supported.
  */
 const GF3044_WASM_FLAGS = resolveGf3044WasmFlags(
   typeof window !== "undefined" ? window.location.search : "",
@@ -546,6 +551,7 @@ export class Game {
     if (!route || !collision) {
       return;
     }
+    resetGf3044WasmStats();
     this.world.skidMarks?.clear();
     this.audio.setKartEngine(this.kartView.meta?.parameters?.EngineSound);
     const start = route.points[0];
@@ -1278,6 +1284,7 @@ export class Game {
       selectCharacter: (id: string) => this.selectCharacter(id),
       setSpeedChannel: (channelId: string) => this.setSpeedChannel(channelId),
       speedChannels: () => [...SPEED_CHANNEL_IDS],
+      gf3044WasmStats: () => getGf3044WasmStats(),
       quit: () => this.quitToMenu(),
       tracks: () => this.tracks.map((track) => track.id),
       karts: () => this.karts.map((kart) => kart.id),
