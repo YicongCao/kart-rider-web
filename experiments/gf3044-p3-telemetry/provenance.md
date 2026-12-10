@@ -187,6 +187,23 @@ FOV 随速度/漂移/boost 变化。相机相对 kart 的偏移（投影到 kart
 bit-exact oracle；GF3044 同段仍需自身实机。** 本轮未采集 pick/碰撞法线，
 需要碰撞 hook 才能把“未抬升”归因到 pick 结果还是地面高度采样。
 
+同段 90 s 录屏与派生素材（工作区相对路径）：
+
+- `work/playtests/gf3044-bell-canal-2026-12-10/raw/bell_video_20261210_210624.mp4`：
+  90.00 s、1920×928、30 fps，SHA-256 `a46b700d3108337b682b11f9102b139033b944f406e1458df6678866cc4dbe26`。
+- `work/playtests/gf3044-bell-canal-2026-12-10/clips/bell_tower_54-74s.mp4`：
+  54–74 s 裁切，SHA-256 `8073f93eb08db8456bb4ce8cf16945f7254fa8ca0985bbd8415e59329e9a8486`；
+  可见上层屋顶/钟楼侧面、落层与两次复位。
+- `stills/bell_video_39.8s.png`、`40.2s.png`、`40.6s.png`：
+  `bell_lap2` 的 39.6–40.8 s “木屋/木路”段抽帧。实际画面是土路直行、
+  车速 100–110 km/h，未见漂移或胎痕，也未见木屋进出；不能作为“柏油路漂移
+  到木屋通行”的有效证据。
+- `stills/bell_58s.png`、`59s.png`、`60s.png`、`70s.png`：复位前后与第二次
+  复位。红白坡段只记录失败路线，不是成功通过。
+
+结论：现有视频足以说明钟楼坡面的失败/复位，不足以证明车辆能正常过坡；
+胎痕、木屋进出与落地仍缺，需要另一次正常入口的漂移驾驶采集。
+
 ## 城镇手指 I02 / 城镇运河 I04 正常练习整圈（TRK/COL 证据）
 
 两图均从正常练习计时赛入口进入，P3563 客户端、标准速度 S7、个人计时，
@@ -292,6 +309,24 @@ WASM 的 3 次小喷。** P3563 未恢复原生 mini/N2O 标志，所以不能�
 - `C:\Users\iDiot\gf3044-p3\qa_single_clean_20261210_2300.mp4`，53,145,941 B，
   SHA-256 `ffc98f8d5653d72abbbd4d8331ccab4a55df8c53e612f38794e8d1509fe7ab7d`。
 
+## GF3044 同版启动重试（2026-12-11 00:14–00:28）
+
+| 项 | 值 |
+|---|---|
+| 客户端 | `C:\Users\iDiot\Documents\跑跑卡丁车单机版\国服GF3044_经典画面版\game\KartRider_GF_3044` |
+| `Launcher.exe` | 3,908,096 B；SHA-256 `52d7e51e02d0982dff45e85239f9b87b4740c4669566669f22929d00d27ba401` |
+| `KartRider.exe` | 7,713,368 B；SHA-256 `7414a3c884929217cb4662e682184c4109218505cfbd22a8cbfb2e03b38ecad1`（invoker；`KartRider_orig.exe` 为 `1d167babcd78d57ffc27fe3a2960de11d2c5453da9e86059a3a8fd970dfb6f45`） |
+| 启动器面板 | 正常打开，显示 `Version 标准`、`速度 3044`、`添加道具`、`启动游戏` |
+| 启动器 stderr | `Process: ...\KartRider.exe`；`Profile: ...\Profile\cn\launcher.xml`；`Load server IP : 127.0.0.1:39312` |
+| 操作 | 用 Windows 本机 CUA Driver（0.73.7）对「启动游戏」执行正常点击 |
+| 结果 | 弹出模态错误「跑跑卡丁车已经运行了，请重试！」 |
+| 原因 | P3563 `KartRider.exe` pid 11904 正在运行；GF3044 与 P3563 单实例互斥，不能并行启动 |
+| 判定 | 本轮未取得 GF3044 同版实机；不是验证码/服务器错误。需要先关闭 P3563，再在独立时段重试；不能据此否定 GF3044 可用性 |
+| 证据 | `capture/gf3044_already_running_20261211.jpg`（360×260 裁切，SHA-256 `2551d530364a515552e8765fefc1339cf45dc7ad7333902fb7848e3123eca281`）；Windows 原图 `C:\Users\iDiot\gf3044-p3\gf3044_already_running_error.png`（1920×928，2026-12-11 00:28:42） |
+
+启动器第一次（23:53）在无窗口状态退出；第二次起可稳定复现面板与上述错误。
+P3563 随后已恢复前台，未留下 GF3044 进程或按键保持。
+
 ## 采集接口
 
 - `hook_p3563.js`：hook VA `0xB53F80`（横向力/trigger/surface 核）与
@@ -305,7 +340,7 @@ WASM 的 3 次小喷。** P3563 未恢复原生 mini/N2O 标志，所以不能�
 
 ## 未验证项 / 阻塞
 
-- GF3044 实机未取得：登录验证码阻塞；本 trace 是 P3563 代理。
+- GF3044 同版实机未取得：本轮启动器可正常打开，但「启动游戏」因 P3563 已运行触发单实例互斥；验证码阻塞是历史记录，本轮未复现。所有 trace 仍是 P3563 行为代理。
 - P3563 无 cotton6；车辆参数与 Web cotton6 不同，A/B 只能作行为/趋势对照。
 - `+0x728/+0x734/+0x740` 在 P3563 是属性句柄（由 `0x7136F0` 解析），
   不是可直接读的 float；漂移 trace 里需用 `trigger_timer/linger` 或
