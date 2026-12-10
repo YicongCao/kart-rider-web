@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "errors": [],
+  "instantiateCount": 1,
+  "imports": 0,
+  "memoryExports": 1,
+  "memoryPages": 3,
+  "stateBytes": 588,
+  "stepsA": 120,
+  "firstDriftEvent": 99,
+  "gaugeBranches": {
+    "0": 99,
+    "1": 21
+  },
+  "stepsB": 40,
+  "slotAUnchangedByB": true,
+  "resetAZero": true,
+  "resetBZero": true,
+  "boundary": {
+    "writesPerStep": 48,
+    "readsPerStep": 116,
+    "totalPerStep": 164,
+    "measuredA": 19680,
+    "measuredAPerStep": 164
+  },
+  "pageErrors": [],
+  "vitePort": 4381
+}
