@@ -24,10 +24,16 @@ Web 使用世界空间贴花，发射读取 WASM/TS 驱动层提供的物理状�
 - 玩法层佐证：字符串 `CareerType_Count_IDSkidMark`（文件偏移 `0xbe501c`，VA
   `0xfe501c`）——职业系统把“胎痕计数”作为赛事统计项，说明胎痕是原版正式玩法事件。
 - 实拍佐证：参考视频 `work/playtests/BV1aXfJBREz6/BV1aXfJBREz6.mp4` t=19.4 s（比赛
-  TIME≈6.5 s，城镇高速首弯漂移中）路面出现白色胎痕，见
+  TIME≈6.5 s，城镇高速首弯漂移中）路面出现胎痕，见
   `data/ref-video-drift-skidmark-t19.4.png` 与裁剪 `data/ref-video-skidmark-crop.png`。
-  韩服该帧的胎痕比相邻沥青亮。GF3044 的资源归档与韩服画面对照分别记录，
-  亮度和路面适用范围仍需按原生客户端逐项对拍。
+  原全帧显示车后的地面线深于旁边沥青。白亮区域在车身与轮边，早期裁剪主要覆盖了
+  该区域。韩服 `camera-study/ref_drift_020.png` 的 y=560，胎痕 x607–623 的亮度约 67–68，
+  同行路面 x631–647 约 120–121。
+- 国服 GF3044 `execution/gf-client/native-turn.png` 的 y=540，胎痕 x494–518 约
+  47–58，旁边同一路面 x566–582 约 76–78。国服 `work/gf3044-ui/original/30-canal-corner.png`
+  的 y=736，石板上的胎痕 x96–116 约 42–60，旁边石板 x124–148 约 91–96。
+  坐标为上述原图像素，亮度按 8 位 RGB 加权。Web 候选沿用贴图的黑色 RGB，
+  以同一个覆盖率混合到各自路面，保留底色与材质变化。
 
 ### 1.2 原版胎痕贴图/材质条目（GF3044 `theme_00000.rho5`）
 
@@ -46,7 +52,7 @@ Web 使用世界空间贴花，发射读取 WASM/TS 驱动层提供的物理状�
   alpha 全 255、RGB 是黄/青/蓝渐变，属轮胎皮肤图集，不能直接当胎痕笔刷；
   已存档为 `data/theme_common_texture_tire.dds` 仅作对照。
 - `kor_tireline.png` 的 alpha 通道包含胎面块与间隙（PIL 读取为 0–255，均值约 134）。
-  Web 候选以白色着色，U 轴沿行进方向，V 轴跨胎宽。
+  Web 候选的 U 轴沿行进方向，V 轴跨胎宽。
 - `theme/village/texture/wkc_tire_t00/t01.dds` 与 `theme/wkc/texture/wkc_tire_t02.dds`
   是 WKC 赛车轮毂/胎面贴图（已目检），不是胎痕。
 - **注意（需 P3-A 确认）**：静态无法确认 `ReSkidMark` 运行时绑定哪个贴图索引（GF3044
@@ -61,9 +67,7 @@ Web 使用世界空间贴花，发射读取 WASM/TS 驱动层提供的物理状�
   （`:424`，本地重绘资源，非 GF3044 原资源；未提供时用随包 `n.png`）。
 - 生成条件（`:1140` 附近）：`state.drifting && grounded && planarSpeed >= 4`，与胎痕
   的物理触发不同源。
-- `src/game/world.ts:91` `scene/trackRoot` 等场景根已有，`trackRoot`/`currentTrackScene`
-  是持久 decal 的合理挂载点；Web 无任何“地面胎痕/贴花”代码（全库 `rg -i 'skid|decal'`
-  仅命中上述拖尾）。
+- `src/game/world.ts` 的 `trackRoot` 挂载世界空间胎痕，和 `KartView` 旧飘带分开绘制。
 
 ## 2. 触发条件（静态可证部分 + 待 P3-A 部分）
 
@@ -115,7 +119,7 @@ Web 使用世界空间贴花，发射读取 WASM/TS 驱动层提供的物理状�
   z-fighting；`renderOrder` 略高于路面。
 - 贴图：`theme/korea/texture/kor_tireline.png` 原字节放入
   `public/assets/effects/skidmark-tireline.png`；`wrapS=Repeat` 沿段长映射，
-  U 轴沿行进方向、V 轴跨胎宽，alpha 作 mask、顶点色调白（视频证据见 1.1）。
+  U 轴沿行进方向、V 轴跨胎宽，alpha 作 mask，覆盖率上限 0.55（`inferred`）。
 - 上限与淡出：环形上限 4,096 段，超限覆盖最旧几何。每顶点 alpha 在 5.5 秒比赛时间
   内线性降至 0，出入端透窗渐变距离为 0.35 m。两数值是 Web 候选参数（`inferred`）。
 - 触发（提案默认值，见 2.2）：漂移中、贴地、侧滑角 > 5°、速度 > 15 km/h、表面为

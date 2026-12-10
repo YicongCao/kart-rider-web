@@ -15,7 +15,7 @@
 
 | 项 | 定案 | 关键证据 | 主要数字 |
 |---|---|---|---|
-| 胎痕 | TS + `theme/korea/texture/kor_tireline.png` | `SkidMarkManager`/`ReSkidMark` RTTI + 视频实拍白色胎痕 | Web 候选采用 256×64 RGBA 胎面遮罩，payload SHA-256 `fa504325…cc` |
+| 胎痕 | TS + `theme/korea/texture/kor_tireline.png` | `SkidMarkManager`/`ReSkidMark` RTTI + 国服原机和韩服录像 | Web 候选采用 256×64 RGBA 胎面遮罩，payload SHA-256 `fa504325…cc` |
 | 镜头 | WASM 原版更新逻辑 | ChaseCameraman 注册 stub `0xa74850`；vftable 被壳加密 | 原版 pitch 摆幅 5.6–6.6°、roll ±5.8°(std 2.1°)；Web 2.8°/单向 0–5° |
 | 集气 | WASM 原版填充公式 | `0x9627a0` 累加 helper + 参数表 + 视频逐帧 | 原版满槽 ≈3.2–3.8 s（≈1500 单位/s）；Web 同工况 ≈2.3 s；满槽动画 ≈0.3 s |
 
@@ -29,7 +29,7 @@
   `0xd7f18c`，VA `0x117f18c`）与 `.?AUReSkidMark@@`（`0xd7f170`，VA `0x117f170`），
   相邻 `ReSmokeEffect`，说明胎痕与烟尘同属漂移批量生成的渲染对象（`asm`）；
   玩法层字符串 `CareerType_Count_IDSkidMark`（`0xbe501c`）把胎痕计数列为赛事统计
-  （`asm`）。参考视频 t=19.4 s（TIME≈6.5 s，首弯漂移）路面出现白色胎痕
+  （`asm`）。韩服参考视频 t=19.4 s（TIME≈6.5 s，首弯漂移）在车后出现深色胎痕
   （`data/ref-video-drift-skidmark-t19.4.png`、`data/ref-video-skidmark-crop.png`）。
 - **贴图/材质条目**（GF3044 `theme_00000.rho5`，已解出 payload 校验）：
 
@@ -45,7 +45,7 @@
   同包 `theme/common/texture/tire.dds` 与 `theme/village/texture/tire.dds` 内容相同，
   但它是 alpha 全 255 的轮胎皮肤图集，不是可用的胎痕笔刷；仅保留作来源对照。
   `data/theme_korea_texture_kor_tireline.png` 是本次取样源，`kor_tireline.png`
-  的 RGB 全黑、alpha 平均约 134。Web 候选使用白色顶点色和纹理 alpha。
+  的 RGB 全黑、alpha 平均约 134。Web 候选使用纹理 alpha 按比例压暗路面。
   注意：`ReSkidMark` 运行时绑定哪个纹理索引静态取不到（类指针区被壳加密），
   `kor_tireline.png` 由名称、尺寸、alpha mask 与韩服实拍形态确定为首版候选，
   待 P3-A 动态读 D3D 纹理指针后定死（`待P3-A`）。
@@ -80,7 +80,7 @@ Web 没有实现原版的持久胎痕层；现有拖尾是跟随车的瞬态特�
   （`setDrawRange`），每段 2×2 顶点。候选采用 `y = groundHeight(x,z)+0.08`，
   `polygonOffset(-1,-1)` 防 z-fighting；贴图用 `theme/korea/texture/kor_tireline.png`
   原字节入 `public/assets/effects/skidmark-tireline.png`，`wrapS=Repeat`，
-  U 沿行进方向、V 跨胎宽，alpha 作 mask，顶点色调白。
+  U 沿行进方向、V 跨胎宽，alpha 作 mask，覆盖率上限取 0.55（`inferred`）。
   上限 4,096 段环形淘汰，顶点色 alpha 在 5.5 秒内衰减至零。比赛已有贴花时关闭旧飘带。
 - **接口**：`world.ts` 增 `skidMarks`；`kart-view.ts` 公开
   `rearTreadWorldPositions()`；`vehicle.ts`/`track-surface.ts` 不改。

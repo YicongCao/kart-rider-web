@@ -31,6 +31,8 @@ export const SKID_MARK_TUNING = {
   maxSegments: 4096,
   /** Racing seconds before a mark fades out completely. */
   fadeSeconds: 5.5,
+  /** Maximum coverage before the texture and age attenuate it. */
+  opacity: 0.55,
   /** Distance over which a run fades in/out at its exposed ends, in metres. */
   taperMeters: 0.35,
   /** Height above the sampled ground surface, in metres. */
@@ -134,15 +136,15 @@ export class SkidMarks {
     this.geometry.setDrawRange(0, 0);
 
     if (!texture) {
-      const white = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
-      white.needsUpdate = true;
-      texture = white;
+      const fallback = new DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+      fallback.needsUpdate = true;
+      texture = fallback;
     }
 
     this.material = new ShaderMaterial({
       uniforms: {
         map: { value: texture },
-        opacity: { value: 1 },
+        opacity: { value: SKID_MARK_TUNING.opacity },
       },
       vertexColors: true,
       vertexShader: `
@@ -166,7 +168,7 @@ export class SkidMarks {
           vec4 texel = texture2D(map, vUv);
           float alpha = vColor.a * opacity * texel.a;
           if (alpha <= 0.0) discard;
-          gl_FragColor = vec4(vColor.rgb, alpha);
+          gl_FragColor = vec4(texel.rgb, alpha);
           #include <fog_fragment>
           #include <colorspace_fragment>
         }`,
