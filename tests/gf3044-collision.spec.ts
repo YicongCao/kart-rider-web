@@ -88,6 +88,42 @@ test("011 the canal bridge supports the car from its entrance to the far road", 
   expect(kart.state.collisionCount).toBe(0);
 });
 
+test("014 the finger canal bridge supports the route across its arch", async () => {
+  const { route, collision } = await loadTrack("village_I02");
+  const control = (await loadTrackUncached("village_I02", undefined, withoutNode("village_I02", 55))).collision;
+  const firstMissing = route.points.reduce((best, point) =>
+    Math.abs(point.s - 1963.05) < Math.abs(best.s - 1963.05) ? point : best).p;
+  expect(firstMissing[0]).toBeCloseTo(119.26, 2);
+  expect(firstMissing[2]).toBeCloseTo(-266.15, 1);
+  for (const [x, z] of [[119.26, -266.15], [119.26, -280], [119.26, -295]]) {
+    const deck = collision.groundHeight(x, 10.08, z);
+    expect(deck).not.toBeNull();
+    expect(deck!).toBeGreaterThan(8.4);
+    expect(collision.sweepGround(x, 20, z, x, 8.4, z)?.y).toBeCloseTo(deck!, 5);
+    expect(control.groundHeight(x, 10.08, z)).toBeNull();
+  }
+  const kart = new KartVehicle({
+    position: { x: 119.26, y: 8.578, z: -262 },
+    yaw: Math.PI,
+    speed: 22,
+    groundHeightAt: (x, z, _progress, hint, ceiling) => collision.groundHeight(x, hint, z, ceiling),
+    wallContactAt: collision.queryWall.bind(collision),
+    sweepGround: collision.sweepGround.bind(collision),
+  });
+  let peak = kart.state.y;
+  let bottom = peak;
+  for (let step = 0; step < 4000 && kart.state.z > -300; step++) {
+    kart.step(.002, { throttle: 1 });
+    peak = Math.max(peak, kart.state.y);
+    bottom = Math.min(bottom, kart.state.y);
+  }
+  expect(kart.state.z).toBeLessThanOrEqual(-300);
+  expect(peak).toBeGreaterThan(10.8);
+  expect(bottom).toBeGreaterThan(8.4);
+  expect(kart.state.suspension?.grounded).toBe(true);
+  expect(kart.state.collisionCount).toBe(0);
+});
+
 for (const { issue, node, begin, end } of [
   { issue: "012", node: 514, begin: [149.618, -286.852], end: [167.731, -308.174] },
   { issue: "013", node: 518, begin: [534.44, -663.07], end: [551.583, -679.909] },
@@ -345,7 +381,7 @@ test("castle_R02 ramp overlay #901 climbs above #943 within step ceiling and #89
 test("all published supplements construct against their actual scene meshes", async () => {
   test.setTimeout(120_000);
   const courses = Object.entries(index as Record<string, CourseCollisionRanges>);
-  expect(courses).toHaveLength(142);
+  expect(courses).toHaveLength(143);
   let polygons = 0;
   for (const [track, meshes] of courses) {
     await loadTrackUncached(track);
