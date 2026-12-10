@@ -1,4 +1,11 @@
 import type { VehicleState } from "./vehicle";
+import {
+  Gf3044CameraKernel,
+  getSharedGf3044Camera,
+  type Gf3044CameraVec3,
+  type Gf3044CameraStepResult,
+  type Gf3044WasmCameraModule,
+} from "./gf3044-wasm-camera";
 
 export interface RouteGradeSample {
   grade: number;
@@ -21,6 +28,20 @@ export interface ChaseCameraPose {
   roll: number;
   rideHeight: number;
   grade: number;
+  /** Full camera basis when the GF3044 WASM update owns the pose. Three's
+   *  camera local -Z is `forward`; right/up/forward are already mapped into
+   *  the web Y-up frame. */
+  orientation?: {
+    rightX: number;
+    rightY: number;
+    rightZ: number;
+    upX: number;
+    upY: number;
+    upZ: number;
+    forwardX: number;
+    forwardY: number;
+    forwardZ: number;
+  };
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -102,6 +123,27 @@ export class ChaseCamera {
   private readonly grade = new CriticallyDampedScalar();
   private readonly driftRoll = new CriticallyDampedScalar();
   private readonly driftPitch = new CriticallyDampedScalar();
+  private wasmCameraEnabled = false;
+  private wasmCameraModule: Gf3044WasmCameraModule | null = null;
+  private wasmCameraKernel: Gf3044CameraKernel | null = null;
+  private wasmCameraReset = true;
+
+  /**
+   * Opt-in GF3044 ChaseCameraman WASM path. Off by default; the TS path
+   * above stays byte-for-byte unchanged while this is false.
+   */
+  setWasmCamera(enabled: boolean) {
+    this.wasmCameraEnabled = enabled;
+    if (!enabled) {
+      this.wasmCameraModule = null;
+      this.wasmCameraKernel = null;
+    }
+    this.wasmCameraReset = true;
+  }
+
+  get wasmCameraActive(): boolean {
+    return this.wasmCameraEnabled && this.wasmCameraKernel !== null;
+  }
 
   reset(yaw: number, rideHeight: number, grade = 0) {
     this.yaw = normalizeAngle(yaw);
@@ -113,6 +155,8 @@ export class ChaseCamera {
     this.grade.reset(grade);
     this.driftRoll.reset(0);
     this.driftPitch.reset(0);
+    this.wasmCameraReset = true;
+    this.wasmCameraKernel?.reset();
   }
 
   step(
@@ -122,6 +166,55 @@ export class ChaseCamera {
     probeFloor?: FloorHeightProbe | null,
     snap = false,
   ): ChaseCameraPose {
+    if (this.wasmCameraEnabled) {
+      const module = getSharedGf3044Camera();
+      if (module) {
+        if (this.wasmCameraModule !== module) {
+          try {
+            this.wasmCameraKernel = new Gf3044CameraKernel(module);
+            this.wasmCameraModule = module;
+            this.wasmCameraReset = true;
+          } catch {
+            this.wasmCameraKernel = null;
+            this.wasmCameraModule = null;
+          }
+        }
+        if (this.wasmCameraKernel) {
+          const basis = buildOriginalKartBasis(state, routeGrade);
+          const reset = snap || this.wasmCameraReset;
+          const timeNowMs = Math.max(
+            0,
+            (Number.isFinite(state.time) ? state.time : 0) * 1000,
+          );
+          let wasmPose: Gf3044CameraStepResult | null = null;
+          try {
+            wasmPose = this.wasmCameraKernel.step({
+              kartPosition: {
+                x: state.x,
+                y: -state.z,
+                z: state.y,
+              },
+              kartRight: basis.right,
+              kartForward: basis.forward,
+              kartUp: basis.up,
+              kartSpeed: Number.isFinite(state.worldSpeed)
+                ? state.worldSpeed
+                : Math.hypot(state.speed, state.lateralSpeed),
+              wideView: state.boosting,
+              timeNowMs,
+              reset,
+            });
+          } catch {
+            wasmPose = null;
+          }
+          if (wasmPose) {
+            this.wasmCameraReset = false;
+            return wasmCameraPose(wasmPose, state, routeGrade);
+          }
+        }
+      }
+    }
+
     const speed = Math.hypot(state.speed, state.lateralSpeed);
     const grounded = state.suspension?.grounded !== false;
     // Track actual travel direction from planar speed rather than forward speed
@@ -265,4 +358,156 @@ export class ChaseCamera {
       grade,
     };
   }
+}
+
+function clampUnit(value: number) {
+  return value < -1 ? -1 : value > 1 ? 1 : value;
+}
+
+function normalizeOriginal(v: Gf3044CameraVec3): Gf3044CameraVec3 {
+  const length = Math.hypot(v.x, v.y, v.z);
+  if (!(length > 1e-9)) return { x: 1, y: 0, z: 0 };
+  return { x: v.x / length, y: v.y / length, z: v.z / length };
+}
+
+function crossOriginal(
+  a: Gf3044CameraVec3,
+  b: Gf3044CameraVec3,
+): Gf3044CameraVec3 {
+  return {
+    x: a.y * b.z - a.z * b.y,
+    y: a.z * b.x - a.x * b.z,
+    z: a.x * b.y - a.y * b.x,
+  };
+}
+
+function rotateAroundAxis(
+  v: Gf3044CameraVec3,
+  axis: Gf3044CameraVec3,
+  angle: number,
+): Gf3044CameraVec3 {
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  const cross = crossOriginal(axis, v);
+  const dot = axis.x * v.x + axis.y * v.y + axis.z * v.z;
+  return {
+    x: v.x * c + cross.x * s + axis.x * dot * (1 - c),
+    y: v.y * c + cross.y * s + axis.y * dot * (1 - c),
+    z: v.z * c + cross.z * s + axis.z * dot * (1 - c),
+  };
+}
+
+/**
+ * Feed the original camera the rendered kart basis in the original Z-up frame.
+ * Web yaw is +Y; the original yaw axis is +Z. With the suspension model
+ * present, KartView keeps the body root flat and applies the measured ground
+ * pitch/roll on the model; without it, the route normal tilts the root. The
+ * visual drift bank is part of the kart orientation the camera follows, not a
+ * camera parameter fit.
+ */
+function buildOriginalKartBasis(
+  state: VehicleState,
+  routeGrade: RouteGradeSample,
+): {
+  right: Gf3044CameraVec3;
+  forward: Gf3044CameraVec3;
+  up: Gf3044CameraVec3;
+} {
+  const yaw = state.yaw;
+  const cosYaw = Math.cos(yaw);
+  const sinYaw = Math.sin(yaw);
+  let right: Gf3044CameraVec3 = { x: cosYaw, y: sinYaw, z: 0 };
+  let forward: Gf3044CameraVec3 = { x: sinYaw, y: -cosYaw, z: 0 };
+  let up: Gf3044CameraVec3 = { x: 0, y: 0, z: 1 };
+
+  // KartView keeps the body root flat whenever the suspension model exists
+  // and applies the measured ground pitch/roll on the model instead. Only the
+  // no-suspension fallback uses the route normal directly.
+  const grounded = state.suspension?.grounded !== false;
+  if (!state.suspension && grounded) {
+    const routeForwardLength = Math.hypot(
+      routeGrade.forwardX,
+      routeGrade.forwardZ,
+    );
+    const routeDot = routeForwardLength > 1e-9
+      ? (routeGrade.forwardX / routeForwardLength) * sinYaw +
+        (routeGrade.forwardZ / routeForwardLength) * cosYaw
+      : 0;
+    const slope = Math.asin(clampUnit(-routeGrade.grade * routeDot));
+    if (Math.abs(slope) > 1e-6) {
+      forward = rotateAroundAxis(forward, right, slope);
+      up = rotateAroundAxis(up, right, slope);
+    }
+  }
+
+  const suspensionPitch = -(state.suspension?.pitch ?? 0);
+  if (Math.abs(suspensionPitch) > 1e-6) {
+    forward = rotateAroundAxis(forward, right, suspensionPitch);
+    up = rotateAroundAxis(up, right, suspensionPitch);
+  }
+
+  const visualDriftBank = state.suspension?.grounded === false
+    ? 0
+    : Math.max(-0.11, Math.min(0.11, -state.lateralSpeed * 0.009));
+  const roll = (state.suspension?.roll ?? 0) + visualDriftBank;
+  if (Math.abs(roll) > 1e-6) {
+    right = rotateAroundAxis(right, forward, roll);
+    up = rotateAroundAxis(up, forward, roll);
+  }
+
+  right = normalizeOriginal(crossOriginal(up, forward));
+  up = normalizeOriginal(crossOriginal(forward, right));
+  forward = normalizeOriginal(forward);
+  return { right, forward, up };
+}
+
+function mapOriginalVector(v: Gf3044CameraVec3): Gf3044CameraVec3 {
+  return { x: v.x, y: v.z, z: -v.y };
+}
+
+function wasmCameraPose(
+  pose: Gf3044CameraStepResult,
+  state: VehicleState,
+  routeGrade: RouteGradeSample,
+): ChaseCameraPose {
+  const position = mapOriginalVector(pose.position);
+  const up = mapOriginalVector(pose.up);
+  const forward = mapOriginalVector(pose.forward);
+  const originalRight = mapOriginalVector(pose.right);
+  // The original camera basis is a D3D left-handed view frame. Three's camera
+  // is right-handed, so flip its X axis; otherwise makeBasis yields a
+  // reflection and setFromRotationMatrix cannot represent it without mirroring
+  // the image.
+  const right = {
+    x: -originalRight.x,
+    y: -originalRight.y,
+    z: -originalRight.z,
+  };
+  const lookAhead = 10;
+  const yaw = Math.atan2(forward.x, forward.z);
+  const roll = Math.asin(clampUnit(right.y));
+  return {
+    positionX: position.x,
+    positionY: position.y,
+    positionZ: position.z,
+    targetX: position.x + forward.x * lookAhead,
+    targetY: position.y + forward.y * lookAhead,
+    targetZ: position.z + forward.z * lookAhead,
+    fov: pose.fovDeg,
+    yaw,
+    roll,
+    rideHeight: state.y,
+    grade: routeGrade.grade,
+    orientation: {
+      rightX: right.x,
+      rightY: right.y,
+      rightZ: right.z,
+      upX: up.x,
+      upY: up.y,
+      upZ: up.z,
+      forwardX: forward.x,
+      forwardY: forward.y,
+      forwardZ: forward.z,
+    },
+  };
 }

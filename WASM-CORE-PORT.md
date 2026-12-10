@@ -134,9 +134,9 @@ D3D/音频/文件 IO/时间源 → 宿主 import 或 stub，不进入核心内�
 
 - [x] **CAM-D01** TS 临时横滚/俯仰/陡坡地平线修正（非最终实现）
 - [ ] **CAM-D02** ChaseCameraman 注册、vftable、update 函数定位（P3-A 取证中）
-- [ ] **CAM-D03** 相机对象原版布局与 WASM 状态块
-- [ ] **CAM-D04** 相机更新逻辑 C/WASM（进行中）
-- [ ] **CAM-D05** 直线/漂移/松漂/下坡/撞墙逐帧对照
+- [ ] **CAM-D03** 相机对象原版布局与 WASM 状态块（demo 前缀已实现，GF3044 偏移待 P3-A）
+- [ ] **CAM-D04** 相机更新逻辑 C/WASM（demo `0x00444C30` 公式已转写，GF3044 update 待 P3-A）
+- [ ] **CAM-D05** 直线/漂移/松漂/下坡/撞墙逐帧对照（仅完成 demo 公式参考，实机 trace 待 P3-A）
 - [ ] **CAM-D06** 相机默认上线
 
 ### E. 比赛逻辑
@@ -253,6 +253,8 @@ trace 对照，禁止只靠猜几何或手工加一块隐形地面。
 | 2026-12-10 | PHYS-B07 集气 | 规格/证据已定，WASM 实现中 | `feat/gf3044-drift-wasm-gauge` | 进行中 |
 | 2026-12-10 | COL-C02 碰撞 | 地址/语义已定位，WASM 实现中 | `feat/gf3044-wasm-collision-mechanics` | 进行中 |
 | 2026-12-10 | CAM-D02 相机 | vftable 待 P3-A dump | `feat/gf3044-wasm-camera` | 进行中 |
+| 2026-12-10 | CAM-D02 采集请求 | 已向主 Agent 发 P3563 vftable/update/同帧字段/四场景请求；分支仍无相机 trace | `feat/gf3044-wasm-camera` | 待回执 |
+| 2026-12-10 | CAM-D03/D04 相机 WASM 骨架 | demo vftable `0x00572650`/update `0x00444C30` 公式转写；四组公式 trace 最大 pos `2.08e-5`、角 `7.04e-5°`；GF3044/P3563 实机 trace 未到 | `feat/gf3044-wasm-camera` | 部分验证，未勾选 |
 
 ## 8. 风险与对策
 

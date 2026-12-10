@@ -1,0 +1,93 @@
+{
+  "wasmSha256": "861b3629ecc80417634d62c2ff30754e7a099270b626e26ed9abf205bbbefdd3",
+  "wasmBytes": 4300,
+  "reference": "Double-precision transcription of the recovered 2004 demo ChaseCameraman mode-0 update (0x00444c30); GF3044/P3563 native trace pending P3-A.",
+  "units": {
+    "position": "engine world units (original Z-up frame)",
+    "target": "engine world units; target = position + forward * 10",
+    "fov": "degrees",
+    "rollPitchYaw": "degrees",
+    "basis": "unit vector component"
+  },
+  "scenarios": [
+    {
+      "name": "straight",
+      "frames": 240,
+      "statusFailures": 0,
+      "nonFinite": 0,
+      "maxErrors": {
+        "position": 0.0000020541929899309253,
+        "target": 0.0000025419363476331114,
+        "fov": 0,
+        "roll": 0,
+        "pitch": 0.0000070920162897891714,
+        "yaw": 0,
+        "forward": 1.215497176243474e-7,
+        "up": 1.215497176243474e-7,
+        "right": 0
+      }
+    },
+    {
+      "name": "drift-entry",
+      "frames": 180,
+      "statusFailures": 0,
+      "nonFinite": 0,
+      "maxErrors": {
+        "position": 0.00002081710508683443,
+        "target": 0.00002453340284347405,
+        "fov": 0,
+        "roll": 0.000058864983031980955,
+        "pitch": 0.000025361417357316896,
+        "yaw": 0.00007040962198345824,
+        "forward": 0.0000010995484297504632,
+        "up": 0.0000010628011652413782,
+        "right": 3.613885198872069e-7
+      }
+    },
+    {
+      "name": "drift-release",
+      "frames": 150,
+      "statusFailures": 0,
+      "nonFinite": 0,
+      "maxErrors": {
+        "position": 0.0000036292224461220712,
+        "target": 0.00000175124439794061,
+        "fov": 0,
+        "roll": 0.00006325280861574356,
+        "pitch": 0.00003086114741179813,
+        "yaw": 0.000008575225947993204,
+        "forward": 4.240936033461651e-7,
+        "up": 1.5819473248024352e-7,
+        "right": 4.4492540962615124e-7
+      }
+    },
+    {
+      "name": "downhill",
+      "frames": 180,
+      "statusFailures": 0,
+      "nonFinite": 0,
+      "maxErrors": {
+        "position": 0.000009833912727685856,
+        "target": 0.000010280381800953364,
+        "fov": 0,
+        "roll": 0,
+        "pitch": 0.000005009980434067529,
+        "yaw": 0,
+        "forward": 8.987705724106121e-8,
+        "up": 8.987705724106121e-8,
+        "right": 0
+      }
+    }
+  ],
+  "overall": {
+    "position": 0.00002081710508683443,
+    "target": 0.00002453340284347405,
+    "fov": 0,
+    "roll": 0.00006325280861574356,
+    "pitch": 0.00003086114741179813,
+    "yaw": 0.00007040962198345824,
+    "forward": 0.0000010995484297504632,
+    "up": 0.0000010628011652413782,
+    "right": 4.4492540962615124e-7
+  }
+}

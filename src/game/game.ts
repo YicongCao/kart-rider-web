@@ -1,4 +1,4 @@
-import { MathUtils, Vector3 } from "three";
+import { MathUtils, Matrix4, Vector3 } from "three";
 
 /**
  * Runtime experiment switch (off by default): `?gf3044WasmKernel=1` enables
@@ -13,6 +13,10 @@ const GF3044_WASM_DRIVETRAIN_QUERY =
   typeof window !== "undefined" &&
   new URLSearchParams(window.location.search).get("gf3044WasmDrivetrain") ===
     "1";
+/** Camera experiment switch: `?gf3044WasmCamera=1` is off by default. */
+const GF3044_WASM_CAMERA_QUERY =
+  typeof window !== "undefined" &&
+  new URLSearchParams(window.location.search).get("gf3044WasmCamera") === "1";
 
 import type {
   CharacterCatalog,
@@ -192,6 +196,10 @@ export class Game {
   private countdownBeat = 0;
   private chaseCamera = new ChaseCamera();
   private cameraTarget = new Vector3();
+  private cameraRight = new Vector3();
+  private cameraUp = new Vector3();
+  private cameraBack = new Vector3();
+  private cameraBasis = new Matrix4();
   private finishPlayback: FinishPlayback | null = null;
   private readonly reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   private debug = false;
@@ -202,6 +210,14 @@ export class Game {
     this.gameUiRoot = gameUiRoot;
     this.world = new RaceWorld(canvas);
     this.kartView = new KartView(this.world.scene);
+    if (GF3044_WASM_CAMERA_QUERY) {
+      this.chaseCamera.setWasmCamera(true);
+      void import("./gf3044-wasm-browser")
+        .then((loader) => loader.installSharedGf3044Camera())
+        .catch(() => {
+          /* Missing/unavailable WASM falls back to the TS camera per frame. */
+        });
+    }
     this.input = new InputController(this.onAction);
     this.hud = new Hud(gameUiRoot, {
       onPause: () => this.pause(),
@@ -872,6 +888,36 @@ export class Game {
       snap,
     );
     const camera = this.world.camera;
+    if (pose.orientation) {
+      this.cameraTarget.set(pose.targetX, pose.targetY, pose.targetZ);
+      this.cameraRight.set(
+        pose.orientation.rightX,
+        pose.orientation.rightY,
+        pose.orientation.rightZ,
+      );
+      this.cameraUp.set(
+        pose.orientation.upX,
+        pose.orientation.upY,
+        pose.orientation.upZ,
+      );
+      this.cameraBack.set(
+        -pose.orientation.forwardX,
+        -pose.orientation.forwardY,
+        -pose.orientation.forwardZ,
+      );
+      this.cameraBasis.makeBasis(
+        this.cameraRight,
+        this.cameraUp,
+        this.cameraBack,
+      );
+      camera.position.set(pose.positionX, pose.positionY, pose.positionZ);
+      camera.quaternion.setFromRotationMatrix(this.cameraBasis);
+      if (Math.abs(camera.fov - pose.fov) > 0.001) {
+        camera.fov = pose.fov;
+        camera.updateProjectionMatrix();
+      }
+      return;
+    }
     camera.position.set(pose.positionX, pose.positionY, pose.positionZ);
     this.cameraTarget.set(pose.targetX, pose.targetY, pose.targetZ);
     camera.lookAt(this.cameraTarget);

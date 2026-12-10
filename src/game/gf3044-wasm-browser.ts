@@ -7,6 +7,7 @@
  */
 import gf3044WasmUrl from "../../experiments/gf3044-core/gf3044-core.wasm?url";
 import gf3044DrivetrainWasmUrl from "../../experiments/gf3044-drivetrain/gf3044-drivetrain.wasm?url";
+import gf3044CameraWasmUrl from "../../experiments/gf3044-camera/gf3044-camera.wasm?url";
 import {
   setSharedGf3044Kernel,
   type Gf3044WasmModule,
@@ -15,6 +16,10 @@ import {
   setSharedGf3044Drivetrain,
   type Gf3044DrivetrainModule,
 } from "./gf3044-wasm-drivetrain";
+import {
+  setSharedGf3044Camera,
+  type Gf3044WasmCameraModule,
+} from "./gf3044-wasm-camera";
 
 let pending: Promise<void> | null = null;
 
@@ -79,4 +84,39 @@ export function installSharedGf3044Drivetrain(): Promise<void> {
     });
   }
   return pendingDrivetrain;
+}
+
+let pendingCamera: Promise<void> | null = null;
+
+/**
+ * Idempotent install of the GF3044 ChaseCameraman WASM module. A failed
+ * fetch clears the cached promise so the next race can retry; ChaseCamera
+ * falls back to the TS path until the module is installed.
+ */
+export function installSharedGf3044Camera(): Promise<void> {
+  if (!pendingCamera) {
+    pendingCamera = (async () => {
+      const response = await fetch(gf3044CameraWasmUrl);
+      if (!response.ok) {
+        throw new Error(
+          `gf3044 camera fetch failed: ${response.status} ${response.statusText}`,
+        );
+      }
+      const bytes = await response.arrayBuffer();
+      const { instance } = await WebAssembly.instantiate(bytes);
+      const module: Gf3044WasmCameraModule = {
+        memory: new DataView(
+          (instance.exports.memory as WebAssembly.Memory).buffer,
+        ),
+        run: instance.exports.gf3044CameraStep as (ptr: number) => number,
+        abiVersion: instance.exports.gf3044CameraAbiVersion as () => number,
+        stateSize: instance.exports.gf3044CameraStateSize as () => number,
+      };
+      setSharedGf3044Camera(module);
+    })();
+    pendingCamera.catch(() => {
+      pendingCamera = null;
+    });
+  }
+  return pendingCamera;
 }

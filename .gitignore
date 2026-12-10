@@ -6,3 +6,7 @@ playwright-report/
 *.log
 __pycache__/
 /public/local-assets/
+
+# Generated WAT intermediates for the GF3044 camera kernel.
+wasm-src/gf3044_camera.clang.wat
+wasm-src/gf3044_camera.wat
