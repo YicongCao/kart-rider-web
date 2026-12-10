@@ -23,7 +23,7 @@
 - 未连接、未重启、未占用共享 `5173`、`4178`、`4180`；未使用 Windows 前台。
 - `npx tsc --noEmit`：通过；测试驱动是独立脚本，不改产品代码。
 - 正常入口：练习计时赛 → 选择 `village_I02` → 选择 `cotton6`（棉花糖 SR）
-  → F5 → `phase=racing`。
+  → F5 → `phase=racing`；巡航目标 `20 m/s`（约 72 km/h）。
 - 输入由测试用合成键盘路线跟随器发出，走真实游戏物理和真实键盘事件链；
   没有 `startTrack`、`restorePhysicsSnapshot`、传送、`routeHint` 写入或
   route-wrap 完赛。复位计数只包装 `game.resetVehicle` 做观测，原函数原样执行，
