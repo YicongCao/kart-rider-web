@@ -20,6 +20,9 @@ npx tsx experiments/gf3044-town-qa/i01-ground-probe.ts
 
 # 钟楼：按 P3563 偏线初速复算 Web 轨迹（不修改游戏状态）
 npx tsx experiments/gf3044-town-qa/i01-trajectory-probe.ts
+
+# 物理整圈路线跟随（route wrap，不是正常入口/终点门完赛）
+npx tsx experiments/gf3044-town-qa/full-lap.ts village_I02 /tmp/I02-full.json 45
 ```
 
 `village_I02` 的 `v_bridge00` 由源节点 `Object01` #55 和 `bridge` #634
