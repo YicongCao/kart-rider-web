@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { MeshBasicMaterial } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import {
   analyzeCornerDrift,
   cornerContains,
@@ -392,6 +392,7 @@ export async function loadTrackUncached(
   track: string,
   folder = trackFolderUrl(track),
   supplement?: CourseCollisionRanges,
+  observeScene?: (scene: GLTF) => void,
 ): Promise<TrackAssets> {
   const routeFile = new URL("route.json", folder);
   const route = new Route(
@@ -409,7 +410,9 @@ export async function loadTrackUncached(
     loadMaterial: async index =>
       new MeshBasicMaterial({ name: parser.json.materials[index].name }),
   }));
-  const collision = new TrackCollision(await loader.parseAsync(scene, ""), track, supplement);
+  const gltf = await loader.parseAsync(scene, "");
+  const collision = new TrackCollision(gltf, track, supplement);
+  observeScene?.(gltf);
   return { track, route, collision };
 }
 

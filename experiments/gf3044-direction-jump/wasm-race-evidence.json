@@ -1,0 +1,619 @@
+[
+  {
+    "name": "nemo-wasm",
+    "track": "nemo_I01",
+    "archive": "/Volumes/SNDK/private-tmp/gf3044-wasm-direction-jump-f5-on/nemo_I01.json",
+    "archiveSha256": "96e7418efc0b34fbf871da4eef8830e4c5f9c562e7cd54d76f420ee50ad6f6a1",
+    "driverSha256": "0b15412ef32bed0658e4a516a26d14425bf7ff57230b42f9ddc4d9935bf08afb",
+    "reason": "no-progress",
+    "time": 74.68000000000735,
+    "furthest": 1738.65,
+    "collisions": 6,
+    "resets": 0,
+    "laps": [],
+    "finishDisplayed": false,
+    "returnedToRoom": false,
+    "execution": {
+      "wasmAssignments": 1,
+      "tsAssignments": 0,
+      "wasmCooldownSteps": 150,
+      "tsCooldownSteps": 0
+    },
+    "liveComparison": null,
+    "blockedMechanicsRequests": 0,
+    "jumps": [
+      {
+        "count": 1,
+        "time": 44.32800000000821,
+        "position": {
+          "x": 275.3349458343306,
+          "y": 40.00026284040995,
+          "z": -529.347153940595
+        },
+        "wheel": 0,
+        "mesh": 60,
+        "first": 93,
+        "surface": "DJ0/80/82",
+        "before": {
+          "x": 0.06439085191607065,
+          "y": 0.000013195154547243167,
+          "z": -20.225584615886724
+        },
+        "assigned": {
+          "x": 0,
+          "y": 82,
+          "z": -80
+        },
+        "after": {
+          "x": 0,
+          "y": 81.8824,
+          "z": -80
+        },
+        "cooldown": 0.30000001192092896,
+        "execution": {
+          "wasmAssignments": 1,
+          "tsAssignments": 0,
+          "wasmCooldownSteps": 0,
+          "tsCooldownSteps": 0
+        },
+        "s": 1180.9999539405949,
+        "landing": {
+          "time": 46.3640000000107,
+          "s": 1355.4700089800676,
+          "x": 275.3349458322816,
+          "y": 84.99999999999986,
+          "z": -687.2790089800678,
+          "grounded": true,
+          "speed": 75.26421584297273,
+          "cooldown": 0.30000001192092896
+        },
+        "samples": [
+          {
+            "time": 44.33000000000821,
+            "s": 1180.9999539405949,
+            "x": 275.3349458343306,
+            "y": 40.164027640409955,
+            "z": -529.507153940595,
+            "grounded": false,
+            "speed": 80.00004542443476,
+            "cooldown": 0.30000001192092896
+          },
+          {
+            "time": 44.74800000000872,
+            "s": 1228.0150871042747,
+            "x": 275.3349458343306,
+            "y": 69.2294068404101,
+            "z": -562.7373556216207,
+            "grounded": false,
+            "speed": 79.00306729578254,
+            "cooldown": 0.30000001192092896
+          },
+          {
+            "time": 45.16400000000923,
+            "s": 1264.3774341687244,
+            "x": 275.3349458343306,
+            "y": 87.95556364041015,
+            "z": -595.3974031066525,
+            "grounded": false,
+            "speed": 78.02319359791491,
+            "cooldown": 0.30000001192092896
+          },
+          {
+            "time": 45.58000000000974,
+            "s": 1295.2706334281233,
+            "x": 275.3349458343306,
+            "y": 96.50602764041008,
+            "z": -627.652373982407,
+            "grounded": false,
+            "speed": 77.05547189844773,
+            "cooldown": 0.30000001192092896
+          },
+          {
+            "time": 45.99800000001025,
+            "s": 1326.2380811348141,
+            "x": 275.3349458343306,
+            "y": 94.84840684041004,
+            "z": -659.65948273185,
+            "grounded": false,
+            "speed": 76.09518560781048,
+            "cooldown": 0.30000001192092896
+          }
+        ]
+      }
+    ],
+    "last": {
+      "frame": 4476,
+      "time": 74.596,
+      "s": 1738.65,
+      "x": 514.08,
+      "y": 70,
+      "z": -840.15,
+      "speed": 0.01,
+      "grounded": true,
+      "yaw": 1.5574,
+      "headingDot": 1,
+      "routeY": 70,
+      "routeHalfWidth": 28,
+      "lateral": 0.15,
+      "onRoad": true,
+      "supportY": 70,
+      "groundY": 70,
+      "deckY": 70,
+      "contacts": 1,
+      "verticalSpeed": 0,
+      "wheelTravel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "targetSpeed": 44,
+      "headingError": -0.007844589914460132,
+      "collisions": 6,
+      "resetCount": 0,
+      "candidate": null,
+      "hint": null
+    },
+    "errors": []
+  },
+  {
+    "name": "nemo-live-same-input",
+    "track": "nemo_I01",
+    "archive": "/Volumes/SNDK/private-tmp/gf3044-wasm-direction-jump-f5-live/nemo_I01.json",
+    "archiveSha256": "dcd4de9c0b7a7e5c90d40b27dd4be88d718e0330e73f2f44e335090fb46d4127",
+    "driverSha256": "397f1d1924baa93a9cf2d857cda21e6c6f5c9f3c94a3b6407f9c88b9af617b54",
+    "reason": "no-progress",
+    "time": 74.6620000000074,
+    "furthest": 1738.58,
+    "collisions": 6,
+    "resets": 0,
+    "laps": [],
+    "finishDisplayed": false,
+    "returnedToRoom": false,
+    "execution": {
+      "wasmAssignments": 1,
+      "tsAssignments": 0,
+      "wasmCooldownSteps": 150,
+      "tsCooldownSteps": 0
+    },
+    "liveComparison": {
+      "assignments": 1,
+      "cooldownSteps": 150,
+      "values": 154,
+      "firstMismatch": null
+    },
+    "blockedMechanicsRequests": 0,
+    "jumps": [
+      {
+        "count": 1,
+        "time": 44.28800000000816,
+        "position": {
+          "x": 275.61871293932586,
+          "y": 40.0002628456677,
+          "z": -529.3563424274355
+        },
+        "wheel": 0,
+        "mesh": 60,
+        "first": 93,
+        "surface": "DJ0/80/82",
+        "before": {
+          "x": -0.1434515446900304,
+          "y": 0.0022428740051636926,
+          "z": -20.083848744658805
+        },
+        "assigned": {
+          "x": 0,
+          "y": 82,
+          "z": -80
+        },
+        "after": {
+          "x": 0,
+          "y": 81.8824,
+          "z": -80
+        },
+        "cooldown": 0.30000001192092896,
+        "execution": {
+          "wasmAssignments": 1,
+          "tsAssignments": 0,
+          "wasmCooldownSteps": 0,
+          "tsCooldownSteps": 0
+        },
+        "s": 1181.6490559970148,
+        "landing": {
+          "time": 46.330000000010656,
+          "s": 1355.9297164648412,
+          "x": 275.61866766569324,
+          "y": 84.99999999999986,
+          "z": -687.7387164648414,
+          "grounded": true,
+          "speed": 74.99784829306944,
+          "cooldown": 0.2939999997615814
+        },
+        "samples": [
+          {
+            "time": 44.29800000000817,
+            "s": 1181.6490559970148,
+            "x": 275.61871293932586,
+            "y": 40.816734845667696,
+            "z": -530.1562464331953,
+            "grounded": false,
+            "speed": 79.97837123018597,
+            "cooldown": 0.30000001192092896
+          },
+          {
+            "time": 44.71400000000868,
+            "s": 1228.6026529213207,
+            "x": 275.61871293932586,
+            "y": 69.57181964566786,
+            "z": -563.2205054333415,
+            "grounded": false,
+            "speed": 78.98754902156192,
+            "cooldown": 0.30000001192092896
+          },
+          {
+            "time": 45.13000000000919,
+            "s": 1264.89258205043,
+            "x": 275.61871293932586,
+            "y": 88.1512116456679,
+            "z": -595.8746744625475,
+            "grounded": false,
+            "speed": 78.00868385827597,
+            "cooldown": 0.30000001192092896
+          },
+          {
+            "time": 45.5480000000097,
+            "s": 1295.894285565901,
+            "x": 275.61871293932586,
+            "y": 96.57073484566783,
+            "z": -628.2779137420492,
+            "grounded": false,
+            "speed": 77.03693096748896,
+            "cooldown": 0.30000001192092896
+          },
+          {
+            "time": 45.96400000001021,
+            "s": 1326.7139039558317,
+            "x": 275.61871293932586,
+            "y": 94.74981964566778,
+            "z": -660.125187607429,
+            "grounded": false,
+            "speed": 76.0814739351569,
+            "cooldown": 0.30000001192092896
+          }
+        ]
+      }
+    ],
+    "last": {
+      "frame": 4467,
+      "time": 74.562,
+      "s": 1738.59,
+      "x": 514.03,
+      "y": 70,
+      "z": -840.67,
+      "speed": 0.18,
+      "grounded": true,
+      "yaw": 1.4934,
+      "headingDot": 0.997,
+      "routeY": 70,
+      "routeHalfWidth": 28,
+      "lateral": 0.67,
+      "onRoad": true,
+      "supportY": 70,
+      "groundY": 70,
+      "deckY": 70,
+      "contacts": 1,
+      "verticalSpeed": 0,
+      "wheelTravel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "targetSpeed": 44,
+      "headingError": -0.01659567851513777,
+      "collisions": 6,
+      "resetCount": 0,
+      "candidate": null,
+      "hint": null
+    },
+    "errors": []
+  },
+  {
+    "name": "nemo-missing-wasm",
+    "track": "nemo_I01",
+    "archive": "/Volumes/SNDK/private-tmp/gf3044-wasm-direction-jump-f5-missing/nemo_I01.json",
+    "archiveSha256": "123759c30881321e8f3d45df649c568ba32438441340e5213c6e5bc019c13a7e",
+    "driverSha256": "0b15412ef32bed0658e4a516a26d14425bf7ff57230b42f9ddc4d9935bf08afb",
+    "reason": "no-progress",
+    "time": 65.66400000002837,
+    "furthest": 1493.31,
+    "collisions": 4,
+    "resets": 0,
+    "laps": [],
+    "finishDisplayed": false,
+    "returnedToRoom": false,
+    "execution": {
+      "wasmAssignments": 0,
+      "tsAssignments": 1,
+      "wasmCooldownSteps": 0,
+      "tsCooldownSteps": 150
+    },
+    "liveComparison": null,
+    "blockedMechanicsRequests": 1,
+    "jumps": [
+      {
+        "count": 1,
+        "time": 43.12800000000674,
+        "position": {
+          "x": 286.53593354688576,
+          "y": 40.00026295810529,
+          "z": -529.6143272124568
+        },
+        "wheel": 1,
+        "mesh": 60,
+        "first": 93,
+        "surface": "DJ0/80/82",
+        "before": {
+          "x": -0.10272890613224399,
+          "y": -0.10079423611690273,
+          "z": -26.57175477888146
+        },
+        "assigned": {
+          "x": 0,
+          "y": 82,
+          "z": -80
+        },
+        "after": {
+          "x": 0,
+          "y": 81.8824,
+          "z": -80
+        },
+        "cooldown": 0.30000001192092896,
+        "execution": {
+          "wasmAssignments": 0,
+          "tsAssignments": 1,
+          "wasmCooldownSteps": 0,
+          "tsCooldownSteps": 0
+        },
+        "s": 1181.2671272124567,
+        "landing": {
+          "time": 45.16400000000923,
+          "s": 1355.6380139866574,
+          "x": 286.4676288600747,
+          "y": 84.99999999999986,
+          "z": -687.4470139866575,
+          "grounded": true,
+          "speed": 57.69397304006585,
+          "cooldown": 0.30000001192092896
+        },
+        "samples": [
+          {
+            "time": 43.130000000006746,
+            "s": 1181.2671272124567,
+            "x": 286.53593354688576,
+            "y": 40.16402775810529,
+            "z": -529.7743272124568,
+            "grounded": false,
+            "speed": 113.32811416840909,
+            "cooldown": 0.30000001192092896
+          },
+          {
+            "time": 43.54800000000726,
+            "s": 1228.2023744325732,
+            "x": 286.52197833671653,
+            "y": 69.22940695810544,
+            "z": -562.9842075103215,
+            "grounded": false,
+            "speed": 94.295068299636,
+            "cooldown": 0.30000001192092896
+          },
+          {
+            "time": 43.964000000007765,
+            "s": 1264.584247567611,
+            "x": 286.5081775576356,
+            "y": 87.95556375810548,
+            "z": -595.6241584912615,
+            "grounded": false,
+            "speed": 76.91323301234834,
+            "cooldown": 0.30000001192092896
+          },
+          {
+            "time": 44.38000000000827,
+            "s": 1295.472367618111,
+            "x": 286.494547947099,
+            "y": 96.50602775810542,
+            "z": -627.8592821161978,
+            "grounded": false,
+            "speed": 61.85737581233507,
+            "cooldown": 0.30000001192092896
+          },
+          {
+            "time": 44.798000000008784,
+            "s": 1326.4152812113923,
+            "x": 286.48102307279856,
+            "y": 94.84840695810537,
+            "z": -659.8466961302835,
+            "grounded": false,
+            "speed": 50.74996335929777,
+            "cooldown": 0.30000001192092896
+          }
+        ]
+      }
+    ],
+    "last": {
+      "frame": 3930,
+      "time": 65.514,
+      "s": 1493.46,
+      "x": 219.45,
+      "y": 85,
+      "z": -836.82,
+      "speed": 0.4,
+      "grounded": true,
+      "yaw": 1.4581,
+      "headingDot": 0.462,
+      "routeY": 85,
+      "routeHalfWidth": 28,
+      "lateral": 55.21,
+      "onRoad": false,
+      "supportY": 85,
+      "groundY": 85,
+      "deckY": 85,
+      "contacts": 1,
+      "verticalSpeed": 0,
+      "wheelTravel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "targetSpeed": 15.016104021878183,
+      "headingError": 0.014222943159645896,
+      "collisions": 4,
+      "resetCount": 0,
+      "candidate": null,
+      "hint": null
+    },
+    "errors": []
+  },
+  {
+    "name": "beach-no-dj",
+    "track": "beach_I01",
+    "archive": "/Volumes/SNDK/private-tmp/gf3044-wasm-direction-jump-f5-on/beach_I01.json",
+    "archiveSha256": "abb64257c135444ea90d559eb3bbe4a98f974135127257032847a495757e4f23",
+    "driverSha256": "0b15412ef32bed0658e4a516a26d14425bf7ff57230b42f9ddc4d9935bf08afb",
+    "reason": "finish",
+    "time": 308.1360000007432,
+    "furthest": 3085.43,
+    "collisions": 0,
+    "resets": 0,
+    "laps": [
+      {
+        "lap": 1,
+        "time": 103.54399999994008
+      },
+      {
+        "lap": 2,
+        "time": 205.82400000025467
+      },
+      {
+        "lap": 3,
+        "time": 308.1360000007432
+      }
+    ],
+    "finishDisplayed": true,
+    "returnedToRoom": true,
+    "execution": {
+      "wasmAssignments": 0,
+      "tsAssignments": 0,
+      "wasmCooldownSteps": 0,
+      "tsCooldownSteps": 0
+    },
+    "liveComparison": null,
+    "blockedMechanicsRequests": 0,
+    "jumps": [],
+    "last": {
+      "frame": 18461,
+      "time": 307.986,
+      "s": 3079.76,
+      "x": 1133.76,
+      "y": 341.63,
+      "z": -980.63,
+      "speed": 41.92,
+      "grounded": true,
+      "yaw": 1.5541,
+      "headingDot": 1,
+      "routeY": 341.591,
+      "routeHalfWidth": 28,
+      "lateral": 0.38,
+      "onRoad": true,
+      "supportY": 341.63,
+      "groundY": 341.63,
+      "deckY": 341.63,
+      "contacts": 1,
+      "verticalSpeed": 0.041,
+      "wheelTravel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "targetSpeed": 44,
+      "headingError": -0.002286342404052677,
+      "collisions": 0,
+      "resetCount": 0,
+      "candidate": null,
+      "hint": null
+    },
+    "errors": []
+  },
+  {
+    "name": "nemo-wasm-full-race",
+    "track": "nemo_I01",
+    "kart": "cotton1",
+    "channel": "cn-s7",
+    "archive": "/Volumes/SNDK/private-tmp/gf3044-wasm-direction-jump-f5-supported-observed/nemo_I01.json",
+    "archiveSha256": "32114e3f2126e928f70646441864424ae21f4b3deaf4817a103a081b9f88e83c",
+    "upstreamDriverRevision": "34ed5b5495eeb9bd1aabf45703bd327471396af9",
+    "upstreamDriverSha256": "917893934268e7f7c308e35f6228992bfa40c9c1a68f00efa756ec42087ed65f",
+    "driverSha256": "9dcbe6b824113545cc6c192e2ffa1b29cfc95a73ca4d246c7e162b55de8a7caa",
+    "reason": "finish",
+    "time": 228.14000000036123,
+    "furthest": 2398.33,
+    "collisions": 1,
+    "resets": 0,
+    "anomalies": 0,
+    "laps": [
+      { "lap": 1, "time": 76.83000000000234 },
+      { "lap": 2, "time": 152.20999999999867 },
+      { "lap": 3, "time": 228.14000000036123 }
+    ],
+    "finishDisplayed": true,
+    "returnedToRoom": true,
+    "execution": {
+      "wasmAssignments": 6,
+      "tsAssignments": 0,
+      "wasmCooldownSteps": 900,
+      "tsCooldownSteps": 0
+    },
+    "liveComparison": {
+      "assignments": 6,
+      "cooldownSteps": 900,
+      "values": 924,
+      "firstMismatch": null
+    },
+    "blockedMechanicsRequests": 0,
+    "jumps": [
+      {
+        "time": 41.81000000000513,
+        "s": 1181.210322050977,
+        "wheel": 0,
+        "mesh": 60,
+        "first": 93,
+        "surface": "DJ0/80/82",
+        "before": { "x": 0.41530332423080235, "y": 0.000024277630813826404, "z": -41.84690398568581 },
+        "assigned": { "x": 0, "y": 82, "z": -80 },
+        "after": { "x": 0, "y": 81.8824, "z": -80 },
+        "cooldown": 0.30000001192092896,
+        "landing": { "time": 43.84800000000762, "s": 1355.6707368712523, "y": 84.99999999999986 }
+      },
+      {
+        "time": 66.68800000002598,
+        "s": 2036.7852258975217,
+        "wheel": 0,
+        "mesh": 60,
+        "first": 84,
+        "surface": "DJ0/-43/90",
+        "before": { "x": -0.6199992621570433, "y": 0.0018810188199141248, "z": 41.86375081440889 },
+        "assigned": { "x": 0, "y": 90, "z": 43 },
+        "after": { "x": 0, "y": 89.8824, "z": 43 },
+        "cooldown": 0.30000001192092896,
+        "landing": { "time": 68.76400000002114, "s": 2154.5059864870473, "y": 130.000030517578 }
+      },
+      { "time": 117.18799999990829, "surface": "DJ0/80/82" },
+      { "time": 142.08399999995032, "surface": "DJ0/-43/90" },
+      { "time": 193.11400000019398, "surface": "DJ0/80/82" },
+      { "time": 217.99000000031276, "surface": "DJ0/-43/90" }
+    ],
+    "errors": []
+  }
+]
