@@ -727,6 +727,7 @@ export class Game {
     if (isWrong !== this.wrongWay) {
       this.wrongWay = isWrong;
       this.hud.setWrongWay(isWrong);
+      if (isWrong) this.audio.sfx("wrongWay");
     }
 
     if (state.boostCount > this.previousBoostCount) {
@@ -1143,7 +1144,8 @@ export class Game {
     this.routeHint = sample.index;
     this.lastGroundedRouteIndex = sample.index;
     this.kartView.resetTrail();
-    this.hud.notice("重置", 900, "warn");
+    this.audio.sfx("reset");
+    this.hud.flashReset();
   }
 
   private onAction = (action: GameAction) => {
