@@ -47,17 +47,6 @@
         ]
       },
       {
-        "entry": "stage/f1Game/aw_01@zz.png",
-        "sha256": "b09f90dbb46ec807f4500db1e984f57b14204696a578384e75db032c50f16690",
-        "output": "laps_labels.png",
-        "crop": [
-          200,
-          92,
-          240,
-          132
-        ]
-      },
-      {
         "entry": "stage/bossGame/aw_01@zz.png",
         "sha256": "a8ae62bb145f83ac233c9244f3b5108d10da9d4e5cd9d28b013231708a57a19e",
         "output": "gauge.png",
@@ -189,6 +178,21 @@
         "entry": "stage/gameFinalIndi/taki_F42@zz.png",
         "sha256": "fbec6619686247d02454b4ff3e9251abb52121ac0032df4435f01d066f670a48",
         "output": "faces/taki_F4.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/laptime_lap@zz.png",
+        "sha256": "b7054c7e9c2cdea194d4cf3f2c9f3dfe8d770b39f03667c39f7ac73c0f843c2c",
+        "output": "laps_label.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/laptime_time@zz.png",
+        "sha256": "7d85a6fb674cc6e4c1e4762bac671d31000f483277e3e44f4d98f8ccc9b193fb",
+        "output": "time_label.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/laptime_best@zz.png",
+        "sha256": "3326823ebf052d998a24fc448c5e72fbe68e91b81e6706610d0ddb63e2dc2429",
+        "output": "best_label.png"
       }
     ]
   }
