@@ -222,5 +222,9 @@ npx tsc --noEmit
 npm run build
 ```
 
+本分支实测：`tsc --noEmit` 通过；`npm run build` 通过；影子用例 5/5；
+三核回归 18/18；默认路径 9/9；`kart-tuning`/`kart-runtime`/`boosts` 34/34；
+归档回放 66,017/66,017；P3563 代理 53/53。
+
 浏览器用例使用随机 loopback 端口和独立 Vite cache，不占用 5173，不启动或干扰
 Windows 上的 KartRider。
