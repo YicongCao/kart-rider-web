@@ -175,36 +175,74 @@ test("[2004/Web] straight, early, expired and respawn cases give no mini", () =>
   expect(drive(kart, 20, { throttle: 1 }).miniBoostCount).toBe(0);
 });
 
-test("[Web] start boost requires Shift+throttle in the start window and is one-shot", () => {
-  // Product rule: start boost triggers only when Shift (drift) + throttle are
-  // held within the start window; throttle alone does not ignite start boost.
-  const throttleOnly = new KartVehicle({ startAtSeconds: 0 });
-  const noStart = drive(throttleOnly, 10, { throttle: 1 });
-  expect(noStart.boostKind).toBe("none");
-  expect(noStart.boostCount).toBe(0);
-  drive(throttleOnly, 400, { throttle: 1 });
+test("[2004/Web] throttle alone in the start window triggers one start boost; Shift remains compatible", () => {
+  // 2004 demo 0x4529D0 calls StartTimedBoost(1000) when forward input is
+  // present within ±100 ms of the start moment. The exact P3563/GF3044 window
+  // is not recovered, so the Web keeps the existing 0.1 s tuning. The
+  // one-shot latch is a Web product rule; the demo has no equivalent latch.
+  const driveSteps = (kart: KartVehicle, ms: number, input: VehicleInput) => {
+    for (let elapsed = 0; elapsed < ms; elapsed += 2) {
+      kart.step(Math.min(2, ms - elapsed) / 1000, input);
+    }
+    return kart.state;
+  };
 
-  const kart = new KartVehicle({ startAtSeconds: 0 });
-  const started = drive(kart, 10, { throttle: 1, drift: true });
+  const tap = new KartVehicle({ startAtSeconds: 0 });
+  const started = tap.step(0.002, { throttle: 1 });
   expect(started.boostKind).toBe("start");
+  expect(started.lastBoostKind).toBe("start");
+  expect(started.boostCount).toBe(1);
   expect(started.drifting).toBe(false);
   expect(started.miniBoostCount + started.nitroCount).toBe(0);
-  expect(started.boostCount).toBe(1);
-  // Release and re-press Shift+throttle inside the start window: must not double-trigger.
-  drive(kart, 20, {});
-  const afterBoost = drive(kart, 380, { throttle: 1, drift: true });
-  expect(afterBoost.speed - throttleOnly.state.speed).toBeGreaterThan(1);
-  drive(kart, 200, { throttle: 1 });
-  expect(kart.state.boostCount).toBe(1);
-  expect(kart.state.lastBoostKind).toBe("start");
-  expect(kart.state.boostKind).toBe("none");
 
-  // Pressing Shift+throttle after the start window expires must not trigger start boost.
+  // Shift+throttle is still accepted, but the start boost wins over drift.
+  const combo = new KartVehicle({ startAtSeconds: 0 });
+  const comboStarted = combo.step(0.002, { throttle: 1, drift: true });
+  expect(comboStarted.boostKind).toBe("start");
+  expect(comboStarted.drifting).toBe(false);
+  expect(comboStarted.miniBoostCount).toBe(0);
+  expect(comboStarted.boostCount).toBe(1);
+
+  // The game primes a pre-GO press that is still held at GO.
+  const primed = new KartVehicle({ startAtSeconds: 0 });
+  primed.primeStartBoost();
+  primed.primeThrottleHeld(true);
+  expect(primed.step(0.002, { throttle: 1 }).boostKind).toBe("start");
+
+  // A throttle held from outside the window, with no prime, is not a new press.
+  const early = new KartVehicle({ startAtSeconds: 0 });
+  early.primeThrottleHeld(true);
+  const earlyStarted = early.step(0.002, { throttle: 1 });
+  expect(earlyStarted.boostKind).toBe("none");
+  expect(earlyStarted.boostCount).toBe(0);
+  driveSteps(early, 120, { throttle: 1 });
+  expect(early.state.boostCount).toBe(0);
+
+  // Exact 2 ms window boundary: 98 ms fires; 102 ms does not.
+  const edge = new KartVehicle({ startAtSeconds: 0 });
+  driveSteps(edge, 98, {});
+  expect(edge.step(0.002, { throttle: 1 }).boostKind).toBe("start");
   const late = new KartVehicle({ startAtSeconds: 0 });
-  drive(late, 150, {});
-  const lateAttempt = drive(late, 10, { throttle: 1, drift: true });
-  expect(lateAttempt.boostKind).toBe("none");
-  expect(lateAttempt.boostCount).toBe(0);
+  driveSteps(late, 102, {});
+  expect(late.step(0.002, { throttle: 1 }).boostKind).toBe("none");
+  driveSteps(late, 20, { throttle: 1 });
+  expect(late.state.boostCount).toBe(0);
+
+  // Release/re-press inside the window must not double-trigger.
+  const repeat = new KartVehicle({ startAtSeconds: 0 });
+  repeat.step(0.002, { throttle: 1 });
+  repeat.step(0.002, {});
+  driveSteps(repeat, 20, {});
+  repeat.step(0.002, { throttle: 1 });
+  expect(repeat.state.boostCount).toBe(1);
+
+  // The start boost still adds speed over a no-boost control at 400 ms.
+  const control = new KartVehicle({ startAtSeconds: 0 });
+  control.primeThrottleHeld(true);
+  driveSteps(control, 400, { throttle: 1 });
+  const boosted = new KartVehicle({ startAtSeconds: 0 });
+  driveSteps(boosted, 400, { throttle: 1 });
+  expect(boosted.state.speed - control.state.speed).toBeGreaterThan(1);
 });
 
 interface PracticeRun {

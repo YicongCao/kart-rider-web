@@ -855,8 +855,26 @@ export class Game {
     this.frameClock?.reset();
     this.hud.setMapEnabled(true);
     this.hud.setLap(1, this.lapRule.laps);
+    const throttleHeld = this.input.snapshot().throttle;
+    const throttlePressAt = this.input.lastThrottlePressAt;
+    const goOvershootMs = Math.max(
+      0,
+      (this.gridElapsed - (GRID_INTRO_SECONDS + 3)) * 1000,
+    );
+    const goAt = performance.now() - goOvershootMs;
+    const pressLeadMs = goAt - throttlePressAt;
     this.vehicle.setStartAt(0);
-    this.vehicle.primeThrottleHeld(this.input.snapshot().throttle);
+    // Countdown frames discard input transitions, so a press inside the
+    // window must be carried across the GO frame explicitly.
+    if (
+      throttleHeld &&
+      Number.isFinite(throttlePressAt) &&
+      pressLeadMs >= -this.vehicle.tuning.startBoostWindow * 1000 - 1e-6 &&
+      pressLeadMs <= this.vehicle.tuning.startBoostWindow * 1000 + 1e-6
+    ) {
+      this.vehicle.primeStartBoost();
+    }
+    this.vehicle.primeThrottleHeld(throttleHeld);
     this.hud.showCountdown("开始");
     this.audio.sfx("countGo");
   }
