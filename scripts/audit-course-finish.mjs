@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
 
-const DRIVER_VERSION = "3.3.0";
+const DRIVER_VERSION = "3.4.0";
 const TRACE_LIMIT = 500;
 const HISTORY_LIMIT = 500;
 const RESET_EVENT_LIMIT = 200;
@@ -668,8 +668,40 @@ async function drive({
       !collision.queryWall(x, ground, z, Math.atan2(point.f[0], point.f[2]), 1.15, 1.7);
   }
 
+  function clearLane(points, offset) {
+    const { vehicleHalfWidth, vehicleHalfLength } = game.vehicle.tuning;
+    const line = points.map(({ point }) => {
+      const right = routeRight(point);
+      return [
+        point.p[0] + right[0] * offset,
+        point.p[1],
+        point.p[2] + right[2] * offset,
+      ];
+    });
+    let ground = collision.groundHeight(...line[0], line[0][1] + 0.65);
+    if (!Number.isFinite(ground) || Math.abs(ground - line[0][1]) > 1.6) return false;
+    for (let index = 1; index < line.length; index++) {
+      const [fromX, , fromZ] = line[index - 1];
+      const [toX, , toZ] = line[index];
+      const distance = Math.hypot(toX - fromX, toZ - fromZ);
+      const heading = Math.atan2(toX - fromX, toZ - fromZ);
+      const steps = Math.max(1, Math.ceil(distance / 0.75));
+      for (let step = 0; step < steps; step++) {
+        const x = fromX + (toX - fromX) * step / steps;
+        const z = fromZ + (toZ - fromZ) * step / steps;
+        const height = collision.groundHeight(x, ground, z, ground + 0.65);
+        if (!Number.isFinite(height) || ground - height > 0.65 ||
+            collision.queryWall(x, height, z, heading, vehicleHalfWidth + 0.15, vehicleHalfLength + 0.15)) {
+          return false;
+        }
+        ground = height;
+      }
+    }
+    return true;
+  }
+
   function lanePlan(speed) {
-    const look = Math.min(47, Math.max(20, 14 + speed * 0.8));
+    const look = Math.min(76, Math.max(45, 32 + speed));
     const points = [];
     for (let step = 1; step < tangents.length; step++) {
       const index = sample.segment + step;
@@ -681,13 +713,18 @@ async function drive({
     const blocked = points.filter(({ point }) => !probeLane(point, 0));
     if (blocked.length === 0) return null;
     const first = blocked[0].ahead;
-    const last = blocked.at(-1).ahead;
-    const corridor = points.filter(({ ahead }) => ahead >= first - 3 && ahead <= last + 5);
+    let lastBlocked = blocked[0];
+    for (const next of blocked.slice(1)) {
+      if (next.ahead - lastBlocked.ahead > 22) break;
+      lastBlocked = next;
+    }
+    const corridor = points.filter(({ ahead }) => ahead >= first - 7 && ahead <= lastBlocked.ahead + 9);
+    if (corridor.length < 2 || corridor.at(-1).ahead < lastBlocked.ahead + 5) return null;
     const side = sample.lateral >= 0 ? 1 : -1;
-    for (let width = 4; width <= Math.min(12, sample.roadWidth - 2); width += 2) {
+    for (let width = 4; width <= Math.min(16, sample.roadWidth - 2); width += 2) {
       for (const offset of [side * width, -side * width]) {
-        if (corridor.every(({ point }) => probeLane(point, offset))) {
-          return { offset, firstS: blocked[0].point.s, endS: blocked.at(-1).point.s };
+        if (clearLane(corridor, offset)) {
+          return { offset, firstS: blocked[0].point.s, endS: lastBlocked.point.s };
         }
       }
     }
@@ -776,8 +813,8 @@ async function drive({
       targetPoint = route.pointAt(sample.segment + 1);
       target = targetPoint.p;
     }
-    if (lane && (wrapDelta(sample.s - lane.endS) > 7 ||
-        wrapDelta(lane.firstS - sample.s) > 55)) lane = null;
+    if (lane && (wrapDelta(sample.s - lane.endS) > 8 ||
+        wrapDelta(lane.firstS - sample.s) > 76)) lane = null;
     const jumpInPreview = jump && jumpAhead <= preview;
     if (!jumpInPreview && now - lastLanePlan >= 110 && collision?.groundHeight && collision?.queryWall) {
       lastLanePlan = now;
@@ -785,7 +822,6 @@ async function drive({
       if (!lane || (plan?.offset === lane.offset &&
           wrapDelta(plan.endS - lane.endS) > 0)) lane = plan;
     }
-    const laneTaper = Math.max(0, Math.min(1, (0.55 - currentCurvature) / 0.35));
     if (!jump || runway?.resetCount !== resets.length ||
         runway?.edge !== jump.edge % tangents.length ||
         Math.abs(angle(tangent - jump.heading)) >= 0.35) runway = null;
@@ -795,7 +831,7 @@ async function drive({
         Math.abs(angle(tangent - jump.heading)) < 0.25 && collision?.queryWall) {
       runway = chooseRunway(jump, learned?.offset ?? sample.lateral);
     }
-    const laneOffset = jumpInPreview || runway ? 0 : (lane?.offset ?? 0) * laneTaper;
+    const laneOffset = jumpInPreview || runway ? 0 : lane?.offset ?? 0;
     const crossTrack = sample.lateral - laneOffset;
     const crossSpeed = velocity.x * Math.cos(tangent) - velocity.z * Math.sin(tangent);
     const driftingOut = crossSpeed * crossTrack > 0 && Math.abs(crossSpeed) > 1.5 &&
@@ -834,12 +870,12 @@ async function drive({
       heading = tangent - correction + turnAhead * 0.4 - 0.65 * Math.max(-0.60, Math.min(0.60, slide));
     } else if (laneOffset !== 0) {
       heading -= slipAngle * 0.8;
-      const tangent = tangentAt(sample.segment);
-      if (tangent !== null && currentCurvature < 0.22) {
-        heading = tangent - Math.atan2(crossTrack, 6) - slipAngle * 0.8;
+      if (currentCurvature < 0.45) {
+        const correction = Math.max(-0.48, Math.min(0.48, Math.atan2(crossTrack + 0.4 * crossSpeed, 12)));
+        heading = tangent - correction;
       }
     }
-    const dampYaw = rejoining || runway
+    const dampYaw = rejoining || runway || laneOffset !== 0
       ? Math.max(-0.25, Math.min(0.25, state.yawRate * 0.12)) : 0;
     const error = angle(heading - state.yaw - dampYaw);
     let steer = Math.abs(error) > 0.035 ? Math.sign(error) : 0;
@@ -857,8 +893,8 @@ async function drive({
       targetSpeed = Math.min(targetSpeed, Math.max(12, 24 - Math.abs(crossTrack) * 0.7));
     }
     if (laneOffset !== 0) {
-      const shift = Math.abs(laneOffset - sample.lateral);
-      targetSpeed = Math.min(targetSpeed, Math.max(8, 23 - shift * 2.5));
+      speed = state.planarSpeed;
+      targetSpeed = Math.min(targetSpeed, Math.max(12, 19 - Math.abs(crossTrack) * 0.55));
     }
     const carrySpeed = grounded && learned && runway && jumpCruise === null &&
       speedLimit >= cruise ** 2 && grade >= -0.06;
