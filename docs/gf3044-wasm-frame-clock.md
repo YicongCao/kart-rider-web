@@ -179,6 +179,9 @@ npx playwright test tests/gf3044-frame-clock.spec.ts --workers=1 --reporter=line
 npx playwright test tests/gf3044-frame-clock-entry.spec.ts --workers=1 --reporter=line
 ```
 
+entry spec 会先探测空闲的 loopback 端口，再以显式端口和 `strictPort: true`
+启动 Vite；不使用 `port: 0`，避免 Vite 回退到用户的 5173。
+
 浏览器用例从练习房正常 `F5` 发车，使用真实键盘驾驶，检查：
 
 - `active/moduleReady` 为真，`maxStepMs ≤ 2`；

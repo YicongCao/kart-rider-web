@@ -8,6 +8,7 @@
  * physics time or replay a held key edge.
  */
 import { existsSync } from "node:fs";
+import { createServer as createNetServer } from "node:net";
 import type { Page } from "playwright";
 import { expect, test } from "playwright/test";
 import { createServer, type ViteDevServer } from "vite";
@@ -21,19 +22,73 @@ const chrome = [
 ].find((candidate): candidate is string => !!candidate && existsSync(candidate));
 
 let server: ViteDevServer;
-const baseUrl = () => server.resolvedUrls!.local[0];
+const baseUrl = () => {
+  const url = server?.resolvedUrls?.local[0];
+  if (!url) throw new Error("Vite did not expose a local URL");
+  return url;
+};
+
+/**
+ * Reserve an explicit loopback port instead of passing `port: 0` to Vite:
+ * Vite treats 0 as "use the default" and may fall back to the user's 5173.
+ * The probe is closed before Vite starts; the caller pairs the returned
+ * number with `strictPort: true` so a race fails instead of hopping ports.
+ */
+function reserveLoopbackPort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const probe = createNetServer();
+    probe.unref();
+    probe.once("error", reject);
+    probe.listen(0, "127.0.0.1", () => {
+      const address = probe.address();
+      if (!address || typeof address === "string") {
+        probe.close();
+        reject(new Error("failed to reserve a loopback port"));
+        return;
+      }
+      const { port } = address;
+      probe.close((error) => {
+        if (error) reject(error);
+        else if (port === 5173) reject(new Error("refusing port 5173"));
+        else resolve(port);
+      });
+    });
+  });
+}
+
+async function startTestServer(): Promise<ViteDevServer> {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const port = await reserveLoopbackPort();
+    let candidate: ViteDevServer | null = null;
+    try {
+      candidate = await createServer({
+        logLevel: "silent",
+        optimizeDeps: { noDiscovery: true, include: [] },
+        server: {
+          host: "127.0.0.1",
+          port,
+          strictPort: true,
+          hmr: false,
+          watch: null,
+        },
+      });
+      await candidate.listen();
+      return candidate;
+    } catch (error) {
+      await candidate?.close().catch(() => {});
+      if (attempt === 4) throw error;
+    }
+  }
+  throw new Error("unreachable");
+}
 
 test.use({
   launchOptions: { executablePath: chrome, args: ["--ignore-gpu-blocklist"] },
 });
 
 test.beforeAll(async () => {
-  server = await createServer({
-    logLevel: "silent",
-    optimizeDeps: { noDiscovery: true, include: [] },
-    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
-  });
-  await server.listen();
+  server = await startTestServer();
+  console.log(`[gf3044-frame-clock-entry] Vite listening at ${baseUrl()}`);
 });
 
 test.afterAll(async () => {
