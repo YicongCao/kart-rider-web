@@ -1,8 +1,14 @@
 # GF3044 wall collision WASM core
 
-This directory validates the pure response path of `0xA3C250` / `0xA3CF80`.
+This directory validates the pure response path of `0xA3C250`, the
+`0x996930` triangle-vs-AABB SAT and the `0x968AA0` first-hit pick loop.
 The kernel is in `wasm-src/gf3044_collision.c`; the flat ABI is in
 `wasm-src/gf3044_collision_abi.h`.
+
+`0xA3CF80` is not a second copy of `0xA3C250`: it walks a different
+container (`0xA43480`/`0xA43460`/`0x9557E0`/`0x9CE8F0`) for the
+dynamic-object pass and has its own iterator, contact and event seams. It is
+not claimed by this oracle yet.
 
 ## Evidence correction
 
@@ -18,15 +24,24 @@ The ABI therefore carries both `centroid_*` (trace parity) and `normal_*`
 product and then calls `0x660B20` (double `sqrt`). The field is a penetration
 length, not a squared length.
 
+The `pos_*` field names are legacy. They carry native kart `+0xc0..c8`, which
+`0xA34B40` integrates as velocity (`velocity += +0xb10`); `+0x90` is the
+world position used as the pick ray origin. The response therefore rewrites
+the velocity vector, and the "0.7 push" is a restitution-style reflection of
+the normal velocity component. The native function never writes `+0x90`.
+Wall depth for position correction still comes from the TS collision mesh.
+
 ## Covered native path
 
 - `0xA3C3B3..0xA3C5D9`: side test, deep-wall position push, `+0xcc/+0xd0`
   tangent damping, `+0xaec` penetration.
 - `0xA3C5DE..0xA3C77D`: shallow event dispatch/count/cooldown and
   `+0xaac *= +0x824` gauge scaling.
-- `0xA3C8D6..0xA3CC21`: low-speed `+0xd4/+0xc74/+0xc78` assist formula is
-  implemented, but the first oracle set intentionally stops before it.
+- `0xA3C8D6..0xA3CC21`: low-speed `+0xd4/+0xc74/+0xc78` assist formula.
 - `0xA35D60` known pre-VM charging formula is exposed as a separate export.
+- `0x996930`: nine-axis triangle/AABB SAT plus `0x999840` plane overlap.
+- `0x968AA0`: per-triangle local transform, SAT, first-hit result copy and
+  the native `0x3eaaaa3b` centroid constant.
 
 Still unresolved / not claimed:
 
@@ -34,8 +49,8 @@ Still unresolved / not claimed:
   `wallCollGaugeMaxVelLoss`, `wallCollGaugeMinVelBound` and
   `wallCollGaugeMinVelLoss`. The kernel sets status bit `0x1`; it never
   fabricates a speed loss.
-- `0xA3CF80` second field/body group: the TS caller invokes the same kernel
-  twice once wired.
+- `0xA3CF80` dynamic-object pass: different container/iterator seams, not
+  reversible without object fixtures.
 - `0xA3CC21..0xA3CF29` post-assist rider-core velocity tail.
 
 ## Validate
@@ -50,14 +65,19 @@ and compares 21 fields per state.
 Current result:
 
 ```text
-native oracle: 54/54 states
+native oracle: 78/78 states
 deep-wall       14 states  0 mismatches
 deep-boundary   10 states  0 mismatches
 shallow-event   10 states  0 mismatches
 shallow-cooldown 8 states  0 mismatches
 gauge-scale      8 states  0 mismatches
+low-speed-assist 18 states  0 mismatches
+low-speed-boundary 6 states 0 mismatches
 no-hit           4 states  0 mismatches
-ALL: 1134 comparisons, 0 mismatches, maxUlp 0
+ALL: 1638 comparisons, 0 mismatches, maxUlp 0
+
+tri-box: 56 states, 0 mismatches
+pick: 56 states (48 hits), 0 mismatches
 ```
 
 The oracle stubs only the scene pick, event/audio calls, the deep-wall notify

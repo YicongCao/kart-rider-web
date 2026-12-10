@@ -101,7 +101,11 @@ while (i < lines.length) {
   i += 1;
 }
 
-const out = ["(module", "  (memory (export \"memory\") 2)"];
+const out = [
+  "(module",
+  "  (memory (export \"memory\") 2)",
+  "  (global $__stack_pointer (mut i32) (i32.const 65536))",
+];
 const endTokens = new Set(["end_block", "end_if", "end_loop", "end_try"]);
 for (const f of funcs) {
   if (f.name.startsWith("gf3044_scratch")) continue;
@@ -116,6 +120,8 @@ for (const f of funcs) {
     let instr = b.trim();
     instr = instr.replace(/\b(f32|i32|f64|i64)\.select\b/g, "select");
     instr = instr.replace(/\b(f32|f64)\.const\s+infinity\b/g, "$1.const inf");
+    instr = instr.replace(/\bglobal\.(get|set)\s+__stack_pointer\b/g,
+      "global.$1 $__stack_pointer");
     instr = instr.replace(/^call\s+(?!\$)([A-Za-z_][\w.]*)\s*$/, "call $$$1");
     instr = instr.replace(/^\(local\s+(.+)\)$/, (m, types) =>
       `(local ${types.replaceAll(",", " ")})`);

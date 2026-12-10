@@ -42,6 +42,10 @@ OUT_BASE = 0x03007000
 TABLES_BASE = 0x03200000
 TABLES_SIZE = 0x1000
 
+# 0x51F4E0 decodes with table 0x11970C0; 0x51F700 checks the decoded bytes
+# against component+6. The inverse (encoder) table is 0x1196FC0. The previous
+# names were swapped, which made fixture values decode to unrelated bytes and
+# sent checksum failures through 0x51FE50's repair path.
 T1_PTR = 0x11971C0
 DEC_TABLE = 0x11970C0
 ENC_TABLE = 0x1196FC0
@@ -51,7 +55,9 @@ T1_ADDEND = 0x5A
 PICK_STUB = 0x968AA0
 PICK_RESULT = 0x03210000
 DEEP_DONE = 0xA3C5D9
-SHALLOW_DONE = 0xA3C7C9
+# 0xA3CC21 is the first instruction after the +0xd4/+0xc74/+0xc78 assist
+# writes and before the unrelated rider-core steering tail.
+SHALLOW_DONE = 0xA3CC21
 
 EVENT_STUBS = {
     0x4DD940: "event-object ctor",
@@ -131,6 +137,9 @@ def build_object(state, out_ptr):
     obj[0xA9C] = 1 if state["wall_contact_flag"] else 0
 
     p("<f", obj, 0xA20, state["steer_mag"])
+    # 0x67DDD0 reads the checksummed float component at +0xA04; the +0xA00
+    # byte is only the presence flag.
+    put_float_component(obj, 0xA04, state["throttle"])
     p("<f", obj, 0xD4, state["yaw_steer"])
     p("<i", obj, 0xDCC, int(state["event_cooldown_ms"]))
     p("<i", obj, 0xDD0, int(state["wall_count"]))
@@ -241,7 +250,8 @@ def run_state(state):
     uc.mem_write(esp, struct.pack("<I", STOP_ADDR))
     uc.mem_write(esp + 4, struct.pack("<f", float(state["dt"])))
     uc.mem_write(esp + 8, struct.pack("<f", float(state["wall_threshold"])))
-    uc.mem_write(esp + 0xC, struct.pack("<I", out_ptr))
+    out_arg = out_ptr if state["out_enabled"] else 0
+    uc.mem_write(esp + 0xC, struct.pack("<I", out_arg))
     uc.reg_write(UC_X86_REG_ECX, OBJ_BASE)
     uc.reg_write(UC_X86_REG_ESP, esp)
     uc.reg_write(UC_X86_REG_EIP, FUNC)
@@ -261,8 +271,8 @@ def run_state(state):
     def i(off):
         return struct.unpack_from("<i", after, off)[0]
 
-    out_flag = int.from_bytes(uc.mem_read(out_ptr, 1), "little")
-    out_depth2 = read_f32(uc, out_ptr + 4)
+    out_flag = int.from_bytes(uc.mem_read(out_ptr, 1), "little") if out_arg else 0
+    out_depth2 = read_f32(uc, out_ptr + 4) if out_arg else 0.0
     return {
         "pos_x": f(0xC0), "pos_y": f(0xC4), "pos_z": f(0xC8),
         "vel_cc": f(0xCC), "vel_d0": f(0xD0),

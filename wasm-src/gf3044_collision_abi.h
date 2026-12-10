@@ -1,6 +1,7 @@
 /*
  * gf3044_collision_abi.h - flat f32 ABI for the GF3044 0xA3C250 /
- * 0xA3CF80 wall collision response kernel.
+ * 0xA3CF80 wall collision response kernel and the 0x968AA0 / 0x996930
+ * scene pick primitives.
  *
  * Source of truth:
  *   - dump: /private/tmp/gf3044_dump.bin
@@ -9,9 +10,9 @@
  *             /private/tmp/gf3044-wasm-expansion/out/a3cf80.c
  *   - notes:  /private/tmp/gf3044-wasm-expansion/notes-collision.md
  *
- * The scene pick and event/audio calls are ABI seams. The caller supplies a
- * candidate triangle, its normal and centroid. The kernel owns the pure
- * detection test and response math; it does not query scene geometry.
+ * The scene container, event/audio calls and time source are ABI seams. The
+ * caller supplies candidate triangles through a flat record array; the pick
+ * kernel owns the OBB transform, AABB-vs-triangle SAT and first-hit loop.
  *
  * Every field is four bytes. Layout order must match
  * experiments/gf3044-collision/layout.mjs.
@@ -31,7 +32,13 @@
 typedef struct gf3044_collision_state {
   float dt;                         /* substep seconds (native param_2) */
 
-  /* kart +0xc0..c8, in/out */
+  /*
+   * Native kart +0xc0..c8, in/out: the world velocity vector. A34B40 adds
+   * the +0xb10 acceleration/dt vector into these three floats; +0x90 is the
+   * position used as the 0x968AA0 ray origin and is not touched here. The
+   * legacy `pos_*` names are kept so existing fixtures stay readable; the
+   * on-disk component order is x, y, z with +0xc4 as world up.
+   */
   float pos_x;
   float pos_y;
   float pos_z;
@@ -112,5 +119,51 @@ typedef struct gf3044_collision_state {
 
   int status;                       /* GF3044_COLLISION_STATUS_* bits */
 } gf3044_collision_state;
+
+/*
+ * 0x996930 AABB-vs-triangle SAT. The AABB is centred on the origin with the
+ * supplied half extents; the triangle is already in that local frame.
+ */
+typedef struct gf3044_tri_box_state {
+  float half_x, half_y, half_z;
+  float a_x, a_y, a_z;
+  float b_x, b_y, b_z;
+  float c_x, c_y, c_z;
+  int intersects;
+} gf3044_tri_box_state;
+
+/*
+ * Flat triangle record consumed by 0x968AA0. Field meaning mirrors the
+ * native record: vertices, +0x28 normal, +0x40..0x4c payload and the
+ * iterator item's +0x14..0x1c payload.
+ */
+typedef struct gf3044_pick_triangle {
+  float a_x, a_y, a_z;
+  float b_x, b_y, b_z;
+  float c_x, c_y, c_z;
+  float normal_x, normal_y, normal_z;
+  float extra0_x, extra0_y, extra0_z, extra0_w;
+  float item_x, item_y, item_z;
+} gf3044_pick_triangle;
+
+/*
+ * 0x968AA0 first-hit pick. matrix is a row-major 3x3 applied to
+ * (vertex - center); tris_ptr points at tri_count gf3044_pick_triangle
+ * records in WASM memory. The native routine returns iteration order, not
+ * nearest distance, so the kernel also returns the first intersecting index.
+ */
+typedef struct gf3044_pick_state {
+  float center_x, center_y, center_z;
+  float m0, m1, m2, m3, m4, m5, m6, m7, m8;
+  float half_x, half_y, half_z;
+  int tris_ptr;
+  int tri_count;
+  int out_index;
+  int out_hit;
+  float out_normal_x, out_normal_y, out_normal_z;
+  float out_centroid_x, out_centroid_y, out_centroid_z;
+  float out_extra0_x, out_extra0_y, out_extra0_z, out_extra0_w;
+  float out_item_x, out_item_y, out_item_z;
+} gf3044_pick_state;
 
 #endif /* GF3044_COLLISION_ABI_H */

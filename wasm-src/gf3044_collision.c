@@ -98,9 +98,28 @@ static float gf_min(float a, float b) {
   return b < a ? b : a;
 }
 
+static float gf_max(float a, float b) {
+  return a < b ? b : a;
+}
+
 __attribute__((export_name("gf3044CollisionStateSize")))
 int gf3044_collision_state_size(void) {
   return (int)sizeof(gf3044_collision_state);
+}
+
+__attribute__((export_name("gf3044TriBoxStateSize")))
+int gf3044_tri_box_state_size(void) {
+  return (int)sizeof(gf3044_tri_box_state);
+}
+
+__attribute__((export_name("gf3044PickTriangleSize")))
+int gf3044_pick_triangle_size(void) {
+  return (int)sizeof(gf3044_pick_triangle);
+}
+
+__attribute__((export_name("gf3044PickStateSize")))
+int gf3044_pick_state_size(void) {
+  return (int)sizeof(gf3044_pick_state);
 }
 
 /*
@@ -141,7 +160,9 @@ int gf3044_a3c250_collision(gf3044_collision_state *s) {
   proj = gf_sub(&pos, &ncomp);
 
   if (plane_normal.z > s->wall_threshold || s->forced_deep) {
-    /* 0xA3C45F..0xA3C5D9: deep-wall push and tangent velocity damping. */
+    /* 0xA3C45F..0xA3C5D9: normal-velocity reflection (0.7) and tangent
+     * speed damping. A34B40 integrates +0xb10 into +0xc0 before this runs,
+     * so this vector is velocity, not the +0x90 world position. */
     float approach = gf_abs(gf_dot(&a50, &plane_normal)) * s->push_scale;
     tmp = gf_scale(&ncomp, -approach);
     pos = gf_add(&proj, &tmp);
@@ -173,7 +194,7 @@ int gf3044_a3c250_collision(gf3044_collision_state *s) {
   } else if (s->out_enabled) {
     s->out_flag = 1;
   }
-  s->out_depth = gf_length(&ncomp);
+  if (s->out_enabled) s->out_depth = gf_length(&ncomp);
 
   /* 0xA3C6B9..0xA3C77D: scale wallCollGauge by +0x824. */
   if (s->gauge_gate) {
@@ -190,13 +211,14 @@ int gf3044_a3c250_collision(gf3044_collision_state *s) {
   }
 
   /*
-   * 0xA3C8D6..0xA3CC21: low-speed wall assist. The native code compares
-   * len2(position) with 100.0f and only fires with steer magnitude exactly
-   * +/-1. The steering term (+0xd4) is reproduced; the later rider-core
-   * position/velocity tail is intentionally outside this first slice.
+   * 0xA3C8D6..0xA3CC21: low-speed wall assist. 0x69DDA0 is dot(v, v), so
+   * the native compare is |velocity|^2 < 100.0f (speed below 10 m/s); it
+   * only fires with steer magnitude exactly +/-1. The +0xd4/+0xc74/+0xc78
+   * writes are reproduced; the later rider-core steering tail at 0xA3CC21
+   * is outside this kernel.
    */
-  float pos_len2 = gf_dot(&pos, &pos);
-  if (pos_len2 < s->assist_position_threshold &&
+  float speed2 = gf_dot(&pos, &pos);
+  if (speed2 < s->assist_position_threshold &&
       !s->drift_input && s->assist_eligible) {
     float side = 0.0f;
     float steer_dir = 0.0f;
@@ -211,29 +233,30 @@ int gf3044_a3c250_collision(gf3044_collision_state *s) {
     }
 
     if (side != 0.0f) {
-      float clen2 = gf_dot(&plane_normal, &plane_normal);
-      if (clen2 == 0.0f) clen2 = 1.0f;
-      gf_v3 cn = gf_scale(&plane_normal, 1.0f / clen2);
-
-      float alen2 = gf_dot(&a50, &a50);
-      if (alen2 == 0.0f) alen2 = 1.0f;
+      /* 0x6609D0 divides by 0x660720's length (sqrt), not by length². */
+      float alen = gf_length(&a50);
+      if (alen == 0.0f) alen = 1.0f;
       gf_v3 neg_a50 = gf_neg(&a50);
-      gf_v3 neg_an = gf_scale(&neg_a50, 1.0f / alen2);
-      float d2 = gf_dot(&cn, &neg_an);
+      gf_v3 neg_an;
+      neg_an.x = neg_a50.x / alen;
+      neg_an.y = neg_a50.y / alen;
+      neg_an.z = neg_a50.z / alen;
+      float d2 = gf_dot(&plane_normal, &neg_an);
 
       tmp = gf_scale(&a38, steer_dir);
-      float fwd = gf_dot(&cn, &tmp);
+      float fwd = gf_dot(&plane_normal, &tmp);
       float k;
       if (fwd >= 0.0f) {
         k = d2 * d2 * d2;
       } else {
         d2 = 2.0f - d2;
-        k = d2 * 1.5f;
+        k = gf_max(d2, 1.5f);
       }
 
       s->yaw_steer = (6.0f * k + 2.0f) * side + s->yaw_steer;
       s->assist_flag = 1;
-      s->assist_strength = gf_min(1.0f, k) * 0.3f + 0.1f;
+      /* +0xc78 uses the pre-clamp d, not the +0xd4 gain k. */
+      s->assist_strength = gf_max(d2, 1.0f) * 0.3f + 0.1f;
     }
   }
 
@@ -241,6 +264,177 @@ int gf3044_a3c250_collision(gf3044_collision_state *s) {
   s->pos_y = pos.y;
   s->pos_z = pos.z;
   return 1;
+}
+
+static int gf_edge_interval_ok(float s0, float s1, float radius) {
+  float lo;
+  float hi;
+  if (s1 <= s0) {
+    lo = s1;
+    hi = s0;
+  } else {
+    lo = s0;
+    hi = s1;
+  }
+  return !(radius < lo || hi < -radius);
+}
+
+/*
+ * 0x996930: triangle vs origin-centred AABB. This is the nine-axis
+ * separating-axis test from the native function, followed by 0x999840's
+ * plane/box overlap check.
+ */
+static int gf_tri_box_intersects(const gf_v3 *half, const gf_v3 *a,
+                                 const gf_v3 *b, const gf_v3 *c) {
+  gf_v3 e0 = gf_sub(b, a);
+  gf_v3 e1 = gf_sub(c, b);
+  gf_v3 e2 = gf_sub(a, c);
+
+  float ax = gf_abs(e0.x);
+  float ay = gf_abs(e0.y);
+  float az = gf_abs(e0.z);
+  float s0 = e0.z * a->y - e0.y * a->z;
+  float s1 = e0.z * c->y - e0.y * c->z;
+  if (!gf_edge_interval_ok(s0, s1, az * half->y + ay * half->z)) return 0;
+  s0 = -e0.z * a->x + e0.x * a->z;
+  s1 = -e0.z * c->x + e0.x * c->z;
+  if (!gf_edge_interval_ok(s0, s1, az * half->x + ax * half->z)) return 0;
+  s0 = e0.y * a->x - e0.x * a->y;
+  s1 = e0.y * c->x - e0.x * c->y;
+  if (!gf_edge_interval_ok(s0, s1, ay * half->x + ax * half->y)) return 0;
+
+  ax = gf_abs(e1.x);
+  ay = gf_abs(e1.y);
+  az = gf_abs(e1.z);
+  s0 = e1.z * b->y - e1.y * b->z;
+  s1 = e1.z * a->y - e1.y * a->z;
+  if (!gf_edge_interval_ok(s0, s1, az * half->y + ay * half->z)) return 0;
+  s0 = -e1.z * b->x + e1.x * b->z;
+  s1 = -e1.z * a->x + e1.x * a->z;
+  if (!gf_edge_interval_ok(s0, s1, az * half->x + ax * half->z)) return 0;
+  s0 = e1.y * b->x - e1.x * b->y;
+  s1 = e1.y * a->x - e1.x * a->y;
+  if (!gf_edge_interval_ok(s0, s1, ay * half->x + ax * half->y)) return 0;
+
+  ax = gf_abs(e2.x);
+  ay = gf_abs(e2.y);
+  az = gf_abs(e2.z);
+  s0 = e2.z * c->y - e2.y * c->z;
+  s1 = e2.z * b->y - e2.y * b->z;
+  if (!gf_edge_interval_ok(s0, s1, az * half->y + ay * half->z)) return 0;
+  s0 = -e2.z * c->x + e2.x * c->z;
+  s1 = -e2.z * b->x + e2.x * b->z;
+  if (!gf_edge_interval_ok(s0, s1, az * half->x + ax * half->z)) return 0;
+  s0 = e2.y * c->x - e2.x * c->y;
+  s1 = e2.y * b->x - e2.x * b->y;
+  if (!gf_edge_interval_ok(s0, s1, ay * half->x + ax * half->y)) return 0;
+
+  gf_v3 normal;
+  normal.x = e0.y * e1.z - e0.z * e1.y;
+  normal.y = e0.z * e1.x - e0.x * e1.z;
+  normal.z = e0.x * e1.y - e0.y * e1.x;
+  float d = gf_dot(&normal, a);
+  d = -d;
+
+  gf_v3 lo;
+  gf_v3 hi;
+  if (normal.x > 0.0f) {
+    lo.x = -half->x;
+    hi.x = half->x;
+  } else {
+    lo.x = half->x;
+    hi.x = -half->x;
+  }
+  if (normal.y > 0.0f) {
+    lo.y = -half->y;
+    hi.y = half->y;
+  } else {
+    lo.y = half->y;
+    hi.y = -half->y;
+  }
+  if (normal.z > 0.0f) {
+    lo.z = -half->z;
+    hi.z = half->z;
+  } else {
+    lo.z = half->z;
+    hi.z = -half->z;
+  }
+  if (gf_dot(&normal, &lo) + d > 0.0f) return 0;
+  if (gf_dot(&normal, &hi) + d < 0.0f) return 0;
+  return 1;
+}
+
+__attribute__((export_name("gf3044TriBoxTest")))
+int gf3044_tri_box_test(gf3044_tri_box_state *s) {
+  gf_v3 half = {s->half_x, s->half_y, s->half_z};
+  gf_v3 a = {s->a_x, s->a_y, s->a_z};
+  gf_v3 b = {s->b_x, s->b_y, s->b_z};
+  gf_v3 c = {s->c_x, s->c_y, s->c_z};
+  s->intersects = gf_tri_box_intersects(&half, &a, &b, &c);
+  return s->intersects;
+}
+
+static gf_v3 gf_mat3_mul(const gf3044_pick_state *s, const gf_v3 *v) {
+  gf_v3 out;
+  out.x = s->m0 * v->x + s->m1 * v->y + s->m2 * v->z;
+  out.y = s->m3 * v->x + s->m4 * v->y + s->m5 * v->z;
+  out.z = s->m6 * v->x + s->m7 * v->y + s->m8 * v->z;
+  return out;
+}
+
+/*
+ * 0x968AA0 first-hit traversal. Container iteration and object lifetime are
+ * host responsibilities; the geometric transform and 0x996930 test are the
+ * native body.
+ */
+__attribute__((export_name("gf3044PickFirst")))
+int gf3044_pick_first(gf3044_pick_state *s) {
+  s->out_hit = 0;
+  s->out_index = -1;
+  if (s->tri_count <= 0 || s->tris_ptr == 0) return 0;
+
+  const gf3044_pick_triangle *tris =
+    (const gf3044_pick_triangle *)(unsigned long)s->tris_ptr;
+  gf_v3 center = {s->center_x, s->center_y, s->center_z};
+  gf_v3 half = {s->half_x, s->half_y, s->half_z};
+
+  for (int i = 0; i < s->tri_count; i++) {
+    const gf3044_pick_triangle *tri = &tris[i];
+    gf_v3 a = {tri->a_x, tri->a_y, tri->a_z};
+    gf_v3 b = {tri->b_x, tri->b_y, tri->b_z};
+    gf_v3 c = {tri->c_x, tri->c_y, tri->c_z};
+    gf_v3 da = gf_sub(&a, &center);
+    gf_v3 db = gf_sub(&b, &center);
+    gf_v3 dc = gf_sub(&c, &center);
+    gf_v3 la = gf_mat3_mul(s, &da);
+    gf_v3 lb = gf_mat3_mul(s, &db);
+    gf_v3 lc = gf_mat3_mul(s, &dc);
+    if (!gf_tri_box_intersects(&half, &la, &lb, &lc)) continue;
+
+    s->out_index = i;
+    s->out_hit = 1;
+    s->out_normal_x = tri->normal_x;
+    s->out_normal_y = tri->normal_y;
+    s->out_normal_z = tri->normal_z;
+    float cx = a.x + b.x;
+    cx = cx + c.x;
+    s->out_centroid_x = cx * 0.3333300054073334f;
+    float cy = a.y + b.y;
+    cy = cy + c.y;
+    s->out_centroid_y = cy * 0.3333300054073334f;
+    float cz = a.z + b.z;
+    cz = cz + c.z;
+    s->out_centroid_z = cz * 0.3333300054073334f;
+    s->out_extra0_x = tri->extra0_x;
+    s->out_extra0_y = tri->extra0_y;
+    s->out_extra0_z = tri->extra0_z;
+    s->out_extra0_w = tri->extra0_w;
+    s->out_item_x = tri->item_x;
+    s->out_item_y = tri->item_y;
+    s->out_item_z = tri->item_z;
+    return 1;
+  }
+  return 0;
 }
 
 /*

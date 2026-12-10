@@ -164,6 +164,58 @@ for (let i = 0; i < 8; i++) {
   }));
 }
 
+/*
+ * Low-speed wall assist, 0xA3C8D6..0xA3CC21. The native test is
+ * |+0xc0..c8|^2 < 100 and steer == +/-1, throttle == 1, +0x188 set, +0xa74
+ * clear. Normals deliberately include lengths above and below one so a
+ * normalising transcription cannot pass accidentally.
+ */
+for (let i = 0; i < 18; i++) {
+  const a = 0.15 + i * 0.19;
+  const speed = 0.55 + (i % 5) * 0.23;
+  const side = i % 2 ? -1 : 1;
+  const nx = Math.sin(a) * (0.4 + (i % 4) * 0.3);
+  const ny = Math.cos(a) * 0.35;
+  const nz = 0.08 + (i % 6) * 0.07;
+  const tangentX = nz, tangentZ = -nx;
+  states.push(mk("low-speed-assist", {
+    pos_x: f(-nx * speed + tangentX * 0.12),
+    pos_y: f(-ny * speed),
+    pos_z: f(-nz * speed + tangentZ * 0.12),
+    vel_cc: f(side * (1 + i * 0.1)), vel_d0: f(-1 - i * 0.05),
+    normal_x: f(nx), normal_y: f(ny), normal_z: f(nz),
+    a50_x: f(Math.sin(a * 0.8)), a50_y: f(0.2 + (i % 3) * 0.2),
+    a50_z: f(Math.cos(a * 0.8)),
+    a38_x: f(Math.cos(a * 0.4)), a38_y: f(-Math.sin(a * 0.4)), a38_z: 0,
+    throttle: 1, steer_mag: side, steer_invert: i % 3 === 0 ? 1 : 0,
+    assist_eligible: 1, drift_input: 0,
+    yaw_steer: f(0.1 * i - 0.5),
+    time_ms: f(7000 + i * 70), event_cooldown_ms: f(6900),
+    out_enabled: 0,
+  }));
+}
+for (const [i, overrides] of [
+  { pos_x: 0, pos_y: 0, pos_z: -9.99, assist_eligible: 1, throttle: 1,
+    steer_mag: 1, normal_z: 0.1 },
+  { pos_x: 0, pos_y: 0, pos_z: -10.01, assist_eligible: 1, throttle: 1,
+    steer_mag: 1, normal_z: 0.1 },
+  { pos_x: -1, pos_y: -2, pos_z: -3, assist_eligible: 1, throttle: 0,
+    steer_mag: 1, normal_z: 0.1 },
+  { pos_x: -1, pos_y: -2, pos_z: -3, assist_eligible: 1, throttle: 1,
+    steer_mag: 0, normal_z: 0.1 },
+  { pos_x: -1, pos_y: -2, pos_z: -3, assist_eligible: 1, throttle: 1,
+    steer_mag: 1, drift_input: 1, normal_z: 0.1 },
+  { pos_x: -1, pos_y: -2, pos_z: -3, assist_eligible: 0, throttle: 1,
+    steer_mag: 1, normal_z: 0.1 },
+].entries()) {
+  states.push(mk("low-speed-boundary", {
+    normal_x: 0.2, normal_y: 0.1, normal_z: -1,
+    a50_x: 0, a50_y: 0.3, a50_z: 1,
+    time_ms: 9000, event_cooldown_ms: -1, out_enabled: 0,
+    ...overrides,
+  }));
+}
+
 /* No-pick path. The native function should leave every kart field untouched. */
 for (let i = 0; i < 4; i++) {
   states.push(mk("no-hit", {
