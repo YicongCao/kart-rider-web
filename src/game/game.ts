@@ -33,7 +33,7 @@ import {
 import { loadCharacterModel } from "./character-model";
 import { ChaseCamera, type RouteGradeSample } from "./chase-camera";
 import { InputController, type GameAction } from "./input";
-import { resolveGf3044WasmFlags } from "./gf3044-wasm-flags";
+import { resolveGf3044WasmCollisionFlag, resolveGf3044WasmFlags } from "./gf3044-wasm-flags";
 import {
   getGf3044WasmStats,
   resetGf3044WasmStats,
@@ -86,12 +86,14 @@ import type { HudEra } from "../ui/hud-era";
  * `=0` is the kill switch and wins over every per-subsystem flag. The
  * physics-only and legacy per-kernel A/B flags remain supported.
  */
-const GF3044_WASM_FLAGS = resolveGf3044WasmFlags(
+const GF3044_WASM_PARAMS = new URLSearchParams(
   typeof window !== "undefined" ? window.location.search : "",
 );
+const GF3044_WASM_FLAGS = resolveGf3044WasmFlags(GF3044_WASM_PARAMS);
 const GF3044_WASM_KERNEL_QUERY = GF3044_WASM_FLAGS.lateralKernel;
 const GF3044_WASM_DRIVETRAIN_QUERY = GF3044_WASM_FLAGS.drivetrain;
 const GF3044_WASM_GAUGE_QUERY = GF3044_WASM_FLAGS.gauge;
+const GF3044_WASM_COLLISION_QUERY = resolveGf3044WasmCollisionFlag(GF3044_WASM_PARAMS);
 
 const GRID_INTRO_SECONDS = 3.6;
 const START_SIGNAL_SECONDS = 1.3;
@@ -771,7 +773,8 @@ export class Game {
       tuning:
         GF3044_WASM_KERNEL_QUERY ||
         GF3044_WASM_DRIVETRAIN_QUERY ||
-        GF3044_WASM_GAUGE_QUERY
+        GF3044_WASM_GAUGE_QUERY ||
+        GF3044_WASM_COLLISION_QUERY
           ? {
               ...this.currentTuning.tuning,
               ...(GF3044_WASM_KERNEL_QUERY
@@ -782,6 +785,9 @@ export class Game {
                 : {}),
               ...(GF3044_WASM_GAUGE_QUERY
                 ? { gf3044WasmGauge: true }
+                : {}),
+              ...(GF3044_WASM_COLLISION_QUERY
+                ? { gf3044WasmCollision: true }
                 : {}),
             }
           : this.currentTuning.tuning,
