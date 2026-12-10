@@ -118,6 +118,7 @@ def route_reason(choice, row):
 
 
 def publish_one(i, row, cache, assets, report, *, media=None, route_hold=None):
+    from reviewed_road_sections import PARTS, install_scene, reviewed_scene
     from route import build_route
     theme=i.split('_')[0]; out=assets/'tracks'/i; raw=cache/'scenes'/i; un=cache/'unpacked'; card=un/('track_'+i)
     meta=load(raw/'track_meta.json'); report['render']=load(raw/'render.json')
@@ -144,10 +145,19 @@ def publish_one(i, row, cache, assets, report, *, media=None, route_hold=None):
     scenes = {f: load(raw/f) for f in ('track.gltf','sky.gltf')}
     if native and not any(mesh.get('extras', {}).get('roadRanges') for mesh in scenes['track.gltf']['meshes']):
         raise ValueError('track.gltf has no source road triangle ranges')
+    # Apply reviewed source faces at publication time, including on a scene-cache hit.
+    reviewed = None
+    if i in PARTS:
+        source = un / ('track_' + (row.get('folder') or i)) / 'track.1s'
+        reviewed = reviewed_scene(i, source, raw/'track.gltf')
     for scene in scenes.values():
         for image in scene['images']:
             name=Path(image['uri']).name; install(cache/'textures'/name,assets/'tracks/textures'/name)
-    for f,src in files.items(): install(src,out/f)
+    for f,src in files.items():
+        if f == 'track.gltf' and reviewed is not None:
+            install_scene(out/f, reviewed)
+        else:
+            install(src,out/f)
     report['assets']='exported'
     if native and route_hold is not None:
         route, choice = {}, {'status': route_hold['status']}
