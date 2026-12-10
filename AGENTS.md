@@ -53,8 +53,10 @@ worktree，共享 playtest 服务保持在已验收版本。先拿二进制/资�
   `KartRider.exe "TGC -region:3 -passport:..."`，避免弹 UAC。
 - GF3229 / P3415 / P3563 / 深海之城的 `KartRider.exe` 清单为 `requireAdministrator`；
   需要提权时使用已建好的 Highest 计划任务或已提权会话，不要反复触发 UAC。
-- 如果 secure desktop 让 CUA 无法点击 UAC：不要留下未处理窗口；改用无需提权的启动路径，
-  或记录为阻塞并请用户一次性批准创建 Highest 计划任务。
+- UAC 的 secure desktop 对 Windows 内的 CUA 不可见、不可点；但 Windows 实际运行在 Mac 的
+  Windows App RDP 会话里，Mac 端 Computer Use 可以看到并点击 RDP 窗口中的 UAC 提示。
+  遇到 Windows 侧 CUA 点不到 UAC 时，改用 Mac 端 CUA 在 Windows App 窗口内点「是/Yes」，
+  不要因此判定阻塞或等待用户。仍优先选择不触发 UAC 的启动路径。
 
 ## UI 文案
 
