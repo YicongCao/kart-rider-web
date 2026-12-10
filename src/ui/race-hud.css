@@ -489,6 +489,28 @@
   opacity: 0.92;
 }
 
+.race-reset-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 44%, #fff 0%, #edf7ff 42%, #d8ebff 100%);
+}
+.race-reset-flash[hidden] {
+  display: none;
+}
+.race-hud.is-reset-flash {
+  animation: race-hud-reset-blink 280ms ease-out;
+}
+@keyframes race-hud-reset-blink {
+  0%, 100% { filter: none; }
+  38% { filter: brightness(1.32) saturate(0.82); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .race-hud.is-reset-flash { animation: none; }
+}
+
 /* Center cues: wrong-way, GF3044 bitmap callouts, lap notice */
 .race-center {
   position: absolute;
@@ -499,13 +521,21 @@
 .race-center .wrong-way {
   position: absolute;
   left: 50%;
-  top: 16%;
+  top: 13.5%;
   transform: translateX(-50%);
-  color: #ffca30;
-  font-size: max(24px, calc(42 * var(--hud-scale)));
-  font-style: italic;
-  text-shadow: 2px 2px 2px #321407;
-  white-space: nowrap;
+  width: clamp(84px, min(12.5vw, 16.7vh), 128px);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 3px 6px rgba(20, 0, 0, 0.42));
+}
+.race-center .wrong-way img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: wrongway-pulse 1s linear infinite;
+}
+@keyframes wrongway-pulse {
+  0%, 43.3% { opacity: 1; }
+  100% { opacity: 0; }
 }
 .race-center .race-notice {
   position: absolute;

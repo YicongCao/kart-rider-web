@@ -1,6 +1,6 @@
 import { localRaceAsset } from "./local-race-assets";
 
-type SoundName = "click" | "countdown" | "countGo" | "booster" | "boostStart" | "boostDrift" | "finalLap" | "collide" | "crash" | "finish";
+type SoundName = "click" | "countdown" | "countGo" | "booster" | "boostStart" | "boostDrift" | "finalLap" | "collide" | "crash" | "finish" | "wrongWay" | "reset";
 
 const AUDIO_BASE = "/assets/audio";
 
@@ -26,6 +26,8 @@ export class AudioManager {
     ["boostDrift", `${AUDIO_BASE}/boosterDrift.ogg`],
     ["collide", `${AUDIO_BASE}/collide.ogg`],
     ["crash", `${AUDIO_BASE}/crash.ogg`],
+    ["wrongWay", `${AUDIO_BASE}/wrongway.flac`],
+    ["reset", `${AUDIO_BASE}/reset.flac`],
   ]);
   private target = {
     menu: 0,
