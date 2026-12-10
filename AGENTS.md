@@ -57,6 +57,10 @@ worktree，共享 playtest 服务保持在已验收版本。先拿二进制/资�
   Windows App RDP 会话里，Mac 端 Computer Use 可以看到并点击 RDP 窗口中的 UAC 提示。
   遇到 Windows 侧 CUA 点不到 UAC 时，改用 Mac 端 CUA 在 Windows App 窗口内点「是/Yes」，
   不要因此判定阻塞或等待用户。仍优先选择不触发 UAC 的启动路径。
+- 机器上同时装有 GF3044、GF3229、P3415、P3563 和深海之城多个单机版。不要只试一个版本；
+  按 `docs/windows-native-clients.md` 的 5 分钟横向选择流程，哪个能无验证码进入练习模式
+  就用哪个，并在该任务的 provenance 中记录版本、路径与 SHA。GF3044 的验证码登录不可自动化，
+  只作为资源与反编译来源。
 
 ## UI 文案
 
