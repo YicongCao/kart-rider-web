@@ -12,7 +12,9 @@
  *  4. a full vehicle drift session banks N2O before the drift ends, while
  *     traction/lateral dynamics stay identical to the TS path;
  *  5. the browser loader serves the `?url` asset, installs the module and
- *     retries after a failed fetch.
+ *     retries after a failed fetch;
+ *  6. the real game entry honors `?gf3044WasmGauge=1` and its vehicle calls
+ *     the installed gauge kernel.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -414,6 +416,95 @@ test("browser loader serves the wasm asset, installs it and retries", async () =
     expect(result.installed).toBe(true);
     expect(result.gauge).toBe(1.2000000476837158);
     expect(result.branch).toBe(1);
+  } finally {
+    await browser.close();
+    await vite.close();
+  }
+});
+
+test("the real game entry honors ?gf3044WasmGauge=1 and calls the gauge kernel", async () => {
+  const vite = await createServer({
+    logLevel: "silent",
+    server: { host: "127.0.0.1", port: 41854, strictPort: true },
+  });
+  await vite.listen();
+  const browser = await chromium.launch({
+    executablePath: chromeExecutable(),
+  });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(String(error)));
+    await page.goto(
+      `${vite.resolvedUrls!.local[0]}?gf3044WasmGauge=1`,
+      { waitUntil: "domcontentloaded" },
+    );
+    await page.waitForFunction(
+      () => Boolean((window as any).kartGame && (window as any).__kartDebug),
+      null,
+      { timeout: 30_000 },
+    );
+    await page.evaluate(() =>
+      (window as any).kartGame.startTrack("village", "cotton6"));
+    await page.waitForFunction(
+      () => (window as any).kartGame?.snapshot().phase === "countdown",
+      null,
+      { timeout: 60_000 },
+    );
+
+    const result = await page.evaluate(async () => {
+      const game = (window as any).__kartDebug.game;
+      const vehicle = game.vehicle;
+      const configured = vehicle.configuration.gf3044WasmGauge === true;
+      const loader = await import("/src/game/gf3044-wasm-gauge-browser.ts");
+      await loader.installSharedGf3044Gauge();
+      const gauge = await import("/src/game/gf3044-wasm-gauge.ts");
+      const shared = gauge.getSharedGf3044Gauge();
+      if (!shared) return { configured, installed: false, calls: 0, drifting: false };
+
+      let calls = 0;
+      const run = shared.run;
+      shared.run = (ptr: number) => {
+        calls++;
+        return run(ptr);
+      };
+      // The production vehicle starts at rest on the grid; give it the same
+      // 42 m/s state used by the whole-vehicle drift check, then hold a
+      // full-lock drift long enough to exercise fillDriftGauge.
+      const state = vehicle.state;
+      vehicle.resetPose(state.x, state.y, state.z, state.yaw, 42);
+      // The grid still has the start-boost window open at race time 0, which
+      // intentionally suppresses a Shift press. Move past it before drifting.
+      vehicle.elapsedSeconds = 5;
+      let drifting = false;
+      for (let i = 0; i < 400; i++) {
+        const next = vehicle.step(0.002, {
+          throttle: 1,
+          steer: 1,
+          drift: true,
+        });
+        drifting ||= next.drifting;
+      }
+      return {
+        configured,
+        installed: true,
+        calls,
+        drifting,
+        phase: game.phase,
+        driftPhase: vehicle.state.driftPhase,
+        grounded: vehicle.state.suspension?.grounded ?? null,
+        gauge: vehicle.state.gauge,
+        pending: vehicle.pendingGauge,
+      };
+    });
+
+    expect(errors).toEqual([]);
+    expect(result.configured).toBe(true);
+    expect(result.installed).toBe(true);
+    expect(result.calls).toBeGreaterThan(0);
+    expect(result.drifting).toBe(true);
+    expect(result.driftPhase).toBe("active");
+    expect(result.grounded).toBe(true);
   } finally {
     await browser.close();
     await vite.close();
