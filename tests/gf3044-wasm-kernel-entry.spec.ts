@@ -17,6 +17,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path, { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -43,6 +44,7 @@ import {
 import type { KartMeta } from "../src/types";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
+const viteCacheDir = join(tmpdir(), `gf3044-entry-vite-${process.pid}`);
 const wasmPath = join(repo, "experiments", "gf3044-core", "gf3044-core.wasm");
 const KARTS_ROOT = path.resolve(process.cwd(), "public/assets/karts");
 
@@ -348,6 +350,7 @@ test("whole-vehicle substeps with the kernel installed track the TS-only vehicle
 
 test("browser loader installs the kernel through the Vite dev server and runs a substep", async () => {
   const vite = await createServer({
+    cacheDir: viteCacheDir,
     logLevel: "silent",
     server: { host: "127.0.0.1", port: 41851, strictPort: true },
   });

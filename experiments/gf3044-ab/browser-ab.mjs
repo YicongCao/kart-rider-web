@@ -10,9 +10,12 @@
  *        node experiments/gf3044-ab/browser-ab.mjs --flag=gf3044WasmKernel --tag=foo
  *        node experiments/gf3044-ab/browser-ab.mjs --flag=gf3044WasmPhysics
  *        node experiments/gf3044-ab/browser-ab.mjs --flag=gf3044Wasm --tag=all
+ *        node experiments/gf3044-ab/browser-ab.mjs --flag=gf3044Wasm --tag=all \
+ *          --port=5317 --cache-dir=/tmp/gf3044-ab-vite-cache
  *        GF3044_AB_FLAG=gf3044WasmDrivetrain node experiments/gf3044-ab/browser-ab.mjs
  */
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -26,7 +29,17 @@ const { createServer } = await import(pathToFileURL(require.resolve("vite")));
 const args = process.argv.slice(2);
 const argFlag = args.find((a) => a.startsWith("--flag="))?.slice(7);
 const argTag = args.find((a) => a.startsWith("--tag="))?.slice(6);
+const argPort = args.find((a) => a.startsWith("--port="))?.slice(7);
+const argCacheDir = args.find((a) => a.startsWith("--cache-dir="))?.slice(12);
 const flag = process.env.GF3044_AB_FLAG ?? argFlag ?? "gf3044WasmKernel";
+const port = Number(process.env.GF3044_AB_PORT ?? argPort ?? 5317);
+if (!Number.isInteger(port) || port <= 0 || port > 65535) {
+  throw new Error(`invalid A/B port: ${port}`);
+}
+const cacheDir =
+  process.env.GF3044_AB_CACHE_DIR ??
+  argCacheDir ??
+  path.join(os.tmpdir(), `gf3044-ab-vite-${process.pid}`);
 const defaultKernel = flag === "gf3044WasmKernel";
 const tag = argTag ??
   (defaultKernel
@@ -44,8 +57,9 @@ fs.mkdirSync(outDir, { recursive: true });
 
 const server = await createServer({
   root: repo,
+  cacheDir,
   logLevel: "error",
-  server: { host: "127.0.0.1", port: 0, hmr: false },
+  server: { host: "127.0.0.1", port, strictPort: true, hmr: false },
 });
 await server.listen();
 const browser = await chromium.launch({
@@ -274,6 +288,7 @@ fs.writeFileSync(
 );
 const summary = {
   flag,
+  vite: { port, cacheDir },
   offRows: off.rows.length,
   onRows: on.rows.length,
   offErrors: off.errors,

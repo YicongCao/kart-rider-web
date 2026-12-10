@@ -1,29 +1,33 @@
 {
  "flag": "gf3044Wasm",
+ "vite": {
+  "port": 5317,
+  "cacheDir": "/tmp/gf3044-ab-vite-cache-isolated"
+ },
  "offRows": 391,
  "onRows": 391,
  "offErrors": [],
  "onErrors": [],
  "offFirstHit": {
-  "t": 2.2805,
-  "s": 3563.732,
-  "kmh": 28.399
+  "t": 2.2797,
+  "s": 3563.735,
+  "kmh": 28.403
  },
  "onFirstHit": {
-  "t": 2.2802,
-  "s": 3563.732,
-  "kmh": 28.399
+  "t": 2.2776,
+  "s": 3563.729,
+  "kmh": 28.394
  },
- "offExitLateral": 12.628,
+ "offExitLateral": 12.629,
  "onExitLateral": 12.628,
- "exitLateralDelta": 0,
- "firstHitSDelta": 0,
+ "exitLateralDelta": -0.0009999999999994458,
+ "firstHitSDelta": -0.006000000000312866,
  "firstHitIndex": 136,
  "preHitRows": 136,
- "preHitMaxSpeedDelta": 0.055999999999997385,
+ "preHitMaxSpeedDelta": 0.05000000000000426,
  "preHitMaxSDelta": 0.13599999999996726,
- "maxSpeedDelta": 13.388,
- "maxSDelta": 2.0030000000001564,
+ "maxSpeedDelta": 13.182,
+ "maxSDelta": 1.3529999999996107,
  "wasmInstalls": [
   [
    "gf3044StateSize",
@@ -87,23 +91,23 @@
  },
  "onStats": {
   "surfaceSamples": {
-   "total": 3483,
+   "total": 3482,
    "explicitByMode": [
     0,
     0,
     0
    ],
-   "missingMode": 3483,
+   "missingMode": 3482,
    "invalidMode": 0
   },
   "lateral": {
    "requestedByMode": [
-    3235,
+    3242,
     0,
     0
    ],
    "executedByMode": [
-    3235,
+    3242,
     0,
     0
    ],
@@ -112,20 +116,20 @@
     0,
     0
    ],
-   "unavailable": 16,
+   "unavailable": 8,
    "statusFallback": 0,
    "invalidModeRequests": 0
   },
   "drivetrain": {
    "requested": 2467,
-   "executed": 1926,
-   "unsupported": 541,
-   "unavailable": 784,
+   "executed": 1917,
+   "unsupported": 550,
+   "unavailable": 783,
    "statusFallback": 0
   },
   "gauge": {
-   "requested": 534,
-   "executed": 517,
+   "requested": 543,
+   "executed": 526,
    "gated": 17,
    "unavailable": 7
   }

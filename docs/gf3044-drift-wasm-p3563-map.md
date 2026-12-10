@@ -122,18 +122,21 @@ GF3044 mode N 分支。
 计数器来自 `src/game/gf3044-wasm-stats.ts`，只读，不参与物理计算。
 
 集成测试先调用正常 `kartGame.startTrack("village", "cotton6")` 进入 racing，
-持续输入 141 个物理子步：
+连续输入约 133–141 个物理子步：
 
 | 计数器 | 实测 | 解释 |
 |---|---:|---|
-| `surfaceSamples.total` | 141 | 每子步采样一次 |
-| `surfaceSamples.missingMode` | 141 | `trackSurface(track.id)` 未提供 `surfaceMode` |
+| `surfaceSamples.total` | `133–141` | 每子步采样一次；随浏览器帧时序波动 |
+| `surfaceSamples.missingMode` | `133–141` | `trackSurface(track.id)` 未提供 `surfaceMode` |
 | `surfaceSamples.explicitByMode` | `[0,0,0]` | 正常入口没有真实接触 mode |
-| `lateral.requestedByMode` | `[141,0,0]` | 车辆回落为 mode 0 |
-| `lateral.executedByMode` | `[141,0,0]` | A39040 实际执行 141 次 |
+| `lateral.requestedByMode` | `[133–141,0,0]` | 车辆回落为 mode 0 |
+| `lateral.executedByMode` | `[133–141,0,0]` | A39040 实际执行 |
 | `lateral.unavailable` | 0 | 模块已装载 |
-| `drivetrain.requested/executed/unsupported` | `141/8–9/132–133` | 漂移/boost 相位按约定回退 TS；懒加载时序带来 ±1 次 |
-| `gauge.requested/executed/gated` | `132–134/132–134/0` | 漂移中集气核实际执行；懒加载时序带来 ±2 次 |
+| `drivetrain.requested/executed/unsupported` | `133–141/6–9/126–133` | 漂移/boost 相位按约定回退 TS；懒加载时序带来波动 |
+| `gauge.requested/executed/gated` | `126–134/126–134/0` | 漂移中集气核实际执行；懒加载时序带来波动 |
+
+测试断言只要求横向/纵向/集气都实际执行、mode 1/2 为 0、状态有限且无碰撞；
+不把子步次数钉死。
 
 浏览器 A/B 再走真实菜单点击（tracks → village → karts → cotton6 → start），
 用 `experiments/gf3044-ab/browser-ab.mjs --flag=gf3044Wasm --tag=all`
@@ -141,15 +144,18 @@ GF3044 mode N 分支。
 
 | 计数器 | 两次实测 | 解释 |
 |---|---:|---|
-| `surfaceSamples.total` | `3483 / 3491` | 整场子步采样 |
-| `surfaceSamples.missingMode` | `3483 / 3491` | `trackSurface(track.id)` 不提供 mode |
-| `surfaceSamples.explicitByMode` | `[0,0,0] / [0,0,0]` | 没有真实接触 mode |
-| `lateral.executedByMode` | `[3235,0,0] / [3251,0,0]` | A39040 只执行 mode 0 |
-| `lateral.unavailable` | `16 / 8` | 首次子步早于 WASM 懒加载，回退 TS |
-| `drivetrain.requested/executed/unsupported/unavailable` | `2467/1926/541/784`、`2475/1925/550/784` | 漂移/boost/未装载回退 TS |
-| `gauge.requested/executed/gated/unavailable` | `534/517/17/7`、`534/517/17/16` | 集气核实际执行 |
+| `surfaceSamples.total` | `3482–3491` | 整场子步采样 |
+| `surfaceSamples.missingMode` | `3482–3491` | `trackSurface(track.id)` 不提供 mode |
+| `surfaceSamples.explicitByMode` | `[0,0,0]` | 没有真实接触 mode |
+| `lateral.executedByMode` | `[3235–3251,0,0]` | A39040 只执行 mode 0 |
+| `lateral.unavailable` | `8–16` | 首次子步早于 WASM 懒加载，回退 TS |
+| `drivetrain.requested/executed/unsupported/unavailable` | `2467–2475/1917–1926/541–550/783–784` | 漂移/boost/未装载回退 TS |
+| `gauge.requested/executed/gated/unavailable` | `534–543/517–526/17/7–16` | 集气核实际执行 |
 
-两轮都没有执行 mode 1/2。原因不是标签映射遗漏，而是
+最后一次隔离复跑（专用端口 5317、`cacheDir=/tmp/gf3044-ab-vite-cache-isolated`）
+的精确值为：samples `3482`、lateral mode 0 `3242`、unavailable `8`；drivetrain
+`2467/1917/550/783`；gauge `543/526/17/7`。三次都没有执行 mode 1/2。
+原因不是标签映射遗漏，而是
 `Game.resetRaceState` 只传整图 `trackSurface(track.id)`；碰撞
 `GroundHit` 也只有位置/坡度，没有面材质或原生 A39040 mode。未用草地/沥青
 等名字硬映射，`KartVehicle.substep` 继续以 0 回退。正常入口的“真实接触面
@@ -162,7 +168,7 @@ GF3044 mode N 分支。
 | 证据 | 版本/口径 | 首次碰墙/减速 | 关键数字 |
 |---|---|---|---|
 | P3563 角 11 近似入弯 | P3563 实机 proxy；2130 帧 `surface=0` | 起漂后约 `t=0.439 s` 减速/碰墙 | `s=3565.44`、横向偏移 `-13.98 m`、速度 `59.336 m/s` |
-| GF3044 Web A/B | Web 同版 `village` 角 11，Node 与浏览器分别跑 | Node 首碰 `s=3563.2123`；浏览器两次 off/on 首碰 `3563.732/3563.732`、`3563.732/3563.729` | 首碰点差 `0–0.003 m`；碰前最大速度差 `0.056–0.141 km/h`（实时帧时序抖动），`s` 差 `0.136 m`；off/on 各 1 次碰墙、无 pageerror |
+| GF3044 Web A/B | Web 同版 `village` 角 11，Node 与浏览器分别跑 | Node 首碰 `s=3563.2123`；浏览器三次 off/on 首碰 off `3563.732–3563.735`、on `3563.729–3563.732` | 首碰点差 `0–0.006 m`；碰前最大速度差 `0.050–0.141 km/h`（实时帧时序抖动），`s` 差 `0.136 m`；off/on 各 1 次碰墙、无 pageerror |
 
 P3563 这一列是单次近似入弯的实机结果，不是与 Web 同一输入的逐帧对照；两列
 只共同说明“该弯高速起漂会碰外墙”，不能据此判定两版本轨迹 bit-exact。
