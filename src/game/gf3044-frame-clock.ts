@@ -28,8 +28,8 @@ export const GF3044_FRAME_CLOCK_MAX_STEP_MS = 2;
  * null pointer by the C kernel, so a small non-zero offset is reserved.
  */
 export const GF3044_FRAME_CLOCK_STATE_OFFSET = 16;
-/** Gaps below one nanosecond are treated as zero-duration boundaries. */
-const FRAME_REPLAY_EPSILON_MS = 1e-6;
+/** Gaps below one picosecond are treated as zero-duration boundaries. */
+const FRAME_REPLAY_EPSILON_MS = 1e-9;
 
 export interface Gf3044FrameClockWasmModule {
   memory: DataView;

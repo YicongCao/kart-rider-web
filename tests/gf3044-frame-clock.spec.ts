@@ -250,14 +250,23 @@ test("the same frame/edge sequence replays identically; refresh chunking keeps t
     const clock = new Gf3044FrameClock(instantiate());
     const all: { dtMs: number; throttle: boolean }[] = [];
     let sampled = initial;
+    let transitionIndex = 0;
     let at = 0;
     for (const elapsedMs of frameElapsedMs) {
+      const frameTransitions: InputTransition[] = [];
+      while (
+        transitionIndex < transitions.length &&
+        transitions[transitionIndex].at <= at + elapsedMs
+      ) {
+        frameTransitions.push(transitions[transitionIndex]);
+        transitionIndex++;
+      }
       clock.push(elapsedMs);
       const result = replayInputFrame(
         at,
         at + elapsedMs,
         sampled,
-        transitions.filter((transition) => transition.at >= at),
+        frameTransitions,
         (maxStepMs) => clock.take(maxStepMs),
       );
       all.push(...result.steps.map((step) => ({
@@ -305,4 +314,21 @@ test("stepSubstep consumes exactly the requested time and never drains legacy ba
   kart.stepSubstep(0);
   kart.stepSubstep(Number.NaN);
   expect(kart.state.time).toBe(unchanged);
+});
+
+test("a 16.667 ms driven frame advances vehicle time by exactly 16.667 ms", () => {
+  const kart = new KartVehicle();
+  const clock = new Gf3044FrameClock(instantiate());
+  const start = kart.state.time;
+  clock.push(16.667);
+  let steps = 0;
+  for (;;) {
+    const dt = clock.take();
+    if (!(dt > 0)) break;
+    kart.stepSubstep(dt / 1000, { throttle: 1 });
+    steps++;
+  }
+  expect(steps).toBe(9);
+  expect(kart.state.time - start).toBeCloseTo(0.016667, 9);
+  expect(kart.state.time - start).not.toBeCloseTo(0.018, 9);
 });

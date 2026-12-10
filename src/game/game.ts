@@ -488,7 +488,7 @@ export class Game {
     stats.frames += 1;
     stats.steps += replay.steps.length;
     for (const step of replay.steps) {
-      if (Math.abs(step.dtMs - GF3044_FRAME_CLOCK_MAX_STEP_MS) <= 1e-9) {
+      if (step.dtMs === GF3044_FRAME_CLOCK_MAX_STEP_MS) {
         stats.fullSteps += 1;
       } else {
         stats.tailSteps += 1;
