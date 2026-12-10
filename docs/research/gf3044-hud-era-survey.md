@@ -364,7 +364,7 @@ entry 为归档内完整路径（GF3044/GF3229 为 `stage/speedIndiGame/…`；P
 - 圈数/计时：GF3044 `time_num.png` 165×17、`small_num.png` 200×25、`timeInfo.bml` 6258 B；后期族 `time_num.png` 198×22、`small_num.png` 260×34、`timeInfo@cn.bml` 6332 B。`laptime_*` 标签：`laptime_lap@cn` 五版同为 80×22；`laptime_time/best@cn` GF3044 80×22、后期族 84×22。
 - 仪表：`속도_num.png`（380×44，38×44/字）与 `tacho*.png`、`tacho_light*.png`、`transformerSpeedNum.png` 五版完全相同；`tachometer.bml` GF3044=GF3229=P3415=P3563 `4897b62d…`（1566 B），深海之城为 `9a83b91c…`（1540 B）。圆表盘 `gui_tachometer/default/tachometer.png` 239×198 五版逐字节相同（`88b052218a0950df…`）。
 - 气槽：`n2o_solo*`（198×26/8×22）与 `boostGauge*.bml` 五版同源；`nine_n2o_solo*` GF3044 215×26，后期族 360×36；深海之城回用 GF3044 尺寸。观战 `ingame_observer_gauge_*`：GF3044 为 120×10（`856e2c46…` 等），后期族（GF3229/P3415/P3563 同源）为 186×9；深海之城无此组。P3563 stage 比 P3415 多一条与 HUD 无关的 `retryPopup_fail.bml`。
-- 结论：**早期=GF3044 条目集（现状已在库），后期=GF3229/P3415/P3563 条目集（三版 stage 等价，任取其一导出）**。
+- GF3044 的数字仪表与 GF3229 的后期图集均已导出。五个国服客户端的已查条目中，录像所示早期韩服 HUD 的完整素材仍待定位。
 
 ## 5. 视频帧对照（早期 HUD 五要素 ↔ GF3044 条目）
 
@@ -378,7 +378,7 @@ entry 为归档内完整路径（GF3044/GF3229 为 `stage/speedIndiGame/…`；P
 | 右下仪表（银蓝红机械指针表，刻度 0/80/120/180/240/300，红指针，下方三位数字 273 + km/h，再下 LUCCI 998950） | GF3044 classic `tachometer.bml` + `속도_num.png` + `tacho_light.png` 是白字三位读数 + 灯列，无指针盘与 LUCCI；`gui_tachometer/default/tachometer.png`（239×198）为黑青底 BGP 字标反例 | **与 GF3044 classic 不同款**；指针盘/数字/LUCCI 原版分件待定位（早期 KR 资源），见第 7、11 节 |
 | 底部中央 N₂O 槽（橙色渐变横条 + 左下红字黑边 N₂O 字标 + 右端灰牌写 N₂O、下有两个小图标） | `boostGauge.bml` + `n2o_solo.png / n2o_solo_bar.png / n2o_solo_full.png / n2o_solo_marker.png`（198×26 / 8×22） | 结构近似；参考图右端灰牌与红字黑边 N₂O 字标、双小图标装饰在已查条目中未找到同款，待定位/补齐 |
 | 右侧小地图（半透明深色底、黄色自车指针） | GF3044 `미니맵빨강자신.png` 为红色；Web 现有 `minimap_arrow_self.png` 待逐像素核对颜色 | 黄色指针原版待定位；见第 7 节 |
-| 粉色 FINAL LAP 艺术字 | 艺术字组（5a5dad6b）负责，本组不实现；找到可用原版艺术字资产时移交路径 | CN 包 `2d_1S_통합@cn.png` 最后一圈切片为金色中文，非粉色 FINAL LAP |
+| 倒数、末圈与完赛艺术字 | 已查 CN 图集 `2d_1S_통합@cn.png` 的末圈切片为金色中文 | 核对正常发车的金色倒数（11.5 秒为 2）、进入末圈的粉色 `FINAL LAP`（67 秒）和冲线的蓝白 `FINISH`（117.57 秒）。 |
 
 ## 6. 五个客户端已枚举的 HUD 资源与参考帧
 
@@ -421,8 +421,7 @@ entry 为归档内完整路径（GF3044/GF3229 为 `stage/speedIndiGame/…`；P
 
 ### 9.1 设置入口（练习房，不新增首屏）
 
-- 在 `Menu.renderRoom` 的设置面板（`src/ui/menu.ts:433-444`）新增一个与“速度”开关同级的按钮组，沿用 `data-room-speed` 的开关写法（`aria-pressed` + 点击处理 `saveSetting` + `this.render()`，参考 `src/ui/menu.ts:435-441,772-778`）。
-- 文案：`早期 HUD` / `后期 HUD`（无口号、无说明副文本，符合 AGENTS.md UI 文案约定）。
+- 练习房的「HUD 风格」已有「早期」和「后期」两个按钮。`Menu.renderRoom` 用 `data-room-hud-era` 和 `aria-pressed` 表示选项与当前状态。
 - 状态：`Menu.hudEra: "early" | "late"`，默认 `"early"`；读取时白名单校验（仿 `isRoomChannel`，`src/ui/menu.ts:89-91`），非法值落回 `"early"`。
 
 ### 9.2 持久化
@@ -433,10 +432,9 @@ entry 为归档内完整路径（GF3044/GF3229 为 `stage/speedIndiGame/…`；P
 ### 9.3 运行时换肤与优先级
 
 - 下发链路：`MenuActions.onStart` → `Game.startFromRoom(trackId, channel, hudEra)`（`src/game/game.ts:1162-1166`）→ `raceSelection` → `resetRaceState` 填充 `RaceHudSession.hudEra`（`src/game/game.ts:598-603`，类型 `src/ui/hud.ts:49-56`）→ `Hud.show`（`src/ui/hud.ts:349-366`）。`failedStart` 重试时保留同一 era。
-- 渲染分支：`Hud.show` 现有优先级 `retro → skin → v1 → classic`（`src/ui/hud.ts:358-360`）。提议：era 只切换“通用 HUD 部件”（名次条/数字、圈数计时、气槽、classic 仪表），不动按车仪表：
-  - `era=early`：现状零改动（classic 家族，即本报告 GF3044 条目集）。
-  - `era=late`：根节点加 `data-hud-era="late"`，CSS `[data-hud-era="late"]` 作用域换用 `public/assets/ui/gf3044/hud-late/` 条目集；`V1/skin` 按车仪表维持 `TachometerName` 驱动不变。
-- 复古指针盘整改（配合“不重绘”）：`kr-retro-l3` 现用 `RETRO_DIAL` SVG（`src/ui/retro-speedometer.ts:33`）属重绘；五版共同的 `gui_tachometer/default/tachometer.png`（239×198，SHA `88b052218a0950df…`，含指针盘 + BGP 灯 + 数字带）可作原版表盘替换，指针角度换算复用 `speedometerAngle`（-180° + 270°·v/360，`src/ui/retro-speedometer.ts:4-7`）驱动 `default/tacho.bml` 的针轴。此改动与 era 开关解耦，可作为后续独立任务。
+- 主线 `6d63d6b5` 的 `Hud.show` 分别选择仪表类型和 HUD 风格。普通练习房的 early 实拍显示国服数字表。
+- 早期模式的验收从练习房选「早期」并发车。在任一车型和速度频道下，倒数阶段就应显示录像中的银蓝红指针表。进入比赛后用实际速度驱动指针和三位读数，用比赛状态驱动名次、气槽与艺术字。
+- 后期模式使用 `data-hud-era="late"` 和 `hud-late/` 资产，按车仪表由 `TachometerName` 选择。
 
 ### 9.4 资源加载与缺省回退
 
@@ -444,19 +442,11 @@ entry 为归档内完整路径（GF3044/GF3229 为 `stage/speedIndiGame/…`；P
 - 回退：era 值非法 → `early`；`hud-late` 任一纹理加载失败 → 整组回退 `early`（根节点移除 `data-hud-era="late"` 并标记 `data-texture-state="missing"`），不沿用 skin 的“失败不重试、不回退”行为——era 是可选外观，必须有保守缺省；数字文本兜底保留 aria/文本值。
 - 隔离：`hud-late` 独立目录 + `[data-hud-era="late"]` 作用域 CSS，不改动现有 `hud/`、`race/` 资产与路径；`localRaceAsset` 白名单不涉及。
 
-## 10. 导出计划（下一阶段可开工）
+## 10. 导出来源与待查素材
 
-1. 复用：`scripts/gf3044/export_ui.py` 已支持 manifest 驱动 `.rho/.rho5` 读取、逐条目 SHA 校验、原图直出/裁片输出与 `--check` 复核（`archive_reader` 同时处理两种格式）。**不需要重写解析器**，只需新增一份后期 HUD manifest 并准备归档目录。
-2. 新建 `public/assets/ui/gf3044/hud-late/manifest.json`：
-   - `source: "GF3229 CN Wide / P3415 / P3563 stage_speedIndiGame"`；
-   - `packages`: `stage_speedIndiGame.rho`（或 GF3229 `stage_00000.rho5`，二选一，条目与哈希等价）→ 条目集：`big_num.png`、`digit_rank_basic*.png`、`rank_slot_observer*.png`、`내순위표시*.png`、`small_num.png`、`time_num.png`、`timeInfo@cn.bml`、`laptime_*@cn.png`、`rankBoard.bml`、`ranklist_mySpot.bml`、`n2o_solo*.png`、`nine_n2o_solo*.png`、`boostGauge*.bml`、`tachometer.bml`、`tacho*.png`、`속도_num.png`（逐条 `sha256` 取第 4 节表格）；
-   - 原图直出的填 `output`；需要裁片的（如 `big_num` 每字格）填 `crop` 矩形，写法同现有 hud/skins manifest。
-3. 目标路径：
-   - 后期扁平：`public/assets/ui/gf3044/hud-late/`（含 `manifest.json`）。
-   - 圆表盘替换件：`public/assets/ui/gf3044/hud-late/dial/{tachometer.png,tacho.bml}`（源自 `gui_tachometer/default/`，五版同字节）。
-   - 早期拟物：不动现有 `public/assets/ui/gf3044/hud/` 与 `public/assets/ui/race/`。
-4. provenance：同步追加 `docs/asset-provenance.md` 两行（`public/assets/ui/gf3044/hud-late/` ← GF3229/P3415/P3563 `stage_speedIndiGame`；`hud-late/dial/` ← 五版共同 `gui_tachometer/default/`），并保留 manifest 内源条目 SHA（与既有 hud/fonts/skins 惯例一致）。
-5. 验证：`python3 -I scripts/gf3044/export_ui.py --archives <归档目录> --manifest public/assets/ui/gf3044/hud-late/manifest.json --check` 全绿；浏览器回放断言见第 9 节测试项。
+1. 主线 `6d63d6b5` 的 `hud/manifest.json` 与 `hud-late/manifest.json` 分别列出 44 张和 20 张已导出 PNG。核验结果在 `work/playtests/reference-early-hud/6d63d6b5-fpdxSw/runtime.json` 的 `localManifestHashes` 中。后期资源的归档为 GF3229 `stage_00000.rho5`。
+2. 按第 5 节的帧继续查早期仪表底盘、指针、数字、头像、名次、英文计时、气槽和艺术字。对找到的分件，记录归档、条目、裁切区域与哈希，再用 `scripts/gf3044/export_ui.py --check` 复核。五版共有的 239×198 黑青色 BGP 表盘收录在第 4 节供辨别版本。
+3. 在普通菜单选择早期，保存倒数、末圈与完赛画面，与第 5 节三帧逐项核对。仍缺素材的元素在来源清单中注明。
 
 ## 11. 风险与缺失资源
 
