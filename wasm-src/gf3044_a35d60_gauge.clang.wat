@@ -30,38 +30,38 @@ gf3044_a35d60_gauge:                    # @gf3044_a35d60_gauge
 	local.get	0
 	i64.const	0
 	i64.store	404:p2align=2
-	block   	
-	block   	
+	block
+	block
 	local.get	0
 	f32.load	372
 	local.tee	2
 	f32.const	0x0p0
-	f32.ne  
+	f32.ne
 	br_if   	0                               # 0: down to label1
 # %bb.1:
 	local.get	0
 	f32.load	376
 	f32.const	0x0p0
-	f32.eq  
+	f32.eq
 	br_if   	1                               # 1: down to label0
 .LBB1_2:
 	end_block                               # label1:
 	local.get	0
 	f32.load	380
 	f32.const	0x0p0
-	f32.ne  
+	f32.ne
 	br_if   	0                               # 0: down to label0
 # %bb.3:
 	local.get	0
 	f32.load	252
 	f32.const	0x0p0
-	f32.eq  
+	f32.eq
 	br_if   	0                               # 0: down to label0
 # %bb.4:
 	local.get	0
 	f32.load	16
 	f32.const	0x0p0
-	f32.ge  
+	f32.ge
 	i32.eqz
 	br_if   	0                               # 0: down to label0
 # %bb.5:
@@ -70,11 +70,11 @@ gf3044_a35d60_gauge:                    # @gf3044_a35d60_gauge
 	local.get	0
 	i32.const	0
 	i32.store	412
-	block   	
+	block
 	local.get	0
 	f32.load	384
 	f32.const	0x1p0
-	f32.le  
+	f32.le
 	i32.eqz
 	br_if   	0                               # 0: down to label2
 # %bb.6:
@@ -94,7 +94,7 @@ gf3044_a35d60_gauge:                    # @gf3044_a35d60_gauge
 	local.get	0
 	f32.load	292
 	local.tee	3
-	f32.add 
+	f32.add
 	local.tee	4
 	f32.store	388
 	local.get	0
@@ -102,44 +102,44 @@ gf3044_a35d60_gauge:                    # @gf3044_a35d60_gauge
 	local.tee	5
 	local.get	3
 	local.get	5
-	f32.mul 
-	f32.mul 
+	f32.mul
+	f32.mul
 	local.tee	3
 	local.get	3
-	f32.add 
+	f32.add
 	local.get	3
 	local.get	2
 	f32.const	0x0p0
-	f32.ne  
+	f32.ne
 	f32.select
 	local.set	2
-	block   	
-	block   	
+	block
+	block
 	local.get	4
 	f32.const	0x1.99999ap-3
-	f32.lt  
+	f32.lt
 	i32.eqz
 	br_if   	0                               # 0: down to label4
 # %bb.8:
 	local.get	2
 	f32.const	0x1.8p1
-	f32.mul 
+	f32.mul
 	local.set	2
 	i32.const	1
 	local.set	6
 	br      	1                               # 1: down to label3
 .LBB1_9:
 	end_block                               # label4:
-	block   	
+	block
 	local.get	4
 	f32.const	0x1p-1
-	f32.lt  
+	f32.lt
 	i32.eqz
 	br_if   	0                               # 0: down to label5
 # %bb.10:
 	local.get	2
 	f32.const	0x1.8p0
-	f32.mul 
+	f32.mul
 	local.set	2
 	i32.const	2
 	local.set	6
@@ -149,8 +149,8 @@ gf3044_a35d60_gauge:                    # @gf3044_a35d60_gauge
 	local.get	2
 	local.get	4
 	local.get	4
-	f32.add 
-	f32.div 
+	f32.add
+	f32.div
 	local.set	2
 	i32.const	3
 	local.set	6
@@ -166,7 +166,7 @@ gf3044_a35d60_gauge:                    # @gf3044_a35d60_gauge
 	local.get	2
 	local.get	0
 	f32.load	392
-	f32.add 
+	f32.add
 	f32.store	392
 .LBB1_13:
 	end_block                               # label0:

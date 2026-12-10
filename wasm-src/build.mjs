@@ -37,7 +37,9 @@ execFileSync(clang, [
   src,
 ], { stdio: "inherit" });
 
-const text = readFileSync(rawWat, "utf8");
+const rawText = readFileSync(rawWat, "utf8");
+const text = rawText.replace(/[ \t]+$/gm, "");
+if (text !== rawText) writeFileSync(rawWat, text);
 const lines = text.split("\n");
 const funcs = [];
 const exports = [];
