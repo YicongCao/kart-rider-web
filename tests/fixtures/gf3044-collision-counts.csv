@@ -145,7 +145,7 @@ tomb_R02,0,0,102
 tomb_R03,0,0,26
 village_C01,0,0,0
 village_I01,0,0,575
-village_I02,0,0,0
+village_I02,8,0,0
 village_I03,0,0,0
 village_I04,32,0,8
 village_I05,0,0,232
