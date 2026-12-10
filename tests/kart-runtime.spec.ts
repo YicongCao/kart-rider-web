@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { chromium, type Browser, type Page } from "playwright";
 import { expect, test } from "playwright/test";
 import {
@@ -8,11 +8,13 @@ import {
   Mesh,
   MeshBasicMaterial,
   BoxGeometry,
+  Object3D,
   Scene,
   VectorKeyframeTrack,
 } from "three";
 import { createServer } from "vite";
 import { resolveKartBoosterProfile } from "../src/game/exhaust";
+import { combineLegacyFirePorts, discoverLegacyFirePorts } from "../src/game/kart-view";
 import { KartAnimator } from "../src/game/kart-animator";
 import {
   deriveKartAnimationsUrl,
@@ -23,6 +25,7 @@ import {
 import type {
   KartAnimationsData,
   KartCatalogEntry,
+  KartCatalog,
   KartMeta,
 } from "../src/types";
 
@@ -553,12 +556,219 @@ test.describe("Kart catalog & KartAnimator unit tests", () => {
   });
 });
 
+function readRepoJson<T>(relative: string): T {
+  return JSON.parse(readFileSync(new URL(relative, import.meta.url), "utf8")) as T;
+}
+
+function gltfNodeTree(relative: string): Group {
+  const data = readRepoJson<{ nodes: Array<{ name?: string; children?: number[] }> }>(relative);
+  const nodes = data.nodes.map((node) => {
+    const object = new Object3D();
+    object.name = node.name ?? "";
+    return object;
+  });
+  data.nodes.forEach((node, index) => {
+    for (const child of node.children ?? []) nodes[index].add(nodes[child]);
+  });
+  const scene = new Group();
+  for (const node of nodes) {
+    if (!node.parent) scene.add(node);
+  }
+  return scene;
+}
+
+function syntheticBoosterMeta(
+  parameters: Record<string, unknown>,
+  ports = 2,
+  firePorts = 2,
+): KartMeta {
+  return {
+    transform: { enabled: true },
+    rig: {
+      ports: Array.from({ length: ports }, (_, index) => ({ name: `port${index}` })),
+      firePorts: Array.from({ length: firePorts }, (_, index) => ({ name: `fire${index}` })),
+    },
+    parameters,
+  };
+}
+
+test("legacy fire-port discovery restores panda2's fourth nozzle", () => {
+  const scene = gltfNodeTree("../public/assets/karts/panda2/kart.gltf");
+  const rekart = scene.getObjectByName("ReKart");
+  expect(rekart).toBeTruthy();
+  const ports = ["port0", "port1"]
+    .map((name) => rekart!.getObjectByName(name))
+    .filter((node): node is Object3D => node !== null);
+  expect(ports).toHaveLength(2);
+
+  expect(discoverLegacyFirePorts(rekart!).map((node) => node.name)).toEqual(["fire0", "fire2"]);
+  expect(combineLegacyFirePorts(rekart!, ports).map((node) => node.name)).toEqual([
+    "port0",
+    "port1",
+    "fire0",
+    "fire2",
+  ]);
+
+  const synthetic = new Group();
+  const mod = new Group();
+  mod.name = "mod1a";
+  synthetic.add(mod);
+  const decorated = new Object3D();
+  decorated.name = "fire1";
+  mod.add(decorated);
+  const first = new Object3D();
+  first.name = "fire2";
+  synthetic.add(first);
+  const duplicate = new Object3D();
+  duplicate.name = "fire02";
+  synthetic.add(duplicate);
+  const tenth = new Object3D();
+  tenth.name = "fire10";
+  synthetic.add(tenth);
+
+  expect(discoverLegacyFirePorts(synthetic).map((node) => node.name)).toEqual(["fire2", "fire10"]);
+});
+
 test("the transformed booster type selects the solo assets across kart grades", () => {
-  const meta = (enabled: boolean, BoosterType?: string): KartMeta => ({ transform: { enabled }, parameters: { BoosterType } });
-  expect(resolveKartBoosterProfile({ grade: 7 }, meta(true, "cotton6"))).toEqual({ nitroOnlyTransform: true, nitroStyle: "sr-cotton6" });
-  expect(resolveKartBoosterProfile({ grade: 6 }, meta(true, "zero5"))).toEqual({ nitroOnlyTransform: true, nitroStyle: "default" });
-  expect(resolveKartBoosterProfile({ grade: 5 }, meta(false, "cotton6"))).toEqual({ nitroOnlyTransform: false, nitroStyle: "default" });
-  expect(resolveKartBoosterProfile({ grade: 1 }, null)).toEqual({ nitroOnlyTransform: false, nitroStyle: "default" });
+  const meta = (enabled: boolean, BoosterType: string, firePorts = 2): KartMeta => ({
+    ...syntheticBoosterMeta({ BoosterType }, 2, firePorts),
+    transform: { enabled },
+  });
+
+  const cotton6 = resolveKartBoosterProfile({ grade: 7 }, syntheticBoosterMeta({
+    BoosterType: "cotton6",
+    BoosterType0: "default",
+    BoosterType1: "default",
+  }));
+  expect(cotton6.nitroOnlyTransform).toBe(true);
+  expect(cotton6.normal.map((asset) => asset.id)).toEqual(["default", "default"]);
+  expect(cotton6.nitro.map((asset) => asset.id)).toEqual(["cotton6", "cotton6"]);
+  expect(cotton6.wave.id).toBe("effect");
+  expect(cotton6.fallback).toBe(false);
+
+  const grade6 = resolveKartBoosterProfile({ grade: 6 }, meta(true, "zero5"));
+  expect(grade6.nitroOnlyTransform).toBe(true);
+  expect(grade6.fallback).toBe(true);
+  expect(grade6.wave.id).toBe("effect");
+
+  const disabled = resolveKartBoosterProfile({ grade: 5 }, {
+    ...syntheticBoosterMeta({ BoosterType: "cotton6" }, 2, 0),
+    transform: { enabled: false },
+  });
+  expect(disabled.nitroOnlyTransform).toBe(false);
+  expect(disabled.normal.map((asset) => asset.id)).toEqual(["default", "default"]);
+  expect(disabled.fallback).toBe(false);
+
+  const noMeta = resolveKartBoosterProfile({ grade: 1 }, null);
+  expect(noMeta.nitroOnlyTransform).toBe(false);
+  expect(noMeta.normal.map((asset) => asset.id)).toEqual(["default"]);
+  expect(noMeta.wave.id).toBe("effect");
+});
+
+test("GF3044 booster profiles route BoosterType, BoosterTypeN, and wave assets", () => {
+  const catalog = readRepoJson<KartCatalog>("../public/assets/karts/index.json");
+  const grades = new Map(catalog.karts.map((kart) => [kart.id, kart.grade]));
+  const cases = [
+    {
+      id: "panda9",
+      normal: ["8soon", "8soon"],
+      nitro: ["85main", "85main"],
+      wave: "boost8",
+      drift: null,
+    },
+    {
+      id: "pandaXUN",
+      normal: ["12soon", "12soon"],
+      nitro: ["12main1", "12main2", "12main2"],
+      wave: "boost8",
+      drift: "driftBoost9",
+    },
+    {
+      id: "bike50",
+      normal: ["9soon", "9soon"],
+      nitro: ["9main", "9main", "9sub", "9sub", "9sub", "9sub"],
+      wave: "boost8",
+      drift: "driftBoost9",
+    },
+    {
+      id: "bike57",
+      normal: ["10soon1", "10soon1"],
+      nitro: ["10main1", "10main1", "10sub1", "10sub1", "10main", "10main"],
+      wave: "boost8",
+      drift: "driftBoost9",
+    },
+    {
+      id: "whiteCowX",
+      normal: ["10soon1", "10soon1"],
+      nitro: ["10main1", "10main1", "10main", "10main", "10main", "10main"],
+      wave: "boost8",
+      drift: "driftBoost9",
+    },
+    {
+      id: "longlifeV1",
+      normal: ["11soon", "11soon"],
+      nitro: ["11main1", "11main1", "11main2", "11sub", "11sub"],
+      wave: "boost8",
+      drift: "driftBoost9",
+    },
+  ];
+
+  for (const expected of cases) {
+    const meta = readRepoJson<KartMeta>(`../public/assets/karts/${expected.id}/kart_meta.json`);
+    const profile = resolveKartBoosterProfile({ grade: grades.get(expected.id)! }, meta);
+    expect(profile.fallback, expected.id).toBe(false);
+    expect(profile.nitroOnlyTransform, expected.id).toBe(true);
+    expect(profile.normal.map((asset) => asset.id), expected.id).toEqual(expected.normal);
+    expect(profile.nitro.map((asset) => asset.id), expected.id).toEqual(expected.nitro);
+    expect(profile.nitro, expected.id).toHaveLength(meta.rig?.firePorts?.length ?? 0);
+    expect(profile.wave.id, expected.id).toBe(expected.wave);
+    expect(profile.driftWave?.id ?? null, expected.id).toBe(expected.drift);
+  }
+
+  const cotton6 = readRepoJson<KartMeta>("../public/assets/karts/cotton6/kart_meta.json");
+  const srProfile = resolveKartBoosterProfile({ grade: grades.get("cotton6")! }, cotton6);
+  expect(srProfile.normal.map((asset) => asset.id)).toEqual(["default", "default"]);
+  expect(srProfile.nitro.map((asset) => asset.id)).toEqual(Array(5).fill("cotton6"));
+  expect(srProfile.wave.id).toBe("effect");
+  expect(srProfile.driftWave).toBeNull();
+
+  for (const id of ["cotton1", "megabox1"]) {
+    const meta = readRepoJson<KartMeta>(`../public/assets/karts/${id}/kart_meta.json`);
+    const profile = resolveKartBoosterProfile({ grade: grades.get(id)! }, meta);
+    expect(profile.fallback, id).toBe(false);
+    expect(profile.normal.every((asset) => asset.id === "default"), id).toBe(true);
+    expect(profile.wave.id, id).toBe("effect");
+  }
+});
+
+test("missing GF3044 assets fall back as one complete booster group", () => {
+  const missingNitro = resolveKartBoosterProfile({ grade: 13 }, syntheticBoosterMeta({
+    BoosterType: "12soon",
+    BoosterType0: "12soon",
+    BoosterType1: "12soon",
+    BoosterType2: "12sub",
+    BoosterWaveType: "boost8",
+    driftBoostEffectType: "driftBoost9",
+  }));
+  expect(missingNitro.fallback).toBe(true);
+  expect(missingNitro.nitroOnlyTransform).toBe(false);
+  expect(missingNitro.normal.every((asset) => asset.id === "default")).toBe(true);
+  expect(missingNitro.nitro.every((asset) => asset.id === "default")).toBe(true);
+  expect(missingNitro.wave.id).toBe("effect");
+  expect(missingNitro.driftWave).toBeNull();
+  expect(missingNitro.warnings.join(" ")).toContain("BoosterTypeN:12sub");
+
+  const missingWave = resolveKartBoosterProfile({ grade: 11 }, syntheticBoosterMeta({
+    BoosterType: "8soon",
+    BoosterType0: "8soon",
+    BoosterType1: "8soon",
+    BoosterType2: "8main",
+    BoosterWaveType: "effect_zero",
+  }));
+  expect(missingWave.fallback).toBe(true);
+  expect(missingWave.normal.every((asset) => asset.id === "default")).toBe(true);
+  expect(missingWave.wave.id).toBe("effect");
+  expect(missingWave.warnings.join(" ")).toContain("BoosterWaveType:effect_zero");
 });
 
 test.describe("Browser runtime: dynamic KartView, transform animation, menu picker, and 4-track regression", () => {
@@ -1188,7 +1398,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
   });
 
   test("exported karts load through the room and drive their authored rigs and effects", async ({}, testInfo) => {
-    test.setTimeout(180_000);
+    test.setTimeout(300_000);
     const vite = await createServer({ logLevel: "silent", server: { host: "127.0.0.1", port: PORT + 2, strictPort: true, hmr: false } });
     let browser: Browser | undefined;
     try {
@@ -1198,7 +1408,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
       const errors: string[] = [];
       page.on("pageerror", error => errors.push(error.message));
       await page.goto(vite.resolvedUrls!.local[0]);
-      for (const id of ["cotton1", "cotton4", "cotton5", "cotton6", "cotton19", "megabox1", "bike1", "GstormXUN"]) {
+      for (const id of ["cotton1", "cotton4", "cotton5", "cotton6", "cotton19", "megabox1", "bike1", "GstormXUN", "panda2"]) {
         await page.locator('[data-menu-action="karts"]').first().click();
         await page.locator('[data-kart-search]').fill(id);
         await page.locator(`[data-kart-id="${id}"]`).click();
@@ -1231,6 +1441,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
             });
           }
           const flames = exhaust.flames.map((flame: any) => flame.root.parent.name);
+          const jets = exhaust.lightJets.map((jet: any) => jet.port.name);
           const ports = exhaust.emitters.map((emitter: any) => emitter.port.name);
           const smokeSprites = exhaust.emitters.flatMap((emitter: any) => emitter.puffs.map((puff: any) => puff.sprite));
           const smokeColor = smokeSprites[0]?.material.color.getHex();
@@ -1302,20 +1513,21 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
             if (id === "cotton6") capture("sr-nitro");
             for (let frame = 0; frame < 3200 && animator.state !== "idle"; frame++) drive({});
             srEnd = readExhaust();
-          } else if (id === "cotton4" || id === "cotton5") {
+          } else if (id === "cotton4" || id === "cotton5" || id === "panda2") {
             vehicle.resetPose(grid.x, grid.y, grid.z, grid.yaw, 12);
             drive({});
             vehicle.n2oChargesValue = 1;
             drive({ throttle: 1, boost: true });
             for (let frame = 0; frame < 100; frame++) drive({ throttle: 1 });
             fourPort = readExhaust();
-            if (id === "cotton4") capture("four-port");
+            if (id === "cotton4" || id === "panda2") capture("four-port");
           }
-          return { images, rig: kartView.rigInfo, initial, drift, nitro, ports, flames, smokePerPort, trailVertices,
+          return { images, rig: kartView.rigInfo, initial, drift, nitro, ports, flames, jets, smokePerPort, trailVertices,
             srMini, srNitro, srEnd, fourPort,
             smokeColor,
             uniqueSmokePool: new Set(smokeSprites).size === sceneSprites.length && sceneSprites.every((s: any) => smokeSprites.includes(s)),
-            waveInstances: exhaust.wave.root.parent.children.filter((node: any) => node.name === exhaust.wave.root.name).length,
+            waveInstances: [exhaust.wave, exhaust.driftWave].filter(Boolean).map((effect: any) =>
+              effect.root.parent.children.filter((node: any) => node === effect.root).length),
             shadowVisible: kartView.shadow.visible };
         }, id);
         const { images, ...trace } = result;
@@ -1331,7 +1543,16 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
         expect(result.ports).toEqual(result.rig.ports);
         expect(result.ports.length).toBe(id === "cotton1" ? 1 : 2);
         const sr = id === "cotton6" || id === "bike1";
-        expect(result.flames).toEqual(!sr && result.rig.firePorts.length ? result.rig.firePorts : result.ports);
+        if (id === "panda2") {
+          expect(result.rig.firePorts).toEqual(["port0", "port1", "fire0", "fire2"]);
+        }
+        const nitroOnly = result.rig.booster?.nitroOnlyTransform ?? false;
+        expect(result.flames).toEqual(
+          !sr && !nitroOnly && result.rig.firePorts.length ? result.rig.firePorts : result.ports,
+        );
+        if (result.rig.firePorts.length && (sr || nitroOnly)) {
+          expect(result.jets).toEqual(result.rig.firePorts);
+        }
         if (sr) {
           expect(result.srMini).toEqual({ transform: "idle", boost: "drift", flames: result.ports, jets: [] });
           expect(result.srNitro).toEqual({ transform: "boost", boost: "nitro", flames: [], jets: result.rig.firePorts });
@@ -1341,7 +1562,12 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
           expect(result.fourPort).toEqual({ transform: "idle", boost: "nitro",
             flames: ["port0", "port1", "fire0", "fire1"], jets: [] });
         }
-        expect(result.waveInstances).toBe(1);
+        if (id === "panda2") {
+          expect(result.fourPort).toEqual({ transform: "idle", boost: "nitro",
+            flames: ["port0", "port1", "fire0", "fire2"], jets: [] });
+        }
+        expect(result.waveInstances.every((count: number) => count === 1)).toBe(true);
+        expect(result.waveInstances).toHaveLength(result.rig.booster?.driftWave ? 2 : 1);
         expect(result.uniqueSmokePool).toBe(true);
         expect(result.smokePerPort).toEqual(result.ports.map(() => 1));
         expect(result.smokeColor).toBe(0xffffff);
@@ -1351,7 +1577,13 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
           expect(result.nitro).toBeDefined();
           expect(result.drift).toBeDefined();
         }
-        for (const run of [result.nitro, result.drift]) {
+        if (result.drift) {
+          expect(result.drift.fired).toBe(true);
+          expect(result.drift.samples.map(s => s.state)).toEqual(["idle"]);
+          expect(result.drift.samples[0].fireVisible).toBe(false);
+          expect(result.drift.samples[0].smokePortVisible).toBe(true);
+        }
+        for (const run of [result.nitro]) {
           if (!run) continue;
           expect(run.fired).toBe(true);
           const states = run.samples.filter((sample, index, all) => !index || sample.state !== all[index - 1].state);

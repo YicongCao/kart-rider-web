@@ -23,23 +23,156 @@ import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { KartCatalogEntry, KartMeta, KartTransformState } from "../types";
 import type { VehicleState } from "./vehicle";
 
-type BoosterStyle = "default" | "sr-cotton6";
+export interface BoosterAsset {
+  id: string;
+  url: string;
+  flareUrl: string | null;
+  source: string;
+}
 
 export interface KartBoosterProfile {
   nitroOnlyTransform: boolean;
-  nitroStyle: BoosterStyle;
+  normal: BoosterAsset[];
+  nitro: BoosterAsset[];
+  wave: BoosterAsset;
+  driftWave: BoosterAsset | null;
+  fallback: boolean;
+  warnings: string[];
+}
+
+export const DEFAULT_BOOSTER_ASSET: BoosterAsset = {
+  id: "default",
+  url: "/assets/effects/default-booster.glb",
+  flareUrl: null,
+  source: "effect.rho/booster/default/booster.1s",
+};
+
+export const DEFAULT_WAVE_ASSET: BoosterAsset = {
+  id: "effect",
+  url: "/assets/effects/default-wave.glb",
+  flareUrl: null,
+  source: "effect.rho/boosterWave/effect.1s",
+};
+
+const COTTON6_BOOSTER_ASSET: BoosterAsset = {
+  id: "cotton6",
+  url: "/assets/effects/sr/sr-cotton6-booster.glb",
+  flareUrl: "/assets/effects/sr/sr-cotton6-flare.glb",
+  source: "effect.rho/booster/cotton6/booster.1s",
+};
+
+const GF3044_EFFECT_BASE = "/assets/effects/gf3044";
+const GF3044_BOOSTER_STYLES = new Set([
+  "8soon", "8main", "8sub", "85main", "85sub",
+  "9soon", "9main", "9sub",
+  "10soon1", "10main1", "10main", "10sub1",
+  "11soon", "11main1", "11main2", "11sub",
+  "12soon", "12main1", "12main2",
+]);
+const GF3044_WAVE_STYLES = new Set(["boost8", "driftBoost9"]);
+
+function assetForBooster(style: string): BoosterAsset | null {
+  if (style === "default") return DEFAULT_BOOSTER_ASSET;
+  if (style === "cotton6") return COTTON6_BOOSTER_ASSET;
+  if (!GF3044_BOOSTER_STYLES.has(style)) return null;
+  return {
+    id: style,
+    url: `${GF3044_EFFECT_BASE}/${style}-booster.glb`,
+    flareUrl: null,
+    source: `effect.rho/booster/${style}/booster.1s`,
+  };
+}
+
+function assetForWave(style: string): BoosterAsset | null {
+  if (style === "effect" || style === "default") return DEFAULT_WAVE_ASSET;
+  if (!GF3044_WAVE_STYLES.has(style)) return null;
+  return {
+    id: style,
+    url: `${GF3044_EFFECT_BASE}/${style}-wave.glb`,
+    flareUrl: null,
+    source: `effect.rho/boosterWave/${style}.1s`,
+  };
+}
+
+function stringParameter(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+function rigPortCount(meta: KartMeta | null, key: "ports" | "firePorts"): number {
+  const value = meta?.rig && key in meta.rig ? meta.rig[key] : null;
+  return Array.isArray(value) ? value.length : 0;
+}
+
+export function classicKartBoosterProfile(
+  kart: Pick<KartCatalogEntry, "grade">,
+  meta: KartMeta | null,
+  warnings: string[] = [],
+): KartBoosterProfile {
+  const parameters = meta?.parameters ?? {};
+  const transformEnabled = meta?.transform?.enabled === true;
+  const boosterType = stringParameter(parameters.BoosterType);
+  const usesCotton6 = transformEnabled && boosterType === "cotton6";
+  const normalCount = Math.max(1, rigPortCount(meta, "ports"));
+  const nitroCount = rigPortCount(meta, "firePorts");
+  return {
+    nitroOnlyTransform: transformEnabled && (usesCotton6 || kart.grade === 6),
+    normal: Array.from({ length: normalCount }, () => DEFAULT_BOOSTER_ASSET),
+    nitro: Array.from({ length: nitroCount }, () => DEFAULT_BOOSTER_ASSET),
+    wave: DEFAULT_WAVE_ASSET,
+    driftWave: null,
+    fallback: true,
+    warnings,
+  };
 }
 
 export function resolveKartBoosterProfile(
   kart: Pick<KartCatalogEntry, "grade">,
   meta: KartMeta | null,
 ): KartBoosterProfile {
-  const boosterType = meta?.parameters?.BoosterType;
+  const parameters = meta?.parameters ?? {};
   const transformEnabled = meta?.transform?.enabled === true;
-  const usesCotton6 = transformEnabled && typeof boosterType === "string" && boosterType.trim() === "cotton6";
+  const globalBooster = stringParameter(parameters.BoosterType) ?? "default";
+  const normalCount = Math.max(1, rigPortCount(meta, "ports"));
+  const nitroCount = rigPortCount(meta, "firePorts");
+  const normalIds = Array.from({ length: normalCount }, (_, index) => {
+    if (index < 2) {
+      return stringParameter(parameters[`BoosterType${index}`]) ?? globalBooster;
+    }
+    return stringParameter(parameters.BoosterType0) ?? globalBooster;
+  });
+  const nitroIds = Array.from({ length: nitroCount }, (_, index) =>
+    stringParameter(parameters[`BoosterType${index + 2}`]) ?? globalBooster,
+  );
+  const normalAssets = normalIds.map((id) =>
+    id === "cotton6" && !transformEnabled ? DEFAULT_BOOSTER_ASSET : assetForBooster(id),
+  );
+  const nitroAssets = nitroIds.map(assetForBooster);
+  const waveId = stringParameter(parameters.BoosterWaveType);
+  const driftWaveId = stringParameter(parameters.driftBoostEffectType);
+  const wave = waveId ? assetForWave(waveId) : DEFAULT_WAVE_ASSET;
+  const driftWave = driftWaveId ? assetForWave(driftWaveId) : null;
+  const missing = [
+    ...normalIds.filter((id, index) => !normalAssets[index]).map((id) => `BoosterType:${id}`),
+    ...nitroIds.filter((id, index) => !nitroAssets[index]).map((id) => `BoosterTypeN:${id}`),
+    ...(waveId && !wave ? [`BoosterWaveType:${waveId}`] : []),
+    ...(driftWaveId && !driftWave ? [`driftBoostEffectType:${driftWaveId}`] : []),
+  ];
+
+  if (missing.length > 0) {
+    const warnings = [
+      `Booster effect assets unavailable (${[...new Set(missing)].join(", ")}); using the classic default group.`,
+    ];
+    return classicKartBoosterProfile(kart, meta, warnings);
+  }
+
   return {
-    nitroOnlyTransform: transformEnabled && (usesCotton6 || kart.grade === 6),
-    nitroStyle: usesCotton6 ? "sr-cotton6" : "default",
+    nitroOnlyTransform: transformEnabled,
+    normal: normalAssets as BoosterAsset[],
+    nitro: nitroAssets as BoosterAsset[],
+    wave: wave ?? DEFAULT_WAVE_ASSET,
+    driftWave,
+    fallback: false,
+    warnings: [],
   };
 }
 
@@ -77,8 +210,10 @@ interface NitroNozzleRig {
 interface KartExhaustOptions {
   visibilityRoot?: Object3D;
   nitroOnlyTransform?: boolean;
-  nitroBooster?: GLTF | null;
-  nitroFlare?: GLTF | null;
+  ordinaryBoosters?: GLTF[];
+  nitroBoosters?: GLTF[];
+  nitroFlares?: Array<GLTF | null>;
+  driftWave?: GLTF | null;
 }
 
 const SMOKE_ALPHA = 125 / 255;
@@ -285,26 +420,30 @@ class BoosterEffect {
 
 function createNitroNozzleRigs(
   ports: Object3D[],
-  boosterGltf: GLTF,
-  flareGltf: GLTF | null,
+  boosters: GLTF[],
+  flares: Array<GLTF | null>,
+  usedScenes: Set<Group>,
 ): NitroNozzleRig[] {
-  // Convert the authored flare quad once, keeping Plane01 as the animated
-  // scale parent. Three's Sprite faces the active camera, including in drifts.
-  if (flareGltf) convertBillboardMeshesToSprites(flareGltf.scene);
+  for (const flare of new Set(flares.filter((entry): entry is GLTF => entry !== null))) {
+    convertBillboardMeshesToSprites(flare.scene);
+  }
   return ports.map((port, index) => {
+    const boosterGltf = boosters[index] ?? boosters[0];
+    const flareGltf = flares[index] ?? null;
+    if (!boosterGltf) throw new Error("Nitro nozzle has no booster asset");
     const root = new Group();
     root.name = flareGltf ? "sr-nitro-jet" : "nitro-jet";
     root.visible = false;
     port.add(root);
 
-    const boosterRoot = index === 0 ? boosterGltf.scene : cloneEffectRoot(boosterGltf.scene);
+    const boosterRoot = takeEffectRoot(boosterGltf.scene, usedScenes);
     const booster = new BoosterEffect(root, boosterRoot, boosterGltf.animations[0], 5);
     booster.root.visible = true;
 
     let flare: BoosterEffect | null = null;
     let core: Sprite | null = null;
     if (flareGltf) {
-      const flareRoot = index === 0 ? flareGltf.scene : cloneEffectRoot(flareGltf.scene);
+      const flareRoot = takeEffectRoot(flareGltf.scene, usedScenes);
       flare = new BoosterEffect(root, flareRoot, flareGltf.animations[0], 6);
       flare.root.visible = true;
 
@@ -336,15 +475,20 @@ function createNitroNozzleRigs(
   });
 }
 
+function takeEffectRoot(source: Group, usedScenes: Set<Group>): Group {
+  if (!usedScenes.has(source)) {
+    usedScenes.add(source);
+    return source;
+  }
+  return cloneEffectRoot(source);
+}
+
 export class KartExhaust {
   private readonly emitters: PortEmitter[] = [];
   private readonly flames: BoosterEffect[] = [];
   private readonly lightJets: NitroNozzleRig[];
-  private readonly boosterRoot: Group;
-  private readonly nitroBoosterRoot: Group | null;
-  private readonly nitroFlareRoot: Group | null;
-  private readonly waveRoot: Group;
   private readonly wave: BoosterEffect | null;
+  private readonly driftWave: BoosterEffect | null;
   private ignition = -1;
   private nitroStart: number | null = null;
 
@@ -358,34 +502,39 @@ export class KartExhaust {
     scene: Scene,
     private readonly options: KartExhaustOptions = {},
   ) {
-    this.boosterRoot = booster.scene;
-    this.waveRoot = wave.scene;
     const nitroOnly = Boolean(options.nitroOnlyTransform);
-    this.nitroBoosterRoot = options.nitroBooster?.scene ?? null;
-    this.nitroFlareRoot = options.nitroFlare?.scene ?? null;
 
     const boostPorts = firePorts.length ? firePorts : ports;
     const flamePorts = nitroOnly ? ports : boostPorts;
+    const usedScenes = new Set<Group>();
 
     if (nitroOnly && firePorts.length) {
-      const nitroBooster = options.nitroBooster ?? { ...booster, scene: cloneEffectRoot(booster.scene) };
-      this.lightJets = createNitroNozzleRigs(firePorts, nitroBooster, options.nitroFlare ?? null);
+      const nitroBoosters = firePorts.map((_, index) =>
+        options.nitroBoosters?.[index] ?? options.nitroBoosters?.[0] ?? booster,
+      );
+      const nitroFlares = firePorts.map((_, index) => options.nitroFlares?.[index] ?? null);
+      this.lightJets = createNitroNozzleRigs(firePorts, nitroBoosters, nitroFlares, usedScenes);
     } else {
       this.lightJets = [];
     }
 
     if (flamePorts.length === 0 && this.lightJets.length === 0) {
       this.wave = null;
+      this.driftWave = null;
       return;
     }
 
-    this.wave = new BoosterEffect(body, wave.scene, wave.animations[0], 5);
+    this.wave = new BoosterEffect(body, takeEffectRoot(wave.scene, usedScenes), wave.animations[0], 5);
+    this.driftWave = options.driftWave
+      ? new BoosterEffect(body, takeEffectRoot(options.driftWave.scene, usedScenes), options.driftWave.animations[0], 5)
+      : null;
     smoke.colorSpace = SRGBColorSpace;
     const puffsPerPort = ports.length <= 2 ? 10 : Math.max(4, Math.floor(24 / ports.length));
 
     flamePorts.forEach((port, index) => {
-      const effectRoot = index === 0 ? booster.scene : cloneEffectRoot(booster.scene);
-      this.flames.push(new BoosterEffect(port, effectRoot, booster.animations[0], 5));
+      const source = options.ordinaryBoosters?.[index] ?? options.ordinaryBoosters?.[0] ?? booster;
+      const effectRoot = takeEffectRoot(source.scene, usedScenes);
+      this.flames.push(new BoosterEffect(port, effectRoot, source.animations[0], 5));
     });
     for (const port of ports) {
       const puffs: ExhaustPuff[] = [];
@@ -476,12 +625,19 @@ export class KartExhaust {
       }
     }
 
-    const waveLit = nitroOnly
-      ? state.boostKind === "start" || (nitroActive && (allowNitroTransformPorts || !this.lightJets.length))
-      : lit;
-    if (this.wave) {
-      this.wave.root.visible = waveLit;
-      if (waveLit) this.wave.sample(state.boostElapsed, restart);
+    const useDriftWave =
+      nitroOnly && state.boostKind === "drift" && this.driftWave !== null;
+    const activeWave = useDriftWave ? this.driftWave : this.wave;
+    const inactiveWave = useDriftWave ? this.wave : this.driftWave;
+    if (inactiveWave) inactiveWave.root.visible = false;
+    const waveLit = useDriftWave
+      ? true
+      : nitroOnly
+        ? state.boostKind === "start" || (nitroActive && (allowNitroTransformPorts || !this.lightJets.length))
+        : lit;
+    if (activeWave) {
+      activeWave.root.visible = waveLit;
+      if (waveLit) activeWave.sample(state.boostElapsed, restart);
     }
 
     if (lit) {
@@ -558,6 +714,9 @@ export class KartExhaust {
     if (this.wave) {
       this.wave.root.visible = false;
     }
+    if (this.driftWave) {
+      this.driftWave.root.visible = false;
+    }
     this.ignition = -1;
     this.nitroStart = null;
     this.resetSmoke();
@@ -576,14 +735,6 @@ export class KartExhaust {
     const materials = new Set<Material>();
     const textures = new Set<Texture>();
 
-    collectDisposableResources(this.boosterRoot, geometries, materials, textures);
-    if (this.nitroBoosterRoot) {
-      collectDisposableResources(this.nitroBoosterRoot, geometries, materials, textures);
-    }
-    if (this.nitroFlareRoot) {
-      collectDisposableResources(this.nitroFlareRoot, geometries, materials, textures);
-    }
-    collectDisposableResources(this.waveRoot, geometries, materials, textures);
     for (const flame of this.flames) {
       collectDisposableResources(flame.root, geometries, materials, textures);
       flame.dispose();
@@ -604,6 +755,10 @@ export class KartExhaust {
     if (this.wave) {
       collectDisposableResources(this.wave.root, geometries, materials, textures);
       this.wave.dispose();
+    }
+    if (this.driftWave) {
+      collectDisposableResources(this.driftWave.root, geometries, materials, textures);
+      this.driftWave.dispose();
     }
     for (const geometry of geometries) geometry.dispose();
     for (const texture of textures) texture.dispose();
