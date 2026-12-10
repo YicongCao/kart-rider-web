@@ -1,0 +1,118 @@
+{
+  "schema": "gf3044-p3a-trace-summary/v1",
+  "scenario": "straight_town",
+  "status": "validated",
+  "build": "P3563",
+  "client": {
+    "path": "C:\\Users\\iDiot\\Documents\\跑跑卡丁车单机版\\国服P3563_专版启动器\\game\\KartRider.exe",
+    "sha256": "93f6b26f4b57cc8ad27c1794a959c7c242e0fdffd06e870438d488042e6c5a36",
+    "size": 8718304,
+    "module_base": "0x400000",
+    "module_size": 22908928,
+    "arch": "ia32",
+    "pid": 23252,
+    "launcher_version": "261109",
+    "client_version": "3563"
+  },
+  "capture": {
+    "started_ms": 1796883964009,
+    "f5_ms": 1796883967780,
+    "throttle_down_ms": 1796883970781,
+    "throttle_up_ms": 1796883995780,
+    "first_sample_ms": 1796883968847,
+    "last_sample_ms": 1796883984001,
+    "duration_s": 15.154,
+    "frida": "17.28.0",
+    "python": "3.13.14",
+    "hook": "hook_p3563.js",
+    "kernel_va": "0xB53F80",
+    "entry_va": "0xB48960",
+    "kernel_sig_match": true,
+    "entry_sig_match": true,
+    "gf3044_sig_match": false,
+    "substep_ms": 2,
+    "snapshot_size": 4096,
+    "snapshot_every_calls": 50,
+    "session": "RDP session 2 (Microsoft Remote Display Adapter); game window 1602x927 at (2,0)",
+    "track": "城镇 高速公路",
+    "kart": "光明骑士 迅 (P3563 Set_Kart 1636; cotton6 absent from this client)",
+    "speed_mode": "标准速度 (S7)",
+    "game_mode": "计时赛 / 个人赛"
+  },
+  "trace": {
+    "raw_path_on_host": "C:\\Users\\iDiot\\gf3044-p3\\straight_town_snap2.jsonl",
+    "raw_size": 12957878,
+    "raw_sha256": "3df3bd09b4ce86b31bfda0a5e459622def9bdf1bc168b9417b8a344cf8685ea5",
+    "gzip_path": "experiments/gf3044-p3-telemetry/capture/straight_town.jsonl.gz",
+    "gzip_size": 949034,
+    "gzip_sha256": "ef62c712cd62197a131143fc01399862e28ce605a925793aa5cb237d883f7056",
+    "rows": 7738,
+    "snapshots": 154,
+    "sample_rate_hz": 510.5,
+    "snapshot_semantics": "this+0x0..0x1000 hex, every 50 kernel calls (100 ms)"
+  },
+  "validation": {
+    "v_fwd_vs_dot_vel_fwd_max_abs_error": 3.7e-06,
+    "speed_vs_norm_vel_max_abs_error": 3.5e-06,
+    "pos_integration_mean_abs_error_m": 0.00144,
+    "pos_integration_max_abs_error_m": 0.05623,
+    "v_lat_note": "+0xAE0 is a denormal in P3563 and is not lateral velocity; lateral velocity must be dot(vel, right) with right=+0xAC4"
+  },
+  "events": {
+    "max_speed_mps": 56.21321487426758,
+    "max_speed_kmh": 202.3675735473633,
+    "max_speed_ms": 1796883982655,
+    "max_speed_pos": [143.90203857421875, 810.1555786132812, 26.849802017211914],
+    "first_major_decel": {
+      "ms": 1796883982655,
+      "before_mps": 56.21321487426758,
+      "after_mps": 24.108715057373047,
+      "before_pos": [143.90203857421875, 810.1555786132812, 26.849802017211914],
+      "after_pos": [143.94676208496094, 810.173583984375, 26.849802017211914],
+      "interpretation": "wall contact at the first left bend; the run is a clean acceleration trace up to this sample"
+    },
+    "surface_counts": {
+      "0": 7738
+    },
+    "drift_input_samples": 0
+  },
+  "surface_rows_initial": {
+    "mode0": [120, 0, 0, 1, 0, 0, 1, 1, 1, 1, 1, 120, 0, 0, 1, 0, 0, 1, 1, 1, 1, 1],
+    "mode1": [340, -1, -1, 1, 0, 0, 1, 0.6000000238418579, 1, 1, 1, 120, 0, 0, 1, 0, 0, 1, 0.8500000238418579, 1, 1, 1],
+    "mode2": [180, 0, 0, 0.5, 0, 0, 1, 0.6000000238418579, 1, 1, 1, 120, -2, -2, 1, 0, 0, 1, 1, 1, 1, 1]
+  },
+  "field_notes": {
+    "pos": "+0x90 (3 f32, validated by integration)",
+    "vel": "+0xC0 (3 f32, validated by speed norm)",
+    "fwd": "+0xAD0 (3 f32, validated by v_fwd dot product)",
+    "right": "+0xAC4 (3 f32)",
+    "up": "+0xAB8 (3 f32)",
+    "v_fwd": "+0xADC",
+    "speed": "+0xAF0",
+    "yaw_rate": "+0xD4",
+    "steer_raw": "+0xAA0",
+    "steer_rad": "+0xAA4",
+    "surface": "+0x1D0",
+    "drift_input": "+0xAF4",
+    "trigger_window": "+0xB08",
+    "linger": "+0xAF8",
+    "trigger_timer": "+0xB0C",
+    "surface_linger": "+0x65C",
+    "flags": "+0x6E4/+0x6E5/+0x6E6",
+    "weight": "+0x9F0 = 980.0",
+    "max_steer_deg": "+0x718 = 10.0",
+    "steer_constraint": "+0x71C = 25.462",
+    "drift_lean_factor": "+0x758 = 0.06",
+    "steer_lean_factor": "+0x75C = 0.01",
+    "front_grip": "+0x778 = 5.0",
+    "rear_grip": "+0x77C = 5.0",
+    "property_handles_not_floats": "+0x728, +0x734, +0x740 are resolved by getter 0x7136F0; direct f32 reads return handles/denormals",
+    "mass_warning": "+0x660 is not a usable f32 mass in P3563; use weight +0x9F0 for force equations"
+  },
+  "caveats": [
+    "P3563 is a behavioral proxy for GF3044, not a GF3044 oracle. GF3044 runtime is still blocked by the login captcha.",
+    "P3563 has no cotton6; this run uses 光明骑士 迅 (Set_Kart 1636).",
+    "The clean acceleration segment ends at the first wall contact (~14.9 s after F5, 202.4 km/h).",
+    "A scalar-only first run exists on the host but is superseded because its snapshot string was [object ArrayBuffer] before the Frida 17 hex fix."
+  ]
+}

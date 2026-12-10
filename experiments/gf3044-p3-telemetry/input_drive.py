@@ -28,7 +28,7 @@ u.GetForegroundWindow.restype = W.HWND
 
 KEYS = {
     "up": 0x26, "left": 0x25, "right": 0x27, "shift": 0x10,
-    "enter": 0x0D, "esc": 0x1B, "r": 0x52, "ctrl": 0x11,
+    "enter": 0x0D, "esc": 0x1B, "r": 0x52, "ctrl": 0x11, "f5": 0x74,
 }
 
 

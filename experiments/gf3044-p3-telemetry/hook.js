@@ -55,6 +55,12 @@ function hexAt(addr, off, n) {
   return addr.add(off).readByteArray(n).toString("hex");
 }
 
+function bufToHex(buf) {
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 function findModule() {
   let mod = Process.getModuleByName("KartRider.exe");
   if (mod) return mod;
@@ -116,7 +122,7 @@ function capture(kind, thisPtr, dtPtr) {
   };
   readScalars(thisPtr, out);
   if (snapEvery > 0 && kind === "lat" && seq % snapEvery === 0) {
-    out.snap = thisPtr.readByteArray(0x1000).toString("hex");
+    out.snap = bufToHex(thisPtr.readByteArray(0x1000));
   }
   send(out);
 }
