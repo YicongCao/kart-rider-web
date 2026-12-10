@@ -128,17 +128,33 @@
           "path": ["rootRelement", "Scene Root", "Dummy260", "Plane2238047@s0"],
           "materialTexture": "transparency",
           "materialAlphaMode": "MASK",
+          "propertyId": 501,
+          "roadAttributes": [
+            {"name": "movable", "value": "true"},
+            {"name": "surface", "value": "BS3.0"}
+          ],
           "triangleFirst": [60, 63],
           "height": 69.623,
           "xRange": [438.38, 448.04],
           "textureFile": "33afa1a5493b3f326944a9dc3e44199449c91777ba06a684e9dc5e7c5b9c40c0.png",
           "textureAlphaZeroPixels": "1024/1024",
           "samples": "66/66 alpha=0 for each of the two triangles",
-          "conclusion": "fully transparent MASK surface; right edge x=448.04 does not cover route center x=449.27; conservative skip"
+          "conclusion": "movable, fully transparent BS3.0 trigger plate; right edge x=448.04 does not cover route center x=449.27; conservative skip"
         },
         "otherSurfaces": [
-          {"mesh": 41, "texture": "bk_road_block_soil01", "road": [], "note": "starts near x=463.9"},
-          {"mesh": 0, "texture": "bk_witch_ss", "path": "ox1734", "road": [], "note": "rendered visual surface, no authored road"}
+          {"mesh": 41, "texture": "bk_road_block_soil01", "road": [], "note": "triangles near z=-850 are at x≈578–722; no authored road"},
+          {
+            "mesh": 0,
+            "texture": "bk_witch_ss",
+            "path": ["rootRelement", "Scene Root", "ox1734", "ox1734_Geom"],
+            "sourceRange": {"firstIndex": 0, "indexCount": 528},
+            "triangleFirst": [38, 39],
+            "xRange": [435.15, 449.44],
+            "height": 69.57,
+            "propertyId": null,
+            "road": [],
+            "note": "visible bridge surface under the fall point, but no authored road marker; visual mesh is not collision evidence"
+          }
         ]
       }
     }
