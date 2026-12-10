@@ -1,0 +1,17 @@
+{
+  "factory_I02":{
+    "28":[{"first":6,"count":6,"surface":"slip","mode":2,"node":464,"source":"road.surface=slip"},{"first":12,"count":63,"surface":"slip","mode":2,"node":1105,"source":"road.surface=slip"},{"first":75,"count":12,"surface":"slip","mode":2,"node":1338,"source":"road.surface=slip"}],
+    "91":[{"first":0,"count":12,"surface":"slip","mode":2,"node":1113,"source":"road.surface=slip"}]
+  },
+  "factory_I07":{
+    "24":[{"first":0,"count":24,"surface":"slip","mode":2,"node":335,"source":"road.surface=slip"},{"first":24,"count":6,"surface":"slip","mode":2,"node":834,"source":"road.surface=slip"}]
+  },
+  "factory_R01":{
+    "29":[{"first":0,"count":87,"surface":"slip","mode":2,"node":834,"source":"road.surface=slip"}]
+  },
+  "beach_R03":{
+    "131":[{"first":0,"count":18,"surface":"bcharge","node":2066,"source":"road.surface=bcharge"},{"first":18,"count":42,"surface":"bcharge","node":2070,"source":"road.surface=bcharge"},{"first":60,"count":36,"surface":"bcharge","node":2293,"source":"road.surface=bcharge"}],
+    "132":[{"first":0,"count":12,"surface":"bcharge","node":2068,"source":"road.surface=bcharge"},{"first":12,"count":12,"surface":"bcharge","node":2072,"source":"road.surface=bcharge"},{"first":24,"count":12,"surface":"bcharge","node":2295,"source":"road.surface=bcharge"}],
+    "144":[{"first":6,"count":18,"surface":"bcharget","node":2243,"source":"road.surface=bcharget"}]
+  }
+}

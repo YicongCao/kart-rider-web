@@ -13,6 +13,10 @@ export interface Gf3044SurfaceSampleStats {
   total: number;
   /** Samples that supplied an explicit 0/1/2 native surface mode. */
   explicitByMode: [number, number, number];
+  /** Explicit modes selected by the four wheel contact probes. */
+  explicitFromWheelContact: number;
+  /** Explicit modes supplied directly by a synthetic/track-level sampler. */
+  explicitFromSampler: number;
   /** Samples without `surfaceMode` (production track-table sampler). */
   missingMode: number;
   /** Samples with a non-0/1/2 `surfaceMode` value. */
@@ -63,6 +67,8 @@ function emptyStats(): Gf3044WasmStats {
     surfaceSamples: {
       total: 0,
       explicitByMode: [0, 0, 0],
+      explicitFromWheelContact: 0,
+      explicitFromSampler: 0,
       missingMode: 0,
       invalidMode: 0,
     },
@@ -133,10 +139,15 @@ export function getGf3044WasmStats(): Gf3044WasmStats {
   };
 }
 
-export function recordSurfaceSample(mode: number | undefined): void {
+export function recordSurfaceSample(
+  mode: number | undefined,
+  source?: "wheel-contact" | "sampler",
+): void {
   stats.surfaceSamples.total++;
   if (validMode(mode)) {
     stats.surfaceSamples.explicitByMode[mode]++;
+    if (source === "wheel-contact") stats.surfaceSamples.explicitFromWheelContact++;
+    else if (source === "sampler") stats.surfaceSamples.explicitFromSampler++;
   } else if (mode === undefined) {
     stats.surfaceSamples.missingMode++;
   } else {

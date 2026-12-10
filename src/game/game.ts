@@ -613,6 +613,8 @@ export class Game {
       sweepGround: collision.sweepGround.bind(collision),
       wallContactAt: collision.queryWall.bind(collision),
       groundHeightAt: (x, z, _progress, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
+      groundContactAt: (x, z, _progress, height, ceiling) =>
+        collision.groundContact(x, height, z, ceiling),
       surfaceAt,
     });
     this.vehicle.prepareGf3044Wasm();
@@ -1306,6 +1308,13 @@ export class Game {
       setSpeedChannel: (channelId: string) => this.setSpeedChannel(channelId),
       speedChannels: () => [...SPEED_CHANNEL_IDS],
       gf3044WasmStats: () => getGf3044WasmStats(),
+      surfaceTrace: () => this.vehicle?.getSurfaceTrace() ?? [],
+      setSurfaceTrace: (enabled: boolean) => {
+        this.vehicle?.setSurfaceTrace(enabled);
+      },
+      clearSurfaceTrace: () => {
+        this.vehicle?.clearSurfaceTrace();
+      },
       quit: () => this.quitToMenu(),
       tracks: () => this.tracks.map((track) => track.id),
       karts: () => this.karts.map((kart) => kart.id),

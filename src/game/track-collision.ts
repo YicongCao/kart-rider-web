@@ -2,6 +2,7 @@ import { Box3, Mesh, Triangle, Vector3 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import roadRanges from "./road-mesh-ranges.json" with { type: "json" };
 import sourceRanges from "./collision-mesh-ranges.json" with { type: "json" };
+import authoredSurfaceModes from "./surface-mesh-ranges.json" with { type: "json" };
 
 export interface TrackWallContact {
   normalX: number;
@@ -17,6 +18,12 @@ interface Face {
   lastQuery: number;
   xzTolerance: number;
   overlay: boolean;
+  mesh: number;
+  firstIndex: number;
+  triangleOrdinal: number;
+  faceKey: string;
+  surface?: string;
+  surfaceMode?: 0 | 1 | 2;
 }
 
 interface Cell {
@@ -45,6 +52,18 @@ interface SourceRange {
 export type CourseCollisionRanges = Record<string, SourceRange[]>;
 const authored = sourceRanges as Record<string, CourseCollisionRanges>;
 
+export interface SurfaceModeRange {
+  first: number;
+  count: number;
+  surface: string;
+  /** Only present when the authored label has evidence for a native mode. */
+  mode?: 0 | 1 | 2;
+  source?: string;
+  node?: number;
+}
+
+export type TrackSurfaceModeRanges = Record<string, Record<string, SurfaceModeRange[]>>;
+
 function embeddedRanges(gltf: GLTF, trackId: string): CourseCollisionRanges | undefined {
   const extras = gltf.parser.json.extras as { gf3044Collision?: unknown } | undefined;
   if (!extras || typeof extras !== "object" || !Object.hasOwn(extras, "gf3044Collision")) return;
@@ -53,6 +72,52 @@ function embeddedRanges(gltf: GLTF, trackId: string): CourseCollisionRanges | un
     throw new Error(`Invalid collision supplement ${trackId}`);
   }
   return ranges as CourseCollisionRanges;
+}
+
+function embeddedSurfaceModes(gltf: GLTF, trackId: string): Record<string, SurfaceModeRange[]> | undefined {
+  const extras = gltf.parser.json.extras as { gf3044SurfaceModes?: unknown } | undefined;
+  if (!extras || typeof extras !== "object" || !Object.hasOwn(extras, "gf3044SurfaceModes")) return;
+  const raw = extras.gf3044SurfaceModes;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    throw new Error(`Invalid surface supplement ${trackId}`);
+  }
+  if (Object.hasOwn(raw, trackId)) {
+    const nested = (raw as Record<string, unknown>)[trackId];
+    if (!nested || typeof nested !== "object" || Array.isArray(nested)) {
+      throw new Error(`Invalid surface supplement ${trackId}`);
+    }
+    return nested as Record<string, SurfaceModeRange[]>;
+  }
+  return raw as Record<string, SurfaceModeRange[]>;
+}
+
+function validateSurfaceRanges(
+  rows: SurfaceModeRange[],
+  count: number,
+  location: string,
+): void {
+  let end = 0;
+  for (const row of rows) {
+    if (!row || typeof row !== "object" || Array.isArray(row)) {
+      throw new Error(`Invalid surface range ${location}`);
+    }
+    const { first, mode, surface } = row;
+    if (
+      !Number.isSafeInteger(first) ||
+      !Number.isSafeInteger(row.count) ||
+      first < end ||
+      first % 3 !== 0 ||
+      row.count <= 0 ||
+      row.count % 3 !== 0 ||
+      first + row.count > count ||
+      typeof surface !== "string" ||
+      !surface ||
+      (mode !== undefined && mode !== 0 && mode !== 1 && mode !== 2)
+    ) {
+      throw new Error(`Invalid surface range ${location}/${first}`);
+    }
+    end = first + row.count;
+  }
 }
 
 const floatBits = new DataView(new ArrayBuffer(8));
@@ -136,6 +201,32 @@ export interface GroundHit {
   slopeZ: number;
 }
 
+export interface GroundContactSelection {
+  /** Face order within the queried collision cell. */
+  cellOrder: number;
+  /** Number of faces whose triangle contained the XZ query. */
+  considered: number;
+  candidates?: {
+    faceKey: string;
+    surface?: string;
+    surfaceMode?: 0 | 1 | 2;
+    height: number;
+    delta: number;
+    selected: boolean;
+  }[];
+}
+
+/** A ground hit plus the authored face identity used by the contact sampler. */
+export interface GroundContact extends GroundHit {
+  mesh: number;
+  firstIndex: number;
+  triangleOrdinal: number;
+  faceKey: string;
+  surface?: string;
+  surfaceMode?: 0 | 1 | 2;
+  selection: GroundContactSelection;
+}
+
 export class TrackCollision {
   private readonly columns = new Map<number, Map<number, Cell>>();
   private readonly localTriangle = new Triangle();
@@ -146,6 +237,9 @@ export class TrackCollision {
   constructor(gltf: GLTF, trackId: string,
     supplement = Object.hasOwn(authored, trackId) ? authored[trackId] : undefined) {
     const rangesByMesh = Object.hasOwn(tracks, trackId) ? tracks[trackId] : undefined;
+    const surfaceRangesByMesh = Object.hasOwn(authoredSurfaceModes, trackId)
+      ? (authoredSurfaceModes as TrackSurfaceModeRanges)[trackId]
+      : embeddedSurfaceModes(gltf, trackId);
     const additions = rangesByMesh ? undefined : supplement ?? embeddedRanges(gltf, trackId);
     // A reset-only or scenery-only sidecar cannot supply the course road deck.
     if (!rangesByMesh && !gltf.parser.json.meshes.some((m: { extras?: { roadRanges?: number[][] } }) => m.extras?.roadRanges?.length)) {
@@ -170,6 +264,10 @@ export class TrackCollision {
       if (additions && Object.hasOwn(additions, meshId) && (!Array.isArray(rows) || !rows.length)) {
         throw new Error(`Invalid collision rows ${trackId}/${meshId}`);
       }
+      const surfaceRows = surfaceRangesByMesh?.[meshId];
+      if (surfaceRows !== undefined && !Array.isArray(surfaceRows)) {
+        throw new Error(`Invalid surface rows ${trackId}/${meshId}`);
+      }
       const sources = rows ?? [];
       if (!ranges.length && !extraGround && !sources.length) return;
       const positions = mesh.geometry.getAttribute("position");
@@ -178,6 +276,9 @@ export class TrackCollision {
         .fromBufferAttribute(positions, indices ? indices.getX(i) : i)
         .applyMatrix4(mesh.matrixWorld);
       const count = indices?.count ?? positions.count;
+      if (surfaceRows) {
+        validateSurfaceRanges(surfaceRows, count, `${trackId}/${meshId}`);
+      }
       if (sources.length) {
         const primitives = gltf.parser.json.meshes[meshId].primitives;
         if (primitives.length !== 1) {
@@ -198,18 +299,37 @@ export class TrackCollision {
         unmatched.delete(String(meshId));
       }
       let rangeIndex = 0, sourceIndex = 0;
+      let surfaceIndex = 0;
+      const surfaceAt = (firstIndex: number) => {
+        while (
+          surfaceIndex < (surfaceRows?.length ?? 0) &&
+          firstIndex >= surfaceRows![surfaceIndex].first + surfaceRows![surfaceIndex].count
+        ) {
+          surfaceIndex++;
+        }
+        const range = surfaceRows?.[surfaceIndex];
+        return range && firstIndex >= range.first ? range : undefined;
+      };
       for (let i = 0; i < count; i += 3) {
         const range = ranges[rangeIndex];
         const fromRoadMesh = range && i >= range[0];
         const source = sources[sourceIndex];
         const kind = source && i >= source.first ? source.kind : undefined;
+        const authoredSurface = surfaceAt(i);
+        const metadata = {
+          mesh: meshId,
+          firstIndex: i,
+          triangleOrdinal: i / 3,
+          surface: authoredSurface?.surface,
+          surfaceMode: authoredSurface?.mode,
+        };
         if (kind === "reset") {
           resetFaces.push(new Triangle(vertex(i), vertex(i + 1), vertex(i + 2)));
         } else if (kind || fromRoadMesh || extraGround) {
           const a = vertex(i), b = vertex(i + 1), c = vertex(i + 2);
           if (kind && source.clips) {
             const ab = b.sub(a), ac = c.sub(a);
-            for (const polygon of source.clips) {
+            for (const [clipIndex, polygon] of source.clips.entries()) {
               const corner = (j: number) => a.clone().addScaledVector(ab, polygon[j])
                 .addScaledVector(ac, polygon[j + 1]);
               const first = corner(0);
@@ -217,14 +337,26 @@ export class TrackCollision {
               for (let j = 4; j < polygon.length; j += 2) {
                 const next = corner(j);
                 // An absolute edge tolerance can cover an entire narrow alpha gap.
-                if (!this.addFace(new Triangle(first, previous, next), kind, 0, Boolean(source.overlay))) {
+                if (!this.addFace(
+                  new Triangle(first, previous, next),
+                  kind,
+                  0,
+                  Boolean(source.overlay),
+                  { ...metadata, clip: clipIndex },
+                )) {
                   throw new Error(`Unqueryable collision clip ${trackId}/${meshId}/${i}`);
                 }
                 previous = next;
               }
             }
           } else {
-            this.addFace(new Triangle(a, b, c), kind ?? (fromRoadMesh ? "auto" : "ground"));
+            this.addFace(
+              new Triangle(a, b, c),
+              kind ?? (fromRoadMesh ? "auto" : "ground"),
+              1e-7,
+              false,
+              metadata,
+            );
           }
         }
         if (range && i + 3 >= range[0] + range[1]) rangeIndex++;
@@ -232,6 +364,14 @@ export class TrackCollision {
       }
     });
     for (const key of unmatched) throw new Error(`Unmatched collision mesh ${trackId}/${key}`);
+    if (surfaceRangesByMesh) {
+      const meshCount = gltf.parser.json.meshes.length;
+      for (const key of Object.keys(surfaceRangesByMesh)) {
+        if (!Number.isSafeInteger(Number(key)) || Number(key) < 0 || Number(key) >= meshCount) {
+          throw new Error(`Unmatched surface mesh ${trackId}/${key}`);
+        }
+      }
+    }
     // Resolve after traversal so exclusions work in either mesh order. Only
     // existing drivable cells need the mask (some reset planes span an entire map).
     for (const tri of resetFaces) {
@@ -250,16 +390,38 @@ export class TrackCollision {
     }
   }
 
-  private addFace(triangle: Triangle, kind: "auto" | "wall" | "ground", xzTolerance = 1e-7, overlay = false) {
+  private addFace(
+    triangle: Triangle,
+    kind: "auto" | "wall" | "ground",
+    xzTolerance = 1e-7,
+    overlay = false,
+    metadata: {
+      mesh: number;
+      firstIndex: number;
+      triangleOrdinal: number;
+      surface?: string;
+      surfaceMode?: 0 | 1 | 2;
+      clip?: number;
+    },
+  ) {
     const { a, b, c } = triangle;
     const normal = triangle.getNormal(new Vector3());
     const isGround = Math.abs(normal.y) >= FLOOR_NORMAL_Y;
     const lengthSq = normal.lengthSq();
     if (!Number.isFinite(lengthSq) || lengthSq < 0.5 || (kind !== "auto" && (kind === "ground") !== isGround)) return false;
+    const faceKey = metadata.clip === undefined
+      ? `${metadata.mesh}:${metadata.firstIndex}`
+      : `${metadata.mesh}:${metadata.firstIndex}#${metadata.clip}`;
     const face: Face = {
       triangle, normal, xzTolerance, overlay, lastQuery: 0,
       minY: Math.min(a.y, b.y, c.y),
       maxY: Math.max(a.y, b.y, c.y),
+      mesh: metadata.mesh,
+      firstIndex: metadata.firstIndex,
+      triangleOrdinal: metadata.triangleOrdinal,
+      faceKey,
+      surface: metadata.surface,
+      surfaceMode: metadata.surfaceMode,
     };
     if (overlay) this.hasOverlay = true;
     const group = isGround ? "ground" : "walls";
@@ -286,41 +448,106 @@ export class TrackCollision {
     return cell.resets.some(({ a, b, c }) => containsXZ(a, b, c, x, z) && onPlane(a) && onPlane(b) && onPlane(c));
   }
 
-  /** Select the deck closest to the kart's current height at crossings. */
-  groundHeight(x: number, y: number, z: number, ceiling = Infinity): number | null {
+  /**
+   * Select the deck closest to the kart's current height at crossings.
+   *
+   * `detail` is opt-in so ordinary suspension probes do not allocate a
+   * candidate list on every 2 ms substep. The selected face identity is
+   * always present; only the rejected-candidate trace is optional.
+   */
+  groundContact(
+    x: number,
+    y: number,
+    z: number,
+    ceiling = Infinity,
+    detail = false,
+  ): GroundContact | null {
     const cell = this.columns.get(cellAt(x))?.get(cellAt(z));
     if (!cell) return null;
     let height: number | null = null;
+    let hitFace: Face | null = null;
+    let hitOrder = -1;
     let nearest = 4;
     // When an authored ramp or overlay deck rises directly above a flat terrace
     // within the step-up ceiling, wheels must climb the top surface rather than
     // staying pinned to the flat deck underneath it.
     let overlay: number | null = null;
+    let overlayFace: Face | null = null;
     const overlayCeiling = this.hasOverlay && Number.isFinite(ceiling) ? Math.min(ceiling, y + 0.65) : -Infinity;
-    for (const face of cell.ground) {
+    let considered = 0;
+    let candidates: NonNullable<GroundContactSelection["candidates"]> | undefined;
+    for (const [order, face] of cell.ground.entries()) {
       const { triangle: { a, b, c }, normal, minY, maxY } = face;
       const topLimit = face.overlay ? Math.min(Math.max(y + nearest, overlayCeiling), ceiling) : Math.min(y + nearest, ceiling);
       if (minY > topLimit || maxY < y - nearest) continue;
       if (!containsXZ(a, b, c, x, z, face.xzTolerance)) continue;
       const surfaceY = planeHeight(a, normal, x, z);
       if (surfaceY > ceiling) continue;
+      considered++;
       const delta = Math.abs(surfaceY - y);
       const isOverlayHit = face.overlay && surfaceY >= y - 0.02 && surfaceY <= overlayCeiling;
-      if (delta >= nearest && !isOverlayHit) continue;
       if (this.resetAt(cell, face, x, z)) continue;
+      if (delta >= nearest && !isOverlayHit) continue;
       if (isOverlayHit && (overlay === null || surfaceY > overlay)) {
         overlay = surfaceY;
+        overlayFace = face;
       }
       if (delta < nearest) {
         height = surfaceY;
+        hitFace = face;
+        hitOrder = order;
         nearest = delta;
       }
+      if (detail) {
+        candidates ??= [];
+        candidates.push({
+          faceKey: face.faceKey,
+          surface: face.surface,
+          surfaceMode: face.surfaceMode,
+          height: surfaceY,
+          delta,
+          selected: false,
+        });
+      }
     }
-    return overlay ?? height;
+    const selectedHeight = overlay ?? height;
+    const selectedFace = overlay !== null ? overlayFace : hitFace;
+    if (selectedHeight === null || !selectedFace) return null;
+    if (detail) {
+      const candidate = candidates?.find(
+        (entry) =>
+          entry.faceKey === selectedFace.faceKey &&
+          Math.abs(entry.height - selectedHeight) < 1e-9,
+      );
+      if (candidate) candidate.selected = true;
+    }
+    return {
+      x,
+      y: selectedHeight,
+      z,
+      slopeX: -selectedFace.normal.x / selectedFace.normal.y,
+      slopeZ: -selectedFace.normal.z / selectedFace.normal.y,
+      mesh: selectedFace.mesh,
+      firstIndex: selectedFace.firstIndex,
+      triangleOrdinal: selectedFace.triangleOrdinal,
+      faceKey: selectedFace.faceKey,
+      surface: selectedFace.surface,
+      surfaceMode: selectedFace.surfaceMode,
+      selection: {
+        cellOrder: overlay !== null ? -1 : hitOrder,
+        considered,
+        ...(detail ? { candidates } : {}),
+      },
+    };
+  }
+
+  /** Select the deck closest to the kart's current height at crossings. */
+  groundHeight(x: number, y: number, z: number, ceiling = Infinity): number | null {
+    return this.groundContact(x, y, z, ceiling)?.y ?? null;
   }
 
   /** First drivable triangle crossed from its top side during one physics step. */
-  sweepGround(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): GroundHit | null {
+  sweepGround(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): GroundContact | null {
     const id = ++this.queryId;
     let earliest = Infinity;
     let hitFace: Face | null = null;
@@ -355,6 +582,13 @@ export class TrackCollision {
       z: z0 + (z1 - z0) * earliest,
       slopeX: -hitFace.normal.x / hitFace.normal.y,
       slopeZ: -hitFace.normal.z / hitFace.normal.y,
+      mesh: hitFace.mesh,
+      firstIndex: hitFace.firstIndex,
+      triangleOrdinal: hitFace.triangleOrdinal,
+      faceKey: hitFace.faceKey,
+      surface: hitFace.surface,
+      surfaceMode: hitFace.surfaceMode,
+      selection: { cellOrder: -1, considered: 1 },
     };
   }
 

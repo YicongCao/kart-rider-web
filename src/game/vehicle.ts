@@ -11,7 +11,11 @@
  * which is the same convention.
  */
 
-import type { TrackCollision, TrackWallContact } from "./track-collision";
+import type {
+  GroundContact,
+  TrackCollision,
+  TrackWallContact,
+} from "./track-collision";
 import { KartSuspension, WHEEL_OFFSETS } from "./suspension";
 import {
   computeOriginalSupportForces,
@@ -58,6 +62,11 @@ import {
   type Gf3044KernelLateralResult,
 } from "./gf3044-wasm-kernel";
 import {
+  GF3044_SURFACE_RECORDS,
+  type Gf3044SurfaceRecords,
+  type Gf3044SurfaceRow,
+} from "./gf3044-surface-records";
+import {
   getSharedGf3044Drivetrain,
   stepGf3044Drivetrain,
   type Gf3044DrivetrainModule,
@@ -75,6 +84,14 @@ import {
   recordLateralUnsupported,
   recordSurfaceSample,
 } from "./gf3044-wasm-stats";
+import {
+  contactTrace,
+  MAX_SURFACE_TRACE_ENTRIES,
+  type SurfaceStepTrace,
+  type SurfaceWasmTrace,
+  type WheelContactName,
+  type WheelGroundContact,
+} from "./surface-contact-trace";
 
 export const FIXED_STEP_SECONDS = 0.002;
 /** Planar speed below which post-finish coasting comes to a full park (m/s). */
@@ -90,6 +107,9 @@ let gf3044LateralInstallAttemptAt = -Infinity;
 let gf3044DrivetrainInstallAttemptAt = -Infinity;
 let gf3044GaugeInstallAttemptAt = -Infinity;
 const GF3044_WASM_INSTALL_RETRY_MS = 2000;
+const WHEEL_NAMES = ["FR", "FL", "RR", "RL"] as const satisfies readonly WheelContactName[];
+const SURFACE_MODE_ROW_SOURCE =
+  "GF3044_SURFACE_RECORDS.rows[mode] (static 0xA36890/constructor + documented P3563 proxy)";
 
 export type DriftPhase = "none" | "trigger" | "active" | "decay";
 export type BoostKind = "none" | "start" | "drift" | "nitro";
@@ -165,6 +185,11 @@ export interface VehicleState {
   boostElapsed: number;
   /** Simulation time in seconds. */
   time: number;
+  /** Resolved native A39040 mode for the last substep. */
+  surfaceMode?: 0 | 1 | 2;
+  surfaceModeSource?: "wheel-contact" | "sampler" | "default";
+  /** Four actual suspension contact probes, in FR/FL/RR/RL order. */
+  wheelContacts?: WheelGroundContact[];
 }
 
 /**
@@ -527,6 +552,14 @@ export interface VehicleOptions {
   groundHeightAt?: ((
     x: number, z: number, progress: number, previousHeight: number, ceiling: number,
   ) => number | null) | null;
+  /**
+   * Face-aware variant of `groundHeightAt`. When supplied, the vehicle probes
+   * the same four suspension points for authored contact modes at the start
+   * of each substep. The height query itself remains `groundHeightAt`.
+   */
+  groundContactAt?: ((
+    x: number, z: number, progress: number, previousHeight: number, ceiling: number,
+  ) => GroundContact | null) | null;
   /** Top-side road intersection along an airborne physics step. */
   sweepGround?: TrackCollision["sweepGround"];
   /** Deepest overlapping track wall, sampled at the kart's footprint centre. */
@@ -537,6 +570,10 @@ export interface VehicleOptions {
   roadHalfWidth?: number | RoadHalfWidthSampler | null;
   /** Follow route height when running without a ground probe. Default true. */
   followRouteHeight?: boolean;
+  /** Test-only replacement for the P3-A surface record rows. */
+  gf3044SurfaceRecords?: Gf3044SurfaceRecords;
+  /** Start recording the per-substep wheel-contact trace. Default false. */
+  surfaceTrace?: boolean;
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {
@@ -607,6 +644,18 @@ export class KartVehicle {
   private routeValue: RouteSampler | null;
   private surfaceSampler: SurfaceSampler | null;
   private readonly probeGround: ((x: number, z: number, height: number, ceiling: number) => number | null) | null;
+  private readonly probeGroundContact:
+    ((x: number, z: number, height: number, ceiling: number) => GroundContact | null) | null;
+  private readonly surfaceRecords: Gf3044SurfaceRecords;
+  private wheelContacts: WheelGroundContact[] = [];
+  private surfaceModeValue: 0 | 1 | 2 = 0;
+  private surfaceModeSource: "wheel-contact" | "sampler" | "default" = "default";
+  private surfaceLabelValue: string | undefined;
+  private selectedWheelValue: 0 | 1 | 2 | 3 | null = null;
+  private selectedFaceKey: string | undefined;
+  private surfaceTraceEnabled: boolean;
+  private surfaceTraceEntries: SurfaceStepTrace[] = [];
+  private substepIndex = 0;
   private readonly sweepGround: VehicleOptions["sweepGround"];
   private readonly suspension: KartSuspension | null;
   private readonly wallContactAt: NonNullable<VehicleOptions["wallContactAt"]> | null;
@@ -668,6 +717,12 @@ export class KartVehicle {
     this.probeGround = groundHeightAt
       ? (x, z, height, ceiling) => groundHeightAt(x, z, this.routeProgress, height, ceiling)
       : null;
+    const groundContactAt = options.groundContactAt;
+    this.probeGroundContact = groundContactAt
+      ? (x, z, height, ceiling) => groundContactAt(x, z, this.routeProgress, height, ceiling)
+      : null;
+    this.surfaceRecords = options.gf3044SurfaceRecords ?? GF3044_SURFACE_RECORDS;
+    this.surfaceTraceEnabled = options.surfaceTrace ?? false;
     this.sweepGround = options.sweepGround;
     this.suspension = this.probeGround ? new KartSuspension() : null;
     this.wallContactAt = options.wallContactAt ?? null;
@@ -782,6 +837,9 @@ export class KartVehicle {
       boostRemaining: this.boostRemainingValue,
       boostElapsed: this.boostKind === "none" ? 0 : this.elapsedSeconds - this.boostStartedAt,
       time: this.elapsedSeconds,
+      surfaceMode: this.surfaceModeValue,
+      surfaceModeSource: this.surfaceModeSource,
+      wheelContacts: this.wheelContacts,
     };
   }
 
@@ -855,6 +913,19 @@ export class KartVehicle {
 
   setSurfaceSampler(surfaceAt: SurfaceSampler | null): void {
     this.surfaceSampler = surfaceAt;
+  }
+
+  /** Enable or disable the bounded per-substep surface trace. */
+  setSurfaceTrace(enabled: boolean): void {
+    this.surfaceTraceEnabled = enabled;
+  }
+
+  clearSurfaceTrace(): void {
+    this.surfaceTraceEntries = [];
+  }
+
+  getSurfaceTrace(): readonly SurfaceStepTrace[] {
+    return this.surfaceTraceEntries;
   }
 
   /**
@@ -1017,7 +1088,7 @@ export class KartVehicle {
       this.ensureGf3044KernelInstall();
       return null;
     }
-    this.gf3044Kernel ??= new Gf3044VehicleKernel(shared);
+    this.gf3044Kernel ??= new Gf3044VehicleKernel(shared, this.surfaceRecords);
     return this.gf3044Kernel;
   }
 
@@ -1117,6 +1188,13 @@ export class KartVehicle {
   private substep(input: VehicleInput, finishCoast = false): void {
     const partialStep = FIXED_STEP_SECONDS;
     this.syncBodyVelocity();
+    const traceIndex = this.substepIndex++;
+    const speedBefore = this.planarSpeedValue;
+    const forwardBefore = this.forwardSpeed;
+    const lateralBefore = this.lateralVelocity;
+    const axes = bodyAxes(this.orientation);
+    const normal = this.suspension?.groundNormal(this.yawValue) ?? WORLD_UP;
+    this.wheelContacts = this.sampleWheelContacts(axes, normal);
     const throttle = finishCoast ? 0 : clamp(finiteOr(input.throttle, 0), 0, 1);
     const brake = finishCoast ? 0 : clamp(finiteOr(input.brake, 0), 0, 1);
     const steerTarget = clamp(finiteOr(input.steer, 0), -1, 1);
@@ -1132,16 +1210,10 @@ export class KartVehicle {
 
     const surface =
       this.surfaceSampler?.(this.x, this.z, this.routeProgress) ?? {};
-    recordSurfaceSample(surface.surfaceMode);
-    /* No shipped surface sampler maps track/material labels to a native
-       A39040 mode yet. Keep the native-mode fallback at 0 unless the contact
-       data supplies an explicit 0/1/2 value. */
-    const surfaceMode =
-      surface.surfaceMode === 0 ||
-      surface.surfaceMode === 1 ||
-      surface.surfaceMode === 2
-        ? surface.surfaceMode
-        : 0;
+    this.resolveWheelSurface(surface);
+    /* The four suspension contacts select the mode when the authored source
+       supplied one. Legacy tracks without face data keep the mode-0 fallback. */
+    const surfaceMode = this.surfaceModeValue;
     const gripMultiplier = grounded ? Math.max(0, finiteOr(surface.grip, 1)) : 0;
     const dragMultiplier = Math.max(0, finiteOr(surface.drag, 1));
     const accelerationMultiplier = Math.max(
@@ -1223,9 +1295,18 @@ export class KartVehicle {
     const surfaceSupported =
       wasmKernel?.supportsSurface(surfaceMode) ?? false;
     const useWasmKernel = wasmKernel !== null && grounded && surfaceSupported;
+    const wasmTrace: SurfaceWasmTrace = {
+      enabled: spec.gf3044WasmKernel === true,
+      requested: spec.gf3044WasmKernel === true && grounded,
+      supported: surfaceSupported,
+      executed: false,
+      fallbackReason: null,
+    };
     if (spec.gf3044WasmKernel === true && grounded && !wasmKernel) {
+      wasmTrace.fallbackReason = "module-unavailable";
       recordLateralUnavailable();
     } else if (wasmKernel && grounded && !surfaceSupported) {
+      wasmTrace.fallbackReason = `surface-${surfaceMode}-row-incomplete`;
       recordLateralRequest(surfaceMode);
       recordLateralUnsupported(surfaceMode);
     }
@@ -1334,10 +1415,12 @@ export class KartVehicle {
         drift: this.driftState,
       });
       if (kernelStep) {
+        wasmTrace.executed = true;
         Object.assign(this.driftState, kernelStep.drift);
         this.armGf3044MiniBoost(wasActiveOrSlipping);
         lateral = kernelStep.lateral;
       } else {
+        wasmTrace.fallbackReason ??= "kernel-status-fallback";
         lateral = this.tsLateralResponse(
           spec, gf3044RoadForces, assistDriftExit, worldSpeed,
           steerTarget, throttle, lateralMode,
@@ -1367,8 +1450,6 @@ export class KartVehicle {
       : spec.forwardAccel;
     const driveContact = boostActive ? 1 : (gf3044RoadForces ? Number(grounded) : rearContact);
     let bodyForwardForce = 0;
-    const axes = bodyAxes(this.orientation);
-    const normal = this.suspension?.groundNormal(this.yawValue) ?? WORLD_UP;
     // Ordinary traction follows the road tangent recovered at B53610.
     const traction = crossVec3(axes.right, normal);
     // P2 wiring: the A387C0 WASM drivetrain replaces the TS drive / brake /
@@ -1624,6 +1705,37 @@ export class KartVehicle {
       this.supportSpeed = 0;
     }
     this.syncBodyVelocity();
+    if (this.surfaceTraceEnabled) {
+      const record: Gf3044SurfaceRow = { ...this.surfaceRecords.rows[surfaceMode] };
+      const speedAfter = this.planarSpeedValue;
+      this.surfaceTraceEntries.push({
+        index: this.surfaceTraceEntries.length,
+        time: this.elapsedSeconds,
+        substep: traceIndex,
+        speedBeforeKmh: speedBefore * 3.6,
+        speedAfterKmh: speedAfter * 3.6,
+        speedDeltaKmh: (speedAfter - speedBefore) * 3.6,
+        forwardSpeedBefore: forwardBefore,
+        forwardSpeedAfter: this.forwardSpeed,
+        lateralSpeedBefore: lateralBefore,
+        lateralSpeedAfter: this.lateralVelocity,
+        wheels: this.wheelContacts,
+        selectedWheel: this.selectedWheelValue,
+        mode: surfaceMode,
+        modeSource: this.surfaceModeSource,
+        surfaceLabel: this.surfaceLabelValue,
+        faceKey: this.selectedFaceKey,
+        grip: gripMultiplier,
+        tuningSource: this.surfaceModeSource === "default"
+          ? "default mode 0 (no authored contact/track-level mode)"
+          : SURFACE_MODE_ROW_SOURCE.replace("mode", String(surfaceMode)),
+        surfaceRecord: record,
+        wasm: { ...wasmTrace },
+      });
+      if (this.surfaceTraceEntries.length > MAX_SURFACE_TRACE_ENTRIES) {
+        this.surfaceTraceEntries.shift();
+      }
+    }
 
     if (this.boostRemainingValue > 0) {
       this.boostRemainingValue = Math.max(
@@ -1703,30 +1815,99 @@ export class KartVehicle {
    * along the chassis up axis, not straight up; on a rolled chassis that
    * horizontal component is part of the original cornering response.
    */
-  private computeSupport(axes: ReturnType<typeof bodyAxes>, normal: Vec3) {
-    const samples: WheelSupportSample[] = [];
+  private supportWheelPoses(axes: ReturnType<typeof bodyAxes>, normal: Vec3) {
     const normalProjection = dotVec3(axes.up, normal);
     const bodyY = this.y + this.supportDisplacement;
     const dimensions = this.configuration.supportDimensions ?? ORIGINAL_SUPPORT_DIMENSIONS;
-    for (const [side, end] of ORIGINAL_WHEEL_SIGNS) {
-      const right = side * dimensions.halfWidth * ORIGINAL_SUPPORT_PROBE_INSET;
-      const forward = end * dimensions.halfLength * ORIGINAL_SUPPORT_PROBE_INSET;
-      const wheelX = this.x + axes.right.x * right + axes.forward.x * forward;
-      const wheelZ = this.z + axes.right.z * right + axes.forward.z * forward;
-      const wheelY = bodyY + axes.right.y * right + axes.forward.y * forward;
-      // The ray must reach from full droop to the bump stop. Using only the
-      // rest compression here makes the road disappear as soon as the chassis
-      // sags past 0.5 m, which then removes all support force.
-      const ceiling = wheelY +
-        ORIGINAL_REST_COMPRESSION * 2 * Math.max(0, axes.up.y);
-      const groundY = this.probeGround
-        ? this.probeGround(wheelX, wheelZ, wheelY, ceiling)
-        : this.y;
+    return {
+      normalProjection,
+      poses: ORIGINAL_WHEEL_SIGNS.map(([side, end]) => {
+        const right = side * dimensions.halfWidth * ORIGINAL_SUPPORT_PROBE_INSET;
+        const forward = end * dimensions.halfLength * ORIGINAL_SUPPORT_PROBE_INSET;
+        const wheelX = this.x + axes.right.x * right + axes.forward.x * forward;
+        const wheelZ = this.z + axes.right.z * right + axes.forward.z * forward;
+        const wheelY = bodyY + axes.right.y * right + axes.forward.y * forward;
+        // The ray must reach from full droop to the bump stop. Using only the
+        // rest compression here makes the road disappear as soon as the
+        // chassis sags past 0.5 m, which then removes all support force.
+        const ceiling = wheelY +
+          ORIGINAL_REST_COMPRESSION * 2 * Math.max(0, axes.up.y);
+        return { x: wheelX, z: wheelZ, y: wheelY, ceiling };
+      }),
+    };
+  }
+
+  /**
+   * Probe the four suspension points once per substep. The contact identity
+   * selects the authored A39040 mode before any force is calculated; the
+   * later support pass reuses these heights so default physics does not see
+   * an extra collision query.
+   */
+  private sampleWheelContacts(axes: ReturnType<typeof bodyAxes>, normal: Vec3): WheelGroundContact[] {
+    const { normalProjection, poses } = this.supportWheelPoses(axes, normal);
+    return poses.map((pose, index) => {
+      const contact = this.probeGroundContact?.(pose.x, pose.z, pose.y, pose.ceiling) ?? null;
+      const fallbackHeight = contact === null && this.probeGroundContact === null
+        ? this.probeGround?.(pose.x, pose.z, pose.y, pose.ceiling) ?? null
+        : null;
+      const groundY = contact?.y ?? fallbackHeight;
+      const distance = groundY === null || normalProjection <= 0
+        ? -Infinity
+        : (groundY - pose.y) * normal.y / normalProjection;
+      return {
+        wheel: index as 0 | 1 | 2 | 3,
+        name: WHEEL_NAMES[index],
+        x: pose.x,
+        z: pose.z,
+        active: distance >= -ORIGINAL_REST_COMPRESSION,
+        contact: contactTrace(contact),
+      };
+    });
+  }
+
+  private resolveWheelSurface(surface: RoadSurface) {
+    const validMode = (value: number | undefined): value is 0 | 1 | 2 =>
+      value === 0 || value === 1 || value === 2;
+    const wheel = this.wheelContacts.find(
+      (candidate) => candidate.contact?.surfaceMode !== undefined,
+    );
+    const sampled = validMode(surface.surfaceMode) ? surface.surfaceMode : undefined;
+    const mode = wheel?.contact?.surfaceMode ?? sampled ?? 0;
+    const source = wheel
+      ? "wheel-contact" as const
+      : sampled !== undefined
+        ? "sampler" as const
+        : "default" as const;
+    this.surfaceModeValue = mode;
+    this.surfaceModeSource = source;
+    this.selectedWheelValue = wheel?.wheel ?? null;
+    this.selectedFaceKey = wheel?.contact?.faceKey;
+    this.surfaceLabelValue = wheel?.contact?.surface;
+    const recordedMode = wheel?.contact?.surfaceMode
+      ?? sampled
+      ?? (surface.surfaceMode === undefined ? undefined : surface.surfaceMode);
+    recordSurfaceSample(
+      recordedMode,
+      source === "wheel-contact" ? "wheel-contact" : source === "sampler" ? "sampler" : undefined,
+    );
+  }
+
+  private computeSupport(axes: ReturnType<typeof bodyAxes>, normal: Vec3) {
+    const samples: WheelSupportSample[] = [];
+    const { normalProjection, poses } = this.supportWheelPoses(axes, normal);
+    const dimensions = this.configuration.supportDimensions ?? ORIGINAL_SUPPORT_DIMENSIONS;
+    for (const [index, pose] of poses.entries()) {
+      const wheel = this.wheelContacts[index];
+      const groundY = this.probeGroundContact !== null
+        ? wheel?.contact?.height ?? null
+        : this.probeGround
+          ? this.probeGround(pose.x, pose.z, pose.y, pose.ceiling)
+          : this.y;
       // Intersect the contact plane with the finite ray along body up. The
       // track height query chooses the deck and supplies a point on that plane.
       const distance = groundY === null || normalProjection <= 0
         ? -Infinity
-        : (groundY - wheelY) * normal.y / normalProjection;
+        : (groundY - pose.y) * normal.y / normalProjection;
       // A wheel below the road is compressed, not inactive. Clamping at the
       // bump stop keeps a hard landing or a steep downhill from dropping the
       // support ray below the deck, where it can no longer see the road and

@@ -41,6 +41,7 @@ import {
 import {
   GF3044_SURFACE_RECORDS,
   gf3044RowComplete,
+  type Gf3044SurfaceRecords,
 } from "./gf3044-surface-records";
 import { GF3044_P3563_FLAG_6E5 } from "./gf3044-p3563-state";
 import {
@@ -166,7 +167,10 @@ const NEUTRAL_HISTORY: KernelHistory = {
 export class Gf3044VehicleKernel {
   private history: KernelHistory = { ...NEUTRAL_HISTORY };
 
-  constructor(private readonly module: Gf3044WasmModule) {}
+  constructor(
+    private readonly module: Gf3044WasmModule,
+    private readonly records: Gf3044SurfaceRecords = GF3044_SURFACE_RECORDS,
+  ) {}
 
   /** Clear the kernel-owned history (call with the drift-state resets). */
   reset(): void {
@@ -179,7 +183,7 @@ export class Gf3044VehicleKernel {
     return (
       surfaceMode >= 0 &&
       surfaceMode <= 2 &&
-      gf3044RowComplete(surfaceMode, GF3044_SURFACE_RECORDS.b63c)
+      gf3044RowComplete(surfaceMode, this.records.b63c, this.records)
     );
   }
 
@@ -212,7 +216,7 @@ export class Gf3044VehicleKernel {
     }
     this.history.driftInputPrev = driftInput;
 
-    const records = GF3044_SURFACE_RECORDS;
+    const records = this.records;
     const state: Record<string, number> = {
       steer_mag: Math.abs(input.steerTarget),
       steer_sign: input.steerTarget < 0 ? -1 : 1,

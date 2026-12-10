@@ -1,0 +1,47 @@
+{
+ "contact": "synthetic sampler, identical 0/1/2 inputs for every run; no wheel or track contact differences",
+ "groups": [
+  {
+   "name": "low-grip",
+   "steps": 240,
+   "executedMode2": 240,
+   "maxTotalDeltaKmh": 1.4951099078023304,
+   "maxAlgorithmDeltaKmh": 2.7124811197154486e-7,
+   "maxBranchDeltaKmh": 1.6054429821056573,
+   "maxParamsDeltaKmh": 0.11033307430332684,
+   "maxFrontRearDeltaKmh": 0,
+   "maxDivBlendDeltaKmh": 0.11033307430332684
+  },
+  {
+   "name": "drift",
+   "steps": 240,
+   "executedMode2": 240,
+   "maxTotalDeltaKmh": 0.1854640176418627,
+   "maxAlgorithmDeltaKmh": 0.0000017000747050133214,
+   "maxBranchDeltaKmh": 0,
+   "maxParamsDeltaKmh": 0.1854640176418627,
+   "maxFrontRearDeltaKmh": 0.1854640176418627,
+   "maxDivBlendDeltaKmh": 0
+  },
+  {
+   "name": "high-grip",
+   "steps": 240,
+   "executedMode2": 240,
+   "maxTotalDeltaKmh": 0.6939548456648481,
+   "maxAlgorithmDeltaKmh": 1.6105212807815406e-7,
+   "maxBranchDeltaKmh": 0.792498256938444,
+   "maxParamsDeltaKmh": 0.0985434112735959,
+   "maxFrontRearDeltaKmh": 0,
+   "maxDivBlendDeltaKmh": 0.0985434112735959
+  }
+ ],
+ "maxTotalDeltaKmh": 1.4951099078023304,
+ "attribution": {
+  "algorithmMaxDeltaKmh": 0.0000017000747050133214,
+  "branchMaxDeltaKmh": 1.6054429821056573,
+  "rowParameterMaxDeltaKmh": 0.1854640176418627,
+  "frontRearMaxDeltaKmh": 0.1854640176418627,
+  "divBlendMaxDeltaKmh": 0.11033307430332684
+ },
+ "conclusion": "Contact is identical by construction. Numerical TS-vs-mode-0-WASM error is <=1.7e-6 km/h. The 1.4951 km/h maximum is dominated by the mode-2 branch (raw steer + blend), with row parameters (div/blendMul and, in drift, front/rear add) contributing a smaller opposite-sign term; it is not a contact or tolerance difference."
+}

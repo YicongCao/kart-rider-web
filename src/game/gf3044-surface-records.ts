@@ -109,9 +109,13 @@ export const GF3044_SURFACE_RECORDS: Gf3044SurfaceRecords = {
 };
 
 /** Fields the kernel can touch for a given mode (gate only when b63c). */
-export function gf3044RowComplete(mode: number, b63c: number): boolean {
+export function gf3044RowComplete(
+  mode: number,
+  b63c: number,
+  records: Gf3044SurfaceRecords = GF3044_SURFACE_RECORDS,
+): boolean {
   if (mode < 0 || mode > 2) return false;
-  const r = GF3044_SURFACE_RECORDS.rows[mode];
+  const r = records.rows[mode];
   if (mode === 0) {
     return r.frontAdd !== null && r.rearAdd !== null && r.driftMul !== null;
   }
