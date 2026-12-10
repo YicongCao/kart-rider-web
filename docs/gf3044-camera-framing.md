@@ -1,8 +1,8 @@
 # GF3044 追车镜头构图校准（试玩校准）
 
-日期：2026-12-10  
-分支：`feat/gf3044-camera-framing`  
-基线：`65b6ee51711b84d87e65e72a444d62f6becc7f69`（`fix/gf3044-options-panel-rows`，含已上线 WASM 追车相机）
+- 日期：2026-12-10
+- 分支：`feat/gf3044-camera-framing`
+- 基线：`65b6ee51711b84d87e65e72a444d62f6becc7f69`（`fix/gf3044-options-panel-rows`，含已上线 WASM 追车相机）
 
 ## 1. 结论
 
