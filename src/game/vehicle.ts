@@ -1006,6 +1006,41 @@ export class KartVehicle {
   }
 
   /**
+   * Drop the legacy 2 ms accumulator remainder at a host suspension or
+   * restart boundary. Without this, a sub-2 ms remainder from before a pause
+   * or portrait gate could run once on the first resumed frame.
+   */
+  resetFrameAccumulator(): void {
+    this.accumulatorSeconds = 0;
+  }
+
+  /**
+   * Advance exactly one caller-timed substep. The GF3044 frame clock owns
+   * accumulation, the 500 ms clamp and the 2 ms split; this path must not
+   * also drain the legacy accumulator or duplicate time.
+   *
+   * A shorter trailing step is passed through unchanged (for example
+   * 0.667 ms), while sizes above the native 2 ms boundary are rejected.
+   */
+  stepSubstep(deltaSeconds: number, input: VehicleInput = {}): VehicleState {
+    if (!Number.isFinite(deltaSeconds) || deltaSeconds <= 0) {
+      return this.state;
+    }
+    if (deltaSeconds > FIXED_STEP_SECONDS + 1e-9) {
+      throw new RangeError(
+        `GF3044 frame clock step ${deltaSeconds * 1000} ms exceeds 2 ms`,
+      );
+    }
+    this.accumulatorSeconds = 0;
+    this.substep(
+      input,
+      false,
+      Math.min(deltaSeconds, FIXED_STEP_SECONDS),
+    );
+    return this.state;
+  }
+
+  /**
    * Resolve the WASM kernel for this substep. Returns null (TS fallback)
    * when the experiment switch is off or the module has not been installed
    * yet; triggers a lazy browser install on first use.
@@ -1114,8 +1149,12 @@ export class KartVehicle {
     );
   }
 
-  private substep(input: VehicleInput, finishCoast = false): void {
-    const partialStep = FIXED_STEP_SECONDS;
+  private substep(
+    input: VehicleInput,
+    finishCoast = false,
+    stepSeconds = FIXED_STEP_SECONDS,
+  ): void {
+    const partialStep = stepSeconds;
     this.syncBodyVelocity();
     const throttle = finishCoast ? 0 : clamp(finiteOr(input.throttle, 0), 0, 1);
     const brake = finishCoast ? 0 : clamp(finiteOr(input.brake, 0), 0, 1);
@@ -1472,7 +1511,7 @@ export class KartVehicle {
         accelerationMultiplier;
     }
 
-    const support = this.computeSupport(axes, normal);
+    const support = this.computeSupport(axes, normal, partialStep);
     const exit = this.driftExitSteering;
     const catchSlip = exit && exit.catchWeight > 0 ? Math.atan2(this.lateralVelocity, this.forwardSpeed) : 0;
     const catchAmount = exit ? driftCatchWeight(exit, catchSlip) : 0;
@@ -1617,7 +1656,13 @@ export class KartVehicle {
       this.updateGaugeInventory();
     }
 
-    this.updateRoute(steerTarget, previousX, previousZ, !finishCoast);
+    this.updateRoute(
+      steerTarget,
+      previousX,
+      previousZ,
+      !finishCoast,
+      partialStep,
+    );
     // KartSuspension supplies the ballistic height and speed during flight.
     if (this.suspension && !this.suspension.grounded) {
       this.supportDisplacement = 0;
@@ -1703,7 +1748,11 @@ export class KartVehicle {
    * along the chassis up axis, not straight up; on a rolled chassis that
    * horizontal component is part of the original cornering response.
    */
-  private computeSupport(axes: ReturnType<typeof bodyAxes>, normal: Vec3) {
+  private computeSupport(
+    axes: ReturnType<typeof bodyAxes>,
+    normal: Vec3,
+    stepSeconds = FIXED_STEP_SECONDS,
+  ) {
     const samples: WheelSupportSample[] = [];
     const normalProjection = dotVec3(axes.up, normal);
     const bodyY = this.y + this.supportDisplacement;
@@ -1747,7 +1796,7 @@ export class KartVehicle {
       axes,
       samples,
       this.supportCompressions,
-      FIXED_STEP_SECONDS,
+      stepSeconds,
       dimensions,
     );
     this.supportCompressions = samples.map(sample => sample.compression);
@@ -1891,6 +1940,7 @@ export class KartVehicle {
     previousX: number,
     previousZ: number,
     recordStats = true,
+    stepSeconds = FIXED_STEP_SECONDS,
   ): void {
     if (this.wallContactAt) {
       const { vehicleHalfWidth, vehicleHalfLength, collisionCenterForward } = this.configuration;
@@ -1913,7 +1963,7 @@ export class KartVehicle {
     if (suspension && probeGround && sweepGround && !suspension.grounded) {
       sweptFlight = true;
       this.y = suspension.step(this.x, this.y, this.z, this.yawValue,
-        this.forwardSpeed, this.lateralVelocity, probeGround, FIXED_STEP_SECONDS, (nextY) => {
+        this.forwardSpeed, this.lateralVelocity, probeGround, stepSeconds, (nextY) => {
           const hit = sweepGround(previousX, this.y, previousZ, this.x, nextY, this.z);
           if (hit) {
             this.x = hit.x;
@@ -1976,7 +2026,7 @@ export class KartVehicle {
     if (suspension && probeGround) {
       if (!sweptFlight) {
         this.y = suspension.step(this.x, this.y, this.z, this.yawValue,
-          this.forwardSpeed, this.lateralVelocity, probeGround, FIXED_STEP_SECONDS);
+          this.forwardSpeed, this.lateralVelocity, probeGround, stepSeconds);
       }
     } else if (this.routeSample && this.followRouteHeightValue) {
       this.y = this.routeSample.y;

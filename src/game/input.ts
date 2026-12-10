@@ -1,4 +1,8 @@
 import type { KartInput } from "../types";
+import {
+  replayInputFrame,
+  type FrameReplayResult,
+} from "./gf3044-frame-clock";
 
 export type GameAction = "pause" | "reset" | "map" | "mute" | "confirm";
 type ActionHandler = (action: GameAction, event: KeyboardEvent) => boolean | void;
@@ -154,6 +158,44 @@ export class InputController {
     }
     if (count) this.changes.splice(0, count);
     if (end > cursor) advance((end - cursor) / 1000, this.sampled);
+  }
+
+  /**
+   * Replay buffered transitions through the GF3044 frame clock. Step sizes
+   * come from `takeStep` (at most 2 ms, with a shorter trailing remainder);
+   * input edges split the timeline at their recorded timestamps instead of
+   * being padded to a full physics tick.
+   */
+  advanceFrameWithClock(
+    start: number,
+    end: number,
+    takeStep: (maxStepMs: number) => number,
+    advance: (seconds: number, keys: KartInput) => void,
+  ): FrameReplayResult {
+    if (this.blocked) {
+      this.changes.length = 0;
+      return {
+        steps: [],
+        sampled: this.snapshot(),
+        consumed: 0,
+        folded: 0,
+        simulatedMs: 0,
+      };
+    }
+    const result = replayInputFrame(
+      start,
+      end,
+      this.sampled,
+      this.changes,
+      takeStep,
+    );
+    for (const step of result.steps) {
+      advance(step.dtMs / 1000, step.keys);
+    }
+    if (result.consumed) this.changes.splice(0, result.consumed);
+    this.sampled = result.sampled;
+    this.sampledSince = -Infinity;
+    return result;
   }
 
   discardTransitions() {
