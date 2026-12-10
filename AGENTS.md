@@ -210,7 +210,8 @@ WASM 化，但命名、单位和状态块要朝统一 core 收敛。
 
 - 测试里不要硬编码会变化的赛道/车型数量；从 `kartGame.tracks().length` 等运行时
   数据推导（186 图曾把 `184/184` 断言打挂）。
-- 不要占用 5173；测试用 `port: 0`/随机端口，避免和用户 dev server 冲突。
+- 5173 留给主工作树的试玩服务。项目中的 Vite 7.2.2 曾把 `port: 0` 解析成 5173，macOS 上 `127.0.0.1:5173` 和 `*:5173` 可以同时监听。测试使用专用回环端口，传入 `strictPort: true`，发请求前从 `httpServer.address()` 核对实际端口。需要动态端口时先让系统分配一个非零端口。
+- 共用 `node_modules` 的工作树须为并行 Vite 服务设置独立的 `cacheDir`，可放在各自的临时目录。共享预构建缓存曾导致同一页面的游戏和 glTF 加载器各自载入一份 Three.js，皮蛋模型含两个网格仍在 F5 发车时报「模型没有可渲染网格」。
 - 同一 worktree 不要并发跑 `vite build`；会留下孤儿进程导致 `dist` 清理
   ENOENT/ENOTEMPTY。发现孤儿进程先停，再重跑。
 - 系统 Chrome 偶发挂起时，可用 Playwright headless shell 复跑；日志要保留。
