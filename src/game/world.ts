@@ -15,6 +15,7 @@ import {
   PerspectiveCamera,
   Points,
   PointsMaterial,
+  RepeatWrapping,
   SRGBColorSpace,
   Scene,
   ShaderMaterial,
@@ -30,6 +31,7 @@ import { Route } from "./route";
 import { TrackCollision } from "./track-collision";
 import { localRaceAsset } from "./local-race-assets";
 import { prepareTrackMaterial } from "./track-materials";
+import { SkidMarks, SKID_MARK_TEXTURE_URL } from "./skid-marks";
 
 interface WeatherCue {
   color: string;
@@ -97,6 +99,7 @@ export class RaceWorld {
   route: Route | null = null;
   collision: TrackCollision | null = null;
   track: TrackInfo | null = null;
+  skidMarks: SkidMarks | null = null;
 
   private currentTrackScene: Group | null = null;
   private currentSkyScene: Group | null = null;
@@ -206,6 +209,7 @@ export class RaceWorld {
     await this.prepareTrack(trackGltf, track.id);
     this.prepareSky(skyGltf);
     await this.buildWeather(track);
+    await this.prepareSkidMarks();
     onProgress(1, "准备起跑");
 
   }
@@ -300,6 +304,25 @@ export class RaceWorld {
       }
     });
     this.skyRoot.add(gltf.scene);
+  }
+
+  private async prepareSkidMarks() {
+    let texture: Texture | null = null;
+    try {
+      texture = await new TextureLoader().loadAsync(SKID_MARK_TEXTURE_URL);
+      texture.colorSpace = SRGBColorSpace;
+      texture.wrapT = RepeatWrapping;
+      texture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+      texture.needsUpdate = true;
+    } catch {
+      // Skid marks fall back to flat quads when the texture is unavailable.
+      texture = null;
+    }
+    this.skidMarks = new SkidMarks(
+      this.trackRoot,
+      (x, y, z) => this.collision?.groundHeight(x, y, z) ?? null,
+      texture,
+    );
   }
 
   private async buildWeather(track: TrackInfo) {
@@ -419,6 +442,11 @@ export class RaceWorld {
       this.currentSkyScene = null;
     }
     this.clearWeather();
+    if (this.skidMarks) {
+      this.trackRoot.remove(this.skidMarks.mesh);
+      this.skidMarks.dispose();
+      this.skidMarks = null;
+    }
     this.route = null;
     this.collision = null;
   }

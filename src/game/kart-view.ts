@@ -1191,4 +1191,35 @@ export class KartView {
     [this.previousTread, this.currentTread] = [this.currentTread, this.previousTread];
     this.trailStarted = true;
   }
+
+  /**
+   * World-space rear tread contact positions, one per REAR_TIRE_EDGES offset,
+   * for ground decals such as persistent skid marks. Returns false when the
+   * ground under any tread is unavailable.
+   */
+  rearTreadWorldPositions(
+    out: Vector3[],
+    state: VehicleState,
+    groundHeight?: (x: number, y: number, z: number) => number | null,
+  ): boolean {
+    if (!this.loaded || out.length < REAR_TIRE_EDGES.length) {
+      return false;
+    }
+    for (const [index, edge] of REAR_TIRE_EDGES.entries()) {
+      const tread = out[index]
+        .set(edge, 0, -0.5)
+        .applyQuaternion(this.root.quaternion)
+        .add(this.root.position);
+      if (groundHeight) {
+        const height = groundHeight(tread.x, state.y, tread.z);
+        if (height === null) {
+          return false;
+        }
+        tread.y = height + 0.03;
+      } else {
+        tread.y += 0.03;
+      }
+    }
+    return true;
+  }
 }

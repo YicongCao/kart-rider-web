@@ -63,7 +63,8 @@ import {
   writePracticeRecords,
   type PracticeRecords,
 } from "./practice-records";
-import { trackSurface } from "./track-surface";
+import { surfaceAllowsSkidMarks, trackSurface } from "./track-surface";
+import { skidMarkEmissionWanted, type SkidMarkInspect } from "./skid-marks";
 import { Menu } from "../ui/menu";
 import { GRID_SIGNALS, Hud, type RaceResult } from "../ui/hud";
 import type { HudEra } from "../ui/hud-era";
@@ -123,6 +124,7 @@ interface DebugSnapshot {
   suspension: VehicleState["suspension"];
   finishParked: boolean;
   headlampsLit: boolean;
+  skidMarks: SkidMarkInspect | null;
 }
 
 function normalizeAngle(value: number) {
@@ -179,6 +181,7 @@ export class Game {
   private lastRacePosition: Vec3 = [0, 0, 0];
   private offCourseSeconds = 0;
   private lastGroundedRouteIndex = 0;
+  private readonly rearTreads = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
   private lapArmed = false;
   private bestLap = Number.POSITIVE_INFINITY;
   private wrongWay = false;
@@ -545,6 +548,7 @@ export class Game {
     if (!route || !collision) {
       return;
     }
+    this.world.skidMarks?.clear();
     this.audio.setKartEngine(this.kartView.meta?.parameters?.EngineSound);
     const start = route.points[0];
     const yaw = Math.atan2(start.f[0], start.f[2]);
@@ -700,6 +704,7 @@ export class Game {
       false,
       throttle,
     );
+    this.updateSkidMarks(state, delta);
     this.updateChaseCamera(delta, state);
     if (this.countdownBeat && state.time >= START_SIGNAL_SECONDS) {
       this.hud.hideCountdown();
@@ -827,6 +832,35 @@ export class Game {
       MathUtils.lerp(0.85, 0.73, descent),
       0.66 * arc * MathUtils.smoothstep(aspect, 0.6, 1.4),
     );
+  }
+
+  private updateSkidMarks(state: VehicleState, delta: number) {
+    const skidMarks = this.world.skidMarks;
+    if (!skidMarks) {
+      return;
+    }
+    const track = this.currentTrack;
+    const emissionWanted = track
+      ? skidMarkEmissionWanted({
+          drifting: state.drifting,
+          grounded: state.suspension?.grounded !== false,
+          planarSpeed: state.planarSpeed,
+          lateralSpeed: state.lateralSpeed,
+          forwardSpeed: state.speed,
+          allowOnSurface: surfaceAllowsSkidMarks(track.id),
+        })
+      : false;
+    let treads: Vector3[] | null = null;
+    if (emissionWanted && this.world.collision) {
+      treads = this.kartView.rearTreadWorldPositions(
+        this.rearTreads,
+        state,
+        this.world.collision.groundHeight.bind(this.world.collision),
+      )
+        ? this.rearTreads
+        : null;
+    }
+    skidMarks.tick(delta, emissionWanted, treads);
   }
 
   private updateChaseCamera(delta: number, state: VehicleState, snap = false) {
@@ -1218,6 +1252,7 @@ export class Game {
           suspension: state?.suspension ?? null,
           finishParked: this.finishPlayback?.parked ?? false,
           headlampsLit: this.kartView.headlampsLit,
+          skidMarks: this.world.skidMarks?.inspect() ?? null,
         };
       },
       startTrack: (id: string, kartId?: string, channelId?: string, characterId?: string) => {
