@@ -5,7 +5,27 @@ import type { SpeedChannelId } from "../game/kart-tuning";
 import type { TrackInfo } from "../types";
 import { localRaceAsset } from "../game/local-race-assets";
 import { RETRO_DIAL, speedometerAngle } from "./retro-speedometer";
-import { HUD_LATE_ASSETS, isHudEra, type HudEra } from "./hud-era";
+import {
+  CHARACTER_CATALOG_URL,
+  isSelectableCharacter,
+  parseCharacterCatalog,
+} from "../game/character-catalog";
+import { loadCharacterModel, RIDER_CLIPS } from "../game/character-model";
+import { disposeObjectTree } from "../game/model-resources";
+import { HUD_EARLY_REF_ASSETS, HUD_LATE_ASSETS, isHudEra, type HudEra } from "./hud-era";
+import {
+  AmbientLight,
+  AnimationMixer,
+  Box3,
+  DirectionalLight,
+  OrthographicCamera,
+  Scene,
+  Vector3,
+  WebGLRenderer,
+  type AnimationClip,
+  type AnimationAction,
+  type Group,
+} from "three";
 
 export const GRID_SIGNALS = ["开始", "1", "2", "3"] as const;
 
@@ -50,6 +70,7 @@ type Instrument = "classic" | "v1" | "retro" | "skin";
 
 export interface RaceHudSession {
   kartId: string | null;
+  characterId: string | null;
   nitroCapacity: number;
   targetLaps: number;
   tachometerName: unknown;
@@ -103,6 +124,210 @@ function practiceGlyphs(text: string) {
   }).join("");
 }
 
+// Front direction of the rider's face in character model space. The camera
+// sits along this ray to reproduce the reference HUD's frontal portrait.
+const PORTRAIT_DIRECTION = new Vector3(0.12, 0.06, -1).normalize();
+
+// Renders the equipped rider's head with the original model and driving clips
+// (f40 forward, f41/f42 steer) into the HUD portrait circle. Falls back to the
+// original 64x64 gameFinalIndi face when the model cannot be loaded.
+class RiderPortrait {
+  private readonly scene = new Scene();
+  private readonly camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 8);
+  private host: HTMLElement | null = null;
+  private renderer: WebGLRenderer | null = null;
+  private model: Group | null = null;
+  private mixer: AnimationMixer | null = null;
+  private actions: AnimationAction[] = [];
+  private generation = 0;
+  private rafId = 0;
+  private lastMs = 0;
+  private targetSteer = 0;
+  private steer = 0;
+
+  constructor() {
+    const light = new DirectionalLight(0xffffff, 2.4);
+    light.position.set(2, 3, 2);
+    this.scene.add(new AmbientLight(0xffffff, 2.2), light);
+  }
+
+  show(host: HTMLElement, characterId: string | null) {
+    if (!host) return;
+    if (this.host !== host) {
+      this.clearHost();
+      this.host = host;
+    }
+    this.generation += 1;
+    this.stopFrame();
+    this.dropModel();
+    host.dataset.portrait = "loading";
+    void this.load(characterId, this.generation);
+  }
+
+  setSteer(value: number) {
+    this.targetSteer = Number.isFinite(value) ? Math.max(-1, Math.min(1, value)) : 0;
+  }
+
+  dispose() {
+    this.generation += 1;
+    this.stopFrame();
+    this.dropModel();
+    this.renderer?.dispose();
+    this.renderer = null;
+    this.clearHost();
+    this.host = null;
+  }
+
+  private async load(characterId: string | null, generation: number) {
+    const host = this.host;
+    if (!host) return;
+    let entry = null;
+    if (characterId) {
+      try {
+        const response = await fetch(CHARACTER_CATALOG_URL);
+        if (response.ok) {
+          const catalog = parseCharacterCatalog(await response.json());
+          entry = catalog.characters.find((candidate) => candidate.id === characterId) ?? null;
+        }
+      } catch {
+        entry = null;
+      }
+    }
+    if (generation !== this.generation || !host.isConnected) return;
+    if (!entry || !isSelectableCharacter(entry) || !entry.modelUrl) {
+      this.showFallbackFace(host, characterId);
+      return;
+    }
+    try {
+      const { scene, clips } = await loadCharacterModel(entry);
+      if (generation !== this.generation || !host.isConnected) {
+        disposeObjectTree(scene);
+        return;
+      }
+      this.frameModel(scene, clips);
+      this.attachRenderer(host);
+      host.dataset.portrait = "3d";
+      this.lastMs = performance.now();
+      this.rafId = requestAnimationFrame(this.frame);
+    } catch {
+      if (generation !== this.generation) return;
+      this.showFallbackFace(host, characterId);
+    }
+  }
+
+  private frameModel(scene: Group, clips: AnimationClip[]) {
+    const bounds = new Box3().setFromObject(scene, true);
+    const size = bounds.getSize(new Vector3());
+    if (!bounds.isEmpty() && size.y > 0) scene.scale.multiplyScalar(1 / size.y);
+    scene.updateMatrixWorld(true);
+    bounds.setFromObject(scene, true);
+    const span = bounds.max.y - bounds.min.y;
+    const faceLevel = bounds.max.y - span * 0.44;
+    const headCenter = new Vector3(
+      (bounds.min.x + bounds.max.x) / 2,
+      faceLevel,
+      (bounds.min.z + bounds.max.z) / 2,
+    );
+    const extent = Math.max(0.1, span * 0.5);
+    this.camera.left = -extent / 2;
+    this.camera.right = extent / 2;
+    this.camera.top = extent / 2;
+    this.camera.bottom = -extent / 2;
+    this.camera.position.copy(headCenter).addScaledVector(PORTRAIT_DIRECTION, extent * 1.5);
+    this.camera.up.set(0, 1, 0);
+    this.camera.lookAt(headCenter);
+    this.camera.updateProjectionMatrix();
+
+    this.scene.add(scene);
+    this.model = scene;
+    this.mixer = new AnimationMixer(scene);
+    this.actions = [RIDER_CLIPS.forward, RIDER_CLIPS.steerLeft, RIDER_CLIPS.steerRight]
+      .map((name) => clips.find((clip) => clip.name === name))
+      .filter((clip): clip is NonNullable<typeof clip> => Boolean(clip))
+      .map((clip) => {
+        const action = this.mixer!.clipAction(clip);
+        action.play();
+        return action;
+      });
+  }
+
+  private attachRenderer(host: HTMLElement) {
+    if (!this.renderer) {
+      try {
+        this.renderer = new WebGLRenderer({ alpha: true, antialias: true });
+        this.renderer.setClearColor(0x000000, 0);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        this.renderer.domElement.setAttribute("aria-hidden", "true");
+      } catch {
+        this.renderer = null;
+      }
+    }
+    if (this.renderer && this.renderer.domElement.parentElement !== host) {
+      host.prepend(this.renderer.domElement);
+    }
+    this.resize();
+  }
+
+  private resize() {
+    if (!this.renderer || !this.host) return;
+    const width = Math.max(1, this.host.clientWidth);
+    const height = Math.max(1, this.host.clientHeight);
+    this.renderer.setSize(width, height, false);
+  }
+
+  private frame = (now: number) => {
+    if (!this.host?.isConnected || !this.renderer) return;
+    const delta = Math.min(0.05, Math.max(0, (now - this.lastMs) / 1000));
+    this.lastMs = now;
+    this.steer += (this.targetSteer - this.steer) * (1 - Math.exp(-14 * delta));
+    if (this.mixer) {
+      const magnitude = Math.min(1, Math.abs(this.steer));
+      const [forward, left, right] = this.actions;
+      if (forward) forward.weight = 1 - magnitude;
+      if (left) left.weight = this.steer < 0 ? magnitude : 0;
+      if (right) right.weight = this.steer > 0 ? magnitude : 0;
+      this.mixer.update(delta);
+    }
+    this.renderer.render(this.scene, this.camera);
+    this.rafId = requestAnimationFrame(this.frame);
+  };
+
+  private stopFrame() {
+    cancelAnimationFrame(this.rafId);
+    this.rafId = 0;
+  }
+
+  private dropModel() {
+    if (this.model) {
+      this.model.removeFromParent();
+      disposeObjectTree(this.model);
+      this.model = null;
+    }
+    this.mixer?.stopAllAction();
+    this.mixer = null;
+    this.actions = [];
+  }
+
+  private clearHost() {
+    this.renderer?.domElement.remove();
+    for (const child of [...(this.host?.children ?? [])]) child.remove();
+    if (this.host) delete this.host.dataset.portrait;
+  }
+
+  private showFallbackFace(host: HTMLElement, characterId: string | null) {
+    this.attachRenderer(host);
+    this.renderer?.domElement.remove();
+    host.dataset.portrait = "2d";
+    if (characterId) {
+      const image = document.createElement("img");
+      image.alt = "";
+      image.addEventListener("error", () => image.remove(), { once: true });
+      image.src = `/assets/ui/gf3044/hud-early/faces/${characterId}.png`;
+      host.append(image);
+    }
+  }
+}
+
 // Keep a real text node per character. Only cells whose glyph changes repaint.
 function setGlyphRun(element: HTMLElement | null, text: string, alphabet = "0123456789:", columns = 0) {
   const layout = String(columns);
@@ -135,6 +360,8 @@ function setGlyphRun(element: HTMLElement | null, text: string, alphabet = "0123
 export class Hud {
   private root: HTMLElement;
   private actions: HudActions;
+  /** aw_02 ordinal glyph offsets (x) for places 1..8 in rank_ordinals.png. */
+  private static readonly RANK_OFFSETS = [2, 68, 130, 190, 255, 316, 378, 443];
   private noticeTimer = 0;
   private calloutTimer = 0;
   private calloutExitTimer = 0;
@@ -152,6 +379,11 @@ export class Hud {
   private hudEra: HudEra = "early";
   private eraReady: HudEra | null = null;
   private eraFailed = false;
+  private earlyRefReady = false;
+  private earlyRefFailed = false;
+  private standingPosition = 1;
+  private standingTotal = 1;
+  private readonly riderPortrait = new RiderPortrait();
 
   constructor(root: HTMLElement, actions: HudActions) {
     this.root = root;
@@ -176,10 +408,22 @@ export class Hud {
     return this.root.querySelector<HTMLElement>(".touch-controls");
   }
 
-  /** Load every late-era texture as one group; one failure falls back to early. */
+  /** Load every era texture as one group; a failed group falls back intact. */
   async prepareEra(era: HudEra) {
     if (this.eraReady === era) return true;
     if (era === "early") {
+      if (this.earlyRefFailed || this.earlyRefReady) return true;
+      try {
+        await Promise.all(HUD_EARLY_REF_ASSETS.map((asset) => new Promise<void>((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve();
+          image.onerror = () => reject(new Error(`早期 HUD 资源加载失败: ${asset}`));
+          image.src = `/assets/ui/gf3044/hud-early/${asset}`;
+        })));
+        this.earlyRefReady = true;
+      } catch {
+        this.earlyRefFailed = true;
+      }
       this.eraReady = "early";
       return true;
     }
@@ -214,6 +458,7 @@ export class Hud {
         <div class="race-standing" role="group" aria-label="当前排名">
           <div class="race-place" role="img" aria-label="第 1 名，共 1 位车手"><i></i></div>
           <div class="race-driver"><i aria-hidden="true"></i><span>车手</span></div>
+          <div class="race-portrait" data-rider-portrait aria-hidden="true"></div>
         </div>
 
         <div class="race-score">
@@ -278,6 +523,7 @@ export class Hud {
               <div class="race-nitro-marker" data-nitro-marker></div>
               <div class="race-nitro-flash" data-nitro-flash></div>
             </div>
+            <span class="race-nitro-plate" aria-hidden="true"><i></i></span>
           </div>
           <div class="race-slip" data-drift-status aria-hidden="true"><i data-slip-fill></i></div>
         </div>
@@ -285,6 +531,7 @@ export class Hud {
         <div class="race-tacho" data-tacho role="group" aria-label="时速">
           ${RETRO_DIAL}
           <div class="race-tacho-plate" aria-hidden="true"></div>
+          <div class="race-tacho-needle" data-era-needle aria-hidden="true"></div>
           <div class="race-tacho-detail" aria-hidden="true"></div>
           <div class="race-v1-exceed" aria-hidden="true"></div>
           <div class="race-speed-scale" data-speed-scale aria-hidden="true">
@@ -293,6 +540,7 @@ export class Hud {
           <div class="race-speed">
             <strong data-speed>0</strong><span class="sr-only">km/h</span>
           </div>
+          <div class="race-odometer" data-odometer aria-hidden="true"><span data-odometer-value>000000</span></div>
         </div>
 
         <div class="race-kart-skin" data-skin-host></div>
@@ -400,6 +648,7 @@ export class Hud {
     this.setNitroCapacity(session.nitroCapacity);
     const requestedEra: HudEra = isHudEra(session.hudEra) ? session.hudEra : "early";
     const late = requestedEra === "late" && this.eraReady === "late";
+    const earlyRef = requestedEra === "early" && this.earlyRefReady;
     this.hudEra = late ? "late" : "early";
 
     this.track = track;
@@ -409,6 +658,9 @@ export class Hud {
     if (hud) {
       if (late) {
         hud.dataset.hudEra = "late";
+        delete hud.dataset.textureState;
+      } else if (earlyRef) {
+        hud.dataset.hudEra = "early-ref";
         delete hud.dataset.textureState;
       } else {
         delete hud.dataset.hudEra;
@@ -434,7 +686,8 @@ export class Hud {
       ).join("");
     }
     this.setGridPreview(true);
-    this.setLap(1, session.targetLaps);
+    this.setStandings(1, 1);
+    this.setLap(earlyRef ? 0 : 1, session.targetLaps);
     this.setTime(0, false);
     this.setBestLap(null);
     this.setRaceCounts(0, 0);
@@ -443,16 +696,20 @@ export class Hud {
     this.clearImpact();
     this.clearRaceFeedback();
     this.setGauge(0, 0);
+    setGlyphRun(this.query("[data-odometer-value]"), "000000");
     this.setDrift(false, 0);
     this.setBoost(false);
     this.setWrongWay(false);
     this.hidePause();
+    const portraitHost = this.query("[data-rider-portrait]");
+    if (earlyRef && portraitHost) this.riderPortrait.show(portraitHost, session.characterId);
   }
 
   hide() {
     this.skin?.dispose();
     this.skin = null;
     this.skinName = "";
+    this.riderPortrait.dispose();
     this.query(".hud")?.classList.add("is-hidden");
     this.root.classList.remove("hud-active");
     this.hideAll();
@@ -461,9 +718,33 @@ export class Hud {
   setLap(lap: number, total = this.targetLaps) {
     if (Number.isInteger(total) && total > 0) this.targetLaps = total;
     const activeLap = Number.isFinite(lap) ? Math.trunc(lap) : 1;
-    setGlyphRun(this.query("[data-lap]"), String(Math.max(1, Math.min(this.targetLaps, activeLap))),
+    const minimum = this.earlyRefReady ? 0 : 1;
+    setGlyphRun(this.query("[data-lap]"), String(Math.max(minimum, Math.min(this.targetLaps, activeLap))),
       "0123456789", this.hudEra === "late" ? 8 : 0);
     setGlyphRun(this.query("[data-total-laps]"), String(this.targetLaps));
+  }
+
+  /**
+   * Shared ranking integration point used by both the early HUD appearance
+   * pass and the ghost race. Appearance code must read these values instead of
+   * hardcoding the reference frame's "1".
+   */
+  setStandings(position: number, total: number) {
+    const count = Math.max(1, Math.min(99, Math.trunc(Number.isFinite(total) ? total : 1)));
+    const place = Math.max(1, Math.min(count, Math.trunc(Number.isFinite(position) ? position : 1)));
+    if (place === this.standingPosition && count === this.standingTotal) return;
+    this.standingPosition = place;
+    this.standingTotal = count;
+    const placeElement = this.query(".race-place");
+    if (placeElement) {
+      const offset = Hud.RANK_OFFSETS[Math.min(place, Hud.RANK_OFFSETS.length) - 1];
+      placeElement.style.setProperty("--place-rank", String(offset));
+      placeElement.setAttribute("aria-label", `第 ${place} 名，共 ${count} 位车手`);
+    }
+  }
+
+  setRiderSteer(steer: number) {
+    this.riderPortrait.setSteer(steer);
   }
 
   setTime(milliseconds: number, racing = true) {
@@ -491,6 +772,11 @@ export class Hud {
     if (this.instrument === "retro") {
       const angle = speedometerAngle(finiteSpeed).toFixed(1);
       this.query("[data-tacho-needle]")?.setAttribute("transform", `rotate(${angle} 80 80)`);
+    }
+    if (this.earlyRefReady) {
+      const bounded = Math.max(0, Math.min(300, finiteSpeed));
+      const angle = -120 + (bounded / 300) * 240;
+      this.query("[data-era-needle]")?.style.setProperty("rotate", `${angle.toFixed(1)}deg`);
     }
     if (speed === this.lastSpeed) return;
     this.lastSpeed = speed;

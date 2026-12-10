@@ -605,6 +605,7 @@ export class Game {
     this.wrongWay = false;
     this.hud.show(track, {
       kartId: this.currentKart?.id ?? null,
+      characterId: this.kartView.rigInfo?.characterId ?? this.selectedCharacterId ?? null,
       nitroCapacity: this.currentTuning.tuning.n2oCapacity,
       targetLaps: this.lapRule.laps,
       tachometerName: this.kartView.meta?.parameters?.TachometerName,
@@ -695,6 +696,7 @@ export class Game {
     this.routeForward = sample.forward;
     this.routeGrade = route.sampleGrade(sample);
     const { steer, throttle } = this.input.snapshot();
+    this.hud.setRiderSteer(steer);
     this.kartView.update(
       state,
       delta,

@@ -854,6 +854,303 @@
   line-height: 1;
 }
 
+/* Reference-frame early HUD (menu "早期"). Every PNG referenced here lives in
+   /assets/ui/gf3044/hud-early/ and is preloaded as one group; a single failure
+   falls back to the GF3044 classic early set (no data-hud-era attribute). */
+.race-portrait,
+.race-odometer,
+.race-nitro-plate,
+.race-tacho-needle { display: none; }
+
+.race-hud[data-hud-era="early-ref"] .race-standing {
+  top: 100em;
+  left: 40em;
+  width: 90em;
+  height: 140em;
+  z-index: 2;
+}
+.race-hud[data-hud-era="early-ref"] .race-place {
+  inset: 0 auto auto 0;
+  width: 62em;
+  height: 54em;
+  z-index: 1;
+  transform: scale(1.2);
+  transform-origin: top left;
+  background: url("/assets/ui/gf3044/hud-early/rank_ordinals.png")
+    calc(var(--place-rank, 2) * -1em) 0 / 508em 54em no-repeat;
+}
+.race-hud[data-hud-era="early-ref"] .race-place i { display: none; }
+.race-hud[data-hud-era="early-ref"] .race-place::before,
+.race-hud[data-hud-era="early-ref"] .race-place::after { content: none; }
+.race-hud[data-hud-era="early-ref"] .race-driver { display: none; }
+.race-hud[data-hud-era="early-ref"] .race-portrait {
+  display: block;
+  position: absolute;
+  top: 62em;
+  left: 0;
+  width: 76em;
+  height: 80em;
+  overflow: hidden;
+  border: 2px solid #0c1016;
+  border-radius: 50%;
+  background: #101820;
+  box-shadow: 0 0 0 1px #dbe5ed55, inset 0 0 8em #000000aa;
+}
+.race-hud[data-hud-era="early-ref"] .race-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.race-hud[data-hud-era="early-ref"] .race-portrait canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.race-hud[data-hud-era="early-ref"] .race-score {
+  top: 36em;
+  right: 10em;
+  width: 336em;
+  height: 132em;
+  background: none;
+  z-index: 2;
+}
+.race-hud[data-hud-era="early-ref"] .race-lap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 336em;
+  height: 44em;
+}
+.race-hud[data-hud-era="early-ref"] .race-lap::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2em;
+  width: 65em;
+  height: 22em;
+  background: url("/assets/ui/gf3044/hud-early/laps_label.png") left center / 65em 18em no-repeat;
+}
+.race-hud[data-hud-era="early-ref"] .race-lap-value {
+  position: absolute;
+  left: 104em;
+  top: 2em;
+  display: flex;
+  align-items: flex-start;
+}
+.race-hud[data-hud-era="early-ref"] .race-lap-value > b,
+.race-hud[data-hud-era="early-ref"] .race-lap-value > small {
+  position: static;
+  display: flex;
+  left: auto;
+  top: auto;
+  margin: 0;
+}
+.race-hud[data-hud-era="early-ref"] .race-lap-value > small {
+  align-items: flex-end;
+  margin-left: 4em;
+  padding-left: 12em;
+  width: 30em;
+  height: 18em;
+  background: url("/assets/ui/gf3044/hud-early/lap_digits.png") -196em -3em / 230em 36em no-repeat;
+}
+.race-hud[data-hud-era="early-ref"] [data-total-laps] { display: flex; }
+.race-hud[data-hud-era="early-ref"] .race-clock {
+  left: 0;
+  top: 44em;
+  width: 336em;
+  height: 30em;
+  background: url("/assets/ui/gf3044/hud-early/time_label.png") left center / 75em 18em no-repeat;
+}
+.race-hud[data-hud-era="early-ref"] .race-clock:last-child {
+  top: 88em;
+  background-image: url("/assets/ui/gf3044/hud-early/best_label.png");
+  background-size: 75em 21em;
+}
+.race-hud[data-hud-era="early-ref"] .race-clock strong {
+  left: 104em;
+  top: 0;
+  display: flex;
+  align-items: flex-start;
+  --era-tscale: 2.4;
+}
+
+/* aw_02 orange-black digit strip (time_digits.png, 178x13). Glyph cells are
+   proportional, so each index carries its own advance and width; the colon is
+   cut from the lap_digits strip. */
+.race-hud[data-hud-era="early-ref"] .race-score i {
+  --era-tscale: 1.4;
+  --era-x: 6;
+  --era-w: 17;
+  width: calc(var(--era-w) * var(--era-tscale) * 1em);
+  height: calc(13 * var(--era-tscale) * 1em);
+  background: url("/assets/ui/gf3044/hud-early/time_digits.png")
+    calc(var(--era-x) * var(--era-tscale) * -1em) 0 /
+    calc(178 * var(--era-tscale) * 1em) calc(13 * var(--era-tscale) * 1em) no-repeat;
+}
+.race-hud[data-hud-era="early-ref"] .race-score i[data-index="0"] { --era-x: 6; --era-w: 17; }
+.race-hud[data-hud-era="early-ref"] .race-score i[data-index="1"] { --era-x: 24; --era-w: 14; }
+.race-hud[data-hud-era="early-ref"] .race-score i[data-index="2"] { --era-x: 40; --era-w: 17; }
+.race-hud[data-hud-era="early-ref"] .race-score i[data-index="3"] { --era-x: 58; --era-w: 16; }
+.race-hud[data-hud-era="early-ref"] .race-score i[data-index="4"] { --era-x: 74; --era-w: 16; }
+.race-hud[data-hud-era="early-ref"] .race-score i[data-index="5"] { --era-x: 92; --era-w: 16; }
+.race-hud[data-hud-era="early-ref"] .race-score i[data-index="6"] { --era-x: 108; --era-w: 20; }
+.race-hud[data-hud-era="early-ref"] .race-score i[data-index="7"] { --era-x: 128; --era-w: 12; }
+.race-hud[data-hud-era="early-ref"] .race-score i[data-index="8"] { --era-x: 142; --era-w: 17; }
+.race-hud[data-hud-era="early-ref"] .race-score i[data-index="9"] { --era-x: 159; --era-w: 17; }
+.race-hud[data-hud-era="early-ref"] .race-score i[data-index="10"] {
+  --era-x: 214;
+  width: calc(10 * var(--era-tscale) * 1em);
+  height: calc(19 * var(--era-tscale) * 1em);
+  background: url("/assets/ui/gf3044/hud-early/lap_digits.png")
+    calc(214 * var(--era-tscale) * -1em) calc(13 * var(--era-tscale) * -1em) /
+    calc(230 * var(--era-tscale) * 1em) calc(36 * var(--era-tscale) * 1em) no-repeat;
+  transform: translateY(calc(-4 * var(--era-tscale) * 1em));
+}
+
+.race-hud[data-hud-era="early-ref"] .race-slots { display: none; }
+.race-hud[data-hud-era="early-ref"] .race-instruments {
+  left: 352em;
+  bottom: 32em;
+  width: 277em;
+  height: 36em;
+  translate: 0 0;
+}
+.race-hud[data-hud-era="early-ref"] .race-nitro {
+  background-image: url("/assets/ui/gf3044/hud-early/n2o_solo.png");
+}
+.race-hud[data-hud-era="early-ref"] .race-charge-rail {
+  top: 10em;
+  left: 46em;
+  width: 204em;
+  height: 17em;
+}
+.race-hud[data-hud-era="early-ref"] .race-nitro-fill {
+  background: url("/assets/ui/gf3044/hud-early/n2o_solo_bar.png") -46em -10em / 277em 36em no-repeat;
+}
+.race-hud[data-hud-era="early-ref"] .race-nitro-marker {
+  top: -7em;
+  width: 11em;
+  height: 31em;
+  background-image: url("/assets/ui/gf3044/hud-early/n2o_solo_marker.png");
+}
+.race-hud[data-hud-era="early-ref"] .race-nitro-flash {
+  top: -10em;
+  left: -46em;
+  width: 277em;
+  height: 36em;
+  background-image: url("/assets/ui/gf3044/hud-early/n2o_solo_full.png");
+}
+.race-hud[data-hud-era="early-ref"] .race-nitro-plate {
+  display: block;
+  position: absolute;
+  left: 222em;
+  top: 39em;
+  width: 55em;
+  height: 24em;
+  border-radius: 4em;
+  background:
+    url("/assets/ui/gf3044/hud-early/n2o_solo_marker.png") right 8em center / 6em 16em no-repeat,
+    #59636f;
+}
+.race-hud[data-hud-era="early-ref"] .race-nitro-plate i {
+  position: absolute;
+  left: 9em;
+  top: 5em;
+  width: 32em;
+  height: 13em;
+  background: url("/assets/ui/gf3044/hud-early/n2o_label.png") center / contain no-repeat;
+}
+.race-hud[data-hud-era="early-ref"] .race-slip { display: none; }
+
+.race-hud[data-hud-era="early-ref"] .race-tacho {
+  right: 72em;
+  top: 436em;
+  bottom: auto;
+  width: 290em;
+  height: 290em;
+  z-index: 2;
+}
+/* The reference dial stays visible through the countdown while the track
+   preview card is on screen (000 dial + 0/2 waiting state). */
+.race-hud[data-hud-era="early-ref"]:has(.grid-preview:not(.is-hidden)) .race-tacho {
+  visibility: visible;
+}
+/* The reference HUD has no track preview card; keep the dial and score clean. */
+.race-hud[data-hud-era="early-ref"] .grid-preview { display: none; }
+.race-hud[data-hud-era="early-ref"] .race-tacho-plate {
+  inset: 0 auto auto 0;
+  width: 185em;
+  height: 185em;
+  background: url("/assets/ui/gf3044/hud-early/gauge.png") center / 100% 100% no-repeat;
+}
+.race-hud[data-hud-era="early-ref"] .race-tacho-needle {
+  display: block;
+  position: absolute;
+  left: 92.5em;
+  top: 92.5em;
+  width: 3em;
+  height: 64em;
+  translate: -50% -88%;
+  transform-origin: 50% 88%;
+  background: linear-gradient(to top, #d32f2f 0 70%, #7a1010);
+  clip-path: polygon(38% 100%, 62% 100%, 50% 0);
+}
+.race-hud[data-hud-era="early-ref"] .race-tacho-detail {
+  display: block;
+  position: absolute;
+  left: 150em;
+  top: 230em;
+  width: 84em;
+  height: 16em;
+  background: url("/assets/ui/gf3044/hud-early/kmh_label.png") center / contain no-repeat;
+}
+.race-hud[data-hud-era="early-ref"] .race-v1-exceed {
+  display: block;
+  position: absolute;
+  left: 236em;
+  top: 208em;
+  width: 88em;
+  height: 50em;
+  background: url("/assets/ui/gf3044/hud-early/lucci.png") center / contain no-repeat;
+}
+.race-hud[data-hud-era="early-ref"] .race-speed {
+  left: 74em;
+  top: 154em;
+  width: 114em;
+  height: 44em;
+  transform: scale(1.45);
+  transform-origin: left top;
+  --sheet: url("/assets/ui/gf3044/hud-early/speed_num.png");
+  --w: 38em;
+  --h: 44em;
+  --cells: 10;
+}
+.race-hud[data-hud-era="early-ref"] .race-speed-scale { display: none; }
+.race-hud[data-hud-era="early-ref"] .race-odometer {
+  display: flex;
+  position: absolute;
+  left: 0;
+  top: 204em;
+  width: 137em;
+  height: 70em;
+  align-items: center;
+  justify-content: center;
+  border: 2em solid #8d9aa8;
+  border-radius: 8em;
+  background: #05070b;
+}
+.race-hud[data-hud-era="early-ref"] .race-odometer span { display: flex; }
+.race-hud[data-hud-era="early-ref"] .race-odometer i {
+  width: 19em;
+  height: 30em;
+  background: url("/assets/ui/gf3044/hud-early/lap_digits.png")
+    calc(var(--glyph) * -19em) 0 / 190em 30em no-repeat;
+}
+
+.race-hud[data-hud-era="early-ref"] .race-map-arrow image {
+  filter: sepia(1) saturate(3.2) hue-rotate(-18deg) brightness(1.08) contrast(1.02);
+}
+
 /* Touch controls */
 .race-hud .touch-controls { display: none; }
 @media (pointer: coarse), (max-width: 600px) {

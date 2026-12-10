@@ -6,6 +6,28 @@ export function isHudEra(value: unknown): value is HudEra {
   return value === "early" || value === "late";
 }
 
+// Every PNG the reference-early HUD CSS references, in one group. If any of
+// them fails to load the whole HUD falls back to the GF3044 classic early set
+// (no data-hud-era attribute); no half-mixed appearance.
+export const HUD_EARLY_REF_ASSETS = [
+  "rank_ordinals.png",
+  "lap_digits.png",
+  "time_digits.png",
+  "kmh_label.png",
+  "gauge.png",
+  "lucci.png",
+  "laps_label.png",
+  "time_label.png",
+  "best_label.png",
+  "speed_num.png",
+  "big_num.png",
+  "n2o_solo.png",
+  "n2o_label.png",
+  "n2o_solo_bar.png",
+  "n2o_solo_full.png",
+  "n2o_solo_marker.png",
+] as const;
+
 // Every PNG the late HUD CSS references, in one group. If any of them fails
 // to load the whole HUD falls back to the early asset set; no half-mixed era.
 export const HUD_LATE_ASSETS = [
