@@ -187,7 +187,8 @@ def build_course(track, source, folder, exceptions, stats, *, source_format='rho
             if proxy and (cutoff <= 0 or not np.all(texture_alpha(texture_dir, uri) == 0)):
                 raise ValueError(f'{track} #{node}: expected fully transparent alpha for collision proxy {uri}')
             full_faces = fully_opaque or proxy
-            rects = () if full_faces else texture_rectangles(texture_dir, uri, cutoff)
+            repeat_uv = manual.get('repeatUv', False)
+            rects = () if full_faces else texture_rectangles(texture_dir, uri, cutoff, repeat=repeat_uv)
             uv_id = prim['attributes'].get('TEXCOORD_0')
             location = f"{track} / mesh {row['mesh']} / node {node}"
             try:
@@ -205,7 +206,8 @@ def build_course(track, source, folder, exceptions, stats, *, source_format='rho
                     if not np.isfinite(uv[face]).all():
                         raise ValueError(f'{location} / first {first} / TEXCOORD_0 accessor {uv_id}: non-finite UV')
                     try:
-                        polygons = [[0, 0, 1, 0, 0, 1]] if full_faces else clipped_polygons(uv[face], rects)
+                        polygons = ([[0, 0, 1, 0, 0, 1]] if full_faces else
+                                    clipped_polygons(uv[face], rects, repeat=repeat_uv))
                     except ValueError as exc:
                         raise ValueError(f'{location} / first {first} / TEXCOORD_0 accessor {uv_id}: {exc}') from exc
                     if polygons:

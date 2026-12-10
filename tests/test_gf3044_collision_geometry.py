@@ -224,6 +224,23 @@ class AlphaGeometryTest(unittest.TestCase):
         self.assertEqual(clipped_polygons(np.array([[0, 0], [lo[0], 0], [lo[0], 1]]),
                                           [(lo[0], 0, 1, 1)]), [])
 
+    def test_repeated_cutout_preserves_alpha_across_negative_tile_seams(self):
+        alpha = np.full((8, 8), 255, dtype=np.uint8)
+        alpha[:, 2] = 0
+        rectangles = opaque_rectangles(alpha, 127, repeat=True)
+        opaque = np.array([[.6, -1.1], [.8, -1.1], [.6, -.8]])
+        clips = clipped_polygons(opaque, rectangles, repeat=True)
+        self.assertEqual(len(clips), 2)
+        area = 0
+        for polygon in clips:
+            weights = np.asarray(polygon).reshape(-1, 2)
+            b, c = weights.T
+            area += abs(b @ np.roll(c, -1) - c @ np.roll(b, -1)) / 2
+        self.assertAlmostEqual(area, 0.5, places=8)
+        transparent = opaque - np.array([.4, 0])
+        self.assertEqual(clipped_polygons(transparent, rectangles, repeat=True), [])
+        self.assertEqual(clipped_polygons(opaque, rectangles), [])
+
 
 class StartGridTest(unittest.TestCase):
     def test_slope_connected_edge_and_disconnected_faces(self):

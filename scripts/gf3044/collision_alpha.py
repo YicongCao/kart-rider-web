@@ -4,6 +4,7 @@ from functools import lru_cache
 from hashlib import sha256
 from itertools import combinations
 import io
+from math import ceil, floor
 from pathlib import Path
 
 import numpy as np
@@ -12,18 +13,22 @@ from PIL import Image
 from collision_lattice import complete_lattice_polygon, convex_hull
 
 
-def opaque_rectangles(alpha, cutoff, step=4):
+def opaque_rectangles(alpha, cutoff, step=4, *, repeat=False):
     """Merge runs of fully accepted bilinear cells, in glTF UV (top-left image origin).
 
     Cell boundaries are texel centers. Every texel influencing every point in a
     retained rectangle passes cutoff, including the last row and column. Ignore
-    partial boundary blocks, transparent holes and wrapped UVs conservatively.
+    partial boundary blocks and transparent holes conservatively. For repeat
+    sampling, include the cells that interpolate across the texture seam.
     """
     height, width = alpha.shape
+    samples = np.pad(alpha, ((0, 1), (0, 1)), mode='wrap') if repeat else alpha
+    sample_height, sample_width = samples.shape
     active = {}
     rects = []
-    for y in range(0, height-step, step):
-        cells = [alpha[y:y+step+1, x:x+step+1].min() >= cutoff for x in range(0, width-step, step)]
+    for y in range(0, sample_height-step, step):
+        cells = [samples[y:y+step+1, x:x+step+1].min() >= cutoff
+                 for x in range(0, sample_width-step, step)]
         spans = np.flatnonzero(np.diff(np.r_[False, cells, False])).reshape(-1, 2) * step
         next_active = {}
         for x0, x1 in spans:
@@ -50,8 +55,8 @@ def texture_alpha(texture_dir, uri):
 
 
 @lru_cache(maxsize=16)
-def texture_rectangles(texture_dir, uri, cutoff):
-    return opaque_rectangles(texture_alpha(texture_dir, uri), cutoff * 255)
+def texture_rectangles(texture_dir, uri, cutoff, *, repeat=False):
+    return opaque_rectangles(texture_alpha(texture_dir, uri), cutoff * 255, repeat=repeat)
 
 
 def normalized_weights(weights):
@@ -186,12 +191,21 @@ def conservative_subpolygon(weights, inside):
     return best or interior_lattice_polygon(weights, inside)
 
 
-def clipped_polygons(uv, rectangles):
+def repeated_rectangles(rectangles, lo, hi):
+    for x0, y0, x1, y1 in rectangles:
+        for u in range(ceil(lo[0] - x1), floor(hi[0] - x0) + 1):
+            for v in range(ceil(lo[1] - y1), floor(hi[1] - y0) + 1):
+                yield x0 + u, y0 + v, x1 + u, y1 + v
+
+
+def clipped_polygons(uv, rectangles, *, repeat=False):
     """Return convex polygons as pairs of barycentric weights for corners B,C."""
     if uv.shape != (3, 2) or not np.isfinite(uv).all():
         raise ValueError('expected three finite TEXCOORD_0 pairs')
     uv = uv.astype(float, copy=False)
     lo, hi = uv.min(axis=0), uv.max(axis=0)
+    if repeat:
+        rectangles = repeated_rectangles(rectangles, lo, hi)
     result = []
     for x0, y0, x1, y1 in rectangles:
         if x1 < lo[0] or x0 > hi[0] or y1 < lo[1] or y0 > hi[1]:
