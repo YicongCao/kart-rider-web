@@ -1,6 +1,6 @@
 # GF3044 帧时钟、2 ms 子步与输入边沿回放
 
-状态：首个可运行切片（`feat/gf3044-wasm-frame-clock`）  
+状态：首个可运行切片（`feat/gf3044-wasm-frame-clock`）
 范围：GF3044 车辆帧时间边界；不含完整 RACE-E01、整车物理或比赛规则。
 
 ## 证据与边界
@@ -22,8 +22,8 @@ RACE-E01/M6**。
 
 ## WASM 内核
 
-源：`wasm-src/gf3044_frame_clock.c`  
-构建：`node wasm-src/build-frame-clock.mjs`  
+源：`wasm-src/gf3044_frame_clock.c`
+构建：`node wasm-src/build-frame-clock.mjs`
 产物：`experiments/gf3044-frame-clock/gf3044-frame-clock.wasm`（474 B，无 import）
 SHA-256：`0162bc29510dbd27ddfdda641d04f2e1937101c904c4047bb7bee9aeaf8e69e3`
 
@@ -68,7 +68,8 @@ pending -= step
 3. `InputController` 把带时间戳的按键沿插入时间线，每一步调用
    `KartVehicle.stepSubstep(dtMs/1000, keys)`。
 4. `stepSubstep` 只执行一次指定时长子步，并清空旧 `accumulatorSeconds`，
-   防止与旧路径重复积分。
+   防止与旧路径重复积分。支撑力、悬架和路线飞行步进也接收同一个实际
+   子步时长；短尾步不会在这些子系统里回到 2 ms。
 
 调试回执：
 
@@ -140,12 +141,33 @@ Game.resetRacingClock(resetStats?, releaseInput?)
 - 不改手动暂停 phase（由转屏分支决定）。
 
 现有点击/键盘暂停、恢复、重开和退出已走该点（`pause`/`resume`/
-`resetRaceState`/`quitToMenu`）。转屏分支（8c09a084）在进入和退出竖屏挂起时
-应调用它（`releaseInput = true`），或直接复用 `pause()`/`resume()`。这样：
+`resetRaceState`/`quitToMenu`）。转屏分支（8c09a084）合流时必须在
+**进入竖屏挂起**和**恢复横屏**两个边界都调用：
 
-- 挂起期间 rAF 不把大 delta 交给物理；
-- 恢复首帧从零积压开始，不会补跑挂起时长；
-- 不会被按住的键或旧边沿在恢复时重放。
+```ts
+this.resetRacingClock(false, true);
+```
+
+并且挂起期间要阻止 `Game.frame` 的 `phase === "racing"` 物理分支（例如转屏层
+自己的 suspend gate，或在挂起期间停止 rAF）。只在进入时 reset 一次不够：
+若 rAF 继续跑，时钟会继续消费新的帧时间。这样：
+
+- 挂起 gate 拦住 racing 物理分支，恢复首帧从零积压开始，不补跑挂起时长；
+- 进入和恢复两次 `releaseAll` 清掉按住的键与尚未消费的边沿，恢复时不重放；
+- 转屏本身不推进 `state.time` 或比赛计时。
+
+不要用 `pause()`/`resume()` 复用转屏挂起：它们会切换 `phase` 和暂停 HUD，
+破坏“手动暂停状态保留”。转屏前若已手动暂停，保持 `phase === "paused"`，
+恢复横屏时也不要自动解除；`resetRacingClock` 只清积压和输入，不改 phase。
+
+`resetRacingClock` 是 `Game` 私有方法；8c09a084 在 `Game` 内接线时直接调用。
+若转屏代码独立于 `Game`，合流时需增加一个最小内部入口，但不要复制时钟/
+输入清理逻辑。
+
+合流冲突位置：`Game.frame` 的 racing 分支、`Game.resetRacingClock`、
+`Game.pause`/`Game.resume`，以及 `InputController.releaseAll`/
+`InputController.advanceFrameWithClock`。转屏分支应只在这些点接线，避免另造
+第二套输入释放或物理累积逻辑。
 
 没有在 `Game.frame` 内另造竖屏判定或转屏 UI。
 

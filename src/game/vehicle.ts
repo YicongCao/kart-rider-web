@@ -1401,7 +1401,7 @@ export class KartVehicle {
         accelerationMultiplier;
     }
 
-    const support = this.computeSupport(axes, normal);
+    const support = this.computeSupport(axes, normal, partialStep);
     const exit = this.driftExitSteering;
     const catchSlip = exit && exit.catchWeight > 0 ? Math.atan2(this.lateralVelocity, this.forwardSpeed) : 0;
     const catchAmount = exit ? driftCatchWeight(exit, catchSlip) : 0;
@@ -1546,7 +1546,13 @@ export class KartVehicle {
       this.updateGaugeInventory();
     }
 
-    this.updateRoute(steerTarget, previousX, previousZ, !finishCoast);
+    this.updateRoute(
+      steerTarget,
+      previousX,
+      previousZ,
+      !finishCoast,
+      partialStep,
+    );
     // KartSuspension supplies the ballistic height and speed during flight.
     if (this.suspension && !this.suspension.grounded) {
       this.supportDisplacement = 0;
@@ -1632,7 +1638,11 @@ export class KartVehicle {
    * along the chassis up axis, not straight up; on a rolled chassis that
    * horizontal component is part of the original cornering response.
    */
-  private computeSupport(axes: ReturnType<typeof bodyAxes>, normal: Vec3) {
+  private computeSupport(
+    axes: ReturnType<typeof bodyAxes>,
+    normal: Vec3,
+    stepSeconds = FIXED_STEP_SECONDS,
+  ) {
     const samples: WheelSupportSample[] = [];
     const normalProjection = dotVec3(axes.up, normal);
     const bodyY = this.y + this.supportDisplacement;
@@ -1676,7 +1686,7 @@ export class KartVehicle {
       axes,
       samples,
       this.supportCompressions,
-      FIXED_STEP_SECONDS,
+      stepSeconds,
       dimensions,
     );
     this.supportCompressions = samples.map(sample => sample.compression);
@@ -1780,6 +1790,7 @@ export class KartVehicle {
     previousX: number,
     previousZ: number,
     recordStats = true,
+    stepSeconds = FIXED_STEP_SECONDS,
   ): void {
     if (this.wallContactAt) {
       const { vehicleHalfWidth, vehicleHalfLength, collisionCenterForward } = this.configuration;
@@ -1802,7 +1813,7 @@ export class KartVehicle {
     if (suspension && probeGround && sweepGround && !suspension.grounded) {
       sweptFlight = true;
       this.y = suspension.step(this.x, this.y, this.z, this.yawValue,
-        this.forwardSpeed, this.lateralVelocity, probeGround, FIXED_STEP_SECONDS, (nextY) => {
+        this.forwardSpeed, this.lateralVelocity, probeGround, stepSeconds, (nextY) => {
           const hit = sweepGround(previousX, this.y, previousZ, this.x, nextY, this.z);
           if (hit) {
             this.x = hit.x;
@@ -1865,7 +1876,7 @@ export class KartVehicle {
     if (suspension && probeGround) {
       if (!sweptFlight) {
         this.y = suspension.step(this.x, this.y, this.z, this.yawValue,
-          this.forwardSpeed, this.lateralVelocity, probeGround, FIXED_STEP_SECONDS);
+          this.forwardSpeed, this.lateralVelocity, probeGround, stepSeconds);
       }
     } else if (this.routeSample && this.followRouteHeightValue) {
       this.y = this.routeSample.y;

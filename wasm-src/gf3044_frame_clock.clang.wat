@@ -27,7 +27,7 @@ gf3044FrameClockStateSize:              # @gf3044FrameClockStateSize
 gf3044FrameClockReset:                  # @gf3044FrameClockReset
 	.functype	gf3044FrameClockReset (i32) -> ()
 # %bb.0:
-	block   	
+	block
 	local.get	0
 	i32.eqz
 	br_if   	0                               # 0: down to label0
@@ -47,7 +47,7 @@ gf3044FrameClockReset:                  # @gf3044FrameClockReset
 gf3044FrameClockPush:                   # @gf3044FrameClockPush
 	.functype	gf3044FrameClockPush (i32, f64) -> (f64)
 # %bb.0:
-	block   	
+	block
 	local.get	0
 	br_if   	0                               # 0: down to label1
 # %bb.1:
@@ -61,15 +61,15 @@ gf3044FrameClockPush:                   # @gf3044FrameClockPush
 	f64.const	0x0p0
 	local.get	1
 	f64.const	0x0p0
-	f64.gt  
+	f64.gt
 	f64.select
 	local.get	0
 	f64.load	0
-	f64.add 
+	f64.add
 	local.tee	1
 	local.get	1
 	f64.const	0x1.f4p8
-	f64.gt  
+	f64.gt
 	f64.select
 	local.tee	1
 	f64.store	0
@@ -87,7 +87,7 @@ gf3044FrameClockTake:                   # @gf3044FrameClockTake
 # %bb.0:
 	f64.const	0x0p0
 	local.set	2
-	block   	
+	block
 	local.get	0
 	i32.eqz
 	br_if   	0                               # 0: down to label2
@@ -96,18 +96,18 @@ gf3044FrameClockTake:                   # @gf3044FrameClockTake
 	local.set	3
 	local.get	1
 	f64.const	0x0p0
-	f64.gt  
+	f64.gt
 	i32.eqz
 	br_if   	0                               # 0: down to label2
 # %bb.2:
 	f64.const	0x0p0
 	local.set	2
-	block   	
+	block
 	local.get	0
 	f64.load	0
 	local.tee	4
 	f64.const	0x1.12e0be826d695p-30
-	f64.gt  
+	f64.gt
 	i32.eqz
 	br_if   	0                               # 0: down to label3
 # %bb.3:
@@ -118,19 +118,19 @@ gf3044FrameClockTake:                   # @gf3044FrameClockTake
 	local.get	4
 	local.get	4
 	f64.const	0x1p1
-	f64.gt  
+	f64.gt
 	f64.select
 	local.tee	2
 	local.get	1
 	local.get	2
-	f64.lt  
+	f64.lt
 	f64.select
 	local.tee	2
-	f64.sub 
+	f64.sub
 	local.tee	1
 	local.get	1
 	f64.const	0x1.12e0be826d695p-30
-	f64.lt  
+	f64.lt
 	f64.select
 	local.set	3
 .LBB3_4:
@@ -151,7 +151,7 @@ gf3044FrameClockTake:                   # @gf3044FrameClockTake
 gf3044FrameClockPending:                # @gf3044FrameClockPending
 	.functype	gf3044FrameClockPending (i32) -> (f64)
 # %bb.0:
-	block   	
+	block
 	local.get	0
 	br_if   	0                               # 0: down to label4
 # %bb.1:

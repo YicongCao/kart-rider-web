@@ -316,6 +316,43 @@ test("stepSubstep consumes exactly the requested time and never drains legacy ba
   expect(kart.state.time).toBe(unchanged);
 });
 
+test("stepSubstep passes the exact short tail into support and suspension integration", () => {
+  const kart = new KartVehicle({
+    speed: 8,
+    groundHeightAt: () => 0,
+  });
+  const internals = kart as any;
+  const supportSteps: Array<number | undefined> = [];
+  const suspensionSteps: number[] = [];
+
+  const computeSupport = internals.computeSupport.bind(kart);
+  internals.computeSupport = (
+    axes: unknown,
+    normal: unknown,
+    stepSeconds?: number,
+  ) => {
+    supportSteps.push(stepSeconds);
+    return computeSupport(axes, normal, stepSeconds);
+  };
+
+  const suspension = internals.suspension as {
+    step: (...args: unknown[]) => number;
+  };
+  const suspensionStep = suspension.step.bind(suspension);
+  suspension.step = (...args: unknown[]) => {
+    suspensionSteps.push(args[7] as number);
+    return suspensionStep(...args);
+  };
+
+  kart.stepSubstep(0.000667, { throttle: 1 });
+
+  expect(supportSteps).toEqual([0.000667]);
+  expect(suspensionSteps.length).toBeGreaterThan(0);
+  for (const step of suspensionSteps) {
+    expect(step).toBeCloseTo(0.000667, 12);
+  }
+});
+
 test("a 16.667 ms driven frame advances vehicle time by exactly 16.667 ms", () => {
   const kart = new KartVehicle();
   const clock = new Gf3044FrameClock(instantiate());

@@ -36,7 +36,15 @@ execFileSync(clang, [
   src,
 ], { stdio: "inherit" });
 
-const text = readFileSync(rawWat, "utf8");
+// clang emits alignment padding at line ends. Keep both the checked-in raw
+// WAT and the normalized WAT free of trailing whitespace so `git diff
+// --check` stays clean after rebuilding.
+const rawText = readFileSync(rawWat, "utf8");
+const text = rawText
+  .split("\n")
+  .map((line) => line.trimEnd())
+  .join("\n");
+if (text !== rawText) writeFileSync(rawWat, text);
 const lines = text.split("\n");
 const funcs = [];
 const exports = [];
