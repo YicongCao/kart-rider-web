@@ -76,7 +76,8 @@ export class InputController {
   private sampled = this.snapshot();
   private sampledSince = -Infinity;
   private changes: { at: number; keys: KartInput }[] = [];
-  private lastThrottlePressAtValue = -Infinity;
+  private throttlePresses: number[] = [];
+  private releasedAt = -Infinity;
 
   constructor(private readonly actionHandler: ActionHandler) {
     window.addEventListener("keydown", this.onKeyDown, { passive: false });
@@ -89,13 +90,15 @@ export class InputController {
     for (const element of root.querySelectorAll<HTMLElement>("[data-control]")) {
       element.addEventListener("pointerdown", (event) => {
         event.preventDefault();
+        if (this.blocked || event.timeStamp < this.releasedAt) return;
         element.setPointerCapture?.(event.pointerId);
-        this.setTouch(element.dataset.control ?? "", true);
+        this.setTouch(element.dataset.control ?? "", true, event.timeStamp, event.isTrusted);
         element.classList.add("is-down");
       });
       const release = (event: PointerEvent) => {
         event.preventDefault();
-        this.setTouch(element.dataset.control ?? "", false);
+        if (event.timeStamp < this.releasedAt) return;
+        this.setTouch(element.dataset.control ?? "", false, event.timeStamp);
         element.classList.remove("is-down");
       };
       element.addEventListener("pointerup", release);
@@ -104,9 +107,12 @@ export class InputController {
     }
   }
 
-  /** Timestamp of the most recent throttle key/touch press, on the performance clock. */
-  get lastThrottlePressAt(): number {
-    return this.lastThrottlePressAtValue;
+  takeThrottlePressInWindow(goAt: number, windowMs: number): number | undefined {
+    const eligible = this.throttlePresses.find(
+      (at) => Math.abs(at - goAt) <= windowMs + 1e-6,
+    );
+    this.throttlePresses.length = 0;
+    return eligible;
   }
 
   setBlocked(blocked: boolean) {
@@ -204,13 +210,14 @@ export class InputController {
     return result;
   }
 
-  discardTransitions() {
+  discardTransitions(keepThrottlePresses = false) {
     if (this.changes.length) this.sampled = this.changes[this.changes.length - 1].keys;
     this.changes.length = 0;
     this.sampledSince = -Infinity;
+    if (!keepThrottlePresses) this.throttlePresses.length = 0;
   }
 
-  private recordChange(eventTime = performance.now()) {
+  private recordChange(eventTime = 0, trustedPress = false) {
     if (this.blocked) return;
     const keys = this.snapshot();
     const previous = this.changes.at(-1)?.keys ?? this.sampled;
@@ -218,8 +225,9 @@ export class InputController {
         keys.steer === previous.steer && keys.drift === previous.drift && keys.boost === previous.boost) return;
     const now = performance.now();
     const at = eventTime > 0 && eventTime <= now ? eventTime : now;
-    if (keys.throttle && !previous.throttle) {
-      this.lastThrottlePressAtValue = at;
+    if (trustedPress && eventTime > 0 && eventTime <= now &&
+        keys.throttle && !previous.throttle) {
+      this.throttlePresses.push(eventTime);
     }
     this.changes.push({ at, keys });
   }
@@ -236,7 +244,8 @@ export class InputController {
       boost: false,
     };
     this.changes.length = 0;
-    this.lastThrottlePressAtValue = -Infinity;
+    this.throttlePresses.length = 0;
+    this.releasedAt = performance.now();
     this.sampled = this.snapshot();
     this.sampledSince = -Infinity;
     this.touchRoot
@@ -262,6 +271,7 @@ export class InputController {
     if (BLOCKED_KEYS.has(event.code)) {
       event.preventDefault();
     }
+    if (event.repeat || event.timeStamp < this.releasedAt) return;
     if (!this.pressed.has(event.code)) {
       this.pressed.add(event.code);
       if (event.code === "KeyA" || event.code === "ArrowLeft") {
@@ -269,12 +279,9 @@ export class InputController {
       } else if (event.code === "KeyD" || event.code === "ArrowRight") {
         this.steering.press(event.code, 1);
       }
-      this.recordChange(event.timeStamp);
+      this.recordChange(event.timeStamp, event.isTrusted);
     }
 
-    if (event.repeat) {
-      return;
-    }
     if (event.code === "Escape" || event.code === "KeyP") {
       this.actionHandler("pause", event);
     } else if (event.code === "KeyR") {
@@ -293,13 +300,13 @@ export class InputController {
       this.steering.release(event.code);
       return;
     }
-    if (this.pressed.delete(event.code)) {
+    if (event.timeStamp >= this.releasedAt && this.pressed.delete(event.code)) {
       this.steering.release(event.code);
       this.recordChange(event.timeStamp);
     }
   };
 
-  private setTouch(control: string, down: boolean) {
+  private setTouch(control: string, down: boolean, eventTime = 0, trustedPress = false) {
     if (this.blocked) return;
     if (control in this.touch) {
       const key = control as keyof typeof this.touch;
@@ -312,7 +319,7 @@ export class InputController {
         else this.steering.release("touch:right");
       }
       this.touch[key] = down;
-      this.recordChange();
+      this.recordChange(eventTime, trustedPress);
     }
   }
 }

@@ -248,6 +248,8 @@ export class Game {
   private previousNitroEarned = 0;
   private previousCollisionCount = 0;
   private gridElapsed = 0;
+  private startBoostGoAt = Number.NEGATIVE_INFINITY;
+  private pendingStartBoostAt = Number.POSITIVE_INFINITY;
   private countdownBeat = 0;
   private chaseCamera = new ChaseCamera();
   private cameraTarget = new Vector3();
@@ -280,6 +282,7 @@ export class Game {
         });
     }
     this.input = new InputController(this.onAction);
+    window.addEventListener("blur", this.cancelStartBoostRequest);
     this.hud = new Hud(gameUiRoot, {
       onPause: () => this.pause(),
       onResume: () => this.resume(),
@@ -383,7 +386,9 @@ export class Game {
     const frameStart = previousFrame > 0 ? previousFrame : now;
     this.lastFrame = now;
     if (this.orientationSuspended) return;
-    if (this.phase !== "racing") this.input.discardTransitions();
+    if (this.phase !== "racing") {
+      this.input.discardTransitions(this.phase === "countdown");
+    }
     if (GF3044_WASM_FRAME_CLOCK_QUERY && !this.frameClock) {
       this.ensureFrameClock();
     }
@@ -395,7 +400,19 @@ export class Game {
 
     if (this.phase === "racing" && this.vehicle) {
       const vehicle = this.vehicle;
+      const pressAt = this.input.takeThrottlePressInWindow(
+        this.startBoostGoAt, vehicle.tuning.startBoostWindow * 1000,
+      );
+      if (pressAt !== undefined) this.pendingStartBoostAt = Math.min(pressAt, this.pendingStartBoostAt);
+      const frameClock = GF3044_WASM_FRAME_CLOCK_QUERY && this.frameClockActive
+        ? this.frameClock
+        : null;
+      let stepAt = frameClock ? frameStart : now - rawDelta * 1000;
       const drive = (seconds: number, keys: KartInput, exact: boolean) => {
+        if (stepAt + 1e-6 >= this.pendingStartBoostAt) {
+          vehicle.primeStartBoost();
+          this.pendingStartBoostAt = Number.POSITIVE_INFINITY;
+        }
         const input = {
           throttle: Number(keys.throttle),
           brake: Number(keys.brake),
@@ -405,10 +422,8 @@ export class Game {
         };
         if (exact) vehicle.stepSubstep(seconds, input);
         else vehicle.step(seconds, input);
+        stepAt += seconds * 1000;
       };
-      const frameClock = GF3044_WASM_FRAME_CLOCK_QUERY && this.frameClockActive
-        ? this.frameClock
-        : null;
       if (frameClock) {
         const elapsedMs = elapsed * 1000;
         const backlogMs = frameClock.push(elapsedMs);
@@ -420,7 +435,7 @@ export class Game {
         );
         this.recordFrameClock(elapsedMs, backlogMs, replay);
       } else {
-        this.input.advanceFrame(now - rawDelta * 1000, now, FIXED_STEP_SECONDS * 1000, (seconds, keys) => {
+        this.input.advanceFrame(stepAt, now, FIXED_STEP_SECONDS * 1000, (seconds, keys) => {
           drive(seconds, keys, false);
         });
       }
@@ -500,10 +515,18 @@ export class Game {
   private resetRacingClock(resetStats = false, releaseInput = false) {
     this.frameClock?.reset();
     this.vehicle?.resetFrameAccumulator();
-    if (releaseInput) this.input.releaseAll();
+    if (releaseInput) {
+      this.input.releaseAll();
+      this.cancelStartBoostRequest();
+    }
     this.lastFrame = performance.now();
     if (resetStats) this.frameClockStats = createFrameClockStats();
   }
+
+  private cancelStartBoostRequest = () => {
+    this.pendingStartBoostAt = Number.POSITIVE_INFINITY;
+    this.vehicle?.cancelStartBoostRequest();
+  };
 
   private recordFrameClock(
     elapsedMs: number,
@@ -729,8 +752,9 @@ export class Game {
       return;
     }
     resetGf3044WasmStats();
+    this.startBoostGoAt = Number.NEGATIVE_INFINITY;
     this.frameClockActive = false;
-    this.resetRacingClock(true);
+    this.resetRacingClock(true, true);
     if (GF3044_WASM_FRAME_CLOCK_QUERY) this.ensureFrameClock();
     this.world.skidMarks?.clear();
     this.audio.setKartEngine(this.kartView.meta?.parameters?.EngineSound);
@@ -855,26 +879,13 @@ export class Game {
     this.frameClock?.reset();
     this.hud.setMapEnabled(true);
     this.hud.setLap(1, this.lapRule.laps);
-    const throttleHeld = this.input.snapshot().throttle;
-    const throttlePressAt = this.input.lastThrottlePressAt;
     const goOvershootMs = Math.max(
       0,
       (this.gridElapsed - (GRID_INTRO_SECONDS + 3)) * 1000,
     );
-    const goAt = performance.now() - goOvershootMs;
-    const pressLeadMs = goAt - throttlePressAt;
-    this.vehicle.setStartAt(0);
-    // Countdown frames discard input transitions, so a press inside the
-    // window must be carried across the GO frame explicitly.
-    if (
-      throttleHeld &&
-      Number.isFinite(throttlePressAt) &&
-      pressLeadMs >= -this.vehicle.tuning.startBoostWindow * 1000 - 1e-6 &&
-      pressLeadMs <= this.vehicle.tuning.startBoostWindow * 1000 + 1e-6
-    ) {
-      this.vehicle.primeStartBoost();
-    }
-    this.vehicle.primeThrottleHeld(throttleHeld);
+    this.startBoostGoAt = performance.now() - goOvershootMs;
+    this.vehicle.setStartAt(0, true);
+    this.vehicle.primeThrottleHeld(this.input.snapshot().throttle);
     this.hud.showCountdown("开始");
     this.audio.sfx("countGo");
   }

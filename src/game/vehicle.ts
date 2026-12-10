@@ -599,6 +599,7 @@ export class KartVehicle {
   private lastImpact = -Infinity;
   private startBoostConsumed: boolean;
   private startBoostPrimed: boolean;
+  private startBoostUsesInputTime = false;
   private startAtSecondsValue: number | null;
   private previousThrottleDown: boolean;
   private previousDriftHeld: boolean;
@@ -787,11 +788,12 @@ export class KartVehicle {
     };
   }
 
-  setStartAt(seconds: number | null): void {
+  setStartAt(seconds: number | null, useInputTime = false): void {
     this.startAtSecondsValue =
       typeof seconds === "number" && Number.isFinite(seconds) ? seconds : null;
     this.startBoostConsumed = false;
     this.startBoostPrimed = false;
+    this.startBoostUsesInputTime = useInputTime;
   }
 
   primeThrottleHeld(held: boolean): void {
@@ -799,12 +801,15 @@ export class KartVehicle {
   }
 
   /**
-   * Arm the start boost for a throttle press that landed inside the pre-GO
-   * part of the start window. The game captures the press timestamp because
-   * the vehicle does not simulate the countdown.
+   * Queue a press that the game has already checked against its GO clock.
+   * The next racing substep consumes it, even if the tap has ended.
    */
   primeStartBoost(): void {
     this.startBoostPrimed = true;
+  }
+
+  cancelStartBoostRequest(): void {
+    this.startBoostPrimed = false;
   }
 
   setRoute(route: RouteSampler | null): void {
@@ -1229,16 +1234,16 @@ export class KartVehicle {
       this.startAtSecondsValue !== null &&
       Math.abs(this.elapsedSeconds - this.startAtSecondsValue) <=
         this.configuration.startBoostWindow + 1e-9;
-    if (!inStartWindow) this.startBoostPrimed = false;
+    const startBoostRequested = this.startBoostPrimed;
+    this.startBoostPrimed = false;
     let startBoostTriggered = false;
     if (
-      (throttleEdge || (this.startBoostPrimed && throttleDown)) &&
+      !finishCoast &&
+      (startBoostRequested || (!this.startBoostUsesInputTime && throttleEdge && inStartWindow)) &&
       !this.startBoostConsumed &&
-      inStartWindow &&
       this.boostRemainingValue <= 0
     ) {
       this.startBoostConsumed = true;
-      this.startBoostPrimed = false;
       this.beginBoost("start", this.configuration.startBoostDuration);
       startBoostTriggered = true;
     }
