@@ -57,6 +57,7 @@ export class KartSuspension {
   private rideHeight = 0;
   private groundSlope = 0;
   private groundBank = 0;
+  private centerContact: { x: number; y: number; z: number } | null = null;
   private roadClimbSpeed: number | null = null;
   private pendingFlight: { separation: number; velocity: number } | null = null;
 
@@ -71,6 +72,7 @@ export class KartSuspension {
     this.rideHeight = 0;
     this.groundSlope = 0;
     this.groundBank = 0;
+    this.centerContact = null;
     this.roadClimbSpeed = null;
     this.pendingFlight = null;
     this.pitch.reset();
@@ -142,14 +144,15 @@ export class KartSuspension {
         rear !== null ? rear - this.groundSlope * REAR_AXLE : null);
     const previousSurface = this.surfaceHeight;
     this.surfaceHeight = center ?? support;
-    const roadStep = previousSurface !== null && center !== null ? center - previousSurface : 0;
+    const previousCenter = this.centerContact;
+    const roadStep = previousCenter !== null && center !== null ? center - previousCenter.y : 0;
     // A front axle that has crossed the lip already sees the downhill slope.
     // Carry the approach velocity through the loss of support.
     const incomingClimb = this.pendingFlight?.velocity ?? this.roadClimbSpeed ?? this.verticalSpeed;
     const crestVelocity = incomingClimb - GRAVITY * dt;
     const crestSeparation = (this.pendingFlight?.separation ?? 0) + crestVelocity * dt - roadStep;
     const separationSpeed = crestVelocity - roadStep / dt;
-    const overCrest = this.grounded && center !== null && previousSurface !== null &&
+    const overCrest = this.grounded && center !== null && previousCenter !== null &&
       front !== null && rear !== null && this.roadClimbSpeed !== null && crestSeparation > 0;
     const crestTakeoff = overCrest && crestSeparation > CREST_CLEARANCE &&
       (crestVelocity >= MIN_CREST_LAUNCH_SPEED ||
@@ -164,12 +167,40 @@ export class KartSuspension {
       this.pendingFlight = overCrest
         ? { separation: crestSeparation, velocity: crestVelocity }
         : null;
-      const roadSpeed = roadStep / dt;
-      this.roadClimbSpeed = this.grounded && previousSurface !== null && center !== null
-        ? this.roadClimbSpeed === null ? roadSpeed :
-          this.roadClimbSpeed + (roadSpeed - this.roadClimbSpeed) * (1 - Math.exp(-dt / ROAD_SPEED_FILTER_TIME))
-        : null;
       const wasGrounded = this.grounded;
+      this.centerContact = center === null ? null : { x, y: center, z };
+      if (wasGrounded && center !== null) {
+        const planeSupported = wheelPlane !== null && slope !== null && bank !== null &&
+          Math.abs(center - wheelPlane) <= CONTACT_TOLERANCE &&
+          this.wheelHeights.every((height, index) => {
+            const [right, forward] = WHEEL_OFFSETS[index];
+            return height !== null &&
+              Math.abs(height - (wheelPlane + slope * forward + bank * right)) <= CONTACT_TOLERANCE;
+          });
+        const supportClimbSpeed = planeSupported
+          ? slope * speed + bank * lateral
+          : this.groundSlope * speed + this.groundBank * lateral;
+        let roadSpeed = supportClimbSpeed;
+        if (previousCenter !== null) {
+          const dx = x - previousCenter.x;
+          const dz = z - previousCenter.z;
+          const forwardTravel = sin * dx + cos * dz;
+          const lateralTravel = cos * dx - sin * dz;
+          const priorRise = this.groundSlope * forwardTravel + this.groundBank * lateralTravel;
+          const currentRise = (slope ?? this.groundSlope) * forwardTravel +
+            (bank ?? this.groundBank) * lateralTravel;
+          const minimumRise = Math.min(priorRise, currentRise) - CONTACT_TOLERANCE;
+          const maximumRise = Math.max(priorRise, currentRise) + CONTACT_TOLERANCE;
+          if (roadStep >= minimumRise && roadStep <= maximumRise) {
+            roadSpeed = roadStep / dt;
+          }
+        }
+        const priorSpeed = this.roadClimbSpeed ?? supportClimbSpeed;
+        this.roadClimbSpeed = priorSpeed + (roadSpeed - priorSpeed) *
+          (1 - Math.exp(-dt / ROAD_SPEED_FILTER_TIME));
+      } else {
+        this.roadClimbSpeed = null;
+      }
       if (!wasGrounded) {
         const impactSpeed = landing
           ? Math.min(0, projectedVelocity - (slope ?? 0) * speed - (bank ?? 0) * lateral)
@@ -201,6 +232,7 @@ export class KartSuspension {
       y = support;
     } else {
       this.pendingFlight = null;
+      this.centerContact = null;
       this.roadClimbSpeed = null;
       if (overCrest) projectedVelocity = crestVelocity;
       if (this.grounded) {
