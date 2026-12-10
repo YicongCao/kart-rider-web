@@ -331,6 +331,16 @@ for (const viewport of [
     const startBox = await countdownLayer.boundingBox();
     expect(startBox!.width / viewport.width).toBeCloseTo(0.565, 2);
     expect((startBox!.y + startBox!.height / 2) / viewport.height).toBeCloseTo(0.507, 2);
+    expect(startBox!.width / startBox!.height).toBeCloseTo(542 / 78, 1);
+    const tachoBox = await page.locator(".race-tacho-plate").boundingBox();
+    expect(tachoBox).not.toBeNull();
+    const overlapWidth = Math.max(0,
+      Math.min(startBox!.x + startBox!.width, tachoBox!.x + tachoBox!.width)
+      - Math.max(startBox!.x, tachoBox!.x));
+    const overlapHeight = Math.max(0,
+      Math.min(startBox!.y + startBox!.height, tachoBox!.y + tachoBox!.height)
+      - Math.max(startBox!.y, tachoBox!.y));
+    expect(overlapWidth * overlapHeight).toBe(0);
 
     await waitForRacing(page);
     await expect(page.locator("[data-lap]")).toHaveText("1");

@@ -443,7 +443,7 @@ npx playwright test tests/race-feedback.spec.ts tests/race-hud.spec.ts \
 | --- | --- | --- |
 | 倒数 2 的圈数 | 普通入口选「早期」，真实倒数 2 时显示 `0/2` | `Hud.show()` 对 `early-ref` 使用 `setLap(0, targetLaps)`；`hud-era.spec.ts` 自然入口用例在 960×720、1024×768、844×390 断言 |
 | 倒数 2 的仪表/气槽/赛道卡 | 速度 `000`、N₂O `aria-valuenow=0`、无赛道预览卡 | 同一自然入口用例断言；早期外观隐藏 `.grid-preview` |
-| 早期 layout 比例 | 倒数中心 50.50%；START 宽 56.50%、中心 50.70%；FINAL LAP 宽 45.00%、中心 30.00%；FINISH 宽 39.60%、中心 30.90% | 三档视口 Playwright 断言与 `metrics.json` 均命中；960×720 QA 由 `qa-integration.mjs` 补 |
+| 早期 layout 比例 | 倒数中心 50.50%；START 宽 56.50%、中心 50.70%、按 542/78 渲染（960×720 为 542.39×78.05）；FINAL LAP 宽 45.00%、中心 30.00%；FINISH 宽 39.60%、中心 30.90% | 三档视口 Playwright 断言与 `metrics.json` 均命中；START 与圆表 `overlapPx=0`，844×390 圆表下移 455em；960×720 QA 由 `qa-integration.mjs` 补 |
 | GO 后圈数 | GO 后自然变为 `1/2`，跨过起点线后为 `2/2` | `game.ts` 原有起点事件链未改；自然入口用例断言 0→1，再用真实路线位置注入跨线到 2（不是完整跑完一圈） |
 | 末圈英文 vs 最佳单圈通知 | 集成前两者可同时出现；集成后在 `showFinalLap()` 清除圈时通知 | `hud.ts` 的 `showFinalLap()` 清 `noticeTimer` 并移除 `is-visible`；自然入口用例断言 `[data-race-notice]` 隐藏 |
 | FINAL LAP 时长 | 早期 1000 ms（参照帧 66.75–67.75 s），后期 700 ms + 300 ms 退出（GF3229/P3415/P3563 `action2d` BML） | `RACE_CALLOUTS["last-lap"]` 按 `hudEra` 取 `duration`/`lateDuration`；Playwright 用 MutationObserver 实测可见时长 |

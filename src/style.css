@@ -215,7 +215,7 @@ kbd {
 .countdown-layer:not([data-hud-era="late"]):has(> img[data-signal="开始"]:not([hidden])) {
   top: 50.7%;
   width: 56.5vw;
-  aspect-ratio: 260 / 77;
+  aspect-ratio: 542 / 78;
 }
 
 .countdown-layer img {
