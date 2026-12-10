@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import { chromium, type Browser } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer } from "vite";
 import { SteeringOwnership } from "../src/game/input";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 function chromeExecutable() {
   return [
@@ -84,13 +84,11 @@ test("keyboard and touch share the same steering ownership", () => {
 
 test("real browser key events produce discrete steering after repeated alternation", async () => {
   test.setTimeout(120_000);
-  const vite = await createServer({
+  const vite = await startIsolatedViteServer("input-steering", {
     logLevel: "silent",
-    server: { host: "127.0.0.1", port: 0 },
   });
   let browser: Browser | undefined;
   try {
-    await vite.listen();
     browser = await chromium.launch({
       executablePath: chromeExecutable(),
       args: [

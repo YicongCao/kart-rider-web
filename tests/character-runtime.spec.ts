@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import { chromium, type Browser, type Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer } from "vite";
 import { CHARACTER_STORAGE_KEY, loadCharacterCatalog } from "../src/game/character-catalog";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 const fixturePath = "/rider-test";
 const sharedClips = `${fixturePath}/driving.gltf`;
@@ -171,9 +171,8 @@ async function mountedRider(page: Page) {
 
 test("configured riders mount, animate, persist and release through the race runtime", async () => {
   test.setTimeout(150_000);
-  const vite = await createServer({
+  const vite = await startIsolatedViteServer("character-runtime", {
     logLevel: "silent",
-    server: { host: "127.0.0.1", port: 0, hmr: false },
     plugins: [{
       name: "rider-catalog-fixture",
       enforce: "pre",
@@ -186,7 +185,6 @@ test("configured riders mount, animate, persist and release through the race run
   });
   let browser: Browser | undefined;
   try {
-    await vite.listen();
     const executablePath = [
       process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
