@@ -9,6 +9,7 @@
 
 - 基线：`7253fab7`（第一段 QA 回；其基线为 `11d4053e` 正常练习房）
 - 已合入：`decbed26`（漂移窗口 off 路径修复），合并提交 `18b5fa63`
+- 实现提交：`4b6eff9f`
 - 分支：`integration/gf3044-core-shadow-drift-window`
 - 工作树：`/Volumes/SNDK/private-tmp/gf3044-core-shadow-integration`
 - 入口：`?gf3044CoreShadow=1`；与现有 `?gf3044Wasm=1` 组合时，旧三核正常施力，
