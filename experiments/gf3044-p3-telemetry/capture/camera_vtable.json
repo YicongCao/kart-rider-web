@@ -1,0 +1,466 @@
+{
+  "kind": "camera_vtable",
+  "build": "P3563",
+  "role": "behavioural_proxy_for_GF3044",
+  "client": {
+    "path": "C:\\Users\\iDiot\\Documents\\跑跑卡丁车单机版\\国服P3563_专版启动器\\game\\KartRider.exe",
+    "sha256": "93f6b26f4b57cc8ad27c1794a959c7c242e0fdffd06e870438d488042e6c5a36",
+    "size": 8718304,
+    "pid": 11904,
+    "imageBase": "0x400000",
+    "imageSize": 22908928,
+    "session": "RDP session 2, windowed PopKart Client 1602x927"
+  },
+  "class_mapping": {
+    "note": "P3563 class names differ from GF3044; addresses and fields must not be copied across builds.",
+    "chase_cameraman": {
+      "registration_wrapper": "0xb90500",
+      "factory": "0xb901b0",
+      "ctor": "0xb88800",
+      "object_size": 188,
+      "vtable": "0x125ac3c",
+      "slot10": "0xb888b0",
+      "slot27": "0xb89440",
+      "calls_during_race_6s": 0
+    },
+    "drive_cameraman": {
+      "registration_wrapper": "0xb90540",
+      "factory": "0xb901f0",
+      "ctor": "0xb85e20",
+      "object_size": 240,
+      "vtable": "0x125abf8",
+      "vtableRva": "e5abf8",
+      "update": "0xb85fb0",
+      "updateRva": "785fb0",
+      "updateSignature": "55 8b ec 81 ec cc 03 00 00 56 57 89 4d fc c7 45",
+      "calls_during_race_6s": 245,
+      "observed_update_hz": 40.8,
+      "instance_observed": "0x32a33bb8",
+      "instance_vtable_matches_static": true
+    }
+  },
+  "update_abi": {
+    "calling_convention": "thiscall (ECX=this), callee reads 4 stack args",
+    "args": [
+      "now_ms (u32)",
+      "out_pos* (3xf32 world position)",
+      "out_orientation* (9xf32 orthonormal 3x3)",
+      "out_fov* (f32)"
+    ],
+    "out_orientation_empirical_rows": [
+      "left",
+      "back",
+      "up"
+    ],
+    "world_axes": "X lateral, Y forward, Z up (kart fwd at start is +Y, up is +Z)"
+  },
+  "instance_fields_empirical": [
+    {
+      "offset": "0x9c",
+      "type": "f32",
+      "value_at_start": 0.000460428,
+      "note": "near-zero x component of a quaternion-like pair; not yet named"
+    },
+    {
+      "offset": "0xa8",
+      "type": "f32",
+      "value_at_start": 0.999657,
+      "note": "near-one w component paired with 0x9c"
+    },
+    {
+      "offset": "0xac",
+      "type": "vec3 f32",
+      "value_at_start": [
+        143.627,
+        515.194,
+        29.8498
+      ],
+      "note": "cached camera position; equals out_pos"
+    },
+    {
+      "offset": "0xb8",
+      "type": "f32",
+      "value_at_start": 91.3085,
+      "note": "cached FOV; equals out_fov"
+    },
+    {
+      "offset": "0xc8",
+      "type": "u32",
+      "value_at_start": 0,
+      "note": "update timestamp, written only on a time jump"
+    },
+    {
+      "offset": "0xcc",
+      "type": "u32",
+      "value_at_start": 0,
+      "note": "previous timestamp"
+    },
+    {
+      "offset": "0xe4",
+      "type": "f32",
+      "value_at_start": 0.13,
+      "note": "ctor constant f32@0x125a284"
+    },
+    {
+      "offset": "0xe8",
+      "type": "f32",
+      "value_at_start": 800.0,
+      "note": "ctor constant f32@0x1214604"
+    }
+  ],
+  "vtable_slots": [
+    {
+      "index": 0,
+      "slot": "0x125abf8",
+      "target": "0xb90900",
+      "targetRva": "790900",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 1,
+      "slot": "0x125abfc",
+      "target": "0x4b9d30",
+      "targetRva": "b9d30",
+      "firstInstructions": [
+        "ret 8",
+        "int3",
+        "int3"
+      ]
+    },
+    {
+      "index": 2,
+      "slot": "0x125ac00",
+      "target": "0x4b9d30",
+      "targetRva": "b9d30",
+      "firstInstructions": [
+        "ret 8",
+        "int3",
+        "int3"
+      ]
+    },
+    {
+      "index": 3,
+      "slot": "0x125ac04",
+      "target": "0x4f5350",
+      "targetRva": "f5350",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 4,
+      "slot": "0x125ac08",
+      "target": "0x4f5350",
+      "targetRva": "f5350",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 5,
+      "slot": "0x125ac0c",
+      "target": "0x4f5350",
+      "targetRva": "f5350",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 6,
+      "slot": "0x125ac10",
+      "target": "0x4f5350",
+      "targetRva": "f5350",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 7,
+      "slot": "0x125ac14",
+      "target": "0x4e68b0",
+      "targetRva": "e68b0",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 8,
+      "slot": "0x125ac18",
+      "target": "0xb85f60",
+      "targetRva": "785f60",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 9,
+      "slot": "0x125ac1c",
+      "target": "0xb85f90",
+      "targetRva": "785f90",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 10,
+      "slot": "0x125ac20",
+      "target": "0xb85fb0",
+      "targetRva": "785fb0",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "sub esp, 0x3cc"
+      ]
+    },
+    {
+      "index": 11,
+      "slot": "0x125ac24",
+      "target": "0xb87950",
+      "targetRva": "787950",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 12,
+      "slot": "0x125ac28",
+      "target": "0xb82a60",
+      "targetRva": "782a60",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "sub esp, 0x6c"
+      ]
+    },
+    {
+      "index": 13,
+      "slot": "0x125ac2c",
+      "target": "0xb85d70",
+      "targetRva": "785d70",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 14,
+      "slot": "0x125ac30",
+      "target": "0xb85e00",
+      "targetRva": "785e00",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 15,
+      "slot": "0x125ac34",
+      "target": "0xb85e10",
+      "targetRva": "785e10",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 16,
+      "slot": "0x125ac38",
+      "target": "0x1372968",
+      "targetRva": "f72968",
+      "firstInstructions": [
+        "add byte ptr [eax], al",
+        "add byte ptr [eax], al",
+        "add byte ptr [eax], al"
+      ]
+    },
+    {
+      "index": 17,
+      "slot": "0x125ac3c",
+      "target": "0xb908c0",
+      "targetRva": "7908c0",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 18,
+      "slot": "0x125ac40",
+      "target": "0x4b9d30",
+      "targetRva": "b9d30",
+      "firstInstructions": [
+        "ret 8",
+        "int3",
+        "int3"
+      ]
+    },
+    {
+      "index": 19,
+      "slot": "0x125ac44",
+      "target": "0x4b9d30",
+      "targetRva": "b9d30",
+      "firstInstructions": [
+        "ret 8",
+        "int3",
+        "int3"
+      ]
+    },
+    {
+      "index": 20,
+      "slot": "0x125ac48",
+      "target": "0x4f5350",
+      "targetRva": "f5350",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 21,
+      "slot": "0x125ac4c",
+      "target": "0x4f5350",
+      "targetRva": "f5350",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 22,
+      "slot": "0x125ac50",
+      "target": "0x4f5350",
+      "targetRva": "f5350",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 23,
+      "slot": "0x125ac54",
+      "target": "0x4f5350",
+      "targetRva": "f5350",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 24,
+      "slot": "0x125ac58",
+      "target": "0x4e68b0",
+      "targetRva": "e68b0",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 25,
+      "slot": "0x125ac5c",
+      "target": "0xb88880",
+      "targetRva": "788880",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 26,
+      "slot": "0x125ac60",
+      "target": "0xb888a0",
+      "targetRva": "7888a0",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 27,
+      "slot": "0x125ac64",
+      "target": "0xb888b0",
+      "targetRva": "7888b0",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "sub esp, 0x27c"
+      ]
+    },
+    {
+      "index": 28,
+      "slot": "0x125ac68",
+      "target": "0xb89320",
+      "targetRva": "789320",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 29,
+      "slot": "0x125ac6c",
+      "target": "0xb82a60",
+      "targetRva": "782a60",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "sub esp, 0x6c"
+      ]
+    },
+    {
+      "index": 30,
+      "slot": "0x125ac70",
+      "target": "0xb85d70",
+      "targetRva": "785d70",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    },
+    {
+      "index": 31,
+      "slot": "0x125ac74",
+      "target": "0xb85e00",
+      "targetRva": "785e00",
+      "firstInstructions": [
+        "push ebp",
+        "mov ebp, esp",
+        "push ecx"
+      ]
+    }
+  ],
+  "source": "live Frida 17.28 dump_vtable.py + camera_probe2.py on pid 11904; vtable log vtable_drive2.log"
+}

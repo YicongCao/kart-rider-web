@@ -50,3 +50,44 @@
   `experiments/gf3044-p3-telemetry/capture/<scenario>.jsonl`，gzip 后
   记录 SHA-256 与采集条件到 `capture/provenance.md`。
 - 截图、视频不进仓库（放 `work/` 或丢弃）。
+
+## P3563 行为代理（当前实机端）
+
+GF3044 客户端卡登录验证码，P3-A 目前用国服 P3563 采集。P3563 的
+`KartRider.exe` 是打包镜像，文件 SHA-256
+`93f6b26f4b57cc8ad27c1794a959c7c242e0fdffd06e870438d488042e6c5a36`；
+运行时 base `0x400000`、size 22,908,928 B。**不能把 P3563 的 RVA/偏移
+当作 GF3044 的 oracle**，只能做行为/趋势对照。
+
+### 车辆核
+
+- `hook_p3563.js`：hook VA `0xB53F80`（横向力/trigger/surface 核）与
+  `0xB48960`（漂移入口）。签名校验失败时拒绝 hook。
+- `capture_p3563.py`：attach + JSONL；`--drive` 用官方 KAP 赛车线
+  纯追踪，`--mode drift` 跑角 11 脚本，`--mode lap` 跑整圈。
+- `input_drive.py`：SendInput 键序；时间基准与 hook 相同（`Date.now()`）。
+
+P3563 车辆对象实测基向量：`+0xAD0` 是前进（fwd），`+0xAB8` 是左
+（left），`+0xAC4` 是上（up）。世界坐标 X/Y 水平、Z 高度；此前
+`hook_p3563.js` 的 `up/right` 字段名是历史误标，分析横向速度应使用
+`dot(vel, +0xAB8)` 并注意符号（左为正）。
+
+### DriveCameraman
+
+- `camera_hook.js`：hook `0xB85FB0`（vtable slot 10），记录 `out_pos`、
+  `out_orientation`（9×f32）、`out_fov`、`now_ms`，以及实例
+  `this+0x00..0xEF` 原始字节与 `+0x90..+0xEC` f32。
+- `capture_camera.py`：同一 JSONL 写相机行、车辆行（默认每 5 个
+  `p3563` 行保留 1 个）和 input 行；`--no-vehicle` 只留相机行。
+- `camera_vtable.json`：DriveCameraman/ChaseCameraman 的注册链、
+  vtable 32 槽、update 签名和实例字段实测值。
+- `summarize_camera.py` / `window_trace.py`：生成摘要、按 `ms` 切片合并。
+
+实测 `out_orientation` 三行依次是 **left、back、up**（不是常见的
+right/up/forward）：`forward = -row1`，pitch=`asin(forward.z)`，
+yaw=`atan2(forward.x, forward.y)`，roll=`atan2(-m02, m22)`。
+`+0xAC..+0xB4` 缓存相机位置，`+0xB8` 缓存 FOV。
+
+P3563 的 `ChaseCameraman`（vtable `0x125AC3C`）在行驶中不被调用；
+实际相机是 `DriveCameraman`（vtable `0x125ABF8`）。GF3044 的
+`ChaseCameraman`/`0x1194904` 与它不是同一类，需 GF3044 实机才能定 ABI。

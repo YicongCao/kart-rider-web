@@ -76,6 +76,78 @@ Web 起漂 route s=3546.0、66.1 m/s；首碰 s=3563.8、外侧 13.5 m、
 因此“Web 在角 11 碰墙”本身与 P3563 代理一致；GF3044 是否不同仍需 GF3044
 运行时才能判定。
 
+## DriveCameraman 相机实机 trace（CAM-D02/D05 证据）
+
+P3563 的相机类名与 GF3044 不同。GF3044 的 `0xA74850` 注册的是
+`ChaseCameraman`；P3563 比赛中实际每帧调用的是 **`DriveCameraman`**，
+`ChaseCameraman`（vtable `0x125AC3C`）在 6 s 行驶窗口内调用数为 0。
+因此本组数据只能作为行为代理，**不能把 P3563 的地址/字段直接当成
+GF3044 相机 ABI**。
+
+| 项 | 值 |
+|---|---|
+| 客户端 | 国服P3563_专版启动器，`KartRider.exe` SHA-256 `93f6b26f…c5a36`，size 8,718,304 B |
+| 进程 / 模块 | pid 11904，32 位，非提权；base `0x400000`，module size 22,908,928 B |
+| 会话 | RDP session 2，窗口 `PopKart Client` 1602×927，dxcam 可见真实 3D 画面 |
+| 赛道/模式 | 城镇 高速公路 `village_R01`，计时赛（单人，无交通车），标准速度 S7 |
+| 车辆 | 光明骑士 迅（P3563 车库；客户端没有 cotton6） |
+| 相机类 | `DriveCameraman`：注册 wrapper `0xB90540`，factory `0xB901F0`，ctor `0xB85E20`（对象 `0xF0` B），vtable `0x125ABF8` |
+| 每帧 update | `0xB85FB0`（RVA `0x785FB0`），vtable slot 10；签名 `55 8b ec 81 ec cc 03 00 00 56 57 89 4d fc c7 45` |
+| update 调用约定 | `ECX=this`，栈参 `[esp+4]=now_ms`，`[esp+8]=out_pos*`，`[esp+0xC]=out_orientation*`，`[esp+0x10]=out_fov*` |
+| update 频率 | 早期计数 245 次 / 6 s ≈ 40.8 Hz；本次入库窗口实测 32.1–32.7 Hz |
+| vtable/实例 | `camera_vtable.json` 记录 32 个槽的地址/RVA/首 3 条指令；观测实例 vtable 与静态 vtable 一致 |
+| 采集工具 | `camera_hook.js` + `capture_camera.py`（Frida 17.28 Python API，只读） |
+| 对齐方式 | 相机行、`p3563` 车辆行、input/marker 行共用 Windows `Date.now()` 毫秒时钟；`window_trace.py` 按 `ms` 切片 |
+| 入库时间 | 2026-12-10 19:18–19:27（Asia/Shanghai） |
+
+相机输出字段（每行 `kind=camera`）：`now`（游戏毫秒）、`pos`（`out_pos` 3×f32）、
+`orientation`（`out_orientation` 9×f32，行优先）、`fov`（`out_fov`）、
+`inst`（`this+0x00..0xEF` 原始十六进制）、`tail`（`this+0x90..0xEC` 的 24 个 f32）、
+`flags`（`+0xC8/+0xCC/+0xD0/+0xD1/+0xB8..+0xEC` 原始值）。
+同窗口另有 `kind=p3563` 车辆行（位置/速度/朝向/漂移状态/surface 记录），
+以及 `kind=driver` 或 `kind=input` 的输入/路线行。
+
+实测字段语义：
+
+| 偏移 | 含义 | 首帧实测 |
+|---|---|---|
+| `+0xAC/+0xB0/+0xB4` | 缓存的相机世界坐标 | `[143.627, 515.194, 29.850]`，与 `out_pos` 相同 |
+| `+0xB8` | 缓存 FOV | `91.3085`，与 `out_fov` 相同 |
+| `+0x9C/+0xA8` | 近似单位四元数的 x/w 分量（y,z=0） | `0.0004604 / 0.999657`，尚未定名 |
+| `+0xC8/+0xCC` | update 时间戳/上一帧时间戳；仅在时间跳变时写入 | 起步时为 0 |
+| `+0xE4/+0xE8` | ctor 常量 | `0.13 / 800.0` |
+
+`out_orientation` 的 9 个 f32 是正交 3×3 矩阵。实测三行依次为
+**left、back、up**（世界坐标 X 横向、Y 前进、Z 高度）：
+起步时 row0≈`[-1,0,0]`、row1≈`[0,-0.968,0.247]`、row2≈`[0,0.247,0.969]`。
+因此 `forward = -row1`，pitch=`asin(forward.z)`，yaw=`atan2(forward.x, forward.y)`，
+roll=`atan2(-m02, m22)`。漂移段相机 yaw 从 −0.2° 摆到 −45.2°，
+与同帧 kart `fwd` 的航向一致；下坡段 pitch 随坡面变化。
+
+| 场景 | 文件 | 原始 JSONL / SHA-256 | gzip / SHA-256 | 摘要 |
+|---|---|---|---|---|
+| 直线加速 | `camera_straight.jsonl.gz` | 1,790,842 B / `fe945be5…fc1944` | 124,177 B / `8a897a2f…82a505` | 289 相机行 / 9.002 s；含 3.5 s 倒计时 + 5.5 s 全油门；峰值 55.27 m/s；FOV 恒 91.3085；yaw −0.05°；pitch −16.82…−14.30° |
+| 漂移入弯 | `camera_drift-entry.jsonl.gz` | 1,004,270 B / `0450fc80…7ed261` | 117,081 B / `f71315c0…a79bc4` | 157 相机行 / 4.875 s；1.22 s Shift+Right，1.59 s 松 Shift；yaw 0→−45.16°，roll 0→−9.28°，pitch −12.11…−15.78° |
+| 漂移松开 | `camera_drift-release.jsonl.gz` | 1,004,047 B / `a6ef376d…5ef422` | 135,445 B / `a4ee2696…c0adf4` | 154 相机行 / 4.782 s；覆盖松 Shift 与反打方向；yaw 仍到 −45.16°，随后回正 |
+| 角 11 下坡 | `camera_downhill.jsonl.gz` | 1,885,700 B / `8147bb60…584646` | 271,317 B / `1cc447d3…d54ced` | 293 相机行 / 8.971 s；s≈3273→3517，高度 72.9→30.9 m，峰值 67.25 m/s；下坡 yaw≈88–96°、pitch +1.6…−0.7°；随后角 11 漂移使 yaw 摆到 −156.7°、pitch 15.1° |
+
+四组场景 FOV 均恒为 `91.3085`（min/max 差 < 4e-5），本窗口未观察到
+FOV 随速度/漂移/boost 变化。相机相对 kart 的偏移（投影到 kart 前向/横向/世界 Z）：
+直线 behind 4.72–6.22 m、height 3.00–3.29 m；下坡 height 2.47–6.26 m，
+漂移时横向偏移最大 6.48 m。该统计在 `camera_*.summary.json` 中。
+
+未验证：
+
+- GF3044 `ChaseCameraman` 的 `0xA74850`/`0x1194904` ABI 尚未取得 GF3044 实机数据；
+  P3563 的 `DriveCameraman` 只能做行为代理。
+- 摄像机 agent 要求的 kart vtable slot 26 wide-view 返回值本轮未挂到；
+  已确认 P3563 相机 vtable slot 26（`0xB888A0`）是 `xor eax,eax; ret`，
+  但这不是 kart 对象的 wide-view 槽。
+- 本轮未录制视频；逐帧相机/车辆 JSONL 与 dxcam 静态截图（`race_hw.png`、
+  `ready.png`）为证据。漂移场景 2.56 s 有一次速度 38.5→16.7 m/s 的
+  路缘/墙接触，但未停车，随后恢复到 27.7 m/s；切片已在接触前覆盖入弯，
+  松开窗口保留接触后的回正过程。
+
 ## 城镇钟楼 `village_I01` 整圈尝试（COL-C06 证据，未完成单圈）
 
 | 项 | 值 |

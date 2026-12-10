@@ -1,0 +1,86 @@
+{
+  "kind": "camera_summary",
+  "source": "experiments/gf3044-p3-telemetry/capture/camera_downhill.jsonl",
+  "header": {
+    "kind": "window",
+    "label": "camera_downhill",
+    "startMs": 1796901580349,
+    "endMs": 1796901589349,
+    "durationMs": 9000,
+    "inputs": [
+      "camera_downhill_raw.jsonl",
+      "camera_downhill_drive.jsonl",
+      "camera_downhill_drive.drive.jsonl"
+    ],
+    "downsample": {
+      "p3563": 5
+    },
+    "kept": {
+      "camera": 293,
+      "p3563": 856,
+      "drift_entry": 17,
+      "driver": 218,
+      "null": 42
+    }
+  },
+  "counts": {
+    "unknown": 1,
+    "driver": 218,
+    "camera": 293,
+    "p3563": 856,
+    "marker": 42,
+    "drift_entry": 17
+  },
+  "startMs": 1796901580377,
+  "endMs": 1796901589348,
+  "durationS": 8.971,
+  "cameraRows": 293,
+  "cameraHz": 32.66,
+  "fov": {
+    "min": 91.30850982666016,
+    "max": 91.30853271484375,
+    "mean": 91.30852693421035
+  },
+  "yawDeg": {
+    "min": -156.741493793155,
+    "max": 96.3702118228952,
+    "mean": 1.9147318823271586
+  },
+  "pitchDeg": {
+    "min": -17.935364585533243,
+    "max": 15.084806707121759,
+    "mean": 2.8763550403371276
+  },
+  "rollDeg": {
+    "min": -19.495620991074215,
+    "max": 36.94464495435575,
+    "mean": 15.828046812733062
+  },
+  "cameraKartOffset": {
+    "behind": {
+      "min": 1.664733523719954,
+      "max": 7.405636637539674,
+      "mean": 5.53695754477402
+    },
+    "lateral": {
+      "min": -0.21396793245904527,
+      "max": 6.481135486403852,
+      "mean": 1.1789536256614506
+    },
+    "height": {
+      "min": 2.4714508056640625,
+      "max": 6.264301300048828,
+      "mean": 4.1108022119006975
+    }
+  },
+  "kart": {
+    "rows": 856,
+    "speedMax": 67.24794006347656,
+    "driftInputMax": 1,
+    "triggerMax": 1,
+    "surfaces": [
+      0
+    ]
+  },
+  "note": "P3563 DriveCameraman is a behavioural proxy. It is not the GF3044 ChaseCameraman class/ABI and cannot be used as a bit-exact GF3044 oracle."
+}

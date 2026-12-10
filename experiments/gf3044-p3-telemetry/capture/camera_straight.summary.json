@@ -1,0 +1,76 @@
+{
+  "kind": "camera_summary",
+  "source": "experiments/gf3044-p3-telemetry/capture/camera_straight.jsonl",
+  "header": {
+    "scenario": "camera_straight",
+    "pid": 11904,
+    "started_ms": 1796900747771,
+    "frida": "17.28.0",
+    "cameraHook": "camera_hook.js",
+    "vehicleHook": "hook_p3563.js",
+    "vehicleEvery": 5,
+    "timeline": "cam_straight2.json",
+    "note": "P3563 DriveCameraman is a behavioural proxy; not a GF3044 bit-exact oracle"
+  },
+  "counts": {
+    "unknown": 3,
+    "camera_ident": 1,
+    "camera_ready": 1,
+    "p3563": 920,
+    "camera_instance": 1,
+    "camera": 289,
+    "input": 2
+  },
+  "startMs": 1796900748396,
+  "endMs": 1796900757398,
+  "durationS": 9.002,
+  "cameraRows": 289,
+  "cameraHz": 32.1,
+  "fov": {
+    "min": 91.3084945678711,
+    "max": 91.30850219726562,
+    "mean": 91.30850214446704
+  },
+  "yawDeg": {
+    "min": -0.055183328471218235,
+    "max": -0.054509960665290166,
+    "mean": -0.054676087747305216
+  },
+  "pitchDeg": {
+    "min": -16.82173037789534,
+    "max": -14.303896885127898,
+    "mean": -14.945122964575265
+  },
+  "rollDeg": {
+    "min": -0.015906926098260124,
+    "max": -0.013467506528450806,
+    "mean": -0.014106753694646973
+  },
+  "cameraKartOffset": {
+    "behind": {
+      "min": 4.719911699473237,
+      "max": 6.222842000293012,
+      "mean": 5.481263059406612
+    },
+    "lateral": {
+      "min": -7.863857143560696e-05,
+      "max": 7.757497954110314e-05,
+      "mean": -5.600229728343353e-06
+    },
+    "height": {
+      "min": 3.0,
+      "max": 3.289052963256836,
+      "mean": 3.072520958923551
+    }
+  },
+  "kart": {
+    "rows": 920,
+    "speedMax": 55.270328521728516,
+    "driftInputMax": 0,
+    "triggerMax": 0,
+    "surfaces": [
+      0
+    ]
+  },
+  "note": "P3563 DriveCameraman is a behavioural proxy. It is not the GF3044 ChaseCameraman class/ABI and cannot be used as a bit-exact GF3044 oracle."
+}
