@@ -51,7 +51,18 @@ const TUNING = {
   drift_slip_factor: f(0.2), drift_lean_factor: f(0.06),
   steer_lean_factor: f(0.01), corner_draw_factor: f(0.18),
   steer_constraint: f(22.8), steer_factor: f(1),
-  rec_front_add: 0, rec_rear_add: 0, rec_drift_mul: f(1),
+  rec_div0: f(340), rec_div1: f(340), rec_div2: f(180),
+  rec_blend_mul0: 0, rec_blend_mul1: f(0.5), rec_blend_mul2: f(0.5),
+  rec_autoslip_gate0: f(0.6), rec_autoslip_gate1: f(0.6), rec_autoslip_gate2: f(0.6),
+  rec_drift_div0: f(1), rec_drift_div1: f(1), rec_drift_div2: f(1),
+  rec_front_add0: 0, rec_front_add1: 0, rec_front_add2: 0,
+  rec_rear_add0: 0, rec_rear_add1: 0, rec_rear_add2: 0,
+  rec_drift_mul0: f(1), rec_drift_mul1: f(1), rec_drift_mul2: f(1),
+  rec_linger_front_add0: 0, rec_linger_front_add1: 0, rec_linger_front_add2: 0,
+  rec_linger_rear_add0: 0, rec_linger_rear_add1: 0, rec_linger_rear_add2: 0,
+  rec_linger_drift_mul0: f(1), rec_linger_drift_mul1: f(1), rec_linger_drift_mul2: f(1),
+  rec_drift_steer_scale0: f(1), rec_drift_steer_scale1: f(1), rec_drift_steer_scale2: f(1),
+  rec_linger_steer_scale0: f(1), rec_linger_steer_scale1: f(1), rec_linger_steer_scale2: f(1),
   drift_input: 0, linger: 0, trigger: 0, trigger_timer: 0, slip_state: 0,
   surface_mode: 0, flag_6b9: 0, drift_event: 0,
   miniboost_latch: 0, miniboost_window: 0,
@@ -60,6 +71,10 @@ const TUNING = {
   front_force: 0, rear_force: 0, lateral_force: 0, yaw_torque: 0,
   roll_torque: 0, corner_draw: 0, drift_intensity: 0, status: 0,
   drift_event_fired: 0,
+  blend_a30: 0, blend_a34: 0,
+  c634: f(2), c638: f(0.5),
+  b63c: 0, timer_ac4: 0, e00_phase: 0,
+  acc5fc_x: 0, acc5fc_y: 0, acc5fc_z: 0,
 };
 
 const base = () => ({ ...TUNING });
@@ -111,8 +126,8 @@ for (let i = 0; i < 18; i++) {
     speed_world: f(i % 2 ? R(4, 10) : R(10, 60)),
     steer_mag: f(R(0.2, 1)), steer_sign: i % 5 === 0 ? -1 : 1,
     flag_6b9: flag,
-    rec_front_add: f(R(-5, 5)), rec_rear_add: f(R(-5, 5)),
-    rec_drift_mul: f(R(0.5, 1.5)),
+    rec_front_add0: f(R(-5, 5)), rec_rear_add0: f(R(-5, 5)),
+    rec_drift_mul0: f(R(0.5, 1.5)),
     drift_cnt: f(R(-1, 1)), drift_cnt_rate: f(R(0, 1)),
     drift_cnt_limit: (R(0, 30)) | 0,
   }));
@@ -204,6 +219,112 @@ for (let i = 0; i < 6; i++) {
     drift_input: 0, linger: 0, trigger: 0, slip_state: i % 2,
     v_forward: f(i % 2 ? 30 : -30), v_lateral: f(2), yaw_rate: f(0.5),
     speed_world: f(30),
+  }));
+}
+
+// ---- P3-A surface modes -------------------------------------------------
+// mode-1 active drift: blend accumulators, accumulator scaling, slip decay
+for (let i = 0; i < 12; i++) {
+  const vF = f(R(8, 60));
+  const vL = f(R(-24, 24));
+  synthetic.push(synthState({
+    group,
+    surface_mode: 1,
+    drift_input: 1,
+    v_forward: vF, v_lateral: vL, yaw_rate: f(R(-2, 2)),
+    speed_world: f(Math.hypot(vF, vL)),
+    steer_mag: f(R(0.2, 1)), steer_sign: i % 4 === 0 ? -1 : 1,
+    rec_drift_div1: f(R(60, 400)),
+    rec_front_add1: f(R(-5, 5)), rec_rear_add1: f(R(-5, 5)),
+    rec_drift_steer_scale1: f(R(0.5, 2)),
+    blend_a30: f(R(0, 1)), blend_a34: f(R(0, 1)),
+    slip_force_640: i % 3 === 0 ? f(R(0.01, 2)) : 0,
+    acc5fc_x: f(R(-500, 500)), acc5fc_y: f(R(-500, 500)),
+    acc5fc_z: f(R(-500, 500)),
+    flag_6b9: i % 2,
+  }));
+}
+
+// mode-1 linger: a30/a34 blend, row 0x3c/0x40/0x54, slip decay
+for (let i = 0; i < 10; i++) {
+  const vF = f(R(6, 60));
+  synthetic.push(synthState({
+    group,
+    surface_mode: 1,
+    linger: f(R(0.001, 0.6)),
+    v_forward: vF, v_lateral: f(R(-20, 20)), yaw_rate: f(R(-2, 2)),
+    speed_world: f(R(10, 70)),
+    steer_mag: f(R(0, 1)), steer: f(R(-0.6, 0.6)),
+    rec_drift_div1: f(R(60, 400)),
+    rec_linger_front_add1: f(R(-5, 5)), rec_linger_rear_add1: f(R(-5, 5)),
+    rec_linger_steer_scale1: f(R(0.5, 2)),
+    blend_a30: f(R(0, 1)), blend_a34: f(R(0, 0.9)),
+    slip_force_640: i % 3 === 0 ? f(R(0.01, 2)) : 0,
+    acc5fc_x: f(R(-500, 500)), acc5fc_y: f(R(-500, 500)),
+    flag_6b9: i % 2,
+  }));
+}
+
+// mode-2 active drift + linger: row 2 rec add/mul only
+for (let i = 0; i < 8; i++) {
+  const vF = f(R(8, 60));
+  synthetic.push(synthState({
+    group,
+    surface_mode: 2,
+    drift_input: i % 2,
+    linger: i % 2 ? 0 : f(R(0.001, 0.5)),
+    v_forward: vF, v_lateral: f(R(-20, 20)), yaw_rate: f(R(-2, 2)),
+    speed_world: f(Math.hypot(vF, 20)),
+    steer_mag: f(R(0.2, 1)), steer_sign: i % 3 === 0 ? -1 : 1,
+    rec_front_add2: f(R(-5, 5)), rec_rear_add2: f(R(-5, 5)),
+    rec_drift_mul2: f(R(0.5, 1.5)),
+    flag_6b9: i % 2,
+  }));
+}
+
+// surface grip blend: mode 1 (attenuated steer) and mode 2 (raw steer)
+for (let i = 0; i < 16; i++) {
+  const mode = i % 2 ? 2 : 1;
+  const vF = f(R(6, 60));
+  const vL = f(R(-14, 14));
+  synthetic.push(synthState({
+    group,
+    surface_mode: mode,
+    v_forward: vF, v_lateral: vL, yaw_rate: f(R(-2, 2)),
+    speed_world: f(Math.hypot(vF, vL)),
+    steer_mag: f(R(0, 1)), steer_sign: i % 4 === 0 ? -1 : 1,
+    steer: f(R(-0.6, 0.6)),
+    c634: f(R(0.5, 3)), c638: f(R(-1, 1)),
+    rec_div1: f(R(60, 400)), rec_div2: f(R(60, 400)),
+    rec_blend_mul1: f(R(0.1, 2)), rec_blend_mul2: f(R(0.1, 2)),
+    flag_6b9: i % 2,
+  }));
+}
+
+// auto-slip surface switch: gate straddle, timer/phase gates, mode restore
+for (let i = 0; i < 14; i++) {
+  const mode = i % 2 ? 2 : 1;
+  const vF = f(R(8, 40));
+  const latRatio = [0.4, 0.9, 1.1, 1.8][i % 4];
+  synthetic.push(synthState({
+    group,
+    surface_mode: mode,
+    b63c: 1,
+    v_forward: vF,
+    v_lateral: f(vF * latRatio),
+    yaw_rate: f(R(-2, 2)),
+    speed_world: f(Math.hypot(vF, vF * latRatio)),
+    steer_mag: f(R(0.2, 1)),
+    rec_autoslip_gate1: f(R(0.3, 1.2)), rec_autoslip_gate2: f(R(0.3, 1.2)),
+    timer_ac4: [0, 0.5, -1][i % 3],
+    e00_phase: i % 5 === 0 ? 1 : 0,
+    miniboost_window: i % 3 === 0 ? f(0.3) : 0,
+    drift_input: i % 3 === 1 ? 1 : 0,
+    linger: i % 3 === 2 ? f(0.2) : 0,
+    trigger: 0, trigger_timer: 0,
+    flag_6b9: i % 2,
+    drift_cnt: f(R(-1, 1)), drift_cnt_rate: f(R(0, 1)),
+    drift_cnt_limit: (R(0, 30)) | 0,
   }));
 }
 

@@ -32,6 +32,12 @@ import {
   readState,
   withVectors,
 } from "../../experiments/gf3044-drivetrain/layout.mjs";
+import {
+  recordDrivetrainExecuted,
+  recordDrivetrainRequest,
+  recordDrivetrainStatusFallback,
+  recordDrivetrainUnsupported,
+} from "./gf3044-wasm-stats";
 
 export const GF3044_DRIVETRAIN_OK = 0;
 export const GF3044_DRIVETRAIN_UNSUPPORTED = -1;
@@ -107,12 +113,14 @@ export function stepGf3044Drivetrain(
   module: Gf3044DrivetrainModule,
   input: Gf3044DrivetrainStepInput,
 ): Gf3044DrivetrainResult | null {
+  recordDrivetrainRequest();
   if (
     !input.grounded ||
     input.driftInputActive ||
     input.slipDetected ||
     input.boostActive
   ) {
+    recordDrivetrainUnsupported();
     return null;
   }
   const drive = input.driveForceN * input.accelerationMultiplier;
@@ -138,6 +146,8 @@ export function stepGf3044Drivetrain(
     acc_5fc: [0, 0, 0],
     g_6bc: drive,
     g_b44: 1,
+    /* GF3044 limit-speed fixtures. The P3563 counterparts of +0x80c/+0x818
+       are unresolved; keep the GF3044 static values instead of guessing. */
     g_80c: 30,
     g_818: 0,
     g_7dc: 0,
@@ -155,6 +165,7 @@ export function stepGf3044Drivetrain(
     st_938: 0,
     st_e00: 0,
     st_a7c: 0,
+    /* GF3044 +0x614 selector byte; no confirmed P3563 counterpart yet. */
     b_614: 0,
     b_6b8: 0,
     b_5a4: 0,
@@ -165,8 +176,12 @@ export function stepGf3044Drivetrain(
   });
   writeState(module.memory, state);
   const status = module.run(0);
-  if (status !== GF3044_DRIVETRAIN_OK) return null;
+  if (status !== GF3044_DRIVETRAIN_OK) {
+    recordDrivetrainStatusFallback();
+    return null;
+  }
   const out = readState(module.memory);
+  recordDrivetrainExecuted();
   return {
     supported: true,
     force: { x: out.acc_x, y: out.acc_y, z: out.acc_z },

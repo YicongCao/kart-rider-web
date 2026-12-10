@@ -1,5 +1,6 @@
 /*
- * gf3044_abi.h — flat f32 ABI for the GF3044 0xA39040 surface-0 force kernel.
+ * gf3044_abi.h — flat f32 ABI for the GF3044 0xA39040 surface-0/1/2 force
+ * kernel.
  *
  * Source of truth: Ghidra 12.2 decompilation + capstone disassembly of the
  * GF3044 memory-reconstructed PE image
@@ -16,6 +17,13 @@
  */
 #ifndef GF3044_ABI_H
 #define GF3044_ABI_H
+
+/* ABI v2 appends the P3-A surface blend/auto-slip fields after the v1
+   force-kernel state. ABI v3 appends the 0xA35D60 drift-gauge fields after
+   those. Existing v1/v2 offsets and the 200-byte v1 prefix are unchanged. */
+#define GF3044_ABI_VERSION 3
+#define GF3044_ABI_V1_BYTES 200
+#define GF3044_ABI_SURFACE_V2_BYTES 372
 
 /* Native field offsets (audit references) */
 #define GF3044_O_YAW_RATE 0x0d4          /* yaw rate, rad/s */
@@ -90,15 +98,20 @@ typedef struct gf3044_state {
   float corner_draw_factor;   /* +0x740 */
   float steer_constraint;     /* +0x6f0 */
   float steer_factor;         /* +0xb38 */
-  /* mode-0 surface record table at this + mode*0x58 + 0xc98, runtime data
-     (0xa39dd8: lea edx,[ecx+eax+0xc98] with eax = mode*0x58):
-       +0x30 = front grip add (mode-0: +0xcc8), +0x34 = rear grip add
-       (+0xccc), +0x38 = drift slip mul (+0xcd0),
-       +0x00 = speed divisor (surface 1/2 blend), +0x1c = auto-slip gate.
-     Defaults not yet captured from a live native run (P1 oracle item). */
-  float rec_front_add;   /* +0xc98 + 0x30 (mode-0: +0xcc8) */
-  float rec_rear_add;    /* +0xc98 + 0x34 (mode-0: +0xccc) */
-  float rec_drift_mul;   /* +0xc98 + 0x38 (mode-0: +0xcd0) */
+  /* surface record rows, one entry per mode 0/1/2 (P3-A ABI lift).
+     Native row base: this + 0xc98 + mode*0x58. */
+  float rec_div[3];             /* group1 +0x00 speed divisor */
+  float rec_blend_mul[3];       /* group1 +0x0c grip-blend multiplier */
+  float rec_autoslip_gate[3];   /* group1 +0x1c auto-slip gate */
+  float rec_drift_div[3];       /* group2 +0x00 (0x2c) mode-1 drift divisor */
+  float rec_front_add[3];       /* group2 +0x30 */
+  float rec_rear_add[3];        /* group2 +0x34 */
+  float rec_drift_mul[3];       /* group2 +0x38 */
+  float rec_linger_front_add[3];/* group2 +0x3c */
+  float rec_linger_rear_add[3]; /* group2 +0x40 */
+  float rec_linger_drift_mul[3];/* group2 +0x44 */
+  float rec_drift_steer_scale[3];   /* group2 +0x50 */
+  float rec_linger_steer_scale[3];  /* group2 +0x54 */
   /* drift state */
   float drift_input;    /* +0xa74, 0/1 */
   float linger;         /* +0xa78, s */
@@ -129,6 +142,41 @@ typedef struct gf3044_state {
   float drift_intensity;/* +0x5bc */
   int   status;         /* GF3044_KERNEL_* */
   int   drift_event_fired; /* shim counter for stubbed event calls */
+  /* P3-A surface blend / auto-slip state (in/out) */
+  float blend_a30;      /* +0xa30 blend accumulator */
+  float blend_a34;      /* +0xa34 blend accumulator */
+  float c634;           /* +0x634 blend quadratic coefficient */
+  float c638;           /* +0x638 blend offset coefficient */
+  float b63c;           /* +0x63c auto-slip gate enable byte */
+  float timer_ac4;      /* +0xac4 time component (in/out; auto-slip sets 0.5) */
+  float e00_phase;      /* +0xe00 phase byte (0 allows the auto-slip switch) */
+  /* +0x5fc world force accumulator (in/out; the mode-1 active-drift path
+     scales it by 1-blend_a34 via 0xA09820 before adding this substep) */
+  float acc5fc_x;
+  float acc5fc_y;
+  float acc5fc_z;
+
+  /* ---- ABI v3: 0xA35D60 drift gauge (appended after surface fields) ----
+   *
+   * The gauge kernel reuses the v1 inputs v_forward (+0xa5c), v_lateral
+   * (+0xa60), dt and drift_event (+0xa9c). The fields below are either new
+   * native-object reads or diagnostics. `+0xaa0` is the elapsed drift time in
+   * seconds, not a capacity; `+0xaac` is the current gauge accumulator.
+   * `+0x734` is DriftMaxGauge. `+0x6bc` is the drift-entry 6000.0 snapshot and
+   * `+0xb44` its traction multiplier; 0xA35D60 does not read either field.
+   */
+  float gauge_mode_1cc;   /* arg2 byte, native this+0x1cc in {2,3} -> 1;
+                             nonzero doubles (vLat*dt)*vLat (0x14ebdc6) */
+  float gauge_flag_188;   /* this+0x188 gate byte; semantics inferred */
+  float gauge_state_e00;  /* getter(this+0xe00) == 0 gate; semantics inferred */
+  float drift_max_gauge;  /* getter(this+0x734); <= 1.0 -> gauge = 1.0 */
+  float gauge_elapsed;    /* +0xaa0, drift elapsed seconds (not capacity) */
+  float gauge;            /* +0xaac, current gauge units (native has no clamp) */
+  float per_drift_cap_6bc;/* +0x6bc, evidence only; not read by 0xA35D60 */
+  float drift_cap_b44;    /* +0xb44, evidence only; not read by 0xA35D60 */
+  float gauge_charge;     /* output: charge added this step; 0 when gated */
+  int   gauge_branch;     /* output: 0 gated, 1 3.0*, 2 1.5*, 3 dt/(2T), 4 maxg<=1 */
+  int   gauge_status;     /* output: 0 ran, 1 gated by a native precondition */
 } gf3044_state;
 
 #endif /* GF3044_ABI_H */

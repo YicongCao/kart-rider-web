@@ -1,0 +1,172 @@
+{
+ "captures": "P3-A straight capture: 23716 p3563 rows, 948/948 snapshots unusable",
+ "straight": {
+  "steps": 4000,
+  "offFinalKmh": 149.95341362030896,
+  "onFinalKmh": 149.95341362030896,
+  "maxDeltaKmh": 0,
+  "maxDeltaS": 0,
+  "nan": false,
+  "collisionsOff": 0,
+  "collisionsOn": 0,
+  "kernelRunCalls": 4000,
+  "drivetrainRunCalls": 4000
+ },
+ "corner11": {
+  "steps": 3250,
+  "offFirstHitS": 3563.2123,
+  "onFirstHitS": 3563.2123,
+  "offHits": 1,
+  "onHits": 1,
+  "maxDeltaKmh": 0.000017810293584830106,
+  "maxDeltaS": 0.000013737073004449485,
+  "nan": false,
+  "kernelRunCalls": 3017,
+  "drivetrainRunCalls": 2467
+ },
+ "surface12": {
+  "modes": [
+   {
+    "mode": 0,
+    "supported": true,
+    "reason": null,
+    "groups": [
+     {
+      "name": "low-grip",
+      "speedDeltaMaxKmh": 2.7124811197154486e-7,
+      "sDeltaMax": 1.574074963309846e-7,
+      "nan": false,
+      "collisionsOff": 0,
+      "collisionsOn": 0,
+      "executed": 240,
+      "unsupported": 0,
+      "pass": true
+     },
+     {
+      "name": "drift",
+      "speedDeltaMaxKmh": 0.0000017000747050133214,
+      "sDeltaMax": 8.267177974968301e-8,
+      "nan": false,
+      "collisionsOff": 0,
+      "collisionsOn": 0,
+      "executed": 240,
+      "unsupported": 0,
+      "pass": true
+     },
+     {
+      "name": "high-grip",
+      "speedDeltaMaxKmh": 1.6105212807815406e-7,
+      "sDeltaMax": 5.611833098725289e-8,
+      "nan": false,
+      "collisionsOff": 0,
+      "collisionsOn": 0,
+      "executed": 240,
+      "unsupported": 0,
+      "pass": true
+     }
+    ],
+    "pass": true,
+    "maxSpeedDeltaKmh": 0.0000017000747050133214
+   },
+   {
+    "mode": 1,
+    "supported": false,
+    "reason": "GF3044 surface row 1 has no static writer; adapter falls back to TS",
+    "groups": [
+     {
+      "name": "low-grip",
+      "speedDeltaMaxKmh": 0,
+      "sDeltaMax": 0,
+      "nan": false,
+      "collisionsOff": 0,
+      "collisionsOn": 0,
+      "executed": 0,
+      "unsupported": 240,
+      "pass": true
+     },
+     {
+      "name": "drift",
+      "speedDeltaMaxKmh": 0,
+      "sDeltaMax": 0,
+      "nan": false,
+      "collisionsOff": 0,
+      "collisionsOn": 0,
+      "executed": 0,
+      "unsupported": 240,
+      "pass": true
+     },
+     {
+      "name": "high-grip",
+      "speedDeltaMaxKmh": 0,
+      "sDeltaMax": 0,
+      "nan": false,
+      "collisionsOff": 0,
+      "collisionsOn": 0,
+      "executed": 0,
+      "unsupported": 240,
+      "pass": true
+     }
+    ],
+    "pass": false,
+    "maxSpeedDeltaKmh": 0
+   },
+   {
+    "mode": 2,
+    "supported": true,
+    "reason": null,
+    "groups": [
+     {
+      "name": "low-grip",
+      "speedDeltaMaxKmh": 1.4951101790504424,
+      "sDeltaMax": 0.5522861311272587,
+      "nan": false,
+      "collisionsOff": 0,
+      "collisionsOn": 0,
+      "executed": 240,
+      "unsupported": 0,
+      "pass": false
+     },
+     {
+      "name": "drift",
+      "speedDeltaMaxKmh": 0.18546571771656772,
+      "sDeltaMax": 0.012183821750928489,
+      "nan": false,
+      "collisionsOff": 0,
+      "collisionsOn": 0,
+      "executed": 240,
+      "unsupported": 0,
+      "pass": false
+     },
+     {
+      "name": "high-grip",
+      "speedDeltaMaxKmh": 0.6939550067169762,
+      "sDeltaMax": 0.15632248082047365,
+      "nan": false,
+      "collisionsOff": 0,
+      "collisionsOn": 0,
+      "executed": 240,
+      "unsupported": 0,
+      "pass": false
+     }
+    ],
+    "pass": false,
+    "maxSpeedDeltaKmh": 1.4951101790504424
+   }
+  ],
+  "wasmSupported": false,
+  "pass": false,
+  "missing": [
+   "surface 1: GF3044 surface row 1 has no static writer; adapter falls back to TS"
+  ]
+ },
+ "gate": {
+  "noiseBudgetKmh": 0.1,
+  "straightPass": true,
+  "cornerPass": true,
+  "surface12Pass": false,
+  "passed": false,
+  "missing": [
+   "surface 1: GF3044 surface row 1 has no static writer; adapter falls back to TS"
+  ]
+ }
+}

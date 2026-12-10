@@ -1,0 +1,137 @@
+{
+ "flag": "gf3044Wasm",
+ "vite": {
+  "port": 5317,
+  "cacheDir": "/tmp/gf3044-ab-vite-cache-isolated"
+ },
+ "offRows": 391,
+ "onRows": 391,
+ "offErrors": [],
+ "onErrors": [],
+ "offFirstHit": {
+  "t": 2.2797,
+  "s": 3563.735,
+  "kmh": 28.403
+ },
+ "onFirstHit": {
+  "t": 2.2776,
+  "s": 3563.729,
+  "kmh": 28.394
+ },
+ "offExitLateral": 12.629,
+ "onExitLateral": 12.628,
+ "exitLateralDelta": -0.0009999999999994458,
+ "firstHitSDelta": -0.006000000000312866,
+ "firstHitIndex": 136,
+ "preHitRows": 136,
+ "preHitMaxSpeedDelta": 0.05000000000000426,
+ "preHitMaxSDelta": 0.13599999999996726,
+ "maxSpeedDelta": 13.182,
+ "maxSDelta": 1.3529999999996107,
+ "wasmInstalls": [
+  [
+   "gf3044StateSize",
+   "gf3044SteerAttenuate",
+   "gf3044SteerUpdate",
+   "gf3044A39040Surface0"
+  ],
+  [
+   "gf3044DrivetrainStateSize",
+   "gf3044A387C0Drivetrain"
+  ],
+  [
+   "gf3044GaugeStateSize",
+   "gf3044A35D60Gauge"
+  ]
+ ],
+ "offStats": {
+  "surfaceSamples": {
+   "total": 3499,
+   "explicitByMode": [
+    0,
+    0,
+    0
+   ],
+   "missingMode": 3499,
+   "invalidMode": 0
+  },
+  "lateral": {
+   "requestedByMode": [
+    0,
+    0,
+    0
+   ],
+   "executedByMode": [
+    0,
+    0,
+    0
+   ],
+   "unsupportedByMode": [
+    0,
+    0,
+    0
+   ],
+   "unavailable": 0,
+   "statusFallback": 0,
+   "invalidModeRequests": 0
+  },
+  "drivetrain": {
+   "requested": 0,
+   "executed": 0,
+   "unsupported": 0,
+   "unavailable": 0,
+   "statusFallback": 0
+  },
+  "gauge": {
+   "requested": 0,
+   "executed": 0,
+   "gated": 0,
+   "unavailable": 0
+  }
+ },
+ "onStats": {
+  "surfaceSamples": {
+   "total": 3482,
+   "explicitByMode": [
+    0,
+    0,
+    0
+   ],
+   "missingMode": 3482,
+   "invalidMode": 0
+  },
+  "lateral": {
+   "requestedByMode": [
+    3242,
+    0,
+    0
+   ],
+   "executedByMode": [
+    3242,
+    0,
+    0
+   ],
+   "unsupportedByMode": [
+    0,
+    0,
+    0
+   ],
+   "unavailable": 8,
+   "statusFallback": 0,
+   "invalidModeRequests": 0
+  },
+  "drivetrain": {
+   "requested": 2467,
+   "executed": 1917,
+   "unsupported": 550,
+   "unavailable": 783,
+   "statusFallback": 0
+  },
+  "gauge": {
+   "requested": 543,
+   "executed": 526,
+   "gated": 17,
+   "unavailable": 7
+  }
+ }
+}

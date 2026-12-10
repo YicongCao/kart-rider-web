@@ -1,6 +1,10 @@
 # GF3044 内核状态字段 ↔ TypeScript 映射（P2-C）
 
-状态：草稿（P2-C 交付），后续由 P2-B oracle 结果修订。
+状态：集成分支已接 surface 1/2 C/WASM，并通过 GF3044 Unicorn oracle
+226/226 状态 bit-exact；mode 2 可执行，GF3044 运行期 `rec_*` 与 row 1
+仍未直接采样，mode 1 保持完整 TS 回退。
+P3563 实机映射见 `docs/gf3044-drift-wasm-p3563-map.md`。两版 surface
+行号不同，不能按同号直接复用；P3563 只作行为代理，不是 GF3044 oracle。
 证据来源：`/private/tmp/gf3044_dump.bin`（flat 布局，VA−0x400000=文件偏移）
 capstone 反汇编、`/private/tmp/rea/out/A387C0.c`（Ghidra 反编译）、
 `experiments/gf3044-state-map/scan_disp_writes.py` 全代码段 disp32 写扫描
@@ -24,21 +28,21 @@ capstone 反汇编、`/private/tmp/rea/out/A387C0.c`（Ghidra 反编译）、
 | `+0x5a4` start-boost flag | byte | setter `0xa2cea0`（`this+0x5a4 = arg`，thiscall ret4）；清零 `0xa254d3`/`0xa2599a`/`0xa2dfe3` | A387C0 `0xa389xx`：为 1 时 `fStack_14 = getter()`，若 `+0x144 ≤ getter()` 再 `×2.0`（`0xff0fc0`），乘入驱动力 | **候选**：`boostKind`/`boostActive`（`vehicle.ts`）与 `startBoostAccelFactor`。写入者语义未与 TS 逐状态验证，只可作候选，不能直接断言 | `inferred` |
 | `+0xe70` drive multiplier | int | `0xa2dc83` 置 0（漂移/首入标志区初始化函数内，与 `+0xe74/+0xe7c/+0xe7d` 同簇） | A387C0：非 0 时 `fStack_10 = getter() × fStack_10` | **候选**：`boostMultiplier`（`vehicle.ts`）。无车辆类写入证据 → P2-B stub 为 fixture，oracle 采样 | `inferred` |
 | `+0x6b8` game-mode flag | byte（也有 dword 拷贝路径） | `0xa2fe13`：配置字节 `+0x28`（`0x6d4d40`）；`0xa2b69a`：服务返回 dword 拷贝 | A387C0：相位非 0 且 `+0x6b8≠0` 时走道具相关门控（`0x4de400`/`0x949100`） | **无**。TS 无游戏模式/道具相位 → stub | `asm` |
-| `rec_front_add` `+0xcc8` | float（=表行 `+0x30`） | 无静态写入者（全代码段无 `[+0xcc8]` 写；表初始化 `0xa36890` 只写 `+0x00/+0x04/+0x08/+0x0c/+0x1c/+0x48`） | A39040 前轴抓地加数（`0xa39dfc` 起 `[row+0x2c+4]`） | **无**。P1 适配钉 0。构造 memset 零初始化之外无证据 → **oracle 必采** | `asm` |
-| `rec_rear_add` `+0xccc` | float（`+0x34`） | 同上，无写入者 | A39040 后轴抓地加数（`0xa39e8a` 读 `[row+0x2c+8]`） | **无**。→ **oracle 必采** | `asm` |
-| `rec_drift_mul` `+0xcd0` | float（`+0x38`） | 同上，无写入者 | A39040 漂移滑移乘数（`0xa39b5f` 读 `[row+0x2c+0xc]`） | **无**。P1 适配钉 1。→ **oracle 必采** | `asm` |
+| `rec_front_add` `+0xcc8` | float（=表行 `+0x30`） | 无静态写入者（全代码段无 `[+0xcc8]` 写；表初始化 `0xa36890` 只写 `+0x00/+0x04/+0x08/+0x0c/+0x1c/+0x48`） | A39040 前轴抓地加数（`0xa39dfc` 起 `[row+0x2c+4]`） | mode 0 用 P3563 代理 0；mode 2 静态 −2.0；mode 1 未采样 → **oracle 必采** | `asm`/`trace` |
+| `rec_rear_add` `+0xccc` | float（`+0x34`） | 同上，无写入者 | A39040 后轴抓地加数（`0xa39e8a` 读 `[row+0x2c+8]`） | mode 0 用 P3563 代理 0；mode 2 静态 −2.0；mode 1 未采样 → **oracle 必采** | `asm`/`trace` |
+| `rec_drift_mul` `+0xcd0` | float（`+0x38`） | 同上，无写入者 | A39040 漂移滑移乘数（`0xa39b5f` 读 `[row+0x2c+0xc]`） | mode 0 用 P3563 代理 1；mode 2 用 P3563 代理 1；mode 1 未采样 → **oracle 必采** | `asm`/`trace` |
 
 ## 二、surface 记录表初始化（`0xa36890`，thiscall 无参）
 
 表基址 `this + 0xc98 + mode*0x58`（mode 0: `0xc98`，mode 1: `0xcf0`，mode 2: `0xd48`）。
 行内分两组：组 1 从 `+0x00` 起，组 2 从 `+0x2c` 起（A39040 用 `0x2c` 步长访问组 2）。
 
-| 偏移 | mode 0 值 | mode 1 值 | 常量地址 | 说明 |
+| 偏移 | row 0（`+0xc98`） | row 2（`+0xd48`） | 常量地址 | 说明 |
 |---|---|---|---|---|
 | `+0x00`（组1） | 340.0 | 180.0 | `0x102fc64` / `0x1000d24` | 速度除数（A39040 `0xa39de2`：`speed / row[+0x00]`） |
 | `+0x04` | −1.0 | −2.0 | `0xffc964` / `0x102ae88` | 未在 A39040 读取；语义未验证 |
 | `+0x08` | −1.0 | −2.0 | 同上 | 同上 |
-| `+0x0c` | 未写（0） | 0.5 | `0xfeea3c` | 仅 mode 1 |
+| `+0x0c` | 未写（0） | 0.5 | `0xfeea3c` | 仅 row 2 |
 | `+0x1c`（`0xcb4`） | 0.6 | 0.6 | `0xffb440` | 自动滑移门（A39040.c:276 作指针用，组件值 0.6） |
 | `+0x2c`（`0xcc4`） | 未写 | 未写 | — | A39040.c:309 作除数读取 → 初值 0 或 oracle 必采 |
 | `+0x30/+0x34/+0x38` | 未写 | 未写 | — | rec_front_add / rec_rear_add / rec_drift_mul，见上表 → oracle 必采 |
@@ -46,9 +50,11 @@ capstone 反汇编、`/private/tmp/rea/out/A387C0.c`（Ghidra 反编译）、
 | `+0x48`（组2+0x1c） | 0.85 | 未写 | `0x102fc3c` | 转向自动滑移阈值（`0xa394ec` 比较） |
 | `+0x54`（组2+0x28） | 未写 | 未写 | — | A39040 `0xa39bd5` 读取 → oracle 必采 |
 
-注意：组 1 的 `+0x04/+0x08`（−1.0/−2.0）与组 2 的 `+0x30/+0x34/+0x38`（rec_*）不是同一字段。
+注意：初始化器写 row 0 与 row 2，row 1（`+0xcf0`）未被静态写入；
+`0xa36890` 的基址计算已按指令复核。组 1 的 `+0x04/+0x08`
+（−1.0/−2.0）与组 2 的 `+0x30/+0x34/+0x38`（rec_*）不是同一字段。
 旧 P1 ABI 注释把 `+0x1c` 称为 auto-slip gate 是对的（组 1）。
-mode 2 行（`+0xd48`）全代码段无静态写入 → 构造零初始化或运行时写入，oracle 必采。
+`rec_*` 仍无静态写入者，运行期值仍未直接采样。
 
 ## 三、A387C0 纵向链路输入清单（交给 P2-B 的纯子段边界）
 
@@ -98,6 +104,9 @@ P2-B 切纯子段时按「fixture 输入 / 可真实执行 / 交 TS」三类处�
   `+0x5a4`（候选 `boostActive`）、`+0xe70`（候选 `boostMultiplier`）、`+0xb0c`、`+0x144`、
   `+0x6f4/+0x6f8`、`+0x188/+0xe7c/+0xac4`。
 - oracle 必采项（静态无写入者）：`rec_front_add(+0xcc8)`、`rec_rear_add(+0xccc)`、
-  `rec_drift_mul(+0xcd0)`、组 2 的 `+0x2c/+0x3c/+0x40/+0x44/+0x54`、surface mode 2 整行。
-- surface 1 行初值已在 `0xa36890` 静态定位（180.0 / −2.0 / −2.0 / 0.5 / 0.6），
-  surface 2 行静态缺失 → 列 P3。
+  `rec_drift_mul(+0xcd0)`、组 2 的 `+0x2c/+0x3c/+0x40/+0x44/+0x54`。
+- GF3044 row 2 初值已在 `0xa36890` 静态定位（180.0 / −2.0 / −2.0 / 0.5 / 0.6）；
+  P3563 实机 row 0/1/2 值见新映射文档。
+- P3-A 已落地 surface 1/2 可计算路径与 `+0x640` 浮点贯穿；Unicorn oracle
+  226/226 状态 bit-exact。GF3044 row 1 未静态写入，TS 适配层对 mode 1
+  保持回退，待实机采样后启用。

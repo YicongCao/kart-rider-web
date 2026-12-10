@@ -1,0 +1,39 @@
+{
+ "flag": "gf3044WasmPhysics",
+ "offRows": 391,
+ "onRows": 391,
+ "offErrors": [],
+ "onErrors": [],
+ "offFirstHit": {
+  "t": 2.2769,
+  "s": 3563.723,
+  "kmh": 28.384
+ },
+ "onFirstHit": {
+  "t": 2.2784,
+  "s": 3563.723,
+  "kmh": 28.384
+ },
+ "offExitLateral": 12.627,
+ "onExitLateral": 12.627,
+ "exitLateralDelta": 0,
+ "firstHitSDelta": 0,
+ "firstHitIndex": 136,
+ "preHitRows": 136,
+ "preHitMaxSpeedDelta": 0.034000000000006025,
+ "preHitMaxSDelta": 0.13500000000021828,
+ "maxSpeedDelta": 13.692,
+ "maxSDelta": 0.6520000000000437,
+ "wasmInstalls": [
+  [
+   "gf3044StateSize",
+   "gf3044SteerAttenuate",
+   "gf3044SteerUpdate",
+   "gf3044A39040Surface0"
+  ],
+  [
+   "gf3044DrivetrainStateSize",
+   "gf3044A387C0Drivetrain"
+  ]
+ ]
+}

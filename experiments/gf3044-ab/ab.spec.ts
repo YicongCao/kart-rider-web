@@ -8,6 +8,7 @@
  * Question under test: does replacing only A39040 produce a measurable
  * behaviour change? See docs/gf3044-drift-wasm-ab.md for the verdict.
  */
+import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -21,6 +22,14 @@ import {
   setSharedGf3044Kernel,
   type Gf3044WasmModule,
 } from "../../src/game/gf3044-wasm-kernel";
+import {
+  getGf3044WasmStats,
+  resetGf3044WasmStats,
+} from "../../src/game/gf3044-wasm-stats";
+import {
+  setSharedGf3044Drivetrain,
+  type Gf3044DrivetrainModule,
+} from "../../src/game/gf3044-wasm-drivetrain";
 import { SteeringOwnership } from "../../src/game/input";
 import { resolveKartTuning } from "../../src/game/kart-tuning";
 import { trackSurface } from "../../src/game/track-surface";
@@ -67,6 +76,27 @@ function instantiateKernel(): Gf3044WasmModule {
       (instance.exports.memory as WebAssembly.Memory).buffer,
     ),
     run: instance.exports.gf3044A39040Surface0 as (ptr: number) => number,
+  };
+}
+
+const drivetrainWasmPath = join(
+  repo,
+  "experiments",
+  "gf3044-drivetrain",
+  "gf3044-drivetrain.wasm",
+);
+
+function instantiateDrivetrain(): Gf3044DrivetrainModule {
+  execFileSync("node", [join(repo, "wasm-src", "build-drivetrain.mjs")], {
+    stdio: "inherit",
+  });
+  const module = new WebAssembly.Module(readFileSync(drivetrainWasmPath));
+  const instance = new WebAssembly.Instance(module);
+  return {
+    memory: new DataView(
+      (instance.exports.memory as WebAssembly.Memory).buffer,
+    ),
+    run: instance.exports.gf3044A387C0Drivetrain as (ptr: number) => number,
   };
 }
 
@@ -386,9 +416,13 @@ function runDownhillEarly(
   track: TrackAssets,
   tuning: Partial<VehicleTuning>,
   kernel: Gf3044WasmModule | null,
+  drivetrain: Gf3044DrivetrainModule | null = null,
+  sampleEvery = 125,
 ) {
   if (kernel) setSharedGf3044Kernel(kernel);
   else setSharedGf3044Kernel(null);
+  if (drivetrain) setSharedGf3044Drivetrain(drivetrain);
+  else setSharedGf3044Drivetrain(null);
   const vehicle = createVillageVehicle(track, 3430, 61.5, tuning);
   const held = new Set<string>();
   const set = (name: string, down: boolean) => {
@@ -446,7 +480,7 @@ function runDownhillEarly(
       hits = after.collisionCount;
       if (Number.isNaN(firstHitS)) firstHitS = after.progress;
     }
-    if (step % 125 === 0) {
+    if (step % sampleEvery === 0) {
       rows.push({
         t,
         s: after.progress,
@@ -470,6 +504,7 @@ function runDownhillEarly(
     0,
   );
   setSharedGf3044Kernel(null);
+  setSharedGf3044Drivetrain(null);
   return {
     rows,
     firstHitS,
@@ -663,4 +698,320 @@ test("downhill high-sideslip telemetry replay: kernel on/off", async () => {
   };
   write("telemetry-replay-summary.json", JSON.stringify(summary, null, 1));
   console.log("AB_TELEMETRY", JSON.stringify(summary));
+});
+
+function runStraight(
+  tuning: VehicleTuning,
+  kernel: Gf3044WasmModule | null,
+  drivetrain: Gf3044DrivetrainModule | null,
+) {
+  setSharedGf3044Kernel(kernel);
+  setSharedGf3044Drivetrain(
+    tuning.gf3044WasmKernel === true && drivetrain ? drivetrain : null,
+  );
+  const vehicle = new KartVehicle({ tuning });
+  const steps = Math.round(8 / FIXED_STEP_SECONDS);
+  const rows: {
+    t: number;
+    kmh: number;
+    x: number;
+    z: number;
+    collisionCount: number;
+  }[] = [];
+  for (let step = 0; step < steps; step++) {
+    const state = vehicle.step(FIXED_STEP_SECONDS, {
+      throttle: step < steps - 400 ? 1 : 0,
+      steer: 0,
+    });
+    rows.push({
+      t: step * FIXED_STEP_SECONDS,
+      kmh: state.worldSpeed * 3.6,
+      x: state.x,
+      z: state.z,
+      collisionCount: state.collisionCount,
+    });
+  }
+  setSharedGf3044Kernel(null);
+  setSharedGf3044Drivetrain(null);
+  return { rows, final: vehicle.state };
+}
+
+interface SurfaceGroup {
+  name: string;
+  speed: number;
+  steer: number;
+  drift: boolean;
+}
+
+const SURFACE_GROUPS: SurfaceGroup[] = [
+  { name: "low-grip", speed: 18, steer: 0.35, drift: false },
+  { name: "drift", speed: 38, steer: 0.9, drift: true },
+  { name: "high-grip", speed: 52, steer: -0.25, drift: false },
+];
+
+function runSurfaceMode(
+  tuning: VehicleTuning,
+  mode: 0 | 1 | 2,
+  kernel: Gf3044WasmModule | null,
+) {
+  const results = SURFACE_GROUPS.map((group) => {
+    resetGf3044WasmStats();
+    setSharedGf3044Kernel(kernel);
+    const vehicle = new KartVehicle({
+      speed: group.speed,
+      tuning,
+      surfaceAt: () => ({
+        surfaceMode: mode,
+        grip: 1,
+        drag: 1,
+        acceleration: 1,
+        driftGauge: 1,
+      }),
+    });
+    const rows: { kmh: number; x: number; z: number; collisionCount: number }[] = [];
+    for (let step = 0; step < 240; step++) {
+      const state = vehicle.step(FIXED_STEP_SECONDS, {
+        throttle: 1,
+        steer: group.steer,
+        drift: group.drift,
+      });
+      rows.push({
+        kmh: state.worldSpeed * 3.6,
+        x: state.x,
+        z: state.z,
+        collisionCount: state.collisionCount,
+      });
+    }
+    setSharedGf3044Kernel(null);
+    return {
+      name: group.name,
+      rows,
+      final: vehicle.state,
+      stats: getGf3044WasmStats(),
+    };
+  });
+  return results;
+}
+
+test("unified gf3044WasmPhysics gate: straight and corner 11", async () => {
+  const track = await loadTrack("village");
+  const kernelBase = instantiateKernel();
+  const drivetrainBase = instantiateDrivetrain();
+  let kernelCalls = 0;
+  let drivetrainCalls = 0;
+  const kernel: Gf3044WasmModule = {
+    memory: kernelBase.memory,
+    run(ptr) {
+      kernelCalls++;
+      return kernelBase.run(ptr);
+    },
+  };
+  const drivetrain: Gf3044DrivetrainModule = {
+    memory: drivetrainBase.memory,
+    run(ptr) {
+      drivetrainCalls++;
+      return drivetrainBase.run(ptr);
+    },
+  };
+  const baseTuning = resolveKartTuning(
+    "cn-s7",
+    "cotton6",
+    loadKartMeta("cotton6"),
+  ).tuning;
+
+  const straightOff = runStraight(baseTuning, null, null);
+  const straightOn = runStraight(
+    { ...baseTuning, gf3044WasmKernel: true, gf3044WasmDrivetrain: true },
+    kernel,
+    drivetrain,
+  );
+  const straightKernelCalls = kernelCalls;
+  const straightDrivetrainCalls = drivetrainCalls;
+  const straightRows = straightOff.rows.map((offRow, index) => ({
+    t: offRow.t,
+    offKmh: offRow.kmh,
+    onKmh: straightOn.rows[index].kmh,
+    deltaKmh: straightOn.rows[index].kmh - offRow.kmh,
+    deltaS: Math.hypot(
+      straightOn.rows[index].x - offRow.x,
+      straightOn.rows[index].z - offRow.z,
+    ),
+  }));
+  const straightMaxDeltaKmh = Math.max(
+    ...straightRows.map((row) => Math.abs(row.deltaKmh)),
+  );
+  const straightMaxDeltaS = Math.max(
+    ...straightRows.map((row) => row.deltaS),
+  );
+  const straightNan =
+    straightOn.rows.some((row) =>
+      !Number.isFinite(row.kmh) || !Number.isFinite(row.x) ||
+      !Number.isFinite(row.z)
+    ) ||
+    straightOff.rows.some((row) =>
+      !Number.isFinite(row.kmh) || !Number.isFinite(row.x) ||
+      !Number.isFinite(row.z)
+    );
+
+  const cornerOff = runDownhillEarly(track, baseTuning, null, null, 1);
+  const cornerOn = runDownhillEarly(
+    track,
+    { ...baseTuning, gf3044WasmKernel: true, gf3044WasmDrivetrain: true },
+    kernel,
+    drivetrain,
+    1,
+  );
+  const cornerKernelCalls = kernelCalls - straightKernelCalls;
+  const cornerDrivetrainCalls = drivetrainCalls - straightDrivetrainCalls;
+  const cornerRows = cornerOff.rows.map((offRow, index) => ({
+    t: offRow.t,
+    offS: offRow.s,
+    offKmh: offRow.kmh,
+    offHits: offRow.collisionCount,
+    onS: cornerOn.rows[index].s,
+    onKmh: cornerOn.rows[index].kmh,
+    onHits: cornerOn.rows[index].collisionCount,
+    deltaS: cornerOn.rows[index].s - offRow.s,
+    deltaKmh: cornerOn.rows[index].kmh - offRow.kmh,
+  }));
+  const cornerMaxDeltaKmh = Math.max(
+    ...cornerRows.map((row) => Math.abs(row.deltaKmh)),
+  );
+  const cornerMaxDeltaS = Math.max(
+    ...cornerRows.map((row) => Math.abs(row.deltaS)),
+  );
+  const cornerNan = cornerOn.rows.some((row) =>
+    !Number.isFinite(row.kmh) || !Number.isFinite(row.s) ||
+    !Number.isFinite(row.x) || !Number.isFinite(row.z)
+  );
+
+  const noiseBudgetKmh = 0.1;
+  const surfaceModes = [0, 1, 2].map((mode) => {
+    const off = runSurfaceMode(baseTuning, mode as 0 | 1 | 2, null);
+    const on = runSurfaceMode(
+      { ...baseTuning, gf3044WasmKernel: true },
+      mode as 0 | 1 | 2,
+      kernel,
+    );
+    const groups = off.map((offGroup, index) => {
+      const onGroup = on[index];
+      const speedDeltaMax = Math.max(
+        ...offGroup.rows.map((row, rowIndex) =>
+          Math.abs(onGroup.rows[rowIndex].kmh - row.kmh)
+        ),
+      );
+      const sDeltaMax = Math.max(
+        ...offGroup.rows.map((row, rowIndex) =>
+          Math.hypot(
+            onGroup.rows[rowIndex].x - row.x,
+            onGroup.rows[rowIndex].z - row.z,
+          )
+        ),
+      );
+      const nan = [...offGroup.rows, ...onGroup.rows].some((row) =>
+        !Number.isFinite(row.kmh) || !Number.isFinite(row.x) ||
+        !Number.isFinite(row.z)
+      );
+      const collisionsOff = offGroup.final.collisionCount;
+      const collisionsOn = onGroup.final.collisionCount;
+      const executed =
+        onGroup.stats.lateral.executedByMode[mode as 0 | 1 | 2];
+      const unsupported =
+        onGroup.stats.lateral.unsupportedByMode[mode as 0 | 1 | 2];
+      return {
+        name: offGroup.name,
+        speedDeltaMaxKmh: speedDeltaMax,
+        sDeltaMax,
+        nan,
+        collisionsOff,
+        collisionsOn,
+        executed,
+        unsupported,
+        pass:
+          speedDeltaMax <= noiseBudgetKmh &&
+          !nan &&
+          collisionsOff === collisionsOn,
+      };
+    });
+    const supported = groups.every((group) => group.executed > 0);
+    return {
+      mode,
+      supported,
+      reason: supported
+        ? null
+        : "GF3044 surface row 1 has no static writer; adapter falls back to TS",
+      groups,
+      pass: supported && groups.every((group) => group.pass),
+      maxSpeedDeltaKmh: Math.max(
+        ...groups.map((group) => group.speedDeltaMaxKmh),
+      ),
+    };
+  });
+  const surface12 = {
+    modes: surfaceModes,
+    wasmSupported: surfaceModes.every((mode) => mode.supported),
+    pass: surfaceModes.every((mode) => mode.pass),
+    missing: surfaceModes
+      .filter((mode) => !mode.supported)
+      .map((mode) => `surface ${mode.mode}: ${mode.reason}`),
+  };
+  const straightPass =
+    straightMaxDeltaKmh <= noiseBudgetKmh && !straightNan &&
+    straightOff.final.collisionCount === straightOn.final.collisionCount;
+  const cornerPass =
+    cornerMaxDeltaKmh <= noiseBudgetKmh && !cornerNan &&
+    cornerOff.hits === cornerOn.hits;
+  const summary = {
+    captures:
+      "P3-A straight capture: 23716 p3563 rows, 948/948 snapshots unusable",
+    straight: {
+      steps: straightRows.length,
+      offFinalKmh: straightOff.final.worldSpeed * 3.6,
+      onFinalKmh: straightOn.final.worldSpeed * 3.6,
+      maxDeltaKmh: straightMaxDeltaKmh,
+      maxDeltaS: straightMaxDeltaS,
+      nan: straightNan,
+      collisionsOff: straightOff.final.collisionCount,
+      collisionsOn: straightOn.final.collisionCount,
+      kernelRunCalls: straightKernelCalls,
+      drivetrainRunCalls: straightDrivetrainCalls,
+    },
+    corner11: {
+      steps: cornerRows.length,
+      offFirstHitS: cornerOff.firstHitS,
+      onFirstHitS: cornerOn.firstHitS,
+      offHits: cornerOff.hits,
+      onHits: cornerOn.hits,
+      maxDeltaKmh: cornerMaxDeltaKmh,
+      maxDeltaS: cornerMaxDeltaS,
+      nan: cornerNan,
+      kernelRunCalls: cornerKernelCalls,
+      drivetrainRunCalls: cornerDrivetrainCalls,
+    },
+    surface12,
+    gate: {
+      noiseBudgetKmh,
+      straightPass,
+      cornerPass,
+      surface12Pass: surface12.pass,
+      passed: straightPass && cornerPass && surface12.pass,
+      missing: surface12.missing,
+    },
+  };
+  write(
+    "physics-default-gate-summary.json",
+    JSON.stringify(summary, null, 1) + "\n",
+  );
+  console.log("PHYSICS_GATE", JSON.stringify(summary));
+
+  expect(straightNan).toBe(false);
+  expect(cornerNan).toBe(false);
+  expect(straightOff.final.collisionCount).toBe(
+    straightOn.final.collisionCount,
+  );
+  expect(cornerOff.hits).toBe(cornerOn.hits);
+  expect(summary.gate.passed).toBe(false);
+  expect(
+    summary.gate.missing.some((item) => item.startsWith("surface 1:")),
+  ).toBe(true);
 });

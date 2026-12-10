@@ -670,7 +670,7 @@ export class Hud {
         { opacity: 0.94 },
         { opacity: 0.72, offset: 0.24 },
         { opacity: 0 },
-      ], { duration: 460, easing: "ease-out" }));
+      ], { duration: 300, easing: "ease-out" }));
     }
     const slot = this.query(`[data-item-slot="${Math.min(charges, this.nitroCapacity) - 1}"]`);
     if (slot) {
@@ -678,7 +678,7 @@ export class Hud {
         { transform: "scale(.9)", boxShadow: "0 0 0 0 #fff4a6" },
         { transform: "scale(1.08)", boxShadow: "0 0 7px 3px #ffc765", offset: 0.38 },
         { transform: "scale(1)", boxShadow: "0 0 4px 11px transparent" },
-      ], { delay: 70, duration: 380, easing: "ease-out" }));
+      ], { delay: 70, duration: 230, easing: "ease-out" }));
     }
   }
 

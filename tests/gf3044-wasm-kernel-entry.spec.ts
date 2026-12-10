@@ -6,7 +6,8 @@
  *  1. switch off / kernel not loaded -> bit-identical to the TS-only path;
  *  2. same-state kernel vs `computeOriginalLateralResponse` tolerances on
  *     grip / trigger / drift / linger / low-speed inputs;
- *  3. surface modes 1/2 fall back (adapter returns null);
+ *  3. surface 2 executes with the captured row, surface 1 falls back until
+ *     a GF3044 row-1 sample exists;
  *  4. whole-vehicle substeps with the kernel installed stay within the
  *     agreed tolerance of the TS-only vehicle.
  *
@@ -16,6 +17,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path, { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -42,6 +44,7 @@ import {
 import type { KartMeta } from "../src/types";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
+const viteCacheDir = join(tmpdir(), `gf3044-entry-vite-${process.pid}`);
 const wasmPath = join(repo, "experiments", "gf3044-core", "gf3044-core.wasm");
 const KARTS_ROOT = path.resolve(process.cwd(), "public/assets/karts");
 
@@ -298,13 +301,15 @@ test("same-state kernel outputs agree with the TS lateral path across branches",
   expect(checked).toBe(cases.length);
 });
 
-test("surface modes 1/2 fall back to the TS path", () => {
+test("surface 2 executes and surface 1 falls back to the TS path", () => {
   const kernel = new Gf3044VehicleKernel(instantiate());
   const input = kernelInput(tuning());
-  for (const mode of [1, 2]) {
-    expect(kernel.step({ ...input, surfaceMode: mode })).toBeNull();
-  }
+  expect(kernel.step({ ...input, surfaceMode: 1 })).toBeNull();
   expect(kernel.step({ ...input, surfaceMode: 0 })).not.toBeNull();
+  const mode2 = kernel.step({ ...input, surfaceMode: 2 });
+  expect(mode2).not.toBeNull();
+  expect(Number.isFinite(mode2!.lateral.frontForce)).toBe(true);
+  expect(Number.isFinite(mode2!.lateral.rearForce)).toBe(true);
 });
 
 test("whole-vehicle substeps with the kernel installed track the TS-only vehicle", () => {
@@ -345,6 +350,7 @@ test("whole-vehicle substeps with the kernel installed track the TS-only vehicle
 
 test("browser loader installs the kernel through the Vite dev server and runs a substep", async () => {
   const vite = await createServer({
+    cacheDir: viteCacheDir,
     logLevel: "silent",
     server: { host: "127.0.0.1", port: 41851, strictPort: true },
   });

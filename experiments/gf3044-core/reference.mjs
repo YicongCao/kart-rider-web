@@ -1,5 +1,5 @@
 /*
- * JavaScript f32 reference for the GF3044 0xA39040 surface-0 kernel.
+ * JavaScript f32 reference for the GF3044 0xA39040 surface-0/1/2 kernel.
  *
  * This is NOT an oracle; it is an independent re-transcription of the same
  * Ghidra/capstone evidence with Math.fround applied at every operation, used
@@ -113,6 +113,11 @@ function driftCounterGateRef(s) {
 export function kernelRef(s) {
   quantize(s);
   const dt = s.dt;
+  const savedMode = s.surface_mode | 0;
+  if (savedMode < 0 || savedMode > 2) {
+    s.status = -1;
+    return s.status;
+  }
   const speed = f(Math.sqrt(
     f(f(s.v_forward * s.v_forward) + f(s.v_lateral * s.v_lateral)),
   ));
@@ -126,7 +131,7 @@ export function kernelRef(s) {
   let front = 0;
   let rear = 0;
   let roll = 0;
-  let surfaced = 0;
+  let surfaceSwitch = 0;
   let cornerDraw = 0;
 
   if (speed > 5) {
@@ -138,6 +143,19 @@ export function kernelRef(s) {
       t = f(t * f(2));
       t = minf(t, f(0.99));
       latTerm = f(latTerm / f(f(f(0.9000000357627869) * t) + f(1.14)));
+    }
+
+    if (savedMode !== 0 && s.b63c !== 0) {
+      const gate = s[`rec_autoslip_gate${savedMode}`];
+      if (gate < absf(latTerm)) {
+        if (s.timer_ac4 <= 0 && s.e00_phase === 0) {
+          surfaceSwitch = 1;
+          s.surface_mode = 0;
+          s.miniboost_window = 0;
+          s.timer_ac4 = f(0.5);
+          s.drift_event_fired = (s.drift_event_fired | 0) + 1;
+        }
+      }
     }
 
     if (s.drift_input === 0 && s.trigger === 0) {
@@ -169,19 +187,53 @@ export function kernelRef(s) {
       }
     } else if (s.drift_input !== 0 || s.linger > 0 || s.slip_state !== 0 ||
                s.slip_force_640 > 0) {
+      const mode = s.surface_mode | 0; // live mode (auto-slip may reset it)
       cornerDraw = 0;
       s.time_prev_drift = s.time_now | 0;
-      if (s.surface_mode !== 0) surfaced = 1;
-      if (s.drift_input !== 0) {
+      if (mode === 1) {
+        const ratio = f(speed / s.rec_drift_div1);
+        let ratio2 = f(ratio * ratio);
+        if (ratio2 > 1) ratio2 = 1;
+        let f48 = 0;
+        let f40 = 0;
+        let f44 = 0;
+        if (s.drift_input !== 0) {
+          s.blend_a30 = f(f(f(f(1 - s.blend_a30) * f(1e-6)) * ratio2) + s.blend_a30);
+          s.blend_a34 = f(f(f(1 - s.blend_a34) * f(0.005)) + s.blend_a34);
+          const k = f(1 - s.blend_a34);
+          s.acc5fc_x = f(s.acc5fc_x * k);
+          s.acc5fc_y = f(s.acc5fc_y * k);
+          s.acc5fc_z = f(s.acc5fc_z * k);
+          f48 = f(rawSteerRef(s) * s.rec_drift_steer_scale1);
+          f40 = s.rec_front_add1;
+          f44 = s.rec_rear_add1;
+        } else {
+          s.blend_a30 = f(f(f(1 - s.blend_a30) * f(0.001)) + s.blend_a30);
+          s.blend_a34 = 0;
+          f48 = f(s.steer * s.rec_linger_steer_scale1);
+          f40 = s.rec_linger_front_add1;
+          f44 = s.rec_linger_rear_add1;
+        }
+        const gripFront = f(s.front_grip + f40);
+        if (s.blend_a30 > 1) s.blend_a30 = 1;
+        const gripRear = f(f(s.rear_grip + f44) - s.blend_a34);
+        front = f(f(s.mass * gripFront) *
+          f(f(f(f48 * travelSign) - latTerm) - yawTerm));
+        rear = f(f(s.mass * gripRear) *
+          f(f(-latTerm) + yawTerm));
+        front = f(f(s.drift_slip_factor * s.blend_a30) * front);
+        rear = f(f(s.drift_slip_factor * s.blend_a30) * rear);
+        s.slip_force_640 = maxf(f(s.slip_force_640 - dt), 0);
+      } else if (s.drift_input !== 0) {
         const raw = rawSteerRef(s);
-        const gripFront = f(s.front_grip + s.rec_front_add);
-        const gripRear = f(s.rear_grip + s.rec_rear_add);
+        const gripFront = f(s.front_grip + s[`rec_front_add${mode}`]);
+        const gripRear = f(s.rear_grip + s[`rec_rear_add${mode}`]);
         front = f(f(s.mass * gripFront) *
           f(f(f(raw * travelSign) - latTerm) - yawTerm));
         rear = f(f(s.mass * gripRear) *
           f(f(-latTerm) + yawTerm));
-        front = f(f(s.drift_slip_factor * s.rec_drift_mul) * front);
-        rear = f(f(s.drift_slip_factor * s.rec_drift_mul) * rear);
+        front = f(f(s.drift_slip_factor * s[`rec_drift_mul${mode}`]) * front);
+        rear = f(f(s.drift_slip_factor * s[`rec_drift_mul${mode}`]) * rear);
       } else {
         front = f(f(s.mass * s.front_grip) *
           f(f(f(s.steer * travelSign) - latTerm) - yawTerm));
@@ -202,6 +254,7 @@ export function kernelRef(s) {
       }
       s.linger = maxf(f(s.linger - dt), 0);
     } else {
+      const mode = s.surface_mode | 0; // live mode (auto-slip may reset it)
       s.drift_intensity = 0;
       if (s.drift_cnt <= 0) {
         if (s.drift_cnt < 0) {
@@ -210,11 +263,28 @@ export function kernelRef(s) {
       } else {
         s.drift_cnt = maxf(f(s.drift_cnt - f(0.002)), 0);
       }
-      if (s.surface_mode !== 0) surfaced = 1;
-      front = f(f(s.mass * s.front_grip) *
-        f(f(f(s.steer * travelSign) - latTerm) - yawTerm));
-      rear = f(f(s.mass * s.rear_grip) *
-        f(f(-latTerm) + yawTerm));
+      if (mode === 0) {
+        front = f(f(s.mass * s.front_grip) *
+          f(f(f(s.steer * travelSign) - latTerm) - yawTerm));
+        rear = f(f(s.mass * s.rear_grip) *
+          f(f(-latTerm) + yawTerm));
+      } else {
+        const ratio = f(speed / s[`rec_div${mode}`]);
+        let blend = f(f(f(s.c634 * ratio) * ratio) + s.c638);
+        if (blend > 1) blend = 1;
+        let f74;
+        if (mode === 2) {
+          f74 = f(rawSteerRef(s) * blend);
+        } else {
+          f74 = f(f(1 + blend) * s.steer);
+        }
+        front = f(f(s.mass * s.front_grip) *
+          f(f(f(f74 * travelSign) - latTerm) - yawTerm));
+        rear = f(f(s.mass * s.rear_grip) *
+          f(f(-latTerm) + yawTerm));
+        front = f(f(s.drift_slip_factor * s[`rec_blend_mul${mode}`]) * front);
+        rear = f(f(s.drift_slip_factor * s[`rec_blend_mul${mode}`]) * rear);
+      }
       if (s.flag_6b9 !== 0) {
         const elapsedU = ((s.time_now | 0) - (s.time_prev_drift | 0)) >>> 0;
         if (elapsedU <= 0x2bc) {
@@ -268,6 +338,9 @@ export function kernelRef(s) {
   s.yaw_torque = f(f(f(0.5) * front) - f(f(0.5) * rear));
   s.roll_torque = roll;
   s.corner_draw = cornerDraw;
-  s.status = surfaced ? -1 : 0;
+  s.acc5fc_x = f(s.acc5fc_x + s.lateral_force);
+  s.acc5fc_y = f(s.acc5fc_y + s.corner_draw);
+  if (surfaceSwitch) s.surface_mode = savedMode;
+  s.status = 0;
   return s.status;
 }

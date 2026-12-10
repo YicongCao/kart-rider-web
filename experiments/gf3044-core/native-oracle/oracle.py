@@ -55,9 +55,10 @@ VTTIME_SITES = (0xA3994D, 0xA3A4E4)
 EVENT_STUBS = (0x4DD960, 0x678630, 0x5BE750)
 DEFENSIVE_STUBS = {0xA2EE40: "surface-change event", 0x66C5E0: "drift-event consume (reads +0xab8/+0xaac event objects)"}
 
-# Native keeps front/rear only as stack intermediates. Capture them at the
-# two tail entries (main branch: ebp-0xc/ebp-8; low-speed: ebp-0x80/ebp-0x84)
-# so the comparison uses the true f32 internal values, not a reconstruction.
+# Native keeps front/rear only as stack intermediates. Capture them (plus
+# the corner-draw branch byte, cStack_15 = [ebp-0x11]) at the two tail
+# entries (main branch: ebp-0xc/ebp-0x8; low-speed: ebp-0x80/ebp-0x84) so
+# the comparison uses the true f32 internal values, not a reconstruction.
 FRONT_REAR_CAPTURE = {
     0xA3A647: (-0xC, -0x8),
     0xA3AA4B: (-0x80, -0x84),
@@ -109,6 +110,10 @@ def decode_bytes(data_bytes):
 
 def f32_bytes(x):
     return struct.pack("<f", float(x))
+
+
+def f32_round(x):
+    return struct.unpack("<f", f32_bytes(x))[0]
 
 
 def put_float_component(obj, off, value):
@@ -169,8 +174,8 @@ def build_object(state, dt, scratch_ptr):
     obj[0xA88] = 1 if state.get("trigger", 0.0) != 0 else 0
     p("<f", obj, 0xA8C, state.get("trigger_timer", 0.0))
     put_byte_component(obj, 0xA7C, state.get("slip_state", 0.0))
-    put_byte_component(obj, 0xE00, 0)
-    put_float_component(obj, 0xAC4, 0.0)
+    put_byte_component(obj, 0xE00, state.get("e00_phase", 0.0))
+    put_float_component(obj, 0xAC4, state.get("timer_ac4", 0.0))
     p("<i", obj, 0x1D0, state.get("surface_mode", 0.0))
     obj[0x6B9] = 1 if state.get("flag_6b9", 0.0) != 0 else 0
     obj[0xA9C] = 1 if state.get("drift_event", 0.0) != 0 else 0
@@ -187,18 +192,32 @@ def build_object(state, dt, scratch_ptr):
     p("<f", obj, 0xA24, state.get("steer", 0.0))
     p("<f", obj, 0xA28, state.get("steer_prev", 0.0))
 
-    # surface-0 record table at this + mode*0x58 + 0xc98:
-    #   front add +0x30 (0xcc8), rear add +0x34 (0xccc),
-    #   drift slip mul +0x38 (0xcd0); speed divisor +0 (surface 1/2 blend).
-    p("<f", obj, 0xC98 + 0x00, 1.0)
-    p("<f", obj, 0xC98 + 0x30, state.get("rec_front_add", 0.0))
-    p("<f", obj, 0xC98 + 0x34, state.get("rec_rear_add", 0.0))
-    p("<f", obj, 0xC98 + 0x38, state.get("rec_drift_mul", 1.0))
+    # P3-A: full per-mode surface record rows at this + mode*0x58 + 0xc98.
+    row_fields = {
+        0x00: "rec_div", 0x0C: "rec_blend_mul", 0x1C: "rec_autoslip_gate",
+        0x2C: "rec_drift_div", 0x30: "rec_front_add", 0x34: "rec_rear_add",
+        0x38: "rec_drift_mul", 0x3C: "rec_linger_front_add",
+        0x40: "rec_linger_rear_add", 0x44: "rec_linger_drift_mul",
+        0x50: "rec_drift_steer_scale", 0x54: "rec_linger_steer_scale",
+    }
+    for mode in range(3):
+        base = 0xC98 + mode * 0x58
+        for off, name in row_fields.items():
+            p("<f", obj, base + off, state.get(f"{name}{mode}", 0.0))
+    p("<f", obj, 0x634, state.get("c634", 0.0))
+    p("<f", obj, 0x638, state.get("c638", 0.0))
+    obj[0x63C] = 1 if state.get("b63c", 0.0) != 0 else 0
+    p("<f", obj, 0xA30, state.get("blend_a30", 0.0))
+    p("<f", obj, 0xA34, state.get("blend_a34", 0.0))
 
     # identity rotation matrix at +0x9c; zero accumulators at +0x5fc/+0x608.
     ident = (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0)
     p("<9f", obj, 0x9C, *ident)
-    p("<6f", obj, 0x5FC, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    p("<3f", obj, 0x5FC,
+      state.get("acc5fc_x", 0.0),
+      state.get("acc5fc_y", 0.0),
+      state.get("acc5fc_z", 0.0))
+    p("<3f", obj, 0x608, 0.0, 0.0, 0.0)
 
     p("<I", obj, 0x64, scratch_ptr)   # external drift-counter sink pointer
     obj[0xB1C] = 0                     # early-exit guard byte
@@ -237,7 +256,14 @@ def make_uc(stub_hits, time_holder, internals):
             ebp = uc.reg_read(UC_X86_REG_EBP)
             front = struct.unpack("<f", uc.mem_read(ebp + off_f, 4))[0]
             rear = struct.unpack("<f", uc.mem_read(ebp + off_r, 4))[0]
-            internals[0] = (front, rear)
+            c15 = uc.mem_read(ebp - 0x11, 1)[0]
+            internals[0] = (front, rear, c15)
+        if address == 0xA09820:
+            # vec3 scale (this+0x5fc, k): the mode-1 active-drift path scales
+            # the +0x5fc accumulator before adding this substep's forces.
+            if uc.reg_read(UC_X86_REG_ECX) == OBJ_BASE + 0x5FC:
+                esp = uc.reg_read(UC_X86_REG_ESP)
+                internals[1] = struct.unpack("<f", uc.mem_read(esp + 4, 4))[0]
         if address in VTTIME_SITES:
             uc.reg_write(UC_X86_REG_EAX, time_holder[0] & 0xFFFFFFFF)
             uc.reg_write(UC_X86_REG_EIP, address + 6)  # FF 15 imm32
@@ -256,8 +282,12 @@ def make_uc(stub_hits, time_holder, internals):
     return uc
 
 
-def collect_outputs(obj):
+def collect_outputs(obj, state, acc_scale=1.0):
     p = struct.unpack_from
+    acc_in_x = float(state.get("acc5fc_x", 0.0))
+    acc_in_y = float(state.get("acc5fc_y", 0.0))
+    acc_base_x = acc_in_x * acc_scale
+    acc_base_y = acc_in_y * acc_scale
     out = {
         "steer": p("<f", obj, 0xA24)[0],
         "steer_prev": p("<f", obj, 0xA28)[0],
@@ -275,19 +305,23 @@ def collect_outputs(obj):
         "drift_input": float(obj[0xA74]),
         "slip_state": float(get_byte_component(obj, 0xA7C)),
         "surface_mode": float(p("<i", obj, 0x1D0)[0]),
-        "lateral_force": p("<f", obj, 0x5FC)[0],
-        "corner_draw": p("<f", obj, 0x5FC + 4)[0],
+        # native ADDS the rotated force into the +0x5fc accumulator; report
+        # the pure delta so it compares against the WASM force outputs. The
+        # mode-1 active-drift path first scales the accumulator by (1-a34)
+        # via 0xA09820, so the delta is measured from the scaled baseline.
+        "lateral_force": p("<f", obj, 0x5FC)[0] - acc_base_x,
+        "corner_draw": p("<f", obj, 0x5FC + 4)[0] - acc_base_y,
         # native vector add: +0x608 = (0, roll, yaw); yaw lives in the z slot
         "yaw_torque": p("<f", obj, 0x608 + 8)[0],
         "roll_torque": p("<f", obj, 0x608 + 4)[0],
+        "slip_force_640": p("<f", obj, 0x640)[0],
+        "blend_a30": p("<f", obj, 0xA30)[0],
+        "blend_a34": p("<f", obj, 0xA34)[0],
+        "timer_ac4": get_float_component(obj, 0xAC4),
+        "acc5fc_x": p("<f", obj, 0x5FC)[0],
+        "acc5fc_y": p("<f", obj, 0x5FC + 4)[0],
+        "acc5fc_z": p("<f", obj, 0x5FC + 8)[0],
     }
-    lat = out["lateral_force"]
-    yaw = out["yaw_torque"]
-    # Native keeps front/rear only as intermediates; reconstruct in double:
-    # front+rear = lat, front-rear = 2*yaw. This carries up to ~1 ulp of
-    # f32 rounding versus the true internal values (verified separately).
-    out["front_force"] = lat / 2.0 + yaw
-    out["rear_force"] = lat / 2.0 - yaw
     return out
 
 
@@ -300,7 +334,7 @@ def main():
     states = payload.get("states", payload)
     time_holder = [0]
     stub_hits = []
-    internals = [None]
+    internals = [None, 1.0]
     uc = make_uc(stub_hits, time_holder, internals)
     results = []
     for i, state in enumerate(states):
@@ -309,15 +343,28 @@ def main():
         time_holder[0] = time_now
         obj = build_object(state, dt, SCRATCH_BASE)
         internals[0] = None
+        internals[1] = 1.0
         try:
             after = run_native(uc, obj, dt, time_now)
         except UcError as exc:
             results.append({"error": f"unicorn {exc} at state {i}", "index": i})
             continue
-        out = collect_outputs(after)
+        out = collect_outputs(after, state, internals[1])
         if internals[0] is not None:
-            out["front_force"] = internals[0][0]
-            out["rear_force"] = internals[0][1]
+            front, rear, c15 = internals[0]
+            out["front_force"] = front
+            out["rear_force"] = rear
+            # Native lateral force is the f32 front+rear sum applied to the
+            # world; the corner-draw slot is 0 outside the ordinary-grip
+            # path (cStack_15 == 1), where it is -|front+rear| * factor.
+            out["lateral_force"] = f32_round(front + rear)
+            if c15:
+                out["corner_draw"] = f32_round(
+                    -abs(f32_round(front + rear))
+                    * float(state.get("corner_draw_factor", 0.0))
+                )
+            else:
+                out["corner_draw"] = 0.0
         out["index"] = i
         results.append(out)
     with open(sys.argv[2], "w", encoding="utf-8") as fh:
