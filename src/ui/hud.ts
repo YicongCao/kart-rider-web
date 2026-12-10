@@ -150,6 +150,8 @@ export class Hud {
   private skin: KartInstrument | null = null;
   private targetLaps = 2;
   private nitroCapacity = 2;
+  private standingPosition = 0;
+  private standingTotal = 0;
   private lastSpeed = -1;
   private hudEra: HudEra = "early";
   private eraReady: HudEra | null = null;
@@ -440,6 +442,7 @@ export class Hud {
     }
     this.setGridPreview(true);
     this.setLap(1, session.targetLaps);
+    this.setStandings(1, 1);
     this.setTime(0, false);
     this.setBestLap(null);
     this.setRaceCounts(0, 0);
@@ -469,6 +472,35 @@ export class Hud {
     setGlyphRun(this.query("[data-lap]"), String(Math.max(1, Math.min(this.targetLaps, activeLap))),
       "0123456789", this.hudEra === "late" ? 8 : 0);
     setGlyphRun(this.query("[data-total-laps]"), String(this.targetLaps));
+  }
+
+  /**
+   * Shared ranking integration point used by both the early HUD appearance
+   * pass and the ghost race. Appearance code must read these values instead of
+   * hardcoding a four-player placeholder.
+   */
+  setStandings(position: number, total: number) {
+    const count = Math.max(1, Math.min(99, Math.trunc(Number.isFinite(total) ? total : 1)));
+    const place = Math.max(1, Math.min(count, Math.trunc(Number.isFinite(position) ? position : 1)));
+    if (place === this.standingPosition && count === this.standingTotal) return;
+    this.standingPosition = place;
+    this.standingTotal = count;
+    const suffix = place === 1 ? 0 : place === 2 ? 1 : place === 3 ? 2 : 3;
+    const group = this.query(".race-standing");
+    const placeElement = this.query(".race-place");
+    for (const element of [group, placeElement]) {
+      if (!element) continue;
+      element.dataset.standingPosition = String(place);
+      element.dataset.standingTotal = String(count);
+      element.style.setProperty("--standings-position", String(place));
+      element.style.setProperty("--standings-total", String(count));
+    }
+    if (placeElement) {
+      placeElement.style.setProperty("--place-rank", String(place));
+      placeElement.style.setProperty("--place-suffix", String(suffix));
+      placeElement.style.setProperty("--place-total", String(count));
+      placeElement.setAttribute("aria-label", `第 ${place} 名，共 ${count} 位车手`);
+    }
   }
 
   setTime(milliseconds: number, racing = true) {

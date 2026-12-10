@@ -15,6 +15,7 @@ interface MenuActions {
   onSelectCharacter: (characterId: string) => void;
   loadCharacterPreview: (characterId: string) => Promise<CharacterModel>;
   onStart: (trackId: string, channel: SpeedChannelId, hudEra: HudEra) => void;
+  hasGhost: (trackId: string) => boolean;
   onToggleMute: () => boolean;
   onFullscreen: () => void;
 }
@@ -413,6 +414,7 @@ export class Menu {
     const bestTime = formatRoomRecord(record?.bestTime);
     const run = record?.bestRun;
     const recordKart = run ? this.findKart(run.kartId) : undefined;
+    const ghostAvailable = this.actions.hasGhost(track.id);
     return `<div class="trial-room">
       <div class="trial-stage">
         <section class="trial-equipment" aria-label="当前装备">${previewMarkup(kart, character)}</section>
@@ -451,7 +453,9 @@ export class Menu {
           </div>
         </div>
         <div class="practice-setting practice-booster"><span>加速模式</span><strong>个人赛</strong></div>
-        <div class="practice-setting practice-ghost"><span>我的幻影</span><strong>无纪录</strong></div>
+        <div class="practice-setting practice-ghost" data-ghost-state="${ghostAvailable ? "available" : "none"}">
+          <span>我的幻影</span><strong>${ghostAvailable ? "可用" : "无纪录"}</strong>
+        </div>
       </section>
       <div class="trial-room-actions">
         <button type="button" class="trial-start" data-menu-action="start" aria-label="开始 F5" aria-keyshortcuts="F5" ${kart ? "" : "disabled"}></button>

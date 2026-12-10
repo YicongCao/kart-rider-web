@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import type { Locator, Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { startIsolatedVite } from "./support/test-server";
 
 const chrome = [
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
@@ -27,12 +28,9 @@ const baseUrl = () => server.resolvedUrls!.local[0];
 test.use({ launchOptions: { executablePath: chrome, args: ["--ignore-gpu-blocklist"] } });
 
 test.beforeAll(async () => {
-  server = await createServer({
-    logLevel: "silent",
+  server = await startIsolatedVite("hud-era", {
     optimizeDeps: { noDiscovery: true, include: [] },
-    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
   });
-  await server.listen();
 });
 
 test.afterAll(async () => {

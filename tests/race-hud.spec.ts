@@ -2,7 +2,8 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { startIsolatedVite } from "./support/test-server";
 
 function chromeExecutable() {
   return [
@@ -67,12 +68,9 @@ let vite: ViteDevServer;
 let browser: Browser;
 
 test.beforeAll(async () => {
-  vite = await createServer({
-    logLevel: "silent",
+  vite = await startIsolatedVite("race-hud", {
     optimizeDeps: { noDiscovery: true, include: [] },
-    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
   });
-  await vite.listen();
   browser = await chromium.launch({ executablePath: chromeExecutable(), args: ["--ignore-gpu-blocklist"] });
 });
 

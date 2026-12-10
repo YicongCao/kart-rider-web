@@ -962,3 +962,41 @@
     transition: none;
   }
 }
+
+/* Live standings: the digit sheet position is driven by Hud.setStandings(). */
+.race-place {
+  --place-rank: 1;
+  --place-suffix: 0;
+  --place-total: 1;
+}
+.race-place::before {
+  background-image: url("/assets/ui/gf3044/hud/big_num.png");
+  background-size: 430em 52em;
+  background-position: calc(var(--place-rank) * -43em) 0;
+}
+.race-place::after {
+  background-image: url("/assets/ui/gf3044/hud/st.png");
+  background-size: 108em 20em;
+  background-position: calc(var(--place-suffix) * -27em) 0;
+  background-repeat: no-repeat;
+}
+.race-place i {
+  background-image: url("/assets/ui/gf3044/hud/small_num.png");
+  background-size: 200em 25em;
+  background-position: calc(var(--place-total) * -20em) 0;
+}
+.race-hud[data-hud-era="late"] .race-place::before {
+  background-image: url("/assets/ui/gf3044/hud-late/big_num.png");
+  background-size: 512em 160em;
+  background-position: calc(var(--place-rank) * -64em) 0;
+}
+.race-hud[data-hud-era="late"] .race-place::after {
+  background-image: url("/assets/ui/gf3044/hud-late/st.png");
+  background-size: 160em 28em;
+  background-position: calc(var(--place-suffix) * -40em) 0;
+}
+.race-hud[data-hud-era="late"] .race-place i {
+  background-image: url("/assets/ui/gf3044/hud-late/small_num.png");
+  background-size: 260em 34em;
+  background-position: calc(var(--place-total) * -26em) 0;
+}
