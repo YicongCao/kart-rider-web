@@ -1,0 +1,1229 @@
+{
+  "generatedBy": "scripts/gf3044/audit_jump_takeoff.py",
+  "missing": [
+    "whether ltejump is an active takeoff trigger or an item/pickup proxy",
+    "native trigger shape/radius/activation predicate",
+    "grounded -> airborne transition and vertical impulse source",
+    "airborne gravity integration and apex time",
+    "landing criterion, touchdown compression and speed retention",
+    "consumer of event 0x8B/0xC and whether it writes kart vertical state",
+    "same-frame kart state around the trigger in P3563"
+  ],
+  "nativeEvidence": {
+    "addresses": {
+      "constructor": "0xabf840",
+      "contactFunction": "0xac05d0",
+      "contactSlotIndex": 13,
+      "contactSlotOffset": "0x34",
+      "eventConstants": [
+        "0x8b",
+        "0xc"
+      ],
+      "ltejumpString": "0x12615c0",
+      "rttiName": "0x13d3fc4",
+      "sceneFactoryLtejumpBranch": "0xbfcc7f",
+      "variantCall": "0xabf890(1) sets this+0x20=6",
+      "vtable": "0x12561cc"
+    },
+    "checks": {
+      "constructorPrologue": true,
+      "contactPrologue": true,
+      "ltejumpString": true,
+      "rttiGoItemBanana": true,
+      "sceneFactoryCallsConstructor": true,
+      "sceneFactoryPushesLtejump": true,
+      "vtableFirstSlot": true,
+      "vtableSlot13Contact": true
+    },
+    "classMapping": "The ltejump factory branch allocates 0x130 bytes, calls 0xABF840, and the resulting vtable/RTTI is .?AUGoItemBanana@@. This is a runtime-class fact, not proof that ltejump is the active takeoff impulse.",
+    "contactBehavior": "0xAC05D0 performs player/distance checks, calls 0xAB7D30(2/5), and dispatches event constants 0x8B/0xC. The decompiled body contains no direct write to the kart vertical velocity, gravity, or position height; the event consumer was not located.",
+    "image": "p3563_unpacked_image.exe",
+    "imageSha256": "548d7024504bf8f7b735bb8b2210815965c1eed76ed0466ef5231ac9de1bc368",
+    "imageSize": 22903296,
+    "mapping": "VA = fileOffset + 0x400c00; image base 0x400000"
+  },
+  "negativeControls": {
+    "mine_R03": {
+      "archive": "track_mine_R03.rho",
+      "archiveSha256": "b401723692ace078d6ad00cad044d92517584312d3fe0e948ca7a895d6a5e515",
+      "ltejumpCount": 0,
+      "rawUtf16Counts": {
+        "JUMP": 3,
+        "jump": 1,
+        "withoutJump": 0
+      },
+      "strokeAttributeMatches": 0,
+      "strokeAttributes": [],
+      "track1sSha256": "9f0c6ae33546ca7127abe3bebadfc15b54afe5fe02fc4c75595ba1caa68636b9",
+      "track1sSize": 5555550
+    },
+    "village_L03_03": {
+      "archive": "track_village_L03_03.rho",
+      "archiveSha256": "3ee9435fc86be0622054f9b3cab26cd13c5afb2937314215031436329baffd40",
+      "ltejumpCount": 0,
+      "rawUtf16Counts": {
+        "JUMP": 0,
+        "jump": 0,
+        "withoutJump": 0
+      },
+      "strokeAttributeMatches": 0,
+      "strokeAttributes": [],
+      "track1sSha256": "ea53eeadded9709b867295ff16d508d8b06e2a6551ecae3c819e3eb2596f2aa3",
+      "track1sSize": 399536
+    }
+  },
+  "note": "The three ltejump maps are in manifest.excludedUnnamed, not in public/assets/tracks. They are source candidates for P3563 capture, not a published Web race entry. Do not synthesize a trigger radius, vertical impulse, gravity, or landing value from the Web path.",
+  "reproducer": {
+    "channel": "cn-s7",
+    "contactNote": "The test stages jump=true on the substeps whose XZ lies within the source pad +/-1.5 m. This is a deterministic sampling window, not a native trigger radius.",
+    "contactWindowM": 1.5,
+    "durationSeconds": 3.0,
+    "entrySpeeds": [
+      12,
+      20,
+      28
+    ],
+    "expectedCurrent": "No vertical impulse: grounded stays true, world vertical speed stays zero, and y follows the flat road. The only observed effect is native state 0xe and the 1.5x distance multiplier.",
+    "groundY": 341.437683,
+    "kart": "cotton6",
+    "pad": [
+      224.729767,
+      341.471985,
+      -1297.509277
+    ],
+    "roadIndex": 7,
+    "routeObject": "RoadObj01",
+    "segment": 0,
+    "segmentT": 0.70787126,
+    "spawn": [
+      224.729764,
+      341.437683,
+      -1277.509277
+    ],
+    "track": "beach_R05",
+    "yaw": 3.1415925
+  },
+  "schema": 1,
+  "selected": {
+    "courseSections": [
+      {
+        "end": "end2",
+        "final": "end",
+        "name": "RoadObj01",
+        "start": "start"
+      }
+    ],
+    "instance": {
+      "basis": [
+        [
+          -1e-07,
+          -0.59999996,
+          0.0
+        ],
+        [
+          0.59999996,
+          -1e-07,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.59999996
+        ]
+      ],
+      "child": {
+        "childCount": 0,
+        "className": "Relement",
+        "hasGeometry": false,
+        "hasValidBounds": false,
+        "name": "#mo_ltejump041"
+      },
+      "declaredTypes": [
+        "ltejump"
+      ],
+      "instanceOrdinal": 8,
+      "name": "mo_ltejump041",
+      "nativePosition": [
+        224.729767,
+        1297.509277,
+        341.471985
+      ],
+      "nearestRoad": {
+        "centerlinePoint": [
+          224.724492,
+          341.437683,
+          -1297.509277
+        ],
+        "distanceToCenterline": 0.034705,
+        "forward": [
+          1.5e-07,
+          0.0,
+          -1.0
+        ],
+        "heightDelta": 0.034302,
+        "recordName": "",
+        "roadIndex": 7,
+        "roadObject": "RoadObj01",
+        "segment": 0,
+        "segmentT": 0.7078712562342824,
+        "up": [
+          0.0,
+          1.0,
+          -0.0
+        ]
+      },
+      "pair": {
+        "instanceOrdinal": 7,
+        "name": "mo_ltejump040",
+        "nativePosition": [
+          223.071381,
+          1297.509277,
+          341.471985
+        ],
+        "webPosition": [
+          223.071381,
+          341.471985,
+          -1297.509277
+        ]
+      },
+      "pairDistance": 1.658386,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "webPosition": [
+        224.729767,
+        341.471985,
+        -1297.509277
+      ]
+    },
+    "pair": {
+      "instanceOrdinal": 7,
+      "name": "mo_ltejump040",
+      "nativePosition": [
+        223.071381,
+        1297.509277,
+        341.471985
+      ],
+      "webPosition": [
+        223.071381,
+        341.471985,
+        -1297.509277
+      ]
+    },
+    "pairDistance": 1.658386,
+    "track": "beach_R05"
+  },
+  "status": "vertical-launch-unresolved",
+  "tracks": {
+    "beach_R05": {
+      "archive": "track_beach_R05.rho",
+      "archiveSha256": "87a777c5bb0f3d7847bdb2ddac6da397949a43f99c854e3453a108ea07caadc6",
+      "closestToRoad": [
+        {
+          "basis": [
+            [
+              -1e-07,
+              -0.59999996,
+              0.0
+            ],
+            [
+              0.59999996,
+              -1e-07,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.59999996
+            ]
+          ],
+          "child": {
+            "childCount": 0,
+            "className": "Relement",
+            "hasGeometry": false,
+            "hasValidBounds": false,
+            "name": "#mo_ltejump041"
+          },
+          "declaredTypes": [
+            "ltejump"
+          ],
+          "instanceOrdinal": 8,
+          "name": "mo_ltejump041",
+          "nativePosition": [
+            224.729767,
+            1297.509277,
+            341.471985
+          ],
+          "nearestRoad": {
+            "centerlinePoint": [
+              224.724492,
+              341.437683,
+              -1297.509277
+            ],
+            "distanceToCenterline": 0.034705,
+            "forward": [
+              1.5e-07,
+              0.0,
+              -1.0
+            ],
+            "heightDelta": 0.034302,
+            "recordName": "",
+            "roadIndex": 7,
+            "roadObject": "RoadObj01",
+            "segment": 0,
+            "segmentT": 0.7078712562342824,
+            "up": [
+              0.0,
+              1.0,
+              -0.0
+            ]
+          },
+          "pair": {
+            "instanceOrdinal": 7,
+            "name": "mo_ltejump040",
+            "nativePosition": [
+              223.071381,
+              1297.509277,
+              341.471985
+            ],
+            "webPosition": [
+              223.071381,
+              341.471985,
+              -1297.509277
+            ]
+          },
+          "pairDistance": 1.658386,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "webPosition": [
+            224.729767,
+            341.471985,
+            -1297.509277
+          ]
+        },
+        {
+          "basis": [
+            [
+              -1e-07,
+              -0.59999996,
+              0.0
+            ],
+            [
+              0.59999996,
+              -1e-07,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.59999996
+            ]
+          ],
+          "child": {
+            "childCount": 0,
+            "className": "Relement",
+            "hasGeometry": false,
+            "hasValidBounds": false,
+            "name": "#mo_ltejump007"
+          },
+          "declaredTypes": [
+            "ltejump"
+          ],
+          "instanceOrdinal": 2,
+          "name": "mo_ltejump007",
+          "nativePosition": [
+            224.920395,
+            354.803955,
+            341.471985
+          ],
+          "nearestRoad": {
+            "centerlinePoint": [
+              224.724716,
+              341.437683,
+              -354.803955
+            ],
+            "distanceToCenterline": 0.198662,
+            "forward": [
+              -8e-08,
+              0.0,
+              -1.0
+            ],
+            "heightDelta": 0.034302,
+            "recordName": "",
+            "roadIndex": 2,
+            "roadObject": "RoadObj01",
+            "segment": 0,
+            "segmentT": 0.19730918554545843,
+            "up": [
+              0.0,
+              1.0,
+              -0.0
+            ]
+          },
+          "pair": {
+            "instanceOrdinal": 1,
+            "name": "mo_ltejump006",
+            "nativePosition": [
+              223.262009,
+              354.803955,
+              341.471985
+            ],
+            "webPosition": [
+              223.262009,
+              341.471985,
+              -354.803955
+            ]
+          },
+          "pairDistance": 1.658386,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "webPosition": [
+            224.920395,
+            341.471985,
+            -354.803955
+          ]
+        },
+        {
+          "basis": [
+            [
+              1.9e-07,
+              0.59999996,
+              0.0
+            ],
+            [
+              -0.59999996,
+              1.9e-07,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.59999996
+            ]
+          ],
+          "child": {
+            "childCount": 0,
+            "className": "Relement",
+            "hasGeometry": false,
+            "hasValidBounds": false,
+            "name": "#mo_ltejump124"
+          },
+          "declaredTypes": [
+            "ltejump"
+          ],
+          "instanceOrdinal": 45,
+          "name": "mo_ltejump124",
+          "nativePosition": [
+            86.004662,
+            776.548218,
+            341.471985
+          ],
+          "nearestRoad": {
+            "centerlinePoint": [
+              86.409203,
+              341.437683,
+              -776.548244
+            ],
+            "distanceToCenterline": 0.405993,
+            "forward": [
+              7.43e-05,
+              0.0,
+              1.0
+            ],
+            "heightDelta": 0.034302,
+            "recordName": "",
+            "roadIndex": 21,
+            "roadObject": "RoadObj01",
+            "segment": 0,
+            "segmentT": 0.8526430364137453,
+            "up": [
+              0.0,
+              1.0,
+              -0.0
+            ]
+          },
+          "pair": {
+            "instanceOrdinal": 46,
+            "name": "mo_ltejump125",
+            "nativePosition": [
+              83.964928,
+              776.548218,
+              341.471985
+            ],
+            "webPosition": [
+              83.964928,
+              341.471985,
+              -776.548218
+            ]
+          },
+          "pairDistance": 2.039734,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "webPosition": [
+            86.004662,
+            341.471985,
+            -776.548218
+          ]
+        }
+      ],
+      "firstInstance": {
+        "basis": [
+          [
+            -1e-07,
+            -0.59999996,
+            0.0
+          ],
+          [
+            0.59999996,
+            -1e-07,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.59999996
+          ]
+        ],
+        "child": {
+          "childCount": 0,
+          "className": "Relement",
+          "hasGeometry": false,
+          "hasValidBounds": false,
+          "name": "#mo_ltejump006"
+        },
+        "declaredTypes": [
+          "ltejump"
+        ],
+        "instanceOrdinal": 1,
+        "name": "mo_ltejump006",
+        "nativePosition": [
+          223.262009,
+          354.803955,
+          341.471985
+        ],
+        "nearestRoad": {
+          "centerlinePoint": [
+            224.724716,
+            341.437683,
+            -354.803955
+          ],
+          "distanceToCenterline": 1.46311,
+          "forward": [
+            -8e-08,
+            0.0,
+            -1.0
+          ],
+          "heightDelta": 0.034302,
+          "recordName": "",
+          "roadIndex": 2,
+          "roadObject": "RoadObj01",
+          "segment": 0,
+          "segmentT": 0.19730918554545843,
+          "up": [
+            0.0,
+            1.0,
+            -0.0
+          ]
+        },
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "webPosition": [
+          223.262009,
+          341.471985,
+          -354.803955
+        ]
+      },
+      "ltejumpCount": 84,
+      "movableObjects": 84,
+      "track1sSha256": "e1af19f8f0090cc3a99de3fe22aedd9bd5064369853393b28eb55ad42a1ba6ea",
+      "track1sSize": 3389690,
+      "trackObjects": 262
+    },
+    "jurassic_R02": {
+      "archive": "track_jurassic_R02.rho",
+      "archiveSha256": "c74c5277e0ff0c67659d9426015dbccab97d88d0b7a8a4c5c125248491313733",
+      "closestToRoad": [
+        {
+          "basis": [
+            [
+              -1e-07,
+              -0.59999996,
+              0.0
+            ],
+            [
+              0.59981161,
+              -1e-07,
+              -0.01503344
+            ],
+            [
+              0.01503344,
+              0.0,
+              0.59981161
+            ]
+          ],
+          "child": {
+            "childCount": 0,
+            "className": "Relement",
+            "hasGeometry": false,
+            "hasValidBounds": false,
+            "name": "#mo_ltejump011"
+          },
+          "declaredTypes": [
+            "ltejump"
+          ],
+          "instanceOrdinal": 13,
+          "name": "mo_ltejump011",
+          "nativePosition": [
+            1920.065308,
+            641.450745,
+            36.384693
+          ],
+          "nearestRoad": {
+            "centerlinePoint": [
+              1919.999512,
+              36.249751,
+              -641.454351
+            ],
+            "distanceToCenterline": 0.150171,
+            "forward": [
+              1.5e-07,
+              0.0,
+              -1.0
+            ],
+            "heightDelta": 0.134942,
+            "recordName": "",
+            "roadIndex": 7,
+            "roadObject": "RoadObj01",
+            "segment": 2,
+            "segmentT": 0.6746658981448244,
+            "up": [
+              0.0,
+              1.0,
+              -0.0
+            ]
+          },
+          "pair": {
+            "instanceOrdinal": 14,
+            "name": "mo_ltejump012",
+            "nativePosition": [
+              1918.407104,
+              641.450745,
+              36.384693
+            ],
+            "webPosition": [
+              1918.407104,
+              36.384693,
+              -641.450745
+            ]
+          },
+          "pairDistance": 1.658204,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "webPosition": [
+            1920.065308,
+            36.384693,
+            -641.450745
+          ]
+        },
+        {
+          "basis": [
+            [
+              -1e-07,
+              -0.59999996,
+              0.0
+            ],
+            [
+              0.59991747,
+              -1e-07,
+              -0.00994894
+            ],
+            [
+              0.00994894,
+              0.0,
+              0.59991747
+            ]
+          ],
+          "child": {
+            "childCount": 0,
+            "className": "Relement",
+            "hasGeometry": false,
+            "hasValidBounds": false,
+            "name": "#mo_ltejump033"
+          },
+          "declaredTypes": [
+            "ltejump"
+          ],
+          "instanceOrdinal": 29,
+          "name": "mo_ltejump033",
+          "nativePosition": [
+            1919.922363,
+            1584.366089,
+            38.098145
+          ],
+          "nearestRoad": {
+            "centerlinePoint": [
+              1920.000121,
+              37.962731,
+              -1584.368003
+            ],
+            "distanceToCenterline": 0.156162,
+            "forward": [
+              7.8e-07,
+              0.0,
+              -1.0
+            ],
+            "heightDelta": 0.135413,
+            "recordName": "",
+            "roadIndex": 18,
+            "roadObject": "RoadObj01",
+            "segment": 0,
+            "segmentT": 0.9889031368155841,
+            "up": [
+              0.0,
+              1.0,
+              -0.0
+            ]
+          },
+          "pair": {
+            "instanceOrdinal": 30,
+            "name": "mo_ltejump034",
+            "nativePosition": [
+              1918.26416,
+              1584.366089,
+              38.098145
+            ],
+            "webPosition": [
+              1918.26416,
+              38.098145,
+              -1584.366089
+            ]
+          },
+          "pairDistance": 1.658203,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "webPosition": [
+            1919.922363,
+            38.098145,
+            -1584.366089
+          ]
+        },
+        {
+          "basis": [
+            [
+              -1e-07,
+              -0.59999996,
+              -0.0
+            ],
+            [
+              0.59988326,
+              -1e-07,
+              0.01183551
+            ],
+            [
+              -0.01183551,
+              0.0,
+              0.59988326
+            ]
+          ],
+          "child": {
+            "childCount": 0,
+            "className": "Relement",
+            "hasGeometry": false,
+            "hasValidBounds": false,
+            "name": "#mo_ltejump027"
+          },
+          "declaredTypes": [
+            "ltejump"
+          ],
+          "instanceOrdinal": 23,
+          "name": "mo_ltejump027",
+          "nativePosition": [
+            1919.889038,
+            1182.247437,
+            37.291733
+          ],
+          "nearestRoad": {
+            "centerlinePoint": [
+              1919.99939,
+              37.167618,
+              -1182.244932
+            ],
+            "distanceToCenterline": 0.166097,
+            "forward": [
+              1.5e-07,
+              0.0,
+              -1.0
+            ],
+            "heightDelta": 0.124114,
+            "recordName": "",
+            "roadIndex": 14,
+            "roadObject": "RoadObj01",
+            "segment": 0,
+            "segmentT": 0.22301510261089882,
+            "up": [
+              0.0,
+              1.0,
+              -0.0
+            ]
+          },
+          "pair": {
+            "instanceOrdinal": 24,
+            "name": "mo_ltejump028",
+            "nativePosition": [
+              1921.547241,
+              1182.247437,
+              37.291733
+            ],
+            "webPosition": [
+              1921.547241,
+              37.291733,
+              -1182.247437
+            ]
+          },
+          "pairDistance": 1.658203,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "webPosition": [
+            1919.889038,
+            37.291733,
+            -1182.247437
+          ]
+        }
+      ],
+      "firstInstance": {
+        "basis": [
+          [
+            -1e-07,
+            -0.59999996,
+            0.0
+          ],
+          [
+            0.59999996,
+            -1e-07,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.59999996
+          ]
+        ],
+        "child": {
+          "childCount": 0,
+          "className": "Relement",
+          "hasGeometry": false,
+          "hasValidBounds": false,
+          "name": "#mo_ltejump001"
+        },
+        "declaredTypes": [
+          "ltejump"
+        ],
+        "instanceOrdinal": 3,
+        "name": "mo_ltejump001",
+        "nativePosition": [
+          1927.099609,
+          196.807465,
+          38.054993
+        ],
+        "nearestRoad": {
+          "centerlinePoint": [
+            1919.999634,
+            37.89684,
+            -196.807607
+          ],
+          "distanceToCenterline": 7.101737,
+          "forward": [
+            -4.7e-07,
+            0.0,
+            -1.0
+          ],
+          "heightDelta": 0.158153,
+          "recordName": "",
+          "roadIndex": 2,
+          "roadObject": "RoadObj01",
+          "segment": 0,
+          "segmentT": 0.5485563230469117,
+          "up": [
+            0.0,
+            1.0,
+            -0.0
+          ]
+        },
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "webPosition": [
+          1927.099609,
+          38.054993,
+          -196.807465
+        ]
+      },
+      "ltejumpCount": 73,
+      "movableObjects": 76,
+      "track1sSha256": "516a99fc933bf97cceb32f21c1147cc57982c2a859579a9380f7d2f689b5b393",
+      "track1sSize": 2772854,
+      "trackObjects": 231
+    },
+    "moonhill_R06": {
+      "archive": "track_moonhill_R06.rho",
+      "archiveSha256": "4fa9cb640a91d6f62f42ef93095b65fe1580afe5d9d2d69650fb2a9edf1eaa59",
+      "closestToRoad": [
+        {
+          "basis": [
+            [
+              0.59999996,
+              -7e-08,
+              0.0
+            ],
+            [
+              7e-08,
+              0.59999996,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.59999996
+            ]
+          ],
+          "child": {
+            "childCount": 0,
+            "className": "Relement",
+            "hasGeometry": false,
+            "hasValidBounds": false,
+            "name": "#mo_ltejump146"
+          },
+          "declaredTypes": [
+            "ltejump"
+          ],
+          "instanceOrdinal": 75,
+          "name": "mo_ltejump146",
+          "nativePosition": [
+            1428.452637,
+            1930.193237,
+            40.030457
+          ],
+          "nearestRoad": {
+            "centerlinePoint": [
+              1428.452637,
+              39.999537,
+              -1930.0
+            ],
+            "distanceToCenterline": 0.195695,
+            "forward": [
+              0.99999964,
+              -1.95e-06,
+              -0.00081967
+            ],
+            "heightDelta": 0.03092,
+            "recordName": "",
+            "roadIndex": 23,
+            "roadObject": "RoadObj01",
+            "segment": 0,
+            "segmentT": 0.8924592402078906,
+            "up": [
+              1.95e-06,
+              1.0,
+              -0.0
+            ]
+          },
+          "pair": {
+            "instanceOrdinal": 76,
+            "name": "mo_ltejump147",
+            "nativePosition": [
+              1428.452637,
+              1928.535034,
+              40.030457
+            ],
+            "webPosition": [
+              1428.452637,
+              40.030457,
+              -1928.535034
+            ]
+          },
+          "pairDistance": 1.658203,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "webPosition": [
+            1428.452637,
+            40.030457,
+            -1930.193237
+          ]
+        },
+        {
+          "basis": [
+            [
+              -1e-07,
+              -0.59999996,
+              0.0
+            ],
+            [
+              0.59999996,
+              -1e-07,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.59999996
+            ]
+          ],
+          "child": {
+            "childCount": 0,
+            "className": "Relement",
+            "hasGeometry": false,
+            "hasValidBounds": false,
+            "name": "#mo_ltejump092"
+          },
+          "declaredTypes": [
+            "ltejump"
+          ],
+          "instanceOrdinal": 63,
+          "name": "mo_ltejump092",
+          "nativePosition": [
+            69.65136,
+            1437.818481,
+            40.030457
+          ],
+          "nearestRoad": {
+            "centerlinePoint": [
+              69.999626,
+              40.000002,
+              -1437.818481
+            ],
+            "distanceToCenterline": 0.349595,
+            "forward": [
+              3.4e-07,
+              -9.64e-06,
+              -1.0
+            ],
+            "heightDelta": 0.030455,
+            "recordName": "",
+            "roadIndex": 11,
+            "roadObject": "RoadObj01",
+            "segment": 0,
+            "segmentT": 0.47114317385355375,
+            "up": [
+              0.0,
+              1.0,
+              -9.64e-06
+            ]
+          },
+          "pair": {
+            "instanceOrdinal": 64,
+            "name": "mo_ltejump093",
+            "nativePosition": [
+              71.309746,
+              1437.818481,
+              40.030457
+            ],
+            "webPosition": [
+              71.309746,
+              40.030457,
+              -1437.818481
+            ]
+          },
+          "pairDistance": 1.658386,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "webPosition": [
+            69.65136,
+            40.030457,
+            -1437.818481
+          ]
+        },
+        {
+          "basis": [
+            [
+              -1e-07,
+              -0.59999996,
+              0.0
+            ],
+            [
+              0.59999996,
+              -1e-07,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.59999996
+            ]
+          ],
+          "child": {
+            "childCount": 0,
+            "className": "Relement",
+            "hasGeometry": false,
+            "hasValidBounds": false,
+            "name": "#mo_ltejump099"
+          },
+          "declaredTypes": [
+            "ltejump"
+          ],
+          "instanceOrdinal": 36,
+          "name": "mo_ltejump099",
+          "nativePosition": [
+            69.531105,
+            1658.194458,
+            40.029999
+          ],
+          "nearestRoad": {
+            "centerlinePoint": [
+              69.999602,
+              39.999942,
+              -1658.194458
+            ],
+            "distanceToCenterline": 0.46946,
+            "forward": [
+              -3.1e-07,
+              -9.6e-06,
+              -1.0
+            ],
+            "heightDelta": 0.030057,
+            "recordName": "",
+            "roadIndex": 13,
+            "roadObject": "RoadObj01",
+            "segment": 0,
+            "segmentT": 0.36322669884917813,
+            "up": [
+              -0.0,
+              1.0,
+              -9.6e-06
+            ]
+          },
+          "pair": {
+            "instanceOrdinal": 35,
+            "name": "mo_ltejump098",
+            "nativePosition": [
+              67.872719,
+              1658.194458,
+              40.029999
+            ],
+            "webPosition": [
+              67.872719,
+              40.029999,
+              -1658.194458
+            ]
+          },
+          "pairDistance": 1.658386,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "webPosition": [
+            69.531105,
+            40.029999,
+            -1658.194458
+          ]
+        }
+      ],
+      "firstInstance": {
+        "basis": [
+          [
+            -1e-07,
+            -0.59999996,
+            0.0
+          ],
+          [
+            0.59999996,
+            -1e-07,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.59999996
+          ]
+        ],
+        "child": {
+          "childCount": 0,
+          "className": "Relement",
+          "hasGeometry": false,
+          "hasValidBounds": false,
+          "name": "#mo_ltejump006"
+        },
+        "declaredTypes": [
+          "ltejump"
+        ],
+        "instanceOrdinal": 1,
+        "name": "mo_ltejump006",
+        "nativePosition": [
+          74.383362,
+          170.21701,
+          40.030457
+        ],
+        "nearestRoad": {
+          "centerlinePoint": [
+            70.0,
+            40.000002,
+            -170.21701
+          ],
+          "distanceToCenterline": 4.383468,
+          "forward": [
+            -2.33e-06,
+            2.66e-06,
+            -1.0
+          ],
+          "heightDelta": 0.030454,
+          "recordName": "start",
+          "roadIndex": 1,
+          "roadObject": "RoadObj01",
+          "segment": 2,
+          "segmentT": 0.6913005417437554,
+          "up": [
+            0.0,
+            1.0,
+            2.66e-06
+          ]
+        },
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "webPosition": [
+          74.383362,
+          40.030457,
+          -170.21701
+        ]
+      },
+      "ltejumpCount": 80,
+      "movableObjects": 80,
+      "track1sSha256": "7a9b0cdc54a11e0db73a9c017153d204d67c2ee64d7b22e6048c46e1b6efb36e",
+      "track1sSize": 1646589,
+      "trackObjects": 258
+    }
+  }
+}

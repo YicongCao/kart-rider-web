@@ -184,6 +184,12 @@ MaxVelLoss/MinVelBound/MinVelLoss/CooldownTime 的精确消费点位于 VM 体�
   `0x10155b8=30`、`0x102cdd8=-1.5` 出现在 `0xa3c250`。
 - 变体线索：`village_L03_03_withoutJump@0x103ec0c` 仅一处代码引用
   （`0xb9c93b`，无跳板变体关卡置 `+0xa14=0`）。
+- P3563 复核（2026-12-10）：`ltejump` 工厂分支 `0xbfcc7f` 分配 `0x130`
+  字节并调用 `0xabf840`；vtable `0x12561cc` 的 RTTI 为
+  `.?AUGoItemBanana@@`，slot 13（`+0x34`）= `0xac05d0`。该接触函数派发
+  `0x8b/0xc` 事件，但反编译正文没有直接写车辆垂直速度/重力/高度。
+  237 个 `ltejump` 的源数据复核、选中实例和 P3-A 采集请求见
+  `docs/gf3044-jump-takeoff.md`。
 
 ### Web 对应
 
