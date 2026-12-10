@@ -1,0 +1,241 @@
+{
+ "product": "65b6ee51711b84d87e65e72a444d62f6becc7f69",
+ "toolCommit": "22c546df87bf00f8ddc9161373b7a036b8f7a169",
+ "driverSha256": "f3126f5887a54d8f543ffec773df05e5b000836e851b5d6a43fd0f6206bf9b77",
+ "positiveUrl": "http://127.0.0.1:58321/?gf3044Wasm=1&gf3044WasmCamera=1",
+ "negativeUrl": "http://127.0.0.1:58322/?gf3044Wasm=1&gf3044WasmCamera=1",
+ "workers": {
+  "positive": 2,
+  "negative": 1
+ },
+ "tracks": [
+  {
+   "track": "jurassic_I01",
+   "theme": "侏罗纪",
+   "baseline": {
+    "status": "needs-review",
+    "reason": "repeated-respawn",
+    "laps": 0,
+    "expectedLaps": 3,
+    "time": 23.97599999999759,
+    "collisions": 0,
+    "resets": 4,
+    "firstResetS": 466.0634911858846,
+    "source": "kart-theme-firstpass-65b6ee51/results/jurassic_I01.json"
+   },
+   "patch": {
+    "samples": 5024,
+    "gapSamples": 26,
+    "additions": {
+     "72": 14,
+     "74": 2,
+     "77": 1
+    },
+    "removals": {},
+    "iterations": 2,
+    "additionCount": 17
+   },
+   "final": {
+    "status": "pass",
+    "reason": "finish",
+    "laps": [
+     {
+      "lap": 1,
+      "time": 79.41199999999633
+     },
+     {
+      "lap": 2,
+      "time": 157.61000000002446
+     },
+     {
+      "lap": 3,
+      "time": 235.74000000039752
+     }
+    ],
+    "expectedLaps": 3,
+    "time": 235.74000000039752,
+    "collisions": 0,
+    "resets": 0,
+    "finishDisplayed": true,
+    "returnedToRoom": true,
+    "errors": [],
+    "maxSpeed": 42.16906667170955,
+    "maxAirborne": 0.13400000000004475,
+    "result": "/Volumes/SNDK/private-tmp/gf3044-ground-batch/runs/final-22c546df-20261211-021826/jurassic_I01.json"
+   }
+  },
+  {
+   "track": "forest_I07",
+   "theme": "森林",
+   "baseline": {
+    "status": "needs-review",
+    "reason": "repeated-respawn",
+    "laps": 0,
+    "expectedLaps": 3,
+    "time": 15.680000000001906,
+    "collisions": 0,
+    "resets": 4,
+    "firstResetS": 234.67930585200062,
+    "source": "kart-theme-firstpass-65b6ee51/four-themes-rest/forest_I07.json"
+   },
+   "patch": {
+    "samples": 4085,
+    "gapSamples": 0,
+    "additions": {
+     "39": 8
+    },
+    "removals": {},
+    "iterations": 2,
+    "additionCount": 8
+   },
+   "final": {
+    "status": "pass",
+    "reason": "finish",
+    "laps": [
+     {
+      "lap": 1,
+      "time": 63.914000000032146
+     },
+     {
+      "lap": 2,
+      "time": 126.59399999988636
+     },
+     {
+      "lap": 3,
+      "time": 189.27400000017565
+     }
+    ],
+    "expectedLaps": 3,
+    "time": 189.27400000017565,
+    "collisions": 0,
+    "resets": 0,
+    "finishDisplayed": true,
+    "returnedToRoom": true,
+    "errors": [],
+    "maxSpeed": 42.14855111588478,
+    "maxAirborne": 0,
+    "result": "/Volumes/SNDK/private-tmp/gf3044-ground-batch/runs/final-22c546df-20261211-021826/forest_I07.json"
+   }
+  },
+  {
+   "track": "fairy_I04",
+   "theme": "童话",
+   "baseline": {
+    "status": "needs-review",
+    "reason": "repeated-respawn",
+    "laps": 0,
+    "expectedLaps": 3,
+    "time": 19.21200000000023,
+    "collisions": 0,
+    "resets": 4,
+    "firstResetS": 281.1347870688212,
+    "source": "kart-course-autopilot-runs/65b6ee51-20261210/batches/queue-童话-20-20261210164015/fairy_I04.json"
+   },
+   "patch": {
+    "samples": 4080,
+    "gapSamples": 0,
+    "additions": {
+     "43": 4,
+     "85": 1
+    },
+    "removals": {},
+    "iterations": 2,
+    "additionCount": 5
+   },
+   "final": {
+    "status": "pass",
+    "reason": "finish",
+    "laps": [
+     {
+      "lap": 1,
+      "time": 68.04600000002281
+     },
+     {
+      "lap": 2,
+      "time": 134.82799999991568
+     },
+     {
+      "lap": 3,
+      "time": 201.6420000002347
+     }
+    ],
+    "expectedLaps": 3,
+    "time": 201.6420000002347,
+    "collisions": 0,
+    "resets": 0,
+    "finishDisplayed": true,
+    "returnedToRoom": true,
+    "errors": [],
+    "maxSpeed": 42.12683463276742,
+    "maxAirborne": 0.30000000000143245,
+    "result": "/Volumes/SNDK/private-tmp/gf3044-ground-batch/runs/final-22c546df-20261211-021826/fairy_I04.json"
+   }
+  },
+  {
+   "track": "village_I06",
+   "theme": "城镇",
+   "baseline": {
+    "status": "needs-review",
+    "reason": "timeout",
+    "laps": 0,
+    "expectedLaps": 3,
+    "time": 299.87200000070374,
+    "collisions": 0,
+    "resets": 86,
+    "firstResetS": 492.7137204787764,
+    "source": "kart-course-autopilot-runs/65b6ee51-20261210/batches/village-theme-rest-r2-aborted/village_I06.json"
+   },
+   "patch": {
+    "samples": 4337,
+    "gapSamples": 0,
+    "additions": {
+     "85": 10
+    },
+    "removals": {},
+    "iterations": 2,
+    "additionCount": 10
+   },
+   "final": {
+    "status": "pass",
+    "reason": "finish",
+    "laps": [
+     {
+      "lap": 1,
+      "time": 84.71199999998397
+     },
+     {
+      "lap": 2,
+      "time": 168.32600000007562
+     },
+     {
+      "lap": 3,
+      "time": 251.95600000047494
+     }
+    ],
+    "expectedLaps": 3,
+    "time": 251.95600000047494,
+    "collisions": 3,
+    "resets": 0,
+    "finishDisplayed": true,
+    "returnedToRoom": true,
+    "errors": [],
+    "maxSpeed": 42.12690497992755,
+    "maxAirborne": 0.10000000000047748,
+    "result": "/Volumes/SNDK/private-tmp/gf3044-ground-batch/runs/final-22c546df-20261211-021826/village_I06.json"
+   }
+  }
+ ],
+ "negativeControl": {
+  "track": "jurassic_I01",
+  "status": "needs-review",
+  "reason": "repeated-respawn",
+  "laps": [],
+  "expectedLaps": 3,
+  "time": 24.00999999999757,
+  "collisions": 0,
+  "resets": 4,
+  "firstResetS": 467.11294203798724,
+  "errors": [],
+  "result": "/Volumes/SNDK/private-tmp/gf3044-ground-batch/runs/baseline-control-20261211-022841/jurassic_I01.json"
+ }
+}
