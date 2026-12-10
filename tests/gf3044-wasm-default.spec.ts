@@ -7,6 +7,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path, { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -49,6 +50,7 @@ import {
 import type { KartMeta } from "../src/types";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
+const viteCacheDir = join(tmpdir(), `gf3044-default-vite-${process.pid}`);
 const wasmPath = join(repo, "experiments", "gf3044-core", "gf3044-core.wasm");
 const KARTS_ROOT = path.resolve(process.cwd(), "public/assets/karts");
 
@@ -219,6 +221,65 @@ test("WASM defaults off and the unified kill switch wins over legacy flags", () 
   expect(resolveGf3044WasmFlags("?gf3044WasmPhysics=banana").source).toBe(
     "default",
   );
+});
+
+test("the no-parameter entry reads the physics default; explicit off wins", () => {
+  const defaultOn = resolveGf3044WasmFlags("", { physics: true });
+  expect(defaultOn).toMatchObject({
+    physics: true,
+    lateralKernel: true,
+    drivetrain: true,
+    gauge: false,
+    source: "default",
+    killedByUnifiedSwitch: false,
+  });
+
+  const allOff = resolveGf3044WasmFlags(
+    "?gf3044Wasm=0",
+    { physics: true },
+  );
+  expect(allOff).toMatchObject({
+    physics: false,
+    lateralKernel: false,
+    drivetrain: false,
+    gauge: false,
+    source: "gf3044Wasm",
+    killedByUnifiedSwitch: true,
+  });
+
+  const pairOff = resolveGf3044WasmFlags(
+    "?gf3044WasmPhysics=0",
+    { physics: true },
+  );
+  expect(pairOff).toMatchObject({
+    physics: false,
+    lateralKernel: false,
+    drivetrain: false,
+    source: "gf3044WasmPhysics",
+    killedByUnifiedSwitch: true,
+  });
+
+  const lateralOnly = resolveGf3044WasmFlags(
+    "?gf3044WasmKernel=1",
+    { physics: true },
+  );
+  expect(lateralOnly).toMatchObject({
+    physics: false,
+    lateralKernel: true,
+    drivetrain: false,
+    source: "legacy",
+  });
+
+  const drivetrainOnly = resolveGf3044WasmFlags(
+    "?gf3044WasmDrivetrain=1",
+    { physics: true },
+  );
+  expect(drivetrainOnly).toMatchObject({
+    physics: false,
+    lateralKernel: false,
+    drivetrain: true,
+    source: "legacy",
+  });
 });
 
 test("P3563 surface rows and confirmed offset pairs stay explicit", () => {
@@ -433,6 +494,7 @@ test("unified off / legacy / missing-WASM fallback are bit-identical", () => {
 
 test("normal practice start executes lateral, drivetrain and gauge kernels", async () => {
   const vite = await createServer({
+    cacheDir: viteCacheDir,
     logLevel: "silent",
     server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
   });
