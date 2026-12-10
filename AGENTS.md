@@ -41,6 +41,21 @@ worktree，共享 playtest 服务保持在已验收版本。先拿二进制/资�
 和测试报告。资产变更同步更新 provenance/manifest。完成后提交到任务分支并推送，
 回报提交 SHA、验证命令、结果和未覆盖范围。
 
+## Windows 实机与 UAC
+
+`nvidia-yes` 是用户专用实验机；用户已授权 Agent 代为确认 UAC（2026-12-10）。
+遇到 UAC/consent 窗口不要停下来等用户，直接点「是/Yes」并继续。
+
+- 桌面操作默认用 CUA Driver；`windows-mcp`、`windows-use` 已 deprecated，不要再新用。
+- 启动前检查 `consent.exe` 和前台窗口；UAC 未清掉前不要向游戏发送输入。
+- GF3044 的 `KartRider.exe` 和 `Launcher.exe` 清单都是 `asInvoker`；UAC 来自
+  `Launcher.exe` 内部对游戏使用 `runas`。Launcher 已在提供本地登录服务时，优先直接启动
+  `KartRider.exe "TGC -region:3 -passport:..."`，避免弹 UAC。
+- GF3229 / P3415 / P3563 / 深海之城的 `KartRider.exe` 清单为 `requireAdministrator`；
+  需要提权时使用已建好的 Highest 计划任务或已提权会话，不要反复触发 UAC。
+- 如果 secure desktop 让 CUA 无法点击 UAC：不要留下未处理窗口；改用无需提权的启动路径，
+  或记录为阻塞并请用户一次性批准创建 Highest 计划任务。
+
 ## UI 文案
 
 除非明确要求，不要给 UI 加口号、标语或不必要的副标题/说明。动作、错误和无障碍
