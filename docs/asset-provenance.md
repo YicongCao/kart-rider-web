@@ -108,6 +108,7 @@ GF3044 国服实机帧、车参、HUD 资源条目与 Web 接入范围见[国服
 | 氮气槽与集气条 | 从国服 RHO5 提取个人槽框、氮气图标、连续集气底板、填充和闪光。槽数及进度取车辆实值。 |
 | 码表、圈数、计时及名次 | 国服位图按 BML 的字序、字距和小图矩形显示。经典 SR 与 V1 使用各自的数字表。44 张 HUD 位图可按归档清单复核。[HUD 位图归档清单](../public/assets/ui/gf3044/hud/manifest.json) |
 | 后期扁平 HUD（可选） | GF3229 / P3415 / P3563 `stage_speedIndiGame` 的 20 张原图与 7 份控制 BML。练习房「HUD 风格」切到后期时整组加载，任一缺失整组回退早期。[后期 HUD 归档清单](../public/assets/ui/gf3044/hud-late/manifest.json) |
+| 早期拟物 HUD（参考图口径，可选） | 用户参考帧的早期外观复现件：名次序号行、橙黑/黄数字条来自 `stage/common/aw_02@zz.png`；圆盘、LUCCI、LAPS/TIME/BEST 标签来自 `stage/bossGame/aw_01@zz.png`；km/h 单位来自 `stage/f1Game/aw_01@zz.png`；N₂O 槽与数字条来自 `stage/speedIndiGame/`；头像为原版车手模型正面实时渲染（f40/f41/f42 驾姿 clip），2D 后备为 `stage/gameFinalIndi/<id>2@zz.png`。练习房「早期」整组加载 `hud-early/`，任一缺失整组回退 GF3044 classic。精确款 0..300 圆表在五个已装版本中无同款，指针为 CSS 复现件；差异见[参考图早期 HUD 调查](research/gf3044-reference-early-race-hud.md)。[早期 HUD 归档清单](../public/assets/ui/gf3044/hud-early/manifest.json) |
 | 随车仪表 | 国服 `gui_00000.rho5/gui/tachometer/` 的 27 张原始 PNG 用于八种命名仪表，含 `dual` 的四张底盘图。字格、排版和针轴来自 BML，`dual` 开合取自对应的 `.1s` 场景。[仪表归档清单](../public/assets/ui/gf3044/skins/manifest.json) |
 | 小地图 | 从赛道 PNG 和 `ToMinimap` 数据绘制路线与国服车标。计数板随三个位置一起移动。可提供本地授权箭头图。 |
 | 广告牌与缺失材质 | 保留 glTF 自带贴图。缺贴图的 `ad_*` 从本地授权素材目录加载。缺失的广告面和导出器生成的灰色占位面不绘制。 |

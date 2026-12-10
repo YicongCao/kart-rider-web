@@ -122,6 +122,17 @@
 
 ## 五、导出计划（不重绘，原版资源）
 
+> 已按本节落地（见 §十二）。实际导出清单与本节初稿的差异：
+> - `laps_labels.png`（f1Game `[200,92,240,132]`）像素级复验为斜向图形，废弃；
+>   LAPS/TIME/BEST 三个竖排标签改裁自 `stage/bossGame/aw_01@zz.png` 的
+>   `[168,176,233,194]`/`[158,194,233,212]`/`[158,212,233,233]`（灰字黑描边，透明底）。
+> - `rank_ordinals.png` 初裁 `[244,34,508,88]` 只含 5th–8th；已改裁
+>   `[0,34,508,88]`（508×54，完整 1st–8th，格宽 62，字形起点
+>   x=[2,68,130,190,255,316,378,443]）。
+> - 名次牌最终用 aw_02 序号行（橙渐变+黑描边，覆盖真实名次 1–8），未用
+>   League 金色 `1st_yellow/2nd_yellow`。
+> - 2D 头像只导出 `gameFinalIndi/<id>2@zz.png` 中确实存在的 14 个角色 id。
+
 1. 在 `scripts/gf3044/export_ui.py` 同型清单文件中新增一个 manifest（建议 `public/assets/ui/gf3044/hud-early.manifest.json`），用现有 `package_entries` 机制引用（archive, entry, sha256, output, 可选 crop）：
    - `stage_00000.rho5`：`stage/common/aw_02@zz.png`、`stage/f1Game/aw_01@zz.png`、`stage/bossGame/aw_01@zz.png`、`stage/speedIndiGame/{n2o_solo,n2o_solo_bar,n2o_solo_full,n2o_solo_marker,laptime_*,time_num,big_num,digit_rank_*}.png`
    - `stage_LeagueGameFinalTeam.rho`（`work/client/Data/`）：`1st_yellow@zz.png`、`2nd_yellow@zz.png`
@@ -173,4 +184,81 @@
 - 五版清单：`work/hud-era-survey/inventory/*.json`、`work/gf3044-ui/inventory/*.json`
 - 本轮扫描与候选：`/tmp/hud-era/early2/{manifest.json,skins-bml.txt,gauge-candidates/,lap-candidates/,faces/,sweep.txt,sweep2.txt}`
 - 参考帧测量：`/tmp/hud-era/compare/{ref_analysis.json,ref_bboxes.json,ref-parts/}`
+- gui_tachometer cotton/bike 分件比对：`/tmp/hud-era/compare/cotton-bike/{verdict.json,compare_sheet.png,parts/,extra_metrics.json}`
+- 本轮实现 QA：`work/playtests/reference-early-hud/era-early-ref/`（三分辨率 countdown/racing 截图、boxes.json、与参考帧并排 `compare-*.png`）与 `work/playtests/reference-early-hud/hud-early-assets-sheet.png`
 - 旧调查（已被本文件修正）：`docs/research/gf3044-hud-era-survey.md`（docs 分支 `d65e2335`）
+
+## 十二、实现落地（2026-12-10，只读约束内的运行时接入）
+
+提交链（分支 `feat/reference-early-race-hud`，基线 main `6d63d6b5`，已普通 push）：
+
+- `e1590c60` → `c0e738c9` → `88ac8782` → `a4f87ed9`：`public/assets/ui/gf3044/hud-early/`
+  （30 张 PNG + `manifest.json`，来源/entry/crop/SHA 全量记录，`--check` 全绿）。
+- `b35b4626`：运行时接入（`src/ui/hud-era.ts`、`src/ui/hud.ts`、
+  `src/ui/race-hud.css`、`src/game/game.ts` 各 1 行会话字段与 steer 驱动）。
+
+### 12.1 行为
+
+- 菜单练习房“早期”不再显示 GF3044 classic，而是参考图外观
+  （`data-hud-era="early-ref"` 样式域）；“后期”保持 GF3229 不变。
+- `HUD_EARLY_REF_ASSETS` 整组预加载；任一张失败 → 整组回退 GF3044 classic
+  early（无 `data-hud-era`，与 late 的 `textureState="missing"` 机制对称）。
+  已验证：中断 `hud-early/gauge.png` 后进入比赛，`data-hud-era` 为 null 且
+  名次板回到 `hud/big_num.png`。
+- 名次板接 `Hud.setStandings(position, total)`（与影子组
+  `.worktrees/time-trial-ghost/src/ui/hud.ts` 草稿同签名）；`show()` 默认
+  `(1,1)`，1st–8th 用 aw_02 序号行，不写死参考帧的 “1”。
+- 早期待发态：`setLap(0, targetLaps)` 显示 `0/2`、速度 `000`，表盘在赛道
+  缩略图上方（early-ref 隐藏 `grid-preview` 卡片，与参考帧一致）。
+- 头像：`RiderPortrait`（内置于 `hud.ts`）用原版车手模型 + f40/f41/f42 三
+  个驾姿 clip 渲染正面视口，`Hud.setRiderSteer(steer)` 由
+  `game.ts` 的 `input.snapshot().steer` 驱动（f40 直行、f41/f42 左右转向，
+  `|steer|` 为混合权重，平滑时间 ≈0.07s）。模型不可用或非 exported 角色时
+  回退 `hud-early/faces/<id>.png`（原版 64×64 gameFinalIndi 脸）。
+- 右下仪表：bossGame `aw_01` 圆盘（132×132，蓝色环+红弧+银圈）缩放 1.4 倍，
+  白色 `000` km/h 三位数（speed_num 条）、km/h 标签、LUCCI 黄字、黑窗里程
+  `000000`（无 LUCCI 数据源，静态零值，待接数据）。
+- 右上：LAPS/TIME/BEST 标签（bossGame aw_01 裁块）+ aw_02 橙黑数字条
+  （`time_digits.png` 逐字形 offset）+ 冒号（`lap_digits.png`）。
+- 底部：N₂O 槽四件套拉伸至 277×36 + 右端灰牌（CSS 灰底 + `n2o_label.png`
+  白字 + marker 两小图标）；小地图自车箭头以 CSS filter 改黄（sepia+hue）。
+
+### 12.2 与原图的已注明差异（复现件口径）
+
+- 圆盘：参考为 0..300 蓝面+LUCCI 里程窗精确款，五版确无同款；现用
+  bossGame 圆盘（approx），刻度/弧段不同，标注“同族原版分件复现”。
+- 指针：五版无独立 needle 分件；用 CSS 红色细长条按 0..300 映射角度
+  （-120°..+120°），随 `setSpeed` 旋转。这是唯一非位图的重绘件。
+- LAPS/TIME/BEST：bossGame 原字为金属灰（参考为白），黑描边一致。
+- km/h 单位：f1Game 原字为橙（参考为黄）。
+- 里程窗数字用 aw_02 黄数字条（参考 #fbba03 同族），数值暂无来源。
+- 头像帧构图随角色模型包围盒计算（面部高度/正面 -Z 朝向按 dao 实测校准），
+  其他角色需逐个体验微调。
+- 金色 3D 倒数、FINAL LAP 等艺术字不在本次范围（5a5dad6b）。
+
+### 12.3 cotton/bike 表分件结论（主 Agent 验收新证据）
+
+- 参考两帧的表盘**不是** `gui_tachometer/cotton/cotton@zz.png` 或
+  `bike/bike@zz.png` 这套：bike 更接近（面域色交集 0.398/0.401 vs cotton
+  0.305/0.327），但两者刻度 0..350、绿/青单位与里程窗、绿/青 `N2O` 与参考
+  （0..300、黄 km/h、黄 #fbba03 里程、红 N₂O 灰牌）不符，仅渐变填充同族。
+- 其 LUCCI 字为白/银、里程为 7 段数码管，均不优于已选 bossGame LUCCI
+  （黄字黑边，评分 0.706 最高）；因此维持 §五 选件，未复用 cotton/bike 分件。
+- `@cn` 与 `@zz` 仅 LucciNum 读数区有差异（cotton 554 px、bike 687 px），
+  其余逐字节相同；`@cn` 为“金币”含义读数，非金色表盘。
+- 证据：`/tmp/hud-era/compare/cotton-bike/`（verdict.json、compare_sheet.png、
+  parts/、extra_metrics.json）。
+
+### 12.4 验证与遗留
+
+- 验证：`npx tsc --noEmit` 通过；`npm run build` 通过；Playwright（Vite
+  临时端口，不占 5173）在 960×720 / 1024×768 / 844×390 三分辨率截
+  countdown/racing 两态，与参考两帧并排见
+  `work/playtests/reference-early-hud/era-early-ref/compare-*.png`；
+  `portrait=3d`、`era=early-ref` 三分辨率均成立；整组回退验证通过。
+- 测试注意：仓库既有 `tests/hud-era.spec.ts` 中“early era 保持 hud/ 路径、
+  无 data-hud-era”的期望随本次口径变化（early 现为 early-ref），主线集成时
+  需由测试部更新为 `data-hud-era="early-ref"` + `hud-early/` 路径的期望；
+  本次按授权未改 tests/。
+- 待接：真实名次（影子组 4e54fc76）、LUCCI/里程数值源、艺术字（5a5dad6b）、
+  实机截图仍按 §十 待补。
