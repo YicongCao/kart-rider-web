@@ -5,6 +5,7 @@ import type { SpeedChannelId } from "../game/kart-tuning";
 import type { TrackInfo } from "../types";
 import { localRaceAsset } from "../game/local-race-assets";
 import { RETRO_DIAL, speedometerAngle } from "./retro-speedometer";
+import { HUD_LATE_ASSETS, isHudEra, type HudEra } from "./hud-era";
 
 export const GRID_SIGNALS = ["开始", "1", "2", "3"] as const;
 
@@ -53,6 +54,7 @@ export interface RaceHudSession {
   targetLaps: number;
   tachometerName: unknown;
   speedChannel: SpeedChannelId;
+  hudEra: HudEra;
 }
 
 export interface HudActions {
@@ -102,10 +104,13 @@ function practiceGlyphs(text: string) {
 }
 
 // Keep a real text node per character. Only cells whose glyph changes repaint.
-function setGlyphRun(element: HTMLElement | null, text: string, alphabet = "0123456789:") {
-  if (!element || (element.dataset.value === text && element.dataset.alphabet === alphabet)) return;
+function setGlyphRun(element: HTMLElement | null, text: string, alphabet = "0123456789:", columns = 0) {
+  const layout = String(columns);
+  if (!element || (element.dataset.value === text && element.dataset.alphabet === alphabet &&
+      element.dataset.layout === layout)) return;
   element.dataset.value = text;
   element.dataset.alphabet = alphabet;
+  element.dataset.layout = layout;
   if (element.childElementCount !== text.length) {
     element.replaceChildren(...Array.from(text, () => document.createElement("i")));
   }
@@ -116,6 +121,14 @@ function setGlyphRun(element: HTMLElement | null, text: string, alphabet = "0123
     cell.textContent = text[i];
     cell.dataset.index = index;
     cell.style.setProperty("--glyph", index);
+    if (columns > 0) {
+      const glyph = Number(index);
+      cell.style.setProperty("--glyph-col", String(glyph % columns));
+      cell.style.setProperty("--glyph-row", String(Math.floor(glyph / columns)));
+    } else {
+      cell.style.removeProperty("--glyph-col");
+      cell.style.removeProperty("--glyph-row");
+    }
   }
 }
 
@@ -136,6 +149,9 @@ export class Hud {
   private targetLaps = 2;
   private nitroCapacity = 2;
   private lastSpeed = -1;
+  private hudEra: HudEra = "early";
+  private eraReady: HudEra | null = null;
+  private eraFailed = false;
 
   constructor(root: HTMLElement, actions: HudActions) {
     this.root = root;
@@ -158,6 +174,29 @@ export class Hud {
 
   get touchRoot() {
     return this.root.querySelector<HTMLElement>(".touch-controls");
+  }
+
+  /** Load every late-era texture as one group; one failure falls back to early. */
+  async prepareEra(era: HudEra) {
+    if (this.eraReady === era) return true;
+    if (era === "early") {
+      this.eraReady = "early";
+      return true;
+    }
+    if (this.eraFailed) return false;
+    try {
+      await Promise.all(HUD_LATE_ASSETS.map((asset) => new Promise<void>((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve();
+        image.onerror = () => reject(new Error(`后期 HUD 资源加载失败: ${asset}`));
+        image.src = `/assets/ui/gf3044/hud-late/${asset}`;
+      })));
+      this.eraReady = "late";
+      return true;
+    } catch {
+      this.eraFailed = true;
+      return false;
+    }
   }
 
   private mountMarkup() {
@@ -359,11 +398,24 @@ export class Hud {
     else if (this.skin) this.instrument = "skin";
     else this.instrument = name === "v1_exceed" ? "v1" : "classic";
     this.setNitroCapacity(session.nitroCapacity);
+    const requestedEra: HudEra = isHudEra(session.hudEra) ? session.hudEra : "early";
+    const late = requestedEra === "late" && this.eraReady === "late";
+    this.hudEra = late ? "late" : "early";
 
     this.track = track;
     this.clearFinishStage();
     const hud = this.query(".hud");
     if (hud) hud.dataset.instrument = this.instrument;
+    if (hud) {
+      if (late) {
+        hud.dataset.hudEra = "late";
+        delete hud.dataset.textureState;
+      } else {
+        delete hud.dataset.hudEra;
+        if (requestedEra === "late") hud.dataset.textureState = "missing";
+        else delete hud.dataset.textureState;
+      }
+    }
     hud?.classList.remove("is-hidden");
     this.root.classList.add("hud-active");
     const map = this.query<SVGSVGElement>("[data-minimap]");
@@ -409,7 +461,8 @@ export class Hud {
   setLap(lap: number, total = this.targetLaps) {
     if (Number.isInteger(total) && total > 0) this.targetLaps = total;
     const activeLap = Number.isFinite(lap) ? Math.trunc(lap) : 1;
-    setGlyphRun(this.query("[data-lap]"), String(Math.max(1, Math.min(this.targetLaps, activeLap))));
+    setGlyphRun(this.query("[data-lap]"), String(Math.max(1, Math.min(this.targetLaps, activeLap))),
+      "0123456789", this.hudEra === "late" ? 8 : 0);
     setGlyphRun(this.query("[data-total-laps]"), String(this.targetLaps));
   }
 
