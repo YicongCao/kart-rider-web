@@ -44,8 +44,11 @@ KartVehicle.step(partialStep, input)
 
 ## 2. 输入映射、canonical 与集气门
 
-每个子步宿主写 45 个字段（180 B），读 45 个字段加 16 个 trace 字段（172 B）；
-首步写完整 canonical 588 B。字段分组见
+每个子步宿主写 45 个字段（180 B；其中 `acc_x/y/z` 每步清零，
+`drift_input/trigger/trigger_timer/linger/slip_state` 和
+`gauge/gauge_elapsed/gauge_flag_188/gauge_mode_1cc/drift_max_gauge` 每步从 TS
+同步），读 27 个字段加 16 个 trace 字段（172 B）；首步写完整 canonical 588 B。
+字段分组见
 `wasm-src/gf3044_core_shared_abi.h` 与
 `experiments/gf3044-shared-state/layout.mjs`。
 
@@ -87,7 +90,35 @@ canonical 状态。原因是旧 Web 集气适配器在 `driftPhase != none` 时�
 
 `gf3044CoreCopyBytesPerStep()` 仍是 C 内部 824 B；`gf3044CoreLastCopyBytes()` 可由
 调试入口读取。浏览器和离线实验都记录到 352 B/步；这不是“共用内存后仍每步由 TS
-倒全部字段”：TS 只写输入快照，原生历史留在共享内存中。
+倒全部字段”：45 个写字段只覆盖输入、每步清零和 TS 可观测状态，另有 102 个
+canonical 字段不每步写回。
+
+### 2.1 每步写、持久字段与未比较字段
+
+- **45 个每步写字段**：时间/速度/姿态轴、油门/刹车、质量/表面、转向目标、
+  漂移输入与 trigger/linger/slip 状态、`acc_x/y/z`（每步清 0）、集气
+  `gauge/gauge_elapsed` 与 `gauge_flag_188/gauge_mode_1cc/drift_max_gauge`。
+- **102 个不每步写字段**：73 个初始/调校/几何/表面常量（`max_steer_deg`、
+  `front_grip/rear_grip`、`rec_*`、`g_*`、`c634/c638/b63c` 等）和 29 个动态
+  原生字段：`slip_force_640`、`drivetrain_branch/status`、`field_b44`、
+  `phase_e00`、`drift_event`、`flag_6b9`、`miniboost_latch/window`、
+  `drift_cnt/rate/limit`、`steer`、`time_prev_drift`、`front_force`、
+  `rear_force`、`lateral_force`、`yaw_torque`、`roll_torque`、`corner_draw`、
+  `drift_intensity`、`lateral_status`、`drift_event_fired`、`blend_a30/a34`、
+  `timer_ac4`、`gauge_charge/branch/status`。这些动态值由共享内存持有；其中
+  `acc_*` 例外，它每步由宿主清零后在 C 内重新累加。
+- **27 个读取字段**：11 个横向字段、4 个纵向/timer 字段、5 个集气字段、
+  3 个 `acc_*` 和 4 个额外状态。当前明确比较的是横向 11、纵向 4（仅旧纵向
+  WASM 时）、集气 5（仅旧集气 WASM 时）、累加器 6；**未比较**的读取字段为
+  `drift_event`、`drift_cnt`、`miniboost_latch`、`miniboost_window`、
+  `lateral_status`、`drivetrain_branch`、`drivetrain_status`。旧路径 fallback
+  时纵向/累加器参考不存在，不能把 TS 值填进去冒充比较。
+
+QA 的九组全字段严格位型口径（5 个离线场景加浏览器 4 个检查点）另有 **184 个
+±0**：这些项数值相等，但 `-0` 与 `+0` 的位型不同。本分支的 48,630 是上表
+“可选比较字段”的 exact 计数，**不包含**这 184 个未比较字段的 ±0；不能把九组
+写成全字段 bit-exact。阶段 2 的集成分支会增加 `exact` / `signedZero` /
+`numericMismatch` 三计数器，把这 184 项单列，而不是折进数值误差。
 
 ## 4. 对照结果
 

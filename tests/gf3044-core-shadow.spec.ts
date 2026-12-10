@@ -407,7 +407,7 @@ test("practice room keyboard input drives the shadow one-for-one per substep", a
       expect(straightStart.phase).toBe("racing");
       expect(straightStart.shadowEnabled).toBe(true);
       expect(Math.abs(shadowSteps - substeps)).toBeLessThanOrEqual(1);
-      expect(straightEnd.stats.coverage.oldLateralWasm + 
+      expect(straightEnd.stats.coverage.oldLateralWasm +
         straightEnd.stats.coverage.oldLateralTs).toBe(straightEnd.stats.steps);
       expect(straightEnd.stats.comparison.lateral.mismatched).toBe(0);
       expect(straightEnd.stats.comparison.drivetrain.mismatched).toBe(0);
@@ -461,4 +461,3 @@ test("practice room keyboard input drives the shadow one-for-one per substep", a
     await vite.close();
   }
 });
-
