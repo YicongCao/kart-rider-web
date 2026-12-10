@@ -131,6 +131,60 @@ test("a narrow desktop mouse window keeps the normal game UI", async ({ browser 
   }
 });
 
+test("a touchscreen desktop with a fine mouse pointer keeps the room playable in portrait", async ({ browser }) => {
+  test.setTimeout(60_000);
+  const page = await browser.newPage({ viewport: { width: 480, height: 800 } });
+  await page.addInitScript(() => Object.defineProperty(navigator, "maxTouchPoints", {
+    configurable: true,
+    value: 10,
+  }));
+  try {
+    await openRoom(page);
+    expect(await page.evaluate(() => ({
+      points: navigator.maxTouchPoints,
+      coarse: matchMedia("(pointer: coarse)").matches,
+      fine: matchMedia("(pointer: fine)").matches,
+    }))).toEqual({ points: 10, coarse: false, fine: true });
+    await expect(page.locator(".orientation-gate")).toBeHidden();
+    await page.keyboard.press("F5");
+    await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "countdown");
+    await expect(page.locator(".orientation-gate")).toBeHidden();
+  } finally {
+    await page.close();
+  }
+});
+
+test("an identifiable phone keeps the portrait gate when a mouse makes the pointer fine", async ({ browser }) => {
+  test.setTimeout(60_000);
+  const page = await browser.newPage({
+    viewport: LANDSCAPE,
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) " +
+      "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+  });
+  await page.addInitScript(() => Object.defineProperty(navigator, "maxTouchPoints", {
+    configurable: true,
+    value: 5,
+  }));
+  try {
+    await openRoom(page);
+    expect(await page.evaluate(() => ({
+      coarse: matchMedia("(pointer: coarse)").matches,
+      fine: matchMedia("(pointer: fine)").matches,
+    }))).toEqual({ coarse: false, fine: true });
+    await expect(page.locator(".orientation-gate")).toBeHidden();
+
+    await rotate(page, PORTRAIT);
+    const gate = page.locator(".orientation-gate");
+    await expect(gate).toBeVisible();
+    await expect(gate.locator("#orientation-gate-title")).toHaveText("请横屏游玩");
+    await page.keyboard.press("F5");
+    await page.waitForTimeout(200);
+    expect(await phase(page)).toBe("menu");
+  } finally {
+    await page.close();
+  }
+});
+
 test("countdown freezes in portrait and resumes in landscape", async ({ browser }) => {
   test.setTimeout(90_000);
   const page = await browser.newPage({
