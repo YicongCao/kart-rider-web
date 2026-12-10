@@ -145,14 +145,14 @@ test("countdown freezes in portrait and resumes in landscape", async ({ browser 
     await page.locator('[data-menu-action="start"]').tap();
     await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "countdown");
     await page.waitForFunction(() => (window as any).__kartDebug.game.gridElapsed > 1.2);
-    const before = await page.evaluate(() => (window as any).__kartDebug.game.gridElapsed as number);
 
     await rotate(page, PORTRAIT);
     await expect(page.locator(".orientation-gate")).toBeVisible();
+    const frozenAtGate = await page.evaluate(() => (window as any).__kartDebug.game.gridElapsed as number);
     await page.waitForTimeout(1800);
     expect(await phase(page)).toBe("countdown");
     const frozen = await page.evaluate(() => (window as any).__kartDebug.game.gridElapsed as number);
-    expect(frozen).toBeCloseTo(before, 5);
+    expect(frozen).toBe(frozenAtGate);
 
     await rotate(page, LANDSCAPE);
     await expect(page.locator(".orientation-gate")).toBeHidden();
@@ -177,17 +177,17 @@ test("racing clock and held input suspend across portrait, while manual pause is
     await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "racing");
     releaseThrottle = await holdTouch(page, '[data-control="throttle"]');
     await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 5);
-    const before = await gameSnapshot(page);
     expect(await page.evaluate(() => (window as any).__kartDebug.game.input.snapshot().throttle)).toBe(true);
 
     await rotate(page, PORTRAIT);
     await expect(page.locator(".orientation-gate")).toBeVisible();
+    const frozenAtGate = await gameSnapshot(page);
     await page.waitForTimeout(900);
     const frozen = await gameSnapshot(page);
     expect(frozen.phase).toBe("racing");
-    expect(frozen.time).toBe(before.time);
-    expect(frozen.x).toBe(before.x);
-    expect(frozen.z).toBe(before.z);
+    expect(frozen.time).toBe(frozenAtGate.time);
+    expect(frozen.x).toBe(frozenAtGate.x);
+    expect(frozen.z).toBe(frozenAtGate.z);
     expect(await page.evaluate(() => (window as any).__kartDebug.game.orientationSuspended)).toBe(true);
     expect(await page.evaluate(() => (window as any).__kartDebug.game.input.snapshot())).toEqual({
       throttle: false, brake: false, steer: 0, drift: false, boost: false,
@@ -204,6 +204,7 @@ test("racing clock and held input suspend across portrait, while manual pause is
     const resumed = await gameSnapshot(page);
     expect(resumed.phase).toBe("racing");
     expect(resumed.time).toBeGreaterThan(frozen.time + 0.25);
+    expect(resumed.time).toBeLessThan(frozen.time + 1.5);
     expect(await page.evaluate(() => (window as any).__kartDebug.game.orientationSuspended)).toBe(false);
 
     await page.locator('[data-hud-action="pause"]').tap();
