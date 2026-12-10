@@ -21,6 +21,7 @@
 - 独立 Vite：`127.0.0.1:58431`，`strictPort: true`，cacheDir
   `/tmp/gf3044-core-race-qa/vite-cache`。
 - 未连接、未重启、未占用共享 `5173`、`4178`、`4180`；未使用 Windows 前台。
+- `npx tsc --noEmit`：通过；测试驱动是独立脚本，不改产品代码。
 - 正常入口：练习计时赛 → 选择 `village_I02` → 选择 `cotton6`（棉花糖 SR）
   → F5 → `phase=racing`。
 - 输入由测试用合成键盘路线跟随器发出，走真实游戏物理和真实键盘事件链；
