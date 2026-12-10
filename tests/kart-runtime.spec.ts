@@ -577,6 +577,16 @@ function gltfNodeTree(relative: string): Group {
   return scene;
 }
 
+function glbJson(relative: string): {
+  materials?: Array<{ name?: string; extras?: { opacityFrames?: Array<[number, number]> } }>;
+} {
+  const data = readFileSync(new URL(relative, import.meta.url));
+  const jsonLength = data.readUInt32LE(12);
+  const jsonType = data.readUInt32LE(16);
+  if (jsonType !== 0x4e4f534a) throw new Error(`${relative} does not start with a JSON chunk`);
+  return JSON.parse(data.subarray(20, 20 + jsonLength).toString("utf8").trim());
+}
+
 function syntheticBoosterMeta(
   parameters: Record<string, unknown>,
   ports = 2,
@@ -627,6 +637,20 @@ test("legacy fire-port discovery restores panda2's fourth nozzle", () => {
   synthetic.add(tenth);
 
   expect(discoverLegacyFirePorts(synthetic).map((node) => node.name)).toEqual(["fire2", "fire10"]);
+});
+
+test("GF3044 effects export texture alpha controllers as opacity frames", () => {
+  const wave = glbJson("../public/assets/effects/gf3044/boost8-wave.glb");
+  const waveFrames = wave.materials?.flatMap((material) => material.extras?.opacityFrames ?? []) ?? [];
+  expect(waveFrames).toEqual(expect.arrayContaining([[133, 1], [233, 0], [266, 1]]));
+
+  const soon = glbJson("../public/assets/effects/gf3044/8soon-booster.glb");
+  const soonFrames = soon.materials?.flatMap((material) => material.extras?.opacityFrames ?? []) ?? [];
+  expect(soonFrames).toEqual(expect.arrayContaining([[233, 1], [400, 0]]));
+
+  const twelve = glbJson("../public/assets/effects/gf3044/12soon-booster.glb");
+  const twelveFrames = twelve.materials?.flatMap((material) => material.extras?.opacityFrames ?? []) ?? [];
+  expect(twelveFrames).toEqual(expect.arrayContaining([[100, 1], [733, 0]]));
 });
 
 test("the transformed booster type selects the solo assets across kart grades", () => {

@@ -8,6 +8,8 @@ GF3044 的推进效果来自 `effect.rho`。`scripts/gf3044/export_effects.py` �
 `.1s` 场景的静态网格、PRS 轨道、UV 控制器、透明度控制器和混合状态转换为
 glTF 2.0；贴图内嵌，逐项 SHA-256 写入
 [`public/assets/effects/gf3044/manifest.json`](../public/assets/effects/gf3044/manifest.json)。
+透明度控制器位于纹理槽的 `alphaController`，导出为材质的
+`extras.opacityFrames`；同一材质的不同纹理可以拥有独立透明度时间轴。
 
 ```sh
 python3 scripts/gf3044/export_effects.py \

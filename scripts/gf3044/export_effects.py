@@ -139,7 +139,7 @@ def opacity_frames(controller: dict | None) -> list[list[float]] | None:
     keys = valid_keys(decode_float_curve(unwrap(controller.get("keys"))))
     if not keys:
         return None
-    return [[float(t), float(max(0.0, v))] for t, v in keys]
+    return [[float(t), float(min(1.0, max(0.0, v)))] for t, v in keys]
 
 
 def uv_frames(texture: dict, duration_ms: float) -> tuple[list[list[float]] | None, float]:
@@ -164,6 +164,9 @@ def material_extras(
     alpha: dict | None,
     prs: dict | None,
 ) -> dict:
+    alpha_controller = unwrap(texture.get("alphaController")) if texture.get("alphaController") else None
+    if alpha_controller is None and alpha and alpha.get("alphaController"):
+        alpha_controller = unwrap(alpha.get("alphaController"))
     duration = 0.0
     if prs:
         for curve_name, decoder in (
@@ -177,23 +180,23 @@ def material_extras(
             keys = decoder(curve)
             if keys:
                 duration = max(duration, float(keys[-1][0]))
-    alpha_keys = opacity_frames(alpha.get("alphaController")) if alpha else None
+    alpha_keys = opacity_frames(alpha_controller)
     if alpha_keys:
         duration = max(duration, float(alpha_keys[-1][0]))
     frames, duration = uv_frames(texture, duration)
-    alpha_cycle = controller_cycle_mode(alpha.get("alphaController")) if alpha else 0
+    alpha_cycle = controller_cycle_mode(alpha_controller)
     uv_cycle = max(
         [controller_cycle_mode(unwrap(c)) for c in texture.get("uvControllers") or [] if c],
         default=0,
     )
     duration = max(
         duration,
-        controller_stop(alpha.get("alphaController")) if alpha else 0.0,
+        controller_stop(alpha_controller),
     )
     extras: dict = {
         "source": source,
         "texture": texture.get("name"),
-        "cycleMode": alpha_cycle if alpha else uv_cycle,
+        "cycleMode": alpha_cycle if alpha_controller else uv_cycle,
         "durationMs": duration,
     }
     if alpha and int(alpha.get("dstBlend") or 0) == 2:
