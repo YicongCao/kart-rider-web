@@ -26,7 +26,7 @@ const lateAssets = [
 ];
 const countdownFile = (signal: "3" | "2" | "1" | "开始") => signal === "开始" ? "start.png" : `${signal}.png`;
 const earlyCountdownSize = (signal: "3" | "2" | "1" | "开始") =>
-  signal === "开始" ? [260, 77] as const : [169, 77] as const;
+  signal === "开始" ? [222, 68] as const : [169, 77] as const;
 
 let server: ViteDevServer;
 const baseUrl = () => server.resolvedUrls!.local[0];
@@ -144,6 +144,35 @@ async function expectNaturalSize(locator: Locator, width: number, height: number
   ])).toEqual([width, height]);
 }
 
+async function opaqueBounds(page: Page, src: string) {
+  return page.evaluate(async (src) => {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("missing 2d context");
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+    let left = canvas.width;
+    let top = canvas.height;
+    let right = 0;
+    let bottom = 0;
+    for (let y = 0; y < canvas.height; y += 1) {
+      for (let x = 0; x < canvas.width; x += 1) {
+        if (data[(y * canvas.width + x) * 4 + 3] === 0) continue;
+        left = Math.min(left, x);
+        top = Math.min(top, y);
+        right = Math.max(right, x + 1);
+        bottom = Math.max(bottom, y + 1);
+      }
+    }
+    return { width: canvas.width, height: canvas.height, left, top, right, bottom };
+  }, src);
+}
+
 async function expectInsideViewport(locator: Locator, width: number, height: number) {
   const box = await locator.boundingBox();
   expect(box).not.toBeNull();
@@ -174,6 +203,19 @@ test("HUD 风格 defaults to early and persists late across reloads", async ({ b
   await expect(page.locator('[data-room-hud-era="late"]')).toHaveAttribute("aria-pressed", "true");
   await page.locator('[data-room-hud-era="early"]').click();
   expect(await page.evaluate((eraKey) => localStorage.getItem(eraKey), eraKey)).toBe("early");
+});
+
+test("early START asset has no transparent padding", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 960, height: 720 } });
+  await page.goto(baseUrl());
+  expect(await opaqueBounds(page, "/assets/ui/countdown/start.png")).toEqual({
+    width: 222,
+    height: 68,
+    left: 0,
+    top: 0,
+    right: 222,
+    bottom: 68,
+  });
 });
 
 test("early era renders the reference HUD and early countdown art", async ({ browser }) => {
@@ -326,7 +368,7 @@ for (const viewport of [
     await expect(page.locator("[data-grid-preview]")).toBeHidden();
     const start = page.locator('[data-countdown-layer] img[data-signal="开始"]');
     await expect(start).toBeVisible({ timeout: 10_000 });
-    await expectNaturalSize(start, 260, 77);
+    await expectNaturalSize(start, 222, 68);
     expect(await start.getAttribute("src")).toBe("/assets/ui/countdown/start.png");
     const startBox = await countdownLayer.boundingBox();
     expect(startBox!.width / viewport.width).toBeCloseTo(0.565, 2);
@@ -341,6 +383,17 @@ for (const viewport of [
       Math.min(startBox!.y + startBox!.height, tachoBox!.y + tachoBox!.height)
       - Math.max(startBox!.y, tachoBox!.y));
     expect(overlapWidth * overlapHeight).toBe(0);
+    if (viewport.touch) {
+      const pedalsBox = await page.locator(".touch-pedals").boundingBox();
+      expect(pedalsBox).not.toBeNull();
+      const pedalOverlapWidth = Math.max(0,
+        Math.min(tachoBox!.x + tachoBox!.width, pedalsBox!.x + pedalsBox!.width)
+        - Math.max(tachoBox!.x, pedalsBox!.x));
+      const pedalOverlapHeight = Math.max(0,
+        Math.min(tachoBox!.y + tachoBox!.height, pedalsBox!.y + pedalsBox!.height)
+        - Math.max(tachoBox!.y, pedalsBox!.y));
+      expect(pedalOverlapWidth * pedalOverlapHeight).toBe(0);
+    }
 
     await waitForRacing(page);
     await expect(page.locator("[data-lap]")).toHaveText("1");

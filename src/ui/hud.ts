@@ -34,8 +34,8 @@ const COUNTDOWN_ART = {
     base: "/assets/ui/countdown",
     width: 169,
     height: 77,
-    startWidth: 260,
-    startHeight: 77,
+    startWidth: 222,
+    startHeight: 68,
   },
   late: { base: "/assets/ui/gf3044/hud-late/countdown", width: 250, height: 98 },
 } as const;

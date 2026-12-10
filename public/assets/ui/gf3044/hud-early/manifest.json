@@ -346,22 +346,28 @@
         "archive": "stage_00000.rho5",
         "entry": "stage/speedIndiGame/s_03@zz.png",
         "crop": [
-          0,
-          231,
-          260,
-          308
+          19,
+          235,
+          241,
+          303
+        ],
+        "alphaBboxInOriginalFrame": [
+          19,
+          4,
+          241,
+          72
         ],
         "output": "countdown/start.png",
         "bytes": 26638,
         "width": 260,
         "height": 308,
         "sha256": "4b771ba50dcd0fc1a62395d6a45b91bde0b4a2eabcadab0a4c1ff19ca18dcfd7",
-        "outputBytes": 12959,
-        "outputWidth": 260,
-        "outputHeight": 77,
-        "outputSha256": "0757d8982d3383facfeca8bab9b5de75de11b2697ea3e9e8f933ebec61bf107a",
+        "outputBytes": 13056,
+        "outputWidth": 222,
+        "outputHeight": 68,
+        "outputSha256": "3aa992935748dd34b7ddbeac985bfc5d4eee405c963c18e2422188b60e7363da",
         "frame": 4,
-        "purpose": "开始；@zz 为金色英文 START，与参考视频一致；@cn/@kr/@tw 分别为中/韩/繁中开始",
+        "purpose": "开始；@zz 为金色英文 START，与参考视频一致；裁去原帧 alpha 全透明边距 19/4/19/5，保留原像素供参考比例铺满；@cn/@kr/@tw 分别为中/韩/繁中开始",
         "classification": "exact"
       },
       {

@@ -149,7 +149,7 @@ for (const viewport of viewports) {
           attrH: img.getAttribute("height"),
         }));
         const expected = signal === "开始"
-          ? { w: 260, h: 77, attrW: "260", attrH: "77" }
+          ? { w: 222, h: 68, attrW: "222", attrH: "68" }
           : { w: 169, h: 77, attrW: "169", attrH: "77" };
         expect(signalDims).toEqual(expected);
       }

@@ -290,7 +290,7 @@
 | 项目 | 来源 | 输出/分类 |
 | --- | --- | --- |
 | 倒数 3/2/1 | `stage/speedIndiGame/s_03@cn.png` 帧 1–3 | 169×77，**exact**；CN/ZZ 同帧逐像素相同 |
-| START | `s_03@zz.png` 帧 4；`action2d@cn.bml` `start@zz` | 260×77，**exact**；金色英文 START，ARIA 仍中文「开始」 |
+| START | `s_03@zz.png` 帧 4；`action2d@cn.bml` `start@zz` | 原帧 260×77 裁去透明边距后输出 222×68，**exact**；金色英文 START，ARIA 仍中文「开始」 |
 | FINAL LAP | `stage/common/action/finallap@zz.1s` + `3D_final lap.dds` | 1284×179 网格重建，**exact**；粉色/黑描边与参考同源 |
 | FINISH | `stage/common/action/finish@zz.1s` + `3D_finish.dds` | 825×185，**approximate**；原纹理蓝青，参考白灰，五版无同款 |
 | NEW RECORD | 仅 `2d_1S_통합@cn.png` 金色中文与金色 2D 英文图集 | 194×70，**missing**；参考帧 121.0 s 为青色英文，本地无源；现用有据可查的 CN 「新纪录」切片 |
@@ -314,9 +314,13 @@
   文本通知压住 30% 的 FINAL LAP 艺术字。
 - 布局按玩家参考帧收敛，并在 960×720、1024×768、844×390 横屏实测：
   倒数层中心 50.50%；START 宽 56.50%、中心 50.70%，按参考 `542/78` 宽高比
-  渲染（960×720 实测 542.39×78.05、y=326.01）；FINAL LAP 宽 45.00%、
+  渲染（960×720 实测 542.39×78.05、y=326.01）。START 原帧的 alpha 内容
+  bbox 仅 222×68（左右各 19px、上 4px、下 5px 透明），若直接铺满会把可见字
+  缩到 463×69；现按 alpha bbox 裁为 222×68 后再铺满，可见字形占满
+  542.39×78.05。FINAL LAP 宽 45.00%、
   中心 30.00%；FINISH 宽 39.60%、中心 30.90%。START 与圆表矩形零相交；
-  844×390 短横屏将圆表下移到 455em，同时保持右下图锚点和不越界。早期
+  844×390 短横屏将圆表下移到 449em，同时保持右下图锚点、不越界且不压触控
+  踏板。早期
   FINISH 仍是蓝青原纹理，与参考白灰为近似关系，不按同款验收。
 - 普通入口三档视口实测：倒数 2 时 `0/2`、`000`、N₂O `aria-valuenow=0`、
   无赛道卡；GO 后 `1/2`；沿真实路线跨线后 `2/2` 并显示 FINAL LAP；通知隐藏；
@@ -332,8 +336,9 @@
 - `export_ui.py --check --rerender`：37/37 通过。
 - `export_ui.py --archives …/gf3229 --manifest public/assets/ui/gf3044/hud-late/manifest.json --check`：
   27/27 通过。
-- `npx playwright test tests/hud-era.spec.ts`：13 passed（early-ref、回落、
-  retro 隔离、960×720/1024×768/844×390 自然入口、后期、横屏 callout、时长断言）。
+- `npx playwright test tests/hud-era.spec.ts`：14 passed（early-ref、回落、
+  retro 隔离、START alpha bbox、960×720/1024×768/844×390 自然入口、后期、
+  横屏 callout、时长断言）。
 - `tests/race-hud.spec.ts`、`tests/practice-transitions.spec.ts`、
   `tests/race-feedback.spec.ts`、`tests/gf3044-ui-polish.spec.ts` 首次合跑
   15 passed / 1 failed：`race-feedback` 在测试内对已启动的隔离 Vite 又调用
@@ -344,9 +349,9 @@
   `work/playtests/reference-early-hud/integration-2026-12-10/`
   （`960x720-…`、`1024x768-…`、`844x390-…` 的
   `{countdown-2,countdown-start,go-racing,final-lap,finish}.png`）。计时记录：
-  `calloutMs` 1000.8 / 1000.5 / 999.4。START 实测
+  `calloutMs` 999.4 / 1000.1 / 999.5。START 容器实测
   542.39×78.05、476.86×68.63、578.55×83.25（960/844/1024），三档
-  `overlapPx=0`。
+  `overlapPx=0`；素材 alpha bbox 为 222×68，可见字与容器同宽高。
 - 旧 main 审计保留：`docs/research/gf3044-hud-diff-audit.md` 与
   `gf3044-hud-diff-audit-evidence.jpg`，文件头已标注其基线不是当前分支。
 

@@ -1094,7 +1094,7 @@
   z-index: 2;
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .race-hud[data-hud-era="early-ref"] .race-tacho { top: 455em; }
+  .race-hud[data-hud-era="early-ref"] .race-tacho { top: 449em; }
 }
 /* The reference dial stays visible through the countdown while the track
    preview card is on screen (000 dial + 0/2 waiting state). */
