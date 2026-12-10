@@ -24,3 +24,11 @@ export function trackSurface(trackId: string): RoadSurface {
   }
   return BASE_SURFACE;
 }
+
+/**
+ * Visual-only surface gate for skid marks. Sand, ice and grass surfaces never
+ * show tyre marks; every other track uses the base asphalt surface table.
+ */
+export function surfaceAllowsSkidMarks(trackId: string): boolean {
+  return trackId !== "ice" && trackId !== "desert" && trackId !== "forest";
+}
