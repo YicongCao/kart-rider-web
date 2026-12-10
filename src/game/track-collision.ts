@@ -48,7 +48,7 @@ const tracks: Record<string, Record<string, number[][]>> = roadRanges;
 interface SourceRange {
   first: number;
   count: number;
-  kind: "ground" | "wall" | "reset";
+  kind: "ground" | "wall" | "reset" | "excludeGround";
   node: number;
   source: string;
   clips?: number[][]; // Convex polygons inside one face, as (weight B, weight C) pairs.
@@ -89,7 +89,8 @@ function validateRanges(rows: SourceRange[], count: number, masked: boolean, loc
     const { first, kind, clips, overlay } = row;
     if (!Number.isSafeInteger(first) || !Number.isSafeInteger(row.count) || first < end ||
         first % 3 !== 0 || row.count <= 0 || row.count % 3 !== 0 || first + row.count > count ||
-        !["ground", "wall", "reset"].includes(kind) ||
+        !["ground", "wall", "reset", "excludeGround"].includes(kind) ||
+        (masked && kind === "excludeGround") ||
         (overlay !== undefined && (typeof overlay !== "boolean" || kind !== "ground" || !masked))) {
       throw new Error(`Invalid collision range ${location}/${first}`);
     }
@@ -218,6 +219,11 @@ export class TrackCollision {
         const kind = source && i >= source.first ? source.kind : undefined;
         if (kind === "reset") {
           resetFaces.push(new Triangle(vertex(i), vertex(i + 1), vertex(i + 2)));
+        } else if (kind === "excludeGround") {
+          const underside = new Triangle(vertex(i), vertex(i + 1), vertex(i + 2)).getNormal(new Vector3());
+          if (!fromRoadMesh || underside.y > -FLOOR_NORMAL_Y) {
+            throw new Error(`Expected downward road face ${trackId}/${meshId}/${i}`);
+          }
         } else if (kind || fromRoadMesh || extraGround) {
           const a = vertex(i), b = vertex(i + 1), c = vertex(i + 2);
           if (kind && source.clips) {

@@ -1,7 +1,7 @@
 import { expect, test } from "playwright/test";
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import { TrackCollision } from "../src/game/track-collision";
+import { TrackCollision, type CourseCollisionRanges } from "../src/game/track-collision";
 import { loadTrack } from "./support/drift-course";
 import { wallDepth } from "./support/gf3044-wall-probes";
 import { KartVehicle } from "../src/game/vehicle";
@@ -28,7 +28,7 @@ function walkSupport(collision: TrackCollision, points: [number, number][], star
   return y;
 }
 
-function roadMesh(positions: number[]) {
+function roadMesh(positions: number[], supplement?: CourseCollisionRanges) {
   const geometry = new BufferGeometry().setAttribute("position", new Float32BufferAttribute(positions, 3));
   const mesh = new Mesh(geometry, new MeshBasicMaterial({ name: "road" }));
   const scene = new Group();
@@ -40,7 +40,7 @@ function roadMesh(positions: number[]) {
       materials: [{ name: "road" }],
     },
   };
-  return new TrackCollision({ scene, parser } as unknown as GLTF, "layer-fixture");
+  return new TrackCollision({ scene, parser } as unknown as GLTF, "layer-fixture", supplement);
 }
 
 function deck(x0: number, x1: number, z0: number, z1: number, y: number) {
@@ -49,6 +49,46 @@ function deck(x0: number, x1: number, z0: number, z1: number, y: number) {
     x0, y, z0, x1, y, z1, x1, y, z0,
   ];
 }
+
+test("the Jurassic rail approach selects the top ahead of the frozen right-front wheel", async () => {
+  const { collision } = await loadTrack("jurassic_R03");
+  expect(collision.groundHeight(946.612423, 52.095576, -260.615179, 52.745576)).toBeCloseTo(52.178219, 5);
+  expect(collision.groundHeight(946.300530, 52.110679, -260.812630, 52.760679)).toBeCloseTo(52.215274, 5);
+});
+
+test("a one-sided deck carries traffic above and below while the neighboring wall stays solid", () => {
+  const lower = deck(-4, 4, -5, 5, 0.5);
+  const upper = deck(-2, 2, -5, 5, 4);
+  const underside = deck(-2, 2, -5, 5, 3.8);
+  const reversed = [0, 2, 1, 3, 5, 4].flatMap(index => underside.slice(index * 3, index * 3 + 3));
+  const wall = [2, 0, -5, 2, 0, 5, 2, 6, 5, 2, 0, -5, 2, 6, 5, 2, 6, -5];
+  const positions = [...lower, ...upper, ...reversed, ...wall];
+  const collision = roadMesh(positions, {
+    0: [{ first: 12, count: 6, kind: "excludeGround", node: 1, source: "fixture" }],
+  });
+
+  expect(collision.groundHeight(0, 3.8, 0, 4.45)).toBe(4);
+  expect(collision.groundHeight(0, 2.4, 0, 3.9)).toBe(0.5);
+  expect(collision.sweepGround(0, 5, 0, 0, 2, 0)?.y).toBe(4);
+  expect(collision.sweepGround(0, 2, 0, 0, 4.5, 0)).toBeNull();
+  expect(collision.sweepGround(0, 3.9, 0, 0, 0, 0)?.y).toBe(0.5);
+  for (const y of [0.5, 4]) {
+    const kart = new KartVehicle({
+      position: { x: 0, y, z: -2 },
+      speed: 7,
+      groundHeightAt: (x, z, _progress, hint, ceiling) => collision.groundHeight(x, hint, z, ceiling),
+      wallContactAt: collision.queryWall.bind(collision),
+      sweepGround: collision.sweepGround.bind(collision),
+    });
+    for (let frame = 0; frame < 4; frame++) kart.step(.1, { throttle: 1 });
+    const state = kart.state;
+    expect(state.z).toBeGreaterThan(0);
+    expect(state.y).toBeCloseTo(y, 5);
+    expect(state.collisionCount).toBe(0);
+    expect(wallDepth(collision, 1.8, y, 0, 0)).toBeGreaterThan(0);
+  }
+  expect(roadMesh(positions).groundHeight(0, 3.8, 0, 4.45)).toBeCloseTo(3.8, 5);
+});
 
 test("the windmill approach climbs the authored ramp onto the wooden platform", async () => {
   const { collision } = await loadTrack("village_I01");

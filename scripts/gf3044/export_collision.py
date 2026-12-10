@@ -48,6 +48,17 @@ def authored_ground(roads):
                    for a in road['attributes']) for road in roads)
 
 
+def reviewed_faces(points, review):
+    x0, z0, x1, z1 = review['xz']
+    inside = ((points[:, :, 0] >= x0-.11) & (points[:, :, 0] <= x1+.11) &
+              (points[:, :, 2] >= z0-.11) & (points[:, :, 2] <= z1+.11)).all(axis=1)
+    if 'minY' in review:
+        inside &= (points[:, :, 1] >= review['minY']).all(axis=1)
+    if 'maxY' in review:
+        inside &= (points[:, :, 1] <= review['maxY']).all(axis=1)
+    return inside
+
+
 def nearest_grid_seed(triangles, grid, first_indices):
     # Only admit a reviewed start surface at the route's actual height and XZ.
     relative = triangles - grid
@@ -134,6 +145,15 @@ def build_course(track, source, folder, exceptions, stats, *, source_format='rho
                 used.add(node)
             emit(row, 'reset', valid, f"road:{row['propertyId']}")
             return
+        if manual and 'railDeck' in manual:
+            rail_ids = {a['value'] for road in roads for a in road['attributes'] if a['name'] == 'rail'}
+            if tex != manual['texture'] or rail_ids != {manual['railDeck']} or not opaque or alpha_blended(path):
+                raise ValueError(f'{track} #{node}: source changed for {manual}')
+            underside = valid & reviewed_faces(points, manual) & (normal[:, 1] <= -0.65 * length)
+            if underside.any():
+                emit(row, 'excludeGround', underside, f"{manual['issue']}:road:{row['propertyId']}")
+                used.add(node)
+            return
         proxy = manual and manual.get('collisionProxy', False)
         if manual:
             if (tex != manual['texture'] or bool(roads) != manual.get('road', False) or surface or
@@ -145,11 +165,7 @@ def build_course(track, source, folder, exceptions, stats, *, source_format='rho
                 raise ValueError(f'{track} #{node}: source changed for collision proxy')
             # Bounds only select complete original faces, with tolerance for the
             # audit's one-decimal coordinates. The bounds never become geometry.
-            x0,z0,x1,z1 = manual['xz']
-            inside = ((points[:,:,0] >= x0-.11) & (points[:,:,0] <= x1+.11) &
-                      (points[:,:,2] >= z0-.11) & (points[:,:,2] <= z1+.11)).all(axis=1)
-            if 'minY' in manual:
-                inside &= (points[:,:,1] >= manual['minY']).all(axis=1)
+            inside = reviewed_faces(points, manual)
             masks = {'ground': valid & inside & floor, 'wall': valid & inside & ~floor}
             if 'kind' in manual:
                 masks = {manual['kind']: masks[manual['kind']]}

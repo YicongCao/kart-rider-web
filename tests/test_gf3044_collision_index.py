@@ -43,21 +43,30 @@ class RuntimeCollisionIndexTest(unittest.TestCase):
                     limit = gl['accessors'][prim['indices']]['count']
                     end = 0
                     for row in ranges:
-                        # One cursor for all three kinds also excludes overlapping reset/solid ranges.
+                        # One cursor also excludes overlap between positive and negative ranges.
                         self.assertGreaterEqual(row['first'], end)
                         self.assertGreater(row['count'], 0)
                         self.assertEqual((row['first'] % 3, row['count'] % 3), (0, 0))
                         end = row['first'] + row['count']
                         self.assertLessEqual(end, limit)
-                        self.assertIn(row['kind'], {'wall', 'ground', 'reset'})
+                        self.assertIn(row['kind'], {'wall', 'ground', 'reset', 'excludeGround'})
                         counts[row['kind']] += row['count'] // 3
                         masked = material.get('alphaMode') == 'MASK' and row['kind'] != 'reset'
                         self.assertEqual('clips' in row, masked)
-                        if row['source'].startswith('COL-'):
+                        if row['kind'] == 'excludeGround':
+                            self.assertFalse(masked)
+                            self.assertEqual((track, mesh_id), ('jurassic_R03', '121'))
+                            issue, _, property_id = row['source'].split(':')
+                            self.assertEqual(property_id, {6107: '3515', 7138: '4773'}[row['node']])
+                            self.assertTrue(any(start <= row['first'] and end <= start + count
+                                                for start, count in gl['meshes'][121]['extras']['roadRanges']))
+                            used[track].add((issue, row['node'], material['name']))
+                        elif row['source'].startswith('COL-'):
                             used[track].add((row['source'], row['node'], material['name']))
                         else:
                             self.assertRegex(row['source'], r'^road:\d+$')
                 self.assertEqual(tuple(counts[k] for k in ('ground', 'wall', 'reset')), expected[track])
+                self.assertEqual(counts['excludeGround'], 14 if track == 'jurassic_R03' else 0)
         self.assertEqual(dict(used), {t: {(e['issue'], e['node'], e['texture']) for e in entries}
                                       for t, entries in manual.items()
                                       if catalog.get(t, {}).get('sourceFormat', 'rho') == 'rho'})
@@ -90,7 +99,7 @@ class RuntimeCollisionIndexTest(unittest.TestCase):
                     active[start//3:(start+count)//3] = True
                 for r in rows:
                     span = slice(r['first']//3, (r['first']+r['count'])//3)
-                    active[span] = r['kind'] != 'reset'
+                    active[span] = r['kind'] in {'ground', 'wall'}
                     if r['kind'] == 'reset':
                         reset.update(tuple(sorted(map(tuple, face))) for face in tri[span])
                 solid.update(tuple(sorted(map(tuple, face))) for face in tri[active])

@@ -36,6 +36,8 @@
     {"issue":"COL-017","node":1776,"texture":"ds_street_bg2","road":true,"alphaMode":"OPAQUE","kind":"ground","xz":[376.82,-470.97,387.18,-445.03],"minY":49.99},
     {"issue":"COL-017","node":1809,"texture":"ds_street_bg2","road":true,"alphaMode":"OPAQUE","kind":"ground","xz":[348.82,-304.97,359.18,-279.03],"minY":49.99},
     {"issue":"COL-017","node":4104,"texture":"ds_street_bg2","road":true,"alphaMode":"OPAQUE","kind":"ground","xz":[422.03,-410.18,447.97,-399.82],"minY":49.99},
-    {"issue":"COL-017","node":4109,"texture":"ds_street_bg2","road":true,"alphaMode":"OPAQUE","kind":"ground","xz":[450.82,-304.97,461.18,-279.03],"minY":49.99}
+    {"issue":"COL-017","node":4109,"texture":"ds_street_bg2","road":true,"alphaMode":"OPAQUE","kind":"ground","xz":[450.82,-304.97,461.18,-279.03],"minY":49.99},
+    {"issue":"COL-018","node":6107,"texture":"ds_railtrack","railDeck":"highSpeed","xz":[929,-277,966,-247],"minY":50.0,"maxY":56.5},
+    {"issue":"COL-018","node":7138,"texture":"ds_railtrack","railDeck":"highSpeed","xz":[929,-277,966,-247],"minY":50.0,"maxY":56.5}
   ]
 }
