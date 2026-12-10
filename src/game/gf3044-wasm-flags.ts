@@ -1,33 +1,42 @@
 /**
- * Single runtime entry for the GF3044 physics WASM kernels.
+ * Runtime entry for the GF3044 WASM subsystems.
  *
- * `?gf3044WasmPhysics=1` enables both the A39040 lateral kernel and the
- * A387C0 drivetrain kernel. `?gf3044WasmPhysics=0` is the kill switch and
- * wins over the legacy per-kernel A/B flags.
+ * `?gf3044Wasm=1` enables the lateral force kernel, the longitudinal
+ * drivetrain and the drift gauge together; `?gf3044Wasm=0` is the kill
+ * switch and wins over every legacy flag. The per-subsystem controls remain
+ * available for A/B runs:
+ *   - `?gf3044WasmPhysics=1|0`  A39040 + A387C0 (physics pair)
+ *   - `?gf3044WasmGauge=1|0`    A35D60 drift gauge
+ *   - `?gf3044WasmKernel=1`     legacy A39040-only isolation
+ *   - `?gf3044WasmDrivetrain=1` legacy A387C0-only isolation
  *
- * The default stays off until the PHYS-B09 gate has A/B evidence for the
- * straight, corner-11 and surface 1/2 groups plus the regression suite. The
- * legacy `?gf3044WasmKernel=1` / `?gf3044WasmDrivetrain=1` flags remain so
- * the existing isolation A/B runs keep working.
+ * Defaults stay off until the PHYS-B09 gate has real same-version evidence
+ * for straight, corner-11 and surface 1/2, plus the gauge trace/ABI gap.
  */
 
-/** Gate decision for the unified physics switch. */
+/** Gate decision for the unified physics pair. */
 export const GF3044_WASM_PHYSICS_DEFAULT = false;
+/** Gate decision for the drift-gauge kernel. */
+export const GF3044_WASM_GAUGE_DEFAULT = false;
 
 export type Gf3044WasmFlagSource =
   | "default"
+  | "gf3044Wasm"
   | "gf3044WasmPhysics"
+  | "gf3044WasmGauge"
   | "legacy";
 
 export interface Gf3044WasmRuntimeFlags {
-  /** Unified switch value; mirrors the default unless explicitly queried. */
+  /** Unified physics pair value; mirrors the default unless queried. */
   readonly physics: boolean;
   /** A39040 lateral kernel. */
   readonly lateralKernel: boolean;
   /** A387C0 drivetrain kernel. */
   readonly drivetrain: boolean;
+  /** A35D60 drift-gauge kernel. */
+  readonly gauge: boolean;
   readonly source: Gf3044WasmFlagSource;
-  /** False when `gf3044WasmPhysics=0` disabled an otherwise legacy run. */
+  /** True when a unified kill switch disabled otherwise-enabled kernels. */
   readonly killedByUnifiedSwitch: boolean;
 }
 
@@ -58,36 +67,46 @@ export function resolveGf3044WasmFlags(
     search instanceof URLSearchParams
       ? search
       : new URLSearchParams(search ?? "");
-  const unified = parseFlag(params.get("gf3044WasmPhysics"));
+  const all = parseFlag(params.get("gf3044Wasm"));
+  const physicsFlag = parseFlag(params.get("gf3044WasmPhysics"));
+  const gaugeFlag = parseFlag(params.get("gf3044WasmGauge"));
   const legacyKernel = parseFlag(params.get("gf3044WasmKernel")) === true;
   const legacyDrivetrain =
     parseFlag(params.get("gf3044WasmDrivetrain")) === true;
-  if (unified !== null) {
+
+  if (all !== null) {
     return {
-      physics: unified,
-      lateralKernel: unified,
-      drivetrain: unified,
-      source: "gf3044WasmPhysics",
+      physics: all,
+      lateralKernel: all,
+      drivetrain: all,
+      gauge: all,
+      source: "gf3044Wasm",
       killedByUnifiedSwitch:
-        !unified && (legacyKernel || legacyDrivetrain),
+        !all && (legacyKernel || legacyDrivetrain || gaugeFlag === true),
     };
   }
 
-  if (legacyKernel || legacyDrivetrain) {
-    return {
-      physics: false,
-      lateralKernel: legacyKernel,
-      drivetrain: legacyDrivetrain,
-      source: "legacy",
-      killedByUnifiedSwitch: false,
-    };
-  }
-
+  const lateralKernel =
+    physicsFlag !== null ? physicsFlag : legacyKernel;
+  const drivetrain =
+    physicsFlag !== null ? physicsFlag : legacyDrivetrain;
+  const gauge =
+    gaugeFlag !== null ? gaugeFlag : GF3044_WASM_GAUGE_DEFAULT;
+  const source: Gf3044WasmFlagSource =
+    physicsFlag !== null
+      ? "gf3044WasmPhysics"
+      : gaugeFlag !== null
+        ? "gf3044WasmGauge"
+        : legacyKernel || legacyDrivetrain
+          ? "legacy"
+          : "default";
   return {
-    physics: GF3044_WASM_PHYSICS_DEFAULT,
-    lateralKernel: GF3044_WASM_PHYSICS_DEFAULT,
-    drivetrain: GF3044_WASM_PHYSICS_DEFAULT,
-    source: "default",
-    killedByUnifiedSwitch: false,
+    physics: physicsFlag === true,
+    lateralKernel,
+    drivetrain,
+    gauge,
+    source,
+    killedByUnifiedSwitch:
+      physicsFlag === false && (legacyKernel || legacyDrivetrain),
   };
 }

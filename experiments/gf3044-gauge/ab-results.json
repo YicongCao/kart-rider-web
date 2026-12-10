@@ -1,0 +1,176 @@
+{
+  "channel": "cn-s7",
+  "kart": "cotton6",
+  "tuning": {
+    "driftMaxGauge": 4300,
+    "n2oCapacity": 2,
+    "driftGaugeScale": 3.7,
+    "fixedStepSeconds": 0.002
+  },
+  "input": {
+    "speed": 42,
+    "throttle": 1,
+    "steer": 1,
+    "driftMs": 4000
+  },
+  "checkpointsMs": [
+    200,
+    500,
+    1000,
+    2000,
+    3000,
+    4000
+  ],
+  "samples": [
+    {
+      "t_ms": 200,
+      "off": {
+        "gauge": 0.008569985832398014,
+        "n2oCharges": 0,
+        "drifting": true,
+        "speed": 42.88362156042417,
+        "lateralSpeed": -9.005733625266735
+      },
+      "on": {
+        "gauge": 0.0023162125432214073,
+        "n2oCharges": 0,
+        "drifting": true,
+        "speed": 42.88362156042417,
+        "lateralSpeed": -9.005733625266735
+      }
+    },
+    {
+      "t_ms": 500,
+      "off": {
+        "gauge": 0.22492115309318966,
+        "n2oCharges": 0,
+        "drifting": true,
+        "speed": 25.41359486235508,
+        "lateralSpeed": -35.32958547015215
+      },
+      "on": {
+        "gauge": 0.06078951103742732,
+        "n2oCharges": 0,
+        "drifting": true,
+        "speed": 25.41359486235508,
+        "lateralSpeed": -35.32958547015215
+      }
+    },
+    {
+      "t_ms": 1000,
+      "off": {
+        "gauge": 0.5890666918068923,
+        "n2oCharges": 0,
+        "drifting": true,
+        "speed": 0.47287170616547236,
+        "lateralSpeed": -34.56428420595017
+      },
+      "on": {
+        "gauge": 0.15920745139898257,
+        "n2oCharges": 0,
+        "drifting": true,
+        "speed": 0.47287170616547236,
+        "lateralSpeed": -34.56428420595017
+      }
+    },
+    {
+      "t_ms": 2000,
+      "off": {
+        "gauge": 0.8081572126801707,
+        "n2oCharges": 0,
+        "drifting": true,
+        "speed": 0.017368560204779726,
+        "lateralSpeed": -21.17190518487606
+      },
+      "on": {
+        "gauge": 0.2184215456940407,
+        "n2oCharges": 0,
+        "drifting": true,
+        "speed": 0.017368560204779726,
+        "lateralSpeed": -21.17190518487606
+      }
+    },
+    {
+      "t_ms": 3000,
+      "off": {
+        "gauge": 0.8584080637463886,
+        "n2oCharges": 0,
+        "drifting": true,
+        "speed": 0.213479943787507,
+        "lateralSpeed": -11.213654768073685
+      },
+      "on": {
+        "gauge": 0.23200291833212208,
+        "n2oCharges": 0,
+        "drifting": true,
+        "speed": 0.213479943787507,
+        "lateralSpeed": -11.213654768073685
+      }
+    },
+    {
+      "t_ms": 4000,
+      "off": {
+        "gauge": 0.8668856399466187,
+        "n2oCharges": 0,
+        "drifting": false,
+        "speed": 10.511760245803346,
+        "lateralSpeed": -6.527491614334738
+      },
+      "on": {
+        "gauge": 0.23429432003997094,
+        "n2oCharges": 0,
+        "drifting": false,
+        "speed": 10.511760245803346,
+        "lateralSpeed": -6.527491614334738
+      }
+    }
+  ],
+  "firstN2oMs": {
+    "off": null,
+    "on": null
+  },
+  "constantLateral": [
+    {
+      "vLat": 10,
+      "wasmMode0FullMs": null,
+      "tsFormulaFullMs": null
+    },
+    {
+      "vLat": 20,
+      "wasmMode0FullMs": null,
+      "tsFormulaFullMs": null
+    },
+    {
+      "vLat": 30,
+      "wasmMode0FullMs": null,
+      "tsFormulaFullMs": 818
+    },
+    {
+      "vLat": 40,
+      "wasmMode0FullMs": 13354,
+      "tsFormulaFullMs": 288
+    },
+    {
+      "vLat": 47,
+      "wasmMode0FullMs": 3034,
+      "tsFormulaFullMs": 176
+    },
+    {
+      "vLat": 50,
+      "wasmMode0FullMs": 1928,
+      "tsFormulaFullMs": 156
+    }
+  ],
+  "dynamics": {
+    "checked": 20010,
+    "exact": 20010,
+    "mismatched": 0,
+    "maxAbsDiff": 0
+  },
+  "onConfig": {
+    "mode1cc": 0,
+    "driftLatch188": 1,
+    "stateE00": 0,
+    "note": "neutral +0x1cc; native drift phase 2/3 is not wired"
+  }
+}

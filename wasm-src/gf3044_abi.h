@@ -18,6 +18,13 @@
 #ifndef GF3044_ABI_H
 #define GF3044_ABI_H
 
+/* ABI v2 appends the P3-A surface blend/auto-slip fields after the v1
+   force-kernel state. ABI v3 appends the 0xA35D60 drift-gauge fields after
+   those. Existing v1/v2 offsets and the 200-byte v1 prefix are unchanged. */
+#define GF3044_ABI_VERSION 3
+#define GF3044_ABI_V1_BYTES 200
+#define GF3044_ABI_SURFACE_V2_BYTES 372
+
 /* Native field offsets (audit references) */
 #define GF3044_O_YAW_RATE 0x0d4          /* yaw rate, rad/s */
 #define GF3044_O_SURFACE_MODE 0x1d0      /* 0/1/2; surface records at 0xcb4/0xc98 + mode*0x58 */
@@ -148,6 +155,28 @@ typedef struct gf3044_state {
   float acc5fc_x;
   float acc5fc_y;
   float acc5fc_z;
+
+  /* ---- ABI v3: 0xA35D60 drift gauge (appended after surface fields) ----
+   *
+   * The gauge kernel reuses the v1 inputs v_forward (+0xa5c), v_lateral
+   * (+0xa60), dt and drift_event (+0xa9c). The fields below are either new
+   * native-object reads or diagnostics. `+0xaa0` is the elapsed drift time in
+   * seconds, not a capacity; `+0xaac` is the current gauge accumulator.
+   * `+0x734` is DriftMaxGauge. `+0x6bc` is the drift-entry 6000.0 snapshot and
+   * `+0xb44` its traction multiplier; 0xA35D60 does not read either field.
+   */
+  float gauge_mode_1cc;   /* arg2 byte, native this+0x1cc in {2,3} -> 1;
+                             nonzero doubles (vLat*dt)*vLat (0x14ebdc6) */
+  float gauge_flag_188;   /* this+0x188 gate byte; semantics inferred */
+  float gauge_state_e00;  /* getter(this+0xe00) == 0 gate; semantics inferred */
+  float drift_max_gauge;  /* getter(this+0x734); <= 1.0 -> gauge = 1.0 */
+  float gauge_elapsed;    /* +0xaa0, drift elapsed seconds (not capacity) */
+  float gauge;            /* +0xaac, current gauge units (native has no clamp) */
+  float per_drift_cap_6bc;/* +0x6bc, evidence only; not read by 0xA35D60 */
+  float drift_cap_b44;    /* +0xb44, evidence only; not read by 0xA35D60 */
+  float gauge_charge;     /* output: charge added this step; 0 when gated */
+  int   gauge_branch;     /* output: 0 gated, 1 3.0*, 2 1.5*, 3 dt/(2T), 4 maxg<=1 */
+  int   gauge_status;     /* output: 0 ran, 1 gated by a native precondition */
 } gf3044_state;
 
 #endif /* GF3044_ABI_H */

@@ -65,6 +65,7 @@ const GF3044_WASM_FLAGS = resolveGf3044WasmFlags(
 );
 const GF3044_WASM_KERNEL_QUERY = GF3044_WASM_FLAGS.lateralKernel;
 const GF3044_WASM_DRIVETRAIN_QUERY = GF3044_WASM_FLAGS.drivetrain;
+const GF3044_WASM_GAUGE_QUERY = GF3044_WASM_FLAGS.gauge;
 
 const GRID_INTRO_SECONDS = 3.6;
 const START_SIGNAL_SECONDS = 1.3;
@@ -567,6 +568,9 @@ export class Game {
         };
       },
     };
+    /* Track-level multipliers only. This sampler does not claim a native
+       A39040 surface mode; the vehicle keeps its mode-0 fallback until real
+       contact data supplies one. */
     const surfaceAt = () => trackSurface(track.id);
     const startHeight = collision.groundHeight(start.p[0], start.p[1], start.p[2]) ?? start.p[1];
     this.currentTuning = resolveKartTuning(
@@ -579,7 +583,9 @@ export class Game {
       yaw,
       speed: 0,
       tuning:
-        GF3044_WASM_KERNEL_QUERY || GF3044_WASM_DRIVETRAIN_QUERY
+        GF3044_WASM_KERNEL_QUERY ||
+        GF3044_WASM_DRIVETRAIN_QUERY ||
+        GF3044_WASM_GAUGE_QUERY
           ? {
               ...this.currentTuning.tuning,
               ...(GF3044_WASM_KERNEL_QUERY
@@ -587,6 +593,9 @@ export class Game {
                 : {}),
               ...(GF3044_WASM_DRIVETRAIN_QUERY
                 ? { gf3044WasmDrivetrain: true }
+                : {}),
+              ...(GF3044_WASM_GAUGE_QUERY
+                ? { gf3044WasmGauge: true }
                 : {}),
             }
           : this.currentTuning.tuning,

@@ -1,7 +1,7 @@
 (module
   (memory (export "memory") 2)
   (func $gf3044_state_size (result i32)
-    i32.const	372
+    i32.const	416
   )
   (func $gf3044_steer_attenuate (param f32  f32  f32) (result f32)
     (local f32  f64  f64)

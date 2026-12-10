@@ -14,7 +14,7 @@
 gf3044_state_size:                      # @gf3044_state_size
 	.functype	gf3044_state_size () -> (i32)
 # %bb.0:
-	i32.const	372
+	i32.const	416
                                         # fallthrough-return
 	end_function
                                         # -- End function

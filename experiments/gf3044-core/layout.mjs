@@ -30,8 +30,15 @@ export const FIELDS = [
   "front_force", "rear_force", "lateral_force", "yaw_torque",
   "roll_torque", "corner_draw", "drift_intensity", "status",
   "drift_event_fired",
+  /* ABI v2 (P3-A surface blend / auto-slip state). */
   "blend_a30", "blend_a34", "c634", "c638", "b63c", "timer_ac4",
   "e00_phase", "acc5fc_x", "acc5fc_y", "acc5fc_z",
+  /* ABI v3 (0xA35D60 gauge): appended after the surface fields; v1/v2
+     offsets unchanged. */
+  "gauge_mode_1cc", "gauge_flag_188", "gauge_state_e00",
+  "drift_max_gauge", "gauge_elapsed", "gauge",
+  "per_drift_cap_6bc", "drift_cap_b44", "gauge_charge",
+  "gauge_branch", "gauge_status",
 ];
 
 export const OFFSETS = Object.fromEntries(
@@ -39,7 +46,10 @@ export const OFFSETS = Object.fromEntries(
 );
 export const STATE_SIZE = FIELDS.length * 4;
 
-const INT_FIELDS = new Set(["drift_cnt_limit", "status", "drift_event_fired"]);
+const INT_FIELDS = new Set([
+  "drift_cnt_limit", "status", "drift_event_fired",
+  "gauge_branch", "gauge_status",
+]);
 
 export function writeState(view, state, base = 0) {
   for (const name of FIELDS) {
