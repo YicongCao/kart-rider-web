@@ -17,6 +17,7 @@ interface Face {
   lastQuery: number;
   xzTolerance: number;
   overlay: boolean;
+  rampSurface: Face | null;
 }
 
 interface Cell {
@@ -27,6 +28,15 @@ interface Cell {
 
 const CELL_SIZE = 4;
 const FLOOR_NORMAL_Y = 0.65;
+const RAMP_SEAM_TOLERANCE = 0.08;
+const RAMP_EDGE_EPSILON = 1e-4;
+const RAMP_EDGE_EPSILON_SQ = RAMP_EDGE_EPSILON ** 2;
+const MIN_RAMP_GRADE = 0.05;
+const FLAT_NORMAL_Y = 0.999;
+// A wheel may step across a ramp lip within one suspension step. This is the
+// physical step-up budget, not a way to recognize ground queries: the lip is
+// already identified by a shared high edge with a sloped ground face.
+const MAX_RAMP_LIP_STEP = 0.65;
 const cellAt = (coordinate: number) => Math.floor(coordinate / CELL_SIZE);
 
 // [first index, index count] recovers the .1s Road* nodes and their separate
@@ -232,6 +242,7 @@ export class TrackCollision {
       }
     });
     for (const key of unmatched) throw new Error(`Unmatched collision mesh ${trackId}/${key}`);
+    this.markRampLips();
     // Resolve after traversal so exclusions work in either mesh order. Only
     // existing drivable cells need the mask (some reset planes span an entire map).
     for (const tri of resetFaces) {
@@ -257,7 +268,7 @@ export class TrackCollision {
     const lengthSq = normal.lengthSq();
     if (!Number.isFinite(lengthSq) || lengthSq < 0.5 || (kind !== "auto" && (kind === "ground") !== isGround)) return false;
     const face: Face = {
-      triangle, normal, xzTolerance, overlay, lastQuery: 0,
+      triangle, normal, xzTolerance, overlay, lastQuery: 0, rampSurface: null,
       minY: Math.min(a.y, b.y, c.y),
       maxY: Math.max(a.y, b.y, c.y),
     };
@@ -279,6 +290,46 @@ export class TrackCollision {
     return true;
   }
 
+  /**
+   * Mark the vertical skirt of a drivable ramp. The skirt participates in
+   * wall queries, but its top edge is also the high edge of a sloped ground
+   * face. A plain curb, guardrail or step has no such edge and stays solid.
+   */
+  private markRampLips() {
+    const samePoint = (a: Vector3, b: Vector3) =>
+      (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2 <= RAMP_EDGE_EPSILON_SQ;
+    for (const column of this.columns.values()) {
+      for (const cell of column.values()) {
+        for (const wall of cell.walls) {
+          if (wall.rampSurface) continue;
+          const vertices = [wall.triangle.a, wall.triangle.b, wall.triangle.c];
+          for (let i = 0; i < 3; i++) {
+            const p = vertices[i], q = vertices[(i + 1) % 3];
+            if (Math.abs(p.y - wall.maxY) > RAMP_EDGE_EPSILON ||
+                Math.abs(q.y - wall.maxY) > RAMP_EDGE_EPSILON ||
+                (p.x - q.x) ** 2 + (p.z - q.z) ** 2 <= RAMP_EDGE_EPSILON_SQ) continue;
+            for (const ground of cell.ground) {
+              if (ground.normal.y <= FLOOR_NORMAL_Y ||
+                  Math.hypot(ground.normal.x, ground.normal.z) / ground.normal.y < MIN_RAMP_GRADE) continue;
+              const g = [ground.triangle.a, ground.triangle.b, ground.triangle.c];
+              for (let j = 0; j < 3; j++) {
+                const u = g[j], v = g[(j + 1) % 3];
+                if ((samePoint(p, u) && samePoint(q, v)) ||
+                    (samePoint(p, v) && samePoint(q, u))) {
+                  if (g[(j + 2) % 3].y >= p.y - RAMP_EDGE_EPSILON) continue;
+                  wall.rampSurface = ground;
+                  break;
+                }
+              }
+              if (wall.rampSurface) break;
+            }
+            if (wall.rampSurface) break;
+          }
+        }
+      }
+    }
+  }
+
   private resetAt(cell: Cell, face: Face, x: number, z: number) {
     if (!cell.resets) return false;
     const origin = face.triangle.a;
@@ -292,31 +343,45 @@ export class TrackCollision {
     if (!cell) return null;
     let height: number | null = null;
     let nearest = 4;
-    // When an authored ramp or overlay deck rises directly above a flat terrace
+    let nearestNormalY = 0;
+    // When an authored ramp or overlay deck rises directly above another surface
     // within the step-up ceiling, wheels must climb the top surface rather than
     // staying pinned to the flat deck underneath it.
     let overlay: number | null = null;
+    let rampSeam: number | null = null;
+    let rampNormalY = 0;
     const overlayCeiling = this.hasOverlay && Number.isFinite(ceiling) ? Math.min(ceiling, y + 0.65) : -Infinity;
+    const seamCeiling = Number.isFinite(ceiling) ? Math.min(ceiling, y + RAMP_SEAM_TOLERANCE) : -Infinity;
     for (const face of cell.ground) {
       const { triangle: { a, b, c }, normal, minY, maxY } = face;
-      const topLimit = face.overlay ? Math.min(Math.max(y + nearest, overlayCeiling), ceiling) : Math.min(y + nearest, ceiling);
+      const isFlat = Math.abs(normal.y) >= FLAT_NORMAL_Y;
+      const topLimit = Math.min(Math.max(y + nearest, face.overlay ? overlayCeiling : seamCeiling), ceiling);
       if (minY > topLimit || maxY < y - nearest) continue;
       if (!containsXZ(a, b, c, x, z, face.xzTolerance)) continue;
       const surfaceY = planeHeight(a, normal, x, z);
       if (surfaceY > ceiling) continue;
       const delta = Math.abs(surfaceY - y);
       const isOverlayHit = face.overlay && surfaceY >= y - 0.02 && surfaceY <= overlayCeiling;
-      if (delta >= nearest && !isOverlayHit) continue;
+      const isRampHit = !isFlat && normal.y >= FLOOR_NORMAL_Y && surfaceY >= y - 0.02 && surfaceY <= seamCeiling;
+      if (delta >= nearest && !isOverlayHit && !isRampHit) continue;
       if (this.resetAt(cell, face, x, z)) continue;
       if (isOverlayHit && (overlay === null || surfaceY > overlay)) {
         overlay = surfaceY;
       }
+      if (isRampHit && (rampSeam === null || surfaceY > rampSeam)) {
+        rampSeam = surfaceY;
+        rampNormalY = normal.y;
+      }
       if (delta < nearest) {
         height = surfaceY;
         nearest = delta;
+        nearestNormalY = Math.abs(normal.y);
       }
     }
-    return overlay ?? height;
+    if (overlay !== null) return overlay;
+    if (height !== null && rampSeam !== null && rampSeam > height &&
+        rampNormalY < nearestNormalY - RAMP_EDGE_EPSILON) return rampSeam;
+    return height;
   }
 
   /** First drivable triangle crossed from its top side during one physics step. */
@@ -400,6 +465,16 @@ export class TrackCollision {
           const horizontal = Math.hypot(normal.x, normal.z);
           const depth = (radius - Math.abs(distance)) / horizontal;
           if (depth <= (best?.depth ?? 0)) continue;
+          // The skirt at a ramp takeoff is not an obstacle once the wheels
+          // have climbed within one step of its top edge. It is identified by
+          // the shared high edge with a sloped ground face, not by height
+          // alone; a low curb or guardrail remains a wall.
+          if (face.rampSurface && distance < -1e-4 &&
+              normal.x * forwardX + normal.z * forwardZ > 0.05) {
+            const ramp = face.rampSurface;
+            const rampY = planeHeight(ramp.triangle.a, ramp.normal, x, z);
+            if (rampY >= y - 0.25 && rampY <= y + MAX_RAMP_LIP_STEP) continue;
+          }
           const sign = distance < 0 ? -1 : 1;
           best = { normalX: sign * normal.x / horizontal, normalZ: sign * normal.z / horizontal, depth };
         }
