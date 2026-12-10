@@ -1,0 +1,41 @@
+{
+ "captures": "P3-A straight capture: 23716 p3563 rows, 948/948 snapshots unusable",
+ "straight": {
+  "steps": 4000,
+  "offFinalKmh": 149.95341362030896,
+  "onFinalKmh": 149.95341362030896,
+  "maxDeltaKmh": 0,
+  "maxDeltaS": 0,
+  "nan": false,
+  "collisionsOff": 0,
+  "collisionsOn": 0,
+  "kernelRunCalls": 4000,
+  "drivetrainRunCalls": 4000
+ },
+ "corner11": {
+  "steps": 3250,
+  "offFirstHitS": 3563.2123,
+  "onFirstHitS": 3563.2123,
+  "offHits": 1,
+  "onHits": 1,
+  "maxDeltaKmh": 0.000017810293584830106,
+  "maxDeltaS": 0.000013737073004449485,
+  "nan": false,
+  "kernelRunCalls": 3017,
+  "drivetrainRunCalls": 2467
+ },
+ "surface12": {
+  "wasmSupported": false,
+  "reason": "A39040 adapter returns null for surface modes 1/2; PHYS-B03 is not on main"
+ },
+ "gate": {
+  "noiseBudgetKmh": 0.1,
+  "straightPass": true,
+  "cornerPass": true,
+  "surface12Pass": false,
+  "passed": false,
+  "missing": [
+   "surface 1/2 WASM support not on main (PHYS-B03)"
+  ]
+ }
+}

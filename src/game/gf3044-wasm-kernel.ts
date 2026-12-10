@@ -14,11 +14,14 @@
  * - GF3044 multiplies mass x grip directly; the x9.8 of the TS weight term
  *   is folded into the grip value at the ABI boundary:
  *   front_grip = FrontGripFactor * 9.8, rear_grip = RearGripFactor * 9.8.
- * - flag6B9 (drift counters / roll gates), the +0x640 traction slip force
- *   and the native mini-boost latch have no TS tuning equivalents yet. They
- *   are pinned to their neutral values here (0/0/1, 0, 0) and the vehicle
- *   keeps its own mini-boost timing. These are documented limitations, not
- *   guessed values.
+ * - The mode-0 record slots (rec_front_add / rec_rear_add / rec_drift_mul)
+ *   are wired to the P3563 runtime row values (0 / 0 / 1). The P3563 and
+ *   GF3044 surface row numbers differ; see
+ *   docs/gf3044-drift-wasm-p3563-map.md.
+ * - flag6B9 (drift counters / roll gates) and the +0x640 traction slip force
+ *   have no TS tuning equivalents yet. Their optional inputs default to the
+ *   P3563 straight-capture values (0/0), and the vehicle keeps its own
+ *   mini-boost timing. These are documented limitations, not guessed values.
  * - The kernel stores corner draw as -|front+rear|*factor in the native
  *   frame; the TS body frame applies it as a positive forward force, so the
  *   adapter negates the kernel value.
@@ -32,6 +35,11 @@ import {
   ORIGINAL_LOW_SPEED,
   type OriginalDriftState,
 } from "./lateral-physics";
+import {
+  GF3044_P3563_FLAG_6E5,
+  GF3044_P3563_SLIP_FORCE_65C,
+  gf3044P3563SurfaceRow,
+} from "./gf3044-p3563-state";
 
 export const GF3044_KERNEL_OK = 0;
 export const GF3044_KERNEL_SURFACE_UNSUPPORTED = -1;
@@ -87,6 +95,10 @@ export interface Gf3044KernelStepInput {
   /** Native surface mode; the P1 adapter only supports 0. */
   surfaceMode: number;
   drift: OriginalDriftState;
+  /** Native +0x6b9 configuration byte; defaults to the P3563 capture value. */
+  flag6B9?: number;
+  /** Native +0x640 decaying slip force; defaults to the P3563 capture value. */
+  slipForce640?: number;
 }
 
 /** Lateral outputs consumed by the vehicle integration path. */
@@ -146,6 +158,8 @@ export class Gf3044VehicleKernel {
    */
   step(input: Gf3044KernelStepInput): Gf3044KernelStepResult | null {
     if (input.surfaceMode !== 0) return null;
+    const record = gf3044P3563SurfaceRow(0);
+    if (!record) return null;
     const drift = input.drift;
     const state: Record<string, number> = {
       steer_mag: Math.abs(input.steerTarget),
@@ -156,7 +170,7 @@ export class Gf3044VehicleKernel {
       v_lateral: input.lateralVelocity,
       yaw_rate: input.yawRate,
       speed_world: input.worldSpeed,
-      slip_force_640: 0,
+      slip_force_640: input.slipForce640 ?? GF3044_P3563_SLIP_FORCE_65C,
       mass: input.mass,
       front_grip: input.frontGripFactor * GF3044_WASM_GRIP_FOLD,
       rear_grip: input.rearGripFactor * GF3044_WASM_GRIP_FOLD,
@@ -168,17 +182,17 @@ export class Gf3044VehicleKernel {
       corner_draw_factor: input.cornerDrawFactor,
       steer_constraint: input.steerConstraint,
       steer_factor: 1,
-      /* mode-0 record table defaults: neutral until a live capture. */
-      rec_front_add: 0,
-      rec_rear_add: 0,
-      rec_drift_mul: 1,
+      /* P3563 mode-0 runtime record values: 0 / 0 / 1. */
+      rec_front_add: record.frontAdd,
+      rec_rear_add: record.rearAdd,
+      rec_drift_mul: record.driftMul,
       drift_input: drift.inputActive ? 1 : 0,
       linger: drift.lingerTimer,
       trigger: drift.triggerActive ? 1 : 0,
       trigger_timer: drift.triggerTimer,
       slip_state: drift.slipDetected ? 1 : 0,
       surface_mode: input.surfaceMode,
-      flag_6b9: 0,
+      flag_6b9: input.flag6B9 ?? GF3044_P3563_FLAG_6E5,
       drift_event: this.history.driftEvent,
       miniboost_latch: 0,
       miniboost_window: 0,

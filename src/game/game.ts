@@ -1,19 +1,5 @@
 import { MathUtils, Vector3 } from "three";
 
-/**
- * Runtime experiment switch (off by default): `?gf3044WasmKernel=1` enables
- * the GF3044 0xA39040 WASM force kernel for A/B runs and smoke tests. The
- * default tuning path is untouched when the parameter is absent.
- */
-const GF3044_WASM_KERNEL_QUERY =
-  typeof window !== "undefined" &&
-  new URLSearchParams(window.location.search).get("gf3044WasmKernel") === "1";
-/** P2 switch: A387C0 longitudinal drivetrain kernel only (A/B isolation). */
-const GF3044_WASM_DRIVETRAIN_QUERY =
-  typeof window !== "undefined" &&
-  new URLSearchParams(window.location.search).get("gf3044WasmDrivetrain") ===
-    "1";
-
 import type {
   CharacterCatalog,
   KartCatalogEntry,
@@ -32,6 +18,7 @@ import {
 import { loadCharacterModel } from "./character-model";
 import { ChaseCamera, type RouteGradeSample } from "./chase-camera";
 import { InputController, type GameAction } from "./input";
+import { resolveGf3044WasmFlags } from "./gf3044-wasm-flags";
 import {
   getSelectableKarts,
   isSelectableKart,
@@ -68,6 +55,16 @@ import { skidMarkEmissionWanted, type SkidMarkInspect } from "./skid-marks";
 import { Menu } from "../ui/menu";
 import { GRID_SIGNALS, Hud, type RaceResult } from "../ui/hud";
 import type { HudEra } from "../ui/hud-era";
+
+/**
+ * Single physics-WASM entry: `?gf3044WasmPhysics=1` enables both kernels,
+ * `=0` is the kill switch. Legacy per-kernel A/B flags remain supported.
+ */
+const GF3044_WASM_FLAGS = resolveGf3044WasmFlags(
+  typeof window !== "undefined" ? window.location.search : "",
+);
+const GF3044_WASM_KERNEL_QUERY = GF3044_WASM_FLAGS.lateralKernel;
+const GF3044_WASM_DRIVETRAIN_QUERY = GF3044_WASM_FLAGS.drivetrain;
 
 const GRID_INTRO_SECONDS = 3.6;
 const START_SIGNAL_SECONDS = 1.3;
@@ -581,11 +578,18 @@ export class Game {
       position: { x: start.p[0], y: startHeight, z: start.p[2] },
       yaw,
       speed: 0,
-      tuning: GF3044_WASM_KERNEL_QUERY
-        ? { ...this.currentTuning.tuning, gf3044WasmKernel: true }
-        : GF3044_WASM_DRIVETRAIN_QUERY
-          ? { ...this.currentTuning.tuning, gf3044WasmDrivetrain: true }
-        : this.currentTuning.tuning,
+      tuning:
+        GF3044_WASM_KERNEL_QUERY || GF3044_WASM_DRIVETRAIN_QUERY
+          ? {
+              ...this.currentTuning.tuning,
+              ...(GF3044_WASM_KERNEL_QUERY
+                ? { gf3044WasmKernel: true }
+                : {}),
+              ...(GF3044_WASM_DRIVETRAIN_QUERY
+                ? { gf3044WasmDrivetrain: true }
+                : {}),
+            }
+          : this.currentTuning.tuning,
       startAtSeconds: 0,
       route: localSampler,
       sweepGround: collision.sweepGround.bind(collision),

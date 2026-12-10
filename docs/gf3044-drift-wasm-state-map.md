@@ -1,6 +1,8 @@
 # GF3044 内核状态字段 ↔ TypeScript 映射（P2-C）
 
 状态：草稿（P2-C 交付），后续由 P2-B oracle 结果修订。
+P3563 实机映射见 `docs/gf3044-drift-wasm-p3563-map.md`。两版 surface
+行号不同，不能按同号直接复用。
 证据来源：`/private/tmp/gf3044_dump.bin`（flat 布局，VA−0x400000=文件偏移）
 capstone 反汇编、`/private/tmp/rea/out/A387C0.c`（Ghidra 反编译）、
 `experiments/gf3044-state-map/scan_disp_writes.py` 全代码段 disp32 写扫描
@@ -33,12 +35,12 @@ capstone 反汇编、`/private/tmp/rea/out/A387C0.c`（Ghidra 反编译）、
 表基址 `this + 0xc98 + mode*0x58`（mode 0: `0xc98`，mode 1: `0xcf0`，mode 2: `0xd48`）。
 行内分两组：组 1 从 `+0x00` 起，组 2 从 `+0x2c` 起（A39040 用 `0x2c` 步长访问组 2）。
 
-| 偏移 | mode 0 值 | mode 1 值 | 常量地址 | 说明 |
+| 偏移 | row 0（`+0xc98`） | row 2（`+0xd48`） | 常量地址 | 说明 |
 |---|---|---|---|---|
 | `+0x00`（组1） | 340.0 | 180.0 | `0x102fc64` / `0x1000d24` | 速度除数（A39040 `0xa39de2`：`speed / row[+0x00]`） |
 | `+0x04` | −1.0 | −2.0 | `0xffc964` / `0x102ae88` | 未在 A39040 读取；语义未验证 |
 | `+0x08` | −1.0 | −2.0 | 同上 | 同上 |
-| `+0x0c` | 未写（0） | 0.5 | `0xfeea3c` | 仅 mode 1 |
+| `+0x0c` | 未写（0） | 0.5 | `0xfeea3c` | 仅 row 2 |
 | `+0x1c`（`0xcb4`） | 0.6 | 0.6 | `0xffb440` | 自动滑移门（A39040.c:276 作指针用，组件值 0.6） |
 | `+0x2c`（`0xcc4`） | 未写 | 未写 | — | A39040.c:309 作除数读取 → 初值 0 或 oracle 必采 |
 | `+0x30/+0x34/+0x38` | 未写 | 未写 | — | rec_front_add / rec_rear_add / rec_drift_mul，见上表 → oracle 必采 |
@@ -46,9 +48,11 @@ capstone 反汇编、`/private/tmp/rea/out/A387C0.c`（Ghidra 反编译）、
 | `+0x48`（组2+0x1c） | 0.85 | 未写 | `0x102fc3c` | 转向自动滑移阈值（`0xa394ec` 比较） |
 | `+0x54`（组2+0x28） | 未写 | 未写 | — | A39040 `0xa39bd5` 读取 → oracle 必采 |
 
-注意：组 1 的 `+0x04/+0x08`（−1.0/−2.0）与组 2 的 `+0x30/+0x34/+0x38`（rec_*）不是同一字段。
+注意：初始化器写 row 0 与 row 2，row 1（`+0xcf0`）未被静态写入；
+`0xa36890` 的基址计算已按指令复核。组 1 的 `+0x04/+0x08`
+（−1.0/−2.0）与组 2 的 `+0x30/+0x34/+0x38`（rec_*）不是同一字段。
 旧 P1 ABI 注释把 `+0x1c` 称为 auto-slip gate 是对的（组 1）。
-mode 2 行（`+0xd48`）全代码段无静态写入 → 构造零初始化或运行时写入，oracle 必采。
+`rec_*` 仍无静态写入者，运行期值仍未直接采样。
 
 ## 三、A387C0 纵向链路输入清单（交给 P2-B 的纯子段边界）
 
@@ -98,6 +102,6 @@ P2-B 切纯子段时按「fixture 输入 / 可真实执行 / 交 TS」三类处�
   `+0x5a4`（候选 `boostActive`）、`+0xe70`（候选 `boostMultiplier`）、`+0xb0c`、`+0x144`、
   `+0x6f4/+0x6f8`、`+0x188/+0xe7c/+0xac4`。
 - oracle 必采项（静态无写入者）：`rec_front_add(+0xcc8)`、`rec_rear_add(+0xccc)`、
-  `rec_drift_mul(+0xcd0)`、组 2 的 `+0x2c/+0x3c/+0x40/+0x44/+0x54`、surface mode 2 整行。
-- surface 1 行初值已在 `0xa36890` 静态定位（180.0 / −2.0 / −2.0 / 0.5 / 0.6），
-  surface 2 行静态缺失 → 列 P3。
+  `rec_drift_mul(+0xcd0)`、组 2 的 `+0x2c/+0x3c/+0x40/+0x44/+0x54`。
+- GF3044 row 2 初值已在 `0xa36890` 静态定位（180.0 / −2.0 / −2.0 / 0.5 / 0.6）；
+  P3563 实机 row 0/1/2 值见新映射文档。
