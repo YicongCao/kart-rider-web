@@ -733,6 +733,7 @@ export class Game {
     this.resetRacingClock(true);
     if (GF3044_WASM_FRAME_CLOCK_QUERY) this.ensureFrameClock();
     this.world.skidMarks?.clear();
+    this.kartView.setGroundTrailEnabled(this.world.skidMarks === null);
     this.audio.setKartEngine(this.kartView.meta?.parameters?.EngineSound);
     const start = route.points[0];
     const yaw = Math.atan2(start.f[0], start.f[2]);
