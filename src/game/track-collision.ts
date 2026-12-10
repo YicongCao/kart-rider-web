@@ -17,6 +17,7 @@ interface Face {
   lastQuery: number;
   xzTolerance: number;
   overlay: boolean;
+  meshId: number;
   rampSurface: Face | null;
 }
 
@@ -29,6 +30,7 @@ interface Cell {
 const CELL_SIZE = 4;
 const FLOOR_NORMAL_Y = 0.65;
 const RAMP_SEAM_TOLERANCE = 0.08;
+const TAKEOFF_SEAM_TOLERANCE = 0.16;
 const RAMP_EDGE_EPSILON = 1e-4;
 const RAMP_EDGE_EPSILON_SQ = RAMP_EDGE_EPSILON ** 2;
 const MIN_RAMP_GRADE = 0.05;
@@ -148,6 +150,7 @@ export interface GroundHit {
 
 export class TrackCollision {
   private readonly columns = new Map<number, Map<number, Cell>>();
+  private readonly takeoffPlanes = new Map<number, Face[]>();
   private readonly localTriangle = new Triangle();
   private readonly localBox = new Box3();
   private queryId = 0;
@@ -227,14 +230,14 @@ export class TrackCollision {
               for (let j = 4; j < polygon.length; j += 2) {
                 const next = corner(j);
                 // An absolute edge tolerance can cover an entire narrow alpha gap.
-                if (!this.addFace(new Triangle(first, previous, next), kind, 0, Boolean(source.overlay))) {
+                if (!this.addFace(new Triangle(first, previous, next), kind, meshId, 0, Boolean(source.overlay))) {
                   throw new Error(`Unqueryable collision clip ${trackId}/${meshId}/${i}`);
                 }
                 previous = next;
               }
             }
           } else {
-            this.addFace(new Triangle(a, b, c), kind ?? (fromRoadMesh ? "auto" : "ground"));
+            this.addFace(new Triangle(a, b, c), kind ?? (fromRoadMesh ? "auto" : "ground"), meshId);
           }
         }
         if (range && i + 3 >= range[0] + range[1]) rangeIndex++;
@@ -261,14 +264,14 @@ export class TrackCollision {
     }
   }
 
-  private addFace(triangle: Triangle, kind: "auto" | "wall" | "ground", xzTolerance = 1e-7, overlay = false) {
+  private addFace(triangle: Triangle, kind: "auto" | "wall" | "ground", meshId: number, xzTolerance = 1e-7, overlay = false) {
     const { a, b, c } = triangle;
     const normal = triangle.getNormal(new Vector3());
     const isGround = Math.abs(normal.y) >= FLOOR_NORMAL_Y;
     const lengthSq = normal.lengthSq();
     if (!Number.isFinite(lengthSq) || lengthSq < 0.5 || (kind !== "auto" && (kind === "ground") !== isGround)) return false;
     const face: Face = {
-      triangle, normal, xzTolerance, overlay, lastQuery: 0, rampSurface: null,
+      triangle, normal, xzTolerance, overlay, meshId, lastQuery: 0, rampSurface: null,
       minY: Math.min(a.y, b.y, c.y),
       maxY: Math.max(a.y, b.y, c.y),
     };
@@ -318,6 +321,9 @@ export class TrackCollision {
                     (samePoint(p, v) && samePoint(q, u))) {
                   if (g[(j + 2) % 3].y >= p.y - RAMP_EDGE_EPSILON) continue;
                   wall.rampSurface = ground;
+                  let planes = this.takeoffPlanes.get(ground.meshId);
+                  if (!planes) this.takeoffPlanes.set(ground.meshId, planes = []);
+                  if (!planes.includes(ground)) planes.push(ground);
                   break;
                 }
               }
@@ -352,17 +358,23 @@ export class TrackCollision {
     let rampNormalY = 0;
     const overlayCeiling = this.hasOverlay && Number.isFinite(ceiling) ? Math.min(ceiling, y + 0.65) : -Infinity;
     const seamCeiling = Number.isFinite(ceiling) ? Math.min(ceiling, y + RAMP_SEAM_TOLERANCE) : -Infinity;
+    const takeoffCeiling = Number.isFinite(ceiling) ? Math.min(ceiling, y + TAKEOFF_SEAM_TOLERANCE) : -Infinity;
     for (const face of cell.ground) {
       const { triangle: { a, b, c }, normal, minY, maxY } = face;
       const isFlat = Math.abs(normal.y) >= FLAT_NORMAL_Y;
-      const topLimit = Math.min(Math.max(y + nearest, face.overlay ? overlayCeiling : seamCeiling), ceiling);
+      const topLimit = Math.min(Math.max(y + nearest, face.overlay ? overlayCeiling : takeoffCeiling), ceiling);
       if (minY > topLimit || maxY < y - nearest) continue;
       if (!containsXZ(a, b, c, x, z, face.xzTolerance)) continue;
       const surfaceY = planeHeight(a, normal, x, z);
       if (surfaceY > ceiling) continue;
       const delta = Math.abs(surfaceY - y);
       const isOverlayHit = face.overlay && surfaceY >= y - 0.02 && surfaceY <= overlayCeiling;
-      const isRampHit = !isFlat && normal.y >= FLOOR_NORMAL_Y && surfaceY >= y - 0.02 && surfaceY <= seamCeiling;
+      const onTakeoffPlane = surfaceY > seamCeiling && surfaceY <= takeoffCeiling &&
+        this.takeoffPlanes.get(face.meshId)?.some(takeoff =>
+          takeoff.normal.distanceToSquared(normal) <= RAMP_EDGE_EPSILON_SQ &&
+          Math.abs(surfaceY - planeHeight(takeoff.triangle.a, takeoff.normal, x, z)) <= RAMP_EDGE_EPSILON);
+      const isRampHit = !isFlat && normal.y >= FLOOR_NORMAL_Y && surfaceY >= y - 0.02 &&
+        (surfaceY <= seamCeiling || onTakeoffPlane);
       if (delta >= nearest && !isOverlayHit && !isRampHit) continue;
       if (this.resetAt(cell, face, x, z)) continue;
       if (isOverlayHit && (overlay === null || surfaceY > overlay)) {
