@@ -46,3 +46,27 @@ Web 复用当前支撑探针。按固定四轮顺序，在首个有效轮的 XZ 
 ```sh
 python3 scripts/gf3044/export_direction_jumps.py --data <GF3044-unpacked-Data>
 ```
+
+## 赛道机制 WASM
+
+正常练习房同时打开 `?gf3044DirectionJump=1&gf3044WasmTrackMechanics=1`。
+省略 WASM 开关、设置 `gf3044WasmPhysics=0`、模块缺包或缺少 DJ 导出时，
+由原 TypeScript 赋值和扣减冷却。普通入口仍默认关闭 DJ。
+
+分支从 `96d763c2` 起步，复用 `7c664062` 的赛道机制 C、构建、布局、共享注册和
+浏览器安装入口。`gf3044TrackMechanicsStep` 的原 76 字节状态保持兼容。
+
+| 同一实例的导出 | 调用顺序和数据 |
+|---|---|
+| `gf3044DirectionJumpCooldown` | 有剩余冷却且接地时，先按 2 ms 子步扣减。两个 f32 参数、一个 f32 返回值、无内存读写 |
+| `gf3044DirectionJumpAssign` | 冷却归零且首个支撑命中 DJ 时，传入三个原生 f32 和倍率标志。将 Web X/Y/Z 和 `0.3f` 写到偏移 76–91，从同一块内存读回 |
+
+TS 持有车辆接触、冷却持久值、支撑和积分。赋值直接写回车辆 X/Z 速度和悬架
+垂直速度，随后走现有积分。计数按车辆记录实际完成的 WASM 与 TS 调用，复位
+保留累计值，新开比赛重建计数。读取 `vehicle.directionJumpExecution` 返回
+冻结副本。无来源面时不会安装该计算路径。
+
+```sh
+node wasm-src/build-track-mechanics.mjs
+npx playwright test tests/gf3044-direction-jump.spec.ts --reporter=line
+```

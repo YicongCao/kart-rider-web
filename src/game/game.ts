@@ -86,12 +86,15 @@ import type { HudEra } from "../ui/hud-era";
  * `=0` is the kill switch and wins over every per-subsystem flag. The
  * physics-only and legacy per-kernel A/B flags remain supported.
  */
-const GF3044_WASM_FLAGS = resolveGf3044WasmFlags(
-  typeof window !== "undefined" ? window.location.search : "",
-);
+const gf3044Query = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "");
+const GF3044_WASM_FLAGS = resolveGf3044WasmFlags(gf3044Query);
 const GF3044_WASM_KERNEL_QUERY = GF3044_WASM_FLAGS.lateralKernel;
 const GF3044_WASM_DRIVETRAIN_QUERY = GF3044_WASM_FLAGS.drivetrain;
 const GF3044_WASM_GAUGE_QUERY = GF3044_WASM_FLAGS.gauge;
+const GF3044_WASM_TRACK_MECHANICS_QUERY =
+  gf3044Query.get("gf3044WasmTrackMechanics") === "1" &&
+  gf3044Query.get("gf3044WasmPhysics") !== "0" &&
+  !(GF3044_WASM_FLAGS.source === "gf3044Wasm" && !GF3044_WASM_FLAGS.physics);
 
 const GRID_INTRO_SECONDS = 3.6;
 const START_SIGNAL_SECONDS = 1.3;
@@ -623,6 +626,12 @@ export class Game {
       this.currentTrack = track;
       this.currentKart = kart;
       await this.hud.prepareEra(hudEra);
+      if (GF3044_WASM_TRACK_MECHANICS_QUERY && this.world.directionJumpAt) {
+        await import("./gf3044-wasm-browser")
+          .then((loader) => loader.installSharedGf3044TrackMechanics())
+          .catch(() => {});
+      }
+      if (generation !== this.raceGeneration) return;
       this.resetRaceState(track, channel);
       this.world.update(0);
       this.world.render();
@@ -814,6 +823,7 @@ export class Game {
       route: localSampler,
       sweepGround: collision.sweepGround.bind(collision),
       directionJumpAt: this.world.directionJumpAt,
+      useWasmDirectionJump: GF3044_WASM_TRACK_MECHANICS_QUERY,
       wallContactAt: collision.queryWall.bind(collision),
       groundHeightAt: (x, z, _progress, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
       surfaceAt,

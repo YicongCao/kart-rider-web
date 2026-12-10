@@ -8,6 +8,7 @@
 import gf3044WasmUrl from "../../experiments/gf3044-core/gf3044-core.wasm?url";
 import gf3044DrivetrainWasmUrl from "../../experiments/gf3044-drivetrain/gf3044-drivetrain.wasm?url";
 import gf3044CameraWasmUrl from "../../experiments/gf3044-camera/gf3044-camera.wasm?url";
+import gf3044MechanicsWasmUrl from "../../experiments/gf3044-track-mechanics/gf3044-track-mechanics.wasm?url&no-inline";
 import {
   setSharedGf3044Kernel,
   type Gf3044WasmModule,
@@ -20,6 +21,7 @@ import {
   setSharedGf3044Camera,
   type Gf3044WasmCameraModule,
 } from "./gf3044-wasm-camera";
+import { bindGf3044TrackMechanics, setSharedGf3044TrackMechanics } from "./gf3044-wasm-track-mechanics";
 
 let pending: Promise<void> | null = null;
 
@@ -119,4 +121,23 @@ export function installSharedGf3044Camera(): Promise<void> {
     });
   }
   return pendingCamera;
+}
+
+let pendingMechanics: Promise<void> | null = null;
+
+export function installSharedGf3044TrackMechanics(): Promise<void> {
+  if (!pendingMechanics) {
+    pendingMechanics = (async () => {
+      const response = await fetch(gf3044MechanicsWasmUrl);
+      if (!response.ok) {
+        throw new Error(`gf3044 track mechanics fetch failed: ${response.status} ${response.statusText}`);
+      }
+      const { instance } = await WebAssembly.instantiate(await response.arrayBuffer());
+      setSharedGf3044TrackMechanics(bindGf3044TrackMechanics(instance.exports));
+    })();
+    pendingMechanics.catch(() => {
+      pendingMechanics = null;
+    });
+  }
+  return pendingMechanics;
 }
