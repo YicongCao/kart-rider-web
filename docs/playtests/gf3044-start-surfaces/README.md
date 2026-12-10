@@ -99,3 +99,13 @@ Nemo 的 `s≈931` 早段阻点是间歇的：两次长跑都在约 35.7–35.9 
   的短跑样本。
 - `release.json`：开发首测、父/候选 dist 指纹和端口记录；
   `nemo_I03-source.json`、`moonhill_I02-source.json`：原包节点与索引证据。
+
+| 文件 | SHA-256 |
+| --- | --- |
+| `independent-4593386e-20261211/nemo_I03.json` | `4709c26bbe5a0490f6e91ade24980583874d3355fa2453fbbbdb40df54514ce3` |
+| `independent-4593386e-20261211/moonhill_I02.json` | `309526078cb8f199da3f158b50d0c49dd7554f9dfa1a4990d20f974f9f16a25e` |
+| `independent-4593386e-20261211/summary.json` | `83abcc40e9a48f217a52f80e2f2d5d4221c041412fb02395c5cf905a82f17ff3` |
+| `independent-4593386e-start-nemo-20261211/nemo_I03.json` | `2eecf3866f02123ec1ccf2e373685a36a345a77ee89c1e5c7a9e467a1bf2b1e1` |
+| `independent-4593386e-start-nemo-20261211/nemo_I03-44.png` | `9a7b34d7cfcee299ac30786e0f3dd73aa987962d54259c65f8ba624c940ac0ec` |
+| `independent-4593386e-nemo-repeat-20261211/nemo_I03.json` | `feec2276f78fc85171589244d31e0669c1b5235c84481b9076dc54106122354c` |
+| `independent-4593386e-nemo-blocker-20261211/nemo_I03.json` | `90a016961e63903f9f0a8e067a6b649d9bcf3999c7447b2227012a0fb2f6f461` |
