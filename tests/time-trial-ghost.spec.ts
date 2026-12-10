@@ -293,6 +293,99 @@ async function waitForRoom(page: Page) {
   await page.locator('[data-screen="room"]').waitFor({ state: "visible", timeout: 30_000 });
 }
 
+async function standingsHud(page: Page) {
+  return page.evaluate(() => {
+    const place = document.querySelector<HTMLElement>(".race-place");
+    const driverBadge = document.querySelector<HTMLElement>(".race-driver i");
+    const totalBadge = place?.querySelector<HTMLElement>("i") ?? null;
+    const style = (element: HTMLElement | null, pseudo?: string) =>
+      element ? getComputedStyle(element, pseudo) : null;
+    const placeBefore = style(place, "::before");
+    const driverBefore = style(driverBadge, "::before");
+    const total = style(totalBadge);
+    return {
+      position: Number(place?.dataset.standingPosition ?? NaN),
+      total: Number(place?.dataset.standingTotal ?? NaN),
+      aria: place?.getAttribute("aria-label") ?? "",
+      bigPositionX: placeBefore?.backgroundPositionX ?? "",
+      smallPositionX: driverBefore?.backgroundPositionX ?? "",
+      totalPositionX: total?.backgroundPositionX ?? "",
+    };
+  });
+}
+
+async function expectStandingsHud(
+  page: Page,
+  testInfo: { attach: (name: string, options: { body: Buffer; contentType: string }) => Promise<void> },
+  position: number,
+  shot: string,
+) {
+  await expect(page.locator(".race-place"))
+    .toHaveAttribute("data-standing-position", String(position));
+  await expect(page.locator(".race-place")).toHaveAttribute("data-standing-total", "2");
+  await expect(page.locator(".race-place"))
+    .toHaveAttribute("aria-label", `第 ${position} 名，共 2 位车手`);
+  const hud = await standingsHud(page);
+  expect(hud.position).toBe(position);
+  expect(hud.total).toBe(2);
+  expect(hud.bigPositionX).not.toBe("");
+  expect(hud.smallPositionX).not.toBe("");
+  expect(hud.totalPositionX).not.toBe("");
+  await saveShot(page, testInfo, shot);
+  return hud;
+}
+
+async function runStandingsSequence(
+  page: Page,
+  testInfo: { attach: (name: string, options: { body: Buffer; contentType: string }) => Promise<void> },
+  era: "early" | "late",
+) {
+  const shots = era === "early"
+    ? ["05-early-1of2", "06-early-2of2", "07-early-1of2-again"]
+    : ["08-late-1of2", "09-late-2of2", "10-late-1of2-again"];
+  await installGhost(page, syntheticGhost("village_R03", { totalMs: 60_000, laps: 1 }));
+  await openRoom(page);
+  if (era === "late") {
+    await page.locator('[data-room-hud-era="late"]').click();
+    await expect(page.locator('[data-room-hud-era="late"]')).toHaveAttribute("aria-pressed", "true");
+  }
+  await chooseTrack(page, "village_R03");
+  await startRace(page);
+  await expect(page.locator(".race-place")).toHaveAttribute("data-standing-total", "2");
+  await waitForPhase(page, "racing");
+
+  await positionOnLap(page, 0.3, 10);
+  await expect.poll(async () => (await snapshot(page)).standingPosition).toBe(1);
+  const first = await expectStandingsHud(page, testInfo, 1, shots[0]);
+
+  await setRaceTime(page, 30);
+  await expect.poll(async () => (await snapshot(page)).standingPosition).toBe(2);
+  const second = await expectStandingsHud(page, testInfo, 2, shots[1]);
+  expect(second.bigPositionX).not.toBe(first.bigPositionX);
+  expect(second.smallPositionX).not.toBe(first.smallPositionX);
+  const firstBigX = Number.parseFloat(first.bigPositionX);
+  const firstSmallX = Number.parseFloat(first.smallPositionX);
+  expect(firstBigX).toBeLessThan(0);
+  expect(firstSmallX).toBeLessThan(0);
+  expect(Number.parseFloat(second.bigPositionX)).toBeCloseTo(firstBigX * 2, 1);
+  expect(Number.parseFloat(second.smallPositionX)).toBeCloseTo(firstSmallX * 2, 1);
+
+  await positionOnLap(page, 0.7, 30);
+  await expect.poll(async () => (await snapshot(page)).standingPosition).toBe(1);
+  const third = await expectStandingsHud(page, testInfo, 1, shots[2]);
+  expect(third.bigPositionX).toBe(first.bigPositionX);
+  expect(third.smallPositionX).toBe(first.smallPositionX);
+
+  // The total-count badge is independent of the player's live position.
+  expect(second.totalPositionX).toBe(first.totalPositionX);
+  expect(third.totalPositionX).toBe(first.totalPositionX);
+
+  await page.keyboard.press("Escape");
+  await waitForPhase(page, "paused");
+  await page.locator('[data-modal-action="quit"]').click();
+  await expect(page.locator('[data-screen="room"]')).toBeVisible();
+}
+
 test("GhostStore writes per-track entries, sees newer same-origin runs, and keeps old ghosts when a save cannot fit", () => {
   const storage = new MemoryStorage();
   const pageA = new GhostStore(storage);
@@ -664,6 +757,30 @@ test("a reverse start crossing stays second, the forward re-cross adds no lap, a
     });
   } finally {
     await second.close();
+  }
+});
+
+test("early HUD updates the big badge and the driver-slot rank through 1/2, 2/2, and back to 1/2", async ({ browser }, testInfo) => {
+  test.setTimeout(180_000);
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: "reduce" });
+  page.setDefaultTimeout(20_000);
+  try {
+    await runStandingsSequence(page, testInfo, "early");
+    expect(await page.locator(".race-hud").getAttribute("data-hud-era")).toBeNull();
+  } finally {
+    await page.close();
+  }
+});
+
+test("late HUD updates the big badge and the driver-slot rank through 1/2, 2/2, and back to 1/2", async ({ browser }, testInfo) => {
+  test.setTimeout(180_000);
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: "reduce" });
+  page.setDefaultTimeout(20_000);
+  try {
+    await runStandingsSequence(page, testInfo, "late");
+    await expect(page.locator(".race-hud")).toHaveAttribute("data-hud-era", "late");
+  } finally {
+    await page.close();
   }
 });
 

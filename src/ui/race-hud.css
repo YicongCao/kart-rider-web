@@ -131,7 +131,7 @@
   background: url("/assets/ui/gf3044/hud/rank_slot_frame.png") center / 100% 100%,
               #c51b09;
 }
-.race-driver i::before { display: block; content: ""; margin: 3em auto; width: 13em; height: 17em; background: url("/assets/ui/gf3044/hud/digit_rank_basic.png") -13em 0 / 143em 17em; }
+.race-driver i::before { display: block; content: ""; margin: 3em auto; width: 13em; height: 17em; background: url("/assets/ui/gf3044/hud/digit_rank_basic.png") calc(var(--standings-position, 1) * -13em) 0 / 143em 17em; }
 .race-driver > span {
   margin-left: 4.1em;
   color: #fff;
@@ -823,7 +823,7 @@
 }
 .race-hud[data-hud-era="late"] .race-driver i::before {
   position: absolute; left: -27em; top: 4em; margin: 0; width: 22em; height: 22em;
-  background: url("/assets/ui/gf3044/hud-late/digit_rank_basic.png") -22em 0 / 242em 22em;
+  background: url("/assets/ui/gf3044/hud-late/digit_rank_basic.png") calc(var(--standings-position, 1) * -22em) 0 / 242em 22em;
 }
 .race-hud[data-hud-era="late"] .race-driver > span { margin-left: 1em; }
 .race-hud[data-hud-era="late"] .race-score {
