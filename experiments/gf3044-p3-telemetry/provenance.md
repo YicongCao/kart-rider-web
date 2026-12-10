@@ -51,6 +51,30 @@
 `speed` 对 `|vel|` 最大误差 3.5e-6；位置积分平均误差 0.00144 m，
 最大 0.056 m（碰撞瞬间）。
 
+## 城镇高速角 11 提前起漂 trace（已入库）
+
+| 项 | 值 |
+|---|---|
+| 场景 | 城镇 高速公路，计时赛/个人赛，标准速度 S7 |
+| 车辆 | 光明骑士 迅（P3563 `Set_Kart 1636`；无 cotton6） |
+| 驱动 | `capture_p3563.py --drive village_R01_ai1.path.json`：官方 `village_R01_1.kap` 赛车线，34 m/s 巡航；s>=3350 全油门下坡，route s>=3546 时按 Web `downhill-early` 时序 Right+Shift |
+| 采集时间 | 2026-12-10 15:15:42–15:17:30（Asia/Shanghai） |
+| 原始文件 | `C:\Users\iDiot\gf3044-p3\corner11_run3.jsonl`，12,138,480 B |
+| 原始 SHA-256 | `1a55d1140f47ceb8bf5e0ae469e92832005969ce47511ba8115f562a53b8525c` |
+| 入库文件 | `capture/corner11.jsonl.gz`，1,528,105 B，SHA-256 `ebe2cd59…64b2e2` |
+| 驱动日志 | `capture/corner11.drive.jsonl.gz`，SHA-256 `53905abb…fe54e2` |
+| 摘要/窗口 | `capture/corner11.summary.json`、`capture/corner11.window.jsonl`（20 Hz 切片） |
+| 起漂点 | route s=3549.28，离中线 +0.09 m，速度 65.445 m/s = 235.6 km/h，侧滑 −8.5° |
+| 首碰 | 起漂后 +0.439 s，route s=3565.44，外侧 13.98 m，世界速度 59.34 m/s，纵/横速度 26.98/−52.85 m/s，地面侧滑 −63.0°，yaw_rate −3.89 rad/s，速度单帧损失 30.30 m/s |
+| 碰后 | 反弹回 route s≈3533.8，15.2 m/s；未无限坠落 |
+
+与 Web `web-downhill-early` 对照（`work/playtests/BV1aXfJBREz6/...`）：
+Web 起漂 route s=3546.0、66.1 m/s；首碰 s=3563.8、外侧 13.5 m、
+纵/横速度 37.3/46.9 m/s、hits=1。P3563 首碰比 Web 晚 1.6 m（0.04%）、
+横向偏移大 0.48 m、时间晚 0.44 s vs 0.48 s（同量级）。**P3563 原版同样碰墙**，
+因此“Web 在角 11 碰墙”本身与 P3563 代理一致；GF3044 是否不同仍需 GF3044
+运行时才能判定。
+
 ## 采集接口
 
 - `hook_p3563.js`：hook VA `0xB53F80`（横向力/trigger/surface 核）与

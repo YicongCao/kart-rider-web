@@ -1,0 +1,117 @@
+{
+  "schema": "gf3044-p3a-trace-summary/v1",
+  "build": "P3563",
+  "trace": {
+    "path": "capture/corner11.jsonl.gz",
+    "rows": 2130,
+    "duration_s": 107.945
+  },
+  "markers": [
+    {
+      "marker": "phase descent",
+      "ms": 1796887084080
+    },
+    {
+      "marker": "phase drift turnin route_s=3547.6 s_ai=3501.5",
+      "ms": 1796887086952
+    },
+    {
+      "marker": "phase recover",
+      "ms": 1796887088639
+    },
+    {
+      "marker": "driver done s=3489.3",
+      "ms": 1796887090608
+    }
+  ],
+  "turnin": {
+    "t": 0.0,
+    "route_s": 3549.28,
+    "offset": 0.09,
+    "speed": 65.445,
+    "fwd_h": [
+      -0.9813,
+      0.1924
+    ],
+    "v_fwd_h": 64.728,
+    "v_lat_h": -9.656,
+    "slip_h_deg": -8.5,
+    "heading_deg": 168.9,
+    "yaw_rate": -0.722,
+    "surface": 0,
+    "pos": [
+      117.43,
+      338.53,
+      26.85
+    ]
+  },
+  "first_decel": {
+    "before": {
+      "t": 0.439,
+      "route_s": 3565.44,
+      "offset": -13.98,
+      "speed": 59.336,
+      "fwd_h": [
+        -0.3234,
+        0.9463
+      ],
+      "v_fwd_h": 26.975,
+      "v_lat_h": -52.849,
+      "slip_h_deg": -63.0,
+      "heading_deg": 108.9,
+      "yaw_rate": -3.89,
+      "surface": 0,
+      "pos": [
+        89.53,
+        340.69,
+        26.81
+      ]
+    },
+    "after": {
+      "t": 0.468,
+      "route_s": 3565.47,
+      "offset": -13.77,
+      "speed": 29.036,
+      "fwd_h": [
+        -0.2977,
+        0.9547
+      ],
+      "v_fwd_h": -3.691,
+      "v_lat_h": 28.8,
+      "slip_h_deg": 97.3,
+      "heading_deg": 107.3,
+      "yaw_rate": -3.779,
+      "surface": 0,
+      "pos": [
+        89.73,
+        340.72,
+        26.81
+      ]
+    },
+    "delta_speed": 30.299
+  },
+  "max_offset": {
+    "t": 0.439,
+    "route_s": 3565.44,
+    "offset": -13.98,
+    "speed": 59.336,
+    "fwd_h": [
+      -0.3234,
+      0.9463
+    ],
+    "v_fwd_h": 26.975,
+    "v_lat_h": -52.849,
+    "slip_h_deg": -63.0,
+    "heading_deg": 108.9,
+    "yaw_rate": -3.89,
+    "surface": 0,
+    "pos": [
+      89.53,
+      340.69,
+      26.81
+    ]
+  },
+  "surface_counts": {
+    "0": 2130
+  }
+}

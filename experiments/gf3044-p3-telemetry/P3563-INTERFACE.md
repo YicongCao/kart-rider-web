@@ -54,6 +54,16 @@
 按 `this+offset` 解析；直接读 f32 会得到句柄/denormal。漂移 trace 用
 `trigger_timer`、`linger` 和力输出反推有效值，或另行调用 getter。
 
+补充（corner11_v3 实测）：
+
+- P3563 `+0x144` 是 **km/h 速度**：世界速度 235.6 km/h 时读数 239.99，
+  226.31 / 182.64 分别对应深漂/首碰。不能当 GF3044 start-boost 阈值。
+- P3563 `surface_rows` 的 mode 顺序与 GF3044 静态表相反：P3563
+  mode0 首项 120、mode1 首项 340；GF3044 mode0 首项 340、mode1 首项 180。
+  **禁止按 mode 序号直接拷贝。**
+- P3563 `+0x80c` 是 denormal、`+0x818` 是指针/句柄形态，均不能当 GF3044
+  限速双表；`+0x640` 在直线与角 11 两组中恒 0。
+
 ## 3. 快照与 markers
 
 - 快照：每 `--snap-every` 次 `0xB53F80` 调用（默认 50 = 100 ms）记录
