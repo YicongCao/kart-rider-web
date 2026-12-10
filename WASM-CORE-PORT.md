@@ -194,8 +194,22 @@ trace 对照，禁止只靠猜几何或手工加一块隐形地面。
 - 已核对：`RoadObj01` record 19 的源帧在 x/z 基本不变时从 y=31.59 跳到 13.288；不是
   普通高差。`track.1s` 没有该段 `ToMovableObject`，现有路线导出把它当连续前向段。
   该位置中心/桥下 pick 为空，附近只有 y≈27.12 的非 road 透明面。
-- 阻塞：需要 P3-A 原版在该段逐帧位置/接地/pick/事件 trace，确认是升降平台、传送段、
-  垂直回环还是导出应断开的 warp；在没有该证据前不加隐形地面、不改全局路线。
+- P3-A P3563 行为样本（`feat/gf3044-p3-telemetry@ffbea732`，代理，不是 GF3044
+  bit-exact oracle）：3/3 次在 t=53.847/63.347/72.846 s 从上层 route s=1495.56、
+  h≈33.0 m、28.7–32.2 m/s 失去上层支撑；约 0.6 s 后在下层 route s≈648.3、h≈27.0 m、
+  38.6–40.7 m/s 出现；再约 1.1 s 定点复位到 `[283.658, 774.259, 17.124]`
+  （对应 Web route s≈1283.31，Web z 符号相反），速度归零。t=26.188/26.813 s 的
+  route s 跳变发生在 h=13.29 m 的同一地面，是 route 投影自交，不是复位。
+- Web 对照：路线中心 s=1495.56 的 `F_road00`（node 38/mesh 37）面高≈31.59 m；
+  `fence11`（node 37/mesh 36）在 z≈−565、y≈30.4–32.8 m，`queryWall(285.32,
+  31.37, −566)` 深 0.493 m，所以中心线会撞 fence，不是无限坠落。按 P3563 的偏线
+  （x=272.643、y=33.035、z=−564.271、28.7 m/s）复算，Web 能越过 fence 顶，0 碰撞
+  下落并接到 y≈13.29 m 的下层路面，落地碰撞 1 次；1.5 s 内没有无限坠落。
+- 阻塞：`route.json` 只有 `points/length/halfWidth`，没有 checkpoint/warp；Web 的
+  `automaticRecoveryIndex` 只按最近 50 m 支撑面复位，不能复现 P3563 的 s≈1283.31
+  定点复位。需要 GF3044 同段 pick/contact/垂直速度/复位 trace，确认 `fence11` 是否
+  应为实体、上层是否应允许越过，并导出 checkpoint/respawn 字段后才接入定点复位。
+  在此之前不删 fence、不加隐形地面、不改全局悬挂或路线。
 
 ### 4.3 拱桥（垫高与桥下通行）
 
@@ -271,6 +285,7 @@ trace 对照，禁止只靠猜几何或手工加一块隐形地面。
 | 2026-12-10 | COL-014 QA 首个复现点 | 测试部 main：z≈−265.47 失地→复位 z≈−213 循环；本分支 cotton1 25.9 / cotton6 34.4 真实循环过桥、0 碰撞；4/4 Playwright | `feat/gf3044-wasm-collision-mechanics` | 完成（单点；整圈未验） |
 | 2026-12-10 | 无 mechanics sidecar 起跑 | Vite SPA 回退返回 index.html 被误当 JSON；改为仅解析 JSON content-type，真实入口 I02/R14 均可起跑 | `af232b7f` | 完成 |
 | 2026-12-10 | 城镇钟楼阻塞 | s1500.36–1512.36 源帧垂直跳变、无 ToMovableObject；需 P3-A trace | `feat/gf3044-wasm-collision-mechanics` | 阻塞 |
+| 2026-12-10 | COL-C07 钟楼 P3563 行为样本 | 3/3 上层 s=1495.56 失支撑→下层 s≈648.3→固定复位 s≈1283.31；26.188/26.813 为路线自交；Web 中心撞 fence、偏线可落层 | `ffbea732` / 本分支 | 诊断完成（缺 GF3044 trace/checkpoint） |
 
 ## 8. 风险与对策
 
