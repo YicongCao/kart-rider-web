@@ -63,6 +63,11 @@ import {
   type Gf3044DrivetrainModule,
   type Gf3044DrivetrainResult,
 } from "./gf3044-wasm-drivetrain";
+import {
+  getSharedGf3044Collision,
+  stepGf3044Collision,
+  type Gf3044CollisionModule,
+} from "./gf3044-wasm-collision";
 
 export const FIXED_STEP_SECONDS = 0.002;
 /** Planar speed below which post-finish coasting comes to a full park (m/s). */
@@ -221,6 +226,15 @@ export interface VehicleTuning {
    * is bit-for-bit identical to the previous releases.
    */
   gf3044WasmDrivetrain?: boolean;
+  /**
+   * Runtime experiment switch (default off): replace the TS wall velocity
+   * impulse with the GF3044 `0xA3C250` WASM response kernel. The collision
+   * mesh/wall query and the collision event bookkeeping stay in TS; the
+   * kernel supplies the native velocity reflection, wall count/cooldown,
+   * gauge scaling and low-speed `+0xd4` assist. When off, behaviour is
+   * bit-for-bit identical to the previous releases.
+   */
+  gf3044WasmCollision?: boolean;
   /** Chassis half extents used for support, independent of the wall proxy. */
   supportDimensions?: SupportDimensions;
   driftEscapeForce: number;
@@ -581,6 +595,7 @@ export class KartVehicle {
   private readonly sweepGround: VehicleOptions["sweepGround"];
   private readonly suspension: KartSuspension | null;
   private readonly wallContactAt: NonNullable<VehicleOptions["wallContactAt"]> | null;
+  private gf3044CollisionKernel: Gf3044CollisionModule | null = null;
   private halfWidthSampler: RoadHalfWidthSampler | null;
   private followRouteHeightValue: boolean;
   private routeSample: RouteSample | null;
@@ -970,6 +985,28 @@ export class KartVehicle {
       return null;
     }
     return shared;
+  }
+
+  /**
+   * Resolve the A3C250 collision-response module. Shares the lazy-install
+   * retry throttle with the other GF3044 kernels. A missing module falls
+   * back to the TS response without changing default behaviour.
+   */
+  private gf3044CollisionForSubstep(): Gf3044CollisionModule | null {
+    if (this.configuration.gf3044WasmCollision !== true) return null;
+    const shared = getSharedGf3044Collision();
+    if (!shared) {
+      if (performance.now() - gf3044KernelInstallAttemptAt >
+          GF3044_KERNEL_INSTALL_RETRY_MS) {
+        gf3044KernelInstallAttemptAt = performance.now();
+        void import("./gf3044-wasm-browser")
+          .then((loader) => loader.installSharedGf3044Collision())
+          .catch(() => {});
+      }
+      return null;
+    }
+    this.gf3044CollisionKernel ??= shared;
+    return this.gf3044CollisionKernel;
   }
 
   /**
@@ -1516,7 +1553,14 @@ export class KartVehicle {
       this.updateGaugeInventory();
     }
 
-    this.updateRoute(steerTarget, previousX, previousZ, !finishCoast);
+    this.updateRoute(
+      steerTarget,
+      previousX,
+      previousZ,
+      !finishCoast,
+      throttle,
+      driftHeld,
+    );
     // KartSuspension supplies the ballistic height and speed during flight.
     if (this.suspension && !this.suspension.grounded) {
       this.supportDisplacement = 0;
@@ -1750,6 +1794,8 @@ export class KartVehicle {
     previousX: number,
     previousZ: number,
     recordStats = true,
+    throttle = 0,
+    driftHeld = false,
   ): void {
     if (this.wallContactAt) {
       const { vehicleHalfWidth, vehicleHalfLength, collisionCenterForward } = this.configuration;
@@ -1761,7 +1807,7 @@ export class KartVehicle {
           this.x + offsetX, this.y, this.z + offsetZ, this.yawValue, vehicleHalfWidth, vehicleHalfLength,
         );
         if (!contact || !(contact.depth > 0)) break;
-        this.resolveWallContact(contact, steer, recordStats);
+        this.resolveWallContact(contact, steer, recordStats, throttle, driftHeld);
       }
     }
 
@@ -1827,7 +1873,7 @@ export class KartVehicle {
             normalX: -side * sample.rightX,
             normalZ: -side * sample.rightZ,
             depth,
-          }, steer, recordStats);
+          }, steer, recordStats, throttle, driftHeld);
           this.lateralOffsetValue = side * limit;
         }
       }
@@ -1846,6 +1892,8 @@ export class KartVehicle {
     { normalX, normalZ, depth }: TrackWallContact,
     steer: number,
     recordStats = true,
+    throttle = 0,
+    driftHeld = false,
   ): void {
     this.x += normalX * depth;
     this.z += normalZ * depth;
@@ -1872,6 +1920,58 @@ export class KartVehicle {
         this.driftState.entryWasForward = false;
       }
     }
+
+    const wasmCollision = this.gf3044CollisionForSubstep();
+    if (wasmCollision) {
+      /*
+       * Native +0xc0 is the velocity vector (A34B40 adds +0xb10 into it).
+       * The track mesh only supplies horizontal normals, so the adapter
+       * requests the native deep branch explicitly; the TS wall query keeps
+       * owning detection and the positional depth push above.
+       */
+      const axes = bodyAxes(this.orientation);
+      const planar = Math.hypot(this.velocityX, this.velocityZ);
+      const travel = planar > 1e-9
+        ? { x: this.velocityX / planar, y: 0, z: this.velocityZ / planar }
+        : axes.forward;
+      const response = stepGf3044Collision(wasmCollision, {
+        velocity: { x: this.velocityX, y: 0, z: this.velocityZ },
+        normal: { x: normalX, y: 0, z: normalZ },
+        travel,
+        right: axes.right,
+        forward: axes.forward,
+        velCc: 0,
+        velD0: 0,
+        dt: FIXED_STEP_SECONDS,
+        throttle,
+        steer,
+        steerInvert: false,
+        assistEligible: this.configuration.gf3044RoadForces === true,
+        driftInput: driftHeld,
+        yawSteer: 0,
+        gaugeGate: false,
+        gaugeScale: 1,
+        gauge: 0,
+        gaugeBalance: 0,
+        wallContact: false,
+        gaugeActive: false,
+        miniboostLatch: false,
+        outEnabled: recordStats,
+        suppressEvent: false,
+        forcedDeep: true,
+        timeMs: this.elapsedSeconds * 1000,
+        eventCooldownMs: -1,
+        wallCount: 0,
+      });
+      if (response.collision) {
+        this.velocityX = response.velocity.x;
+        this.velocityZ = response.velocity.z;
+        this.syncBodyVelocity();
+        this.applyWallSteering(normalForward, normalRight, closingSpeed, steer);
+        return;
+      }
+    }
+
     // A resting contact removes only the inward speed. A real impact rebounds;
     // the component along the face is preserved in either case.
     const restitution = closingSpeed > 1 ? this.configuration.wallRestitution : 0;
@@ -1880,6 +1980,15 @@ export class KartVehicle {
     this.velocityZ += impulse * normalZ;
     this.syncBodyVelocity();
 
+    this.applyWallSteering(normalForward, normalRight, closingSpeed, steer);
+  }
+
+  private applyWallSteering(
+    normalForward: number,
+    normalRight: number,
+    closingSpeed: number,
+    steer: number,
+  ): void {
     if (normalForward < 0) {
       // With the nose pinned the tires have little steering authority. Allow
       // steering to pick a side head-on; an oblique nose hit turns along the face.

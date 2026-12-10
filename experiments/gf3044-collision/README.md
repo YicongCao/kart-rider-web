@@ -83,3 +83,31 @@ pick: 56 states (48 hits), 0 mismatches
 The oracle stubs only the scene pick, event/audio calls, the deep-wall notify
 call and the vtable time source. The response arithmetic and component
 getters/setters execute from the original image.
+
+## TypeScript integration (default off)
+
+`?gf3044WasmCollision=1` installs `src/game/gf3044-wasm-collision.ts` through
+the Vite browser loader. The track mesh still supplies detection
+(`TrackCollision.queryWall`) and the positional depth push; the kernel
+replaces the velocity response and keeps the existing collision
+count/impact event bookkeeping. With the flag absent or the module not yet
+loaded, `KartVehicle` runs the previous TS path bit-for-bit.
+
+Real-wall A/B (`factory_R02`, probe 001 container, 12 m/s, one 2 ms step):
+
+```text
+contact         x 171.725850  z -347.829999  depth 0.459670
+TS response     speed -6.021720  speed loss 5.978280
+WASM response   speed -8.430408  speed loss 3.569592
+slide direction error 0.000091 deg
+collisionCount  1 / 1 (event dispatch preserved)
+```
+
+The native response uses restitution
+`0.7 * |dot(forward, normal)|`, so a head-on hit leaves more rebound than the
+previous TS `wallRestitution: 0.5`. `+0xcc/+0xd0`, the wall-count/cooldown
+telemetry and the low-speed `+0xd4` assist are returned by the kernel but are
+not yet consumed by the game loop; they remain A/B diagnostics.
+
+`tests/gf3044-wasm-collision.spec.ts` covers the ABI build, the native
+oracles, the frame mapping and the off/on vehicle contract (6 tests).

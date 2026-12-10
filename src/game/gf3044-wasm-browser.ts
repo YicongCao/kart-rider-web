@@ -7,6 +7,7 @@
  */
 import gf3044WasmUrl from "../../experiments/gf3044-core/gf3044-core.wasm?url";
 import gf3044DrivetrainWasmUrl from "../../experiments/gf3044-drivetrain/gf3044-drivetrain.wasm?url";
+import gf3044CollisionWasmUrl from "../../experiments/gf3044-collision/gf3044-collision.wasm?url";
 import {
   setSharedGf3044Kernel,
   type Gf3044WasmModule,
@@ -15,6 +16,10 @@ import {
   setSharedGf3044Drivetrain,
   type Gf3044DrivetrainModule,
 } from "./gf3044-wasm-drivetrain";
+import {
+  setSharedGf3044Collision,
+  type Gf3044CollisionModule,
+} from "./gf3044-wasm-collision";
 
 let pending: Promise<void> | null = null;
 
@@ -79,4 +84,36 @@ export function installSharedGf3044Drivetrain(): Promise<void> {
     });
   }
   return pendingDrivetrain;
+}
+
+let pendingCollision: Promise<void> | null = null;
+
+/**
+ * Idempotent install of the shared 0xA3C250 collision-response module.
+ * A failed attempt clears the cached promise so the next call can retry.
+ */
+export function installSharedGf3044Collision(): Promise<void> {
+  if (!pendingCollision) {
+    pendingCollision = (async () => {
+      const response = await fetch(gf3044CollisionWasmUrl);
+      if (!response.ok) {
+        throw new Error(
+          `gf3044 collision fetch failed: ${response.status} ${response.statusText}`,
+        );
+      }
+      const bytes = await response.arrayBuffer();
+      const { instance } = await WebAssembly.instantiate(bytes);
+      const module: Gf3044CollisionModule = {
+        memory: new DataView(
+          (instance.exports.memory as WebAssembly.Memory).buffer,
+        ),
+        run: instance.exports.gf3044A3C250Collision as (ptr: number) => number,
+      };
+      setSharedGf3044Collision(module);
+    })();
+    pendingCollision.catch(() => {
+      pendingCollision = null;
+    });
+  }
+  return pendingCollision;
 }
