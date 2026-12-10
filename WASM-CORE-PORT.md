@@ -263,7 +263,7 @@ Web 已呈现跨圈胎痕、仪表、车灯和提示音。统一内核的共享�
 | 2026-12-10 | PHYS-B04 状态映射 | `flag6B9`、`+0x640`、mode-0 `rec_*` 已接；`+0x614`、`+0x80c/+0x818` 未定；正常入口 133–141 帧全部缺 `surfaceMode`，保持 0 回退 | `feat/gf3044-wasm-integration` | 部分完成 |
 | 2026-12-10 | PHYS-B09 默认 gate | straight 0 km/h；角 11 Node 1.78e-5 km/h、浏览器碰前 0.050–0.141 km/h；surface 0 三组 ≤1.7e-6 km/h，surface 1 回退、surface 2 1.495 km/h；真实 UI 发车横向 mode 0 执行 3235–3251 次、mode 1/2 为 0；无 NaN/新增碰墙 | `feat/gf3044-wasm-integration` | 未通过，默认 off |
 | 2026-12-10 | 城镇钟楼实机复现（COL-C07） | P3563 记录 76.066 s，三次回到同一检查点，见 §4.2 | `ffbea732` | 已采得复位样本，整圈待验 |
-| 2026-12-10 | CORE-A05 首个三核共享状态纵切 | 单实例/单内存（1 memory、3 pages、0 imports）；canonical 588 B；归档向量 66017/66017 逐位一致；连续 400+200 步与独立三核一致；双槽 reset/交错隔离；共享 host 边界 164 B/步（独立三核对照 2128 B/步） | `feat/gf3044-core-shared-state` | 实验完成，CORE-A05 未勾选（生产接线与完整指针翻译表未做） |
+| 2026-12-10 | CORE-A05 首个三核共享状态纵切 | 单实例/单内存（1 memory、3 pages、0 imports）；canonical 588 B；归档向量 66017/66017 逐位一致；连续 400+200 步与独立三核一致；双槽 reset/交错隔离；共享 host 边界 164 B/步（独立三核对照 2128 B/步） | `feat/gf3044-core-shared-state@c226ee8b` | 实验完成，CORE-A05 未勾选（生产接线与完整指针翻译表未做） |
 
 ## 8. 风险与对策
 
