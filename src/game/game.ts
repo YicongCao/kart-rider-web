@@ -13,9 +13,19 @@ const GF3044_WASM_DRIVETRAIN_QUERY =
   typeof window !== "undefined" &&
   new URLSearchParams(window.location.search).get("gf3044WasmDrivetrain") ===
     "1";
+/**
+ * Frame-clock switch (off by default): `?gf3044WasmFrameClock=1` routes the
+ * racing frame through the GF3044 0xA34B40 timing kernel (500 ms backlog
+ * clamp, <=2 ms substeps, exact trailing remainder) and input-edge replay.
+ */
+const GF3044_WASM_FRAME_CLOCK_QUERY =
+  typeof window !== "undefined" &&
+  new URLSearchParams(window.location.search).get("gf3044WasmFrameClock") ===
+    "1";
 
 import type {
   CharacterCatalog,
+  KartInput,
   KartCatalogEntry,
   KartTransformState,
   RacePhase,
@@ -32,6 +42,12 @@ import {
 import { loadCharacterModel } from "./character-model";
 import { ChaseCamera, type RouteGradeSample } from "./chase-camera";
 import { InputController, type GameAction } from "./input";
+import {
+  GF3044_FRAME_CLOCK_MAX_STEP_MS,
+  Gf3044FrameClock,
+  getSharedGf3044FrameClock,
+  type FrameReplayResult,
+} from "./gf3044-frame-clock";
 import {
   getSelectableKarts,
   isSelectableKart,
@@ -88,6 +104,38 @@ interface RaceSelection {
   characterId: string;
   channel: SpeedChannelId;
   hudEra: HudEra;
+}
+
+interface FrameClockStats {
+  frames: number;
+  steps: number;
+  fullSteps: number;
+  tailSteps: number;
+  maxStepMs: number;
+  simulatedMs: number;
+  droppedMs: number;
+  lastElapsedMs: number;
+  lastBacklogMs: number;
+  lastSimulatedMs: number;
+  lastFoldedTransitions: number;
+  lastStepsMs: number[];
+}
+
+function createFrameClockStats(): FrameClockStats {
+  return {
+    frames: 0,
+    steps: 0,
+    fullSteps: 0,
+    tailSteps: 0,
+    maxStepMs: 0,
+    simulatedMs: 0,
+    droppedMs: 0,
+    lastElapsedMs: 0,
+    lastBacklogMs: 0,
+    lastSimulatedMs: 0,
+    lastFoldedTransitions: 0,
+    lastStepsMs: [],
+  };
 }
 
 interface DebugSnapshot {
@@ -193,6 +241,11 @@ export class Game {
   private chaseCamera = new ChaseCamera();
   private cameraTarget = new Vector3();
   private finishPlayback: FinishPlayback | null = null;
+  private frameClock: Gf3044FrameClock | null = null;
+  private frameClockActive = false;
+  private frameClockInstallAttemptAt = Number.NEGATIVE_INFINITY;
+  private frameClockLoadFailed = false;
+  private frameClockStats = createFrameClockStats();
   private readonly reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   private debug = false;
 
@@ -300,10 +353,15 @@ export class Game {
 
   private frame = (now: number) => {
     this.animationFrame = requestAnimationFrame(this.frame);
-    const elapsed = this.lastFrame > 0 ? Math.max(0, (now - this.lastFrame) / 1000) : 0;
+    const previousFrame = this.lastFrame;
+    const elapsed = previousFrame > 0 ? Math.max(0, (now - previousFrame) / 1000) : 0;
     const rawDelta = Math.min(0.1, elapsed);
+    const frameStart = previousFrame > 0 ? previousFrame : now;
     this.lastFrame = now;
     if (this.phase !== "racing") this.input.discardTransitions();
+    if (GF3044_WASM_FRAME_CLOCK_QUERY && !this.frameClock) {
+      this.ensureFrameClock();
+    }
 
     if (this.phase === "menu" || this.phase === "loading") {
       this.audio.update(rawDelta, 0, false, false, false);
@@ -312,15 +370,35 @@ export class Game {
 
     if (this.phase === "racing" && this.vehicle) {
       const vehicle = this.vehicle;
-      this.input.advanceFrame(now - rawDelta * 1000, now, FIXED_STEP_SECONDS * 1000, (seconds, keys) => {
-        vehicle.step(seconds, {
+      const drive = (seconds: number, keys: KartInput, exact: boolean) => {
+        const input = {
           throttle: Number(keys.throttle),
           brake: Number(keys.brake),
           steer: -keys.steer, // Positive physics yaw turns left on the chase camera.
           drift: keys.drift,
           boost: keys.boost,
+        };
+        if (exact) vehicle.stepSubstep(seconds, input);
+        else vehicle.step(seconds, input);
+      };
+      const frameClock = GF3044_WASM_FRAME_CLOCK_QUERY && this.frameClockActive
+        ? this.frameClock
+        : null;
+      if (frameClock) {
+        const elapsedMs = elapsed * 1000;
+        const backlogMs = frameClock.push(elapsedMs);
+        const replay = this.input.advanceFrameWithClock(
+          frameStart,
+          now,
+          (maxStepMs) => frameClock.take(maxStepMs),
+          (seconds, keys) => drive(seconds, keys, true),
+        );
+        this.recordFrameClock(elapsedMs, backlogMs, replay);
+      } else {
+        this.input.advanceFrame(now - rawDelta * 1000, now, FIXED_STEP_SECONDS * 1000, (seconds, keys) => {
+          drive(seconds, keys, false);
         });
-      });
+      }
       this.updateRace(vehicle.state, rawDelta);
     } else if (this.phase === "finished") {
       if (!document.hidden) this.updateFinish(elapsed, rawDelta);
@@ -350,6 +428,81 @@ export class Game {
     this.world.update(rawDelta);
     this.world.render(blur);
   };
+
+  /**
+   * Resolve/install the frame-clock kernel. The countdown gives the lazy
+   * fetch time to finish; if it is still absent when racing starts, the race
+   * stays on the legacy TS frame path instead of switching clocks mid-race.
+   */
+  private ensureFrameClock() {
+    if (!GF3044_WASM_FRAME_CLOCK_QUERY || this.frameClock) return;
+    const shared = getSharedGf3044FrameClock();
+    if (shared) {
+      if (shared.stateSize < 8) {
+        this.frameClockLoadFailed = true;
+        return;
+      }
+      this.frameClock = new Gf3044FrameClock(shared);
+      this.frameClockLoadFailed = false;
+      return;
+    }
+    const now = performance.now();
+    if (now - this.frameClockInstallAttemptAt < 1000) return;
+    this.frameClockInstallAttemptAt = now;
+    void import("./gf3044-frame-clock-browser")
+      .then((loader) => loader.installSharedGf3044FrameClock())
+      .then(() => {
+        const installed = getSharedGf3044FrameClock();
+        if (!installed) return;
+        this.frameClock = new Gf3044FrameClock(installed);
+        this.frameClockLoadFailed = false;
+      })
+      .catch(() => {
+        this.frameClockLoadFailed = true;
+      });
+  }
+
+  /**
+   * Drop partially accumulated physics time and latched input across a
+   * suspension boundary (pause, restart, orientation/portrait overlay).
+   *
+   * The wall-clock origin is reset too, so a stall or a suspended rAF period
+   * cannot become a 500 ms catch-up on the next racing frame. Orientation
+   * handling must call this with `releaseInput = true` on both suspend and
+   * resume (pause()/resume() already do); it deliberately does not change
+   * the manual pause phase, which the orientation branch owns.
+   */
+  private resetRacingClock(resetStats = false, releaseInput = false) {
+    this.frameClock?.reset();
+    if (releaseInput) this.input.releaseAll();
+    this.lastFrame = performance.now();
+    if (resetStats) this.frameClockStats = createFrameClockStats();
+  }
+
+  private recordFrameClock(
+    elapsedMs: number,
+    backlogMs: number,
+    replay: FrameReplayResult,
+  ) {
+    const stats = this.frameClockStats;
+    stats.frames += 1;
+    stats.steps += replay.steps.length;
+    for (const step of replay.steps) {
+      if (Math.abs(step.dtMs - GF3044_FRAME_CLOCK_MAX_STEP_MS) <= 1e-9) {
+        stats.fullSteps += 1;
+      } else {
+        stats.tailSteps += 1;
+      }
+      stats.maxStepMs = Math.max(stats.maxStepMs, step.dtMs);
+    }
+    stats.simulatedMs += replay.simulatedMs;
+    stats.droppedMs += Math.max(0, elapsedMs - backlogMs);
+    stats.lastElapsedMs = elapsedMs;
+    stats.lastBacklogMs = backlogMs;
+    stats.lastSimulatedMs = replay.simulatedMs;
+    stats.lastFoldedTransitions = replay.folded;
+    stats.lastStepsMs = replay.steps.map((step) => step.dtMs);
+  }
 
   private async startRace(selection: RaceSelection) {
     const { trackId, kartId, characterId, channel, hudEra } = selection;
@@ -548,6 +701,9 @@ export class Game {
     if (!route || !collision) {
       return;
     }
+    this.frameClockActive = false;
+    this.resetRacingClock(true);
+    if (GF3044_WASM_FRAME_CLOCK_QUERY) this.ensureFrameClock();
     this.world.skidMarks?.clear();
     this.audio.setKartEngine(this.kartView.meta?.parameters?.EngineSound);
     const start = route.points[0];
@@ -650,6 +806,9 @@ export class Game {
       return;
     }
     this.phase = "racing";
+    this.frameClockActive =
+      GF3044_WASM_FRAME_CLOCK_QUERY && this.frameClock !== null;
+    this.frameClock?.reset();
     this.hud.setMapEnabled(true);
     this.hud.setLap(1, this.lapRule.laps);
     this.vehicle.setStartAt(0);
@@ -1058,7 +1217,7 @@ export class Game {
       return;
     }
     this.phase = "paused";
-    this.input.releaseAll();
+    this.resetRacingClock(false, true);
     this.kartView.setHeadlamps(false);
     this.hud.showPause();
   }
@@ -1069,7 +1228,7 @@ export class Game {
     }
     this.phase = "racing";
     this.lastFrame = performance.now();
-    this.input.releaseAll();
+    this.resetRacingClock(false, true);
     this.hud.hidePause();
   }
 
@@ -1085,6 +1244,8 @@ export class Game {
   private quitToMenu() {
     const trackId = this.pendingStart?.trackId ?? this.failedStart?.trackId ?? this.currentTrack?.id;
     this.raceGeneration += 1;
+    this.frameClockActive = false;
+    this.resetRacingClock(true);
     this.finishPlayback = null;
     this.releasePendingEquipment();
     this.phase = "menu";
@@ -1255,6 +1416,17 @@ export class Game {
           skidMarks: this.world.skidMarks?.inspect() ?? null,
         };
       },
+      frameClock: () => ({
+        enabled: GF3044_WASM_FRAME_CLOCK_QUERY,
+        moduleReady: this.frameClock !== null,
+        active: this.frameClockActive,
+        loadFailed: this.frameClockLoadFailed,
+        stats: {
+          ...this.frameClockStats,
+          lastStepsMs: [...this.frameClockStats.lastStepsMs],
+        },
+      }),
+      inputState: () => ({ ...this.input.snapshot() }),
       startTrack: (id: string, kartId?: string, channelId?: string, characterId?: string) => {
         if (kartId) this.selectKart(kartId);
         if (channelId) this.setSpeedChannel(channelId);

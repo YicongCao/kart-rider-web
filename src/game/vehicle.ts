@@ -925,6 +925,32 @@ export class KartVehicle {
   }
 
   /**
+   * Advance exactly one caller-timed substep. The GF3044 frame clock owns
+   * accumulation, the 500 ms clamp and the 2 ms split; this path must not
+   * also drain the legacy accumulator or duplicate time.
+   *
+   * A shorter trailing step is passed through unchanged (for example
+   * 0.667 ms), while sizes above the native 2 ms boundary are rejected.
+   */
+  stepSubstep(deltaSeconds: number, input: VehicleInput = {}): VehicleState {
+    if (!Number.isFinite(deltaSeconds) || deltaSeconds <= 0) {
+      return this.state;
+    }
+    if (deltaSeconds > FIXED_STEP_SECONDS + 1e-9) {
+      throw new RangeError(
+        `GF3044 frame clock step ${deltaSeconds * 1000} ms exceeds 2 ms`,
+      );
+    }
+    this.accumulatorSeconds = 0;
+    this.substep(
+      input,
+      false,
+      Math.min(deltaSeconds, FIXED_STEP_SECONDS),
+    );
+    return this.state;
+  }
+
+  /**
    * Resolve the WASM kernel for this substep. Returns null (TS fallback)
    * when the experiment switch is off or the module has not been installed
    * yet; triggers a lazy browser install on first use.
@@ -1034,8 +1060,12 @@ export class KartVehicle {
     );
   }
 
-  private substep(input: VehicleInput, finishCoast = false): void {
-    const partialStep = FIXED_STEP_SECONDS;
+  private substep(
+    input: VehicleInput,
+    finishCoast = false,
+    stepSeconds = FIXED_STEP_SECONDS,
+  ): void {
+    const partialStep = stepSeconds;
     this.syncBodyVelocity();
     const throttle = finishCoast ? 0 : clamp(finiteOr(input.throttle, 0), 0, 1);
     const brake = finishCoast ? 0 : clamp(finiteOr(input.brake, 0), 0, 1);
