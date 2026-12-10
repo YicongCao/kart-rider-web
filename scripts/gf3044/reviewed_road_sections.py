@@ -7,8 +7,13 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 
+import numpy as np
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from collision_evidence import export
+from export_collision import alpha_blended, static_path
+from patch_ground_ranges import FLOOR_NORMAL_Y, merged_ranges, world_positions
 
 
 @dataclass(frozen=True)
@@ -21,8 +26,10 @@ class RoadPart:
 
 SOURCE_SHA256 = {
     "china_C01": "ca421f9690b4127c6813c975e372d75c95853575c140bce4eb786076c80754b8",
+    "beach_I03": "9c0b36d40cf036df9e690c70f8db313d73ddf8cd7ae4f21ddb9db41bb19bc7b5",
 }
 
+WOOD = (("sound", "나무다리"),)
 PARTS = {
     "china_C01": {
         2647: RoadPart("Object35@s3", "cn_cement_39", (0, 1, 2, 3)),
@@ -38,16 +45,18 @@ PARTS = {
         1149: RoadPart("goga04@s2", "cn_cement_35", (1,)),
         1492: RoadPart("Object274358586@s0", "cn_cement_36", (0, 1, 2)),
     },
+    "beach_I03": {
+        3374: RoadPart("Object274365127@s0", "bc_bridge02_cj", (0, 1), WOOD),
+        3376: RoadPart("Object274365127@s1", "bc_bridge03_cj", (0, 1), WOOD),
+        3410: RoadPart("Object274365139@s1", "bc_street_bg_03", (10, 12)),
+        3291: RoadPart("Object274364873@s1", "bc_street_bg", (0, 3, 4, 5)),
+        3840: RoadPart("Object274368052@s0", "object_13_j", tuple(range(12)), (("surface", "DF3.0"),)),
+    },
 }
 
 
 def reviewed_scene(track, source, gltf):
     """Use the exporter's verified .1s-to-glTF index mapping, including strip winding."""
-    import numpy as np
-    from collision_evidence import export
-    from export_collision import alpha_blended, static_path
-    from patch_ground_ranges import FLOOR_NORMAL_Y, merged_ranges, world_positions
-
     parts = PARTS[track]
     seen = set()
     additions = defaultdict(set)
