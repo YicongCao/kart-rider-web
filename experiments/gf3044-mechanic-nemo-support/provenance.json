@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "branch": "fix/gf3044-mechanic-nemo-support",
+  "base": "10963ec4a2b9b077c21e2dad5e76d40e20841c1b",
+  "worktree": "/Volumes/SNDK/private-tmp/gf3044-road-support-mechanic-nemo",
+  "sourceRoot": "/Volumes/INTEL/Projects/kart-rider-remake/work/gf-tracks-cache/unpacked",
+  "tracks": {
+    "mechanic_R01": {
+      "source": "track_mechanic_R01/track.1s",
+      "sourceSha256": "7e850af66df99dbe6121bb46587bf136a2f2650595c9af2361e5bd5a23a5bcb0",
+      "baselineGltfSha256": "61201e71eb7b62ba17a12b70a05f9533cede25d9fd9b2d678023ffeb01236ca7",
+      "candidateGltfSha256": "760c4ab6bee0f65e8d417c4f0e0c97262b01be75a44b098dc7a2312f854e1e70",
+      "bufferSha256": "18c289b49dde2d5712e4ae1de6cdfc6b334aa6102ed660864dde1758ab8d252c",
+      "delta": {
+        "mesh": 128,
+        "before": null,
+        "after": [[0, 6]],
+        "addedTriangles": [0],
+        "removedTriangles": []
+      },
+      "binding": {
+        "mesh": 128,
+        "first": 0,
+        "count": 6,
+        "node": [3372, 3485073, 454],
+        "path": ["rootRelement", "Scene Root", "E04@s3"],
+        "class": "ReTriList",
+        "texture": "war_cement_23_3",
+        "propertyId": 1575,
+        "road": [{"name": "road", "text": "", "attributes": [], "children": []}]
+      },
+      "queries": {
+        "baseline": [
+          {"x": 284.43, "y": 96.371, "z": -814.36, "ground": null, "sweep": null},
+          {"x": 284.53, "y": 94.947, "z": -820.17, "ground": null, "sweep": null},
+          {"x": 284.8, "y": 95.657, "z": -817.21, "ground": null, "sweep": null},
+          {"x": 281.04, "y": 96.105, "z": -815.84, "ground": null, "sweep": null}
+        ],
+        "candidate": [
+          {"x": 284.43, "y": 96.371, "z": -814.36, "ground": 96.3848570679508, "sweep": 96.3848570679508},
+          {"x": 284.53, "y": 94.947, "z": -820.17, "ground": 96.38836991113624, "sweep": 96.38836991113624},
+          {"x": 284.8, "y": 95.657, "z": -817.21, "ground": 96.38658052695727, "sweep": 96.38658052695727},
+          {"x": 281.04, "y": 96.105, "z": -815.84, "ground": 96.38574958074045, "sweep": 96.38574958074045}
+        ]
+      },
+      "firstOpenGap": {
+        "s": 527.78,
+        "x": 196.48,
+        "y": 90.688,
+        "z": -553.33,
+        "routeY": 97.315,
+        "lowerSurface": {
+          "mesh": 99,
+          "path": ["rootRelement", "Scene Root", "RoadObjD@s1"],
+          "node": 3251,
+          "propertyId": 1474,
+          "texture": "war_road_wall01_1",
+          "roadRanges": [[0, 114]],
+          "height": 92.4509
+        },
+        "upperSurface": {
+          "mesh": 111,
+          "path": ["rootRelement", "Scene Root", "Box01@s0"],
+          "node": 3294,
+          "propertyId": 1507,
+          "texture": "war_road_ob",
+          "triangleFirst": 15,
+          "heightAtProbe": 97.30727057414317,
+          "runtimeExtraGround": true
+        },
+        "conclusion": "authored upper deck is present; nearest-height selection keeps the car on the flat lower deck and the car falls off its end"
+      }
+    },
+    "nemo_I02": {
+      "source": "track_nemo_I02/track.1s",
+      "sourceSha256": "dee0315a20dab9a16285827ed20bbecece8e1120ac14dbdeee4156c84ac62f24",
+      "baselineGltfSha256": "2d0e05b73d00f8bf8992879257731c71a3fdcf19f8e0570efaa0e9c0d105c63f",
+      "candidateGltfSha256": "315ea5b60e6087b56713fe27d6f6c25e1d62117ee8534f293faadf51712156a6",
+      "bufferSha256": "0a8ee7b3a83f3b2e41ad7b53a6fce971f9a54cc7efd6811641e90bb101e29ebd",
+      "delta": {
+        "mesh": 76,
+        "before": [[1479, 6]],
+        "after": [[1218, 3], [1479, 6]],
+        "addedTriangles": [1218],
+        "removedTriangles": []
+      },
+      "binding": {
+        "mesh": 76,
+        "first": 1107,
+        "count": 252,
+        "node": [1641, 1769484, 5176],
+        "path": ["rootRelement", "Scene Root", "cr_road@s1"],
+        "class": "ReTriList",
+        "texture": "transparency",
+        "propertyId": 783,
+        "road": [{"name": "road", "text": "", "attributes": [], "children": []}],
+        "addedTriangleFirst": 1218
+      },
+      "resetRangePreserved": {
+        "first": 1479,
+        "count": 6,
+        "node": 1658,
+        "path": ["rootRelement", "Scene Root", "RoadObj113300336@s0"],
+        "source": "collision-mesh-ranges.json nemo_I02/76"
+      },
+      "queries": {
+        "baseline": [
+          {"x": 736.61, "y": 69.365, "z": -707.13, "ground": null, "sweep": null},
+          {"x": 736.67, "y": 67.221, "z": -715.51, "ground": null, "sweep": null},
+          {"x": 736.73, "y": 62.724, "z": -723.83, "ground": null, "sweep": null},
+          {"x": 736.85, "y": 69.544, "z": -704.28, "ground": null, "sweep": null}
+        ],
+        "candidate": [
+          {"x": 736.61, "y": 69.365, "z": -707.13, "ground": 69.56482354203439, "sweep": 69.56482354203439},
+          {"x": 736.67, "y": 67.221, "z": -715.51, "ground": 69.56481705187886, "sweep": 69.56481705187886},
+          {"x": 736.73, "y": 62.724, "z": -723.83, "ground": null, "sweep": 69.5648106082669},
+          {"x": 736.85, "y": 69.544, "z": -704.28, "ground": 69.5648257945748, "sweep": 69.5648257945748}
+        ]
+      },
+      "firstOpenGap": {
+        "s": 1235.2026953786446,
+        "x": 449.2659046213552,
+        "y": 66.14631707928706,
+        "z": -849.5300981290442,
+        "routeY": 70,
+        "candidate": {
+          "mesh": 55,
+          "path": ["rootRelement", "Scene Root", "Dummy260", "Plane2238047@s0"],
+          "materialTexture": "transparency",
+          "materialAlphaMode": "MASK",
+          "propertyId": 501,
+          "roadAttributes": [
+            {"name": "movable", "value": "true"},
+            {"name": "surface", "value": "BS3.0"}
+          ],
+          "triangleFirst": [60, 63],
+          "height": 69.623,
+          "xRange": [438.38, 448.04],
+          "textureFile": "33afa1a5493b3f326944a9dc3e44199449c91777ba06a684e9dc5e7c5b9c40c0.png",
+          "textureAlphaZeroPixels": "1024/1024",
+          "samples": "66/66 alpha=0 for each of the two triangles",
+          "conclusion": "movable, fully transparent BS3.0 trigger plate; right edge x=448.04 does not cover route center x=449.27; conservative skip"
+        },
+        "otherSurfaces": [
+          {"mesh": 41, "texture": "bk_road_block_soil01", "road": [], "note": "triangles near z=-850 are at x≈578–722; no authored road"},
+          {
+            "mesh": 0,
+            "texture": "bk_witch_ss",
+            "path": ["rootRelement", "Scene Root", "ox1734", "ox1734_Geom"],
+            "sourceRange": {"firstIndex": 0, "indexCount": 528},
+            "triangleFirst": [38, 39],
+            "xRange": [435.15, 449.44],
+            "height": 69.57,
+            "propertyId": null,
+            "road": [],
+            "note": "visible bridge surface under the fall point, but no authored road marker; visual mesh is not collision evidence"
+          }
+        ]
+      }
+    }
+  },
+  "sharedRuleDryRun": {
+    "command": "python3 scripts/gf3044/patch_ground_ranges.py --data <unpacked> --assets public/assets --ids mechanic_R01 nemo_I02",
+    "mechanic_R01": {
+      "additions": {"159": 2},
+      "removals": {},
+      "additionDetails": [
+        {"mesh": 159, "first": 48, "path": ["rootRelement", "Scene Root", "Object54@s2"], "texture": "war_belt00", "height": 108.475, "routeSample": [605.156, 108.515, -1022.325]},
+        {"mesh": 159, "first": 57, "path": ["rootRelement", "Scene Root", "Object54@s2"], "texture": "war_belt00", "height": 94.924, "routeSample": [605.355, 95.915, -963.19]}
+      ],
+      "adopted": false,
+      "reason": "not on the reproduced first-gap path"
+    },
+    "nemo_I02": {
+      "additions": {"55": 2, "76": 1},
+      "removals": {},
+      "additionDetails": [
+        {"mesh": 55, "first": 60, "path": ["rootRelement", "Scene Root", "Dummy260", "Plane2238047@s0"], "texture": "transparency", "height": 69.623, "routeSample": [440.125, 70.0, -850.0]},
+        {"mesh": 55, "first": 63, "path": ["rootRelement", "Scene Root", "Dummy260", "Plane2238047@s0"], "texture": "transparency", "height": 69.623, "routeSample": [447.809, 70.0, -850.0]},
+        {"mesh": 76, "first": 1077, "path": ["rootRelement", "Scene Root", "cr_road@s0"], "texture": "transparency", "height": 69.565, "routeSample": [117.928, 70.0, -687.985]}
+      ],
+      "adopted": false,
+      "reason": "mesh55 is fully alpha-zero MASK and does not cover route center x=449.27; mesh76 first1077 is a different route segment not reproduced in this batch"
+    }
+  },
+  "chinaI05": {
+    "productChange": false,
+    "mesh": 59,
+    "path": ["rootRelement", "Scene Root", "Object24@s0"],
+    "node": 1854,
+    "propertyId": 1042,
+    "range": {"first": 2316, "count": 18},
+    "pose": [1029, 43.673, -1156.6, 1.5707963267948966, 0.80756, 0.85441],
+    "baselineWall": null,
+    "candidateWall": {
+      "normalX": -0.9999999616339207,
+      "normalZ": 0.00027700569850699403,
+      "depth": 0.09240779739648879
+    },
+    "baselineUpper": 63.90398371586799,
+    "candidateUpper": 63.90398371586799,
+    "baselineLower": 43.67251586914037,
+    "candidateLower": 43.67251586914037,
+    "conclusion": "isolated wall-query difference only; mesh31/101 and mesh39 extraGround semantics unchanged; do not release the whole map"
+  },
+  "f5": {
+    "driver": {
+      "path": "/Volumes/SNDK/private-tmp/kart-course-autopilot-runs/65b6ee51-20261210/driver/audit-course-finish.mjs",
+      "sha256": "f3126f5887a54d8f543ffec773df05e5b000836e851b5d6a43fd0f6206bf9b77",
+      "url": "http://127.0.0.1:58473/?gf3044Wasm=1&gf3044WasmCamera=1",
+      "attempts": 2,
+      "seconds": 600
+    },
+    "baseline": {
+      "revision": "10963ec4a2b9b077c21e2dad5e76d40e20841c1b",
+      "mechanic_R01": {"status": "needs-review", "reason": "repeated-respawn", "laps": "0/2", "resets": 4, "firstResetS": 527.4905806036868, "furthest": 705.0061931335141},
+      "nemo_I02": {"status": "needs-review", "reason": "repeated-respawn", "laps": "0/3", "resets": 4, "firstResetS": 826.2027252471889, "furthest": 1050.265115492}
+    },
+    "candidate": {
+      "revision": "fix-gf3044-mechanic-nemo-support",
+      "mechanic_R01": {"status": "needs-review", "reason": "repeated-respawn", "laps": "0/2", "resets": 4, "firstResetS": 527.5515603351937, "furthest": 704.8822978586483},
+      "nemo_I02": {"status": "needs-review", "reason": "repeated-respawn", "laps": "0/3", "resets": 4, "firstResetS": 1245.516612142701, "furthest": 1464.6396625582179}
+    },
+    "v35d": {
+      "driverVersion": "3.5.0",
+      "driverSha256": "c37d1abb5b1d96b4a4218a7143b69b2b46a3d6f0ae6e621e547e37a179e1f8c8",
+      "mechanic_R01": {"status": "reset-loop", "laps": "0/2", "resets": 5, "firstResetS": 527.78, "rangeS": [527.78, 528.41]}
+    },
+    "rawRoot": "/Volumes/SNDK/private-tmp/gf3044-road-followup-20261211"
+  }
+}
