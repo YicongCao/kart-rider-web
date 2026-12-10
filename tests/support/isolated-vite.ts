@@ -6,7 +6,7 @@ import { basename, join } from "node:path";
 import { createServer, type UserConfig, type ViteDevServer } from "vite";
 
 const attempts = 4;
-const reservedPorts = new Set([5173, 4178]);
+const reservedPorts = new Set([5173, 4178, 4180]);
 
 function reserveLoopbackPort() {
   return new Promise<number>((resolve, reject) => {
@@ -63,7 +63,11 @@ export async function startIsolatedViteServer(
       await server.listen();
       const address = server.httpServer?.address();
       const actualPort = address && typeof address !== "string" ? address.port : null;
-      if (actualPort !== port || reservedPorts.has(actualPort ?? 0)) {
+      if (
+        actualPort !== port ||
+        reservedPorts.has(actualPort ?? 0) ||
+        (address && typeof address !== "string" && address.address !== "127.0.0.1")
+      ) {
         throw new Error(`Vite bound port ${actualPort ?? "unknown"} instead of reserved port ${port}`);
       }
       return server;

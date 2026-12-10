@@ -25,6 +25,7 @@ import {
 const PORT = 45174;
 const RELOAD_PORT = 45175;
 const VIEWPORT_PORT = 45177;
+const GHOST_PORT = 45179;
 
 function chromeExecutable() {
   return [
@@ -176,7 +177,28 @@ test("real menu preview and race expose outlines on verified equipment", async (
     }, null, { timeout: 30_000 });
     const preview = page.locator("[data-equipment-preview]");
     const previewOn = await preview.screenshot({ path: testInfo.outputPath("preview-on.png") });
-    expect(Number(await preview.getAttribute("data-outline-count"))).toBeGreaterThan(0);
+    const initialOutlineCount = Number(await preview.getAttribute("data-outline-count"));
+    expect(initialOutlineCount).toBeGreaterThan(0);
+
+    const inventory = page.getByRole("button", { name: "我的物品" });
+    await inventory.click();
+    const dialog = page.getByRole("dialog", { name: "我的物品" });
+    const dialogPreview = dialog.locator("[data-equipment-preview]");
+    await expect(dialogPreview).toHaveAttribute("data-preview-state", "ready", { timeout: 30_000 });
+    expect(Number(await dialogPreview.getAttribute("data-outline-count"))).toBe(initialOutlineCount);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    expect(Number(await preview.getAttribute("data-outline-count"))).toBe(initialOutlineCount);
+
+    await inventory.click();
+    const reopened = page.getByRole("dialog", { name: "我的物品" });
+    const reopenedPreview = reopened.locator("[data-equipment-preview]");
+    await expect(reopenedPreview).toHaveAttribute("data-preview-state", "ready", { timeout: 30_000 });
+    const reopenedCount = Number(await reopenedPreview.getAttribute("data-outline-count"));
+    expect(reopenedCount).toBe(initialOutlineCount);
+    expect(reopenedCount).toBeGreaterThan(0);
+    await page.keyboard.press("Escape");
+    await expect(reopened).toHaveCount(0);
 
     await page.goto(`http://127.0.0.1:${PORT}/?gf3044ModelOutline=0`);
     await page.waitForFunction(() => window.kartGame?.karts().includes("cotton6"));
@@ -383,6 +405,117 @@ test("desktop and landscape phone keep CSS-sized outline shells", async ({}, tes
       await page.screenshot({ path: testInfo.outputPath(`race-${width}x${height}.png`) });
       await context.close();
     }
+  } finally {
+    await browser?.close();
+    await vite?.close();
+  }
+});
+
+test("ghost mode fades outline shells across character reload and unload", async ({}) => {
+  test.setTimeout(120_000);
+  let vite: ViteDevServer | undefined;
+  let browser: Browser | undefined;
+  try {
+    vite = await createServer({
+      logLevel: "silent",
+      server: { host: "127.0.0.1", port: GHOST_PORT, strictPort: true, hmr: false },
+    });
+    await vite.listen();
+    const address = vite.httpServer.address();
+    if (!address || typeof address === "string") throw new Error("Vite bound without an IPv4 address");
+    expect(address.address).toBe("127.0.0.1");
+    expect(address.port).toBe(GHOST_PORT);
+
+    browser = await chromium.launch({
+      executablePath: chromeExecutable(),
+      args: ["--ignore-gpu-blocklist"],
+    });
+    const page = await browser.newPage({ viewport: { width: 960, height: 720 } });
+    await page.goto(`http://127.0.0.1:${GHOST_PORT}/`);
+    await page.waitForFunction(() => window.kartGame?.karts().includes("cotton6"));
+    await page.evaluate(() => window.kartGame.startTrack("village", "cotton6", undefined, "bongyeom"));
+    await page.waitForFunction(() => window.kartGame.snapshot().phase === "racing", null, { timeout: 30_000 });
+
+    const first = await page.evaluate(() => {
+      const { kartView } = window.__kartDebug;
+      kartView.setGhostMode(true, { opacity: 0.3 });
+      kartView.refreshGhostAppearance();
+      const outlines: Array<{
+        opacity: number;
+        transparent: boolean;
+        depthWrite: boolean;
+        ghost: boolean;
+      }> = [];
+      kartView.root.traverse((object) => {
+        if (!object.userData?.outline) return;
+        const material = object.material;
+        outlines.push({
+          opacity: material.opacity,
+          transparent: material.transparent,
+          depthWrite: material.depthWrite,
+          ghost: material.userData?.ghost === true,
+        });
+      });
+      return { count: kartView.rigInfo?.outlineCount ?? 0, outlines };
+    });
+    expect(first.count).toBeGreaterThan(0);
+    expect(first.outlines.length).toBeGreaterThan(0);
+    for (const outline of first.outlines) {
+      expect(outline.transparent).toBe(true);
+      expect(outline.opacity).toBeLessThanOrEqual(0.3 + 1e-6);
+      expect(outline.depthWrite).toBe(false);
+      expect(outline.ghost).toBe(true);
+    }
+
+    const swapped = await page.evaluate(async () => {
+      const { kartView } = window.__kartDebug;
+      if (!kartView.kart) throw new Error("kart must be loaded before character swap");
+      const character = window.kartGame.characterCatalog().find((entry) => entry.id === "bazzi");
+      if (!character) throw new Error("bazzi catalog entry missing");
+      await kartView.load(kartView.kart, undefined, character);
+      const outlines: Array<{
+        opacity: number;
+        transparent: boolean;
+        depthWrite: boolean;
+        ghost: boolean;
+      }> = [];
+      kartView.root.traverse((object) => {
+        if (!object.userData?.outline) return;
+        const material = object.material;
+        outlines.push({
+          opacity: material.opacity,
+          transparent: material.transparent,
+          depthWrite: material.depthWrite,
+          ghost: material.userData?.ghost === true,
+        });
+      });
+      return {
+        characterId: kartView.rigInfo?.characterId ?? null,
+        count: kartView.rigInfo?.outlineCount ?? 0,
+        outlines,
+      };
+    });
+    expect(swapped.characterId).toBe("bazzi");
+    expect(swapped.count).toBeGreaterThan(0);
+    expect(swapped.outlines.length).toBeGreaterThan(0);
+    for (const outline of swapped.outlines) {
+      expect(outline.transparent).toBe(true);
+      expect(outline.opacity).toBeLessThanOrEqual(0.3 + 1e-6);
+      expect(outline.depthWrite).toBe(false);
+      expect(outline.ghost).toBe(true);
+    }
+
+    const unloaded = await page.evaluate(() => {
+      const { kartView } = window.__kartDebug;
+      kartView.unloadKart();
+      let outlineMeshes = 0;
+      kartView.root.traverse((object) => {
+        if (object.userData?.outline) outlineMeshes += 1;
+      });
+      return { outlineMeshes, loaded: kartView.rigInfo !== null };
+    });
+    expect(unloaded.outlineMeshes).toBe(0);
+    expect(unloaded.loaded).toBe(false);
   } finally {
     await browser?.close();
     await vite?.close();

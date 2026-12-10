@@ -72,6 +72,7 @@ export class EquipmentPreview {
     const key = JSON.stringify([kart.id, kart.modelUrl, riderId]);
     if (this.key === key) {
       this.setState(this.state);
+      this.syncOutlineCount();
       this.draw();
       return;
     }
@@ -104,6 +105,15 @@ export class EquipmentPreview {
     }
     this.bounds.makeEmpty();
     if (this.host) delete this.host.dataset.outlineCount;
+  }
+
+  private syncOutlineCount() {
+    if (!this.host) return;
+    let count = 0;
+    this.model?.traverse((object) => {
+      if (object.userData?.outline) count += 1;
+    });
+    this.host.dataset.outlineCount = String(count);
   }
 
   private setState(state: PreviewState) {
@@ -141,10 +151,10 @@ export class EquipmentPreview {
     const kartVisibility = visibility.status === "fulfilled" ? visibility.value : null;
     // Construction samples the authored idle transforms and visibility at time zero.
     new KartAnimator(kartScene, model.value.animations, kartMeta, kartVisibility);
-    let outlineCount = addModelOutlines(kartScene, {
+    addModelOutlines(kartScene, {
       resolution: this.outlineResolution,
       scope: { kind: "kart", id: kart.id },
-    }).length;
+    });
     const rig = kartMeta?.rig;
     const mountName = rig && "riderMount" in rig ? rig.riderMount : "Relement";
     const mount = mountName ? kartScene.getObjectByName(mountName) : undefined;
@@ -160,10 +170,10 @@ export class EquipmentPreview {
         const mixer = new AnimationMixer(riderModel.scene);
         mixer.clipAction(pose).play();
         mixer.update(0);
-        outlineCount += addModelOutlines(riderModel.scene, {
+        addModelOutlines(riderModel.scene, {
           resolution: this.outlineResolution,
           scope: { kind: "character", id: riderId },
-        }).length;
+        });
         hasRider = true;
       } else if (riderModel) {
         disposeObjectTree(riderModel.scene);
@@ -189,7 +199,7 @@ export class EquipmentPreview {
       this.setState("unavailable");
       return;
     }
-    if (this.host) this.host.dataset.outlineCount = String(outlineCount);
+    this.syncOutlineCount();
     this.setState(riderId && !hideRider && !hasRider ? "partial" : "ready");
     this.draw();
   }

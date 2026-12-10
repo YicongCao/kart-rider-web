@@ -607,6 +607,40 @@ test("formal first run is 1/1, persists, replays a semi-transparent ghost, and n
     expect(ghostMaterials.map((material) => material.side).sort((a, b) => a - b))
       .toEqual(playerSides);
 
+    const ghostOutlineState = await page.evaluate(() => {
+      const outlines: Array<{
+        opacity: number;
+        transparent: boolean;
+        depthWrite: boolean;
+        color: number;
+      }> = [];
+      const ghostView = (window as any).__kartDebug.ghostView;
+      ghostView.root.traverse((object: any) => {
+        if (!object.userData?.outline) return;
+        const list = Array.isArray(object.material) ? object.material : [object.material];
+        for (const material of list) {
+          outlines.push({
+            opacity: material.opacity,
+            transparent: material.transparent,
+            depthWrite: material.depthWrite,
+            color: material.color?.getHex?.() ?? -1,
+          });
+        }
+      });
+      return {
+        outlineCount: ghostView.rigInfo?.outlineCount ?? 0,
+        outlines,
+      };
+    });
+    expect(ghostOutlineState.outlineCount).toBeGreaterThan(0);
+    expect(ghostOutlineState.outlines.length).toBeGreaterThan(0);
+    for (const outline of ghostOutlineState.outlines) {
+      expect(outline.transparent).toBe(true);
+      expect(outline.opacity).toBeLessThanOrEqual(0.42 + 1e-6);
+      expect(outline.depthWrite).toBe(false);
+      expect(outline.color).toBe(0x000000);
+    }
+
     await page.evaluate(() => {
       const audio = (window as any).__kartDebug.game.audio;
       const original = audio.sfx.bind(audio);
@@ -634,6 +668,14 @@ test("formal first run is 1/1, persists, replays a semi-transparent ghost, and n
     const ghostSfx: string[] = await page.evaluate(() => (window as any).__ghostSfx);
     expect(ghostSfx.filter((name) => /collide|crash|finish/.test(name))).toEqual([]);
     await saveShot(page, testInfo, "02-ghost-overlap-no-collision");
+    await page.evaluate(() => {
+      (window as any).__kartDebug.kartView.setVisible(false);
+    });
+    await page.waitForTimeout(150);
+    await saveShot(page, testInfo, "02b-ghost-overlap-player-hidden");
+    await page.evaluate(() => {
+      (window as any).__kartDebug.kartView.setVisible(true);
+    });
 
     await positionOnLap(page, 0.1, 10);
     await crossLine(page, 10);
