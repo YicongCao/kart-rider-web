@@ -138,6 +138,8 @@ export function stepGf3044Drivetrain(
     acc_5fc: [0, 0, 0],
     g_6bc: drive,
     g_b44: 1,
+    /* GF3044 limit-speed fixtures. The P3563 counterparts of +0x80c/+0x818
+       are unresolved; keep the GF3044 static values instead of guessing. */
     g_80c: 30,
     g_818: 0,
     g_7dc: 0,
@@ -155,6 +157,7 @@ export function stepGf3044Drivetrain(
     st_938: 0,
     st_e00: 0,
     st_a7c: 0,
+    /* GF3044 +0x614 selector byte; no confirmed P3563 counterpart yet. */
     b_614: 0,
     b_6b8: 0,
     b_5a4: 0,

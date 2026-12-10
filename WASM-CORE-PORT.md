@@ -222,13 +222,17 @@ trace 对照，禁止只靠猜几何或手工加一块隐形地面。
 - surface 1/2 分支已在 `feat/gf3044-p3-telemetry` 验证 bit-exact（`3c3410b8`）。
 - P3563 实机已跑通直线 trace：`straight.jsonl` 37.5 MB，内核 `0xB53F80` 签名匹配，
   3D 画面正常；角 11、surface 1/2、相机 vftable、跳板、撞墙采集进行中。
+- P3563→GF3044 状态映射已部分落地：surface/速度/转向/漂移输入、`flag6B9`、
+  `+0x640`、mode-0 `rec_*` 与力/扭矩累加器已确认；`+0x614`、`+0x80c/+0x818`
+  仍未定，适配层保持中性。物理 WASM 统一开关默认仍为 off。
 - 早期/后期 HUD、跨圈胎痕、仪表/车灯/喷火、练习房入口已合 main（表现层）。
 
 进行中（分支）：
 
 - `feat/gf3044-p3-telemetry`：P3-A 实机 trace（直线已出，角 11/表面/相机/跳板/碰撞待补）。
 - `feat/gf3044-drift-wasm-gauge`：集气 `0xA35D60` WASM + oracle。
-- `feat/gf3044-drift-wasm-default`：状态映射与物理默认上线评估。
+- `feat/gf3044-drift-wasm-default`：状态映射部分完成；默认 gate 缺
+  surface 1/2（PHYS-B03 未合 main），默认保持 off。
 - `feat/gf3044-wasm-camera`：ChaseCameraman WASM。
 - `feat/gf3044-wasm-collision-mechanics`：碰撞响应 + 跳板/加速带/rail。
 - `docs/gf3044-wasm-extension-priority`：其它 WASM 候选优先级矩阵。
@@ -253,6 +257,7 @@ trace 对照，禁止只靠猜几何或手工加一块隐形地面。
 | 2026-12-10 | PHYS-B07 集气 | 规格/证据已定，WASM 实现中 | `feat/gf3044-drift-wasm-gauge` | 进行中 |
 | 2026-12-10 | COL-C02 碰撞 | 地址/语义已定位，WASM 实现中 | `feat/gf3044-wasm-collision-mechanics` | 进行中 |
 | 2026-12-10 | CAM-D02 相机 | vftable 待 P3-A dump | `feat/gf3044-wasm-camera` | 进行中 |
+| 2026-12-10 | PHYS-B04/B09 状态映射与默认 gate | P3563 映射部分完成；straight 0 km/h、Node 角 11 1.78e-5 km/h、浏览器碰前 0.034 km/h；surface 1/2 缺 PHYS-B03 | `feat/gf3044-drift-wasm-default` | 部分完成/默认 off |
 
 ## 8. 风险与对策
 

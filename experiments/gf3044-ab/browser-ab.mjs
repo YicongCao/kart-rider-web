@@ -8,6 +8,7 @@
  * Usage: node experiments/gf3044-ab/browser-ab.mjs
  *        node experiments/gf3044-ab/browser-ab.mjs --flag=gf3044WasmDrivetrain
  *        node experiments/gf3044-ab/browser-ab.mjs --flag=gf3044WasmKernel --tag=foo
+ *        node experiments/gf3044-ab/browser-ab.mjs --flag=gf3044WasmPhysics
  *        GF3044_AB_FLAG=gf3044WasmDrivetrain node experiments/gf3044-ab/browser-ab.mjs
  */
 import fs from "node:fs";
@@ -26,7 +27,8 @@ const argFlag = args.find((a) => a.startsWith("--flag="))?.slice(7);
 const argTag = args.find((a) => a.startsWith("--tag="))?.slice(6);
 const flag = process.env.GF3044_AB_FLAG ?? argFlag ?? "gf3044WasmKernel";
 const defaultKernel = flag === "gf3044WasmKernel";
-const tag = argTag ?? (defaultKernel ? "ab" : "drivetrain");
+const unified = flag === "gf3044WasmPhysics";
+const tag = argTag ?? (defaultKernel ? "ab" : unified ? "physics" : "drivetrain");
 const stem = defaultKernel && !argTag
   ? "browser-downhill"
   : `browser-downhill-${tag}`;
@@ -70,7 +72,6 @@ async function run(kernelOn) {
   await page.goto(
     server.resolvedUrls.local[0] + (kernelOn ? `?${flag}=1` : ""),
   );
-  await page.locator('[data-menu-action="room"]').first().click();
   await page.locator('[data-menu-action="tracks"]').first().click();
   await page.locator('[data-track-id="village"]').click();
   await page.locator('[data-menu-action="apply"]').click();
@@ -237,6 +238,13 @@ for (let i = 0; i < Math.min(off.rows.length, on.rows.length); i++) {
     deltaKmh: on.rows[i].kmh - off.rows[i].kmh,
   });
 }
+const firstHitIndex = pairs.findIndex(
+  (row, i) =>
+    i > 0 &&
+    (row.offHits > pairs[i - 1].offHits ||
+      row.onHits > pairs[i - 1].onHits),
+);
+const preHitPairs = firstHitIndex > 0 ? pairs.slice(0, firstHitIndex) : pairs;
 fs.writeFileSync(
   path.join(outDir, `${stem}-off.json`),
   JSON.stringify({ rows: off.rows, errors: off.errors }, null, 1),
@@ -266,6 +274,12 @@ const summary = {
   onExitLateral: onExit,
   exitLateralDelta: onExit - offExit,
   firstHitSDelta: offHit && onHit ? onHit.s - offHit.s : null,
+  firstHitIndex,
+  preHitRows: preHitPairs.length,
+  preHitMaxSpeedDelta: Math.max(
+    ...preHitPairs.map((p) => Math.abs(p.deltaKmh)),
+  ),
+  preHitMaxSDelta: Math.max(...preHitPairs.map((p) => Math.abs(p.deltaS))),
   maxSpeedDelta: Math.max(...pairs.map((p) => Math.abs(p.deltaKmh))),
   maxSDelta: Math.max(...pairs.map((p) => Math.abs(p.deltaS))),
   wasmInstalls: on.wasmInstalls,

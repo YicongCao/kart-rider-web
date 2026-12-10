@@ -8,6 +8,7 @@
  * Question under test: does replacing only A39040 produce a measurable
  * behaviour change? See docs/gf3044-drift-wasm-ab.md for the verdict.
  */
+import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -21,6 +22,10 @@ import {
   setSharedGf3044Kernel,
   type Gf3044WasmModule,
 } from "../../src/game/gf3044-wasm-kernel";
+import {
+  setSharedGf3044Drivetrain,
+  type Gf3044DrivetrainModule,
+} from "../../src/game/gf3044-wasm-drivetrain";
 import { SteeringOwnership } from "../../src/game/input";
 import { resolveKartTuning } from "../../src/game/kart-tuning";
 import { trackSurface } from "../../src/game/track-surface";
@@ -67,6 +72,27 @@ function instantiateKernel(): Gf3044WasmModule {
       (instance.exports.memory as WebAssembly.Memory).buffer,
     ),
     run: instance.exports.gf3044A39040Surface0 as (ptr: number) => number,
+  };
+}
+
+const drivetrainWasmPath = join(
+  repo,
+  "experiments",
+  "gf3044-drivetrain",
+  "gf3044-drivetrain.wasm",
+);
+
+function instantiateDrivetrain(): Gf3044DrivetrainModule {
+  execFileSync("node", [join(repo, "wasm-src", "build-drivetrain.mjs")], {
+    stdio: "inherit",
+  });
+  const module = new WebAssembly.Module(readFileSync(drivetrainWasmPath));
+  const instance = new WebAssembly.Instance(module);
+  return {
+    memory: new DataView(
+      (instance.exports.memory as WebAssembly.Memory).buffer,
+    ),
+    run: instance.exports.gf3044A387C0Drivetrain as (ptr: number) => number,
   };
 }
 
@@ -386,9 +412,13 @@ function runDownhillEarly(
   track: TrackAssets,
   tuning: Partial<VehicleTuning>,
   kernel: Gf3044WasmModule | null,
+  drivetrain: Gf3044DrivetrainModule | null = null,
+  sampleEvery = 125,
 ) {
   if (kernel) setSharedGf3044Kernel(kernel);
   else setSharedGf3044Kernel(null);
+  if (drivetrain) setSharedGf3044Drivetrain(drivetrain);
+  else setSharedGf3044Drivetrain(null);
   const vehicle = createVillageVehicle(track, 3430, 61.5, tuning);
   const held = new Set<string>();
   const set = (name: string, down: boolean) => {
@@ -446,7 +476,7 @@ function runDownhillEarly(
       hits = after.collisionCount;
       if (Number.isNaN(firstHitS)) firstHitS = after.progress;
     }
-    if (step % 125 === 0) {
+    if (step % sampleEvery === 0) {
       rows.push({
         t,
         s: after.progress,
@@ -470,6 +500,7 @@ function runDownhillEarly(
     0,
   );
   setSharedGf3044Kernel(null);
+  setSharedGf3044Drivetrain(null);
   return {
     rows,
     firstHitS,
@@ -663,4 +694,201 @@ test("downhill high-sideslip telemetry replay: kernel on/off", async () => {
   };
   write("telemetry-replay-summary.json", JSON.stringify(summary, null, 1));
   console.log("AB_TELEMETRY", JSON.stringify(summary));
+});
+
+function runStraight(
+  tuning: VehicleTuning,
+  kernel: Gf3044WasmModule | null,
+  drivetrain: Gf3044DrivetrainModule | null,
+) {
+  setSharedGf3044Kernel(kernel);
+  setSharedGf3044Drivetrain(
+    tuning.gf3044WasmKernel === true && drivetrain ? drivetrain : null,
+  );
+  const vehicle = new KartVehicle({ tuning });
+  const steps = Math.round(8 / FIXED_STEP_SECONDS);
+  const rows: {
+    t: number;
+    kmh: number;
+    x: number;
+    z: number;
+    collisionCount: number;
+  }[] = [];
+  for (let step = 0; step < steps; step++) {
+    const state = vehicle.step(FIXED_STEP_SECONDS, {
+      throttle: step < steps - 400 ? 1 : 0,
+      steer: 0,
+    });
+    rows.push({
+      t: step * FIXED_STEP_SECONDS,
+      kmh: state.worldSpeed * 3.6,
+      x: state.x,
+      z: state.z,
+      collisionCount: state.collisionCount,
+    });
+  }
+  setSharedGf3044Kernel(null);
+  setSharedGf3044Drivetrain(null);
+  return { rows, final: vehicle.state };
+}
+
+test("unified gf3044WasmPhysics gate: straight and corner 11", async () => {
+  const track = await loadTrack("village");
+  const kernelBase = instantiateKernel();
+  const drivetrainBase = instantiateDrivetrain();
+  let kernelCalls = 0;
+  let drivetrainCalls = 0;
+  const kernel: Gf3044WasmModule = {
+    memory: kernelBase.memory,
+    run(ptr) {
+      kernelCalls++;
+      return kernelBase.run(ptr);
+    },
+  };
+  const drivetrain: Gf3044DrivetrainModule = {
+    memory: drivetrainBase.memory,
+    run(ptr) {
+      drivetrainCalls++;
+      return drivetrainBase.run(ptr);
+    },
+  };
+  const baseTuning = resolveKartTuning(
+    "cn-s7",
+    "cotton6",
+    loadKartMeta("cotton6"),
+  ).tuning;
+
+  const straightOff = runStraight(baseTuning, null, null);
+  const straightOn = runStraight(
+    { ...baseTuning, gf3044WasmKernel: true, gf3044WasmDrivetrain: true },
+    kernel,
+    drivetrain,
+  );
+  const straightKernelCalls = kernelCalls;
+  const straightDrivetrainCalls = drivetrainCalls;
+  const straightRows = straightOff.rows.map((offRow, index) => ({
+    t: offRow.t,
+    offKmh: offRow.kmh,
+    onKmh: straightOn.rows[index].kmh,
+    deltaKmh: straightOn.rows[index].kmh - offRow.kmh,
+    deltaS: Math.hypot(
+      straightOn.rows[index].x - offRow.x,
+      straightOn.rows[index].z - offRow.z,
+    ),
+  }));
+  const straightMaxDeltaKmh = Math.max(
+    ...straightRows.map((row) => Math.abs(row.deltaKmh)),
+  );
+  const straightMaxDeltaS = Math.max(
+    ...straightRows.map((row) => row.deltaS),
+  );
+  const straightNan =
+    straightOn.rows.some((row) =>
+      !Number.isFinite(row.kmh) || !Number.isFinite(row.x) ||
+      !Number.isFinite(row.z)
+    ) ||
+    straightOff.rows.some((row) =>
+      !Number.isFinite(row.kmh) || !Number.isFinite(row.x) ||
+      !Number.isFinite(row.z)
+    );
+
+  const cornerOff = runDownhillEarly(track, baseTuning, null, null, 1);
+  const cornerOn = runDownhillEarly(
+    track,
+    { ...baseTuning, gf3044WasmKernel: true, gf3044WasmDrivetrain: true },
+    kernel,
+    drivetrain,
+    1,
+  );
+  const cornerKernelCalls = kernelCalls - straightKernelCalls;
+  const cornerDrivetrainCalls = drivetrainCalls - straightDrivetrainCalls;
+  const cornerRows = cornerOff.rows.map((offRow, index) => ({
+    t: offRow.t,
+    offS: offRow.s,
+    offKmh: offRow.kmh,
+    offHits: offRow.collisionCount,
+    onS: cornerOn.rows[index].s,
+    onKmh: cornerOn.rows[index].kmh,
+    onHits: cornerOn.rows[index].collisionCount,
+    deltaS: cornerOn.rows[index].s - offRow.s,
+    deltaKmh: cornerOn.rows[index].kmh - offRow.kmh,
+  }));
+  const cornerMaxDeltaKmh = Math.max(
+    ...cornerRows.map((row) => Math.abs(row.deltaKmh)),
+  );
+  const cornerMaxDeltaS = Math.max(
+    ...cornerRows.map((row) => Math.abs(row.deltaS)),
+  );
+  const cornerNan = cornerOn.rows.some((row) =>
+    !Number.isFinite(row.kmh) || !Number.isFinite(row.s) ||
+    !Number.isFinite(row.x) || !Number.isFinite(row.z)
+  );
+
+  const surface12 = {
+    wasmSupported: false,
+    reason:
+      "A39040 adapter returns null for surface modes 1/2; PHYS-B03 is not on main",
+  };
+  const noiseBudgetKmh = 0.1;
+  const straightPass =
+    straightMaxDeltaKmh <= noiseBudgetKmh && !straightNan &&
+    straightOff.final.collisionCount === straightOn.final.collisionCount;
+  const cornerPass =
+    cornerMaxDeltaKmh <= noiseBudgetKmh && !cornerNan &&
+    cornerOff.hits === cornerOn.hits;
+  const summary = {
+    captures:
+      "P3-A straight capture: 23716 p3563 rows, 948/948 snapshots unusable",
+    straight: {
+      steps: straightRows.length,
+      offFinalKmh: straightOff.final.worldSpeed * 3.6,
+      onFinalKmh: straightOn.final.worldSpeed * 3.6,
+      maxDeltaKmh: straightMaxDeltaKmh,
+      maxDeltaS: straightMaxDeltaS,
+      nan: straightNan,
+      collisionsOff: straightOff.final.collisionCount,
+      collisionsOn: straightOn.final.collisionCount,
+      kernelRunCalls: straightKernelCalls,
+      drivetrainRunCalls: straightDrivetrainCalls,
+    },
+    corner11: {
+      steps: cornerRows.length,
+      offFirstHitS: cornerOff.firstHitS,
+      onFirstHitS: cornerOn.firstHitS,
+      offHits: cornerOff.hits,
+      onHits: cornerOn.hits,
+      maxDeltaKmh: cornerMaxDeltaKmh,
+      maxDeltaS: cornerMaxDeltaS,
+      nan: cornerNan,
+      kernelRunCalls: cornerKernelCalls,
+      drivetrainRunCalls: cornerDrivetrainCalls,
+    },
+    surface12,
+    gate: {
+      noiseBudgetKmh,
+      straightPass,
+      cornerPass,
+      surface12Pass: surface12.wasmSupported,
+      passed: straightPass && cornerPass && surface12.wasmSupported,
+      missing: surface12.wasmSupported
+        ? []
+        : ["surface 1/2 WASM support not on main (PHYS-B03)"],
+    },
+  };
+  write(
+    "physics-default-gate-summary.json",
+    JSON.stringify(summary, null, 1) + "\n",
+  );
+  console.log("PHYSICS_GATE", JSON.stringify(summary));
+
+  expect(straightNan).toBe(false);
+  expect(cornerNan).toBe(false);
+  expect(straightOff.final.collisionCount).toBe(
+    straightOn.final.collisionCount,
+  );
+  expect(cornerOff.hits).toBe(cornerOn.hits);
+  expect(summary.gate.passed).toBe(false);
+  expect(summary.gate.missing).toContain(
+    "surface 1/2 WASM support not on main (PHYS-B03)",
+  );
 });
