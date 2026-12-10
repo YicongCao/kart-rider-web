@@ -2,6 +2,7 @@ import { Box3, Mesh, Triangle, Vector3 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import roadRanges from "./road-mesh-ranges.json" with { type: "json" };
 import sourceRanges from "./collision-mesh-ranges.json" with { type: "json" };
+import steepRoadFaces from "./gf3044-steep-road-faces.json" with { type: "json" };
 
 export interface TrackWallContact {
   normalX: number;
@@ -44,6 +45,7 @@ interface SourceRange {
 }
 export type CourseCollisionRanges = Record<string, SourceRange[]>;
 const authored = sourceRanges as Record<string, CourseCollisionRanges>;
+const authoredSteepRoad = steepRoadFaces as Record<string, Record<string, number[]>>;
 
 function embeddedRanges(gltf: GLTF, trackId: string): CourseCollisionRanges | undefined {
   const extras = gltf.parser.json.extras as { gf3044Collision?: unknown } | undefined;
@@ -147,6 +149,7 @@ export class TrackCollision {
     supplement = Object.hasOwn(authored, trackId) ? authored[trackId] : undefined) {
     const rangesByMesh = Object.hasOwn(tracks, trackId) ? tracks[trackId] : undefined;
     const additions = rangesByMesh ? undefined : supplement ?? embeddedRanges(gltf, trackId);
+    const steepRoad = Object.hasOwn(authoredSteepRoad, trackId) ? authoredSteepRoad[trackId] : undefined;
     // A reset-only or scenery-only sidecar cannot supply the course road deck.
     if (!rangesByMesh && !gltf.parser.json.meshes.some((m: { extras?: { roadRanges?: number[][] } }) => m.extras?.roadRanges?.length)) {
       throw new Error(`赛道缺少碰撞网格 ${trackId}`);
@@ -171,7 +174,8 @@ export class TrackCollision {
         throw new Error(`Invalid collision rows ${trackId}/${meshId}`);
       }
       const sources = rows ?? [];
-      if (!ranges.length && !extraGround && !sources.length) return;
+      const steepIndices = steepRoad?.[meshId];
+      if (!ranges.length && !extraGround && !sources.length && !steepIndices?.length) return;
       const positions = mesh.geometry.getAttribute("position");
       const indices = mesh.geometry.index;
       const vertex = (i: number) => new Vector3()
@@ -203,9 +207,10 @@ export class TrackCollision {
         const fromRoadMesh = range && i >= range[0];
         const source = sources[sourceIndex];
         const kind = source && i >= source.first ? source.kind : undefined;
+        const fromSteepRoad = kind === undefined && steepIndices?.includes(i) === true;
         if (kind === "reset") {
           resetFaces.push(new Triangle(vertex(i), vertex(i + 1), vertex(i + 2)));
-        } else if (kind || fromRoadMesh || extraGround) {
+        } else if (kind || fromRoadMesh || extraGround || fromSteepRoad) {
           const a = vertex(i), b = vertex(i + 1), c = vertex(i + 2);
           if (kind && source.clips) {
             const ab = b.sub(a), ac = c.sub(a);
@@ -224,7 +229,8 @@ export class TrackCollision {
               }
             }
           } else {
-            this.addFace(new Triangle(a, b, c), kind ?? (fromRoadMesh ? "auto" : "ground"));
+            this.addFace(new Triangle(a, b, c), kind ?? (fromRoadMesh ? "auto" : "ground"),
+              1e-7, false, fromSteepRoad);
           }
         }
         if (range && i + 3 >= range[0] + range[1]) rangeIndex++;
@@ -250,10 +256,12 @@ export class TrackCollision {
     }
   }
 
-  private addFace(triangle: Triangle, kind: "auto" | "wall" | "ground", xzTolerance = 1e-7, overlay = false) {
+  private addFace(triangle: Triangle, kind: "auto" | "wall" | "ground", xzTolerance = 1e-7,
+    overlay = false, fromSteepRoad = false) {
     const { a, b, c } = triangle;
     const normal = triangle.getNormal(new Vector3());
-    const isGround = Math.abs(normal.y) >= FLOOR_NORMAL_Y;
+    const up = Math.abs(normal.y);
+    const isGround = up >= FLOOR_NORMAL_Y || (fromSteepRoad && up > 0);
     const lengthSq = normal.lengthSq();
     if (!Number.isFinite(lengthSq) || lengthSq < 0.5 || (kind !== "auto" && (kind === "ground") !== isGround)) return false;
     const face: Face = {
