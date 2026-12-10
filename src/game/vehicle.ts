@@ -598,6 +598,7 @@ export class KartVehicle {
   private impactSpeed = 0;
   private lastImpact = -Infinity;
   private startBoostConsumed: boolean;
+  private startBoostPrimed: boolean;
   private startAtSecondsValue: number | null;
   private previousThrottleDown: boolean;
   private previousDriftHeld: boolean;
@@ -652,6 +653,7 @@ export class KartVehicle {
     this.boostRemainingValue = 0;
     this.boostActivations = 0;
     this.startBoostConsumed = false;
+    this.startBoostPrimed = false;
     this.startAtSecondsValue =
       typeof options.startAtSeconds === "number" &&
       Number.isFinite(options.startAtSeconds)
@@ -789,10 +791,20 @@ export class KartVehicle {
     this.startAtSecondsValue =
       typeof seconds === "number" && Number.isFinite(seconds) ? seconds : null;
     this.startBoostConsumed = false;
+    this.startBoostPrimed = false;
   }
 
   primeThrottleHeld(held: boolean): void {
     this.previousThrottleDown = held;
+  }
+
+  /**
+   * Arm the start boost for a throttle press that landed inside the pre-GO
+   * part of the start window. The game captures the press timestamp because
+   * the vehicle does not simulate the countdown.
+   */
+  primeStartBoost(): void {
+    this.startBoostPrimed = true;
   }
 
   setRoute(route: RouteSampler | null): void {
@@ -1217,15 +1229,16 @@ export class KartVehicle {
       this.startAtSecondsValue !== null &&
       Math.abs(this.elapsedSeconds - this.startAtSecondsValue) <=
         this.configuration.startBoostWindow + 1e-9;
+    if (!inStartWindow) this.startBoostPrimed = false;
     let startBoostTriggered = false;
     if (
-      throttleDown &&
-      driftHeld &&
+      (throttleEdge || (this.startBoostPrimed && throttleDown)) &&
       !this.startBoostConsumed &&
       inStartWindow &&
       this.boostRemainingValue <= 0
     ) {
       this.startBoostConsumed = true;
+      this.startBoostPrimed = false;
       this.beginBoost("start", this.configuration.startBoostDuration);
       startBoostTriggered = true;
     }

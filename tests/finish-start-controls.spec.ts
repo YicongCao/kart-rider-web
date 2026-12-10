@@ -86,7 +86,7 @@ test("deterministic finish coasting decelerates monotonically on 2 ms steps and 
   expect(FINISH_STOP_SPEED).toBeLessThanOrEqual(0.5);
 });
 
-test.describe("Finish coasting, parked sway, headlamps, and Shift+throttle start boost", () => {
+test.describe("Finish coasting, parked sway, headlamps, and start boost controls", () => {
   test.describe.configure({ mode: "serial" });
   let vite: Awaited<ReturnType<typeof createServer>>;
   let browser: Browser;
@@ -453,7 +453,7 @@ test.describe("Finish coasting, parked sway, headlamps, and Shift+throttle start
     }
   });
 
-  test("Shift+throttle triggers start boost flame once in the start window while preserving drift and N2O", async ({}, testInfo) => {
+  test("throttle-only start boost fires once in the start window; Shift remains compatible", async ({}, testInfo) => {
     test.setTimeout(120_000);
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     const errors: string[] = [];
@@ -465,8 +465,9 @@ test.describe("Finish coasting, parked sway, headlamps, and Shift+throttle start
       await page.locator('[data-menu-action="start"]').click();
       await waitForPhase(page, "countdown");
 
-      // Run A: throttle-only across GO -> headlamps lit, NO start boost flame.
-      const throttleOnlyResult = await page.evaluate(() => {
+      // Run A: throttle held from the 3 s intro (outside the ±100 ms window)
+      // -> headlamps lit, NO start boost. This is the no-boost control.
+      const earlyHoldResult = await page.evaluate(() => {
         const { game, kartView } = (window as any).__kartDebug;
         cancelAnimationFrame(game.animationFrame);
         window.dispatchEvent(new KeyboardEvent("keydown", { code: "ArrowUp", key: "ArrowUp" }));
@@ -493,12 +494,82 @@ test.describe("Finish coasting, parked sway, headlamps, and Shift+throttle start
         };
       });
 
-      expect(throttleOnlyResult.gridLamps).toBe(true);
-      expect(throttleOnlyResult.gridFlames).toBe(0);
-      expect(throttleOnlyResult.boostKind).toBe("none");
-      expect(throttleOnlyResult.boostCount).toBe(0);
-      expect(throttleOnlyResult.flames).toEqual([]);
-      expect(throttleOnlyResult.waveVisible).toBe(false);
+      expect(earlyHoldResult.gridLamps).toBe(true);
+      expect(earlyHoldResult.gridFlames).toBe(0);
+      expect(earlyHoldResult.boostKind).toBe("none");
+      expect(earlyHoldResult.boostCount).toBe(0);
+      expect(earlyHoldResult.flames).toEqual([]);
+      expect(earlyHoldResult.waveVisible).toBe(false);
+
+      // Run A2: throttle-only press after GO -> one start boost with flames.
+      const throttleStartResult = await page.evaluate(() => {
+        const { game, kartView } = (window as any).__kartDebug;
+        game.resetRaceState(game.currentTrack, game.currentTuning.channelId);
+        game.updateGrid(10); // Transition to racing (startAt = 0).
+        window.dispatchEvent(new KeyboardEvent("keydown", { code: "ArrowUp", key: "ArrowUp" }));
+        let peakStartSnap: Record<string, unknown> | null = null;
+        let startFlames: string[] = [];
+        let startJets: string[] = [];
+        let startWave = false;
+        let startTransform = "";
+        let startImage = "";
+
+        for (let step = 0; step < 150; step++) {
+          // Release and re-press Up at 20-30 ms inside the start window: must not double-trigger.
+          const hold = step < 10 || step >= 15;
+          game.vehicle.step(0.002, { throttle: hold ? 1 : 0, drift: false, boost: false, steer: 0 });
+          game.updateRace(game.vehicle.state, 0.002);
+          if (step === 40) {
+            peakStartSnap = {
+              ...(window as any).kartGame.snapshot(),
+              boostCount: game.vehicle.state.boostCount,
+            };
+            startFlames = kartView.exhaust.flames.filter((f: any) => f.root.visible).map((f: any) => f.port.name);
+            startJets = kartView.exhaust.lightJets.filter((j: any) => j.root.visible).map((j: any) => j.port.name);
+            startWave = kartView.exhaust.wave.root.visible;
+            startTransform = kartView.animator.state;
+            game.world.render();
+            startImage = game.world.renderer.domElement.toDataURL("image/png").split(",")[1];
+          }
+        }
+        const after300ms = {
+          speedKmh: (window as any).kartGame.snapshot().speedKmh,
+          boostCount: game.vehicle.state.boostCount,
+          boostKind: game.vehicle.state.boostKind,
+        };
+        window.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowUp", key: "ArrowUp" }));
+        return {
+          peakStartSnap,
+          startFlames,
+          startJets,
+          startWave,
+          startTransform,
+          startImage,
+          after300ms,
+        };
+      });
+
+      await testInfo.attach("cotton6-throttle-start-flame", {
+        body: Buffer.from(throttleStartResult.startImage, "base64"),
+        contentType: "image/png",
+      });
+
+      expect(throttleStartResult.peakStartSnap).toMatchObject({
+        boostKind: "start",
+        boostCount: 1,
+        drifting: false,
+        miniBoostCount: 0,
+        nitroCount: 0,
+        headlampsLit: true,
+      });
+      expect(throttleStartResult.startFlames).toEqual(["mod1c", "mod1d"]);
+      expect(throttleStartResult.startJets).toEqual([]);
+      expect(throttleStartResult.startWave).toBe(true);
+      expect(throttleStartResult.startTransform).toBe("idle");
+      expect(throttleStartResult.after300ms.boostCount).toBe(1);
+      expect(throttleStartResult.after300ms.speedKmh).toBeGreaterThan(
+        earlyHoldResult.speedKmh + 8,
+      );
 
       // Run B: Shift+throttle at start -> triggers start boost once with visible flames, speed gain, and intact drift/N2O.
       const shiftStartResult = await page.evaluate(() => {
@@ -604,7 +675,7 @@ test.describe("Finish coasting, parked sway, headlamps, and Shift+throttle start
       expect(shiftStartResult.startWave).toBe(true);
       expect(shiftStartResult.startTransform).toBe("idle");
       expect(shiftStartResult.after300ms.boostCount).toBe(1);
-      expect(shiftStartResult.after300ms.speedKmh).toBeGreaterThan(throttleOnlyResult.speedKmh + 8);
+      expect(shiftStartResult.after300ms.speedKmh).toBeGreaterThan(earlyHoldResult.speedKmh + 8);
 
       // Driving Shift drift and Ctrl N2O remain intact.
       expect(shiftStartResult.beforeDriftCount).toBe(1);
@@ -617,6 +688,178 @@ test.describe("Finish coasting, parked sway, headlamps, and Shift+throttle start
       expect(shiftStartResult.duringNitro.nitroCount).toBe(1);
       expect(shiftStartResult.duringNitro.transform).toBe("boost");
       expect(shiftStartResult.duringNitro.jets).toEqual(["mod1a1", "mod1a2", "mod1a3", "mod2a", "mod2b"]);
+
+      const startWindowCases = await page.evaluate(async () => {
+        const { game, kartView } = (window as any).__kartDebug;
+        const reset = () => {
+          game.resetRaceState(game.currentTrack, game.currentTuning.channelId);
+          cancelAnimationFrame(game.animationFrame);
+        };
+        const step = (count: number, input: Record<string, unknown>) => {
+          for (let i = 0; i < count; i++) {
+            game.vehicle.step(0.002, input);
+            game.updateRace(game.vehicle.state, 0.002);
+          }
+        };
+        const press = () =>
+          window.dispatchEvent(new KeyboardEvent("keydown", { code: "ArrowUp", key: "ArrowUp" }));
+        const release = () =>
+          window.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowUp", key: "ArrowUp" }));
+        const read = () => ({
+          boostKind: game.vehicle.state.boostKind,
+          boostCount: game.vehicle.state.boostCount,
+          drifting: game.vehicle.state.drifting,
+          flames: kartView.exhaust.flames
+            .filter((f: any) => f.root.visible)
+            .map((f: any) => f.port.name),
+        });
+
+        // A press 50 ms before GO is captured by the input timestamp and primes.
+        reset();
+        press();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        game.updateGrid(6.6);
+        step(20, { throttle: 1, drift: false, boost: false, steer: 0 });
+        const preGo = read();
+        release();
+
+        // A press after the clock reaches GO but before the countdown frame
+        // transitions to racing must not be lost in the discarded transition.
+        reset();
+        press();
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        game.updateGrid(6.62); // GO clock ran 20 ms ago; press landed 10 ms after GO.
+        step(20, { throttle: 1, drift: false, boost: false, steer: 0 });
+        const postGoBridge = read();
+        release();
+
+        // The same pre-transition bridge must reject a press beyond +100 ms.
+        reset();
+        press();
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        game.updateGrid(6.75); // GO clock ran 150 ms ago; press landed 140 ms after GO.
+        step(20, { throttle: 1, drift: false, boost: false, steer: 0 });
+        const postGoBridgeLate = read();
+        release();
+
+        // A press 120 ms after GO is outside the start window.
+        reset();
+        game.updateGrid(6.6);
+        step(60, { throttle: 0, drift: false, boost: false, steer: 0 });
+        press();
+        step(20, { throttle: 1, drift: false, boost: false, steer: 0 });
+        const late = read();
+        release();
+
+        // Pausing at 50 ms must not consume the start window.
+        reset();
+        game.updateGrid(6.6);
+        step(25, { throttle: 0, drift: false, boost: false, steer: 0 });
+        game.pause();
+        game.resume();
+        press();
+        step(20, { throttle: 1, drift: false, boost: false, steer: 0 });
+        const paused = read();
+        release();
+
+        // Restarting from pause creates a fresh start and must allow another boost.
+        reset();
+        game.updateGrid(6.6);
+        press();
+        step(20, { throttle: 1, drift: false, boost: false, steer: 0 });
+        const firstRestartBoost = read();
+        release();
+        game.pause();
+        game.restart();
+        game.updateGrid(6.6);
+        press();
+        step(20, { throttle: 1, drift: false, boost: false, steer: 0 });
+        const restarted = read();
+        release();
+
+        return { preGo, postGoBridge, postGoBridgeLate, late, paused, firstRestartBoost, restarted };
+      });
+
+      expect(startWindowCases.preGo).toMatchObject({
+        boostKind: "start",
+        boostCount: 1,
+        drifting: false,
+        flames: ["mod1c", "mod1d"],
+      });
+      expect(startWindowCases.postGoBridge).toMatchObject({
+        boostKind: "start",
+        boostCount: 1,
+        flames: ["mod1c", "mod1d"],
+      });
+      expect(startWindowCases.postGoBridgeLate).toMatchObject({
+        boostKind: "none",
+        boostCount: 0,
+        flames: [],
+      });
+      expect(startWindowCases.late).toMatchObject({
+        boostKind: "none",
+        boostCount: 0,
+        flames: [],
+      });
+      expect(startWindowCases.paused).toMatchObject({
+        boostKind: "start",
+        boostCount: 1,
+      });
+      expect(startWindowCases.firstRestartBoost.boostCount).toBe(1);
+      expect(startWindowCases.restarted).toMatchObject({
+        boostKind: "start",
+        boostCount: 1,
+      });
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  });
+
+  test("throttle start boost still fires with the unified WASM switch", async ({}, testInfo) => {
+    test.setTimeout(120_000);
+    const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    try {
+      await page.goto(vite.resolvedUrls!.local[0] + "?gf3044Wasm=1");
+      await selectKartInRoom(page, "cotton6");
+      await page.locator('[data-menu-action="start"]').click();
+      await waitForPhase(page, "countdown");
+
+      const result = await page.evaluate(() => {
+        const { game, kartView } = (window as any).__kartDebug;
+        cancelAnimationFrame(game.animationFrame);
+        game.updateGrid(6.6);
+        window.dispatchEvent(new KeyboardEvent("keydown", { code: "ArrowUp", key: "ArrowUp" }));
+        for (let step = 0; step < 40; step++) {
+          game.vehicle.step(0.002, { throttle: 1, drift: false, boost: false, steer: 0 });
+          game.updateRace(game.vehicle.state, 0.002);
+        }
+        const state = game.vehicle.state;
+        const image = game.world.renderer.domElement.toDataURL("image/png").split(",")[1];
+        return {
+          boostKind: state.boostKind,
+          boostCount: state.boostCount,
+          flames: kartView.exhaust.flames
+            .filter((f: any) => f.root.visible)
+            .map((f: any) => f.port.name),
+          tuning: { ...game.vehicle.tuning },
+          image,
+        };
+      });
+
+      await testInfo.attach("cotton6-wasm-throttle-start-flame", {
+        body: Buffer.from(result.image, "base64"),
+        contentType: "image/png",
+      });
+      expect(result.tuning.gf3044WasmKernel ||
+        result.tuning.gf3044WasmDrivetrain ||
+        result.tuning.gf3044WasmGauge).toBe(true);
+      expect(result.boostKind).toBe("start");
+      expect(result.boostCount).toBe(1);
+      expect(result.flames).toEqual(["mod1c", "mod1d"]);
       expect(errors).toEqual([]);
     } finally {
       await page.close();

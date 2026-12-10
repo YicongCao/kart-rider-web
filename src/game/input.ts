@@ -76,6 +76,7 @@ export class InputController {
   private sampled = this.snapshot();
   private sampledSince = -Infinity;
   private changes: { at: number; keys: KartInput }[] = [];
+  private lastThrottlePressAtValue = -Infinity;
 
   constructor(private readonly actionHandler: ActionHandler) {
     window.addEventListener("keydown", this.onKeyDown, { passive: false });
@@ -101,6 +102,11 @@ export class InputController {
       element.addEventListener("pointercancel", release);
       element.addEventListener("lostpointercapture", release);
     }
+  }
+
+  /** Timestamp of the most recent throttle key/touch press, on the performance clock. */
+  get lastThrottlePressAt(): number {
+    return this.lastThrottlePressAtValue;
   }
 
   setBlocked(blocked: boolean) {
@@ -211,7 +217,11 @@ export class InputController {
     if (keys.throttle === previous.throttle && keys.brake === previous.brake &&
         keys.steer === previous.steer && keys.drift === previous.drift && keys.boost === previous.boost) return;
     const now = performance.now();
-    this.changes.push({ at: eventTime > 0 && eventTime <= now ? eventTime : now, keys });
+    const at = eventTime > 0 && eventTime <= now ? eventTime : now;
+    if (keys.throttle && !previous.throttle) {
+      this.lastThrottlePressAtValue = at;
+    }
+    this.changes.push({ at, keys });
   }
 
   releaseAll = () => {
@@ -226,6 +236,7 @@ export class InputController {
       boost: false,
     };
     this.changes.length = 0;
+    this.lastThrottlePressAtValue = -Infinity;
     this.sampled = this.snapshot();
     this.sampledSince = -Infinity;
     this.touchRoot
