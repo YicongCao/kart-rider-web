@@ -2,6 +2,7 @@ import { expect, test } from "playwright/test";
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { TrackCollision } from "../src/game/track-collision";
+import { KartSuspension } from "../src/game/suspension";
 import { loadTrack } from "./support/drift-course";
 import { wallDepth } from "./support/gf3044-wall-probes";
 import { KartVehicle } from "../src/game/vehicle";
@@ -169,6 +170,46 @@ test("a slowly approaching kart stays on the red-white ramp from its foot to tak
   }
   expect(crossed).toBe(true);
   expect(kart.state.collisionCount).toBe(0);
+});
+
+test("the second-lap ramp approach keeps the centre on the steeper support plane", async () => {
+  const { collision } = await loadTrack("village_I01");
+  const path = [
+    [274.47, -605.63, -0.2975], [274.45, -600.52, -0.2882],
+    [274.95, -595.18, -0.2956], [275.79, -589.69, -0.3392],
+    [276.59, -584.27, -0.3894], [277.11, -579.12, -0.2564],
+    [277.01, -574.53, -0.2576], [276.07, -570.87, -0.2405],
+    [274.65, -568.08, -0.1134],
+  ] as const;
+  const suspension = new KartSuspension();
+  let y = 22.931;
+  suspension.reset(y);
+  const ground = (x: number, z: number, hint: number, ceiling: number, previousContactHeight?: number) =>
+    collision.groundHeight(x, hint, z, ceiling, previousContactHeight);
+  const samples: unknown[] = [];
+  for (let segment = 0; segment + 1 < path.length; segment++) {
+    const [startX, startZ, startYaw] = path[segment];
+    const [endX, endZ, endYaw] = path[segment + 1];
+    const dx = endX - startX;
+    const dz = endZ - startZ;
+    for (let step = 1; step <= 100; step++) {
+      const t = step / 100;
+      const yaw = startYaw + (endYaw - startYaw) * t;
+      const forward = (dx * Math.sin(yaw) + dz * Math.cos(yaw)) / 0.2;
+      const lateral = (dx * Math.cos(yaw) - dz * Math.sin(yaw)) / 0.2;
+      const wasGrounded = suspension.grounded;
+      const x = startX + dx * t;
+      const z = startZ + dz * t;
+      const sweep = (nextY: number) => collision.sweepGround(x - dx / 100, y, z - dz / 100, x, nextY, z);
+      y = suspension.step(x, y, z, yaw, forward, lateral, ground, .002, sweep);
+      if (wasGrounded && !suspension.grounded) {
+        samples.push({ z, y, surface: suspension.surfaceHeight, grounded: false });
+      }
+    }
+    samples.push({ z: endZ, y, surface: suspension.surfaceHeight, grounded: suspension.grounded });
+  }
+  expect(suspension.grounded, JSON.stringify(samples)).toBe(true);
+  expect(y, JSON.stringify(samples)).toBeGreaterThan(31.8);
 });
 
 test("the road-edge ad_fence_b guardrail still blocks after the lip rule", async () => {

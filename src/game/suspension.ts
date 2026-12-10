@@ -2,7 +2,7 @@ import type { GroundHit } from "./track-collision";
 import { ORIGINAL_WORLD_GRAVITY } from "./original-kinematics";
 
 const GRAVITY = -ORIGINAL_WORLD_GRAVITY;
-const CONTACT_TOLERANCE = 0.018;
+export const CONTACT_TOLERANCE = 0.018;
 const CREST_CLEARANCE = 0.08;
 const ROAD_SPEED_FILTER_TIME = 0.04;
 const SLOPE_FILTER_TIME = 0.035;
@@ -24,7 +24,9 @@ export const WHEEL_OFFSETS = [
   [-REAR_HALF_TRACK, REAR_AXLE],
 ] as const;
 
-type GroundProbe = (x: number, z: number, height: number, ceiling: number) => number | null;
+export type GroundProbe = (
+  x: number, z: number, height: number, ceiling: number, previousContactHeight?: number,
+) => number | null;
 
 type SweepLanding = (projectedY: number) => GroundHit | null;
 
@@ -113,7 +115,8 @@ export class KartSuspension {
       z = landing.z;
     }
     const ceiling = this.grounded ? y + MAX_STEP_UP : Math.max(y, projectedY) + LANDING_REACH;
-    const sample = (sampleX: number, sampleZ: number) => {
+    const previousCenter = this.centerContact;
+    const sample = (sampleX: number, sampleZ: number, previousContactHeight?: number) => {
       // Probe each wheel at its height on the struck plane. At a steep
       // downhill landing the rear axle can be above the centre's ceiling.
       if (landing) {
@@ -121,12 +124,16 @@ export class KartSuspension {
         const height = probe(sampleX, sampleZ, floor, floor + LANDING_REACH);
         return height !== null && Math.abs(height - floor) <= LANDING_REACH ? height : null;
       }
-      const height = probe(sampleX, sampleZ, y, ceiling);
+      const height = probe(sampleX, sampleZ, y, ceiling, this.grounded ? previousContactHeight : undefined);
       return height !== null && height <= ceiling ? height : null;
     };
-    const center = sample(x, z);
+    const center = sample(x, z, previousCenter?.y);
     for (const [index, [right, forward]] of WHEEL_OFFSETS.entries()) {
-      this.wheelHeights[index] = sample(x + right * cos + forward * sin, z - right * sin + forward * cos);
+      this.wheelHeights[index] = sample(
+        x + right * cos + forward * sin,
+        z - right * sin + forward * cos,
+        this.wheelHeights[index] ?? undefined,
+      );
     }
     const [frontRight, frontLeft, rearRight, rearLeft] = this.wheelHeights;
     const front = frontRight !== null && frontLeft !== null ? (frontRight + frontLeft) / 2 : frontRight ?? frontLeft;
@@ -144,7 +151,6 @@ export class KartSuspension {
         rear !== null ? rear - this.groundSlope * REAR_AXLE : null);
     const previousSurface = this.surfaceHeight;
     this.surfaceHeight = center ?? support;
-    const previousCenter = this.centerContact;
     const roadStep = previousCenter !== null && center !== null ? center - previousCenter.y : 0;
     // A front axle that has crossed the lip already sees the downhill slope.
     // Carry the approach velocity through the loss of support.

@@ -344,7 +344,7 @@ export class TrackCollision {
   }
 
   /** Select the deck closest to the kart's current height at crossings. */
-  groundHeight(x: number, y: number, z: number, ceiling = Infinity): number | null {
+  groundHeight(x: number, y: number, z: number, ceiling = Infinity, previousContactHeight?: number): number | null {
     const cell = this.columns.get(cellAt(x))?.get(cellAt(z));
     if (!cell) return null;
     let height: number | null = null;
@@ -358,7 +358,9 @@ export class TrackCollision {
     let rampNormalY = 0;
     const overlayCeiling = this.hasOverlay && Number.isFinite(ceiling) ? Math.min(ceiling, y + 0.65) : -Infinity;
     const seamCeiling = Number.isFinite(ceiling) ? Math.min(ceiling, y + RAMP_SEAM_TOLERANCE) : -Infinity;
-    const takeoffCeiling = Number.isFinite(ceiling) ? Math.min(ceiling, y + TAKEOFF_SEAM_TOLERANCE) : -Infinity;
+    const takeoffCeiling = Number.isFinite(ceiling)
+      ? Math.min(ceiling, Math.max(y, previousContactHeight ?? y) + TAKEOFF_SEAM_TOLERANCE)
+      : -Infinity;
     for (const face of cell.ground) {
       const { triangle: { a, b, c }, normal, minY, maxY } = face;
       const isFlat = Math.abs(normal.y) >= FLAT_NORMAL_Y;

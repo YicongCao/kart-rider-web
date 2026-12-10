@@ -1,6 +1,6 @@
 import { expect, test } from "playwright/test";
 import { computeOriginalSupportForces } from "../src/game/contact-force";
-import { ORIGINAL_WORLD_GRAVITY } from "../src/game/original-kinematics";
+import { bodyAxes, ORIGINAL_WORLD_GRAVITY } from "../src/game/original-kinematics";
 import { FIXED_STEP_SECONDS, KartVehicle } from "../src/game/vehicle";
 
 const flatNormal = { x: 0, y: 1, z: 0 };
@@ -93,4 +93,24 @@ test("a grounded chassis cannot sag through the road after a hard impact", () =>
   expect(minimumOffset).toBeLessThan(-0.1);
   expect(kart.physicsSnapshot.position.y).toBeCloseTo(0, 1);
   expect(kart.state.y).toBeCloseTo(0, 4);
+});
+
+test("a compressed wheel can recover its grounded support after a pitched landing", () => {
+  const kart = new KartVehicle({
+    groundHeightAt: (_x, _z, _progress, _hint, ceiling) => ceiling >= 0 ? 0 : null,
+  });
+  const angle = -Math.PI / 6;
+  kart.restorePhysicsSnapshot({
+    ...kart.physicsSnapshot,
+    orientation: { w: Math.cos(angle), x: Math.sin(angle), y: 0, z: 0 },
+    velocity: { x: 0, y: -40, z: 16 },
+  });
+
+  for (let step = 0; step < 2000; step++) kart.step(FIXED_STEP_SECONDS, { throttle: 1 });
+
+  const { orientation, velocity } = kart.physicsSnapshot;
+  expect(bodyAxes(orientation).up.y).toBeGreaterThan(0.95);
+  expect(velocity.z).toBeGreaterThan(16);
+  expect(kart.state.suspension?.grounded).toBe(true);
+  expect(kart.state.collisionCount).toBe(0);
 });

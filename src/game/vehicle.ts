@@ -12,7 +12,7 @@
  */
 
 import type { TrackCollision, TrackWallContact } from "./track-collision";
-import { KartSuspension, WHEEL_OFFSETS } from "./suspension";
+import { CONTACT_TOLERANCE, KartSuspension, WHEEL_OFFSETS, type GroundProbe } from "./suspension";
 import {
   computeOriginalSupportForces,
   ORIGINAL_REST_COMPRESSION,
@@ -531,7 +531,7 @@ export interface VehicleOptions {
   surfaceAt?: SurfaceSampler | null;
   /** Wheel and chassis ground probe. Enables suspension and airborne motion. */
   groundHeightAt?: ((
-    x: number, z: number, progress: number, previousHeight: number, ceiling: number,
+    x: number, z: number, progress: number, previousHeight: number, ceiling: number, previousContactHeight?: number,
   ) => number | null) | null;
   /** Top-side road intersection along an airborne physics step. */
   sweepGround?: TrackCollision["sweepGround"];
@@ -571,6 +571,7 @@ export class KartVehicle {
   private velocityZ: number;
   private supportDisplacement = 0;
   private supportSpeed = 0;
+  private supportTiltClamped = false;
   private orientation: Quat;
   private angularVelocity: Vec3;
   private forwardSpeed: number;
@@ -613,7 +614,7 @@ export class KartVehicle {
   private elapsedSeconds: number;
   private routeValue: RouteSampler | null;
   private surfaceSampler: SurfaceSampler | null;
-  private readonly probeGround: ((x: number, z: number, height: number, ceiling: number) => number | null) | null;
+  private readonly probeGround: GroundProbe | null;
   private readonly sweepGround: VehicleOptions["sweepGround"];
   private readonly suspension: KartSuspension | null;
   private readonly wallContactAt: NonNullable<VehicleOptions["wallContactAt"]> | null;
@@ -674,7 +675,8 @@ export class KartVehicle {
     this.surfaceSampler = options.surfaceAt ?? null;
     const groundHeightAt = options.groundHeightAt;
     this.probeGround = groundHeightAt
-      ? (x, z, height, ceiling) => groundHeightAt(x, z, this.routeProgress, height, ceiling)
+      ? (x, z, height, ceiling, previousContactHeight) =>
+        groundHeightAt(x, z, this.routeProgress, height, ceiling, previousContactHeight)
       : null;
     this.sweepGround = options.sweepGround;
     this.suspension = this.probeGround ? new KartSuspension() : null;
@@ -854,6 +856,7 @@ export class KartVehicle {
   private resetSuspension() {
     this.supportDisplacement = 0;
     this.supportSpeed = 0;
+    this.supportTiltClamped = false;
     this.supportCompressions = WHEEL_OFFSETS.map(
       () => ORIGINAL_REST_COMPRESSION,
     );
@@ -937,6 +940,7 @@ export class KartVehicle {
     this.angularVelocity = { x: 0, y: 0, z: 0 };
     this.yawRate = 0;
     this.supportSpeed = 0;
+    this.supportTiltClamped = false;
     this.driftPhaseValue = "none";
     this.driftExitSteering = null;
     this.driftState = createOriginalDriftState();
@@ -1632,7 +1636,7 @@ export class KartVehicle {
     this.x = pose.position.x;
     this.supportDisplacement = pose.position.y;
     if (grounded) {
-      const minimum = -ORIGINAL_REST_COMPRESSION * 2;
+      const minimum = support.minimumDisplacement;
       const maximum = ORIGINAL_REST_COMPRESSION;
       if (this.supportDisplacement <= minimum) {
         this.supportDisplacement = minimum;
@@ -1645,6 +1649,7 @@ export class KartVehicle {
     this.z = pose.position.z;
     this.orientation = pose.orientation;
     this.angularVelocity = pose.angularVelocity;
+    this.supportTiltClamped = grounded && pose.tiltClamped;
     this.syncBodyVelocity();
 
     // The WASM kernel already decremented the trigger/linger timers inside
@@ -1789,6 +1794,11 @@ export class KartVehicle {
     const samples: WheelSupportSample[] = [];
     const normalProjection = dotVec3(axes.up, normal);
     const bodyY = this.y + this.supportDisplacement;
+    let minimumDisplacement = -2 * ORIGINAL_REST_COMPRESSION;
+    const groundedSurface = this.supportTiltClamped &&
+        this.supportDisplacement <= minimumDisplacement && this.suspension?.grounded
+      ? this.suspension.surfaceHeight
+      : null;
     const dimensions = this.configuration.supportDimensions ?? ORIGINAL_SUPPORT_DIMENSIONS;
     for (const [side, end] of ORIGINAL_WHEEL_SIGNS) {
       const right = side * dimensions.halfWidth * ORIGINAL_SUPPORT_PROBE_INSET;
@@ -1801,9 +1811,25 @@ export class KartVehicle {
       // sags past 0.5 m, which then removes all support force.
       const ceiling = wheelY +
         ORIGINAL_REST_COMPRESSION * 2 * Math.max(0, axes.up.y);
-      const groundY = this.probeGround
+      let groundY = this.probeGround
         ? this.probeGround(wheelX, wheelZ, wheelY, ceiling)
         : this.y;
+      if (this.probeGround && groundedSurface !== null && normal.y > 0 && normalProjection > 0) {
+        const planeY = groundedSurface -
+          (normal.x * (wheelX - this.x) + normal.z * (wheelZ - this.z)) / normal.y;
+        if (planeY > ceiling) {
+          const compressedGround = this.probeGround(wheelX, wheelZ, planeY, planeY + CONTACT_TOLERANCE);
+          if (compressedGround !== null && Math.abs(compressedGround - planeY) <= CONTACT_TOLERANCE) {
+            groundY = compressedGround;
+            const wheelOffset = wheelY - bodyY;
+            const bumpTravel = ORIGINAL_REST_COMPRESSION * normalProjection / normal.y;
+            minimumDisplacement = Math.max(
+              minimumDisplacement,
+              compressedGround - this.y - wheelOffset - bumpTravel,
+            );
+          }
+        }
+      }
       // Intersect the contact plane with the finite ray along body up. The
       // track height query chooses the deck and supplies a point on that plane.
       const distance = groundY === null || normalProjection <= 0
@@ -1833,7 +1859,7 @@ export class KartVehicle {
       dimensions,
     );
     this.supportCompressions = samples.map(sample => sample.compression);
-    return support;
+    return { ...support, minimumDisplacement };
   }
 
   /**

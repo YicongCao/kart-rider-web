@@ -795,7 +795,8 @@ export class Game {
       route: localSampler,
       sweepGround: collision.sweepGround.bind(collision),
       wallContactAt: collision.queryWall.bind(collision),
-      groundHeightAt: (x, z, _progress, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
+      groundHeightAt: (x, z, _progress, height, ceiling, previousContactHeight) =>
+        collision.groundHeight(x, height, z, ceiling, previousContactHeight),
       surfaceAt,
     });
     this.vehicle.prepareGf3044Wasm();
