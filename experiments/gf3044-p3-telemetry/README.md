@@ -59,13 +59,22 @@ GF3044 客户端卡登录验证码，P3-A 目前用国服 P3563 采集。P3563 �
 运行时 base `0x400000`、size 22,908,928 B。**不能把 P3563 的 RVA/偏移
 当作 GF3044 的 oracle**，只能做行为/趋势对照。
 
+QA `decbed26` 的 P3563 代理结果见 `provenance.md` 的
+“QA decbed26 小喷 / N2O P3563 代理”。仓库只保留压缩 trace、摘要和两张
+1280px JPEG；60 fps 全屏 MP4 留在采集机，不提交。
+
 ### 车辆核
 
 - `hook_p3563.js`：hook VA `0xB53F80`（横向力/trigger/surface 核）与
   `0xB48960`（漂移入口）。签名校验失败时拒绝 hook。
 - `capture_p3563.py`：attach + JSONL；`--drive` 用官方 KAP 赛车线
   纯追踪，`--mode drift` 跑角 11 脚本，`--mode lap` 跑整圈。
+  `--mode qa_decbed26_linked` / `qa_decbed26_single` 直接回放 QA
+  `decbed26` 的两组键序；前者按速度门触发三连漂，后者在首油后
+  5.2579 s 下右+Shift 并保留 Ctrl 边沿。
 - `input_drive.py`：SendInput 键序；时间基准与 hook 相同（`Date.now()`）。
+  marker 同时记录 `planned_ns`、`actual_perf_ns`、`actual_wall_ms` 和
+  `delta_ms`；不要用计划时间代替已发送时间。
 
 P3563 车辆对象实测基向量：`+0xAD0` 是前进（fwd），`+0xAB8` 是左
 （left），`+0xAC4` 是上（up）。世界坐标 X/Y 水平、Z 高度；此前

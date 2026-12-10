@@ -506,6 +506,193 @@ class LapDriver:
                 self._abort("stuck at s=%.1f" % self.s)
 
 
+class QaProxyDriver:
+    """Replay the QA decbed26 sequences against a live P3563 trace."""
+
+    DIRECTIONS = ("left", "right", "left")
+    SINGLE_EVENTS = (
+        (5.2579, "right", True),
+        (5.2881, "shift", True),
+        (5.6494, "shift", False),
+        (5.8828, "right", False),
+        (5.9151, "left", True),
+        (6.6192, "left", False),
+        (6.6204, "up", False),
+        (6.6416, "up", True),
+        (6.6952, "ctrl", True),
+        (6.7778, "ctrl", False),
+    )
+
+    def __init__(self, scenario, log_path):
+        self.scenario = scenario
+        self.log = open(log_path, "w", encoding="utf8")
+        self.lock = threading.Lock()
+        self.latest = None
+        self.held = set()
+        self.done = threading.Event()
+        self.full_rate = True
+        self.message = "waiting"
+        self.thread = threading.Thread(target=self._run, daemon=True)
+        self.thread.start()
+
+    def update(self, row):
+        with self.lock:
+            self.latest = row
+
+    def _snapshot(self):
+        with self.lock:
+            row = self.latest or {}
+        return {
+            "speed": row.get("speed"),
+            "drift_input": row.get("drift_input"),
+            "trigger_window": row.get("trigger_window"),
+            "linger": row.get("linger"),
+            "surface": row.get("surface"),
+            "pos": row.get("pos"),
+        }
+
+    def _write(self, event, **extra):
+        line = {
+            "kind": "qa_driver",
+            "event": event,
+            "ms": time.time_ns() // 1_000_000,
+            "perf_ns": time.perf_counter_ns(),
+            **extra,
+        }
+        line.update(self._snapshot())
+        self.log.write(json.dumps(line, separators=(",", ":")) + "\n")
+        self.log.flush()
+        print("QA", json.dumps(line, ensure_ascii=False), flush=True)
+
+    def _set_key(self, name, down, **extra):
+        if down == (name in self.held):
+            return
+        planned_perf_ns = extra.pop("planned_perf_ns", None)
+        key(KEYS[name], down)
+        if down:
+            self.held.add(name)
+        else:
+            self.held.discard(name)
+        actual_perf_ns = time.perf_counter_ns()
+        if planned_perf_ns is not None:
+            extra["delta_ms"] = round(
+                (actual_perf_ns - planned_perf_ns) / 1e6, 3
+            )
+        self._write("key %s %s" % (name, "down" if down else "up"), **extra)
+
+    def _sleep_until(self, target_ns):
+        while True:
+            remaining_ns = target_ns - time.perf_counter_ns()
+            if remaining_ns <= 0:
+                return
+            if remaining_ns > 2_000_000:
+                time.sleep((remaining_ns - 1_000_000) / 1e9)
+
+    def _wait_for_speed(self, minimum):
+        while not self.done.is_set():
+            with self.lock:
+                row = self.latest
+            if row and float(row.get("speed", 0.0)) >= minimum:
+                return row
+            time.sleep(0.001)
+        return None
+
+    def _wait_for_drift_end(self):
+        while not self.done.is_set():
+            with self.lock:
+                row = self.latest
+            if row:
+                if (
+                    int(row.get("drift_input", 0)) == 0
+                    and int(row.get("trigger_window", 0)) == 0
+                    and float(row.get("linger", 0.0)) <= 0.001
+                ):
+                    return row
+            time.sleep(0.001)
+        return None
+
+    def _release_all(self):
+        for name in list(self.held):
+            self._set_key(name, False, reason="cleanup")
+
+    def _run(self):
+        try:
+            while not self.done.is_set():
+                with self.lock:
+                    row = self.latest
+                if row and abs(float(row.get("speed", 0.0))) < 0.5:
+                    break
+                time.sleep(0.001)
+            if self.done.is_set():
+                return
+
+            self._write("t0_ready")
+            if self.scenario == "qa_decbed26_single":
+                self._run_single()
+            elif self.scenario == "qa_decbed26_linked":
+                self._run_linked()
+            else:
+                raise ValueError("unsupported QA scenario: %s" % self.scenario)
+        except Exception as exc:
+            self.message = "abort: %s" % exc
+            self._write("abort", error=str(exc))
+        finally:
+            self._release_all()
+            self.message = "done" if self.message == "waiting" else self.message
+            self._write("done", message=self.message)
+            self.done.set()
+            self.log.close()
+
+    def _run_single(self):
+        # QA timestamps are measured from GO+stationary; its first Up edge is
+        # at t=0.0082 s. Keep that offset so the downstream schema is direct.
+        t0_ns = time.perf_counter_ns()
+        timeline = [(0.0082, "up", True)] + list(self.SINGLE_EVENTS)
+        for t_s, name, down in timeline:
+            target_ns = t0_ns + int(t_s * 1e9)
+            self._sleep_until(target_ns)
+            self._set_key(
+                name,
+                down,
+                planned_perf_ns=target_ns,
+                t_game_s=t_s,
+            )
+        self._write(
+            "t0_game",
+            t0_perf_ns=t0_ns,
+            source="first_up_minus_8.2ms",
+        )
+        self._sleep_until(t0_ns + 10_000_000_000)
+        self.message = "single complete"
+
+    def _run_linked(self):
+        t0_ns = time.perf_counter_ns()
+        self._set_key("up", True, t_game_s=0.0)
+        self._write("t0_game", t0_perf_ns=t0_ns, source="first_up")
+        self._wait_for_speed(130.0 / 3.6)
+        self._write("speed_gate", speed_gate_mps=130.0 / 3.6)
+        for index, direction in enumerate(self.DIRECTIONS):
+            cycle_ns = time.perf_counter_ns()
+            self._write("cycle_begin", cycle=index + 1, direction=direction)
+            self._set_key(direction, True, cycle=index + 1)
+            self._set_key("shift", True, cycle=index + 1)
+            self._sleep_until(cycle_ns + 100_000_000)
+            self._set_key(direction, False, cycle=index + 1)
+            self._sleep_until(cycle_ns + 110_000_000)
+            self._set_key("shift", False, cycle=index + 1)
+            self._sleep_until(cycle_ns + 130_000_000)
+            self._set_key("up", False, cycle=index + 1)
+            self._sleep_until(cycle_ns + 140_000_000)
+            self._set_key("up", True, cycle=index + 1)
+            self._sleep_until(cycle_ns + 160_000_000)
+            self._write("cycle_sample", cycle=index + 1)
+            if index < len(self.DIRECTIONS) - 1:
+                self._wait_for_drift_end()
+                self._sleep_until(time.perf_counter_ns() + 20_000_000)
+        self._sleep_until(time.perf_counter_ns() + 3_000_000_000)
+        self.message = "linked complete"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pid", type=int, required=True)
@@ -521,7 +708,11 @@ def main():
     ap.add_argument("--gate-s", type=float, default=3200.0)
     ap.add_argument("--turnin-lead", type=float, default=8.0)
     ap.add_argument("--outside-every", type=int, default=50)
-    ap.add_argument("--mode", choices=["drift", "lap"], default="drift")
+    ap.add_argument(
+        "--mode",
+        choices=["drift", "lap", "qa_decbed26_single", "qa_decbed26_linked"],
+        default="drift",
+    )
     args = ap.parse_args()
 
     out_dir = os.path.dirname(os.path.abspath(args.out))
@@ -536,7 +727,15 @@ def main():
 
     driver = None
     drive_log = args.drive_log
-    if args.drive:
+    if args.mode.startswith("qa_decbed26_"):
+        if not drive_log:
+            drive_log = os.path.splitext(args.out)[0] + ".drive.jsonl"
+        driver = QaProxyDriver(args.mode, drive_log)
+        print(
+            "DRIVER mode=%s log=%s" % (args.mode, drive_log),
+            flush=True,
+        )
+    elif args.drive:
         if not drive_log:
             drive_log = os.path.splitext(args.out)[0] + ".drive.jsonl"
         with open(args.drive, "r", encoding="utf8") as fh:

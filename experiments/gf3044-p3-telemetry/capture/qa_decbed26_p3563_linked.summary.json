@@ -1,0 +1,431 @@
+{
+  "scenario": "qa_decbed26_p3563_linked",
+  "client": {
+    "label": "P3563 behavior proxy, not GF3044",
+    "launcher": "国服P3563_专版启动器",
+    "exe_path": "C:\\Users\\iDiot\\Documents\\跑跑卡丁车单机版\\国服P3563_专版启动器\\game\\KartRider.exe",
+    "exe_sha256": "93f6b26f4b57cc8ad27c1794a959c7c242e0fdffd06e870438d488042e6c5a36",
+    "pid": 11904,
+    "module_base": "0x400000",
+    "module_size": 22908928,
+    "frida": "17.28.0",
+    "session": "RDP session 2",
+    "channel": "S7 标准速度",
+    "track": "village_R01 城镇高速公路",
+    "kart_set_id": 1636,
+    "kart_name": "光明骑士 迅",
+    "kart_note": "不是 QA 的 cotton6；同图同频道、不同车型的行为代理"
+  },
+  "qa": {
+    "branch": "origin/feat/gf3044-drift-release@decbed26a05d07b80e919fc66c7ca0b72a26426f",
+    "parent": "79309a9c",
+    "alignment": "work/playtests/gf3044-drift-qa-decbed26/p3a-key-alignment-decbed26.json"
+  },
+  "trace": {
+    "raw_path_windows": "C:\\Users\\iDiot\\gf3044-p3\\qa_linked_20261210_2231.jsonl",
+    "raw_bytes": 8456739,
+    "raw_sha256": "630e2b2b37707794e48b5ed54883afeb783ce8284c06125aa5b92b5878465e83",
+    "gzip_path": "experiments/gf3044-p3-telemetry/capture/qa_decbed26_p3563_linked.jsonl.gz",
+    "gzip_bytes": 1169702,
+    "gzip_sha256": "42edef379f970149fc03724cfa40a121db57efcd6ec58566d06fe3fdf6a01b3a",
+    "drive_raw_path_windows": "C:\\Users\\iDiot\\gf3044-p3\\qa_linked_20261210_2231.drive.jsonl",
+    "drive_raw_bytes": 7745,
+    "drive_raw_sha256": "7c55bde3a754fb8e5d2b44823f75fae0d6efd9a74a880fdf365564789baac2b8",
+    "drive_gzip_path": "experiments/gf3044-p3-telemetry/capture/qa_decbed26_p3563_linked.drive.jsonl.gz",
+    "drive_gzip_bytes": 1402,
+    "drive_gzip_sha256": "6f3b0b3947f2882713d57cfb86fd092f2384f49ca9bb0a5bbf004a4f351fb020",
+    "p3563_rows": 4362,
+    "drift_entry_rows": 9,
+    "snapshot_rows": 172,
+    "t0_wall_ms": 1796913057480,
+    "duration_s": 8.566,
+    "max_speed_mps": 50.8798,
+    "max_speed_t_game_s": 4.096,
+    "final_speed_mps": 18.4656
+  },
+  "input_events": [
+    {
+      "event": "key up down",
+      "cycle": null,
+      "planned_t_game_s": 0.0,
+      "actual_t_game_s": 0.0021,
+      "delta_ms": null,
+      "speed_mps": 0,
+      "drift_input": 0,
+      "trigger_window": 0,
+      "linger_s": 0
+    },
+    {
+      "event": "key left down",
+      "cycle": 1,
+      "planned_t_game_s": null,
+      "actual_t_game_s": 1.9357,
+      "delta_ms": null,
+      "speed_mps": 36.3278,
+      "drift_input": 0,
+      "trigger_window": 0,
+      "linger_s": 0
+    },
+    {
+      "event": "key shift down",
+      "cycle": 1,
+      "planned_t_game_s": null,
+      "actual_t_game_s": 1.9687,
+      "delta_ms": null,
+      "speed_mps": 36.708,
+      "drift_input": 0,
+      "trigger_window": 0,
+      "linger_s": 0
+    },
+    {
+      "event": "key left up",
+      "cycle": 1,
+      "planned_t_game_s": null,
+      "actual_t_game_s": 2.0309,
+      "delta_ms": null,
+      "speed_mps": 37.5404,
+      "drift_input": 1,
+      "trigger_window": 1,
+      "linger_s": 0.4
+    },
+    {
+      "event": "key shift up",
+      "cycle": 1,
+      "planned_t_game_s": null,
+      "actual_t_game_s": 2.0609,
+      "delta_ms": null,
+      "speed_mps": 37.9285,
+      "drift_input": 1,
+      "trigger_window": 1,
+      "linger_s": 0.4
+    },
+    {
+      "event": "key up up",
+      "cycle": 1,
+      "planned_t_game_s": null,
+      "actual_t_game_s": 2.0614,
+      "delta_ms": null,
+      "speed_mps": 37.9285,
+      "drift_input": 1,
+      "trigger_window": 1,
+      "linger_s": 0.4
+    },
+    {
+      "event": "key up down",
+      "cycle": 1,
+      "planned_t_game_s": null,
+      "actual_t_game_s": 2.062,
+      "delta_ms": null,
+      "speed_mps": 37.9285,
+      "drift_input": 1,
+      "trigger_window": 1,
+      "linger_s": 0.4
+    },
+    {
+      "event": "key right down",
+      "cycle": 2,
+      "planned_t_game_s": null,
+      "actual_t_game_s": 2.5933,
+      "delta_ms": null,
+      "speed_mps": 43.0058,
+      "drift_input": 0,
+      "trigger_window": 0,
+      "linger_s": 0
+    },
+    {
+      "event": "key shift down",
+      "cycle": 2,
+      "planned_t_game_s": null,
+      "actual_t_game_s": 2.6241,
+      "delta_ms": null,
+      "speed_mps": 43.2483,
+      "drift_input": 0,
+      "trigger_window": 0,
+      "linger_s": 0
+    },
+    {
+      "event": "key right up",
+      "cycle": 2,
+      "planned_t_game_s": null,
+      "actual_t_game_s": 2.6858,
+      "delta_ms": null,
+      "speed_mps": 43.7907,
+      "drift_input": 1,
+      "trigger_window": 1,
+      "linger_s": 0.4
+    },
+    {
+      "event": "key shift up",
+      "cycle": 2,
+      "planned_t_game_s": null,
+      "actual_t_game_s": 2.7185,
+      "delta_ms": null,
+      "speed_mps": 44.0509,
+      "drift_input": 1,
+      "trigger_window": 1,
+      "linger_s": 0.4
+    },
+    {
+      "event": "key up up",
+      "cycle": 2,
+      "planned_t_game_s": null,
+      "actual_t_game_s": 2.7191,
+      "delta_ms": null,
+      "speed_mps": 44.0509,
+      "drift_input": 1,
+      "trigger_window": 1,
+      "linger_s": 0.4
+    },
+    {
+      "event": "key up down",
+      "cycle": 2,
+      "planned_t_game_s": null,
+      "actual_t_game_s": 2.7489,
+      "delta_ms": null,
+      "speed_mps": 43.653,
+      "drift_input": 0,
+      "trigger_window": 1,
+      "linger_s": 0.4
+    },
+    {
+      "event": "key left down",
+      "cycle": 3,
+      "planned_t_game_s": null,
+      "actual_t_game_s": 3.2487,
+      "delta_ms": null,
+      "speed_mps": 46.908,
+      "drift_input": 0,
+      "trigger_window": 0,
+      "linger_s": 0
+    },
+    {
+      "event": "key shift down",
+      "cycle": 3,
+      "planned_t_game_s": null,
+      "actual_t_game_s": 3.2803,
+      "delta_ms": null,
+      "speed_mps": 47.1143,
+      "drift_input": 0,
+      "trigger_window": 0,
+      "linger_s": 0
+    },
+    {
+      "event": "key left up",
+      "cycle": 3,
+      "planned_t_game_s": null,
+      "actual_t_game_s": 3.3436,
+      "delta_ms": null,
+      "speed_mps": 47.533,
+      "drift_input": 1,
+      "trigger_window": 1,
+      "linger_s": 0.4
+    },
+    {
+      "event": "key shift up",
+      "cycle": 3,
+      "planned_t_game_s": null,
+      "actual_t_game_s": 3.3734,
+      "delta_ms": null,
+      "speed_mps": 47.7498,
+      "drift_input": 1,
+      "trigger_window": 1,
+      "linger_s": 0.4
+    },
+    {
+      "event": "key up up",
+      "cycle": 3,
+      "planned_t_game_s": null,
+      "actual_t_game_s": 3.3741,
+      "delta_ms": null,
+      "speed_mps": 47.7498,
+      "drift_input": 1,
+      "trigger_window": 1,
+      "linger_s": 0.4
+    },
+    {
+      "event": "key up down",
+      "cycle": 3,
+      "planned_t_game_s": null,
+      "actual_t_game_s": 3.4061,
+      "delta_ms": null,
+      "speed_mps": 47.3029,
+      "drift_input": 0,
+      "trigger_window": 1,
+      "linger_s": 0.4
+    },
+    {
+      "event": "key up up",
+      "cycle": null,
+      "planned_t_game_s": null,
+      "actual_t_game_s": 6.4377,
+      "delta_ms": null,
+      "speed_mps": 28.3773,
+      "drift_input": 0,
+      "trigger_window": 0,
+      "linger_s": 0
+    }
+  ],
+  "drift_entries": [
+    {
+      "t_game_s": 1.971,
+      "speed_mps": 36.708,
+      "drift_input": 0,
+      "trigger_window": 0,
+      "linger_s": 0
+    },
+    {
+      "t_game_s": 2.065,
+      "speed_mps": 37.929,
+      "drift_input": 1,
+      "trigger_window": 1,
+      "linger_s": 0.4
+    },
+    {
+      "t_game_s": 2.065,
+      "speed_mps": 37.929,
+      "drift_input": 0,
+      "trigger_window": 1,
+      "linger_s": 0.4
+    },
+    {
+      "t_game_s": 2.626,
+      "speed_mps": 43.248,
+      "drift_input": 0,
+      "trigger_window": 0,
+      "linger_s": 0
+    },
+    {
+      "t_game_s": 2.722,
+      "speed_mps": 44.051,
+      "drift_input": 1,
+      "trigger_window": 1,
+      "linger_s": 0.4
+    },
+    {
+      "t_game_s": 2.722,
+      "speed_mps": 44.051,
+      "drift_input": 0,
+      "trigger_window": 1,
+      "linger_s": 0.4
+    },
+    {
+      "t_game_s": 3.283,
+      "speed_mps": 47.114,
+      "drift_input": 0,
+      "trigger_window": 0,
+      "linger_s": 0
+    },
+    {
+      "t_game_s": 3.377,
+      "speed_mps": 47.75,
+      "drift_input": 1,
+      "trigger_window": 1,
+      "linger_s": 0.4
+    },
+    {
+      "t_game_s": 3.377,
+      "speed_mps": 47.75,
+      "drift_input": 0,
+      "trigger_window": 1,
+      "linger_s": 0.4
+    }
+  ],
+  "speed_discontinuities_lt_minus_500_mps2": [
+    {
+      "t_game_s": 4.41,
+      "speed_before_mps": 27.538,
+      "speed_after_mps": 18.908,
+      "accel_mps2": -8629.4,
+      "pos": [
+        129.752,
+        662.029,
+        26.862
+      ]
+    },
+    {
+      "t_game_s": 4.939,
+      "speed_before_mps": 14.908,
+      "speed_after_mps": 13.851,
+      "accel_mps2": -1057.6,
+      "pos": [
+        129.668,
+        670.877,
+        26.858
+      ]
+    },
+    {
+      "t_game_s": 5.158,
+      "speed_before_mps": 14.951,
+      "speed_after_mps": 14.149,
+      "accel_mps2": -801.8,
+      "pos": [
+        129.636,
+        674.091,
+        26.851
+      ]
+    },
+    {
+      "t_game_s": 5.442,
+      "speed_before_mps": 16.637,
+      "speed_after_mps": 15.98,
+      "accel_mps2": -656.2,
+      "pos": [
+        129.602,
+        678.471,
+        26.85
+      ]
+    }
+  ],
+  "video": {
+    "path_windows": "C:\\Users\\iDiot\\gf3044-p3\\qa_linked_20261210_2231.mp4",
+    "sha256": "57e4a350453696e98193a8e40d0f783180baa6c35a0406eaeb3b46821120f135",
+    "in_git": false,
+    "format": "1920x928 mp4, dxcam full-screen, 60 fps"
+  },
+  "visible_video_evidence": {
+    "method": "60 fps frame inspection around each cycle throttle reapply; C1 montage stored as qa_decbed26_p3563_linked_mini.jpg",
+    "visible_ignition_count": 1,
+    "windows_t_game_s": [
+      [
+        2.16,
+        2.56
+      ]
+    ],
+    "per_cycle": [
+      {
+        "cycle": 1,
+        "direction": "left",
+        "visible": true,
+        "note": "large yellow exhaust burst; pinned in JPEG"
+      },
+      {
+        "cycle": 2,
+        "direction": "right",
+        "visible": false
+      },
+      {
+        "cycle": 3,
+        "direction": "left",
+        "visible": false
+      }
+    ],
+    "interpretation": "P3563 behavior proxy produced one visible ignition, not the Web WASM 3-mini result. Cannot prove absence of non-visible boost because native mini flag is not recovered.",
+    "video_t0_offset_s": 1.068,
+    "post_cycle_speed_discontinuity": {
+      "t_game_s": 4.41,
+      "note": "large decel near wall/curb after cycle 3"
+    },
+    "jpeg": "qa_decbed26_p3563_linked_mini.jpg",
+    "pre_cycle_visible_exhaust_t_game_s_approx": [
+      0.6,
+      1.0
+    ],
+    "pre_cycle_note": "首油后约 0.6–1.0 s 另见一束黄色焰，可能是起步/初段加速；未计入三循环小喷计数。"
+  },
+  "caveats": [
+    "P3563 不是 GF3044；车辆是 Set_Kart 1636，不是 cotton6。",
+    "P3563 hook 未恢复 mini/N2O/gauge 的原生状态字段；点火次数只按 60 fps 视频可见焰计数。",
+    "按键由 Windows SendInput 发出；首个 Up 有约 21–29 ms 调度偏差，其余边沿多数在 5–35 ms 内，逐项 actual_t_game_s 已保留。",
+    "视频不提交到 git；只保留两张 1280px JPEG 证据。"
+  ]
+}

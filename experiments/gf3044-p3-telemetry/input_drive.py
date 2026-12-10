@@ -71,13 +71,17 @@ class Guard:
 
 
 def play(timeline, guard, markers, lead):
-    base = time.perf_counter() + lead
+    base_ns = time.perf_counter_ns() + int(lead * 1e9)
     held = set()
     mf = open(markers, "a", encoding="utf8") if markers else None
 
-    def mark(text):
+    def mark(text, **extra):
         line = json.dumps(
-            {"marker": text, "ms": int(time.time() * 1000)},
+            {
+                "marker": text,
+                "ms": int(time.time() * 1000),
+                **extra,
+            },
             ensure_ascii=False,
         )
         print("MARK", line, flush=True)
@@ -88,23 +92,37 @@ def play(timeline, guard, markers, lead):
     try:
         for (t, name, down) in timeline:
             while True:
-                wait = base + t - time.perf_counter()
-                if wait <= 0:
+                remaining_ns = base_ns + int(t * 1e9) - time.perf_counter_ns()
+                if remaining_ns <= 0:
                     break
-                time.sleep(min(0.05, wait))
+                if remaining_ns > 2_000_000:
+                    time.sleep((remaining_ns - 1_000_000) / 1e9)
             guard.check()
             if name not in KEYS:
                 raise ValueError(f"unknown key {name!r}")
             if down:
                 held.add(name)
             key(KEYS[name], bool(down))
-            mark(f"key {name} {'down' if down else 'up'} t={t:.3f}")
+            actual_perf_ns = time.perf_counter_ns()
+            actual_wall_ms = time.time_ns() // 1_000_000
+            planned_perf_ns = base_ns + int(t * 1e9)
+            mark(
+                f"key {name} {'down' if down else 'up'} t={t:.3f}",
+                planned_ns=planned_perf_ns,
+                actual_perf_ns=actual_perf_ns,
+                actual_wall_ms=actual_wall_ms,
+                delta_ms=round((actual_perf_ns - planned_perf_ns) / 1e6, 3),
+            )
             if not down:
                 held.discard(name)
     finally:
         for name in list(held):
             key(KEYS[name], False)
-            mark(f"release {name}")
+            mark(
+                f"release {name}",
+                actual_perf_ns=time.perf_counter_ns(),
+                actual_wall_ms=time.time_ns() // 1_000_000,
+            )
         if mf:
             mf.close()
 

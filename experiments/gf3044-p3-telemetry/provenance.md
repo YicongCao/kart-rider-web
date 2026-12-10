@@ -219,6 +219,79 @@ driver `lap complete` marker + `lap_line_wraps` 为准。
 两圈均未触发 surface 1/2；本轮未做草地/冰面切出，surface 1/2 仍只有
 “未触发”证据，不能用 0 值冒充。
 
+## QA decbed26 小喷 / N2O P3563 代理
+
+输入来自测试部 QA 候选
+`origin/feat/gf3044-drift-release@decbed26a05d07b80e919fc66c7ca0b72a26426f`
+的对齐包；P3563 只回放同一组键沿，不修改物理、不写进程内存。
+
+| 项 | 值 |
+|---|---|
+| 客户端 | 国服P3563_专版启动器，非提权；`KartRider.exe` pid 11904 |
+| 客户端 SHA-256 | `93f6b26f4b57cc8ad27c1794a959c7c242e0fdffd06e870438d488042e6c5a36` |
+| 模块 | `KartRider.exe` base `0x400000`，size 22,908,928 B；Frida 17.28.0 |
+| 会话 | RDP session 2；hook `0xB53F80` + `0xB48960`，两者签名匹配 |
+| 场景 | 城镇高速公路 `village_R01`，S7 标准速度，单人计时练习 |
+| 车型 | `Set_Kart=1636`（光明骑士 迅）；**不是 QA 的 cotton6** |
+| 进入路径 | 正常离线启动器 → 城镇高速公路 → 开始；CUA 点击“开始 (F5)”确认赛时推进 |
+| 对齐工具 | `capture_p3563.py --mode qa_decbed26_linked/single` + `QaProxyDriver` |
+| 时钟 | hook/车辆行用 Windows `Date.now()`；驱动日志另存 `perf_ns`、计划与实际发送时间 |
+
+### linked 三连漂
+
+| 项 | 值 |
+|---|---|
+| 采集时间 | 2026-12-10 22:30:57–22:31:06（Asia/Shanghai） |
+| 原始 JSONL / SHA-256 | `C:\Users\iDiot\gf3044-p3\qa_linked_20261210_2231.jsonl`，8,456,739 B / `630e2b2b37707794e48b5ed54883afeb783ce8284c06125aa5b92b5878465e83` |
+| 入库 trace / SHA-256 | `capture/qa_decbed26_p3563_linked.jsonl.gz`，1,169,702 B / `42edef379f970149fc03724cfa40a121db57efcd6ec58566d06fe3fdf6a01b3a` |
+| 驱动日志 / SHA-256 | `capture/qa_decbed26_p3563_linked.drive.jsonl.gz`，1,402 B / `6f3b0b3947f2882713d57cfb86fd092f2384f49ca9bb0a5bbf004a4f351fb020` |
+| 摘要 | `capture/qa_decbed26_p3563_linked.summary.json` |
+| 行数 / 时长 | 4,362 个 `p3563` 行 / 8.566 s；172 个 4 KiB 快照 |
+| 输入 | 三循环，方向 `left/right/left`；每循环方向 100 ms、方向松开后 10 ms 松 Shift、再 20 ms 松油门、10 ms 补油、20 ms 采样 |
+| 轨迹 | 速度门 36.22 m/s；三循环起点约 `t=1.936/2.593/3.249 s`（t0 为第一脚油门） |
+| 可见点火 | 仅循环 1：约 `t=2.16–2.56 s` 有黄色尾部加速焰；循环 2/3 在 60 fps 视频中未见第二/第三束焰 |
+| 速度不连续 | `t=4.410 s` 27.54→18.91 m/s（约 -8629 m/s²），位置 `[129.752, 662.029, 26.862]`；后段贴墙/撞墙，不能归因于 WASM |
+
+首油后约 `t=0.6–1.0 s` 另见一束黄色焰，可能是起步/初段加速；它未计入
+三循环小喷计数。
+
+**结论：P3563 代理在本次同键沿只产生 1 次视频可见点火，没有复现 QA Web
+WASM 的 3 次小喷。** P3563 未恢复原生 mini/N2O 标志，所以不能仅凭视频
+断言“内部小喷次数=1”；这里记录的是可见焰计数。循环 2/3 之后的高速
+不连续也限制了这条曲线的可比较性。
+
+### 单漂 + Ctrl
+
+| 项 | 值 |
+|---|---|
+| 采集时间 | 2026-12-10 23:07:20–23:07:32（Asia/Shanghai） |
+| 原始 JSONL / SHA-256 | `C:\Users\iDiot\gf3044-p3\qa_single_clean_20261210_2300.jsonl`，10,996,094 B / `e5f101e74e7624d5344f376a2475ec847455de2ffe3326f158f6285a1f161089` |
+| 入库 trace / SHA-256 | `capture/qa_decbed26_p3563_single.jsonl.gz`，1,400,251 B / `8d65bacf084719fafa21eae5f48bd37b4d33be9a9121a0d432d3f197b9cbf8d8` |
+| 驱动日志 / SHA-256 | `capture/qa_decbed26_p3563_single.drive.jsonl.gz`，1,009 B / `1364efa1735cad564d474132a45ea625ce55f424f5c2e06bb5768f1b177887a0` |
+| 摘要 | `capture/qa_decbed26_p3563_single.summary.json` |
+| 行数 / 时长 | 5,672 个 `p3563` 行 / 12.191 s；227 个 4 KiB 快照 |
+| 键沿 | 首油 `0.029 s`；Right `5.280 s`；Shift `5.313 s`；Shift 松 `5.655 s`；Right 松 `5.905 s`；Left `5.937 s`；Left 松 `6.625 s`；油门断/补 `6.655 s`；Ctrl `6.717–6.780 s`（实际 perf 时间，均相对 t0） |
+| 漂移 | Shift 后 `drift_input=1`，松方向后仍保持 `linger≈0.259 s`；`t=5.689 s` 入口状态为 `drift_input=1`、速度 54.59 m/s |
+| HUD 槽 | Ctrl 前槽条已满（黄色 EX 条）；Ctrl 后仍满，未看到氮气加速焰 |
+| 碰撞/停车 | `t=6.941 s` 速度 2.094→1.018 m/s（-1076.5 m/s²）；`t=7.064 s` 速度 <0.5 m/s，HUD 撞击计数 1 |
+
+**结论：P3563 本次单漂段槽条确实满，但 Ctrl 到达时车辆已在撞墙减速，
+松开 Ctrl 后速度继续降到 0，未观察到 N2O。** 这不是“P3563 不支持 N2O”
+的证据，只是本轮输入在 P3563 的该车型/该路段上先发生碰撞；GF3044 同版
+实机仍未取得。该结果不能替代 Web QA 的 `singleDriftN2O` 满槽/消费验收。
+
+证据图（仓库内，均 1280px JPEG）：
+
+- `capture/qa_decbed26_p3563_linked_mini.jpg`：循环 1 的黄色点火焰。
+- `capture/qa_decbed26_p3563_single_gauge.jpg`：碰撞后满槽、速度 0、撞击计数 1。
+
+60 fps 全屏 MP4 留在采集机，不入库：
+
+- `C:\Users\iDiot\gf3044-p3\qa_linked_20261210_2231.mp4`，59,622,166 B，
+  SHA-256 `57e4a350453696e98193a8e40d0f783180baa6c35a0406eaeb3b46821120f135`。
+- `C:\Users\iDiot\gf3044-p3\qa_single_clean_20261210_2300.mp4`，53,145,941 B，
+  SHA-256 `ffc98f8d5653d72abbbd4d8331ccab4a55df8c53e612f38794e8d1509fe7ab7d`。
+
 ## 采集接口
 
 - `hook_p3563.js`：hook VA `0xB53F80`（横向力/trigger/surface 核）与
