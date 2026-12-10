@@ -89,6 +89,16 @@ export class KartSuspension {
     };
   }
 
+  launch(verticalSpeed: number, planarSpeed: number) {
+    this.grounded = false;
+    this.frontContact = 0;
+    this.rearContact = 0;
+    this.verticalSpeed = verticalSpeed;
+    this.launchOffset = this.pitch.value - Math.atan2(verticalSpeed, Math.abs(planarSpeed));
+    this.roadClimbSpeed = null;
+    this.pendingFlight = null;
+  }
+
   travel() {
     return this.wheelHeights.map((height, index) => {
       if (!this.grounded) return -0.055;

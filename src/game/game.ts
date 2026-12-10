@@ -589,6 +589,7 @@ export class Game {
       startAtSeconds: 0,
       route: localSampler,
       sweepGround: collision.sweepGround.bind(collision),
+      directionJumpAt: this.world.directionJumpAt,
       wallContactAt: collision.queryWall.bind(collision),
       groundHeightAt: (x, z, _progress, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
       surfaceAt,
