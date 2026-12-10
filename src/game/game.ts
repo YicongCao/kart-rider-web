@@ -66,6 +66,7 @@ import {
 import { trackSurface } from "./track-surface";
 import { Menu } from "../ui/menu";
 import { GRID_SIGNALS, Hud, type RaceResult } from "../ui/hud";
+import type { HudEra } from "../ui/hud-era";
 
 const GRID_INTRO_SECONDS = 3.6;
 const START_SIGNAL_SECONDS = 1.3;
@@ -85,6 +86,7 @@ interface RaceSelection {
   kartId: string;
   characterId: string;
   channel: SpeedChannelId;
+  hudEra: HudEra;
 }
 
 interface DebugSnapshot {
@@ -155,6 +157,7 @@ export class Game {
   private selectedKartId = "";
   private selectedCharacterId = "";
   private selectedSpeedChannelId: SpeedChannelId = DEFAULT_SPEED_CHANNEL_ID;
+  private selectedHudEra: HudEra = "early";
   private currentTrack: TrackInfo | null = null;
   private currentKart: KartCatalogEntry | null = null;
   private currentTuning: ResolvedKartTuning | null = null;
@@ -270,7 +273,7 @@ export class Game {
         void this.audio.unlock().then(() => this.audio.playMenu());
       },
       loadCharacterPreview: (id) => loadCharacterModel(this.requireCharacter(id)),
-      onStart: (trackId, channel) => this.startFromRoom(trackId, channel),
+      onStart: (trackId, channel, hudEra) => this.startFromRoom(trackId, channel, hudEra),
       onToggleMute: () => this.toggleMute(),
       onFullscreen: () => void this.toggleFullscreen(),
     });
@@ -346,7 +349,7 @@ export class Game {
   };
 
   private async startRace(selection: RaceSelection) {
-    const { trackId, kartId, characterId, channel } = selection;
+    const { trackId, kartId, characterId, channel, hudEra } = selection;
     const track = this.tracks.find((candidate) => candidate.id === trackId);
     if (!track) return;
     const kart = this.karts.find((candidate) => candidate.id === kartId);
@@ -357,6 +360,7 @@ export class Game {
     this.failedStart = null;
     this.pendingStart = selection;
     this.selectedTrackId = trackId;
+    this.selectedHudEra = hudEra;
     this.phase = "loading";
     this.finishPlayback = null;
     this.input.releaseAll();
@@ -413,6 +417,7 @@ export class Game {
 
       this.currentTrack = track;
       this.currentKart = kart;
+      await this.hud.prepareEra(hudEra);
       this.resetRaceState(track, channel);
       this.world.update(0);
       this.world.render();
@@ -441,6 +446,7 @@ export class Game {
       kartId: this.selectedKartId || this.menu.getSelectedKartId(),
       characterId: this.selectedCharacterId || this.menu.getSelectedCharacterId(),
       channel: this.selectedSpeedChannelId,
+      hudEra: this.selectedHudEra,
     };
   }
 
@@ -599,6 +605,7 @@ export class Game {
       targetLaps: this.lapRule.laps,
       tachometerName: this.kartView.meta?.parameters?.TachometerName,
       speedChannel: this.selectedSpeedChannelId,
+      hudEra: this.selectedHudEra,
     });
     this.hud.setMuted(this.audio.isMuted());
     this.kartView.resetTrail();
@@ -1159,9 +1166,10 @@ export class Game {
     this.menu.setSelectedKart(kartId);
   }
 
-  private startFromRoom(trackId: string, channel: SpeedChannelId) {
+  private startFromRoom(trackId: string, channel: SpeedChannelId, hudEra: HudEra) {
     if (this.phase !== "menu") return;
     this.selectedSpeedChannelId = channel;
+    this.selectedHudEra = hudEra;
     void this.startRace(this.raceSelection(trackId));
   }
 

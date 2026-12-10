@@ -759,6 +759,95 @@
   background: currentColor;
   content: "";
 }
+
+/* Late flat-era HUD (GF3229 stage_speedIndiGame). Every PNG referenced here
+   lives in /assets/ui/gf3044/hud-late/ and is preloaded as one group; a single
+   failure falls back to the early asset set (no data-hud-era attribute). */
+.race-hud[data-hud-era="late"] .race-standing { height: 130em; }
+.race-hud[data-hud-era="late"] .race-place {
+  background: url("/assets/ui/gf3044/hud-late/diagonal.png") 115em 20em / 24em 34em no-repeat;
+}
+.race-hud[data-hud-era="late"] .race-place::before {
+  top: 2em; left: 24em; width: 64em; height: 80em;
+  background: url("/assets/ui/gf3044/hud-late/big_num.png") -64em 0 / 512em 160em;
+}
+.race-hud[data-hud-era="late"] .race-place::after {
+  left: 83em; top: 2em; width: 40em; height: 28em;
+  background: url("/assets/ui/gf3044/hud-late/st.png") 0 0 / 160em 28em no-repeat;
+}
+.race-hud[data-hud-era="late"] .race-place i {
+  left: 135em; top: 21em; width: 26em; height: 34em;
+  background: url("/assets/ui/gf3044/hud-late/small_num.png") -26em 0 / 260em 34em;
+}
+.race-hud[data-hud-era="late"] .race-driver {
+  top: 100em; height: 30em;
+  background:
+    url("/assets/ui/gf3044/hud-late/rank_strip_line.png") center / 100% 100% no-repeat,
+    url("/assets/ui/gf3044/hud-late/rank_self_bg.png") center / 100% 100% no-repeat;
+}
+.race-hud[data-hud-era="late"] .race-driver i {
+  position: relative; width: 30em; height: 30em; margin-left: 27em;
+  background:
+    url("/assets/ui/gf3044/hud-late/rank_slot_frame.png") center / 100% 100% no-repeat,
+    url("/assets/ui/gf3044/hud-late/rank_slot_fill.png") center / 100% 100% no-repeat;
+}
+.race-hud[data-hud-era="late"] .race-driver i::before {
+  position: absolute; left: -27em; top: 4em; margin: 0; width: 22em; height: 22em;
+  background: url("/assets/ui/gf3044/hud-late/digit_rank_basic.png") -22em 0 / 242em 22em;
+}
+.race-hud[data-hud-era="late"] .race-driver > span { margin-left: 1em; }
+.race-hud[data-hud-era="late"] .race-score {
+  height: 147em;
+  background: url("/assets/ui/gf3044/hud-late/laptime_line.png") right 67em / 174em 5em no-repeat;
+}
+.race-hud[data-hud-era="late"] .race-lap-value > b {
+  left: 23em; top: 13em;
+  --sheet: url("/assets/ui/gf3044/hud-late/big_num.png");
+  --w: 64em; --h: 80em; --cells: 10; --sheet-cols: 8; --sheet-rows: 2;
+}
+.race-hud[data-hud-era="late"] .race-lap-value > b i {
+  background-position: calc(var(--glyph-col) * -1 * var(--w)) calc(var(--glyph-row) * -1 * var(--h));
+  background-size: calc(var(--w) * var(--sheet-cols)) calc(var(--h) * var(--sheet-rows));
+}
+.race-hud[data-hud-era="late"] .race-lap-value > small {
+  left: 100em; top: 59em;
+  background: url("/assets/ui/gf3044/hud-late/diagonal.png") 0 0 / 24em 34em no-repeat;
+  --sheet: url("/assets/ui/gf3044/hud-late/small_num.png"); --w: 26em; --h: 34em; --cells: 10;
+}
+.race-hud[data-hud-era="late"] .race-clock {
+  top: 103em; width: 168em; height: 22em;
+  background-image: url("/assets/ui/gf3044/hud-late/laptime_time.png");
+  background-size: 84em 22em;
+}
+.race-hud[data-hud-era="late"] .race-clock:last-child {
+  top: 125em;
+  background-image: url("/assets/ui/gf3044/hud-late/laptime_best.png");
+}
+.race-hud[data-hud-era="late"] .race-clock strong {
+  left: 80em; --sheet: url("/assets/ui/gf3044/hud-late/time_num.png");
+  --w: 18em; --h: 22em; --cells: 11;
+}
+.race-hud[data-hud-era="late"][data-instrument="classic"] .race-nitro {
+  background-image: url("/assets/ui/gf3044/hud-late/n2o_solo.png");
+}
+.race-hud[data-hud-era="late"][data-instrument="classic"] .race-nitro-fill {
+  background-image: url("/assets/ui/gf3044/hud-late/n2o_solo_bar.png");
+}
+.race-hud[data-hud-era="late"][data-instrument="classic"] .race-nitro-marker {
+  background-image: url("/assets/ui/gf3044/hud-late/n2o_solo_marker.png");
+}
+.race-hud[data-hud-era="late"][data-instrument="classic"] .race-nitro-flash {
+  background-image: url("/assets/ui/gf3044/hud-late/n2o_solo_full.png");
+}
+.race-hud[data-hud-era="late"][data-instrument="classic"] .race-tacho-plate {
+  background-image: url("/assets/ui/gf3044/hud-late/tacho.png");
+}
+.race-hud[data-hud-era="late"][data-instrument="classic"] .race-speed {
+  --sheet: url("/assets/ui/gf3044/hud-late/speed_num.png");
+}
+.race-hud[data-hud-era="late"][data-instrument="classic"] .race-speed-scale i {
+  background-image: url("/assets/ui/gf3044/hud-late/tacho_light.png");
+}
 .race-art-time .art-time-mark {
   display: inline-block;
   font-size: calc(var(--glyph-height) * .8);

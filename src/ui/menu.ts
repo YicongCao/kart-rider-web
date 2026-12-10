@@ -6,6 +6,7 @@ import { DEFAULT_SPEED_CHANNEL_ID, raceRecordKey, type SpeedChannelId } from "..
 import type { CharacterCatalogEntry, KartCatalogEntry, TrackInfo, TrackRecord } from "../types";
 import { EquipmentPreview } from "./equipment-preview";
 import { GfComboboxController, renderGfCombobox, type GfComboboxOption } from "./gf-combobox";
+import { HUD_ERA_STORAGE_KEY, isHudEra, type HudEra } from "./hud-era";
 import { InventoryPortraits } from "./inventory-portraits";
 
 interface MenuActions {
@@ -13,7 +14,7 @@ interface MenuActions {
   onSelectKart: (kartId: string) => void;
   onSelectCharacter: (characterId: string) => void;
   loadCharacterPreview: (characterId: string) => Promise<CharacterModel>;
-  onStart: (trackId: string, channel: SpeedChannelId) => void;
+  onStart: (trackId: string, channel: SpeedChannelId, hudEra: HudEra) => void;
   onToggleMute: () => boolean;
   onFullscreen: () => void;
 }
@@ -179,6 +180,7 @@ export class Menu {
   private selectedKartId: string;
   private selectedCharacterId = "";
   private channel: SpeedChannelId = DEFAULT_SPEED_CHANNEL_ID;
+  private hudEra: HudEra = "early";
   private shown = false;
   private muted = false;
   private view: HTMLElement | null = null;
@@ -201,6 +203,8 @@ export class Menu {
       ?? this.findKart("cotton1")?.id ?? this.karts[0]?.id ?? "";
     const channel = readSetting(CHANNEL_STORAGE_KEY);
     if (isRoomChannel(channel)) this.channel = channel;
+    const hudEra = readSetting(HUD_ERA_STORAGE_KEY);
+    if (isHudEra(hudEra)) this.hudEra = hudEra;
     try {
       const saved: unknown = JSON.parse(readSetting(FAVORITES_STORAGE_KEY) ?? "[]");
       if (Array.isArray(saved)) {
@@ -332,7 +336,7 @@ export class Menu {
         this.focusAction("karts");
       }
     } else if (this.selectedId && this.findKart(this.selectedKartId)) {
-      this.actions.onStart(this.selectedId, this.channel);
+      this.actions.onStart(this.selectedId, this.channel, this.hudEra);
     }
   }
 
@@ -437,6 +441,13 @@ export class Menu {
           <div class="practice-switch" role="group" aria-label="国服速度">
             <button type="button" data-room-speed="cn-s7" aria-pressed="${this.channel === "cn-s7"}">标准</button>
             <button type="button" data-room-speed="cn-s4" aria-pressed="${this.channel === "cn-s4"}">无限</button>
+          </div>
+        </div>
+        <div class="practice-setting practice-hud-era">
+          <span>HUD 风格</span>
+          <div class="practice-switch" role="group" aria-label="HUD 风格">
+            <button type="button" data-room-hud-era="early" aria-pressed="${this.hudEra === "early"}">早期</button>
+            <button type="button" data-room-hud-era="late" aria-pressed="${this.hudEra === "late"}">后期</button>
           </div>
         </div>
         <div class="practice-setting practice-booster"><span>加速模式</span><strong>个人赛</strong></div>
@@ -775,6 +786,14 @@ export class Menu {
       saveSetting(CHANNEL_STORAGE_KEY, channel);
       this.render();
       this.view?.querySelector<HTMLElement>(`[data-room-speed="${channel}"]`)?.focus({ preventScroll: true });
+      return;
+    }
+    const hudEra = button.dataset.roomHudEra ?? null;
+    if (isHudEra(hudEra)) {
+      this.hudEra = hudEra;
+      saveSetting(HUD_ERA_STORAGE_KEY, hudEra);
+      this.render();
+      this.view?.querySelector<HTMLElement>(`[data-room-hud-era="${hudEra}"]`)?.focus({ preventScroll: true });
       return;
     }
     const action = button.dataset.menuAction;
