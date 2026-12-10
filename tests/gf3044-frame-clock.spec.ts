@@ -1,15 +1,15 @@
 /*
  * GF3044 frame clock / substep boundary and input-edge replay.
  *
- * Native evidence level: ghidra. docs/gf3044-driving-boundary.md records
- * that GF3044 0xA34B40 clamps the per-frame accumulated backlog to 500 ms,
- * splits it into steps of at most 2 ms, and consumes a shorter trailing
- * remainder as its own step.
+ * Native evidence level: asm for 0xA34B40 in the same GF3044 PE snapshot.
+ * docs/gf3044-driving-boundary.md records that it clamps the per-frame
+ * integer-millisecond delta to 500 ms, splits it into steps of at most 2 ms,
+ * and consumes a shorter trailing remainder as its own step.
  *
- * Input-edge splitting is the browser replay contract (CORE-A08 slice), not
- * a native-proven sampling rule. The same frame/edge sequence is
- * deterministic; different refresh-rate chunking consumes the same total
- * time but produces a different step partition.
+ * Input-edge splitting and pause/reset are browser host contracts (CORE-A08
+ * slice), not native-proven sampling or pause rules. The same frame/edge
+ * sequence is deterministic; different refresh-rate chunking consumes the
+ * same total time but produces a different step partition.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -130,13 +130,40 @@ test("the frame-clock kernel builds dependency-free and exposes the state size",
   expect(instantiate().stateSize).toBe(8);
 });
 
-test("a normal rendered frame consumes 2 ms steps plus a real short tail", () => {
+test("native integer-ms boundaries match the 0xA34B40 step partition", () => {
+  // GF3044 receives an unsigned integer millisecond timestamp. These cases
+  // cover the disassembled partition directly; they are not rAF rounding.
+  expect(frameSteps(0)).toEqual([]);
+  expect(frameSteps(1)).toEqual([1]);
+  expect(frameSteps(2)).toEqual([2]);
+  expect(frameSteps(16)).toEqual(Array.from({ length: 8 }, () => 2));
+  expect(frameSteps(17)).toEqual([...Array.from({ length: 8 }, () => 2), 1]);
+  expect(frameSteps(499)).toEqual([
+    ...Array.from({ length: 249 }, () => 2),
+    1,
+  ]);
+  expect(frameSteps(500)).toEqual(Array.from({ length: 250 }, () => 2));
+  expect(frameSteps(501)).toEqual(Array.from({ length: 250 }, () => 2));
+});
+
+test("the 500 ms clamp drops the excess instead of carrying it forward", () => {
+  const clock = new Gf3044FrameClock(instantiate());
+  expect(clock.push(501)).toBe(GF3044_FRAME_CLOCK_MAX_BACKLOG_MS);
+  expectSteps(drain(clock), Array.from({ length: 250 }, () => 2));
+  expect(clock.pending()).toBe(0);
+
+  // The dropped millisecond is not owed to the next native frame.
+  expect(clock.push(2)).toBe(2);
+  expectSteps(drain(clock), [2]);
+});
+
+test("a 60 Hz browser frame consumes 2 ms steps plus a real short tail", () => {
   const steps = frameSteps(16.667);
   expectSteps(steps, [2, 2, 2, 2, 2, 2, 2, 2, 0.667]);
   expect(steps.reduce((sum, dt) => sum + dt, 0)).toBeCloseTo(16.667, 9);
 });
 
-test("non-integral and sub-2 ms frames are consumed, never padded or carried", () => {
+test("browser rAF fractional milliseconds are consumed exactly, never padded or carried", () => {
   expectSteps(frameSteps(5), [2, 2, 1]);
   expectSteps(frameSteps(5.001), [2, 2, 1.001]);
   expectSteps(frameSteps(0.25), [0.25]);
@@ -169,12 +196,16 @@ test("the 500 ms backlog boundary clamps the frame and drops the excess", () => 
   expect(clock.push(10)).toBe(GF3044_FRAME_CLOCK_MAX_BACKLOG_MS);
 });
 
-test("reset clears a pending backlog for pause, resume and restart", () => {
+test("the host pause contract discards backlog and does not catch up suspended time", () => {
   const clock = new Gf3044FrameClock(instantiate());
   clock.push(500);
   drain(clock);
   clock.push(0.75);
   expect(clock.pending()).toBeCloseTo(0.75, 9);
+
+  // pause()/resume() call resetRacingClock before the next racing frame.
+  // A long host suspension is therefore not fed to the clock; the first
+  // post-resume frame only pushes its own elapsed time.
   clock.reset();
   expect(clock.pending()).toBe(0);
   clock.push(0.5);

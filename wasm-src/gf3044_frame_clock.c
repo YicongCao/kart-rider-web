@@ -1,11 +1,11 @@
 /*
  * GF3044 0xA34B40 frame accumulation / substep boundary.
  *
- * Evidence (ghidra): docs/gf3044-driving-boundary.md records that the
- * GF3044 vehicle frame clamps the accumulated millisecond backlog to 500,
- * splits it into substeps of at most 2 ms, and consumes a shorter trailing
- * remainder as its own step instead of padding it to 2 ms or carrying it
- * into the next frame.
+ * Evidence (asm): docs/gf3044-driving-boundary.md records that the GF3044
+ * vehicle frame clamps the integer-millisecond frame delta to 500, splits it
+ * into substeps of at most 2 ms, and consumes a shorter trailing remainder
+ * as its own step instead of padding it to 2 ms or carrying it into the next
+ * frame.
  *
  * This kernel owns only that timing boundary. Vehicle physics, scene
  * queries, race logic, input sampling and rendering stay outside; it is not
