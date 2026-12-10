@@ -110,7 +110,7 @@ D3D/音频/文件 IO/时间源 → 宿主 import 或 stub，不进入核心内�
 - [ ] **PHYS-B04** `flag6B9`、`+0x614`、`+0x80c/+0x818`、`+0x640`、`rec_*` 状态映射
 - [ ] **PHYS-B05** 四轮支撑/悬架/接地与坡面投影完整化
 - [ ] **PHYS-B06** 漂移触发/linger/miniboost 状态机完整化
-- [ ] **PHYS-B07** 集气 `0xA35D60` C/WASM + oracle + 满槽时序（进行中）
+- [x] **PHYS-B07** 集气 `0xA35D60` C/WASM + oracle + 满槽时序
 - [ ] **PHYS-B08** N2O/boost/inst-accel 状态机
 - [ ] **PHYS-B09** 物理内核默认上线 gate（A/B 达标 + kill switch）
 
@@ -223,11 +223,13 @@ trace 对照，禁止只靠猜几何或手工加一块隐形地面。
 - P3563 实机已跑通直线 trace：`straight.jsonl` 37.5 MB，内核 `0xB53F80` 签名匹配，
   3D 画面正常；角 11、surface 1/2、相机 vftable、跳板、撞墙采集进行中。
 - 早期/后期 HUD、跨圈胎痕、仪表/车灯/喷火、练习房入口已合 main（表现层）。
+- 集气 `0xA35D60` C/WASM：157/157 native oracle zero-ulp，三分支/gate/maxGauge
+  覆盖；A/B 整车动力学 20010/20010 逐位相等；`?gf3044WasmGauge=1` 默认关闭
+  （`b01d23b6`）。
 
 进行中（分支）：
 
 - `feat/gf3044-p3-telemetry`：P3-A 实机 trace（直线已出，角 11/表面/相机/跳板/碰撞待补）。
-- `feat/gf3044-drift-wasm-gauge`：集气 `0xA35D60` WASM + oracle。
 - `feat/gf3044-drift-wasm-default`：状态映射与物理默认上线评估。
 - `feat/gf3044-wasm-camera`：ChaseCameraman WASM。
 - `feat/gf3044-wasm-collision-mechanics`：碰撞响应 + 跳板/加速带/rail。
@@ -250,7 +252,7 @@ trace 对照，禁止只靠猜几何或手工加一块隐形地面。
 | 2026-12-10 | PHYS-B02 纵向力核 | 291/2037 + 732/7100 bit-exact | `2bb67b4c` / `86726ffd` | 完成 |
 | 2026-12-10 | PHYS-B03 surface 1/2 | 分支 bit-exact vs native oracle | `3c3410b8` | 完成（待合 main） |
 | 2026-12-10 | CORE-A04 P3563 实机 | kernel `0xB53F80` 签名匹配、Frida 可 attach | `feat/gf3044-p3-telemetry` | 完成 |
-| 2026-12-10 | PHYS-B07 集气 | 规格/证据已定，WASM 实现中 | `feat/gf3044-drift-wasm-gauge` | 进行中 |
+| 2026-12-10 | PHYS-B07 集气 | 157/157 native oracle 0 ulp；三分支+gate+maxGauge 覆盖；A/B 动力学 20010/20010 逐位相等；默认 off | `b01d23b6` | 完成 |
 | 2026-12-10 | COL-C02 碰撞 | 地址/语义已定位，WASM 实现中 | `feat/gf3044-wasm-collision-mechanics` | 进行中 |
 | 2026-12-10 | CAM-D02 相机 | vftable 待 P3-A dump | `feat/gf3044-wasm-camera` | 进行中 |
 
