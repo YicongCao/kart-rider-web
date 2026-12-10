@@ -144,6 +144,33 @@ test("the red-white skirt still blocks a kart on the road below", async () => {
   }
 });
 
+test("a slowly approaching kart stays on the red-white ramp from its foot to takeoff", async () => {
+  const { collision } = await loadTrack("village_I01");
+  const x = 285.5;
+  const z = -584;
+  const y = collision.groundHeight(x, 27.55, z)!;
+  const kart = new KartVehicle({
+    position: { x, y, z },
+    yaw: 0.0067,
+    speed: 7,
+    groundHeightAt: (sampleX, sampleZ, _progress, hint, ceiling) =>
+      collision.groundHeight(sampleX, hint, sampleZ, ceiling),
+    wallContactAt: collision.queryWall.bind(collision),
+    sweepGround: collision.sweepGround.bind(collision),
+  });
+  let crossed = false;
+  for (let step = 0; step < 3000; step++) {
+    const { speed } = kart.state;
+    const state = kart.step(0.002, { throttle: Number(speed < 7), brake: Number(speed > 8) });
+    if (state.z <= -564.6) continue;
+    crossed = true;
+    expect(state.y).toBeGreaterThan(32.6);
+    break;
+  }
+  expect(crossed).toBe(true);
+  expect(kart.state.collisionCount).toBe(0);
+});
+
 test("the road-edge ad_fence_b guardrail still blocks after the lip rule", async () => {
   const { collision } = await loadTrack("village_I01");
   for (const x of [267.6, 268.0]) {
