@@ -226,6 +226,7 @@ export class KartView {
   private trailVertexCount = 0;
   private trailCursor = 0;
   private trailStarted = false;
+  private groundTrailEnabled = true;
   private roadNormal = new Vector3();
   private bodyForward = new Vector3();
   private bodyXAxis = new Vector3();
@@ -797,6 +798,19 @@ export class KartView {
     this.trailGeometry.setDrawRange(0, 0);
   }
 
+  setGroundTrailEnabled(enabled: boolean) {
+    if (this.groundTrailEnabled === enabled) return;
+    this.groundTrailEnabled = enabled;
+    this.trailMesh.visible = enabled;
+    if (!enabled) {
+      this.trailStarted = false;
+      this.trailVertexCount = 0;
+      this.trailCursor = 0;
+      this.trailDistance = 0;
+      this.trailGeometry.setDrawRange(0, 0);
+    }
+  }
+
   setVisible(visible: boolean) {
     this.root.visible = visible && this.loaded;
     if (!visible && this.shadow) this.shadow.visible = false;
@@ -1136,6 +1150,7 @@ export class KartView {
     state: VehicleState,
     groundHeight?: (x: number, y: number, z: number) => number | null,
   ) {
+    if (!this.groundTrailEnabled) return;
     if (!state.drifting || state.suspension?.grounded === false || state.planarSpeed < 4) {
       this.trailStarted = false;
       return;

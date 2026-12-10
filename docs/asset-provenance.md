@@ -30,7 +30,7 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 | `public/assets/effects/default-wave.glb` | P3563 `effect.rho/boosterWave/effect.1s` and its textures | Original chassis-level air trails visible on either side of the kart during a boost |
 | `public/assets/effects/sr/sr-cotton6-{booster,flare}.glb` | GF3044 `effect.rho/booster/cotton6/` and `boosterFlare/cotton6/` | Personal short jet and camera-facing glow, sampled on the kart's visible transform ports. [Model, texture and source hashes](../public/assets/effects/sr/manifest.json) |
 | `public/assets/effects/exhaust.png`, `boost-blur-mask.png` | P3563 `effect.rho/exhaust/exhaust.png`, `boosterBlur/blurMask.png` | Original exhaust puff sprite and screen-space radial blur mask |
-| `public/assets/effects/skidmark-tire.png` | GF3044 `theme_00000.rho5` entry `theme/common/texture/tire.dds` (payload SHA-256 `aacd5368893f2a04048cf1b17805dafce1ddfca6a59c96abdfc539604140fafe`) | 256×64 DXT1 decoded to RGBA PNG; rendered by `src/game/skid-marks.ts` as persistent drift skid marks, tinted white in the shader |
+| `public/assets/effects/skidmark-tireline.png` | GF3044 `theme_00000.rho5` entry `theme/korea/texture/kor_tireline.png` (payload SHA-256 `fa5043253f34eb5d7322ae2a5d2fb00c586363984bb595384eb9770327cce1cc`) | 256×64 RGBA tread decal; RGB is black and the alpha channel carries the tread mask. `src/game/skid-marks.ts` samples U along travel, V across the tread and tints it white. The older `skidmark-tire.png` is the opaque `theme/common/texture/tire.dds` tyre-skin atlas and is no longer bound. |
 | `public/assets/audio/booster.ogg`, `boosterDrift.ogg` | P3563 `sound_fx_kart.rho/engine_common/` | Cotton C1 uses the common bank for boost sounds. The archive supplies identical audio for `boosterStart.ogg` and `booster.ogg`, and a separate cue for drift boosts |
 | `public/assets/audio/cotton6/{motor,booster}.ogg` | GF3044 `sound_00000.rho5/sound/fx/kart/engine_cotton6/` | 原始 Ogg 字节。按车辆 `EngineSound` 选用引擎循环和个人氮气声，小喷与起步仍取通用声库。 |
 | `public/assets/audio/{final-lap,race-finish}.flac` | GF3044 `sound_00000.rho5/sound/fx/etc/{final_lab,race_over}.flac` | 原始 FLAC 字节，分别在进入最后一圈和冲线时各触发一次。`final_lab` 为包内拼写。 |
@@ -114,7 +114,7 @@ GF3044 国服实机帧、车参、HUD 资源条目与 Web 接入范围见[国服
 | 随车仪表 | 国服 `gui_00000.rho5/gui/tachometer/` 的 27 张原始 PNG 用于八种命名仪表，含 `dual` 的四张底盘图。字格、排版和针轴来自 BML，`dual` 开合取自对应的 `.1s` 场景。[仪表归档清单](../public/assets/ui/gf3044/skins/manifest.json) |
 | 小地图 | 从赛道 PNG 和 `ToMinimap` 数据绘制路线与国服车标。计数板随三个位置一起移动。可提供本地授权箭头图。 |
 | 广告牌与缺失材质 | 保留 glTF 自带贴图。缺贴图的 `ad_*` 从本地授权素材目录加载。缺失的广告面和导出器生成的灰色占位面不绘制。 |
-| 赛道粒子、车底阴影和轮胎拖痕 | 优先加载本地授权贴图，缺省由 Web 运行时生成。喷气、加速气浪、尾气贴图与加速模糊遮罩的来源见上表。 |
+| 赛道粒子、车底阴影和轮胎拖痕 | 赛道粒子和车底阴影接受本地授权贴图。正常比赛的轮胎拖痕由 `SkidMarks` 读取上表的遮罩。喷气、加速气浪、尾气贴图与加速模糊遮罩的来源见上表。 |
 | 撞击与完赛反馈 | V1 码表切换撞击底图，复古 L3 短时高亮表盘。正向碰撞速度达到 10 m/s 时播放 `crash.ogg`，其余碰撞播放 `collide.ogg`。本地 `finish.ogg` 可覆盖随包的完赛音效。 |
 | 暂停、声音、全屏和地图切换 | HUD 入口使用 SVG 图标。赛中计时用位图，DOM 提供可访问文本。练习赛暂停窗口、倒数和完赛计时沿用 GF3044 资源。[画面衔接与原生切片](ui/gf3044-race-transitions.md) |
 

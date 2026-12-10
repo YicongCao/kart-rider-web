@@ -15,7 +15,7 @@
 
 | 项 | 定案 | 关键证据 | 主要数字 |
 |---|---|---|---|
-| 胎痕 | TS + `theme/common/texture/tire.dds` | `SkidMarkManager`/`ReSkidMark` RTTI + 视频实拍白色胎痕 | 256×64 DXT1，payload SHA-256 `aacd5368…fafe`；Web 无持久胎痕 |
+| 胎痕 | TS + `theme/korea/texture/kor_tireline.png` | `SkidMarkManager`/`ReSkidMark` RTTI + 视频实拍白色胎痕 | Web 候选采用 256×64 RGBA 胎面遮罩，payload SHA-256 `fa504325…cc` |
 | 镜头 | WASM 原版更新逻辑 | ChaseCameraman 注册 stub `0xa74850`；vftable 被壳加密 | 原版 pitch 摆幅 5.6–6.6°、roll ±5.8°(std 2.1°)；Web 2.8°/单向 0–5° |
 | 集气 | WASM 原版填充公式 | `0x9627a0` 累加 helper + 参数表 + 视频逐帧 | 原版满槽 ≈3.2–3.8 s（≈1500 单位/s）；Web 同工况 ≈2.3 s；满槽动画 ≈0.3 s |
 
@@ -37,18 +37,18 @@
   |---|---|
   | 客户端镜像 | `bin/国服GF3044_经典画面版/KartRider_GF_3044.zip.001` + `.002` |
   | RHO 归档 | `KartRider_GF_3044/Data/theme_00000.rho5`（189,882,368 B） |
-  | 内部 entry | `theme/common/texture/tire.dds` |
-  | 尺寸/格式 | 256 × 64，DDS DXT1 |
-  | 解压字节 | 11,080 B（归档内 compressed 3,592 B，pipelineFlags=7） |
-  | payload SHA-256 | `aacd5368893f2a04048cf1b17805dafce1ddfca6a59c96abdfc539604140fafe` |
-  | RHO 目录 MD5 | `996a7c56445fb6c9c2cec0e36117fbc9` |
+  | 内部 entry | `theme/korea/texture/kor_tireline.png` |
+  | 尺寸/格式 | 256 × 64，RGBA PNG；RGB 全黑，alpha 通道为胎面 mask |
+  | 解压字节 | 21,882 B |
+  | payload SHA-256 | `fa5043253f34eb5d7322ae2a5d2fb00c586363984bb595384eb9770327cce1cc` |
 
-  同包 `theme/village/texture/tire.dds` 内容相同（城镇高速即用这份）。已存档
-  `data/theme_common_texture_tire.dds` 与预览 `data/skid-tire-dds-preview.png`。
-  `kor_tireline.png`/`wkc_tire_t*` 为道具贴花与轮毂贴图，**不作为胎痕主资源**。
+  同包 `theme/common/texture/tire.dds` 与 `theme/village/texture/tire.dds` 内容相同，
+  但它是 alpha 全 255 的轮胎皮肤图集，不是可用的胎痕笔刷；仅保留作来源对照。
+  `data/theme_korea_texture_kor_tireline.png` 是本次取样源，`kor_tireline.png`
+  的 RGB 全黑、alpha 平均约 134。Web 候选使用白色顶点色和纹理 alpha。
   注意：`ReSkidMark` 运行时绑定哪个纹理索引静态取不到（类指针区被壳加密），
-  `tire.dds` 按名称与形态（64 行条带、胎面间隙结构）确定为主候选，实现时保留
-  纹理开关，待 P3-A 动态读 D3D 纹理指针后定死（`待P3-A`）。
+  `kor_tireline.png` 由名称、尺寸、alpha mask 与韩服实拍形态确定为首版候选，
+  待 P3-A 动态读 D3D 纹理指针后定死（`待P3-A`）。
 - **触发条件**：静态可证的是输入侧滑移状态——A39040 计算前后轴滑移并做阈值比较，
   全局浮点表 `0xfe6db4=0.0`、`0xfe5744=1.0`、`0xff2d48=5.0`、`0xfe6a9c=10.0`、
   `0xff448c=15.0`、`0xfeea3c=0.5`（5/10/15 m/s 档与 0.5/1.0 因子档，`asm`，
@@ -56,7 +56,7 @@
   决定滑移强度。**SkidMarkManager 自身的滑移角/速度/表面/轮胎阈值、单段长度、
   寿命、上限条数在 dump 里被壳藏匿，无法静态取出（`待P3-A`）**；GF3044 车参数表
   无 tire-type 字段，轮胎类型不参与胎痕条件（`inferred`）。
-- **Web 现状**：`src/game/kart-view.ts:1099` `createTrail()` 是漂移时的环形缓冲
+- **Web 旧版**：`src/game/kart-view.ts` `createTrail()` 是漂移时的环形缓冲
   拖尾飘带（`MAX_TRAIL_VERTICES=4200`，顶点循环覆盖），不落地、不持久、贴图用
   本地重绘 `public/local-assets/skidmark.png`；全库 `rg -i 'skid|decal'` 无任何
   世界空间持久胎痕代码（`asm`）。
@@ -76,15 +76,16 @@ Web 没有实现原版的持久胎痕层；现有拖尾是跟随车的瞬态特�
   `track-surface.ts`（排除沙/冰/草）。触发阈值判断放 TS（几行比较），
   提案默认值：`drifting && 侧滑角>~5° && 车速>~15 km/h && 沥青`（待 P3-A 校准）。
 - **渲染**：新建 `src/game/skid-marks.ts`，挂在 `world.ts` 的 `trackRoot` 下
-  （世界坐标，**跨圈保留**，切赛道销毁）；单 `BufferGeometry` 动态追加
-  （`setDrawRange`），每段 2×2 顶点；`y = groundHeight(x,z)+0.03`，
-  `polygonOffset(-1,-1)` 防 z-fighting；贴图用 `theme/common/texture/tire.dds`
-  转 PNG（同 SHA 校验）入 `public/assets/effects/`，`wrapT=Repeat`，颜色调白。
-  上限 2048–4096 段环形淘汰，顶点色 alpha 随年龄衰减淡出。
+  （世界坐标，切赛道销毁）；单 `BufferGeometry` 动态追加
+  （`setDrawRange`），每段 2×2 顶点。候选采用 `y = groundHeight(x,z)+0.08`，
+  `polygonOffset(-1,-1)` 防 z-fighting；贴图用 `theme/korea/texture/kor_tireline.png`
+  原字节入 `public/assets/effects/skidmark-tireline.png`，`wrapS=Repeat`，
+  U 沿行进方向、V 跨胎宽，alpha 作 mask，顶点色调白。
+  上限 4,096 段环形淘汰，顶点色 alpha 在 5.5 秒内衰减至零。比赛已有贴花时关闭旧飘带。
 - **接口**：`world.ts` 增 `skidMarks`；`kart-view.ts` 公开
   `rearTreadWorldPositions()`；`vehicle.ts`/`track-surface.ts` 不改。
 - 工作量 ≈ 1–1.5 人日；风险：贴图绑定待 P3-A 定死、寿命/上限常数先用提案值；
-  陡坡 decal 贴合用 `groundHeight` 采样，需 0.03 偏移 + 分段加密。
+  贴花用 `groundHeight` 采样，跨层和陡坡需要额外验收。
 - 待用户确认：胎痕是否“永不消失”（原版很可能有淡出寿命）；上限段数对应的
   显存预算；是否只画后轮两条痕。
 

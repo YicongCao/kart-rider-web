@@ -311,7 +311,7 @@ export class RaceWorld {
     try {
       texture = await new TextureLoader().loadAsync(SKID_MARK_TEXTURE_URL);
       texture.colorSpace = SRGBColorSpace;
-      texture.wrapT = RepeatWrapping;
+      texture.wrapS = RepeatWrapping;
       texture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
       texture.needsUpdate = true;
     } catch {

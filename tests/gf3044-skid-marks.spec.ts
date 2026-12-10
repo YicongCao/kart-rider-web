@@ -3,7 +3,11 @@ import type { Page } from "playwright";
 import { expect, test } from "playwright/test";
 import { Group, Vector3 } from "three";
 import { createServer, type ViteDevServer } from "vite";
-import { SkidMarks } from "../src/game/skid-marks";
+import {
+  SkidMarks,
+  SKID_MARK_TUNING,
+  skidMarkEmissionWanted,
+} from "../src/game/skid-marks";
 
 const chrome = [
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
@@ -253,7 +257,13 @@ test.beforeAll(async () => {
   server = await createServer({
     logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
-    server: { host: "127.0.0.1", port: 4319, hmr: false, watch: null },
+    server: {
+      host: "127.0.0.1",
+      port: 4319,
+      strictPort: true,
+      hmr: false,
+      watch: null,
+    },
   });
   await server.listen();
   const address = server.httpServer.address();
@@ -289,15 +299,41 @@ test("skid mark geometry appends ground-clamped quads, ages and clears", () => {
   marks.tick(0, true, second);
   expect(marks.inspect().segments).toBe(2);
   expect(marks.inspect().emitted).toBe(2);
-  expect(marks.minGroundClearance()).toBeCloseTo(0.03, 5);
+  expect(marks.minGroundClearance()).toBeCloseTo(SKID_MARK_TUNING.groundOffset, 5);
   expect(marks.hasSegmentNear(0.62, 0.1, 0.05)).toBe(true);
   expect(marks.hasSegmentNear(0, 5, 1)).toBe(false);
   marks.tick(5, false, null);
   expect(marks.inspect().maxAge).toBeCloseTo(5, 5);
-  expect(marks.inspect().minAlpha).toBeCloseTo(0.75, 5);
+  expect(marks.inspect().minAlpha).toBeCloseTo(
+    1 - 5 / SKID_MARK_TUNING.fadeSeconds,
+    5,
+  );
+  expect(marks.inspect().minVisibleAlpha).toBe(0);
+  marks.tick(SKID_MARK_TUNING.fadeSeconds - 5 + 0.001, false, null);
+  const colors = marks.mesh.geometry.getAttribute("color");
+  expect(Array.from({ length: 8 }, (_, vertex) => colors.getW(vertex))).toEqual(
+    Array(8).fill(0),
+  );
   marks.clear();
   expect(marks.inspect().segments).toBe(0);
   marks.dispose();
+});
+
+test("skid emission gate rejects straight, airborne, slow, low-slip and non-asphalt states", () => {
+  const base = {
+    drifting: true,
+    grounded: true,
+    planarSpeed: 10,
+    lateralSpeed: 2,
+    forwardSpeed: 10,
+    allowOnSurface: true,
+  };
+  expect(skidMarkEmissionWanted(base)).toBe(true);
+  expect(skidMarkEmissionWanted({ ...base, drifting: false })).toBe(false);
+  expect(skidMarkEmissionWanted({ ...base, grounded: false })).toBe(false);
+  expect(skidMarkEmissionWanted({ ...base, planarSpeed: 3 })).toBe(false);
+  expect(skidMarkEmissionWanted({ ...base, lateralSpeed: 0.1 })).toBe(false);
+  expect(skidMarkEmissionWanted({ ...base, allowOnSurface: false })).toBe(false);
 });
 
 test("village lap-one drift leaves marks that survive the line, lap two and resets", async ({ browser }, testInfo) => {
@@ -307,11 +343,37 @@ test("village lap-one drift leaves marks that survive the line, lap two and rese
   page.on("pageerror", (error) => pageErrors.push(error.message));
   try {
     await startPractice(page, "village");
+    const layersAtStart = await page.evaluate(() => {
+      const debug = (window as any).__kartDebug;
+      return {
+        legacyVisible: debug.kartView.trailMesh.visible,
+        legacyVertices: debug.kartView.trailGeometry.drawRange.count,
+        skidVisible: debug.world.skidMarks.mesh.visible,
+      };
+    });
+    expect(layersAtStart).toEqual({
+      legacyVisible: false,
+      legacyVertices: 0,
+      skidVisible: true,
+    });
     const plan = cornerPlan("village");
     const run = await driveCorner(page, plan);
     expect(run.seenDrift).toBe(true);
     expect(run.segments).toBeGreaterThan(0);
     expect(run.emitted).toBe(run.segments);
+    const layersAfterDrift = await page.evaluate(() => {
+      const debug = (window as any).__kartDebug;
+      return {
+        legacyVisible: debug.kartView.trailMesh.visible,
+        legacyVertices: debug.kartView.trailGeometry.drawRange.count,
+        skidVisible: debug.world.skidMarks.mesh.visible,
+      };
+    });
+    expect(layersAfterDrift).toEqual({
+      legacyVisible: false,
+      legacyVertices: 0,
+      skidVisible: true,
+    });
     const afterDrift = await page.evaluate(() => (window as any).__kartDebug.world.skidMarks.inspect());
     expect(afterDrift.maxAge).toBeGreaterThan(0);
 
@@ -343,7 +405,6 @@ test("village lap-one drift leaves marks that survive the line, lap two and rese
     await positionOnLap(page, plan.progress);
     const lapTwo = await page.evaluate(() => (window as any).__kartDebug.world.skidMarks.inspect());
     expect(lapTwo.segments).toBeGreaterThanOrEqual(afterDrift.segments);
-    expect(lapTwo.minAlpha).toBeGreaterThanOrEqual(0.35);
     expect(run.firstMark).not.toBeNull();
     const stillThere = await page.evaluate(
       ({ x, z }) => (window as any).__kartDebug.world.skidMarks.hasSegmentNear(x, z, 8),
@@ -352,6 +413,49 @@ test("village lap-one drift leaves marks that survive the line, lap two and rese
     expect(stillThere).toBe(true);
     await testInfo.attach("lap-two-marks", { body: await page.screenshot(), contentType: "image/png" });
     expect(pageErrors).toEqual([]);
+  } finally {
+    await page.close();
+  }
+});
+
+test("straight driving and an airborne frame add no marks", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  try {
+    await startPractice(page, "village");
+    await page.keyboard.down("ArrowUp");
+    await page.waitForTimeout(2_500);
+    await page.keyboard.up("ArrowUp");
+    const straight = await page.evaluate(() => {
+      const debug = (window as any).__kartDebug;
+      return {
+        marks: debug.world.skidMarks.inspect(),
+        drifting: debug.game.vehicle.state.drifting,
+      };
+    });
+    expect(straight.drifting).toBe(false);
+    expect(straight.marks.emitted).toBe(0);
+
+    const run = await driveCorner(page, cornerPlan("village"));
+    expect(run.segments).toBeGreaterThan(0);
+    const airborne = await page.evaluate(() => {
+      const { game, world } = (window as any).__kartDebug;
+      const before = world.skidMarks.inspect();
+      const state = {
+        ...game.vehicle.state,
+        drifting: true,
+        planarSpeed: 10,
+        lateralSpeed: 3,
+        speed: 10,
+        suspension: { ...game.vehicle.state.suspension, grounded: false },
+      };
+      game.updateSkidMarks(state, 1 / 60);
+      game.updateSkidMarks(state, 1 / 60);
+      return { before, after: world.skidMarks.inspect() };
+    });
+    expect(airborne.after.emitted).toBe(airborne.before.emitted);
+    expect(airborne.after.segments).toBe(airborne.before.segments);
+    expect(airborne.after.minAlpha).toBeLessThan(airborne.before.minAlpha);
   } finally {
     await page.close();
   }
