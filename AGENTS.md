@@ -273,6 +273,17 @@ WASM 化，但命名、单位和状态块要朝统一 core 收敛。
 遇到 UAC/consent 窗口不要停下来等用户，直接点「是/Yes」并继续。
 
 - 桌面操作默认用 **CUA**；`windows-mcp`、`windows-use` 已 deprecated，不要新用。
+- 普通窗口的读取、点击和按键，统一走专用脚本通道
+  `powershell-nv-yes/run_powershell` 调用 Windows 本机 `cua-driver` CLI：
+  `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin\cua-driver.exe`。先用 `list-tools`
+  确认工具，再用 `describe` 查参数，用 `call` / `run_steps` 执行。
+  `windows-nv-yes.PowerShell` 是 Windows-MCP 的脚本入口，不是 cua-driver；
+  普通窗口读/点/按键不要走它。
+- UAC secure desktop 仍按下面的 Mac RDP CUA 处理；需要毫秒级按键时序、窗口级精确
+  输入或录屏时，继续使用现有专用输入/录制夹具，不要用通用 GUI 点击替代。
+- 派工/换棒写明驱动（`cua-driver` via `powershell-nv-yes/run_powershell`）和目标
+  窗口（标题/PID/`window_id`）；换方案前保留该步失败证据（错误码、截图或窗口状态），
+  不要无记录重试。
 - 启动前检查 `consent.exe` 和前台窗口；UAC 未清掉前不要向游戏发送输入。
 - GF3044 的 `KartRider.exe`/`Launcher.exe` 清单是 `asInvoker`；UAC 来自 Launcher
   内部对游戏 `runas`。Launcher 已提供本地登录服务时，优先直接启动
