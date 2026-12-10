@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import type { Page } from "playwright";
 import { expect, test } from "playwright/test";
 import type { ViteDevServer } from "vite";
-import { startIsolatedVite } from "./support/test-server";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 const trackKey = "kart-rider-remake.menu-track.v1";
 const kartKey = "kart-rider-remake.menu-kart.v1";
@@ -23,7 +23,8 @@ let url: string;
 test.use({ launchOptions: { executablePath, args: ["--ignore-gpu-blocklist"] } });
 
 test.beforeAll(async () => {
-  vite = await startIsolatedVite("menu-flow", {
+  vite = await startIsolatedViteServer("menu-flow", {
+    logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
   });
   url = vite.resolvedUrls!.local[0];

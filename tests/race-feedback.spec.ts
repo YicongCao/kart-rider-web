@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { chromium, type Browser, type Page } from "playwright";
 import { expect, test } from "playwright/test";
 import { PRACTICE_RECORDS_KEY, practiceLapRule } from "../src/game/practice-records";
-import { startIsolatedVite } from "./support/test-server";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 function chromeExecutable() {
   return [
@@ -66,7 +66,7 @@ function roomTime(ms: number) {
 
 test("room starts use GF3044 lap counts and return with the correct PB and vehicle statistics", async ({}, testInfo) => {
   test.setTimeout(180_000);
-  const vite = await startIsolatedVite("race-feedback");
+  const vite = await startIsolatedViteServer("race-feedback", { logLevel: "silent" });
   let browser: Browser | undefined;
   try {
     browser = await chromium.launch({ executablePath: chromeExecutable(), args: ["--ignore-gpu-blocklist"] });

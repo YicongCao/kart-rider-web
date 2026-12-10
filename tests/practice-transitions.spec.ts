@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import type { Page } from "playwright";
 import { expect, test } from "playwright/test";
 import type { ViteDevServer } from "vite";
-import { startIsolatedVite } from "./support/test-server";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 const chrome = [
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
@@ -33,7 +33,8 @@ async function chooseTrack(page: Page, track: string) {
 }
 
 test.beforeAll(async () => {
-  server = await startIsolatedVite("practice-transitions", {
+  server = await startIsolatedViteServer("practice-transitions", {
+    logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
   });
 });

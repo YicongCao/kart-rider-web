@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { expect, test } from "playwright/test";
 import type { ViteDevServer } from "vite";
-import { startIsolatedVite } from "./support/test-server";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 function chromeExecutable() {
   return [
@@ -68,7 +68,8 @@ let vite: ViteDevServer;
 let browser: Browser;
 
 test.beforeAll(async () => {
-  vite = await startIsolatedVite("race-hud", {
+  vite = await startIsolatedViteServer("race-hud", {
+    logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
   });
   browser = await chromium.launch({ executablePath: chromeExecutable(), args: ["--ignore-gpu-blocklist"] });

@@ -13,7 +13,7 @@ import {
   parseGhostRun,
   type GhostRun,
 } from "../src/game/time-trial-ghost";
-import { startIsolatedVite } from "./support/test-server";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 const chrome = [
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
@@ -28,7 +28,8 @@ test.use({ launchOptions: { executablePath: chrome, args: ["--ignore-gpu-blockli
 let vite: ViteDevServer;
 
 test.beforeAll(async () => {
-  vite = await startIsolatedVite("time-trial-ghost", {
+  vite = await startIsolatedViteServer("time-trial-ghost", {
+    logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
   });
 });
