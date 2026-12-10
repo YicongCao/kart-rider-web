@@ -561,6 +561,12 @@
   aspect-ratio: 143 / 67;
   filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.55));
 }
+.race-hud[data-hud-era="late"] .race-callout[data-kind="last-lap"] .race-callout-art {
+  aspect-ratio: 363 / 95;
+}
+.race-hud[data-hud-era="late"] .race-callout[data-kind="finish"] .race-callout-art {
+  aspect-ratio: 210 / 110;
+}
 .race-callout.is-exiting .race-callout-art {
   animation: race-callout-stretch-out 240ms ease-in forwards;
 }

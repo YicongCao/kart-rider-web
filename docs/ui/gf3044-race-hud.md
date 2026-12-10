@@ -42,9 +42,22 @@ python3 -I scripts/gf3044/export_ui.py --archives "$GF3044_ARCHIVES" \
 
 ## HUD 时代切换（早期/后期）
 
-练习房设置面板提供「HUD 风格」早期/后期二选一。`early` 为 GF3044 经典拟物画面（现状，默认，资产路径不变）；`late` 为 GF3229 / P3415 / P3563 后期扁平族（三版 `stage_speedIndiGame` 对应条目逐字节同源，导出源取 GF3229 `stage_00000.rho5`）。选择持久化在 `kart-rider-remake.menu-hud-era.v1`，非法值回退 `early`；切换只对下一场比赛生效，比赛中不闪变。
+练习房设置面板提供「HUD 风格」早期/后期二选一。`early` 为 GF3044 经典拟物画面（现状，默认，资产路径不变）；`late` 为 GF3229 / P3415 / P3563 后期扁平族，导出源取 GF3229 `stage_00000.rho5`。选择持久化在 `kart-rider-remake.menu-hud-era.v1`，非法值回退 `early`；切换只对下一场比赛生效，比赛中不闪变。
 
-后期资源全部放在独立目录 `public/assets/ui/gf3044/hud-late/`，HUD 根节点输出 `data-hud-era="late"`，CSS 按该作用域换用后期图集：左上名次（空心大数字、30×30 名次槽、220×30 条底）、右上圈数/计时（64×80 圈数、18×22 计时、84×22 标签）、右下经典仪表与底部气槽（两时代字节相同的条目同样从 `hud-late` 目录加载）。发车前整组预加载 20 张 PNG，任何一张缺失或加载失败时整组回退早期并标记 `data-texture-state="missing"`，不允许半套混用。暂停、加载、结算、小地图与槽图标不属 §4 后期表，保持现状。
+后期资源全部放在独立目录 `public/assets/ui/gf3044/hud-late/`，HUD 根节点输出 `data-hud-era="late"`，CSS 按该作用域换用后期图集：左上名次（空心大数字、30×30 名次槽、220×30 条底）、右上圈数/计时（64×80 圈数、18×22 计时、84×22 标签）、右下经典仪表与底部气槽（两时代字节相同的条目同样从 `hud-late` 目录加载）。倒数和比赛艺术字在 `countdown/`、`callouts/` 子目录，按 `Hud.hudEra` 选择 URL；倒数时序、callout 触发时机、时长与 DOM 语义不变。发车前整组预加载 27 张 PNG，任何一张缺失或加载失败时整组回退早期并标记 `data-texture-state="missing"`，不允许半套混用。暂停、加载、结算、小地图与槽图标不属 §4 后期表，保持现状。
+
+后期倒数与艺术字来源（逐条 UV、尺寸和输出哈希见[清单](../../public/assets/ui/gf3044/hud-late/manifest.json)）：
+
+| 输出 | 原包条目 | BML 定义 | UV / 尺寸 |
+| --- | --- | --- | --- |
+| `countdown/{3,2,1,start}.png` | `stage/speedIndiGame/s_03@cn.png` | `action2d@cn.bml` `start@zz`：`windowSize=250 98`，`fontStr=3210`，纵向 `autoScroll` | 250×392 纵排，四帧 250×98，y=0/98/196/294 |
+| `callouts/finallap.png` | `stage/speedIndiGame/2d_1S_통합2@cn.png` | `action2d@cn.bml` `finallap@zz` 的首个 `TonPanel` | (0,109)–(363,204)，363×95 |
+| `callouts/finish.png` | `stage/speedIndiGame/2d_1S_통합@cn.png` | `action2d@cn.bml` `finish@zz` 的 `TonPanel` | (0,322)–(210,432)，210×110 |
+| `callouts/newrecord.png` | `stage/speedIndiGame/2d_1S_통합2@cn.png` | `action2d@cn.bml` `newRecord@zz` 的 `TonPanel` | (0,0)–(297,109)，297×109 |
+
+`s_03@cn.png`、`2d_1S_통합2@cn.png`、`2d_1S_통합3@cn.png` 在 GF3229/P3415/P3563 三版逐字节相同。`2d_1S_통합@cn.png` 在 GF3229/P3415 为 145,157 B（SHA-256 `830cc058…`），P3563 为 121,455 B（`2abf09c5…`）；`finish` 的 (0,322)–(210,432) 切图经三版逐像素比对，输出 PNG 同为 22,891 B / SHA-256 `a2fe084a…`，因此不把主图集的字节差异误写成切图差异。`action2d@cn.bml` 的 `start@zz` 仍写 `s_03@zz`，但 CN 包的本地化 `s_03@cn.png` 恰为 250×392 = 4×250×98 并与 `windowSize` 一致，Web 取 CN 条目；通用 `s_03@zz.png` 为 260×308，不用于 CN 倒数。
+
+CSS 只为后期倒数层使用 250/98 纵横比，并把后期完成字按 210×110、新纪录按 297×109 居中显示；390×844 下新纪录宽度限制在视口内。早期倒数仍为 169×77，末圈 248×67、完成 143×67、新纪录 192×70，路径与行为保持不变。
 
 复古韩服 L3 的 SVG 指针盘替换为原版 `gui_tachometer/default/tachometer.png` 需重构仪表适配器的针轴分层（PNG 内嵌表盘与指针，不能按现有 `[data-tacho-needle]` 旋转变换直接复用），与时代开关解耦，留待独立任务。
 
@@ -52,6 +65,8 @@ python3 -I scripts/gf3044/export_ui.py --archives "$GF3044_ARCHIVES" \
 python3 scripts/gf3044/export_ui.py --archives "$GF3229_ARCHIVES" \
   --manifest public/assets/ui/gf3044/hud-late/manifest.json --check
 ```
+
+`--check` 核对源条目字节数与尺寸、裁切 UV、输出 PNG 的字节数/尺寸/SHA-256 以及裁切后的 RGBA 像素。
 
 [后期 HUD 归档清单](../../public/assets/ui/gf3044/hud-late/manifest.json) 与[时代调查](../research/gf3044-hud-era-survey.md)另有逐条目 SHA-256 与尺寸。
 

@@ -203,6 +203,11 @@ kbd {
   pointer-events: none;
 }
 
+.countdown-layer[data-hud-era="late"] {
+  width: min(36vh, 64vw);
+  aspect-ratio: 250 / 98;
+}
+
 .countdown-layer img {
   width: 100%;
   height: 100%;

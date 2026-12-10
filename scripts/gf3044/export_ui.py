@@ -43,6 +43,22 @@ def archive_reader(path):
     return lambda name: extract_payload(data, entries[name], "CN")
 
 
+def verify_output_metadata(target, asset):
+    """Check optional manifest fields that describe the exported PNG itself."""
+    data = target.read_bytes()
+    if "outputBytes" in asset and len(data) != asset["outputBytes"]:
+        raise ValueError(f"Output byte count differs for {asset['output']}")
+    if "outputSha256" in asset and hashlib.sha256(data).hexdigest() != asset["outputSha256"]:
+        raise ValueError(f"Output checksum differs for {asset['output']}")
+    if "outputWidth" in asset or "outputHeight" in asset:
+        with Image.open(BytesIO(data)) as saved:
+            saved.load()
+            width = asset.get("outputWidth", saved.width)
+            height = asset.get("outputHeight", saved.height)
+            if saved.size != (width, height):
+                raise ValueError(f"Output size differs for {asset['output']}")
+
+
 def export_ui(archives, manifest, check=False):
     spec = json.loads(manifest.read_text(encoding="utf-8"))
     outputs = set()
@@ -55,6 +71,8 @@ def export_ui(archives, manifest, check=False):
             raw = read(name)
             if hashlib.sha256(raw).hexdigest() != asset["sha256"]:
                 raise ValueError(f"Source checksum mismatch for {package}/{name}")
+            if "bytes" in asset and len(raw) != asset["bytes"]:
+                raise ValueError(f"Source byte count mismatch for {package}/{name}")
             if "output" not in asset:
                 continue  # Control definitions establish the meaning and coordinates of the images.
             filename = asset["output"]
@@ -67,27 +85,40 @@ def export_ui(archives, manifest, check=False):
             if not check:
                 target.parent.mkdir(parents=True, exist_ok=True)
             with Image.open(BytesIO(raw)) as sheet:
+                sheet.load()
+                if asset.get("width") is not None and sheet.width != asset["width"]:
+                    raise ValueError(f"Source width mismatch for {package}/{name}")
+                if asset.get("height") is not None and sheet.height != asset["height"]:
+                    raise ValueError(f"Source height mismatch for {package}/{name}")
                 rect = asset.get("crop")
                 if rect is None:
                     if sheet.format != "PNG":
                         raise ValueError(f"Expected original PNG at {name}")
-                    sheet.load()
                     if check:
                         if target.read_bytes() != raw:
                             raise ValueError(f"Original PNG differs for {filename}")
+                        verify_output_metadata(target, asset)
                     else:
                         target.write_bytes(raw)
+                        verify_output_metadata(target, asset)
                     continue
                 left, top, right, bottom = rect
                 if not (0 <= left < right <= sheet.width and 0 <= top < bottom <= sheet.height):
                     raise ValueError(f"UV rectangle {rect} outside {name}")
                 pixels = sheet.crop(rect).convert("RGBA")
+                width = asset.get("outputWidth", pixels.width)
+                height = asset.get("outputHeight", pixels.height)
+                if pixels.size != (width, height):
+                    raise ValueError(f"UV output size mismatch for {filename}")
                 if check:
-                    with Image.open(target) as saved:
+                    with Image.open(BytesIO(target.read_bytes())) as saved:
+                        saved.load()
                         if saved.size != pixels.size or saved.convert("RGBA").tobytes() != pixels.tobytes():
                             raise ValueError(f"RGBA pixels differ for {filename}")
+                    verify_output_metadata(target, asset)
                 else:
                     pixels.save(target)
+                    verify_output_metadata(target, asset)
     return len(outputs)
 
 
