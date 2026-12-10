@@ -385,6 +385,53 @@ test("kernel packs P3563 mode-0 records and optional native fields", () => {
   });
 });
 
+test("kernel packs the real miniboost latch/window and returns A39040 state", () => {
+  const memory = new DataView(new ArrayBuffer(512));
+  let captured: Record<string, number> | null = null;
+  const fake: Gf3044WasmModule = {
+    memory,
+    run() {
+      captured = readState(memory);
+      return 0;
+    },
+  };
+  const kernel = new Gf3044VehicleKernel(fake);
+  const input = kernelInput(tuning(), {
+    drift: createOriginalDriftState({
+      inputActive: false,
+      slipDetected: true,
+      entryWasForward: true,
+    }),
+    miniBoostWindowSeconds: 0.25,
+  });
+
+  const result = kernel.step(input);
+  expect(result).not.toBeNull();
+  expect(captured!).toMatchObject({
+    miniboost_latch: 1,
+    miniboost_window: 0.25,
+  });
+  expect(result!.drift.entryWasForward).toBe(true);
+  expect(result!.miniBoostWindowSeconds).toBeCloseTo(0.25, 6);
+
+  const reverse = kernel.step({
+    ...input,
+    drift: createOriginalDriftState({
+      inputActive: false,
+      slipDetected: false,
+      entryWasForward: false,
+    }),
+    miniBoostWindowSeconds: 0,
+  });
+  expect(reverse).not.toBeNull();
+  expect(captured!).toMatchObject({
+    miniboost_latch: 0,
+    miniboost_window: 0,
+  });
+  expect(reverse!.drift.entryWasForward).toBe(false);
+  expect(reverse!.miniBoostWindowSeconds).toBe(0);
+});
+
 test("surface mode seam: explicit 2 executes, mode 1 falls back, missing stays 0", () => {
   const memory = new DataView(new ArrayBuffer(512));
   let calls = 0;

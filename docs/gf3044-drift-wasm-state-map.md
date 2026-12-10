@@ -20,7 +20,7 @@ capstone 反汇编、`/private/tmp/rea/out/A387C0.c`（Ghidra 反编译）、
 |---|---|---|---|---|---|
 | `+0x6b9` flag6B9 | byte | `0xa2fe27`：`mov [ecx+0x6b9], al`，值来自配置对象 `+0x29`（`call 0x6d4d40`），位于车辆配置应用构造函数（`0xa2fcc0` 起）内 | A39040 漂移触发/计数分支 | **无**。TS 无逐卡配置字节；P1 适配层钉 0 | `asm` |
 | `+0xadc` miniboost latch | byte | `0xa2ecd8`：漂移输入 latch 函数（`0xa2ec60`，`+0xa78≤0` 且输入按下时 `+0xa74=1,+0xa88=1`）内写 `(v_forward>0)`；`0xa3ac32`（A39040 窗口刷新后重设）；清除点 `0xa3a854`/`0xa3abdc`（漂移事件触发）、`0xa3144c`/`0xa31f97`/`0xa32575`/`0xa3c6fe`/`0xa3d5e9`/`0xa3f3bd` | A39040 miniboost 判定（`0xa3ab6a` 读） | `driftState.entryWasForward`（`lateral-physics.ts` `setOriginalDriftInput`：`forwardVelocity > 0`）。语义等价：漂移按下沿 latch；差异：原生在漂移事件触发时即清，TS 在漂移退出时复位 | `asm` |
-| `+0xad0` miniboost window | float（时间组件，`0x6684c0`/`0x822470` 读写） | `0xa39558`：A39040 漂移中强制 surface 0 时置 0；`0xa3abfa`：窗口授予时置 0.5（`0xfeea3c`） | A39040 `0xa3abb3` 读，>0 时窗口仍有效 | `miniBoostWindowUntil`（`vehicle.ts`，绝对时刻型）。原生是「剩余时长」浮点，TS 是「到期时刻」，表示法相反；两者都按 0.5 s 窗口工作 | `asm` |
+| `+0xad0` miniboost window | float，秒（时间组件，`0x6684c0`/`0x822470` 读写） | 授予：`0xa3abfa` 置 0.5（`0xfeea3c`）；清除：`0xa39558`（自动滑移换面）、`0xa2e8e9`（油门按下消费）、`0xa2eb30`（`+0xa1c` 刹车分支）；倒计时：`0xa361e3` 每帧 `0xA43130(window, dt)` 后 `max(0,x)` | A39040 `0xa3abb3` 精确等于 0 才授予新窗口；`0xa361b3` 倒计时；`0xa2e89e` 油门消费 | `miniBoostWindowUntil`（`vehicle.ts`，绝对时刻型）+ ABI `miniBoostWindowSeconds`。原生是「剩余时长」浮点，TS 是「到期时刻」；WASM 路径现在把真实剩余值送进 A39040 并读回授予/清除。倒计时与油门消费仍在 TS（`0xA36180`/`0xA2E860` 不在 A39040 内）。详见 `gf3044-drift-wasm-mini-window.md` | `asm` |
 | `+0x640` slip force | float | `0xa4659f`：构造时置 0.05（`0x102acbc`）；`0xa368aa`：表面初始化置 0；`0xa39db8`：A39040 每步经 `0x603500(value−dt)` 衰减并写回；`0xa2ed4e`：surface==1 且漂移释放时写 `10*(world_speed/120)^2`（`0xfe6a9c=10.0`、`0xff5f98=120.0`） | A39040：`>0` 即进入漂移/linger 分支（强制 surface 0 的路径 `0xa3952c` 起） | `driftState.slipDetected`（布尔）。原生是带 dt 衰减的力值（初值 0.05，衰减至 0），TS 只有布尔状态；surface-1 释放回填公式 TS 无等价实现 → **缺口** | `asm` |
 | `+0xa00` reverse timer | float（输入对象头部的空闲 float；油门/刹车/转向 getter 均以 `+0xa00` 为对象基址，其子组件在 `+0x04` 等） | A387C0：`0xa38ca4` 置 0；`0xa38d27` `+= dt`；`0xa38d4e`（`v_forward<−0.5` 时）置 1.0；`0xa3902c` `+= dt`；函数尾清零 | A387C0 倒车门控：`>0.2`（`0x102acc0`）允许倒车牵引 | `reverseReadySeconds`（`vehicle.ts:539`）。阈值 0.2/0.5/1.0 与 TS `GF3044_REVERSE_DELAY_SECONDS=0.2` 等一致 | `asm` |
 | `+0x614` speed-limit selector | byte | `0xa2d9f1` 置 0（力累加器重置函数内）；`0xa2f0fa` 置 1 后调 `0xa2ee40(1,0x3e8)`（表面变更事件） | A387C0 `0xa388ab`：=0 时按 `+0x938` 相位选择 `+0x80c` 或 `+0x818` 限速组件 | **无**。TS 无表面切换限速双表 → A387C0 纯子段按 fixture 输入 stub | `asm` |
@@ -91,9 +91,17 @@ P2-B 切纯子段时按「fixture 输入 / 可真实执行 / 交 TS」三类处�
 - `+0xe7c`/`+0xe7d`（byte）：首入/漂移事件标记，初始化 `0xa2dc9d/0xa2dca7` 置 0。TS 无等价 → P3。
 - `+0xa74`/`+0xa88`/`+0xa78`/`+0xa7c`：漂移输入/触发/linger/slip 字节，对应
   `driftState.inputActive`/`triggerActive`/`lingerTimer`/`slipDetected`（P1 已映射，此处仅确认写入者 `0xa2ecd8` 等）。
+- P3563 `corner11` 4096B 快照：`+0xb1c` 在漂移/linger 期间为 1，松漂后
+  保持到 104.132 s 才归 0；与 GF3044 `+0xa7c` 的“漂移/滑移活跃”语义
+  相符，但 P3563 写入指令未定位，暂按 `trace + inferred` 处理。WASM
+  ABI 只在打包时把 TS 的输入/linger 活跃折入 `slip_state`，不新增 TS
+  字段；详见 `gf3044-drift-wasm-mini-window.md`。
 - `+0x634`/`+0x638`/`+0x63c`：表面初始化写 2.0/0.5/1.0（`0xa368d9`/`0xa368f5`/`0xa46571`）。
   0x9529e1 起有转向函数读 `+0x634`；TS 无等价 → 记录，不进力核 ABI。
-- `+0xac4`：时间组件，A39040 漂移中强制 surface 0 时置 0.5（`0xa39574`）。TS 无等价 → P3。
+- `+0xac4`：小喷实际持续时间计时器，秒。`0xa2e946` 油门消费时写
+  `+0x67c/1000`（缺省 1.0），自动滑移换面 `0xa39574` 和刹车分支
+  `0xa2eb4c` 写 0.5；`0xa36180` 每帧扣 dt。TS 的 `miniBoostDuration`
+  对应车型 `driftBoostTick/1000`，但 `+0xac4` 本身未进入力核 ABI。
 - `+0x644`：构造置 1.0（`0xa465b2`），配置应用路径以 `config+0x2c`（float setter `0x822470`）覆盖（`0xa2fe59`）。即转向角相关可调项，P1 ABI 已把 `+0x6ec` 作 MaxSteerDeg、`+0x644` 作 max-steer 对象基址，与本次证据一致。
 
 ## 五、结论与阻塞
