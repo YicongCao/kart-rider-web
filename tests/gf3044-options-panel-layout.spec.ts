@@ -1,0 +1,205 @@
+import { existsSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+import type { Page, TestInfo } from "playwright/test";
+import { expect, test } from "playwright/test";
+import type { ViteDevServer } from "vite";
+import { startIsolatedViteServer } from "./support/isolated-vite";
+
+// The practice-room setup panel keeps the original painted frame and title,
+// but the bitmap body only has three slots. The live room has four rows, so
+// the composited result must draw each row's own slot without cross-row
+// overlap at desktop and both landscape touch sizes.
+
+const chrome = [
+  process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+].find((path): path is string => !!path && existsSync(path));
+
+const shotDir = process.env.GF3044_OPTIONS_PANEL_SHOT_DIR;
+
+let server: ViteDevServer;
+
+test.use({ launchOptions: { executablePath: chrome, args: ["--ignore-gpu-blocklist"] } });
+
+test.beforeAll(async () => {
+  server = await startIsolatedViteServer("gf3044-options-panel-layout", {
+    logLevel: "silent",
+    optimizeDeps: { noDiscovery: true, include: [] },
+  });
+});
+
+test.afterAll(async () => {
+  test.setTimeout(60_000);
+  await server?.close();
+});
+
+type Box = { x: number; y: number; width: number; height: number; right: number; bottom: number };
+
+async function readLayout(page: Page) {
+  return page.evaluate(() => {
+    const box = (element: Element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+        right: rect.right, bottom: rect.bottom,
+      };
+    };
+    const panel = document.querySelector(".trial-settings")!;
+    const mask = getComputedStyle(panel, "::before");
+    return {
+      panel: box(panel),
+      title: box(panel.querySelector("h2")!),
+      mask: {
+        top: mask.top, right: mask.right, bottom: mask.bottom, left: mask.left,
+        backgroundColor: mask.backgroundColor,
+      },
+      rows: Array.from(panel.querySelectorAll(".practice-setting"), (row) => {
+        const control = row.querySelector(".practice-switch, strong")!;
+        const rowStyle = getComputedStyle(row);
+        return {
+          box: box(row),
+          title: box(row.querySelector("span")!),
+          control: box(control),
+          controlBackground: getComputedStyle(control).backgroundImage,
+          iconBackground: rowStyle.backgroundImage,
+          iconSize: rowStyle.backgroundSize,
+          buttons: Array.from(row.querySelectorAll("button"), (button) => ({
+            text: (button.textContent ?? "").trim(),
+            pressed: button.getAttribute("aria-pressed"),
+            background: getComputedStyle(button).backgroundImage,
+            box: box(button),
+          })),
+        };
+      }),
+    };
+  });
+}
+
+function expectWithin(inner: Box, outer: Box, label: string) {
+  expect(inner.x, `${label} left`).toBeGreaterThanOrEqual(outer.x - 0.5);
+  expect(inner.y, `${label} top`).toBeGreaterThanOrEqual(outer.y - 0.5);
+  expect(inner.right, `${label} right`).toBeLessThanOrEqual(outer.right + 0.5);
+  expect(inner.bottom, `${label} bottom`).toBeLessThanOrEqual(outer.bottom + 0.5);
+}
+
+async function capture(page: Page, testInfo: TestInfo, name: string) {
+  const panel = page.locator(".trial-settings");
+  const box = await panel.boundingBox();
+  if (!box) throw new Error("settings panel has no box");
+  const viewport = page.viewportSize()!;
+  const clip = {
+    x: Math.max(0, box.x - 8),
+    y: Math.max(0, box.y - 8),
+    width: Math.min(viewport.width, box.width + 16),
+    height: Math.min(viewport.height, box.height + 16),
+  };
+  const panelShot = await page.screenshot({ clip });
+  await testInfo.attach(`${name}-panel`, { body: panelShot, contentType: "image/png" });
+  if (shotDir) {
+    mkdirSync(shotDir, { recursive: true });
+    await page.screenshot({ path: join(shotDir, `${name}-panel.png`), clip });
+    await page.screenshot({ path: join(shotDir, `${name}-room.png`) });
+  }
+}
+
+for (const viewport of [
+  { width: 1024, height: 768, touch: false },
+  { width: 844, height: 390, touch: true },
+  { width: 667, height: 375, touch: true },
+]) {
+  test(`practice-room settings render four aligned rows at ${viewport.width}×${viewport.height}`, async ({ browser }, testInfo) => {
+    test.setTimeout(120_000);
+    const page = await browser.newPage({
+      viewport: { width: viewport.width, height: viewport.height },
+      isMobile: viewport.touch,
+      hasTouch: viewport.touch,
+    });
+    const pageErrors: string[] = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    try {
+      await page.goto(server.resolvedUrls!.local[0], { waitUntil: "domcontentloaded" });
+      const panel = page.locator(".trial-settings");
+      await expect(panel).toBeVisible();
+      await panel.scrollIntoViewIfNeeded();
+
+      const initial = await readLayout(page);
+      expect(initial.rows).toHaveLength(4);
+      expect(initial.title.bottom).toBeLessThanOrEqual(initial.panel.bottom);
+      expect(initial.rows[0].box.y).toBeCloseTo(initial.title.bottom, 1);
+      // options-panel.png paints three slot rows at these relative Y ranges
+      // (56..79, 109..132 and 162..185 of 196); the live mask must cover all
+      // of them so they cannot cut across the four DOM rows.
+      expect(initial.mask.backgroundColor).toBe("rgb(196, 206, 214)");
+      expect(parseFloat(initial.mask.top)).toBeGreaterThanOrEqual(initial.panel.height * 32 / 196 - 1);
+      expect(parseFloat(initial.mask.top)).toBeLessThanOrEqual(initial.panel.height * 56 / 196 + 1);
+      expect(parseFloat(initial.mask.bottom)).toBeGreaterThanOrEqual(2);
+      expect(parseFloat(initial.mask.bottom)).toBeLessThanOrEqual(initial.panel.height * 11 / 196 + 1);
+      expect(parseFloat(initial.mask.left)).toBeGreaterThanOrEqual(2);
+      expect(parseFloat(initial.mask.left)).toBeLessThanOrEqual(initial.panel.width * 86 / 212 + 1);
+      expect(parseFloat(initial.mask.right)).toBeGreaterThanOrEqual(2);
+      expect(parseFloat(initial.mask.right)).toBeLessThanOrEqual(initial.panel.width * 14 / 212 + 1);
+      for (const [index, row] of initial.rows.entries()) {
+        expectWithin(row.box, initial.panel, `row ${index}`);
+        expectWithin(row.title, row.box, `row ${index} title`);
+        expectWithin(row.control, row.box, `row ${index} control`);
+        expect(row.title.bottom, `row ${index} title/control overlap`).toBeLessThanOrEqual(row.control.y + 0.5);
+        if (index > 0) {
+          expect(row.box.y, `row ${index} overlaps previous row`).toBeGreaterThanOrEqual(initial.rows[index - 1].box.bottom - 0.5);
+        }
+      }
+
+      const [speed, era] = initial.rows;
+      expect(speed.buttons.map((button) => button.text)).toEqual(["标准", "无限"]);
+      expect(era.buttons.map((button) => button.text)).toEqual(["早期", "后期"]);
+      expect(speed.buttons.map((button) => button.pressed)).toEqual(["true", "false"]);
+      expect(era.buttons.map((button) => button.pressed)).toEqual(["true", "false"]);
+      expect(speed.buttons[0].background).toContain("option-left-2.png");
+      expect(era.buttons[0].background).toContain("option-left-2.png");
+      expect(initial.rows[2].controlBackground).toContain("option-left-1.png");
+      expect(initial.rows[2].controlBackground).toContain("option-right-1.png");
+      expect(initial.rows[3].controlBackground).toContain("option-left-1.png");
+      expect(initial.rows[3].controlBackground).toContain("option-right-1.png");
+      for (const row of [initial.rows[0], initial.rows[2], initial.rows[3]]) {
+        expect(row.iconBackground).toContain("-icon.png");
+        // `auto` keeps the 71×52 source ratio; stretching both axes would
+        // squash the round speed/ghost icons into ellipses.
+        expect(row.iconSize).toBe("auto 96.3%");
+      }
+      await capture(page, testInfo, `${viewport.width}x${viewport.height}-standard-early`);
+
+      const toggle = async (selector: string) =>
+        viewport.touch ? page.locator(selector).tap() : page.locator(selector).click();
+      await toggle('[data-room-speed="cn-s4"]');
+      await toggle('[data-room-hud-era="late"]');
+      await expect(page.locator('[data-room-speed="cn-s4"]')).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator('[data-room-speed="cn-s7"]')).toHaveAttribute("aria-pressed", "false");
+      await expect(page.locator('[data-room-hud-era="late"]')).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator('[data-room-hud-era="early"]')).toHaveAttribute("aria-pressed", "false");
+      await expect(page.locator('[data-room-speed="cn-s4"]')).toHaveCSS(
+        "background-image",
+        /option-right-2\.png/,
+      );
+      await expect(page.locator('[data-room-hud-era="late"]')).toHaveCSS(
+        "background-image",
+        /option-right-2\.png/,
+      );
+
+      const changed = await readLayout(page);
+      expect(changed.rows[0].buttons.map((button) => button.pressed)).toEqual(["false", "true"]);
+      expect(changed.rows[1].buttons.map((button) => button.pressed)).toEqual(["false", "true"]);
+      // The non-button values share the exact slot geometry of the two switches.
+      expect(changed.rows[2].control.width).toBeCloseTo(changed.rows[0].control.width, 1);
+      expect(changed.rows[2].control.height).toBeCloseTo(changed.rows[0].control.height, 1);
+      expect(changed.rows[3].control.width).toBeCloseTo(changed.rows[0].control.width, 1);
+      expect(changed.rows[3].control.height).toBeCloseTo(changed.rows[0].control.height, 1);
+
+      await capture(page, testInfo, `${viewport.width}x${viewport.height}-infinite-late`);
+      expect(pageErrors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  });
+}

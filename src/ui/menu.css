@@ -403,16 +403,30 @@
 .practice-record-values dl > div { display: grid; align-items: center; grid-template-columns: 36% minmax(0,1fr); padding-left: 9%; gap: 1%; }
 .practice-record-values :is(dt,dd) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .trial-settings { grid-area: settings; background: url("/assets/ui/gf3044/practice-room/options-panel.png") center / 100% 100% no-repeat; }
+/* The bitmap body bakes in three slot rows; mask just that interior so the
+   four live rows draw their own slots while the original frame and title stay. */
+.trial-settings::before {
+  content: ""; position: absolute; inset: 17.35% 1.89% 2.04%;
+  z-index: 0; pointer-events: none; background: #c4ced6;
+}
+.trial-settings > * { position: relative; z-index: 1; }
 .practice-setting {
   position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center;
   width: 100%; height: 20.36%; padding-left: 35%; font-size: clamp(10px,1.22vw,13px);
-  background-repeat: no-repeat; background-size: 33.5% 96.3%; background-position: 6.8% center;
+  background-repeat: no-repeat; background-size: auto 96.3%; background-position: 6.8% center;
 }
 .practice-speed { background-image: url("/assets/ui/gf3044/practice-room/speed-icon.png"); }
 .practice-hud-era { background-image: none; }
 .practice-booster { background-image: url("/assets/ui/gf3044/practice-room/booster-icon.png"); }
 .practice-ghost { background-image: url("/assets/ui/gf3044/practice-room/ghost-icon.png"); }
 .practice-switch { display: flex; width: 85%; height: 45%; }
+.practice-setting > strong {
+  display: grid; place-items: center; width: 85%; height: 45%;
+  background:
+    url("/assets/ui/gf3044/practice-room/option-left-1.png") left center / 50% 100% no-repeat,
+    url("/assets/ui/gf3044/practice-room/option-right-1.png") right center / 50% 100% no-repeat;
+  color: #ecf3fa;
+}
 .trial-menu .practice-switch button { width: 50%; padding: 0; color: #ecf3fa; font-size: inherit; }
 .trial-menu .practice-switch button[aria-pressed=true] { background-image: var(--hover); color: #344e62; }
 .trial-room-actions { grid-area: actions; display: grid; grid-template-rows: 64fr 8fr 58fr 8fr 58fr; }
