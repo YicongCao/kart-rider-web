@@ -132,8 +132,8 @@ GF3044 mode N 分支。
 | `lateral.requestedByMode` | `[141,0,0]` | 车辆回落为 mode 0 |
 | `lateral.executedByMode` | `[141,0,0]` | A39040 实际执行 141 次 |
 | `lateral.unavailable` | 0 | 模块已装载 |
-| `drivetrain.requested/executed/unsupported` | `141/8/133` | 漂移/boost 相位按约定回退 TS |
-| `gauge.requested/executed/gated` | `134/134/0` | 漂移中集气核实际执行 |
+| `drivetrain.requested/executed/unsupported` | `141/8–9/132–133` | 漂移/boost 相位按约定回退 TS；懒加载时序带来 ±1 次 |
+| `gauge.requested/executed/gated` | `132–134/132–134/0` | 漂移中集气核实际执行；懒加载时序带来 ±2 次 |
 
 浏览器 A/B 再走真实菜单点击（tracks → village → karts → cotton6 → start），
 用 `experiments/gf3044-ab/browser-ab.mjs --flag=gf3044Wasm --tag=all`
