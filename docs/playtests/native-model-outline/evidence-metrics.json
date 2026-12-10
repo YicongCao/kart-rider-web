@@ -1,0 +1,497 @@
+{
+  "port": 45176,
+  "address": {
+    "address": "127.0.0.1",
+    "family": "IPv4",
+    "port": 45176
+  },
+  "outlineWidthCssPx": 1.5,
+  "cases": [
+    {
+      "name": "race-cotton6-bongyeom-960",
+      "viewport": {
+        "width": 960,
+        "height": 720
+      },
+      "dpr": 1,
+      "mobile": false,
+      "kartId": "cotton6",
+      "characterId": "bongyeom",
+      "info": {
+        "rig": {
+          "kartId": "cotton6",
+          "modelUrl": "/assets/karts/cotton6/kart.gltf",
+          "metaUrl": "/assets/karts/cotton6/kart_meta.json",
+          "animationsUrl": "/assets/karts/cotton6/kart_animations.json",
+          "rootName": "ReKart",
+          "riderMountName": "Relement",
+          "handleName": "handle",
+          "wheelNames": [
+            "wheel0",
+            "wheel1",
+            "wheel2",
+            "wheel3"
+          ],
+          "ports": [
+            "mod1c",
+            "mod1d"
+          ],
+          "firePorts": [
+            "mod1a1",
+            "mod1a2",
+            "mod1a3",
+            "mod2a",
+            "mod2b"
+          ],
+          "lamps": [
+            "lamp0",
+            "lamp1"
+          ],
+          "hideCharacter": false,
+          "linkCharacterId": null,
+          "characterId": "bongyeom",
+          "characterModelUrl": "/assets/characters/bongyeom/character.gltf",
+          "hasRider": true,
+          "hasHandle": true,
+          "wheelCount": 4,
+          "portCount": 2,
+          "lampCount": 2,
+          "outlineCount": 22,
+          "warnings": []
+        },
+        "shells": 22,
+        "riderOutlines": 2,
+        "renderMs": {
+          "on": 0.09416666825612387,
+          "off": 0.0774999996026357
+        },
+        "inner": {
+          "width": 960,
+          "height": 720,
+          "dpr": 1
+        }
+      },
+      "onPath": "/Volumes/INTEL/Projects/kart-rider-remake/work/playtests/native-model-outlines-20261210/race-cotton6-bongyeom-960-on.png",
+      "offPath": "/Volumes/INTEL/Projects/kart-rider-remake/work/playtests/native-model-outlines-20261210/race-cotton6-bongyeom-960-off.png"
+    },
+    {
+      "name": "race-cotton1-dao-960",
+      "viewport": {
+        "width": 960,
+        "height": 720
+      },
+      "dpr": 1,
+      "mobile": false,
+      "kartId": "cotton1",
+      "characterId": "dao",
+      "info": {
+        "rig": {
+          "kartId": "cotton1",
+          "modelUrl": "/assets/karts/cotton1/kart.gltf",
+          "metaUrl": "/assets/karts/cotton1/kart_meta.json",
+          "animationsUrl": "/assets/karts/cotton1/kart_animations.json",
+          "rootName": "ReKart",
+          "riderMountName": "Relement",
+          "handleName": "handle",
+          "wheelNames": [
+            "wheel0",
+            "wheel1",
+            "wheel2",
+            "wheel3"
+          ],
+          "ports": [
+            "port0"
+          ],
+          "firePorts": [],
+          "lamps": [],
+          "hideCharacter": false,
+          "linkCharacterId": null,
+          "characterId": "dao",
+          "characterModelUrl": "/assets/characters/dao/character.gltf",
+          "hasRider": true,
+          "hasHandle": true,
+          "wheelCount": 4,
+          "portCount": 1,
+          "lampCount": 0,
+          "outlineCount": 8,
+          "warnings": []
+        },
+        "shells": 8,
+        "riderOutlines": 2,
+        "renderMs": {
+          "on": 0.09666666785875956,
+          "off": 0.08916666507720947
+        },
+        "inner": {
+          "width": 960,
+          "height": 720,
+          "dpr": 1
+        }
+      },
+      "onPath": "/Volumes/INTEL/Projects/kart-rider-remake/work/playtests/native-model-outlines-20261210/race-cotton1-dao-960-on.png",
+      "offPath": "/Volumes/INTEL/Projects/kart-rider-remake/work/playtests/native-model-outlines-20261210/race-cotton1-dao-960-off.png"
+    },
+    {
+      "name": "race-practiceR4-bazzi-960",
+      "viewport": {
+        "width": 960,
+        "height": 720
+      },
+      "dpr": 1,
+      "mobile": false,
+      "kartId": "practiceR4",
+      "characterId": "bazzi",
+      "info": {
+        "rig": {
+          "kartId": "practiceR4",
+          "modelUrl": "/assets/karts/practiceR4/kart.gltf",
+          "metaUrl": "/assets/karts/practiceR4/kart_meta.json",
+          "animationsUrl": "/assets/karts/practiceR4/kart_animations.json",
+          "rootName": "ReKart",
+          "riderMountName": "Relement",
+          "handleName": "handle",
+          "wheelNames": [
+            "wheel0",
+            "wheel1",
+            "wheel2",
+            "wheel3"
+          ],
+          "ports": [
+            "port0",
+            "port1"
+          ],
+          "firePorts": [
+            "port0",
+            "port1",
+            "fire0",
+            "fire1"
+          ],
+          "lamps": [],
+          "hideCharacter": false,
+          "linkCharacterId": null,
+          "characterId": "bazzi",
+          "characterModelUrl": "/assets/characters/bazzi/character.gltf",
+          "hasRider": true,
+          "hasHandle": true,
+          "wheelCount": 4,
+          "portCount": 2,
+          "lampCount": 0,
+          "outlineCount": 8,
+          "warnings": []
+        },
+        "shells": 8,
+        "riderOutlines": 2,
+        "renderMs": {
+          "on": 0.09666666587193808,
+          "off": 0.06999999880790711
+        },
+        "inner": {
+          "width": 960,
+          "height": 720,
+          "dpr": 1
+        }
+      },
+      "onPath": "/Volumes/INTEL/Projects/kart-rider-remake/work/playtests/native-model-outlines-20261210/race-practiceR4-bazzi-960-on.png",
+      "offPath": "/Volumes/INTEL/Projects/kart-rider-remake/work/playtests/native-model-outlines-20261210/race-practiceR4-bazzi-960-off.png"
+    },
+    {
+      "name": "race-cotton6-bongyeom-1024",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "dpr": 1,
+      "mobile": false,
+      "kartId": "cotton6",
+      "characterId": "bongyeom",
+      "info": {
+        "rig": {
+          "kartId": "cotton6",
+          "modelUrl": "/assets/karts/cotton6/kart.gltf",
+          "metaUrl": "/assets/karts/cotton6/kart_meta.json",
+          "animationsUrl": "/assets/karts/cotton6/kart_animations.json",
+          "rootName": "ReKart",
+          "riderMountName": "Relement",
+          "handleName": "handle",
+          "wheelNames": [
+            "wheel0",
+            "wheel1",
+            "wheel2",
+            "wheel3"
+          ],
+          "ports": [
+            "mod1c",
+            "mod1d"
+          ],
+          "firePorts": [
+            "mod1a1",
+            "mod1a2",
+            "mod1a3",
+            "mod2a",
+            "mod2b"
+          ],
+          "lamps": [
+            "lamp0",
+            "lamp1"
+          ],
+          "hideCharacter": false,
+          "linkCharacterId": null,
+          "characterId": "bongyeom",
+          "characterModelUrl": "/assets/characters/bongyeom/character.gltf",
+          "hasRider": true,
+          "hasHandle": true,
+          "wheelCount": 4,
+          "portCount": 2,
+          "lampCount": 2,
+          "outlineCount": 22,
+          "warnings": []
+        },
+        "shells": 22,
+        "riderOutlines": 2,
+        "renderMs": {
+          "on": 0.10166666706403096,
+          "off": 0.07583333253860473
+        },
+        "inner": {
+          "width": 1024,
+          "height": 768,
+          "dpr": 1
+        }
+      },
+      "onPath": "/Volumes/INTEL/Projects/kart-rider-remake/work/playtests/native-model-outlines-20261210/race-cotton6-bongyeom-1024-on.png",
+      "offPath": "/Volumes/INTEL/Projects/kart-rider-remake/work/playtests/native-model-outlines-20261210/race-cotton6-bongyeom-1024-off.png"
+    },
+    {
+      "name": "race-cotton6-bazzi-1024",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "dpr": 1,
+      "mobile": false,
+      "kartId": "cotton6",
+      "characterId": "bazzi",
+      "info": {
+        "rig": {
+          "kartId": "cotton6",
+          "modelUrl": "/assets/karts/cotton6/kart.gltf",
+          "metaUrl": "/assets/karts/cotton6/kart_meta.json",
+          "animationsUrl": "/assets/karts/cotton6/kart_animations.json",
+          "rootName": "ReKart",
+          "riderMountName": "Relement",
+          "handleName": "handle",
+          "wheelNames": [
+            "wheel0",
+            "wheel1",
+            "wheel2",
+            "wheel3"
+          ],
+          "ports": [
+            "mod1c",
+            "mod1d"
+          ],
+          "firePorts": [
+            "mod1a1",
+            "mod1a2",
+            "mod1a3",
+            "mod2a",
+            "mod2b"
+          ],
+          "lamps": [
+            "lamp0",
+            "lamp1"
+          ],
+          "hideCharacter": false,
+          "linkCharacterId": null,
+          "characterId": "bazzi",
+          "characterModelUrl": "/assets/characters/bazzi/character.gltf",
+          "hasRider": true,
+          "hasHandle": true,
+          "wheelCount": 4,
+          "portCount": 2,
+          "lampCount": 2,
+          "outlineCount": 22,
+          "warnings": []
+        },
+        "shells": 22,
+        "riderOutlines": 2,
+        "renderMs": {
+          "on": 0.14666666587193808,
+          "off": 0.12833333412806194
+        },
+        "inner": {
+          "width": 1024,
+          "height": 768,
+          "dpr": 1
+        }
+      },
+      "onPath": "/Volumes/INTEL/Projects/kart-rider-remake/work/playtests/native-model-outlines-20261210/race-cotton6-bazzi-1024-on.png",
+      "offPath": "/Volumes/INTEL/Projects/kart-rider-remake/work/playtests/native-model-outlines-20261210/race-cotton6-bazzi-1024-off.png"
+    },
+    {
+      "name": "race-cotton6-bongyeom-844x390",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "dpr": 2,
+      "mobile": true,
+      "kartId": "cotton6",
+      "characterId": "bongyeom",
+      "info": {
+        "rig": {
+          "kartId": "cotton6",
+          "modelUrl": "/assets/karts/cotton6/kart.gltf",
+          "metaUrl": "/assets/karts/cotton6/kart_meta.json",
+          "animationsUrl": "/assets/karts/cotton6/kart_animations.json",
+          "rootName": "ReKart",
+          "riderMountName": "Relement",
+          "handleName": "handle",
+          "wheelNames": [
+            "wheel0",
+            "wheel1",
+            "wheel2",
+            "wheel3"
+          ],
+          "ports": [
+            "mod1c",
+            "mod1d"
+          ],
+          "firePorts": [
+            "mod1a1",
+            "mod1a2",
+            "mod1a3",
+            "mod2a",
+            "mod2b"
+          ],
+          "lamps": [
+            "lamp0",
+            "lamp1"
+          ],
+          "hideCharacter": false,
+          "linkCharacterId": null,
+          "characterId": "bongyeom",
+          "characterModelUrl": "/assets/characters/bongyeom/character.gltf",
+          "hasRider": true,
+          "hasHandle": true,
+          "wheelCount": 4,
+          "portCount": 2,
+          "lampCount": 2,
+          "outlineCount": 22,
+          "warnings": []
+        },
+        "shells": 22,
+        "riderOutlines": 2,
+        "renderMs": {
+          "on": 0.09833333293596903,
+          "off": 0.09166666666666666
+        },
+        "inner": {
+          "width": 844,
+          "height": 390,
+          "dpr": 2
+        }
+      },
+      "onPath": "/Volumes/INTEL/Projects/kart-rider-remake/work/playtests/native-model-outlines-20261210/race-cotton6-bongyeom-844x390-on.png",
+      "offPath": "/Volumes/INTEL/Projects/kart-rider-remake/work/playtests/native-model-outlines-20261210/race-cotton6-bongyeom-844x390-off.png"
+    },
+    {
+      "name": "race-cotton6-rachi-960",
+      "viewport": {
+        "width": 960,
+        "height": 720
+      },
+      "dpr": 1,
+      "mobile": false,
+      "kartId": "cotton6",
+      "characterId": "rachi",
+      "info": {
+        "rig": {
+          "kartId": "cotton6",
+          "modelUrl": "/assets/karts/cotton6/kart.gltf",
+          "metaUrl": "/assets/karts/cotton6/kart_meta.json",
+          "animationsUrl": "/assets/karts/cotton6/kart_animations.json",
+          "rootName": "ReKart",
+          "riderMountName": "Relement",
+          "handleName": "handle",
+          "wheelNames": [
+            "wheel0",
+            "wheel1",
+            "wheel2",
+            "wheel3"
+          ],
+          "ports": [
+            "mod1c",
+            "mod1d"
+          ],
+          "firePorts": [
+            "mod1a1",
+            "mod1a2",
+            "mod1a3",
+            "mod2a",
+            "mod2b"
+          ],
+          "lamps": [
+            "lamp0",
+            "lamp1"
+          ],
+          "hideCharacter": false,
+          "linkCharacterId": null,
+          "characterId": "rachi",
+          "characterModelUrl": "/assets/characters/rachi/character.gltf",
+          "hasRider": true,
+          "hasHandle": true,
+          "wheelCount": 4,
+          "portCount": 2,
+          "lampCount": 2,
+          "outlineCount": 20,
+          "warnings": []
+        },
+        "shells": 20,
+        "riderOutlines": 0,
+        "renderMs": {
+          "on": 0.15916666587193806,
+          "off": 0.1675000011920929
+        },
+        "inner": {
+          "width": 960,
+          "height": 720,
+          "dpr": 1
+        }
+      },
+      "onPath": "/Volumes/INTEL/Projects/kart-rider-remake/work/playtests/native-model-outlines-20261210/race-cotton6-rachi-960-on.png",
+      "offPath": "/Volumes/INTEL/Projects/kart-rider-remake/work/playtests/native-model-outlines-20261210/race-cotton6-rachi-960-off.png"
+    }
+  ],
+  "preview": [
+    {
+      "name": "preview-stingRayV1-bongyeom-1024",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "dpr": 1,
+      "kartId": "stingRayV1",
+      "characterId": "bongyeom",
+      "onCount": 26,
+      "offCount": 0,
+      "onPath": "/Volumes/INTEL/Projects/kart-rider-remake/work/playtests/native-model-outlines-20261210/preview-stingRayV1-bongyeom-1024-on.png",
+      "offPath": "/Volumes/INTEL/Projects/kart-rider-remake/work/playtests/native-model-outlines-20261210/preview-stingRayV1-bongyeom-1024-off.png"
+    },
+    {
+      "name": "preview-cotton6-dao-960",
+      "viewport": {
+        "width": 960,
+        "height": 720
+      },
+      "dpr": 1,
+      "kartId": "cotton6",
+      "characterId": "dao",
+      "onCount": 22,
+      "offCount": 0,
+      "onPath": "/Volumes/INTEL/Projects/kart-rider-remake/work/playtests/native-model-outlines-20261210/preview-cotton6-dao-960-on.png",
+      "offPath": "/Volumes/INTEL/Projects/kart-rider-remake/work/playtests/native-model-outlines-20261210/preview-cotton6-dao-960-off.png"
+    }
+  ],
+  "errors": []
+}

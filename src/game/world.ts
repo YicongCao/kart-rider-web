@@ -30,6 +30,7 @@ import type { RouteData, TrackInfo } from "../types";
 import { Route } from "./route";
 import { TrackCollision } from "./track-collision";
 import { localRaceAsset } from "./local-race-assets";
+import { setModelOutlineViewport } from "./model-outline";
 import { prepareTrackMaterial } from "./track-materials";
 import { SkidMarks, SKID_MARK_TEXTURE_URL } from "./skid-marks";
 
@@ -235,6 +236,7 @@ export class RaceWorld {
   resize() {
     const width = window.innerWidth;
     const height = window.innerHeight;
+    setModelOutlineViewport(width, height);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(width, height, false);
     this.boostFrame.setSize(this.renderer.domElement.width, this.renderer.domElement.height);

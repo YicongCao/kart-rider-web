@@ -36,6 +36,7 @@ import {
 } from "./exhaust";
 import { localRaceAsset } from "./local-race-assets";
 import { disposeObjectTree } from "./model-resources";
+import { addModelOutlines, setModelOutlineViewport } from "./model-outline";
 import type { VehicleState } from "./vehicle";
 import type {
   CharacterCatalogEntry,
@@ -77,6 +78,7 @@ export interface KartRigDebugInfo {
   wheelCount: number;
   portCount: number;
   lampCount: number;
+  outlineCount: number;
   warnings: string[];
 }
 
@@ -213,6 +215,7 @@ export class KartView {
   private headlampHaloTexture: CanvasTexture | null = null;
   private headlamps: HeadlampBinding[] = [];
   private headlampsLitValue = false;
+  private outlineMeshes: Mesh[] = [];
   private exhaust: KartExhaust | null = null;
   private localTexturesLoaded = false;
   private roll = 0;
@@ -233,6 +236,9 @@ export class KartView {
 
   constructor(scene: Scene) {
     this.scene = scene;
+    if (typeof window !== "undefined") {
+      setModelOutlineViewport(window.innerWidth, window.innerHeight);
+    }
     this.root.add(this.model);
     this.root.rotation.order = "YXZ";
     this.root.visible = false;
@@ -595,13 +601,16 @@ export class KartView {
 
       this.headlamps = this.buildHeadlamps(rekart, kartScene);
       this.headlampsLitValue = false;
+      this.outlineMeshes.push(
+        ...addModelOutlines(kartScene, { scope: { kind: "kart", id: kart.id } }),
+      );
 
       if (characterModel) {
         const rider = characterModel;
         characterModel = null;
         if (riderMount) {
           riderMount.add(rider.scene);
-          this.bindRider(rider);
+          this.bindRider(rider, selectedCharacter.id);
         } else {
           disposeObjectTree(rider.scene);
         }
@@ -632,6 +641,7 @@ export class KartView {
         wheelCount: this.wheels.filter(Boolean).length,
         portCount: resolvedPorts.length,
         lampCount: this.headlamps.length,
+        outlineCount: this.outlineMeshes.length,
         warnings,
       };
       this.loaded = true;
@@ -808,9 +818,12 @@ export class KartView {
     }
   }
 
-  private bindRider(character: CharacterModel) {
+  private bindRider(character: CharacterModel, characterId: string) {
     const { scene, clips } = character;
     this.prepareModel(scene, false);
+    this.outlineMeshes.push(
+      ...addModelOutlines(scene, { scope: { kind: "character", id: characterId } }),
+    );
     this.rider = scene;
     this.mixer = new AnimationMixer(scene);
     for (const clip of clips) {
@@ -881,6 +894,7 @@ export class KartView {
     this.handleTargets = [];
     this.wheels = [];
     this.baseMatrices.clear();
+    this.outlineMeshes = [];
 
     for (const child of [...this.model.children]) {
       this.model.remove(child);

@@ -8,12 +8,14 @@ import {
   OrthographicCamera,
   Scene,
   Vector3,
+  Vector2,
   WebGLRenderer,
   type Object3D,
 } from "three";
 import { RIDER_CLIPS, type CharacterModel } from "../game/character-model";
 import { KartAnimator } from "../game/kart-animator";
 import { deriveKartAnimationsUrl, isKnownStaticKart } from "../game/kart-catalog";
+import { addModelOutlines } from "../game/model-outline";
 import { disposeObjectTree } from "../game/model-resources";
 import type { KartAnimationsData, KartCatalogEntry, KartMeta } from "../types";
 
@@ -37,6 +39,7 @@ export class EquipmentPreview {
   private model: Object3D | null = null;
   private generation = 0;
   private key = "";
+  private readonly outlineResolution = new Vector2(1, 1);
   private state: PreviewState = "loading";
   private supported = true;
 
@@ -87,6 +90,7 @@ export class EquipmentPreview {
     this.generation++;
     this.key = "";
     this.resize.disconnect();
+    delete this.host.dataset.outlineCount;
     this.renderer?.domElement.remove();
     this.host = null;
     this.clearModel();
@@ -99,6 +103,7 @@ export class EquipmentPreview {
       this.model = null;
     }
     this.bounds.makeEmpty();
+    if (this.host) delete this.host.dataset.outlineCount;
   }
 
   private setState(state: PreviewState) {
@@ -136,6 +141,10 @@ export class EquipmentPreview {
     const kartVisibility = visibility.status === "fulfilled" ? visibility.value : null;
     // Construction samples the authored idle transforms and visibility at time zero.
     new KartAnimator(kartScene, model.value.animations, kartMeta, kartVisibility);
+    let outlineCount = addModelOutlines(kartScene, {
+      resolution: this.outlineResolution,
+      scope: { kind: "kart", id: kart.id },
+    }).length;
     const rig = kartMeta?.rig;
     const mountName = rig && "riderMount" in rig ? rig.riderMount : "Relement";
     const mount = mountName ? kartScene.getObjectByName(mountName) : undefined;
@@ -151,6 +160,10 @@ export class EquipmentPreview {
         const mixer = new AnimationMixer(riderModel.scene);
         mixer.clipAction(pose).play();
         mixer.update(0);
+        outlineCount += addModelOutlines(riderModel.scene, {
+          resolution: this.outlineResolution,
+          scope: { kind: "character", id: riderId },
+        }).length;
         hasRider = true;
       } else if (riderModel) {
         disposeObjectTree(riderModel.scene);
@@ -163,6 +176,7 @@ export class EquipmentPreview {
     kartScene.traverse((node) => {
       if (!(node instanceof Mesh)) return;
       node.frustumCulled = false;
+      if (node.userData.role === "model-outline") return;
       for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
         material.side = DoubleSide;
       }
@@ -175,6 +189,7 @@ export class EquipmentPreview {
       this.setState("unavailable");
       return;
     }
+    if (this.host) this.host.dataset.outlineCount = String(outlineCount);
     this.setState(riderId && !hideRider && !hasRider ? "partial" : "ready");
     this.draw();
   }
@@ -183,6 +198,7 @@ export class EquipmentPreview {
     if (!this.host || !this.renderer) return;
     const { clientWidth: width, clientHeight: height } = this.host;
     if (!width || !height) return;
+    this.outlineResolution.set(width, height);
     this.renderer.setSize(width, height, false);
     if (this.bounds.isEmpty()) {
       this.renderer.clear();
