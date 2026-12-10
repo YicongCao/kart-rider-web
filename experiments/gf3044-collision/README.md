@@ -153,3 +153,11 @@ matched native x86 across all 462 compared fields. Browser traces, native
 inputs/outputs, screenshots and test logs are in
 `/Volumes/SNDK/private-tmp/gf3044-static-wall-evidence/`.
 The browser runs kept the chase camera on WASM and drivetrain WASM off.
+
+For the integrated candidate, include `gf3044Wasm=1` and
+`gf3044WasmFrameClock=1` in the base URL and select `--modes=off,on,missing`.
+The replay then requires active lateral and drivetrain kernel counters and
+the WASM frame-clock counter. Add `drift` to `--cases` to exercise the gauge
+on a contact-free segment. The browser probe records every assignment of
+the horizontal velocity components during the wall response and requires
+exactly one assignment per axis for each WASM call.

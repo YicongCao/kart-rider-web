@@ -41,6 +41,19 @@ function instrumentRace() {
   const { game, world } = window.__kartDebug;
   const trace = globalThis.__wallEvidence;
   const kart = game.vehicle;
+  let velocityWrites = null;
+  for (const axis of ["X", "Z"]) {
+    const field = `velocity${axis}`;
+    let value = kart[field];
+    Object.defineProperty(kart, field, {
+      configurable: true,
+      get: () => value,
+      set(next) {
+        value = next;
+        velocityWrites?.push({ axis: axis.toLowerCase(), value });
+      },
+    });
+  }
   const getSnapshot = () => ({
     ...kart.physicsSnapshot,
     collisionCount: kart.state.collisionCount,
@@ -57,8 +70,14 @@ function instrumentRace() {
   kart.resolveWallContact = (contact, ...args) => {
     const before = getSnapshot();
     const firstCall = trace.calls.length;
-    resolveContact(contact, ...args);
-    trace.contacts.push({ contact, query: lastQuery, before, after: getSnapshot(),
+    const writes = [];
+    velocityWrites = writes;
+    try {
+      resolveContact(contact, ...args);
+    } finally {
+      velocityWrites = null;
+    }
+    trace.contacts.push({ contact, query: lastQuery, before, after: getSnapshot(), writes, dt: args[2],
       callIndices: Array.from({ length: trace.calls.length - firstCall }, (_, index) => firstCall + index) });
   };
   const sfx = game.audio.sfx.bind(game.audio);
@@ -71,7 +90,9 @@ function instrumentRace() {
     start: kart.state,
     flags: {
       collision: kart.tuning.gf3044WasmCollision === true,
+      lateral: kart.tuning.gf3044WasmKernel === true,
       drivetrain: kart.tuning.gf3044WasmDrivetrain === true,
+      gauge: kart.tuning.gf3044WasmGauge === true,
       camera: game.chaseCamera.wasmCameraPath,
     },
     bridge: [
@@ -142,7 +163,8 @@ async function attempt(browser, scenario, mode) {
     await startDriving(page, track);
     await page.clock.runFor(512);
     const setup = await page.evaluate(instrumentRace);
-    const steerTicks = { "head-on": 76, glance: 26, free: 0 }[scenario];
+    const steerTicks = { "head-on": 76, glance: 26, free: 0, drift: 0 }[scenario];
+    const ticks = { free: 45, drift: 96 }[scenario] ?? 420;
     const keyEvents = [];
     const pressed = new Set();
     async function keys(code, down, time) {
@@ -155,8 +177,10 @@ async function attempt(browser, scenario, mode) {
     let state = setup.start;
     let contactState = null;
     await keys("ArrowUp", true, state.time);
-    for (let tick = 0; tick < (scenario === "free" ? 45 : 420); tick++) {
-      await keys("ArrowRight", tick < steerTicks, state.time);
+    for (let tick = 0; tick < ticks; tick++) {
+      const drifting = scenario === "drift" && tick >= 68 && tick < 86;
+      await keys("ArrowRight", tick < steerTicks || drifting, state.time);
+      await keys("ShiftLeft", drifting, state.time);
       await page.clock.runFor(16);
       state = await page.evaluate(() => window.__kartDebug.game.vehicle.state);
       if (state.collisionCount) {
@@ -169,6 +193,10 @@ async function attempt(browser, scenario, mode) {
     await page.clock.runFor(512);
     state = await page.evaluate(() => window.__kartDebug.game.vehicle.state);
     const evidence = await page.evaluate(() => window.__wallEvidence);
+    const runtime = await page.evaluate(() => ({
+      stats: window.kartGame.gf3044WasmStats(),
+      frameClock: window.kartGame.frameClock(),
+    }));
     const hudImpactCount = await page.locator("[data-hit-count]").textContent();
     let afterRestart = null;
     if (scenario === "head-on" && mode === "on") {
@@ -179,20 +207,33 @@ async function attempt(browser, scenario, mode) {
       await page.screenshot({ path: join(output, "head-on-restarted.png"), timeout: 6000 });
     }
     return { revision: values.revision, url: url.href, scenario, mode, setup, keyEvents,
-      contactState, state, evidence, assetResponses, hudImpactCount, afterRestart, errors };
+      contactState, state, evidence, runtime, assetResponses, hudImpactCount, afterRestart, errors };
   } finally {
     await page.close();
   }
 }
 
 function report(result) {
-  const { mode, scenario, evidence, state, setup, errors, assetResponses, hudImpactCount, afterRestart } = result;
+  const { mode, scenario, evidence, state, setup, runtime, errors, assetResponses, hudImpactCount, afterRestart } = result;
+  const flags = new URL(result.url).searchParams;
+  const full = flags.get("gf3044Wasm") === "1";
   const enabled = mode === "on" || mode === "missing";
-  const impact = scenario !== "free";
+  const impact = scenario === "head-on" || scenario === "glance";
   const hits = evidence.contacts.filter(event => event.after.collisionCount > event.before.collisionCount);
   assert.deepEqual(errors, []);
   assert.equal(setup.flags.collision, enabled);
-  assert.equal(setup.flags.drivetrain, false);
+  assert.equal(setup.flags.lateral, full);
+  assert.equal(setup.flags.drivetrain, full);
+  assert.equal(setup.flags.gauge, full);
+  if (full) {
+    assert.ok(runtime.stats.drivetrain.executed > 0);
+    assert.ok(runtime.stats.lateral.executedByMode.some(count => count > 0));
+    if (scenario === "drift") assert.ok(runtime.stats.gauge.executed > 0);
+  }
+  if (flags.get("gf3044WasmFrameClock") === "1") {
+    assert.equal(runtime.frameClock.active, true);
+    assert.ok(runtime.frameClock.stats.steps > 0);
+  }
   assert.equal(assetResponses.length > 0, enabled);
   assert.equal(assetResponses.every(asset => asset.status === (mode === "missing" ? 404 : 200)), true);
   assert.equal(setup.flags.camera, "wasm");
@@ -236,7 +277,8 @@ function report(result) {
     responded.add(key);
     const response = evidence.calls[event.callIndices[0]];
     assert.equal(response.result, 1);
-    assert.equal(response.before.dt, Math.fround(0.002));
+    assert.ok(event.dt > 0 && event.dt <= 0.002);
+    assert.equal(response.before.dt, Math.fround(event.dt));
     assert.equal(response.before.normal_x, Math.fround(normalX));
     assert.equal(response.before.normal_y, 0);
     assert.equal(response.before.normal_z, Math.fround(normalZ));
@@ -246,6 +288,10 @@ function report(result) {
     for (const axis of ["x", "z"]) {
       assert.equal(response.after[`pos_${axis}`], event.after.velocity[axis]);
     }
+    assert.deepEqual(event.writes, [
+      { axis: "x", value: response.after.pos_x },
+      { axis: "z", value: response.after.pos_z },
+    ]);
     assert.ok(event.after.velocity.x * normalX + event.after.velocity.z * normalZ >= -1e-5);
   }
   assert.equal(totalCalls, evidence.calls.length);
@@ -266,7 +312,7 @@ try {
       if (mode === "off") baseline = { result, summary };
       else if (baseline) {
         assert.deepEqual(result.keyEvents, baseline.result.keyEvents);
-        if (scenario === "free") assert.deepEqual(summary.state, baseline.summary.state);
+        if (scenario === "free" || scenario === "drift") assert.deepEqual(summary.state, baseline.summary.state);
         else {
           for (const field of ["contact", "position", "velocityIn"]) {
             assert.deepEqual(summary[field], baseline.summary[field]);
