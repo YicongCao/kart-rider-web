@@ -1,0 +1,195 @@
+{
+  "source": "GF3044 CN Classic (stage_00000.rho5, 参考图早期 HUD 复现分件)",
+  "packages": {
+    "stage_00000.rho5": [
+      {
+        "entry": "stage/common/aw_02@zz.png",
+        "sha256": "f74d2901fc822232cd864695cf7023d5367f279147d4daf59956ebf4a2bf4635",
+        "output": "rank_ordinals.png",
+        "crop": [
+          244,
+          34,
+          508,
+          88
+        ]
+      },
+      {
+        "entry": "stage/common/aw_02@zz.png",
+        "sha256": "f74d2901fc822232cd864695cf7023d5367f279147d4daf59956ebf4a2bf4635",
+        "output": "lap_digits.png",
+        "crop": [
+          0,
+          78,
+          230,
+          114
+        ]
+      },
+      {
+        "entry": "stage/common/aw_02@zz.png",
+        "sha256": "f74d2901fc822232cd864695cf7023d5367f279147d4daf59956ebf4a2bf4635",
+        "output": "time_digits.png",
+        "crop": [
+          300,
+          25,
+          478,
+          38
+        ]
+      },
+      {
+        "entry": "stage/f1Game/aw_01@zz.png",
+        "sha256": "b09f90dbb46ec807f4500db1e984f57b14204696a578384e75db032c50f16690",
+        "output": "kmh_label.png",
+        "crop": [
+          97,
+          237,
+          157,
+          248
+        ]
+      },
+      {
+        "entry": "stage/f1Game/aw_01@zz.png",
+        "sha256": "b09f90dbb46ec807f4500db1e984f57b14204696a578384e75db032c50f16690",
+        "output": "laps_labels.png",
+        "crop": [
+          200,
+          92,
+          240,
+          132
+        ]
+      },
+      {
+        "entry": "stage/bossGame/aw_01@zz.png",
+        "sha256": "a8ae62bb145f83ac233c9244f3b5108d10da9d4e5cd9d28b013231708a57a19e",
+        "output": "gauge.png",
+        "crop": [
+          46,
+          18,
+          178,
+          150
+        ]
+      },
+      {
+        "entry": "stage/bossGame/aw_01@zz.png",
+        "sha256": "a8ae62bb145f83ac233c9244f3b5108d10da9d4e5cd9d28b013231708a57a19e",
+        "output": "lucci.png",
+        "crop": [
+          82,
+          155,
+          145,
+          191
+        ]
+      },
+      {
+        "entry": "stage/speedIndiGame/속도_num.png",
+        "sha256": "55fab9f34720b973f924064eaa5a112f313e7fa48d8eb64a5ae30747ccf0ac6a",
+        "output": "speed_num.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/big_num.png",
+        "sha256": "3de4eda4eac5d1838b2185959ae7b722716b3c52eaeff386eaa24c481d4f2633",
+        "output": "big_num.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/n2o_solo.png",
+        "sha256": "d8929d9855ab9990bb253e5c59ea6059a77d2236e2fe74bab13d173614dc7b96",
+        "output": "n2o_solo.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/n2o_solo.png",
+        "sha256": "d8929d9855ab9990bb253e5c59ea6059a77d2236e2fe74bab13d173614dc7b96",
+        "output": "n2o_label.png",
+        "crop": [
+          11,
+          6,
+          43,
+          19
+        ]
+      },
+      {
+        "entry": "stage/speedIndiGame/n2o_solo_bar.png",
+        "sha256": "4017136a9fe6cf20d9127959f9f6f1251cd87d4bb826c193ab319ffc8392b42c",
+        "output": "n2o_solo_bar.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/n2o_solo_full.png",
+        "sha256": "3931895852a30a333c00cf6c609fa3dcb0247cf6228035292832aa70632c4e12",
+        "output": "n2o_solo_full.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/n2o_solo_marker.png",
+        "sha256": "bad781cda1329c3ed0dd06d043d08b50a54ff50c678a4df72f66a9307c8e3d0d",
+        "output": "n2o_solo_marker.png"
+      },
+      {
+        "entry": "stage/gameFinalIndi/bazzi2@zz.png",
+        "sha256": "bb2fc8340517b84b5bc79d79532fc9a375f5dff739c4cea996717d54da34b1d4",
+        "output": "faces/bazzi.png"
+      },
+      {
+        "entry": "stage/gameFinalIndi/dao2@zz.png",
+        "sha256": "04fedb3077734da4edb2df413b23b3097324b963d3d93e0004adf9976bc1e840",
+        "output": "faces/dao.png"
+      },
+      {
+        "entry": "stage/gameFinalIndi/dizni2@zz.png",
+        "sha256": "7366aad2411ca4b301904bf5bce278cdbcf9f9ee3cc09b1e8b355c6d69d7f543",
+        "output": "faces/dizni.png"
+      },
+      {
+        "entry": "stage/gameFinalIndi/kephi2@zz.png",
+        "sha256": "4990f5ae0513301b3bebaed15f10fa672caa01680f7d2a058a3617327f832877",
+        "output": "faces/kephi.png"
+      },
+      {
+        "entry": "stage/gameFinalIndi/marid2@zz.png",
+        "sha256": "9b8f32e073f3a52ac13b3b6cd5b2b3f2fdcf7806fa483dab8770a13241082d32",
+        "output": "faces/marid.png"
+      },
+      {
+        "entry": "stage/gameFinalIndi/mos2@zz.png",
+        "sha256": "aed2270baad24253be7e9b4d21d3a742c5d61334ce730de6aa3066e8ceecac5a",
+        "output": "faces/mos.png"
+      },
+      {
+        "entry": "stage/gameFinalIndi/taki2@zz.png",
+        "sha256": "2746db2b065fea7b70aea291c8dc5f0742390ec4abc0cefe3703567d03170e1e",
+        "output": "faces/taki.png"
+      },
+      {
+        "entry": "stage/gameFinalIndi/brodi2@zz.png",
+        "sha256": "7f74454c411026e8d84580bb76ebceb01f2cb73d619ac1cccc0e52613f11c447",
+        "output": "faces/brodi.png"
+      },
+      {
+        "entry": "stage/gameFinalIndi/tiera2@zz.png",
+        "sha256": "ee71d3dd100c9ce17d7ad743a90f2280847e9d4bbb0c99e322d6882b2b70f224",
+        "output": "faces/tiera.png"
+      },
+      {
+        "entry": "stage/gameFinalIndi/coco2@zz.png",
+        "sha256": "f29b83f4bfd16a95a56f8f4f060b672ba93b9ff2eee08a2bc552b70422c59ec5",
+        "output": "faces/coco.png"
+      },
+      {
+        "entry": "stage/gameFinalIndi/tiera22@zz.png",
+        "sha256": "4cd88b388fb6e49210355a08eddeeacfa811beded849add24d99d0a45211ff24",
+        "output": "faces/tiera2.png"
+      },
+      {
+        "entry": "stage/gameFinalIndi/bazzi_F42@zz.png",
+        "sha256": "69715ed77f1746eb86d678542df9b4691887469e8b06b7ebdebf6d2c27391644",
+        "output": "faces/bazzi_F4.png"
+      },
+      {
+        "entry": "stage/gameFinalIndi/dao_F42@zz.png",
+        "sha256": "94a577a96dd406da9b02228ca461af0046897de89bb0cfd9a220cac15c37eebd",
+        "output": "faces/dao_F4.png"
+      },
+      {
+        "entry": "stage/gameFinalIndi/taki_F42@zz.png",
+        "sha256": "fbec6619686247d02454b4ff3e9251abb52121ac0032df4435f01d066f670a48",
+        "output": "faces/taki_F4.png"
+      }
+    ]
+  }
+}
