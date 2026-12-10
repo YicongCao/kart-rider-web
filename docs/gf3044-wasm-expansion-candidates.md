@@ -242,7 +242,7 @@ MaxVelLoss/MinVelBound/MinVelLoss/CooldownTime 的精确消费点位于 VM 体�
 
 | 排名 | 候选 | Web 现状 | 二进制证据 | 建议 | 收益 | 成本 |
 |---|---|---|---|---|---|---|
-| 1 | surface 0/1/2 选择 | `track-surface.ts:15-26` 整图手写乘子；`vehicle.ts:1053-1065` 每子步取常量 | 三表 `+0xc98/cf0/d48`（行 0x58）；A39040 按 `+0xcb4` 选表；切换事件 `0xa2ee40` | 修数据链（面级 surface 导出）+ A39040 mode 选择接 W | 高 | 中-高 |
+| 1 | surface 0/1/2 选择 | `track-surface.ts:15-26` 整图手写乘子；`vehicle.ts:1053-1065` 每子步取常量 | 三表 `+0xc98 + mode*0x58`（`cf0/d48` 是后两行）；A39040 按 `+0x1d0` 选 mode，`+0xcb4` 只是行内字段；切换事件 `0xa2ee40` | 修数据链（面级 surface 导出）+ A39040 mode 选择接 W | 高 | 中-高 |
 | 2 | 悬架/接地 | `suspension.ts` 自研 crest/gap 启发式；`contact-force.ts` B53380 弹簧已移植 | `0xa3de90` 轮位拾取接地；A34B40 接地门控 | T：按 `0xa3de90` 规格对齐；W 可选 | 中 | 中 |
 | 3 | boost/Nitro 状态机 | `vehicle.ts:1086-1128,1527-1535` 完整但参数为 2004 demo 证据；`surfaceAt` 是常量 | 调参 `boostAccelFactor@0x1012498`、`boostAccelFactorOnlyItem@0x1012540`；A387C0 相位旗标 | T：逐相位对齐 A387C0 相位，再 W | 中-高 | 中 |
 | 4 | 漂移状态机剩余 | `gf3044-wasm-kernel.ts:159,170-184` 钉中性值 | `+0x640` slip force、`+0x6e5×1.08`、flag6B9、miniboost latch | W（延续 P2 方案 C，逐项 oracle 必采） | 高 | 中-高 |
@@ -255,11 +255,15 @@ MaxVelLoss/MinVelBound/MinVelLoss/CooldownTime 的精确消费点位于 VM 体�
 
 ### 候选 1：surface 0/1/2 数据链 + 模式选择（推荐优先）
 
-- 范围：把 `TexProperty.road@surface`（DF0.3/BS1.0/BS2.0/리셋/bcharge）与
-  `ToRoad.surfaceIndices` 导出为面级标签；`0xA39040` 的 `+0xcb4` 模式选择
-  接 WASM；mode 1/2 表行接 oracle。
-- 前置取证：mode 1/2 表行（`+0xc98/cf0/d48`）初值与语义实机必采；`0xa2ee40`
-  切换事件时序；Web 侧 `track-surface.ts` 整图乘子的迁移方案。
+- 范围：把 `TexProperty.road@surface` 的面级标签与
+  `ToRoad.surfaceIndices` 导出。已证直接映射只有 `dirt -> 1`、`slip -> 2`；
+  `bcharge`/`점프`/`pit` 走事件分支，`BS1.0`/`BS2.0`/`rail`/`리셋`/`DF2.0`
+  不能擅自并入 mode 1/2。`0xA39040` 由 `+0x1D0` 选择
+  `+0xC98 + mode*0x58` 行；`+0xCB4` 是行内字段，不是模式选择器。
+- 前置取证：mode 1/2 表行（`+0xc98/cf0/d48`）初值与语义实机必采；`0x969720`
+  双查询优先级；`0xa2ee40` 切换事件时序；Web 侧 `track-surface.ts`
+  整图乘子的迁移方案。面级证据与最小 sidecar 见
+  `docs/research/gf3044-surface-mode/README.md`。
 - 预估收益/风险：高收益（冰山/沙漠/森林当前是整图近似）；风险中（表行未解码）。
 
 ### 候选 2：加速带 + 跳板（boosterZone/boosterJumpZone）TS 按规格重写

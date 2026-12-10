@@ -1,0 +1,466 @@
+{
+  "formatVersion": 1,
+  "nativeContract": {
+    "dumpSha256": "7aa1c9d9ba6ae63c77944b0eb7be68635825d3fe61b7e0aebfecd6c6fb6e895f",
+    "surfacePropertyKey": "0x102afe8",
+    "materialReader": "0x969c20",
+    "triangleSurfaceSlot": "0x96a420: triangle+0x40 <- surfaceDef",
+    "queryResultCopy": "0x9682d0: result+0x1c..0x28 <- triangle+0x40..0x4c",
+    "kartSurfaceSlot": "0xa37420: this+0x18c <- queryResult+0x1c",
+    "surfaceGetter": "0x956410: this+0x18c ? [surfaceDef+4] : 0",
+    "frameModeSwitch": "0xa34b40",
+    "modeSetter": "0xa43680: this+0x1d0 <- argument",
+    "forceModeIndex": "0xa39040: this+0xc98 + this+0x1d0*0x58",
+    "modeBySurface": {
+      "dirt": 1,
+      "slip": 2
+    },
+    "eventSurfaces": {
+      "점프": "jump",
+      "pit": "pit",
+      "bcharge": "bcharge"
+    },
+    "stringAddresses": {
+      "점프": "0x102f9dc",
+      "dirt": "0x102f9e4",
+      "slip": "0x102f9f0",
+      "pit": "0x102f9fc",
+      "bcharge": "0x102fa04"
+    }
+  },
+  "assetHashes": {
+    "factory_I02": {
+      "source": "gf-tracks-cache/unpacked/track_factory_I02/track.1s",
+      "sourceSha256": "48c55810f234d18d4cd12104f514e2a4c34b1c004a9f13983266882bb1e4d01e",
+      "gltf": "public/assets/tracks/factory_I02/track.gltf",
+      "gltfSha256": "0c72b521be09068dcc370b9c91c5e332306f482f2e85bc648c5477012bce6744",
+      "bufferSha256": "b1a32679a0c2e746ed023b4cee9e011354e48a5752b672df71a45cee7e9194d5"
+    },
+    "village_R14": {
+      "source": "gf3044-ui/native-course-cache/rho5/a837f310142e61ddf82977ce14c2920dfcf846e0abba531f80b094641e5c5f4e/unpacked/track_village_R14/track.1s",
+      "sourceSha256": "af69e382a4b595161e74eed4562c3f635fedf5761c5665a4517bebb0524160ca",
+      "gltf": "public/assets/tracks/village_R14/track.gltf",
+      "gltfSha256": "55ae3d737b6905fb69effab72a9f91b8259bc6113c48255c9e5f19d2537c4cfa",
+      "bufferSha256": "286d5eb60ad33d795e31a584eae39b15271724ac61e5e11644e04c27ee58ccd7"
+    }
+  },
+  "cases": [
+    {
+      "name": "village_base",
+      "track": "village_R14",
+      "source": "gf3044-ui/native-course-cache/rho5/a837f310142e61ddf82977ce14c2920dfcf846e0abba531f80b094641e5c5f4e/unpacked/track_village_R14/track.1s",
+      "sourceRange": {
+        "mesh": 41,
+        "firstIndex": 0,
+        "indexCount": 300,
+        "node": [
+          1274,
+          520819,
+          6938
+        ],
+        "class": "ReTriList",
+        "path": [
+          "rootRelement",
+          "Scene Root",
+          "RoadObj01@s0"
+        ],
+        "geometryId": 497,
+        "texture": "cement02_01",
+        "textureObject": [
+          1276,
+          520997,
+          138
+        ],
+        "textureImage": "../textures/3b4fb830e3c0c22cc22dfba08ea37bfa14abe737f9d1491407e84b0ba4b0983c.png",
+        "propertyId": 496,
+        "road": [
+          {
+            "name": "road",
+            "text": "",
+            "attributes": [],
+            "children": []
+          }
+        ],
+        "surface": null,
+        "effect": {
+          "kind": "default",
+          "directModeWrite": 0
+        }
+      },
+      "triangle": {
+        "ordinalInRange": 4,
+        "meshTriangleIndex": 4,
+        "indices": [
+          6,
+          7,
+          8
+        ],
+        "uv": [
+          [
+            0.0,
+            2.0
+          ],
+          [
+            0.8799999952316284,
+            2.0
+          ],
+          [
+            0.8799999952316284,
+            -0.2174055576324463
+          ]
+        ],
+        "localVertices": [
+          [
+            447.2472839355469,
+            239.42449951171875,
+            148.43325805664062
+          ],
+          [
+            467.2469787597656,
+            239.31121826171875,
+            148.43325805664062
+          ],
+          [
+            467.4779052734375,
+            261.4749755859375,
+            148.43310546875
+          ]
+        ],
+        "worldVertices": [
+          [
+            447.2472839355469,
+            148.4332580566406,
+            -239.42449951171884
+          ],
+          [
+            467.2469787597656,
+            148.4332580566406,
+            -239.31121826171884
+          ],
+          [
+            467.4779052734375,
+            148.43310546874997,
+            -261.4749755859376
+          ]
+        ],
+        "localCentroid": [
+          460.6573893229167,
+          246.73689778645834,
+          148.4332071940104
+        ],
+        "worldCentroid": [
+          460.6573893229167,
+          148.43320719401038,
+          -246.7368977864584
+        ],
+        "worldNormal": [
+          3.8992916301866915e-08,
+          0.9999999999763034,
+          -6.884161556688708e-06
+        ]
+      },
+      "sourceSha256": "af69e382a4b595161e74eed4562c3f635fedf5761c5665a4517bebb0524160ca",
+      "gltfSha256": "55ae3d737b6905fb69effab72a9f91b8259bc6113c48255c9e5f19d2537c4cfa",
+      "bufferSha256": "286d5eb60ad33d795e31a584eae39b15271724ac61e5e11644e04c27ee58ccd7"
+    },
+    {
+      "name": "factory_slip",
+      "track": "factory_I02",
+      "source": "gf-tracks-cache/unpacked/track_factory_I02/track.1s",
+      "sourceRange": {
+        "mesh": 28,
+        "firstIndex": 12,
+        "indexCount": 63,
+        "node": [
+          1105,
+          849914,
+          1542
+        ],
+        "class": "ReTriList",
+        "path": [
+          "rootRelement",
+          "Scene Root",
+          "미끄러운길@s0"
+        ],
+        "geometryId": 520,
+        "texture": "fa_m_n_road",
+        "textureObject": [
+          1106,
+          850072,
+          56
+        ],
+        "textureImage": "../textures/eec4d2111404ff5fbe3b17133518eba95da530edaa8a2eb3caf52999cdb35673.png",
+        "propertyId": 207,
+        "road": [
+          {
+            "name": "road",
+            "text": "",
+            "attributes": [
+              {
+                "name": "surface",
+                "value": "slip"
+              },
+              {
+                "name": "sound",
+                "value": "미끄러운바닥"
+              }
+            ],
+            "children": []
+          }
+        ],
+        "surface": "slip",
+        "effect": {
+          "kind": "mode",
+          "mode": 2
+        }
+      },
+      "triangle": {
+        "ordinalInRange": 0,
+        "meshTriangleIndex": 4,
+        "indices": [
+          13,
+          14,
+          15
+        ],
+        "uv": [
+          [
+            0.0,
+            -1.5623598098754883
+          ],
+          [
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            -1.5623598098754883
+          ]
+        ],
+        "localVertices": [
+          [
+            818.492919921875,
+            485.9435729980469,
+            56.48609161376953
+          ],
+          [
+            842.3027954101562,
+            383.3512268066406,
+            56.48609161376953
+          ],
+          [
+            842.4925537109375,
+            485.8184814453125,
+            56.48609161376953
+          ]
+        ],
+        "worldVertices": [
+          [
+            818.492919921875,
+            56.48609161376944,
+            -485.943572998047
+          ],
+          [
+            842.3027954101562,
+            56.48609161376946,
+            -383.3512268066407
+          ],
+          [
+            842.4925537109375,
+            56.48609161376944,
+            -485.8184814453126
+          ]
+        ],
+        "localCentroid": [
+          834.4294230143229,
+          451.7044270833333,
+          56.48609161376953
+        ],
+        "worldCentroid": [
+          834.4294230143229,
+          56.486091613769446,
+          -451.7044270833335
+        ],
+        "worldNormal": [
+          1.084290204885108e-18,
+          1.0,
+          -2.0802817831806457e-16
+        ]
+      },
+      "sourceSha256": "48c55810f234d18d4cd12104f514e2a4c34b1c004a9f13983266882bb1e4d01e",
+      "gltfSha256": "0c72b521be09068dcc370b9c91c5e332306f482f2e85bc648c5477012bce6744",
+      "bufferSha256": "b1a32679a0c2e746ed023b4cee9e011354e48a5752b672df71a45cee7e9194d5"
+    },
+    {
+      "name": "village_bcharge_control",
+      "track": "village_R14",
+      "source": "gf3044-ui/native-course-cache/rho5/a837f310142e61ddf82977ce14c2920dfcf846e0abba531f80b094641e5c5f4e/unpacked/track_village_R14/track.1s",
+      "sourceRange": {
+        "mesh": 105,
+        "firstIndex": 0,
+        "indexCount": 69,
+        "node": [
+          2419,
+          1245554,
+          1916
+        ],
+        "class": "ReTriList",
+        "path": [
+          "rootRelement",
+          "Scene Root",
+          "tunnel_road001@s7"
+        ],
+        "geometryId": 926,
+        "texture": "cement_00_Tinner_bcharge",
+        "textureObject": [
+          2420,
+          1245730,
+          200
+        ],
+        "textureImage": "../textures/dab9850c8d5ae6960d211599039e786ea9310e370c7b3c02fc2802dea4f193f7.png",
+        "propertyId": 925,
+        "road": [
+          {
+            "name": "road",
+            "text": "",
+            "attributes": [
+              {
+                "name": "surface",
+                "value": "bcharge"
+              }
+            ],
+            "children": []
+          }
+        ],
+        "surface": "bcharge",
+        "effect": {
+          "kind": "event",
+          "event": "bcharge"
+        }
+      },
+      "triangle": {
+        "ordinalInRange": 0,
+        "meshTriangleIndex": 0,
+        "indices": [
+          0,
+          1,
+          2
+        ],
+        "uv": [
+          [
+            1.0,
+            -2.9954652786254883
+          ],
+          [
+            2.980231954552437e-07,
+            -3.005862236022949
+          ],
+          [
+            2.980231954552437e-07,
+            -2.8172101974487305
+          ]
+        ],
+        "localVertices": [
+          [
+            657.052490234375,
+            779.435302734375,
+            39.99999237060547
+          ],
+          [
+            716.9688720703125,
+            770.5271606445312,
+            39.97610855102539
+          ],
+          [
+            717.7857055664062,
+            776.5076904296875,
+            39.46400451660156
+          ]
+        ],
+        "worldVertices": [
+          [
+            657.052490234375,
+            39.999992370605305,
+            -779.4353027343752
+          ],
+          [
+            716.9688720703125,
+            39.97610855102523,
+            -770.5271606445315
+          ],
+          [
+            717.7857055664062,
+            39.4640045166014,
+            -776.5076904296877
+          ]
+        ],
+        "localCentroid": [
+          697.2690226236979,
+          775.4900512695312,
+          39.813368479410805
+        ],
+        "worldCentroid": [
+          697.2690226236979,
+          39.81336847941065,
+          -775.4900512695316
+        ],
+        "worldNormal": [
+          0.01282216250365133,
+          0.9964193582467268,
+          -0.08357065669187247
+        ]
+      },
+      "sourceSha256": "af69e382a4b595161e74eed4562c3f635fedf5761c5665a4517bebb0524160ca",
+      "gltfSha256": "55ae3d737b6905fb69effab72a9f91b8259bc6113c48255c9e5f19d2537c4cfa",
+      "bufferSha256": "286d5eb60ad33d795e31a584eae39b15271724ac61e5e11644e04c27ee58ccd7"
+    }
+  ],
+  "modeRanges": {
+    "factory_I02": [
+      {
+        "mesh": 28,
+        "firstIndex": 6,
+        "indexCount": 6,
+        "surface": "slip",
+        "mode": 2
+      },
+      {
+        "mesh": 28,
+        "firstIndex": 12,
+        "indexCount": 63,
+        "surface": "slip",
+        "mode": 2
+      },
+      {
+        "mesh": 28,
+        "firstIndex": 75,
+        "indexCount": 12,
+        "surface": "slip",
+        "mode": 2
+      },
+      {
+        "mesh": 91,
+        "firstIndex": 0,
+        "indexCount": 12,
+        "surface": "slip",
+        "mode": 2
+      }
+    ],
+    "village_R14": []
+  },
+  "observedSurfaceTokens": {
+    "factory_I02": {
+      "DF2.0": 1,
+      "slip": 4,
+      "리셋": 4
+    },
+    "village_R14": {
+      "bcharge": 3,
+      "리셋": 1
+    }
+  },
+  "missingEvidence": {
+    "dynamicQueryPriority": "0x969720 can replace a first spatial hit with a nearer second hit; that path zeroes queryResult+0x1c. No GF3044 live trace yet proves which hit wins at the sampled village/factory contact points.",
+    "routeLocation": "The face locations are source-space centroids. A normal-race replay has not yet been matched to these exact triangles.",
+    "defaultPhysics": "This artifact is evidence only. No runtime sampler or force kernel was changed."
+  }
+}
