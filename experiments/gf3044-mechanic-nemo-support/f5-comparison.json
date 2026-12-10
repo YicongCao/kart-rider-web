@@ -1,0 +1,57 @@
+{
+  "driverSha256": "f3126f5887a54d8f543ffec773df05e5b000836e851b5d6a43fd0f6206bf9b77",
+  "url": "http://127.0.0.1:58473/?gf3044Wasm=1&gf3044WasmCamera=1",
+  "attempts": 2,
+  "baselineRevision": "10963ec4a2b9b077c21e2dad5e76d40e20841c1b",
+  "candidateRevision": "fix-gf3044-mechanic-nemo-support",
+  "baseline": {
+    "mechanic_R01": {
+      "status": "needs-review",
+      "reason": "repeated-respawn",
+      "laps": "0/2",
+      "resets": 4,
+      "firstReset": {"time": 22.28199999999853, "s": 527.4905806036868, "x": 137.1205, "y": 92.45095062255848, "z": -552.4805},
+      "furthest": 705.0061931335141
+    },
+    "nemo_I02": {
+      "status": "needs-review",
+      "reason": "repeated-respawn",
+      "laps": "0/3",
+      "resets": 4,
+      "firstReset": {"time": 26.21399999999635, "s": 826.2027252471889, "x": 736.8476, "y": 69.56497492370265, "z": -650.94},
+      "firstObservedFall": {"time": 26.097999999996414, "s": 822.0618818365848, "x": 737.655750264165, "y": 62.706250288252505, "z": -723.8021475350882, "routeY": 70.0003},
+      "furthest": 1050.265115492
+    }
+  },
+  "candidate": {
+    "mechanic_R01": {
+      "status": "needs-review",
+      "reason": "repeated-respawn",
+      "laps": "0/2",
+      "resets": 4,
+      "firstReset": {"time": 22.347999999998493, "s": 527.5515603351937, "x": 137.1205, "y": 92.45095062255848, "z": -552.4805},
+      "furthest": 704.8822978586483
+    },
+    "nemo_I02": {
+      "status": "needs-review",
+      "reason": "repeated-respawn",
+      "laps": "0/3",
+      "resets": 4,
+      "firstReset": {"time": 40.314000000003304, "s": 1245.516612142701, "x": 515.0446, "y": 69.5648333544605, "z": -850},
+      "firstObservedFall": {"time": 40.04800000000298, "s": 1235.2026953786446, "x": 449.2659046213552, "y": 66.14631707928706, "z": -849.5300981290442, "routeY": 70},
+      "furthest": 1464.6396625582179
+    }
+  },
+  "v35d": {
+    "driverVersion": "3.5.0",
+    "driverSha256": "c37d1abb5b1d96b4a4218a7143b69b2b46a3d6f0ae6e621e547e37a179e1f8c8",
+    "mechanic_R01": {
+      "status": "reset-loop",
+      "laps": "0/2",
+      "resets": 5,
+      "firstReset": {"frame": 1429, "time": 23.832, "s": 527.78, "x": 196.48, "y": 90.688, "z": -553.33},
+      "resetRangeS": [527.78, 528.41]
+    }
+  },
+  "rawRoot": "/Volumes/SNDK/private-tmp/gf3044-road-followup-20261211"
+}
