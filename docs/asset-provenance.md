@@ -54,6 +54,8 @@ GF3044 的 307 个赛道包中，221 个能在 `track_common.rho/trackLocale@cn.
 | `music.ogg` | 原 `sound_bgm_<theme>.rho` 中的主题音轨，实际文件名列在 `musicSource`，不声称每张图都有独立曲目。 |
 | `meta.json`、`route.json` | 中文名取自 GF3044 本地化表。圈赛优先按 `track.course` 的路段、分支和方向连接 `ToRoad` 帧，变换至 `(x,z,-y)` 世界坐标，并将起跑位投影到主路。冻结索引只放行已验证的 ToRoad 闭环及有静态路面佐证的弯接。`ai_path.py` 可独立解码 KAP 驾驶实录供复核，不把多圈实录或旁侧车道自动接回主线；逐图保留 `route` 判定记录。赛道外观优先复用原四主题预设，其他主题使用原图雾色（缺失时用蓝灰色）；半宽取检查门横向半宽的中位数并限制在 9–28，缺少有效帧时用 16。这是 Web 驾驶宽度估计，不是逐米测绘的护栏距离。 |
 
+第二批跨主题路面修复（`jurassic_I01`、`forest_I07`、`fairy_I04`、`village_I06`）只在 `track.gltf` 的 `mesh.extras.roadRanges` 追加原场景 `<road/>` 同高三角面，未改几何、`track.bin` 或 `route.json`。规则、增量和真实 F5 对照见 [gf3044-ground-coverage-batch2.md](gf3044-ground-coverage-batch2.md) 与 `experiments/gf3044-ground-batch/`。
+
 清单刻意区分 `assets: exported` 与可进入计时赛的 `status: exported`。仅资产地图不造闭环，`meta.json` 不声明不存在的路线。`separate_finish` 表示原配置有独立终点（也可能仅最后一圈使用）；`unsupported_course_gap` 表示有指定路段，但无法验证所有接缝；`invalid_course` 记录缺少的路段或重名检查门。竞技场和 Boss 不按圈赛处理。
 
 `src/game/collision-mesh-ranges.json` 大小为 **160,300 B**，SHA-256 为 `e21215bb8815ea386c60dc255e3fc883dbaf10e464584a9b3d6114f991bab773`。180 张比赛地图中，16 张有补充地面或墙，126 张仅排除复位面，38 张无补充索引。运河使用既有网格的 32 个桥面三角形，企鹅岛使用两处可见冰壁的 6 个侧面。月光之城 #656 和 WKC #1850 分别保留 744 和 124 个按 alpha 裁剪的多边形。原版树体代理形状、其他主题的障碍行为和 14 个待确认候选仍待验证。[逐点坐标与生成规则](track-export/collision-format.md)
