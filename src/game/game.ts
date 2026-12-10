@@ -16,6 +16,7 @@ const GF3044_WASM_DRIVETRAIN_QUERY =
 
 import type {
   CharacterCatalog,
+  CharacterCatalogEntry,
   KartCatalogEntry,
   KartTransformState,
   RacePhase,
@@ -65,6 +66,15 @@ import {
 } from "./practice-records";
 import { surfaceAllowsSkidMarks, trackSurface } from "./track-surface";
 import { skidMarkEmissionWanted, type SkidMarkInspect } from "./skid-marks";
+import {
+  GHOST_DEFAULT_OPACITY,
+  GHOST_SAMPLE_INTERVAL_MS,
+  GhostPlayback,
+  GhostRecorder,
+  GhostStore,
+  continuousCourseDelta,
+  type GhostRun,
+} from "./time-trial-ghost";
 import { Menu } from "../ui/menu";
 import { GRID_SIGNALS, Hud, type RaceResult } from "../ui/hud";
 import type { HudEra } from "../ui/hud-era";
@@ -120,11 +130,27 @@ interface DebugSnapshot {
   yaw: number;
   lateralSpeed: number;
   lapProgress: number;
+  courseDistance: number;
   driftPhase: VehicleState["driftPhase"];
   suspension: VehicleState["suspension"];
   finishParked: boolean;
   headlampsLit: boolean;
   skidMarks: SkidMarkInspect | null;
+  standingPosition: number;
+  standingTotal: number;
+  ghostAvailable: boolean;
+  ghostTrackId: string | null;
+  ghostKartId: string | null;
+  ghostCharacterId: string | null;
+  ghostTotalMs: number | null;
+  ghostSampleCount: number;
+  ghostLoadedKartId: string | null;
+  ghostPlaybackMs: number | null;
+  ghostVisible: boolean;
+  ghostFinished: boolean;
+  ghostFallback: boolean;
+  ghostPersisted: boolean | null;
+  ghostWarning: string | null;
 }
 
 function normalizeAngle(value: number) {
@@ -136,6 +162,42 @@ function normalizeAngle(value: number) {
 
 function groundSpeed(state: VehicleState) {
   return Math.hypot(state.speed, state.lateralSpeed);
+}
+
+function emptyGhostState(): VehicleState {
+  return {
+    x: 0,
+    y: 0,
+    z: 0,
+    suspension: null,
+    yaw: 0,
+    speed: 0,
+    lateralSpeed: 0,
+    planarSpeed: 0,
+    worldSpeed: 0,
+    roll: 0,
+    yawRate: 0,
+    rollRate: 0,
+    gauge: 0,
+    n2oCharges: 0,
+    boosting: false,
+    boostKind: "none",
+    lastBoostKind: "none",
+    drifting: false,
+    driftPhase: "none",
+    boostCount: 0,
+    miniBoostCount: 0,
+    nitroCount: 0,
+    collisionCount: 0,
+    impactSpeed: 0,
+    progress: 0,
+    lapProgress: 0,
+    lap: 0,
+    lateralOffset: 0,
+    boostRemaining: 0,
+    boostElapsed: 0,
+    time: 0,
+  };
 }
 
 export class Game {
@@ -153,6 +215,22 @@ export class Game {
   private input: InputController;
   private world: RaceWorld;
   private kartView: KartView;
+  private ghostView: KartView;
+  private ghosts = new GhostStore();
+  private ghostRun: GhostRun | null = null;
+  private ghostPlayback: GhostPlayback | null = null;
+  private ghostRecorder: GhostRecorder | null = null;
+  private ghostRouteHint = 0;
+  private ghostLastRenderSeconds = -1;
+  private ghostVisible = false;
+  private ghostFinished = false;
+  private ghostFallback = false;
+  private ghostWarning: string | null = null;
+  private ghostPersisted: boolean | null = null;
+  private readonly ghostState = emptyGhostState();
+  private lapCrossingTimesMs: number[] = [];
+  private standingPosition = 1;
+  private standingTotal = 1;
   private vehicle: KartVehicle | null = null;
   private phase: RacePhase = "menu";
   private selectedTrackId = "";
@@ -176,6 +254,7 @@ export class Game {
   private lapRule = practiceLapRule("");
   private lapStartTime = 0;
   private currentLap = 0;
+  private courseDistance = 0;
   private previousProgress = 0;
   private routeHint = -1;
   private lastRacePosition: Vec3 = [0, 0, 0];
@@ -202,6 +281,8 @@ export class Game {
     this.gameUiRoot = gameUiRoot;
     this.world = new RaceWorld(canvas);
     this.kartView = new KartView(this.world.scene);
+    this.ghostView = new KartView(this.world.scene);
+    this.ghostView.setGhostMode(true, { opacity: GHOST_DEFAULT_OPACITY });
     this.input = new InputController(this.onAction);
     this.hud = new Hud(gameUiRoot, {
       onPause: () => this.pause(),
@@ -231,6 +312,7 @@ export class Game {
 
   async init(characterCatalog: CharacterCatalog | Promise<CharacterCatalog> = loadCharacterCatalog()) {
     this.records = readPracticeRecords();
+    this.ghosts = new GhostStore();
     const [response, kartCatalog, characters] = await Promise.all([
       fetch("/assets/tracks.json"),
       loadKartCatalog(),
@@ -277,6 +359,7 @@ export class Game {
       },
       loadCharacterPreview: (id) => loadCharacterModel(this.requireCharacter(id)),
       onStart: (trackId, channel, hudEra) => this.startFromRoom(trackId, channel, hudEra),
+      hasGhost: (trackId) => this.availableGhost(trackId) !== null,
       onToggleMute: () => this.toggleMute(),
       onFullscreen: () => void this.toggleFullscreen(),
     });
@@ -421,6 +504,8 @@ export class Game {
       this.currentTrack = track;
       this.currentKart = kart;
       await this.hud.prepareEra(hudEra);
+      await this.prepareGhost(track, kart, this.requireCharacter(characterId), generation);
+      if (generation !== this.raceGeneration) return;
       this.resetRaceState(track, channel);
       this.world.update(0);
       this.world.render();
@@ -440,6 +525,11 @@ export class Game {
       );
       this.audio.stopRace();
       this.audio.playMenu();
+      this.ghostRecorder = null;
+      this.ghostPlayback = null;
+      this.ghostRun = null;
+      this.setGhostVisible(false);
+      this.ghostView.unloadKart();
     }
   }
 
@@ -456,6 +546,88 @@ export class Game {
   private hasLoadedTrack(track: TrackInfo) {
     return this.loadedTrackId === track.id && this.world.track?.id === track.id &&
       this.world.route !== null && this.world.collision !== null;
+  }
+
+  private availableGhost(trackId: string): GhostRun | null {
+    const run = this.ghosts.get(trackId);
+    if (!run) return null;
+    // Lap counts are part of the track's native rule. Do not replay a trace
+    // whose gate count no longer matches the exported course.
+    return run.laps === practiceLapRule(trackId).laps ? run : null;
+  }
+
+  private async prepareGhost(
+    track: TrackInfo,
+    playerKart: KartCatalogEntry,
+    playerCharacter: CharacterCatalogEntry,
+    generation: number,
+  ) {
+    const run = this.availableGhost(track.id);
+    this.ghostFallback = false;
+    this.ghostWarning = null;
+    this.ghostPersisted = null;
+    if (!run) {
+      this.ghostRun = null;
+      this.ghostPlayback = null;
+      this.setGhostVisible(false);
+      this.ghostView.unloadKart();
+      return;
+    }
+
+    this.ghostRun = run;
+    this.ghostPersisted = this.ghosts.hasPersisted(track.id);
+    try {
+      this.ghostPlayback = new GhostPlayback(run);
+    } catch (error) {
+      this.ghostRun = null;
+      this.ghostPlayback = null;
+      this.ghostPersisted = null;
+      this.ghostWarning = error instanceof Error ? error.message : String(error);
+      this.setGhostVisible(false);
+      this.ghostView.unloadKart();
+      return;
+    }
+    if (generation !== this.raceGeneration) return;
+
+    let ghostKart = this.karts.find((kart) => kart.id === run.kartId) ?? playerKart;
+    let ghostCharacter = this.characters.find((character) => character.id === run.characterId) ??
+      playerCharacter;
+    if (ghostKart.id !== run.kartId) this.ghostFallback = true;
+    if (ghostCharacter.id !== run.characterId) this.ghostFallback = true;
+
+    let ghostModelLoaded = false;
+    try {
+      await this.ghostView.load(ghostKart, undefined, ghostCharacter);
+      ghostModelLoaded = true;
+    } catch (error) {
+      this.ghostWarning = error instanceof Error ? error.message : String(error);
+      if (ghostKart.id !== playerKart.id || ghostCharacter.id !== playerCharacter.id) {
+        try {
+          await this.ghostView.load(playerKart, undefined, playerCharacter);
+          this.ghostFallback = true;
+          ghostModelLoaded = true;
+        } catch (fallbackError) {
+          this.ghostWarning =
+            `${this.ghostWarning}; fallback: ${fallbackError instanceof Error ? fallbackError.message : String(fallbackError)}`;
+        }
+      }
+    }
+    if (generation !== this.raceGeneration) return;
+    if (!ghostModelLoaded) {
+      // Do not keep an invisible entrant in the ranking.
+      this.ghostRun = null;
+      this.ghostPlayback = null;
+      this.ghostPersisted = null;
+      this.setGhostVisible(false);
+      this.ghostView.unloadKart();
+      return;
+    }
+    this.setGhostVisible(false);
+  }
+
+  private setGhostVisible(visible: boolean) {
+    this.ghostVisible = visible;
+    this.ghostView.setVisible(visible);
   }
 
   private async loadWorld(track: TrackInfo, generation: number, report: (progress: number) => void) {
@@ -534,6 +706,12 @@ export class Game {
     if (pending && !this.kartView.isLoadedFor(pending.kartId, pending.characterId)) {
       this.kartView.unloadKart();
     }
+    if (pending) {
+      this.ghostRun = null;
+      this.ghostPlayback = null;
+      this.setGhostVisible(false);
+      this.ghostView.unloadKart();
+    }
   }
 
   private focusRoomStart() {
@@ -595,8 +773,29 @@ export class Game {
     });
     this.finishPlayback = null;
     this.lapRule = practiceLapRule(track.id);
+    this.lapCrossingTimesMs = [];
+    this.ghostRecorder = new GhostRecorder({
+      trackId: track.id,
+      kartId: this.currentKart?.id ?? this.selectedKartId,
+      characterId: this.kartView.rigInfo?.characterId ?? this.selectedCharacterId,
+      channel,
+      laps: this.lapRule.laps,
+    }, GHOST_SAMPLE_INTERVAL_MS);
+    this.ghostRecorder.sample(0, start.p[0], startHeight, start.p[2], yaw, 0, true);
+    try {
+      this.ghostPlayback = this.ghostRun ? new GhostPlayback(this.ghostRun) : null;
+    } catch {
+      this.ghostPlayback = null;
+      this.ghostRun = null;
+    }
+    this.ghostRouteHint = 0;
+    this.ghostLastRenderSeconds = -1;
+    this.ghostFinished = false;
+    this.setGhostVisible(false);
+    this.ghostView.resetTrail();
     this.lapStartTime = 0;
     this.currentLap = 0;
+    this.courseDistance = 0;
     this.bestLap = Number.POSITIVE_INFINITY;
     this.previousBoostCount = 0;
     this.previousNitroEarned = 0;
@@ -612,6 +811,9 @@ export class Game {
       hudEra: this.selectedHudEra,
     });
     this.hud.setMuted(this.audio.isMuted());
+    this.standingPosition = 1;
+    this.standingTotal = this.ghostPlayback ? 2 : 1;
+    this.hud.setStandings(this.standingPosition, this.standingTotal);
     this.kartView.resetTrail();
     this.kartView.setVisible(true);
     const sample = route.query(start.p[0], start.p[2]);
@@ -677,6 +879,7 @@ export class Game {
       this.routeGrade = route.sampleGrade(warpSample);
       this.chaseCamera.reset(warp.yaw, state.y, this.routeGrade.grade);
       this.kartView.resetTrail();
+      this.ghostRecorder?.cut();
     }
     this.lastRacePosition = [state.x, state.y, state.z];
     const sample = route.query(state.x, state.z, this.routeHint, state.y);
@@ -704,6 +907,7 @@ export class Game {
       false,
       throttle,
     );
+    this.updateGhost(state.time);
     this.updateSkidMarks(state, delta);
     this.updateChaseCamera(delta, state);
     if (this.countdownBeat && state.time >= START_SIGNAL_SECONDS) {
@@ -757,6 +961,15 @@ export class Game {
 
     const progressDelta = sample.s - this.previousProgress;
     const halfLap = route.length * 0.5;
+    // Continuous race distance: crossing the start line backwards subtracts
+    // only the small signed distance, while a gate-approved forward wrap adds
+    // the small forward remainder. Lap count still comes exclusively from the
+    // `lapArmed` gate below, so reversing over the line never grants a lap.
+    this.courseDistance += continuousCourseDelta(
+      this.previousProgress,
+      sample.s,
+      route.length,
+    );
     // A backward pass through the start line invalidates the armed lap.
     if (progressDelta > halfLap) this.lapArmed = false;
     if (
@@ -777,10 +990,13 @@ export class Game {
     if (wrappedForward) {
       this.lapArmed = false;
       this.currentLap += 1;
+      this.lapCrossingTimesMs.push(timeMs);
       const lapTime = state.time - this.lapStartTime;
       this.bestLap = Math.min(this.bestLap, lapTime);
       this.hud.setBestLap(this.bestLap * 1000);
       this.lapStartTime = state.time;
+      this.recordGhostSample(state, true);
+      this.updateStanding(timeMs, this.courseDistance);
       if (this.currentLap >= this.lapRule.laps) {
         this.finishRace(timeMs);
         return;
@@ -796,6 +1012,81 @@ export class Game {
         this.audio.sfx("finalLap");
       }
     }
+    this.recordGhostSample(state);
+    this.updateStanding(timeMs, this.courseDistance);
+  }
+
+  /**
+   * Render the stored trace on the shared race clock. The ghost has its own
+   * synthetic VehicleState and never enters the collision, audio, or input
+   * paths.
+   */
+  private updateGhost(timeSeconds: number) {
+    const playback = this.ghostPlayback;
+    const run = this.ghostRun;
+    const route = this.world.route;
+    if (!playback || !run || !route) {
+      this.ghostFinished = false;
+      this.setGhostVisible(false);
+      return;
+    }
+
+    const timeMs = Math.max(0, timeSeconds * 1000);
+    this.ghostFinished = timeMs >= run.totalMs;
+    if (this.ghostFinished && timeMs > run.totalMs + 1_500) {
+      this.setGhostVisible(false);
+      return;
+    }
+
+    const pose = playback.sampleAt(timeMs);
+    const sample = route.query(pose.x, pose.z, this.ghostRouteHint, pose.y);
+    this.ghostRouteHint = sample.index;
+    const state = this.ghostState;
+    state.x = pose.x;
+    state.y = pose.y;
+    state.z = pose.z;
+    state.yaw = pose.yaw;
+    state.speed = pose.speed;
+    state.lateralSpeed = 0;
+    state.planarSpeed = Math.abs(pose.speed);
+    state.worldSpeed = Math.abs(pose.speed);
+    state.progress = sample.s;
+    state.lapProgress = sample.s / route.length;
+    state.lateralOffset = sample.lateral;
+    state.time = timeSeconds;
+    state.suspension = null;
+
+    const dt = this.ghostLastRenderSeconds < 0
+      ? 0.016
+      : Math.max(0.001, Math.min(0.1, timeSeconds - this.ghostLastRenderSeconds));
+    const snap = this.ghostLastRenderSeconds < 0 || timeSeconds < this.ghostLastRenderSeconds;
+    this.ghostLastRenderSeconds = timeSeconds;
+    this.setGhostVisible(true);
+    this.ghostView.update(state, dt, sample, 0, undefined, snap);
+  }
+
+  private recordGhostSample(state: VehicleState, force = false) {
+    this.ghostRecorder?.sample(
+      state.time * 1000,
+      state.x,
+      state.y,
+      state.z,
+      state.yaw,
+      this.courseDistance,
+      force,
+    );
+  }
+
+  private updateStanding(timeMs: number, playerDistance: number) {
+    const total = this.ghostPlayback ? 2 : 1;
+    let position = 1;
+    if (this.ghostPlayback) {
+      const ghostDistance = this.ghostPlayback.distanceAt(timeMs);
+      position = playerDistance + 0.001 >= ghostDistance ? 1 : 2;
+    }
+    this.standingPosition = position;
+    this.standingTotal = total;
+    this.hud.setStandings(position, total);
   }
 
   private updateMinimap(state: VehicleState) {
@@ -950,6 +1241,14 @@ export class Game {
     writePracticeRecords(this.records);
     this.roomRecordsChanged = true;
 
+    const racerTotal = this.ghostRun ? 2 : 1;
+    const finalPosition = this.ghostRun && this.ghostRun.totalMs < timeMs ? 2 : 1;
+    this.standingPosition = finalPosition;
+    this.standingTotal = racerTotal;
+    this.hud.setStandings(finalPosition, racerTotal);
+    this.saveGhost(timeMs, this.vehicle.state);
+    this.setGhostVisible(false);
+
     this.vehicle.beginFinishCoast();
     const initialState = this.vehicle.state;
     const parked =
@@ -964,6 +1263,28 @@ export class Game {
     this.hud.showFinish();
     this.finishPlayback = { result, elapsed: 0, stage: "callout", parked };
     if (!this.reducedMotion.matches) this.updateFinishCamera(this.vehicle.state, 0);
+  }
+
+  private saveGhost(timeMs: number, state: VehicleState) {
+    const recorder = this.ghostRecorder;
+    this.ghostRecorder = null;
+    if (!recorder) return;
+    const run = recorder.build(timeMs, this.lapCrossingTimesMs, {
+      x: state.x,
+      y: state.y,
+      z: state.z,
+      yaw: state.yaw,
+      distance: this.courseDistance,
+    });
+    if (!run) {
+      this.ghostWarning = "本次轨迹未满足影子保存条件";
+      return;
+    }
+    const saved = this.ghosts.save(run);
+    this.ghostPersisted = saved === "persisted";
+    this.ghostRun = run;
+    this.ghostPlayback = null;
+    this.ghostWarning = saved === "persisted" ? null : "本次影子仅在当前页面可用";
   }
 
   private computeFinishCoastSteer(state: VehicleState): number {
@@ -1095,6 +1416,15 @@ export class Game {
     this.hud.hide();
     this.kartView.setVisible(false);
     this.kartView.resetTrail();
+    this.ghostRecorder = null;
+    this.ghostPlayback = null;
+    this.ghostRun = null;
+    this.ghostFinished = false;
+    this.standingPosition = 1;
+    this.standingTotal = 1;
+    this.hud.setStandings(1, 1);
+    this.setGhostVisible(false);
+    this.ghostView.unloadKart();
     this.audio.stopRace();
     this.audio.playMenu();
     if (this.roomRecordsChanged) {
@@ -1139,11 +1469,18 @@ export class Game {
     this.offCourseSeconds = 0;
     this.routeGrade = route.sampleGrade(sample);
     this.chaseCamera.reset(yaw, height, this.routeGrade.grade);
+    const resetDelta = continuousCourseDelta(this.previousProgress, sample.s, route.length);
+    // Resetting may move the kart backwards; never let it mint forward
+    // progress. A same-spot manual reset has a zero delta.
+    if (resetDelta < 0) this.courseDistance += resetDelta;
     if (Math.abs(sample.s - this.previousProgress) > route.length * 0.5) this.lapArmed = false;
     this.previousProgress = sample.s;
     this.routeHint = sample.index;
     this.lastGroundedRouteIndex = sample.index;
     this.kartView.resetTrail();
+    this.ghostRecorder?.cut();
+    this.recordGhostSample(this.vehicle.state, true);
+    this.updateStanding(this.vehicle.state.time * 1000, this.courseDistance);
     this.audio.sfx("reset");
     this.hud.flashReset();
   }
@@ -1250,11 +1587,28 @@ export class Game {
           yaw: state?.yaw ?? 0,
           lateralSpeed: state?.lateralSpeed ?? 0,
           lapProgress: state?.lapProgress ?? 0,
+          courseDistance: this.courseDistance,
           driftPhase: state?.driftPhase ?? "none",
           suspension: state?.suspension ?? null,
           finishParked: this.finishPlayback?.parked ?? false,
           headlampsLit: this.kartView.headlampsLit,
           skidMarks: this.world.skidMarks?.inspect() ?? null,
+          standingPosition: this.standingPosition,
+          standingTotal: this.standingTotal,
+          ghostAvailable: this.ghostRun !== null,
+          ghostTrackId: this.ghostRun?.trackId ?? null,
+          ghostKartId: this.ghostRun?.kartId ?? null,
+          ghostCharacterId: this.ghostRun?.characterId ?? null,
+          ghostTotalMs: this.ghostRun?.totalMs ?? null,
+          ghostSampleCount: this.ghostRun ? this.ghostRun.samples.length / 7 : 0,
+          ghostLoadedKartId: this.ghostView.kart?.id ?? null,
+          ghostPlaybackMs: state ? state.time * 1000 : null,
+          ghostVisible: this.ghostVisible && this.ghostView.root.visible,
+          ghostFinished: Boolean(this.ghostRun && state &&
+            state.time * 1000 >= this.ghostRun.totalMs),
+          ghostFallback: this.ghostFallback,
+          ghostPersisted: this.ghostPersisted,
+          ghostWarning: this.ghostWarning,
         };
       },
       startTrack: (id: string, kartId?: string, channelId?: string, characterId?: string) => {
@@ -1278,6 +1632,7 @@ export class Game {
     (window as Window & { __kartDebug?: unknown }).__kartDebug = {
       world: this.world,
       kartView: this.kartView,
+      ghostView: this.ghostView,
       camera: this.world.camera,
       game: this,
     };

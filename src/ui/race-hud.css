@@ -131,7 +131,7 @@
   background: url("/assets/ui/gf3044/hud/rank_slot_frame.png") center / 100% 100%,
               #c51b09;
 }
-.race-driver i::before { display: block; content: ""; margin: 3em auto; width: 13em; height: 17em; background: url("/assets/ui/gf3044/hud/digit_rank_basic.png") -13em 0 / 143em 17em; }
+.race-driver i::before { display: block; content: ""; margin: 3em auto; width: 13em; height: 17em; background: url("/assets/ui/gf3044/hud/digit_rank_basic.png") calc(var(--standings-position, 1) * -13em) 0 / 143em 17em; }
 .race-driver > span {
   margin-left: 4.1em;
   color: #fff;
@@ -823,7 +823,7 @@
 }
 .race-hud[data-hud-era="late"] .race-driver i::before {
   position: absolute; left: -27em; top: 4em; margin: 0; width: 22em; height: 22em;
-  background: url("/assets/ui/gf3044/hud-late/digit_rank_basic.png") -22em 0 / 242em 22em;
+  background: url("/assets/ui/gf3044/hud-late/digit_rank_basic.png") calc(var(--standings-position, 1) * -22em) 0 / 242em 22em;
 }
 .race-hud[data-hud-era="late"] .race-driver > span { margin-left: 1em; }
 .race-hud[data-hud-era="late"] .race-score {
@@ -961,4 +961,42 @@
   .finish-skip {
     transition: none;
   }
+}
+
+/* Live standings: the digit sheet position is driven by Hud.setStandings(). */
+.race-place {
+  --place-rank: 1;
+  --place-suffix: 0;
+  --place-total: 1;
+}
+.race-place::before {
+  background-image: url("/assets/ui/gf3044/hud/big_num.png");
+  background-size: 430em 52em;
+  background-position: calc(var(--place-rank) * -43em) 0;
+}
+.race-place::after {
+  background-image: url("/assets/ui/gf3044/hud/st.png");
+  background-size: 108em 20em;
+  background-position: calc(var(--place-suffix) * -27em) 0;
+  background-repeat: no-repeat;
+}
+.race-place i {
+  background-image: url("/assets/ui/gf3044/hud/small_num.png");
+  background-size: 200em 25em;
+  background-position: calc(var(--place-total) * -20em) 0;
+}
+.race-hud[data-hud-era="late"] .race-place::before {
+  background-image: url("/assets/ui/gf3044/hud-late/big_num.png");
+  background-size: 512em 160em;
+  background-position: calc(var(--place-rank) * -64em) 0;
+}
+.race-hud[data-hud-era="late"] .race-place::after {
+  background-image: url("/assets/ui/gf3044/hud-late/st.png");
+  background-size: 160em 28em;
+  background-position: calc(var(--place-suffix) * -40em) 0;
+}
+.race-hud[data-hud-era="late"] .race-place i {
+  background-image: url("/assets/ui/gf3044/hud-late/small_num.png");
+  background-size: 260em 34em;
+  background-position: calc(var(--place-total) * -26em) 0;
 }

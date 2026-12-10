@@ -6,10 +6,12 @@ import {
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
+  Color,
   DoubleSide,
   Group,
   LinearFilter,
   LoadingManager,
+  type Material,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
@@ -37,6 +39,7 @@ import {
 import { localRaceAsset } from "./local-race-assets";
 import { disposeObjectTree } from "./model-resources";
 import { addModelOutlines, setModelOutlineViewport } from "./model-outline";
+import { GHOST_DEFAULT_OPACITY } from "./time-trial-ghost";
 import type { VehicleState } from "./vehicle";
 import type {
   CharacterCatalogEntry,
@@ -80,6 +83,13 @@ export interface KartRigDebugInfo {
   lampCount: number;
   outlineCount: number;
   warnings: string[];
+}
+
+export interface GhostAppearance {
+  /** Final material opacity; alpha-tested/transparent source materials keep a lower value. */
+  opacity?: number;
+  /** Optional cool tint used to separate the ghost from the live kart. */
+  tint?: number | null;
 }
 
 interface HeadlampBinding {
@@ -208,6 +218,11 @@ export class KartView {
   private currentMeta: KartMeta | null = null;
   private currentBoosterProfile: KartBoosterProfile | null = null;
   private currentRigInfo: KartRigDebugInfo | null = null;
+  private ghostMode = false;
+  private ghostOpacity = GHOST_DEFAULT_OPACITY;
+  private ghostTint: number | null = null;
+  private readonly ghostMaterialClones = new Map<Material, Material>();
+  private readonly ghostOriginalMaterials = new Set<Material>();
   private loadGeneration = 0;
   private loadPromise: Promise<void> | null = null;
   private loadingKey: string | null = null;
@@ -276,6 +291,76 @@ export class KartView {
   isLoadedFor(kartId: string, characterId?: string): boolean {
     return this.loaded && this.currentKart?.id === kartId &&
       (characterId === undefined || this.currentCharacterId === characterId);
+  }
+
+  /**
+   * Isolate a replay kart visually. Source materials are cloned per ghost view
+   * and never shared with the player's kart. The silhouette/outline pass can
+   * extend this mode without changing its own geometry.
+   */
+  setGhostMode(enabled: boolean, appearance: GhostAppearance = {}) {
+    this.ghostMode = enabled;
+    const opacity = appearance.opacity;
+    this.ghostOpacity = typeof opacity === "number" && Number.isFinite(opacity)
+      ? Math.max(0, Math.min(1, opacity))
+      : GHOST_DEFAULT_OPACITY;
+    this.ghostTint = typeof appearance.tint === "number" && Number.isFinite(appearance.tint)
+      ? appearance.tint
+      : null;
+    if (enabled) {
+      if (this.shadow) this.shadow.visible = false;
+      this.trailMesh.visible = false;
+      this.setHeadlamps(false);
+      this.exhaust?.reset();
+      this.refreshGhostAppearance();
+    } else {
+      this.trailMesh.visible = true;
+    }
+  }
+
+  get ghost(): boolean {
+    return this.ghostMode;
+  }
+
+  /** Re-apply transparency after a later pass (for example an outline) adds meshes. */
+  refreshGhostAppearance() {
+    if (!this.ghostMode) return;
+    const cloneMaterial = (source: Material): Material => {
+      if (source.userData?.ghost === true) return source;
+      const existing = this.ghostMaterialClones.get(source);
+      if (existing) return existing;
+      const clone = source.clone();
+      clone.transparent = true;
+      clone.opacity = Math.min(clone.opacity ?? 1, this.ghostOpacity);
+      clone.depthWrite = false;
+      clone.userData = { ...clone.userData, ghost: true, ghostOpacity: clone.opacity };
+      if (this.ghostTint !== null) {
+        const tinted = clone as Material & { color?: Color };
+        if (tinted.color instanceof Color) {
+          tinted.color = tinted.color.clone().lerp(new Color(this.ghostTint), 0.3);
+        }
+      }
+      clone.needsUpdate = true;
+      this.ghostMaterialClones.set(source, clone);
+      this.ghostOriginalMaterials.add(source);
+      return clone;
+    };
+
+    this.root.traverse((object) => {
+      // Include Mesh, SkinnedMesh, LineSegments and future outline renderables;
+      // all of them expose a Material and must share the ghost opacity rule.
+      const renderable = object as Object3D & { material?: Material | Material[] };
+      if (!renderable.material) return;
+      if (Array.isArray(renderable.material)) {
+        renderable.material = renderable.material.map(cloneMaterial);
+      } else {
+        renderable.material = cloneMaterial(renderable.material);
+      }
+    });
+
+    // The source materials belong to this view's own GLTF load; nothing here
+    // is shared with the player's KartView. Keep them alive until unload so a
+    // later outline pass can still read its original material settings.
   }
 
   async load(
@@ -645,6 +730,7 @@ export class KartView {
         warnings,
       };
       this.loaded = true;
+      if (this.ghostMode) this.refreshGhostAppearance();
       this.root.visible = true;
       settled = true;
       onProgress?.(1);
@@ -693,7 +779,7 @@ export class KartView {
     this.roll = snap ? targetRoll : this.roll + (targetRoll - this.roll) * (1 - Math.exp(-8 * dt));
     this.model.rotation.x = -(suspension?.pitch ?? 0);
     this.model.rotation.z = this.roll + (suspension?.roll ?? 0);
-    if (this.shadow) {
+    if (this.shadow && !this.ghostMode) {
       const surfaceHeight = suspension ? suspension.surfaceHeight : state.y;
       this.shadow.visible = this.root.visible && surfaceHeight !== null;
       if (surfaceHeight !== null) {
@@ -710,12 +796,14 @@ export class KartView {
     this.wheelSpin = (this.wheelSpin + rollSpeed * dt * 3.2) % (Math.PI * 2);
     this.updateSteeringParts(state, steer, dt, snap);
     this.updateTransform(state, dt, snap);
-    if (throttle !== undefined) {
+    if (throttle !== undefined && !this.ghostMode) {
       this.setHeadlamps(throttle);
     }
 
-    this.updateExhaust(state, dt);
-    this.updateTrail(state, groundHeight);
+    if (!this.ghostMode) {
+      this.updateExhaust(state, dt);
+      this.updateTrail(state, groundHeight);
+    }
   }
 
   /** Allow pre-start or post-finish parked steering pose, handle, front wheels, and headlamps without moving the kart root. */
@@ -734,8 +822,10 @@ export class KartView {
     }
     this.updateSteeringParts(state, steer, dt, false);
     this.updateTransform(state, dt, false);
-    this.setHeadlamps(throttle);
-    this.updateExhaust(state, dt);
+    if (!this.ghostMode) {
+      this.setHeadlamps(throttle);
+      this.updateExhaust(state, dt);
+    }
   }
 
   setHeadlamps(lit: boolean) {
@@ -813,7 +903,7 @@ export class KartView {
     if (!visible) {
       this.exhaust?.reset();
       this.setHeadlamps(false);
-    } else {
+    } else if (!this.ghostMode) {
       this.setHeadlamps(this.headlampsLitValue);
     }
   }
@@ -900,6 +990,9 @@ export class KartView {
       this.model.remove(child);
       disposeObjectTree(child);
     }
+    for (const material of this.ghostOriginalMaterials) material.dispose();
+    this.ghostOriginalMaterials.clear();
+    this.ghostMaterialClones.clear();
 
     this.loaded = false;
     this.currentKart = null;
