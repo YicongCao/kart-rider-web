@@ -1,0 +1,41 @@
+.orientation-gate {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(40, 176, 235, 0.12), transparent 36%),
+    #071019;
+  color: var(--white, #f4fbff);
+}
+
+.orientation-gate:not([open]) {
+  display: none;
+}
+
+.orientation-gate::backdrop {
+  background: #071019;
+}
+
+.orientation-gate p {
+  margin: 0;
+  padding:
+    max(24px, env(safe-area-inset-top))
+    max(24px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom))
+    max(24px, env(safe-area-inset-left));
+  font: 700 clamp(20px, 6vmin, 30px)/1.4 "KartRiderUI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}

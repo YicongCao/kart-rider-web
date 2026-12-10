@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import type { Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 const chrome = [
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
@@ -32,12 +33,10 @@ async function chooseTrack(page: Page, track: string) {
 }
 
 test.beforeAll(async () => {
-  server = await createServer({
+  server = await startIsolatedViteServer("practice-transitions", {
     logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
-    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
   });
-  await server.listen();
 });
 
 test.afterAll(async () => {
@@ -122,10 +121,13 @@ test("slow launch keeps the room, ignores repeated F5 and stale work, and retrie
   }
 });
 
-for (const viewport of [{ width: 1024, height: 768 }, { width: 390, height: 844 }]) {
+for (const scenario of [
+  { viewport: { width: 1024, height: 768 }, touch: false },
+  { viewport: { width: 844, height: 390 }, touch: true },
+]) {
+  const { viewport, touch } = scenario;
   test(`pause menu resumes, restarts and returns to the room at ${viewport.width}×${viewport.height}`, async ({ browser }, testInfo) => {
     test.setTimeout(120_000);
-    const touch = viewport.width < 500;
     const page = await browser.newPage({ viewport, hasTouch: touch });
     try {
       let routeRequests = 0;

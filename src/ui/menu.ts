@@ -361,7 +361,9 @@ export class Menu {
   }
 
   private isInteractive() {
-    return this.view !== null && !this.root.closest(".is-hidden, [hidden], [inert], [aria-busy='true']");
+    return this.view !== null &&
+      !this.root.closest(".is-hidden, [hidden], [inert], [aria-busy='true']") &&
+      !document.documentElement.classList.contains("is-orientation-gate");
   }
 
   private focusArrival() {

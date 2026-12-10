@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import type { Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 const executablePath = [
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
@@ -17,12 +18,10 @@ let baseUrl: string;
 test.use({ launchOptions: { executablePath, args: ["--ignore-gpu-blocklist"] } });
 
 test.beforeAll(async () => {
-  server = await createServer({
+  server = await startIsolatedViteServer("gf3044-hud-wrongway-reset", {
     logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
-    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
   });
-  await server.listen();
   baseUrl = server.resolvedUrls!.local[0];
 });
 
@@ -66,7 +65,7 @@ async function faceForward(page: Page) {
 
 for (const viewport of [
   { width: 1024, height: 768, mobile: false },
-  { width: 390, height: 844, mobile: true },
+  { width: 844, height: 390, mobile: true },
 ]) {
   test(`native wrong-way and reset feedback at ${viewport.width}×${viewport.height}`, async ({ browser }, testInfo) => {
     test.setTimeout(120_000);

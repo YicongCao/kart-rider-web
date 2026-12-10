@@ -2,7 +2,8 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 function chromeExecutable() {
   return [
@@ -67,12 +68,10 @@ let vite: ViteDevServer;
 let browser: Browser;
 
 test.beforeAll(async () => {
-  vite = await createServer({
+  vite = await startIsolatedViteServer("race-hud", {
     logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
-    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
   });
-  await vite.listen();
   browser = await chromium.launch({ executablePath: chromeExecutable(), args: ["--ignore-gpu-blocklist"] });
 });
 
@@ -85,8 +84,8 @@ test.afterAll(async () => {
 const viewports = [
   { width: 1024, height: 768, mobile: false, kartId: "cotton6", trackId: "village" },
   { width: 1270, height: 720, mobile: false, kartId: "shefferV1", trackId: "village_I04" },
-  { width: 390, height: 844, mobile: true, kartId: "cotton6", trackId: "village" },
-  { width: 390, height: 844, mobile: true, kartId: "shefferV1", trackId: "village_I04" },
+  { width: 844, height: 390, mobile: true, kartId: "cotton6", trackId: "village" },
+  { width: 844, height: 390, mobile: true, kartId: "shefferV1", trackId: "village_I04" },
 ];
 
 for (const viewport of viewports) {

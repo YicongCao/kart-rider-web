@@ -1,6 +1,7 @@
 import "./style.css";
 import { Game } from "./game/game";
 import { installBitmapUiFont } from "./ui/bitmap-ui-font";
+import { OrientationGate } from "./ui/orientation-gate";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game-canvas");
 const app = document.querySelector<HTMLElement>("#app");
@@ -29,6 +30,10 @@ if (!menuRoot || !gameUiRoot) {
 }
 
 const game = new Game(canvas, menuRoot, gameUiRoot);
+new OrientationGate({
+  onSuspend: () => game.suspendForOrientation(),
+  onResume: () => game.resumeFromOrientation(),
+});
 installBitmapUiFont();
 game
   .init()

@@ -2,7 +2,8 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 const fixture = resolve("tests/fixtures/ui-bitmap-sample.woff2");
 const fontFiles = ["ui-bitmap-12.woff2", "ui-bitmap-12-bold.woff2"];
@@ -25,12 +26,10 @@ let url: string;
 test.use({ launchOptions: { executablePath, args: ["--ignore-gpu-blocklist"] } });
 
 test.beforeAll(async () => {
-  server = await createServer({
+  server = await startIsolatedViteServer("bitmap-ui-font", {
     logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
-    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
   });
-  await server.listen();
   url = server.resolvedUrls!.local[0];
 });
 
@@ -78,12 +77,15 @@ async function saveShot(page: Page, name: string) {
   await page.screenshot({ path: join(output, `${name}.png`) });
 }
 
-for (const width of [1024, 390]) {
-  test(`room and live HUD render the supplied bitmap face at ${width}px`, async ({ browser }) => {
+for (const viewport of [
+  { width: 1024, height: 768, mobile: false },
+  { width: 844, height: 390, mobile: true },
+]) {
+  test(`room and live HUD render the supplied bitmap face at ${viewport.width}×${viewport.height}`, async ({ browser }) => {
     test.setTimeout(90_000);
-    const mobile = width === 390;
+    const { width, mobile } = viewport;
     const page = await browser.newPage({
-      viewport: { width, height: mobile ? 844 : 768 },
+      viewport: { width, height: viewport.height },
       isMobile: mobile,
       hasTouch: mobile,
     });

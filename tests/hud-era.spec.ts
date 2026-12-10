@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import type { Locator, Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 const chrome = [
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
@@ -27,12 +28,10 @@ const baseUrl = () => server.resolvedUrls!.local[0];
 test.use({ launchOptions: { executablePath: chrome, args: ["--ignore-gpu-blocklist"] } });
 
 test.beforeAll(async () => {
-  server = await createServer({
+  server = await startIsolatedViteServer("hud-era", {
     logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
-    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
   });
-  await server.listen();
 });
 
 test.afterAll(async () => {
@@ -180,9 +179,9 @@ test("early and late eras differ in key selectors and screenshots", async ({ bro
   expect(lapCellSize).toBe("512px 160px");
 });
 
-test("late era stays inside a 390×844 viewport", async ({ browser }) => {
+test("late era stays inside an 844×390 touch viewport", async ({ browser }) => {
   test.setTimeout(120_000);
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const page = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true });
   await openRoom(page);
   await pickEra(page, "late");
   await startRace(page);
@@ -197,7 +196,7 @@ test("late era stays inside a 390×844 viewport", async ({ browser }) => {
   for (const box of boxes) {
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.y).toBeGreaterThanOrEqual(0);
-    expect(box.right).toBeLessThanOrEqual(390);
-    expect(box.bottom).toBeLessThanOrEqual(844);
+    expect(box.right).toBeLessThanOrEqual(844);
+    expect(box.bottom).toBeLessThanOrEqual(390);
   }
 });

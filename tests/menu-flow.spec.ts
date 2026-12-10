@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import type { Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 const trackKey = "kart-rider-remake.menu-track.v1";
 const kartKey = "kart-rider-remake.menu-kart.v1";
@@ -22,12 +23,10 @@ let url: string;
 test.use({ launchOptions: { executablePath, args: ["--ignore-gpu-blocklist"] } });
 
 test.beforeAll(async () => {
-  vite = await createServer({
+  vite = await startIsolatedViteServer("menu-flow", {
     logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
-    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
   });
-  await vite.listen();
   url = vite.resolvedUrls!.local[0];
 });
 
@@ -308,8 +307,8 @@ test("track paging and F5 mount the selected canal equipment across restart, ret
   }
 });
 
-test("narrow menu renders saved best-run counters and isolates records by speed", async ({ browser }) => {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+test("landscape touch menu renders saved best-run counters and isolates records by speed", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
   try {
     await page.addInitScript(({ trackKey, practiceRecordsKey }) => {
       localStorage.setItem(trackKey, "village_I04");

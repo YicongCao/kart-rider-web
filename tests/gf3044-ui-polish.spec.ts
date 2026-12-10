@@ -2,7 +2,8 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Locator, Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 const executablePath = [
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
@@ -18,12 +19,10 @@ let baseUrl: string;
 test.use({ launchOptions: { executablePath, args: ["--ignore-gpu-blocklist"] } });
 
 test.beforeAll(async () => {
-  server = await createServer({
+  server = await startIsolatedViteServer("gf3044-ui-polish", {
     logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
-    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
   });
-  await server.listen();
   baseUrl = server.resolvedUrls!.local[0];
 });
 
@@ -54,7 +53,7 @@ async function expectVerticallyCentered(container: Locator, heading: Locator) {
 for (const viewport of [
   { width: 1024, height: 768, mobile: false },
   { width: 1280, height: 720, mobile: false },
-  { width: 390, height: 844, mobile: true },
+  { width: 844, height: 390, mobile: true },
 ]) {
   test(`title vertical centering and custom toolbar chrome at ${viewport.width}×${viewport.height}`, async ({ browser }) => {
     const page = await browser.newPage({
@@ -418,10 +417,10 @@ test("race HUD defaults minimap to outer-right, drops BGP watermark, and renders
   }
 });
 
-test("narrow 390×844 race keeps default outer-right minimap strictly inside viewport", async ({ browser }) => {
+test("844×390 landscape touch race keeps default outer-right minimap strictly inside viewport", async ({ browser }) => {
   test.setTimeout(90_000);
   const page = await browser.newPage({
-    viewport: { width: 390, height: 844 },
+    viewport: { width: 844, height: 390 },
     hasTouch: true,
     isMobile: true,
   });
@@ -440,9 +439,9 @@ test("narrow 390×844 race keeps default outer-right minimap strictly inside vie
     const box = (await map.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.y).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(390);
-    expect(box.y + box.height).toBeLessThanOrEqual(844);
-    await saveShot(page, "hud-race-390x844");
+    expect(box.x + box.width).toBeLessThanOrEqual(844);
+    expect(box.y + box.height).toBeLessThanOrEqual(390);
+    await saveShot(page, "hud-race-844x390");
   } finally {
     await page.close();
   }

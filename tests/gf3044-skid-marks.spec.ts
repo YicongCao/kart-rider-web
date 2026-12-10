@@ -2,8 +2,9 @@ import { existsSync, readFileSync } from "node:fs";
 import type { Page } from "playwright";
 import { expect, test } from "playwright/test";
 import { Group, Vector3 } from "three";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
 import { SkidMarks } from "../src/game/skid-marks";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 const chrome = [
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
@@ -250,15 +251,13 @@ async function crossLine(page: Page, seconds: number) {
 }
 
 test.beforeAll(async () => {
-  server = await createServer({
+  server = await startIsolatedViteServer("gf3044-skid-marks", {
     logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
-    server: { host: "127.0.0.1", port: 4319, hmr: false, watch: null },
   });
-  await server.listen();
   const address = server.httpServer.address();
   expect(address).not.toBeNull();
-  expect((address as { port: number }).port).toBe(4319);
+  expect((address as { port: number }).port).toBeGreaterThanOrEqual(1024);
 });
 
 test.afterAll(async () => {
@@ -421,10 +420,10 @@ test("track switch clears marks and sand/grass surfaces never lay them", async (
   }
 });
 
-test("390x844 portrait drive lays marks above the road without errors", async ({ browser }, testInfo) => {
+test("844x390 landscape touch drive lays marks above the road without errors", async ({ browser }, testInfo) => {
   test.setTimeout(180_000);
   const page = await browser.newPage({
-    viewport: { width: 390, height: 844 },
+    viewport: { width: 844, height: 390 },
     hasTouch: true,
     reducedMotion: "reduce",
   });
@@ -439,7 +438,7 @@ test("390x844 portrait drive lays marks above the road without errors", async ({
     const clearance = await page.evaluate(() => (window as any).__kartDebug.world.skidMarks.minGroundClearance());
     expect(clearance).not.toBeNull();
     expect(clearance as number).toBeGreaterThanOrEqual(-0.001);
-    await testInfo.attach("portrait-marks", { body: await page.screenshot(), contentType: "image/png" });
+    await testInfo.attach("landscape-marks", { body: await page.screenshot(), contentType: "image/png" });
     expect(pageErrors).toEqual([]);
   } finally {
     await page.close();

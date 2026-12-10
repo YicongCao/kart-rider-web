@@ -1,11 +1,26 @@
 import { chromium } from 'playwright';
 import { writeFile } from 'node:fs/promises';
 
-const [url = 'http://127.0.0.1:5173', prefix = '/tmp/kart-load', orientation] = process.argv.slice(2);
-const viewport = orientation === 'portrait' ? { width:390, height:844 } : { width:1280, height:720 };
+const [url = 'http://127.0.0.1:5173', prefix = '/tmp/kart-load', profileName = 'desktop'] = process.argv.slice(2);
+const profiles = {
+  desktop: { viewport:{ width:1280, height:720 }, deviceScaleFactor:1, isMobile:false, hasTouch:false, touchStart:false },
+  landscape: { viewport:{ width:844, height:390 }, deviceScaleFactor:2, isMobile:true, hasTouch:true, touchStart:true },
+  // Kept for narrow desktop layout sampling. Touch portrait is intentionally gated.
+  portrait: { viewport:{ width:390, height:844 }, deviceScaleFactor:1, isMobile:false, hasTouch:false, touchStart:false },
+};
+const profile = profiles[profileName];
+if (!profile) {
+  console.error(`Unknown profile "${profileName}". Use: ${Object.keys(profiles).join(', ')}`);
+  process.exit(2);
+}
 const browser = await chromium.launch({ channel: 'chrome', args: ['--ignore-gpu-blocklist'] });
 try {
-  const page = await browser.newPage({ viewport, deviceScaleFactor:orientation === 'portrait' ? 2 : 1 });
+  const page = await browser.newPage({
+    viewport: profile.viewport,
+    deviceScaleFactor: profile.deviceScaleFactor,
+    isMobile: profile.isMobile,
+    hasTouch: profile.hasTouch,
+  });
   const session = await page.context().newCDPSession(page);
   await session.send('Network.enable');
   await session.send('Network.setCacheDisabled', { cacheDisabled:true });
@@ -61,16 +76,33 @@ try {
     }
   });
   phase = 'room';
-  await page.locator('[data-menu-action="room"]').first().click();
   await page.locator('[data-menu-action="start"]').waitFor();
   await page.waitForTimeout(350);
   phase = 'grid';
-  await page.locator('[data-menu-action="start"]').click();
+  if (profile.touchStart) await page.locator('[data-menu-action="start"]').tap();
+  else await page.locator('[data-menu-action="start"]').click();
   await page.waitForFunction(() => window.kartGame.snapshot().phase === 'countdown' && window.__kartDebug.game.gridElapsed > 2.9);
   await page.screenshot({path:prefix+'-front.png'});
   await page.waitForFunction(() => window.kartGame.snapshot().phase === 'racing');
   phase = 'drive';
-  await page.keyboard.down('ArrowUp');
+  let releaseThrottle = async () => {};
+  if (profile.touchStart) {
+    const throttle = page.locator('[data-control="throttle"]');
+    const box = await throttle.boundingBox();
+    if (!box) throw new Error('Touch throttle control is not visible');
+    await session.send('Input.dispatchTouchEvent', {
+      type:'touchStart',
+      touchPoints:[{ x:box.x + box.width / 2, y:box.y + box.height / 2 }],
+    });
+    releaseThrottle = async () => {
+      await session.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
+    };
+  } else {
+    await page.keyboard.down('ArrowUp');
+    releaseThrottle = async () => {
+      await page.keyboard.up('ArrowUp');
+    };
+  }
   await page.waitForTimeout(2600);
   await page.keyboard.down('ArrowRight');
   await page.keyboard.down('Shift');
@@ -79,7 +111,7 @@ try {
   await page.waitForTimeout(420);
   await page.keyboard.up('ArrowRight');
   await page.waitForTimeout(4400);
-  await page.keyboard.up('ArrowUp');
+  await releaseThrottle();
   const report = await page.evaluate(() => {
     function stats(samples) {
       return Object.fromEntries(Object.entries(samples).map(([k,a]) => {
@@ -98,7 +130,9 @@ try {
     if (r.bytes !== undefined) group.completedBytes += r.bytes;
     else group.incompleteBodyBytes += r.partialBodyBytes;
   }
-  await writeFile(prefix+'.json', JSON.stringify({viewport,summary,report,errors,rows:[...rows.values()]},null,2));
+  await writeFile(prefix+'.json', JSON.stringify({
+    profile:profileName, viewport:profile.viewport, summary, report, errors, rows:[...rows.values()],
+  },null,2));
   console.log(prefix+'.json', summary, report.plays, errors);
 } finally {
   await browser.close();

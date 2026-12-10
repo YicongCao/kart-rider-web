@@ -194,6 +194,7 @@ export class Game {
   private cameraTarget = new Vector3();
   private finishPlayback: FinishPlayback | null = null;
   private readonly reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  private orientationSuspended = false;
   private debug = false;
 
   constructor(canvas: HTMLCanvasElement, menuRoot: HTMLElement, gameUiRoot: HTMLElement) {
@@ -303,6 +304,7 @@ export class Game {
     const elapsed = this.lastFrame > 0 ? Math.max(0, (now - this.lastFrame) / 1000) : 0;
     const rawDelta = Math.min(0.1, elapsed);
     this.lastFrame = now;
+    if (this.orientationSuspended) return;
     if (this.phase !== "racing") this.input.discardTransitions();
 
     if (this.phase === "menu" || this.phase === "loading") {
@@ -500,6 +502,7 @@ export class Game {
 
   private onTransitionKey = (event: KeyboardEvent) => {
     if (event.defaultPrevented || event.isComposing) return;
+    if (document.documentElement.classList.contains("is-orientation-gate")) return;
     if (event.key === "F5" && (this.phase !== "menu" ||
         (event.repeat && this.menuRoot.querySelector('[data-menu-action="start"]')))) {
       event.preventDefault();
@@ -1064,6 +1067,20 @@ export class Game {
     this.hud.showPause();
   }
 
+  suspendForOrientation() {
+    if (this.orientationSuspended) return;
+    this.orientationSuspended = true;
+    this.lastFrame = performance.now();
+    this.input.setBlocked(true);
+  }
+
+  resumeFromOrientation() {
+    if (!this.orientationSuspended) return;
+    this.orientationSuspended = false;
+    this.lastFrame = performance.now();
+    this.input.setBlocked(false);
+  }
+
   private resume() {
     if (this.phase !== "paused") {
       return;
@@ -1169,6 +1186,7 @@ export class Game {
   };
 
   private unlockAudio = () => {
+    if (document.documentElement.classList.contains("is-orientation-gate")) return;
     if (this.audio.isUnlocked()) return;
     void this.audio.unlock().then(() => {
       if (this.phase === "menu") this.audio.playMenu();
