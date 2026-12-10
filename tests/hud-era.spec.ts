@@ -180,9 +180,9 @@ test("early and late eras differ in key selectors and screenshots", async ({ bro
   expect(lapCellSize).toBe("512px 160px");
 });
 
-test("late era stays inside a 390×844 viewport", async ({ browser }) => {
+test("late era stays inside an 844×390 touch viewport", async ({ browser }) => {
   test.setTimeout(120_000);
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const page = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true });
   await openRoom(page);
   await pickEra(page, "late");
   await startRace(page);
@@ -197,7 +197,7 @@ test("late era stays inside a 390×844 viewport", async ({ browser }) => {
   for (const box of boxes) {
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.y).toBeGreaterThanOrEqual(0);
-    expect(box.right).toBeLessThanOrEqual(390);
-    expect(box.bottom).toBeLessThanOrEqual(844);
+    expect(box.right).toBeLessThanOrEqual(844);
+    expect(box.bottom).toBeLessThanOrEqual(390);
   }
 });

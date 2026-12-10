@@ -95,6 +95,8 @@ test("grid keeps both grips by the wheel and the entire lower eye patch unobstru
   try {
     await vite.listen();
     browser = await chromium.launch({executablePath: chromeExecutable(), args:["--ignore-gpu-blocklist"]});
+    // The narrow 390×844 case is a desktop/mouse render sample, not phone play;
+    // touch portrait is covered by the landscape gate rotation tests.
     for (const [width,height,dpr] of [[1280,720,1],[390,844,2]]) {
       const page=await browser.newPage({ viewport:{width,height}, deviceScaleFactor:dpr });
       await page.goto(vite.resolvedUrls!.local[0]);

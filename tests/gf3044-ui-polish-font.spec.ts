@@ -121,7 +121,7 @@ async function saveShot(page: Page, name: string, clip?: { x: number; y: number;
 
 for (const viewport of [
   { width: 1024, height: 768, touch: false },
-  { width: 390, height: 844, touch: true },
+  { width: 844, height: 390, touch: true },
 ]) {
   test(`pause dialog, room card and HUD paint GF3044 bitmap fonts at ${viewport.width}×${viewport.height}`, async ({ browser }) => {
     test.setTimeout(120_000);

@@ -226,10 +226,10 @@ test("only requests visible page models and discards a page that finishes after 
   }
 });
 
-test("390px touch selection, filters and cancellation survive a portrait resource failure", async ({ browser }, info) => {
+test("844×390 touch selection, filters and cancellation survive an inventory resource failure", async ({ browser }, info) => {
   test.setTimeout(45_000);
   const page = await browser.newPage({
-    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2,
+    viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2,
   });
   try {
     await openRoom(page);
@@ -249,7 +249,7 @@ test("390px touch selection, filters and cancellation survive a portrait resourc
     await cotton.tap();
     await expect(cotton).toHaveAttribute("aria-pressed", "true");
     await expect(dialog.locator('[data-equipment-preview][data-preview-state="ready"]')).toBeVisible();
-    await page.screenshot({ path: info.outputPath("cotton6-touch-390.png") });
+    await page.screenshot({ path: info.outputPath("cotton6-touch-844x390.png") });
     await dialog.getByRole("button", { name: "角色", exact: true }).tap();
     await dialog.getByRole("searchbox", { name: "搜索车手" }).fill("bongyeom");
     const bongyeom = card(dialog, "character", "bongyeom");

@@ -59,6 +59,7 @@ const BLOCKED_KEYS = new Set([
 export class InputController {
   private pressed = new Set<string>();
   private steering = new SteeringOwnership();
+  private blocked = false;
   private touch = {
     throttle: false,
     brake: false,
@@ -98,7 +99,16 @@ export class InputController {
     }
   }
 
+  setBlocked(blocked: boolean) {
+    if (this.blocked === blocked) return;
+    this.blocked = blocked;
+    this.releaseAll();
+  }
+
   snapshot(): KartInput {
+    if (this.blocked) {
+      return { throttle: false, brake: false, steer: 0, drift: false, boost: false };
+    }
     return {
       throttle:
         this.pressed.has("KeyW") ||
@@ -127,6 +137,10 @@ export class InputController {
     start: number, end: number, tickMs: number,
     advance: (seconds: number, keys: KartInput) => void,
   ) {
+    if (this.blocked) {
+      this.changes.length = 0;
+      return;
+    }
     let cursor = start;
     let count = 0;
     for (const change of this.changes) {
@@ -149,6 +163,7 @@ export class InputController {
   }
 
   private recordChange(eventTime = performance.now()) {
+    if (this.blocked) return;
     const keys = this.snapshot();
     const previous = this.changes.at(-1)?.keys ?? this.sampled;
     if (keys.throttle === previous.throttle && keys.brake === previous.brake &&
@@ -179,6 +194,10 @@ export class InputController {
   private onKeyDown = (event: KeyboardEvent) => {
     const target = event.target;
     if (event.defaultPrevented || event.isComposing) return;
+    if (this.blocked) {
+      if (BLOCKED_KEYS.has(event.code)) event.preventDefault();
+      return;
+    }
     if (target instanceof HTMLElement) {
       if (target.isContentEditable || target.closest("input, textarea, select")) return;
       const activatesControl = event.code === "Enter" || event.code === "Space";
@@ -216,6 +235,11 @@ export class InputController {
   };
 
   private onKeyUp = (event: KeyboardEvent) => {
+    if (this.blocked) {
+      this.pressed.delete(event.code);
+      this.steering.release(event.code);
+      return;
+    }
     if (this.pressed.delete(event.code)) {
       this.steering.release(event.code);
       this.recordChange(event.timeStamp);
@@ -223,6 +247,7 @@ export class InputController {
   };
 
   private setTouch(control: string, down: boolean) {
+    if (this.blocked) return;
     if (control in this.touch) {
       const key = control as keyof typeof this.touch;
       if (this.touch[key] === down) return;

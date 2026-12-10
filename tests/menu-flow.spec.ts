@@ -308,8 +308,8 @@ test("track paging and F5 mount the selected canal equipment across restart, ret
   }
 });
 
-test("narrow menu renders saved best-run counters and isolates records by speed", async ({ browser }) => {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+test("landscape touch menu renders saved best-run counters and isolates records by speed", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
   try {
     await page.addInitScript(({ trackKey, practiceRecordsKey }) => {
       localStorage.setItem(trackKey, "village_I04");

@@ -421,10 +421,10 @@ test("track switch clears marks and sand/grass surfaces never lay them", async (
   }
 });
 
-test("390x844 portrait drive lays marks above the road without errors", async ({ browser }, testInfo) => {
+test("844x390 landscape touch drive lays marks above the road without errors", async ({ browser }, testInfo) => {
   test.setTimeout(180_000);
   const page = await browser.newPage({
-    viewport: { width: 390, height: 844 },
+    viewport: { width: 844, height: 390 },
     hasTouch: true,
     reducedMotion: "reduce",
   });
@@ -439,7 +439,7 @@ test("390x844 portrait drive lays marks above the road without errors", async ({
     const clearance = await page.evaluate(() => (window as any).__kartDebug.world.skidMarks.minGroundClearance());
     expect(clearance).not.toBeNull();
     expect(clearance as number).toBeGreaterThanOrEqual(-0.001);
-    await testInfo.attach("portrait-marks", { body: await page.screenshot(), contentType: "image/png" });
+    await testInfo.attach("landscape-marks", { body: await page.screenshot(), contentType: "image/png" });
     expect(pageErrors).toEqual([]);
   } finally {
     await page.close();

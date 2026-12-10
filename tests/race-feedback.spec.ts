@@ -74,7 +74,7 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
     const scenarios = [
       { viewport: { width: 1024, height: 768 }, id: "village_I04", laps: 3, touch: false },
       { viewport: { width: 1270, height: 720 }, id: "village", laps: 2, touch: false },
-      { viewport: { width: 390, height: 844 }, id: "village_R03", laps: 1, touch: true },
+      { viewport: { width: 844, height: 390 }, id: "village_R03", laps: 1, touch: true },
     ];
     for (const { viewport, id, laps, touch } of scenarios) {
       const page = await browser.newPage({ viewport, hasTouch: touch, reducedMotion: touch ? "reduce" : "no-preference" });

@@ -85,8 +85,8 @@ test.afterAll(async () => {
 const viewports = [
   { width: 1024, height: 768, mobile: false, kartId: "cotton6", trackId: "village" },
   { width: 1270, height: 720, mobile: false, kartId: "shefferV1", trackId: "village_I04" },
-  { width: 390, height: 844, mobile: true, kartId: "cotton6", trackId: "village" },
-  { width: 390, height: 844, mobile: true, kartId: "shefferV1", trackId: "village_I04" },
+  { width: 844, height: 390, mobile: true, kartId: "cotton6", trackId: "village" },
+  { width: 844, height: 390, mobile: true, kartId: "shefferV1", trackId: "village_I04" },
 ];
 
 for (const viewport of viewports) {

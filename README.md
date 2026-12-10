@@ -46,7 +46,13 @@ the normal menu-to-race flow with:
 node scripts/audit-race-load.mjs http://127.0.0.1:5173 /tmp/kart-load
 ```
 
-Add `portrait` to use a mobile-sized viewport.
+Add `landscape` to use the phone landscape acceptance setup, `844×390` with
+touch/mobile emulation. The room is entered and throttle is held through touch
+controls; keyboard input supplies the deterministic steering/drift part of the
+timing trace. `portrait` is retained for `390×844` narrow desktop layout and
+performance sampling without touch; a phone in portrait shows the landscape
+gate instead. Rotation, blocked input and resume state are covered by
+`tests/mobile-landscape.spec.ts`.
 
 The game expects converted assets under `public/assets/`. They are not downloaded automatically.
 

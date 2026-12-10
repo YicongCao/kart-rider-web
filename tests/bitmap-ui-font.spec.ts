@@ -78,12 +78,15 @@ async function saveShot(page: Page, name: string) {
   await page.screenshot({ path: join(output, `${name}.png`) });
 }
 
-for (const width of [1024, 390]) {
-  test(`room and live HUD render the supplied bitmap face at ${width}px`, async ({ browser }) => {
+for (const viewport of [
+  { width: 1024, height: 768, mobile: false },
+  { width: 844, height: 390, mobile: true },
+]) {
+  test(`room and live HUD render the supplied bitmap face at ${viewport.width}×${viewport.height}`, async ({ browser }) => {
     test.setTimeout(90_000);
-    const mobile = width === 390;
+    const { width, mobile } = viewport;
     const page = await browser.newPage({
-      viewport: { width, height: mobile ? 844 : 768 },
+      viewport: { width, height: viewport.height },
       isMobile: mobile,
       hasTouch: mobile,
     });
