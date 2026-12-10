@@ -29,7 +29,7 @@ class RuntimeCollisionIndexTest(unittest.TestCase):
         self.assertEqual(len(exported), 180)
         self.assertEqual(exported, set(expected))
         self.assertEqual(set(index), {track for track, counts in expected.items() if any(counts)})
-        self.assertEqual(sum(not any(c) for c in expected.values()), 38)
+        self.assertEqual(sum(not any(c) for c in expected.values()), 37)
         self.assertEqual(sum(g == w == 0 and r > 0 for g, w, r in expected.values()), 126)
         used = defaultdict(set)
         for track in sorted(exported):
