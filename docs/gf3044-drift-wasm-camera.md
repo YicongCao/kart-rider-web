@@ -25,6 +25,10 @@ target 的四场景静态对照，实机相机 trace 与撞墙场景未到；`CA
 - TS 侧新增 `?gf3044WasmCamera=1`。默认关闭；关闭时原 `ChaseCamera` 路径
   与改动前 golden 逐位一致。开启时仅替换相机位姿，Three 相机挂载、暂停、
   回放、HUD 和比赛逻辑保持原调用链。
+- 2026-12-10 追加**试玩构图校准**：原生 `out_fov` 75/110 不再直接写入
+  Three 的纵向 FOV，而是按 4:3 参考解释为横向 FOV 后换算成 59.8404°/
+  93.9329°。原生值以 `nativeFov` 保留，位置/朝向数学不变。见
+  `docs/gf3044-camera-framing.md`。
 - 缺模块、ABI 不符、运行时异常、状态非 OK 或输出非有限值时，单帧回退到
   原 TS 相机，并标记 `wasmCameraPath="ts-fallback"`。
 - P3-A 最新的 `feat/gf3044-p3-telemetry`（复核时远端 `2fd68f84`）仍没有
@@ -338,6 +342,17 @@ camera.quaternion = makeBasis(right, up, -forward)
 产生反射矩阵。`ChaseCameraPose` 同时返回 position/target/FOV/roll/yaw，
 供旧 HUD 与调试读取。
 
+其中 `fov` 是供 Three 消费的**呈现纵向 FOV**，`nativeFov` 是
+`0xA6CC20` 原样输出的诊断值。呈现换算按 4:3 参考：
+
+```text
+presentationVfov = 2 * atan(tan(nativeFov / 2) / (4 / 3))
+```
+
+该换算只改投影，不改相机 position/orientation；宽屏保持同一纵向 FOV，
+以 hor+ 方式增加左右可见范围。证据等级为 `inferred`，不是已验证的原生
+投影调用。
+
 ### 6.3 宿主输入
 
 - `targetPosition`：`VehicleState` 的 world position 映射到原生坐标。
@@ -379,7 +394,8 @@ npx playwright test tests/gf3044-wasm-camera.spec.ts --workers=1 --reporter=line
 2. 默认 TS 路径与 pre-WASM golden 逐位一致；
 3. 四组原生 Unicorn trace 的 position/target/FOV/roll/pitch/yaw/rotation；
 4. 缺模块与抛异常时 `ts-fallback` 且首帧逐位一致；
-5. 速度/转向/boost 下无 NaN，FOV 在 75..110；
+5. 速度/转向/boost 下无 NaN，`nativeFov` 在 75..110，呈现 FOV 在
+   59.8404..93.9329；
 6. 844×390 横屏下地平线与车身在画面内，基向量向右/向上投影正确；
 7. 默认 URL 与 `?gf3044WasmCamera=1` 都从菜单按 F5 进入，分别得到
    `path="ts"` 与 `path="wasm"`。
@@ -437,6 +453,24 @@ chunk > 500 kB 警告）。
 构图证据。该验证在本机 Playwright Chrome 完成，尚未覆盖真实手机 GPU 和
 不同 DPR 的逐像素取景。
 
+### 7.5 构图校准（试玩）
+
+`65b6ee51` 上玩家反馈追车镜头偏远。2026-12-10 新增
+`tests/gf3044-camera-framing.spec.ts`，从正常练习房选 `village` +
+`cotton6`，按 F5 发车并冻结同一帧，分别用原生 75° 与呈现 59.8404° 渲染：
+
+| 视口 | 原生→呈现车身屏高 | 地平线 | 镜车距离 |
+|---|---:|---:|---:|
+| 1024×768 | 21.09% → 28.13% | 19.94% | 6.99 m |
+| 844×390 | 21.03% → 28.21% | 19.94% | 6.99 m |
+| 667×375 | 21.07% → 28.00% | 19.94% | 6.99 m |
+
+同帧截图与 `metrics.json` 见
+`/Volumes/SNDK/private-tmp/gf3044-camera-framing-shots/`（本机 evidence）。
+默认关闭路径仍由 off golden 逐位保护；拦截 WASM 请求时真实 F5 回退到
+`ts-fallback`。本次未改原生位置/朝向、ABI、宽视野 B/C 谓词或
+`target+0x218.z`，也未做 P3-A 实机相机 trace 验收。
+
 ## 8. 仍需 P3-A 补采
 
 目标分支与目录：
@@ -476,6 +510,10 @@ experiments/gf3044-p3-telemetry/capture/
   组合可能引入构图差。
 - `target+0x218.z` 的 GF3044 实际值未采；当前用 P3563 代理 `1.0`。
 - 三个 FOV 谓词的语义未定；当前 `A=boosting`、`B/C=false` 是实验映射。
+- 75/110 的横向 FOV 解释是试玩校准（`inferred`），没有 dump 投影调用或
+  P3-A 同帧数据直接证明；呈现值 59.8404°/93.9329° 不是“原版精确投影”。
+- 构图校准只改 FOV，没有改镜车距离；`target+0x218.z` 仍固定 1.0，若实机
+  证明该字段非 1，车体屏高和距离会再次变化。
 - `this+0x10` effect dt 由宿主传 0，lead timer 不会像完整游戏那样由
   `0xA66EB0` 推进。
 - 撞墙、传送、回放/暂停边界只有代码路径和 TS 回退覆盖，没有原生相机

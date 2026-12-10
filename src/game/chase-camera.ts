@@ -20,7 +20,11 @@ export interface ChaseCameraPose {
   targetX: number;
   targetY: number;
   targetZ: number;
+  /** Presentation vertical FOV consumed by Three. */
   fov: number;
+  /** Native GF3044 out_fov exactly as 0xA6CC20 writes it. Diagnostic only;
+   *  absent on the TS fallback path. */
+  nativeFov?: number;
   yaw: number;
   /** View-axis roll in radians, applied after lookAt via rotateZ. Positive
    *  banks the camera counter-clockwise on screen (horizon right edge lower),
@@ -42,6 +46,29 @@ export interface ChaseCameraPose {
     forwardY: number;
     forwardZ: number;
   };
+}
+
+/**
+ * Playtest framing calibration. The 0xA6CC20 values 75/110 are not yet tied to
+ * a verified projection call, but interpreting them as horizontal fields at
+ * the 4:3 960x720 reference matches the GF3044 capture: 75 becomes a 59.84°
+ * vertical FOV, which puts the kart+driver near 30% of screen height instead
+ * of the 21% produced by feeding 75 straight into Three. Keeping this vertical
+ * FOV on wider viewports is a hor+ presentation: the kart and horizon stay put
+ * while extra track appears at the sides. This is presentation-only, marked
+ * inferred in docs/gf3044-camera-framing.md, and does not alter the pose math.
+ */
+export const GF3044_REFERENCE_ASPECT = 4 / 3;
+
+export function gf3044PresentationFov(nativeHorizontalFovDeg: number): number {
+  const halfHorizontal = (nativeHorizontalFovDeg * Math.PI) / 360;
+  return (
+    (Math.atan(
+      Math.tan(halfHorizontal) / GF3044_REFERENCE_ASPECT,
+    ) *
+      360) /
+    Math.PI
+  );
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -543,7 +570,8 @@ function wasmCameraPose(
     targetX: position.x + forward.x * lookAhead,
     targetY: position.y + forward.y * lookAhead,
     targetZ: position.z + forward.z * lookAhead,
-    fov: pose.fovDeg,
+    fov: gf3044PresentationFov(pose.fovDeg),
+    nativeFov: pose.fovDeg,
     yaw,
     roll,
     rideHeight: state.y,

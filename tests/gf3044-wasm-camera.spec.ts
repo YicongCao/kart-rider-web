@@ -23,7 +23,10 @@ import {
   CAMERA_ABI_VERSION,
   CAMERA_STATE_SIZE,
 } from "../experiments/gf3044-camera/layout.mjs";
-import { ChaseCamera } from "../src/game/chase-camera";
+import {
+  ChaseCamera,
+  gf3044PresentationFov,
+} from "../src/game/chase-camera";
 import {
   setSharedGf3044Camera,
   type Gf3044WasmCameraModule,
@@ -319,7 +322,8 @@ test("the WASM camera follows yaw/speed without NaN and widens FOV on boost", as
   expect(camera.wasmCameraVersion).toBe("gf3044-static-a6cc20");
   expect(first.orientation).toBeDefined();
   expectFinitePose(first);
-  expect(first.fov).toBe(75);
+  expect(first.nativeFov).toBe(75);
+  expect(first.fov).toBeCloseTo(gf3044PresentationFov(75), 6);
   expect(first.positionY - still.state.y).toBeCloseTo(3, 3);
   expect(
     Math.hypot(
@@ -339,8 +343,10 @@ test("the WASM camera follows yaw/speed without NaN and widens FOV on boost", as
     pose = camera.step(1 / 60, state, flat, null);
     expectFinitePose(pose);
   }
-  expect(pose.fov).toBeGreaterThanOrEqual(75);
-  expect(pose.fov).toBeLessThanOrEqual(110);
+  expect(pose.nativeFov).toBeGreaterThanOrEqual(75);
+  expect(pose.nativeFov).toBeLessThanOrEqual(110);
+  expect(pose.fov).toBeGreaterThanOrEqual(gf3044PresentationFov(75));
+  expect(pose.fov).toBeLessThanOrEqual(gf3044PresentationFov(110));
 
   const boosting: VehicleState = {
     ...kart.state,
@@ -358,8 +364,10 @@ test("the WASM camera follows yaw/speed without NaN and widens FOV on boost", as
     );
   }
   expectFinitePose(pose);
-  expect(pose.fov).toBeGreaterThan(90);
-  expect(pose.fov).toBeLessThanOrEqual(110);
+  expect(pose.nativeFov).toBeGreaterThan(90);
+  expect(pose.nativeFov).toBeLessThanOrEqual(110);
+  expect(pose.fov).toBeGreaterThan(gf3044PresentationFov(90));
+  expect(pose.fov).toBeLessThanOrEqual(gf3044PresentationFov(110));
 });
 
 test("the WASM camera frames the horizon and kart on an 844x390 landscape", async () => {
@@ -507,7 +515,7 @@ test("?gf3044WasmCamera=1 installs in a landscape browser and stays off by defau
     expect(view.active).toBe(true);
     expect(view.path).toBe("wasm");
     expect(view.version).toBe("gf3044-static-a6cc20");
-    expect(view.fov).toBeCloseTo(75, 3);
+    expect(view.fov).toBeCloseTo(gf3044PresentationFov(75), 3);
     for (const value of [...view.position, ...view.quaternion]) {
       expect(Number.isFinite(value)).toBe(true);
     }
