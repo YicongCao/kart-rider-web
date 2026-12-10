@@ -1,0 +1,61 @@
+{
+ "method": {
+  "ref": "video frames 1280x720 x160-1120 sky-seg horizon, 30fps, TIME 4.99-6.59 first corner",
+  "web_new": "camera-probe first-drift current main 944c96ec (post c6edab4f), 960x720, ~60fps",
+  "web_old": "camera-probe first-drift pre c6edab4f (Dec 9 21:20)"
+ },
+ "ref": {
+  "horizonY_px": {
+   "min": 37.0,
+   "max": 123.0
+  },
+  "rollDeg_proxy": {
+   "min": -5.84,
+   "max": 4.63,
+   "std": 2.14
+  },
+  "pitchDownDeg": {
+   "50": {
+    "min": 17.1,
+    "max": 22.7,
+    "swing": 5.6
+   },
+   "55": {
+    "min": 18.9,
+    "max": 25.0,
+    "swing": 6.1
+   },
+   "60": {
+    "min": 20.8,
+    "max": 27.4,
+    "swing": 6.6
+   }
+  }
+ },
+ "web_new": {
+  "camRollDeg": {
+   "min": 0.0,
+   "max": 4.97,
+   "std": 1.831
+  },
+  "camPitchDeg": {
+   "min": -16.58,
+   "max": -13.8,
+   "swing": 2.78
+  },
+  "horizonPx": {
+   "min": 168.5,
+   "max": 198.7
+  },
+  "fov": {
+   "min": 61.51,
+   "max": 62.56
+  }
+ },
+ "web_old": {
+  "camPitchDeg": {
+   "min": -15.74,
+   "max": -13.26
+  }
+ }
+}
