@@ -34,10 +34,7 @@ import {
   readState,
   writeState,
 } from "../../experiments/gf3044-core/layout.mjs";
-import {
-  ORIGINAL_LOW_SPEED,
-  type OriginalDriftState,
-} from "./lateral-physics";
+import type { OriginalDriftState } from "./lateral-physics";
 import {
   GF3044_SURFACE_RECORDS,
   gf3044RowComplete,
@@ -105,6 +102,12 @@ export interface Gf3044KernelStepInput {
   /** Native surface mode, 0/1/2. */
   surfaceMode: number;
   drift: OriginalDriftState;
+  /**
+   * Native +0xad0 remaining mini-boost eligibility time in seconds. The
+   * kernel only distinguishes exact zero from a live window; the countdown
+   * itself lives outside A39040 (0xA36180 in GF3044), so TS owns it.
+   */
+  miniBoostWindowSeconds?: number;
   /** Native +0x6b9 configuration byte; defaults to the P3563 capture value. */
   flag6B9?: number;
   /** Native +0x640 slip force for this substep; defaults to kernel history. */
@@ -132,6 +135,8 @@ export interface Gf3044KernelStepResult {
     | "lingerTimer"
     | "entryWasForward"
   >;
+  /** Native +0xad0 after A39040 arm/clear, in seconds. */
+  miniBoostWindowSeconds: number;
 }
 
 /** Kernel-owned history fields without a TS equivalent. */
@@ -199,6 +204,14 @@ export class Gf3044VehicleKernel {
     }
     const drift = input.drift;
     const driftInput = drift.inputActive ? 1 : 0;
+    /* P3563 corner-11 snapshots keep +0xb1c set through drift and linger
+       (e.g. 103.726 s: input=0, linger=0.14, +0xb1c=1), so the native
+       was_active_or_slip latch is still live on the release substep. TS only
+       owns the automatic-slip byte; fold the active input/linger into the ABI
+       slip field so A39040 can arm +0xad0. The field is cleared inside A39040
+       before its release/arm tests. */
+    const nativeSlipState =
+      drift.slipDetected || drift.inputActive || drift.lingerTimer > 0;
     /* 0xA2EC60 release edge: surface-1 drift release refills the slip
        force from world speed when it has decayed to <= 0. */
     if (
@@ -274,12 +287,12 @@ export class Gf3044VehicleKernel {
       linger: drift.lingerTimer,
       trigger: drift.triggerActive ? 1 : 0,
       trigger_timer: drift.triggerTimer,
-      slip_state: drift.slipDetected ? 1 : 0,
+      slip_state: nativeSlipState ? 1 : 0,
       surface_mode: surfaceMode,
       flag_6b9: input.flag6B9 ?? GF3044_P3563_FLAG_6E5,
       drift_event: this.history.driftEvent,
-      miniboost_latch: 0,
-      miniboost_window: 0,
+      miniboost_latch: drift.entryWasForward ? 1 : 0,
+      miniboost_window: Math.max(0, input.miniBoostWindowSeconds ?? 0),
       drift_cnt: this.history.driftCnt,
       drift_cnt_rate: this.history.driftCntRate,
       drift_cnt_limit: this.history.driftCntLimit,
@@ -329,7 +342,6 @@ export class Gf3044VehicleKernel {
     }
     recordLateralExecuted(surfaceMode as Gf3044Mode);
 
-    const speed = Math.hypot(input.forwardVelocity, input.lateralVelocity);
     return {
       lateral: {
         frontForce: out.front_force,
@@ -345,11 +357,11 @@ export class Gf3044VehicleKernel {
         triggerActive: out.trigger !== 0,
         triggerTimer: out.trigger_timer,
         lingerTimer: out.linger,
-        /* The native low-speed branch clears all drift state; mirror the
-           TS entryWasForward reset at the same threshold. */
-        entryWasForward:
-          speed <= ORIGINAL_LOW_SPEED ? false : drift.entryWasForward,
+        /* A39040 owns +0xadc: it clears the latch in the low-speed branch
+           and rewrites it from v_forward when the 0.5 s window is armed. */
+        entryWasForward: out.miniboost_latch !== 0,
       },
+      miniBoostWindowSeconds: out.miniboost_window,
     };
   }
 }

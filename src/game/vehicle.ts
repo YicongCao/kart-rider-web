@@ -1073,6 +1073,16 @@ export class KartVehicle {
     }
   }
 
+  /**
+   * Native +0xad0 is a remaining-time float, decremented by 0xA36180
+   * before the force step. TS keeps an absolute deadline, so the kernel
+   * boundary converts it to the remaining seconds A39040 compares to zero.
+   */
+  private gf3044MiniBoostWindowRemaining(): number {
+    if (!Number.isFinite(this.miniBoostWindowUntil)) return 0;
+    return Math.max(0, this.miniBoostWindowUntil - this.elapsedSeconds);
+  }
+
   /** Production TS lateral path, shared by fallback branches. */
   private tsLateralResponse(
     spec: VehicleTuning,
@@ -1270,7 +1280,10 @@ export class KartVehicle {
       }
       // GF3044 A39303–A39347 records whether manual drift or automatic slip was
       // active before clearing +0xA7C and re-evaluating automatic slip.
-      wasActiveOrSlipping = this.driftState.inputActive || previousSlip;
+      wasActiveOrSlipping =
+        this.driftState.inputActive ||
+        previousSlip ||
+        (driftReleaseEdge && previousPhase !== "none");
       // With the WASM kernel the slip re-evaluation, the low-speed clear and
       // the mini-boost arming run inside the kernel / after its outputs land.
       if (!useWasmKernel) {
@@ -1309,6 +1322,7 @@ export class KartVehicle {
       // The contact sampler provides the native mode when it has evidence;
       // track/material labels are not mapped. An incomplete mode row falls
       // back to lateral-physics.ts.
+      const windowBefore = this.gf3044MiniBoostWindowRemaining();
       const kernelStep = wasmKernel.step({
         mass: spec.mass,
         maxSteerDeg: spec.maxSteerDeg,
@@ -1332,12 +1346,25 @@ export class KartVehicle {
         dt: partialStep,
         surfaceMode,
         drift: this.driftState,
+        miniBoostWindowSeconds: windowBefore,
       });
       if (kernelStep) {
         Object.assign(this.driftState, kernelStep.drift);
-        this.armGf3044MiniBoost(wasActiveOrSlipping);
+        /* A39040 owns +0xad0: it arms 0.5 s on a latched drift release and
+           clears the window on the surface-switch path. Keep the original
+           deadline when the kernel passes a live window through unchanged so
+           f32 conversion cannot extend it every substep. */
+        const windowAfter = kernelStep.miniBoostWindowSeconds;
+        const windowAfterLive =
+          Number.isFinite(windowAfter) && windowAfter > 0;
+        if (windowBefore === 0 && windowAfterLive) {
+          this.miniBoostWindowUntil = this.elapsedSeconds + windowAfter;
+        } else if (windowBefore > 0 && !windowAfterLive) {
+          this.miniBoostWindowUntil = -Infinity;
+        }
         lateral = kernelStep.lateral;
       } else {
+        this.armGf3044MiniBoost(wasActiveOrSlipping);
         lateral = this.tsLateralResponse(
           spec, gf3044RoadForces, assistDriftExit, worldSpeed,
           steerTarget, throttle, lateralMode,
