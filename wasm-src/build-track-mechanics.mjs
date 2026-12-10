@@ -15,9 +15,13 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
-const src = join(repo, "wasm-src", "gf3044_track_mechanics.c");
-const outDir = join(repo, "experiments", "gf3044-track-mechanics");
-const wasm = join(outDir, "gf3044-track-mechanics.wasm");
+const playerRail = process.argv[2] === "--player-rail";
+const moduleName = playerRail ? "gf3044-player-rail" : "gf3044-track-mechanics";
+const outDir = join(repo, "experiments", moduleName);
+const src = playerRail
+  ? join(outDir, "player_rail.c")
+  : join(repo, "wasm-src", "gf3044_track_mechanics.c");
+const wasm = join(outDir, `${moduleName}.wasm`);
 const temp = mkdtempSync(join(tmpdir(), "gf3044-mechanics-"));
 const rawWat = join(temp, "mechanics.clang.wat");
 const wat = join(temp, "mechanics.wat");
