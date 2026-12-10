@@ -13,6 +13,10 @@ const GF3044_WASM_DRIVETRAIN_QUERY =
   typeof window !== "undefined" &&
   new URLSearchParams(window.location.search).get("gf3044WasmDrivetrain") ===
     "1";
+const gf3044Query = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+const GF3044_WASM_TRACK_MECHANICS_QUERY =
+  gf3044Query?.get("gf3044WasmTrackMechanics") === "1" &&
+  gf3044Query.get("gf3044WasmPhysics") !== "0";
 
 import type {
   CharacterCatalog,
@@ -421,6 +425,12 @@ export class Game {
       this.currentTrack = track;
       this.currentKart = kart;
       await this.hud.prepareEra(hudEra);
+      if (GF3044_WASM_TRACK_MECHANICS_QUERY && this.world.directionJumpAt) {
+        await import("./gf3044-wasm-browser")
+          .then((loader) => loader.installSharedGf3044TrackMechanics())
+          .catch(() => {});
+      }
+      if (generation !== this.raceGeneration) return;
       this.resetRaceState(track, channel);
       this.world.update(0);
       this.world.render();
@@ -590,6 +600,7 @@ export class Game {
       route: localSampler,
       sweepGround: collision.sweepGround.bind(collision),
       directionJumpAt: this.world.directionJumpAt,
+      useWasmDirectionJump: GF3044_WASM_TRACK_MECHANICS_QUERY,
       wallContactAt: collision.queryWall.bind(collision),
       groundHeightAt: (x, z, _progress, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
       surfaceAt,

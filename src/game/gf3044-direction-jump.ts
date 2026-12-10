@@ -20,6 +20,13 @@ export interface DirectionJumpEvent {
   after: Vec3;
 }
 
+export interface DirectionJumpExecution {
+  wasmAssignments: number;
+  tsAssignments: number;
+  wasmCooldownSteps: number;
+  tsCooldownSteps: number;
+}
+
 export type DirectionJumpProbe = (
   x: number, groundY: number, z: number, ceiling: number,
 ) => DirectionJumpContact | null;
