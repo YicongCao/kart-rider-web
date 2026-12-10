@@ -272,6 +272,11 @@ resumeFromOrientation() {
 - `tests/mobile-landscape.spec.ts` 与 `tests/input-steering.spec.ts`：15 项通过；
   `npx tsc --noEmit` 与 `npm run build` 通过。用户主线 `5173`（PID 60801）
   未触碰。
+- 相机合流分支 `integration/gf3044-camera-landscape` 另跑
+  `tests/gf3044-frame-clock-camera-landscape.spec.ts`：`844×390`/`667×375`
+  各测“三核+时钟”“三核+镜头”“三核+时钟+镜头”三组，共 6 项普通 F5 通过；
+  时钟关闭时走旧帧路径，相机关闭时保持 `wasmCameraPath="ts"`。该分支回归
+  23 项时钟用例、7 项相机函数用例、15 项手机/输入和 6 项 HUD。
 
 `resetRacingClock` 是 `Game` 私有方法；8c09a084 在 `Game` 内接线时直接调用。
 若转屏代码独立于 `Game`，合流时需增加一个最小内部入口，但不要复制时钟/

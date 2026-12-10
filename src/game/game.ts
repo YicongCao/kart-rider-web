@@ -1,4 +1,4 @@
-import { MathUtils, Vector3 } from "three";
+import { MathUtils, Matrix4, Vector3 } from "three";
 
 /**
  * Frame-clock switch (off by default): `?gf3044WasmFrameClock=1` routes the
@@ -9,6 +9,11 @@ const GF3044_WASM_FRAME_CLOCK_QUERY =
   typeof window !== "undefined" &&
   new URLSearchParams(window.location.search).get("gf3044WasmFrameClock") ===
     "1";
+/** Camera experiment switch: `?gf3044WasmCamera=1` is off by default. */
+const GF3044_WASM_CAMERA_QUERY =
+  typeof window !== "undefined" &&
+  new URLSearchParams(window.location.search).get("gf3044WasmCamera") === "1";
+
 import type {
   CharacterCatalog,
   KartInput,
@@ -176,6 +181,9 @@ interface DebugSnapshot {
   finishParked: boolean;
   headlampsLit: boolean;
   skidMarks: SkidMarkInspect | null;
+  wasmCameraVersion: string;
+  wasmCameraPath: "ts" | "ts-fallback" | "wasm";
+  wasmCameraActive: boolean;
 }
 
 function normalizeAngle(value: number) {
@@ -243,6 +251,10 @@ export class Game {
   private countdownBeat = 0;
   private chaseCamera = new ChaseCamera();
   private cameraTarget = new Vector3();
+  private cameraRight = new Vector3();
+  private cameraUp = new Vector3();
+  private cameraBack = new Vector3();
+  private cameraBasis = new Matrix4();
   private finishPlayback: FinishPlayback | null = null;
   private frameClock: Gf3044FrameClock | null = null;
   private frameClockActive = false;
@@ -259,6 +271,14 @@ export class Game {
     this.gameUiRoot = gameUiRoot;
     this.world = new RaceWorld(canvas);
     this.kartView = new KartView(this.world.scene);
+    if (GF3044_WASM_CAMERA_QUERY) {
+      this.chaseCamera.setWasmCamera(true);
+      void import("./gf3044-wasm-browser")
+        .then((loader) => loader.installSharedGf3044Camera())
+        .catch(() => {
+          /* Missing/unavailable WASM falls back to the TS camera per frame. */
+        });
+    }
     this.input = new InputController(this.onAction);
     this.hud = new Hud(gameUiRoot, {
       onPause: () => this.pause(),
@@ -1056,6 +1076,36 @@ export class Game {
       snap,
     );
     const camera = this.world.camera;
+    if (pose.orientation) {
+      this.cameraTarget.set(pose.targetX, pose.targetY, pose.targetZ);
+      this.cameraRight.set(
+        pose.orientation.rightX,
+        pose.orientation.rightY,
+        pose.orientation.rightZ,
+      );
+      this.cameraUp.set(
+        pose.orientation.upX,
+        pose.orientation.upY,
+        pose.orientation.upZ,
+      );
+      this.cameraBack.set(
+        -pose.orientation.forwardX,
+        -pose.orientation.forwardY,
+        -pose.orientation.forwardZ,
+      );
+      this.cameraBasis.makeBasis(
+        this.cameraRight,
+        this.cameraUp,
+        this.cameraBack,
+      );
+      camera.position.set(pose.positionX, pose.positionY, pose.positionZ);
+      camera.quaternion.setFromRotationMatrix(this.cameraBasis);
+      if (Math.abs(camera.fov - pose.fov) > 0.001) {
+        camera.fov = pose.fov;
+        camera.updateProjectionMatrix();
+      }
+      return;
+    }
     camera.position.set(pose.positionX, pose.positionY, pose.positionZ);
     this.cameraTarget.set(pose.targetX, pose.targetY, pose.targetZ);
     camera.lookAt(this.cameraTarget);
@@ -1455,6 +1505,9 @@ export class Game {
           finishParked: this.finishPlayback?.parked ?? false,
           headlampsLit: this.kartView.headlampsLit,
           skidMarks: this.world.skidMarks?.inspect() ?? null,
+          wasmCameraVersion: this.chaseCamera.wasmCameraVersion,
+          wasmCameraPath: this.chaseCamera.wasmCameraPath,
+          wasmCameraActive: this.chaseCamera.wasmCameraActive,
         };
       },
       frameClock: () => ({
