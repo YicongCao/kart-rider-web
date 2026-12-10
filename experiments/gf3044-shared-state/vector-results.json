@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-12-10T11:56:02.015Z",
+  "sharedWasm": {
+    "bytes": 8792,
+    "imports": 0,
+    "memoryPages": 3,
+    "coreStateBytes": 588
+  },
+  "lateral": {
+    "states": 226,
+    "rowsExact": 226,
+    "groups": {
+      "synthetic": 180,
+      "telemetry": 46
+    },
+    "sharedVsIndependent": {
+      "total": 23504,
+      "exact": 23504,
+      "mismatches": 0,
+      "bad": []
+    },
+    "sharedVsNative": {
+      "total": 6328,
+      "exact": 6328,
+      "mismatches": 0,
+      "bad": []
+    }
+  },
+  "drivetrain": {
+    "states": 291,
+    "groups": {
+      "traction": 31,
+      "brake": 25,
+      "coast_reverse": 12,
+      "reverse_recovery": 14,
+      "downhill_accel": 14,
+      "telemetry": 195
+    },
+    "sharedVsIndependent": {
+      "total": 16878,
+      "exact": 16878,
+      "mismatches": 0,
+      "bad": []
+    },
+    "sharedVsArchive": {
+      "total": 2037,
+      "exact": 2037,
+      "mismatches": 0,
+      "bad": []
+    },
+    "branch": {
+      "total": 291,
+      "exact": 291
+    }
+  },
+  "gauge": {
+    "states": 157,
+    "rowsExact": 157,
+    "branches": {
+      "0": 15,
+      "1": 32,
+      "2": 46,
+      "3": 60,
+      "4": 4
+    },
+    "sharedVsIndependent": {
+      "total": 16328,
+      "exact": 16328,
+      "mismatches": 0,
+      "bad": []
+    },
+    "sharedVsNative": {
+      "total": 942,
+      "exact": 942,
+      "mismatches": 0,
+      "bad": []
+    }
+  },
+  "total": {
+    "values": 66017,
+    "exact": 66017,
+    "mismatches": 0
+  }
+}

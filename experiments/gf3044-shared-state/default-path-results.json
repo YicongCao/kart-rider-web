@@ -1,0 +1,22 @@
+{
+  "generatedAt": "2026-12-10T11:56:02.360Z",
+  "defaultFlags": {
+    "physics": false,
+    "lateralKernel": false,
+    "drivetrain": false,
+    "gauge": false,
+    "source": "default",
+    "killedByUnifiedSwitch": false
+  },
+  "expectedFlags": {
+    "physics": false,
+    "lateralKernel": false,
+    "drivetrain": false,
+    "gauge": false,
+    "source": "default",
+    "killedByUnifiedSwitch": false
+  },
+  "flagsOk": true,
+  "productionHits": [],
+  "productionClean": true
+}
