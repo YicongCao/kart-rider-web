@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "track": "nemo_I03",
+  "sourceSha256": "0689a35e3e9557a018f52a9e517554b7057c17021157975f7708da3b6e60dc8a",
+  "gltfSha256": "a9cb6324064ee00cf3f26ebb536ede0730f60a8948c9063f68ca41035f9ac196",
+  "bufferSha256": "305b7fcc5e5d130c598bc5a9f1b252771eab684e82cdb3d7e5b816cedf1c2a4b",
+  "ranges": [
+    {
+      "mesh": 71,
+      "first": 582,
+      "count": 84,
+      "kind": "rail",
+      "attribute": "rail",
+      "value": "highSpeed",
+      "source": "rootRelement/Scene Root/Object1667984926@s0"
+    },
+    {
+      "mesh": 71,
+      "first": 666,
+      "count": 84,
+      "kind": "rail",
+      "attribute": "rail",
+      "value": "highSpeed",
+      "source": "rootRelement/Scene Root/Object1667986627@s0"
+    }
+  ]
+}

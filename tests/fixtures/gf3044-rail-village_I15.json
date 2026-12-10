@@ -1,0 +1,96 @@
+{
+ "schema": 1,
+ "track": "village_I15",
+ "sourceSha256": "169124e178fb07f24f4ff64d4fc85dd6d195a58c9c87447041ec801e3d91d514",
+ "railRanges": [
+  {
+   "mesh": 16,
+   "firstIndex": 0,
+   "indexCount": 24,
+   "node": [
+    239,
+    48142,
+    890
+   ],
+   "class": "ReTriList",
+   "path": [
+    "rootRelement",
+    "Scene Root",
+    "Object1667998710",
+    "O_000_Geom"
+   ],
+   "attributes": [
+    {
+     "name": "rail",
+     "value": "highSpeed"
+    }
+   ]
+  },
+  {
+   "mesh": 16,
+   "firstIndex": 24,
+   "indexCount": 123,
+   "node": [
+    440,
+    331575,
+    2930
+   ],
+   "class": "ReTriList",
+   "path": [
+    "rootRelement",
+    "Scene Root",
+    "RoadObj002_raila005@s0"
+   ],
+   "attributes": [
+    {
+     "name": "rail",
+     "value": "highSpeed"
+    }
+   ]
+  },
+  {
+   "mesh": 16,
+   "firstIndex": 147,
+   "indexCount": 69,
+   "node": [
+    758,
+    528820,
+    1782
+   ],
+   "class": "ReTriList",
+   "path": [
+    "rootRelement",
+    "Scene Root",
+    "RoadObj002_raila006@s0"
+   ],
+   "attributes": [
+    {
+     "name": "rail",
+     "value": "highSpeed"
+    }
+   ]
+  },
+  {
+   "mesh": 27,
+   "firstIndex": 576,
+   "indexCount": 117,
+   "node": [
+    286,
+    141943,
+    2951
+   ],
+   "class": "ReTriList",
+   "path": [
+    "rootRelement",
+    "Scene Root",
+    "RoadObj002_rail@s0"
+   ],
+   "attributes": [
+    {
+     "name": "rail",
+     "value": "kazamaspeed01"
+    }
+   ]
+  }
+ ]
+}

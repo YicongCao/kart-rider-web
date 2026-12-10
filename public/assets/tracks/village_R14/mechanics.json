@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "track": "village_R14",
+  "sourceSha256": "af69e382a4b595161e74eed4562c3f635fedf5761c5665a4517bebb0524160ca",
+  "gltfSha256": "55ae3d737b6905fb69effab72a9f91b8259bc6113c48255c9e5f19d2537c4cfa",
+  "bufferSha256": "286d5eb60ad33d795e31a584eae39b15271724ac61e5e11644e04c27ee58ccd7",
+  "ranges": [
+    {
+      "mesh": 105,
+      "first": 0,
+      "count": 69,
+      "kind": "boost",
+      "attribute": "surface",
+      "value": "bcharge",
+      "source": "rootRelement/Scene Root/tunnel_road001@s7"
+    },
+    {
+      "mesh": 112,
+      "first": 0,
+      "count": 12,
+      "kind": "boost",
+      "attribute": "surface",
+      "value": "bcharge",
+      "source": "rootRelement/Scene Root/base_road001@s6"
+    },
+    {
+      "mesh": 112,
+      "first": 12,
+      "count": 24,
+      "kind": "boost",
+      "attribute": "surface",
+      "value": "bcharge",
+      "source": "rootRelement/Scene Root/Object1667993173@s0"
+    }
+  ]
+}

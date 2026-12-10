@@ -68,6 +68,18 @@ import {
   stepGf3044Collision,
   type Gf3044CollisionModule,
 } from "./gf3044-wasm-collision";
+import {
+  createGf3044TrackMechanicsState,
+  getSharedGf3044TrackMechanics,
+  stepGf3044TrackMechanics,
+  GF3044_MECH_STATUS_BCHARGE_MAPPING_UNVERIFIED,
+  GF3044_MECH_EVENT_BOOST_ZONE,
+  GF3044_MECH_EVENT_JUMP_ZONE,
+  GF3044_MECH_EVENT_RAIL,
+  type Gf3044TrackMechanicsModule,
+  type Gf3044TrackMechanicsState,
+} from "./gf3044-wasm-track-mechanics";
+import type { TrackMechanicContact } from "./track-mechanics-surface";
 
 export const FIXED_STEP_SECONDS = 0.002;
 /** Planar speed below which post-finish coasting comes to a full park (m/s). */
@@ -143,6 +155,14 @@ export interface VehicleState {
   nitroCount: number;
   collisionCount: number;
   impactSpeed: number;
+  /** Last GF3044 J/B/D/rail event bits emitted by the mechanics kernel. */
+  trackMechanicEvent: number;
+  /** Number of J/B/D/rail trigger events since the vehicle was created. */
+  trackMechanicTriggerCount: number;
+  /** Native +0x628 distance multiplier; 1 when no booster/rail is active. */
+  trackMechanicMultiplier: number;
+  /** Unresolved-field status bits from the mechanics kernel and adapter. */
+  trackMechanicStatus: number;
   /** Distance along the course in metres, when a route is attached. */
   progress: number;
   /** progress / route length, in 0..1. */
@@ -235,6 +255,14 @@ export interface VehicleTuning {
    * bit-for-bit identical to the previous releases.
    */
   gf3044WasmCollision?: boolean;
+  /**
+   * Runtime experiment switch (default off): run the GF3044 booster/rail
+   * speed-multiplier kernel against authored `mechanics.json` ranges and
+   * scale each substep's movement by the native +0x628 multiplier. The
+   * persistent velocity remains untouched, matching the verified AI-native
+   * distance integration. When off, behaviour is unchanged.
+   */
+  gf3044WasmTrackMechanics?: boolean;
   /** Chassis half extents used for support, independent of the wall proxy. */
   supportDimensions?: SupportDimensions;
   driftEscapeForce: number;
@@ -519,6 +547,10 @@ export interface VehicleOptions {
   wallContactAt?: ((
     x: number, y: number, z: number, yaw: number, halfWidth: number, halfLength: number,
   ) => TrackWallContact | null) | null;
+  /** Authored J/B/D/rail contact, sampled at the kart centre each substep. */
+  trackMechanicsAt?: ((
+    x: number, y: number, z: number,
+  ) => TrackMechanicContact) | null;
   /** Constant or callback half-width for courses without collision geometry. */
   roadHalfWidth?: number | RoadHalfWidthSampler | null;
   /** Follow route height when running without a ground probe. Default true. */
@@ -595,7 +627,14 @@ export class KartVehicle {
   private readonly sweepGround: VehicleOptions["sweepGround"];
   private readonly suspension: KartSuspension | null;
   private readonly wallContactAt: NonNullable<VehicleOptions["wallContactAt"]> | null;
+  private readonly trackMechanicsAt: NonNullable<VehicleOptions["trackMechanicsAt"]> | null;
   private gf3044CollisionKernel: Gf3044CollisionModule | null = null;
+  private gf3044MechanicsKernel: Gf3044TrackMechanicsModule | null = null;
+  private mechanicsState: Gf3044TrackMechanicsState =
+    createGf3044TrackMechanicsState();
+  private mechanicsEvent = 0;
+  private mechanicsStatus = 0;
+  private mechanicsTriggerCount = 0;
   private halfWidthSampler: RoadHalfWidthSampler | null;
   private followRouteHeightValue: boolean;
   private routeSample: RouteSample | null;
@@ -657,6 +696,7 @@ export class KartVehicle {
     this.sweepGround = options.sweepGround;
     this.suspension = this.probeGround ? new KartSuspension() : null;
     this.wallContactAt = options.wallContactAt ?? null;
+    this.trackMechanicsAt = options.trackMechanicsAt ?? null;
     this.halfWidthSampler =
       typeof options.roadHalfWidth === "function"
         ? options.roadHalfWidth
@@ -710,6 +750,8 @@ export class KartVehicle {
     this.previousSteerAngle = finiteOr(options.previousSteerAngleRad, 0);
     this.driftState = createOriginalDriftState();
     this.gf3044Kernel?.reset();
+    this.mechanicsState = createGf3044TrackMechanicsState();
+    this.mechanicsEvent = 0;
     this.driftPhaseValue = "none";
     this.driftExitSteering = null;
     this.reverseReadySeconds = 0;
@@ -761,6 +803,10 @@ export class KartVehicle {
       nitroCount: this.nitroCount,
       collisionCount: this.collisionCount,
       impactSpeed: this.impactSpeed,
+      trackMechanicEvent: this.mechanicsEvent,
+      trackMechanicTriggerCount: this.mechanicsTriggerCount,
+      trackMechanicMultiplier: this.mechanicsState.multiplier,
+      trackMechanicStatus: this.mechanicsStatus,
       progress: this.routeProgress,
       lapProgress: this.lapProgressValue,
       lap: this.lapValue,
@@ -809,6 +855,8 @@ export class KartVehicle {
     this.lateralVelocity = 0;
     this.planarSpeedValue = Math.abs(resetSpeed);
     this.yawRate = 0;
+    this.mechanicsState = createGf3044TrackMechanicsState();
+    this.mechanicsEvent = 0;
     this.previousSteerAngle = 0;
     this.previousDriftHeld = false;
     this.accumulatorSeconds = 0;
@@ -1010,6 +1058,28 @@ export class KartVehicle {
   }
 
   /**
+   * Resolve the authored booster/rail module. Shares the lazy-install retry
+   * throttle with the other GF3044 kernels; a missing module leaves movement
+   * unscaled.
+   */
+  private gf3044MechanicsForSubstep(): Gf3044TrackMechanicsModule | null {
+    if (this.configuration.gf3044WasmTrackMechanics !== true) return null;
+    const shared = getSharedGf3044TrackMechanics();
+    if (!shared) {
+      if (performance.now() - gf3044KernelInstallAttemptAt >
+          GF3044_KERNEL_INSTALL_RETRY_MS) {
+        gf3044KernelInstallAttemptAt = performance.now();
+        void import("./gf3044-wasm-browser")
+          .then((loader) => loader.installSharedGf3044TrackMechanics())
+          .catch(() => {});
+      }
+      return null;
+    }
+    this.gf3044MechanicsKernel ??= shared;
+    return this.gf3044MechanicsKernel;
+  }
+
+  /**
    * GF3044 A3AB67–A3AC32 arms the 0.5 s mini-boost window (+0xAD0) when
    * leaving active drift/automatic slip with +0xADC set and no window
    * already open; expiring linger without entering slip never arms a mini.
@@ -1069,6 +1139,65 @@ export class KartVehicle {
         mode: lateralMode,
       },
     );
+  }
+
+  /**
+   * Advance the native booster/rail timer and return the +0x628 distance
+   * multiplier. The authored sidecar only contains source-verified ranges;
+   * `bcharge` is passed as the native B stroke while the mapping status bit
+   * is raised so callers can distinguish it from proven stroke data.
+   */
+  private stepTrackMechanics(partialStep: number): number {
+    const kernel = this.gf3044MechanicsForSubstep();
+    if (!kernel || !this.trackMechanicsAt) {
+      this.mechanicsEvent = 0;
+      return 1;
+    }
+    const contact = this.trackMechanicsAt(
+      this.x,
+      this.suspension ? this.y : this.y + this.supportDisplacement,
+      this.z,
+    );
+    const tangentX = this.routeSample?.tangentX ?? Math.sin(this.yawValue);
+    const tangentZ = this.routeSample?.tangentZ ?? Math.cos(this.yawValue);
+    const directionDot =
+      this.velocityX * tangentX + this.velocityZ * tangentZ;
+    const speed = Math.hypot(this.velocityX, this.velocityZ);
+    const result = stepGf3044TrackMechanics(kernel, {
+      dt: partialStep,
+      nowMs: this.elapsedSeconds * 1000,
+      strokeJ: contact.jump,
+      strokeB: contact.boost,
+      strokeD: false,
+      strokeIndex: 5,
+      strokeFlagOk: true,
+      rail: contact.rail,
+      railDirectionOk: directionDot >= 0,
+      stateByte: this.mechanicsState.stateByte,
+      timerMs: this.mechanicsState.timerMs,
+      multiplier: this.mechanicsState.multiplier,
+      railActive: this.mechanicsState.railActive,
+      speed,
+    });
+    this.mechanicsState = {
+      stateByte: result.stateByte,
+      timerMs: result.timerMs,
+      multiplier: result.multiplier,
+      railActive: result.railActive,
+    };
+    this.mechanicsEvent = result.event;
+    this.mechanicsStatus = result.status |
+      (contact.boost
+        ? GF3044_MECH_STATUS_BCHARGE_MAPPING_UNVERIFIED
+        : 0);
+    const triggerBits =
+      GF3044_MECH_EVENT_BOOST_ZONE |
+      GF3044_MECH_EVENT_JUMP_ZONE |
+      GF3044_MECH_EVENT_RAIL;
+    if ((result.event & triggerBits) !== 0) this.mechanicsTriggerCount += 1;
+    return Number.isFinite(result.multiplier) && result.multiplier > 0
+      ? result.multiplier
+      : 1;
   }
 
   private substep(input: VehicleInput, finishCoast = false): void {
@@ -1484,12 +1613,14 @@ export class KartVehicle {
       inverseInertia,
       partialStep,
     );
+    const trackMechanicScale = this.stepTrackMechanics(partialStep);
     const pose = integratePose(
       { x: this.x, y: this.supportDisplacement, z: this.z },
       this.orientation,
       { x: this.velocityX, y: this.supportSpeed, z: this.velocityZ },
       this.angularVelocity,
       partialStep,
+      trackMechanicScale,
     );
     const previousX = this.x;
     const previousZ = this.z;

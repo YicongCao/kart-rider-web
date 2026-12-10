@@ -145,10 +145,11 @@ export function integratePose(
   linearVelocity: Vec3,
   angularVelocity: Vec3,
   deltaSeconds: number,
+  linearScale = 1,
 ): PoseOutput {
   let nextPosition = addVec3(
     position,
-    scaleVec3(linearVelocity, deltaSeconds),
+    scaleVec3(linearVelocity, deltaSeconds * linearScale),
   );
   let nextAngular = { ...angularVelocity };
   let nextOrientation = integrateOrientation(

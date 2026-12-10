@@ -18,6 +18,12 @@ const GF3044_WASM_COLLISION_QUERY =
   typeof window !== "undefined" &&
   new URLSearchParams(window.location.search).get("gf3044WasmCollision") ===
     "1";
+/** Track-mechanics switch: booster/rail speed multiplier only. */
+const GF3044_WASM_TRACK_MECHANICS_QUERY =
+  typeof window !== "undefined" &&
+  new URLSearchParams(window.location.search).get(
+    "gf3044WasmTrackMechanics",
+  ) === "1";
 
 import type {
   CharacterCatalog,
@@ -595,11 +601,17 @@ export class Game {
         ...(GF3044_WASM_COLLISION_QUERY
           ? { gf3044WasmCollision: true }
           : {}),
+        ...(GF3044_WASM_TRACK_MECHANICS_QUERY
+          ? { gf3044WasmTrackMechanics: true }
+          : {}),
       },
       startAtSeconds: 0,
       route: localSampler,
       sweepGround: collision.sweepGround.bind(collision),
       wallContactAt: collision.queryWall.bind(collision),
+      trackMechanicsAt: this.world.mechanics
+        ? (x, y, z) => this.world.mechanics!.query(x, y, z)
+        : null,
       groundHeightAt: (x, z, _progress, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
       surfaceAt,
     });

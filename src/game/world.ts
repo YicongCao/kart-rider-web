@@ -29,6 +29,10 @@ import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { RouteData, TrackInfo } from "../types";
 import { Route } from "./route";
 import { TrackCollision } from "./track-collision";
+import {
+  TrackMechanicsSurface,
+  type TrackMechanicData,
+} from "./track-mechanics-surface";
 import { localRaceAsset } from "./local-race-assets";
 import { prepareTrackMaterial } from "./track-materials";
 import { SkidMarks, SKID_MARK_TEXTURE_URL } from "./skid-marks";
@@ -98,6 +102,7 @@ export class RaceWorld {
 
   route: Route | null = null;
   collision: TrackCollision | null = null;
+  mechanics: TrackMechanicsSurface | null = null;
   track: TrackInfo | null = null;
   skidMarks: SkidMarks | null = null;
 
@@ -190,10 +195,20 @@ export class RaceWorld {
     };
 
     const loader = new GLTFLoader(manager);
-    const [trackGltf, skyGltf, routeResponse] = await Promise.all([
+    const mechanicsRequest = fetch(
+      `/assets/tracks/${track.id}/mechanics.json`,
+    ).then(async (response) => {
+      if (response.status === 404) return null;
+      if (!response.ok) {
+        throw new Error(`track mechanics read failed: ${response.status}`);
+      }
+      return (await response.json()) as TrackMechanicData;
+    });
+    const [trackGltf, skyGltf, routeResponse, mechanicsData] = await Promise.all([
       loader.loadAsync(`/assets/${track.scene}`),
       loader.loadAsync(`/assets/${track.sky}`),
       fetch(`/assets/${track.route}`),
+      mechanicsRequest,
     ]);
 
     if (!routeResponse.ok) {
@@ -202,6 +217,9 @@ export class RaceWorld {
     const routeData = (await routeResponse.json()) as RouteData;
     this.route = new Route(routeData, track.start);
     this.collision = new TrackCollision(trackGltf, track.id);
+    this.mechanics = mechanicsData
+      ? new TrackMechanicsSurface(trackGltf, mechanicsData)
+      : null;
 
     reported = Math.max(reported, 0.94);
     onProgress(reported, "准备起跑");
@@ -449,6 +467,7 @@ export class RaceWorld {
     }
     this.route = null;
     this.collision = null;
+    this.mechanics = null;
   }
 
   private disposeObject(root: Group) {

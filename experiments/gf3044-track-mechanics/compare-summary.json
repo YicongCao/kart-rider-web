@@ -1,0 +1,529 @@
+{
+ "schema": 1,
+ "cases": 18,
+ "mismatches": 0,
+ "statusBits": 7,
+ "rows": [
+  {
+   "name": "jump-stroke",
+   "expected": {
+    "state_byte": 14,
+    "timer_ms": 1500,
+    "multiplier": 1.5,
+    "effective_speed": 15,
+    "distance": 0.03,
+    "event": 2,
+    "status": 7,
+    "timer_expired": 0
+   },
+   "actual": {
+    "dt": 0.0020000000949949026,
+    "now_ms": 0,
+    "stroke_j": 1,
+    "stroke_b": 0,
+    "stroke_d": 0,
+    "stroke_index": 5,
+    "stroke_flag_ok": 0,
+    "rail": 0,
+    "rail_direction_ok": 0,
+    "state_byte": 14,
+    "timer_ms": 1500,
+    "multiplier": 1.5,
+    "rail_active": 0,
+    "speed": 10,
+    "effective_speed": 15,
+    "distance": 0.030000001192092896,
+    "event": 2,
+    "timer_expired": 0,
+    "status": 7
+   },
+   "mismatches": []
+  },
+  {
+   "name": "jump-index-gate-4",
+   "expected": {
+    "state_byte": 0,
+    "timer_ms": 0,
+    "multiplier": 1,
+    "effective_speed": 10,
+    "event": 0
+   },
+   "actual": {
+    "dt": 0.0020000000949949026,
+    "now_ms": 0,
+    "stroke_j": 1,
+    "stroke_b": 0,
+    "stroke_d": 0,
+    "stroke_index": 4,
+    "stroke_flag_ok": 0,
+    "rail": 0,
+    "rail_direction_ok": 0,
+    "state_byte": 0,
+    "timer_ms": 0,
+    "multiplier": 1,
+    "rail_active": 0,
+    "speed": 10,
+    "effective_speed": 10,
+    "distance": 0.020000001415610313,
+    "event": 0,
+    "timer_expired": 0,
+    "status": 7
+   },
+   "mismatches": []
+  },
+  {
+   "name": "boost-stroke",
+   "expected": {
+    "state_byte": 13,
+    "timer_ms": 1500,
+    "multiplier": 1.5,
+    "effective_speed": 15,
+    "distance": 0.03,
+    "event": 1
+   },
+   "actual": {
+    "dt": 0.0020000000949949026,
+    "now_ms": 0,
+    "stroke_j": 0,
+    "stroke_b": 1,
+    "stroke_d": 0,
+    "stroke_index": 5,
+    "stroke_flag_ok": 1,
+    "rail": 0,
+    "rail_direction_ok": 0,
+    "state_byte": 13,
+    "timer_ms": 1500,
+    "multiplier": 1.5,
+    "rail_active": 0,
+    "speed": 10,
+    "effective_speed": 15,
+    "distance": 0.030000001192092896,
+    "event": 1,
+    "timer_expired": 0,
+    "status": 7
+   },
+   "mismatches": []
+  },
+  {
+   "name": "boost-index-gate-4",
+   "expected": {
+    "state_byte": 0,
+    "timer_ms": 0,
+    "multiplier": 1,
+    "event": 0
+   },
+   "actual": {
+    "dt": 0.0020000000949949026,
+    "now_ms": 0,
+    "stroke_j": 0,
+    "stroke_b": 1,
+    "stroke_d": 0,
+    "stroke_index": 4,
+    "stroke_flag_ok": 1,
+    "rail": 0,
+    "rail_direction_ok": 0,
+    "state_byte": 0,
+    "timer_ms": 0,
+    "multiplier": 1,
+    "rail_active": 0,
+    "speed": 10,
+    "effective_speed": 10,
+    "distance": 0.020000001415610313,
+    "event": 0,
+    "timer_expired": 0,
+    "status": 7
+   },
+   "mismatches": []
+  },
+  {
+   "name": "boost-flag-gate",
+   "expected": {
+    "state_byte": 0,
+    "timer_ms": 0,
+    "multiplier": 1,
+    "event": 0
+   },
+   "actual": {
+    "dt": 0.0020000000949949026,
+    "now_ms": 0,
+    "stroke_j": 0,
+    "stroke_b": 1,
+    "stroke_d": 0,
+    "stroke_index": 5,
+    "stroke_flag_ok": 0,
+    "rail": 0,
+    "rail_direction_ok": 0,
+    "state_byte": 0,
+    "timer_ms": 0,
+    "multiplier": 1,
+    "rail_active": 0,
+    "speed": 10,
+    "effective_speed": 10,
+    "distance": 0.020000001415610313,
+    "event": 0,
+    "timer_expired": 0,
+    "status": 7
+   },
+   "mismatches": []
+  },
+  {
+   "name": "delivery-stroke",
+   "expected": {
+    "state_byte": 15,
+    "timer_ms": 3000,
+    "multiplier": 2,
+    "effective_speed": 20,
+    "distance": 0.04,
+    "event": 4
+   },
+   "actual": {
+    "dt": 0.0020000000949949026,
+    "now_ms": 0,
+    "stroke_j": 0,
+    "stroke_b": 0,
+    "stroke_d": 1,
+    "stroke_index": 0,
+    "stroke_flag_ok": 0,
+    "rail": 0,
+    "rail_direction_ok": 0,
+    "state_byte": 15,
+    "timer_ms": 3000,
+    "multiplier": 2,
+    "rail_active": 0,
+    "speed": 10,
+    "effective_speed": 20,
+    "distance": 0.04000000283122063,
+    "event": 4,
+    "timer_expired": 0,
+    "status": 7
+   },
+   "mismatches": []
+  },
+  {
+   "name": "rail-attached",
+   "expected": {
+    "state_byte": 0,
+    "timer_ms": 0,
+    "multiplier": 2,
+    "rail_active": 1,
+    "effective_speed": 20,
+    "distance": 0.04,
+    "event": 8
+   },
+   "actual": {
+    "dt": 0.0020000000949949026,
+    "now_ms": 0,
+    "stroke_j": 0,
+    "stroke_b": 0,
+    "stroke_d": 0,
+    "stroke_index": 0,
+    "stroke_flag_ok": 0,
+    "rail": 1,
+    "rail_direction_ok": 1,
+    "state_byte": 0,
+    "timer_ms": 0,
+    "multiplier": 2,
+    "rail_active": 1,
+    "speed": 10,
+    "effective_speed": 20,
+    "distance": 0.04000000283122063,
+    "event": 8,
+    "timer_expired": 0,
+    "status": 7
+   },
+   "mismatches": []
+  },
+  {
+   "name": "rail-exit",
+   "expected": {
+    "multiplier": 1,
+    "rail_active": 0,
+    "effective_speed": 10
+   },
+   "actual": {
+    "dt": 0.0020000000949949026,
+    "now_ms": 0,
+    "stroke_j": 0,
+    "stroke_b": 0,
+    "stroke_d": 0,
+    "stroke_index": 0,
+    "stroke_flag_ok": 0,
+    "rail": 0,
+    "rail_direction_ok": 0,
+    "state_byte": 0,
+    "timer_ms": 0,
+    "multiplier": 1,
+    "rail_active": 0,
+    "speed": 10,
+    "effective_speed": 10,
+    "distance": 0.020000001415610313,
+    "event": 0,
+    "timer_expired": 0,
+    "status": 7
+   },
+   "mismatches": []
+  },
+  {
+   "name": "rail-wrong-direction",
+   "expected": {
+    "multiplier": 1,
+    "rail_active": 0,
+    "event": 0
+   },
+   "actual": {
+    "dt": 0.0020000000949949026,
+    "now_ms": 0,
+    "stroke_j": 0,
+    "stroke_b": 0,
+    "stroke_d": 0,
+    "stroke_index": 0,
+    "stroke_flag_ok": 0,
+    "rail": 1,
+    "rail_direction_ok": 0,
+    "state_byte": 0,
+    "timer_ms": 0,
+    "multiplier": 1,
+    "rail_active": 0,
+    "speed": 10,
+    "effective_speed": 10,
+    "distance": 0.020000001415610313,
+    "event": 0,
+    "timer_expired": 0,
+    "status": 7
+   },
+   "mismatches": []
+  },
+  {
+   "name": "rail-overrides-jump",
+   "expected": {
+    "state_byte": 14,
+    "timer_ms": 1500,
+    "multiplier": 2,
+    "effective_speed": 20,
+    "event": 10
+   },
+   "actual": {
+    "dt": 0.0020000000949949026,
+    "now_ms": 0,
+    "stroke_j": 1,
+    "stroke_b": 0,
+    "stroke_d": 0,
+    "stroke_index": 5,
+    "stroke_flag_ok": 0,
+    "rail": 1,
+    "rail_direction_ok": 1,
+    "state_byte": 14,
+    "timer_ms": 1500,
+    "multiplier": 2,
+    "rail_active": 1,
+    "speed": 10,
+    "effective_speed": 20,
+    "distance": 0.04000000283122063,
+    "event": 10,
+    "timer_expired": 0,
+    "status": 7
+   },
+   "mismatches": []
+  },
+  {
+   "name": "same-state-no-retrigger",
+   "expected": {
+    "state_byte": 14,
+    "timer_ms": 1400,
+    "multiplier": 1.5,
+    "event": 0,
+    "effective_speed": 15,
+    "timer_expired": 0
+   },
+   "actual": {
+    "dt": 0.10000000149011612,
+    "now_ms": 0,
+    "stroke_j": 1,
+    "stroke_b": 0,
+    "stroke_d": 0,
+    "stroke_index": 5,
+    "stroke_flag_ok": 0,
+    "rail": 0,
+    "rail_direction_ok": 0,
+    "state_byte": 14,
+    "timer_ms": 1400,
+    "multiplier": 1.5,
+    "rail_active": 0,
+    "speed": 10,
+    "effective_speed": 15,
+    "distance": 1.5,
+    "event": 0,
+    "timer_expired": 0,
+    "status": 7
+   },
+   "mismatches": []
+  },
+  {
+   "name": "stroke-refreshes-before-expiry",
+   "expected": {
+    "state_byte": 15,
+    "timer_ms": 3000,
+    "multiplier": 2,
+    "event": 4,
+    "effective_speed": 20,
+    "timer_expired": 0
+   },
+   "actual": {
+    "dt": 0.0020000000949949026,
+    "now_ms": 0,
+    "stroke_j": 0,
+    "stroke_b": 0,
+    "stroke_d": 1,
+    "stroke_index": 0,
+    "stroke_flag_ok": 0,
+    "rail": 0,
+    "rail_direction_ok": 0,
+    "state_byte": 15,
+    "timer_ms": 3000,
+    "multiplier": 2,
+    "rail_active": 0,
+    "speed": 10,
+    "effective_speed": 20,
+    "distance": 0.04000000283122063,
+    "event": 4,
+    "timer_expired": 0,
+    "status": 7
+   },
+   "mismatches": []
+  },
+  {
+   "name": "rail-event-latches-on-attachment",
+   "expected": {
+    "multiplier": 2,
+    "rail_active": 1,
+    "event": 0,
+    "effective_speed": 20
+   },
+   "actual": {
+    "dt": 0.0020000000949949026,
+    "now_ms": 0,
+    "stroke_j": 0,
+    "stroke_b": 0,
+    "stroke_d": 0,
+    "stroke_index": 0,
+    "stroke_flag_ok": 0,
+    "rail": 1,
+    "rail_direction_ok": 1,
+    "state_byte": 0,
+    "timer_ms": 0,
+    "multiplier": 2,
+    "rail_active": 1,
+    "speed": 10,
+    "effective_speed": 20,
+    "distance": 0.04000000283122063,
+    "event": 0,
+    "timer_expired": 0,
+    "status": 7
+   },
+   "mismatches": []
+  },
+  {
+   "name": "timer-expiry",
+   "expected": {
+    "state_byte": 0,
+    "timer_ms": 0,
+    "multiplier": 1,
+    "timer_expired": 1,
+    "event": 16,
+    "effective_speed": 10
+   },
+   "actual": {
+    "dt": 0.25,
+    "now_ms": 0,
+    "stroke_j": 0,
+    "stroke_b": 0,
+    "stroke_d": 0,
+    "stroke_index": 0,
+    "stroke_flag_ok": 0,
+    "rail": 0,
+    "rail_direction_ok": 0,
+    "state_byte": 0,
+    "timer_ms": 0,
+    "multiplier": 1,
+    "rail_active": 0,
+    "speed": 10,
+    "effective_speed": 10,
+    "distance": 2.5,
+    "event": 16,
+    "timer_expired": 1,
+    "status": 7
+   },
+   "mismatches": []
+  },
+  {
+   "name": "village_I15-rail-fixture",
+   "expected": {
+    "count": 4,
+    "highSpeed": 3,
+    "kazamaspeed01": 1
+   },
+   "actual": {
+    "count": 4,
+    "highSpeed": 3,
+    "kazamaspeed01": 1
+   },
+   "mismatches": []
+  },
+  {
+   "name": "nemo_I03-rail-fixture",
+   "expected": {
+    "sourceSha256": "0689a35e3e9557a018f52a9e517554b7057c17021157975f7708da3b6e60dc8a",
+    "rangeCount": 2,
+    "count": 1,
+    "name": "liftup",
+    "positions": 4
+   },
+   "actual": {
+    "sourceSha256": "0689a35e3e9557a018f52a9e517554b7057c17021157975f7708da3b6e60dc8a",
+    "rangeCount": 2,
+    "count": 1,
+    "name": "liftup",
+    "positions": 4
+   },
+   "mismatches": []
+  },
+  {
+   "name": "village_R14-boost-fixture",
+   "expected": {
+    "count": 3,
+    "values": [
+     "bcharge",
+     "bcharge",
+     "bcharge"
+    ]
+   },
+   "actual": {
+    "count": 3,
+    "values": [
+     "bcharge",
+     "bcharge",
+     "bcharge"
+    ]
+   },
+   "mismatches": []
+  },
+  {
+   "name": "jump-stroke-data-status",
+   "expected": {
+    "track": "village_L03_03",
+    "strokeAttributes": null,
+    "status": "not-exported-by-web-chain",
+    "track1sSha256": "ea53eeadded9709b867295ff16d508d8b06e2a6551ecae3c819e3eb2596f2aa3",
+    "matches": 0
+   },
+   "actual": {
+    "track": "village_L03_03",
+    "strokeAttributes": null,
+    "status": "not-exported-by-web-chain",
+    "track1sSha256": "ea53eeadded9709b867295ff16d508d8b06e2a6551ecae3c819e3eb2596f2aa3",
+    "matches": 0
+   },
+   "mismatches": []
+  }
+ ]
+}

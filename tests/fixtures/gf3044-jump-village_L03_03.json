@@ -1,0 +1,20 @@
+{
+ "schema": 1,
+ "track": "village_L03_03",
+ "archive": "work/client/Data/track_village_L03_03.rho",
+ "archiveSha256": "3ee9435fc86be0622054f9b3cab26cd13c5afb2937314215031436329baffd40",
+ "track1sSha256": "ea53eeadded9709b867295ff16d508d8b06e2a6551ecae3c819e3eb2596f2aa3",
+ "trackId1sSha256": "272383b5e282b6fe0542f31130b291d1611358d4e390c7e30bf855fe06fff9a2",
+ "evidence": "notes-boost-rail.md D: village_L03_03_withoutJump @0x103ec0c is referenced by 0xb9c93b; the variant clears [obj+0xa14].",
+ "strokeAttributes": null,
+ "strokeAttributeStatus": "not-exported-by-web-chain",
+ "sourceScan": {
+  "trackObjects": 755,
+  "typedObjects": 256,
+  "strokeAttributeMatches": 0,
+  "trackIdObjects": 774,
+  "trackIdTypedObjects": 261,
+  "trackIdStrokeAttributeMatches": 0
+ },
+ "note": "The normal map is the jump-map acceptance target. Both archived track.1s files parse completely, but neither contains an authored J/B/D stroke property. The course-stage stroke object is a different resource. Do not synthesize ranges."
+}

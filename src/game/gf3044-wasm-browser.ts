@@ -8,6 +8,7 @@
 import gf3044WasmUrl from "../../experiments/gf3044-core/gf3044-core.wasm?url";
 import gf3044DrivetrainWasmUrl from "../../experiments/gf3044-drivetrain/gf3044-drivetrain.wasm?url";
 import gf3044CollisionWasmUrl from "../../experiments/gf3044-collision/gf3044-collision.wasm?url";
+import gf3044MechanicsWasmUrl from "../../experiments/gf3044-track-mechanics/gf3044-track-mechanics.wasm?url";
 import {
   setSharedGf3044Kernel,
   type Gf3044WasmModule,
@@ -20,6 +21,10 @@ import {
   setSharedGf3044Collision,
   type Gf3044CollisionModule,
 } from "./gf3044-wasm-collision";
+import {
+  setSharedGf3044TrackMechanics,
+  type Gf3044TrackMechanicsModule,
+} from "./gf3044-wasm-track-mechanics";
 
 let pending: Promise<void> | null = null;
 
@@ -116,4 +121,36 @@ export function installSharedGf3044Collision(): Promise<void> {
     });
   }
   return pendingCollision;
+}
+
+let pendingMechanics: Promise<void> | null = null;
+
+/**
+ * Idempotent install of the shared booster/rail speed-multiplier module.
+ * A failed attempt clears the cached promise so the next call can retry.
+ */
+export function installSharedGf3044TrackMechanics(): Promise<void> {
+  if (!pendingMechanics) {
+    pendingMechanics = (async () => {
+      const response = await fetch(gf3044MechanicsWasmUrl);
+      if (!response.ok) {
+        throw new Error(
+          `gf3044 track mechanics fetch failed: ${response.status} ${response.statusText}`,
+        );
+      }
+      const bytes = await response.arrayBuffer();
+      const { instance } = await WebAssembly.instantiate(bytes);
+      const module: Gf3044TrackMechanicsModule = {
+        memory: new DataView(
+          (instance.exports.memory as WebAssembly.Memory).buffer,
+        ),
+        run: instance.exports.gf3044TrackMechanicsStep as (ptr: number) => number,
+      };
+      setSharedGf3044TrackMechanics(module);
+    })();
+    pendingMechanics.catch(() => {
+      pendingMechanics = null;
+    });
+  }
+  return pendingMechanics;
 }

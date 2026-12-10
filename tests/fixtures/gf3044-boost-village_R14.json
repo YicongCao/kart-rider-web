@@ -1,0 +1,74 @@
+{
+ "schema": 1,
+ "track": "village_R14",
+ "sourceSha256": "af69e382a4b595161e74eed4562c3f635fedf5761c5665a4517bebb0524160ca",
+ "surface": "bcharge",
+ "ranges": [
+  {
+   "mesh": 105,
+   "firstIndex": 0,
+   "indexCount": 69,
+   "node": [
+    2419,
+    1245554,
+    1916
+   ],
+   "class": "ReTriList",
+   "path": [
+    "rootRelement",
+    "Scene Root",
+    "tunnel_road001@s7"
+   ],
+   "attributes": [
+    {
+     "name": "surface",
+     "value": "bcharge"
+    }
+   ]
+  },
+  {
+   "mesh": 112,
+   "firstIndex": 0,
+   "indexCount": 12,
+   "node": [
+    2457,
+    1310188,
+    644
+   ],
+   "class": "ReTriList",
+   "path": [
+    "rootRelement",
+    "Scene Root",
+    "base_road001@s6"
+   ],
+   "attributes": [
+    {
+     "name": "surface",
+     "value": "bcharge"
+    }
+   ]
+  },
+  {
+   "mesh": 112,
+   "firstIndex": 12,
+   "indexCount": 24,
+   "node": [
+    3406,
+    1580346,
+    786
+   ],
+   "class": "ReTriList",
+   "path": [
+    "rootRelement",
+    "Scene Root",
+    "Object1667993173@s0"
+   ],
+   "attributes": [
+    {
+     "name": "surface",
+     "value": "bcharge"
+    }
+   ]
+  }
+ ]
+}
