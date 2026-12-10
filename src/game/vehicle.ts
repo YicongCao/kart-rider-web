@@ -1451,6 +1451,7 @@ export class KartVehicle {
           right: axes.right,
           normal,
           forwardDir: axes.forward,
+          up: axes.up,
           velocity: linearVelocity,
           grounded,
           reverseReadySeconds: this.reverseReadySeconds,
