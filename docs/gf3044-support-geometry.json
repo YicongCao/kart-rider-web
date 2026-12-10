@@ -127,6 +127,8 @@
     "selectableGf3044ByteIdentical": 1299,
     "selectableP3563Only": 125,
     "selectableModelHashDiffers": 0,
+    "runtimeEntries": 1299,
+    "selectableFallback": 125,
     "missingModelWithReference": 84
   },
   "targets": {

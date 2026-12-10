@@ -2,16 +2,18 @@
  * Capture the four support probes through the normal room menu and F5 path.
  *
  * Uses the same `village_I02` entry helper shape as the town bridge QA line,
- * but does not modify or depend on that worktree. Vite listens on port 0 so
- * the normal dev port stays free.
+ * but does not modify or depend on that worktree. Vite uses an isolated
+ * loopback port and cache so the normal dev server stays untouched.
  */
 import { existsSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { createServer } from "vite";
 
 const here = dirname(fileURLToPath(import.meta.url));
+const vitePort = 4372;
 const executablePath = [
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -23,9 +25,19 @@ const executablePath = [
 const vite = await createServer({
   logLevel: "silent",
   optimizeDeps: { noDiscovery: true, include: [] },
-  server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
+  cacheDir: join(tmpdir(), "kart-rider-web-b05-browser-cache"),
+  server: { host: "127.0.0.1", port: vitePort, strictPort: true, hmr: false, watch: null },
 });
 await vite.listen();
+const address = vite.httpServer.address();
+if (
+  !address ||
+  typeof address === "string" ||
+  address.address !== "127.0.0.1" ||
+  address.port !== vitePort
+) {
+  throw new Error(`Vite listened on unexpected address: ${JSON.stringify(address)}`);
+}
 const url = vite.resolvedUrls.local[0];
 const browser = await chromium.launch({
   executablePath,

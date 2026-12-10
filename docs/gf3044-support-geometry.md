@@ -36,19 +36,21 @@ halfLength    = f32((max.y - min.y) * 0.5f)
 
 ## 数据路径
 
-运行查表从 `DataPack2_00000..00021.rho5` 的 `kart_/<name>/model.1s` 生成。该镜像
+审计从 `DataPack2_00000..00021.rho5` 的 `kart_/<name>/model.1s` 生成。该镜像
 包含 Web 目录全部 1,424 辆可选车。GF3044 原包实际使用
 `kart_00000.rho5` / `kart_00001.rho5`（从 `KartRider_GF_3044.zip.001+.002`
 提取），不是 `DataPack2_*`。生成器可同时读取这套参考包，逐车比较解析到的
 `model.1s` payload SHA-256：
 
-- `1,299` 辆可选车在 GF3044 原包中解析到模型，且与 `DataPack2` 镜像逐字节相同。
+- `1,299` 辆可选车在 GF3044 原包中解析到模型，且与 `DataPack2` 镜像逐字节相同；
+  这 1,299 辆进入运行查表。
 - `125` 辆可选车只在 `DataPack2` 镜像中存在，GF3044 原包没有同名车目录；CSV 标为
-  `p3563-only`，不能算 GF3044 同版证据。
+  `p3563-only`，不能算 GF3044 同版证据，**不进入运行查表，保留共享回退**。
 - GF3044 与镜像都解析到的可选车，模型哈希差异为 `0`。
 
 不使用 glTF 视觉包围盒，也不做全局拟合。`addModelFolder` 只沿导出器已有的一层
-继承规则解析。
+继承规则解析。非可选的 32 辆 `assets_only` 仍写入 CSV/JSON 盘点，但不进入正常
+菜单的可选车运行查表。
 
 ```text
 GF3044 kart_00000/00001.rho5 + DataPack2_*.rho5 mirror
@@ -60,7 +62,8 @@ GF3044 kart_00000/00001.rho5 + DataPack2_*.rho5 mirror
 
 生成器输出：
 
-- `src/game/gf3044-support-geometry.ts`：运行时查表。
+- `src/game/gf3044-support-geometry.ts`：运行时查表，只含 1,299 辆 GF3044
+  逐字节同版的可选车。
 - `docs/gf3044-support-inventory.csv`：1,545 行逐车来源、根包围盒、f32 半宽/半长、
   是否钳制、GF3044 参考模型 SHA-256 和证据分类。
 - `docs/gf3044-support-geometry.json`：规则、两套分卷 SHA-256、统计和四辆目标车
@@ -91,11 +94,13 @@ python3 scripts/gf3044/audit_support_geometry.py \
 | 半宽触发 `0.98 m` 钳制 | 282 |
 | 可选车 GF3044 原包逐字节一致 | 1,299 |
 | 可选车仅 P3563 镜像（`p3563-only`） | 125 |
+| 可选车进入运行查表 | 1,299 |
+| 可选车保留共享回退 | 125 |
 | GF3044 参考包模型哈希差异 | 0 |
 | `missing_model` 中 GF3044 有参考模型 | 84 |
 | `missing_model` 中两套包都无模型 | 5 |
 
-89 辆 `missing_model` 不在运行查表中，保留原有回退：
+125 辆 `p3563-only` 和 89 辆 `missing_model` 不在运行查表中，保留原有回退：
 `halfWidth=0.7667911648750305`、`halfLength=0.8172281980514526`。其中 84 辆在
 GF3044 原包能解析到模型，但当前 Web 资产导出没有对应可加载模型，仍不可选；
 5 辆在两套包中都没有模型。`0.8` 探点内缩、弹簧和阻尼仍是 P3563 值；本次只替换
@@ -137,7 +142,9 @@ node experiments/gf3044-support/native-oracle/compare.mjs
 `experiments/gf3044-support/browser-samples.mjs` 从正常练习房菜单选择
 `village_I02`（沿用桥面测试部的城镇运河线路入口），分别选 `cotton1` 和
 `shefferV1`，按 F5 进入比赛，油门 0.5 s 后读取车辆当步的四轮支撑探针。
-Vite 使用端口 0，不占用 5173；未修改或依赖桥面分支代码。
+Vite 使用专用回环端口 `4372`、`strictPort: true` 和独立临时 `cacheDir`，
+启动后从 `httpServer.address()` 核对实际端口；不占用 5173，也未修改或依赖桥面
+分支代码。测试脚本使用 `4371`，同样核对实际监听地址。
 
 结果在 `experiments/gf3044-support/browser-samples.json`。两车四个探针都
 `active=true`，静止起跑压缩均为 `0.5 m`，但局部采样间距按各自半宽/半长变化：
@@ -169,9 +176,10 @@ Vite 使用端口 0，不占用 5173；未修改或依赖桥面分支代码。
   代替 Unicorn 原版函数对照。
 - `+0x650/+0x654` 的四轮消费位置已由反汇编确认，但 `0.8` 内缩、弹簧强度和阻尼
   仍沿用 P3563 支撑公式，未在本任务中改为 GF3044 逐车参数。
-- **125 辆可选车只有 P3563 镜像模型。** 它们没有 GF3044 同版模型，表值是按同一
-  `rootBounds` 规则从其镜像模型解析的，不能声称是 GF3044 原版该车的支撑几何。
-  需要同版模型或 GF3044 实机 trace 才能闭合。
+- **125 辆可选车只有 P3563 镜像模型。** 它们没有 GF3044 同版模型，未写入运行
+  查表，继续使用共享回退；CSV 中按同一 `rootBounds` 规则提取的候选值只用于盘点，
+  不能声称是 GF3044 原版该车的支撑几何。需要同版模型或 GF3044 实机 trace 才能
+  闭合。
 - **89 辆 `missing_model` 继续使用共享回退。** 其中 84 辆虽有 GF3044 原包模型，
   但没有 Web 可加载资产；5 辆两套包都没有模型。它们不能从正常菜单选择，本任务
   不把参考包尺寸写入运行表。

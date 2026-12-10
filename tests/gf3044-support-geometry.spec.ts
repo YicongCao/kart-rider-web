@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium, type Browser, type Page } from "playwright";
 import { expect, test } from "playwright/test";
@@ -14,6 +15,7 @@ import type { KartMeta } from "../src/types";
 
 const ROOT = process.cwd();
 const KARTS_ROOT = path.join(ROOT, "public/assets/karts");
+const VITE_PORT = 4371;
 
 function loadKartMeta(kartId: string): KartMeta {
   return JSON.parse(
@@ -27,7 +29,7 @@ function targetDimensions(kartId: string) {
   return tuning.supportDimensions!;
 }
 
-test("GF3044 support geometry inventory covers every selectable kart and keeps missing models on fallback", () => {
+test("GF3044 support geometry inventory covers sourced selectable karts and keeps missing evidence on fallback", () => {
   const catalog = JSON.parse(
     readFileSync(path.join(KARTS_ROOT, "index.json"), "utf8"),
   ) as { karts: Array<{ id: string; status: string }> };
@@ -44,12 +46,15 @@ test("GF3044 support geometry inventory covers every selectable kart and keeps m
     parseErrors: 0,
     invalidBounds: 0,
     widthClamped: 282,
+    runtimeEntries: 1299,
+    selectableFallback: 125,
   });
   expect(selectable).toHaveLength(1424);
-  expect(selectable.every((kart) => GF3044_SUPPORT_GEOMETRY[kart.id])).toBe(true);
+  expect(selectable.filter((kart) => GF3044_SUPPORT_GEOMETRY[kart.id])).toHaveLength(1299);
+  expect(selectable.filter((kart) => !GF3044_SUPPORT_GEOMETRY[kart.id])).toHaveLength(125);
   expect(missing).toHaveLength(89);
   expect(missing.every((kart) => GF3044_SUPPORT_GEOMETRY[kart.id] === undefined)).toBe(true);
-  expect(Object.keys(GF3044_SUPPORT_GEOMETRY)).toHaveLength(1456);
+  expect(Object.keys(GF3044_SUPPORT_GEOMETRY)).toHaveLength(1299);
 
   expect(targetDimensions("cotton1")).toEqual({
     halfWidth: 0.8075599670410156,
@@ -92,6 +97,16 @@ test("P3563-only channel keeps the shared support fallback even for a sourced GF
   expect(kr.tuning.supportDimensions).toBeUndefined();
   const vehicle = new KartVehicle({ tuning: kr.tuning });
   expect(vehicle.tuning.supportDimensions).toBeUndefined();
+});
+
+test("P3563-only selectable kart keeps the shared support fallback on the GF3044 channel", () => {
+  expect(GF3044_SUPPORT_GEOMETRY.sledgeXUN).toBeUndefined();
+  const kr = resolveKartTuning("cn-s7", "sledgeXUN", loadKartMeta("sledgeXUN"));
+  expect(kr.tuning.supportDimensions).toBeUndefined();
+  expect(ORIGINAL_SUPPORT_DIMENSIONS).toEqual({
+    halfWidth: 0.7667911648750305,
+    halfLength: 0.8172281980514526,
+  });
 });
 
 test("native x86 rootBounds oracle is bit-exact for every state", () => {
@@ -242,9 +257,12 @@ test.describe("normal room kart changes expose per-kart four-wheel support sampl
     vite = await createServer({
       logLevel: "silent",
       optimizeDeps: { noDiscovery: true, include: [] },
-      server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
+      cacheDir: path.join(tmpdir(), "kart-rider-web-b05-vite-test-cache"),
+      server: { host: "127.0.0.1", port: VITE_PORT, strictPort: true, hmr: false, watch: null },
     });
     await vite.listen();
+    const address = vite.httpServer?.address();
+    expect(address).toMatchObject({ address: "127.0.0.1", port: VITE_PORT });
     url = vite.resolvedUrls!.local[0];
   });
 
