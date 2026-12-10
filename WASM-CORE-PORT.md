@@ -110,7 +110,7 @@ D3D/音频/文件 IO/时间源 → 宿主 import 或 stub，不进入核心内�
 - [ ] **PHYS-B04** `flag6B9`、`+0x614`、`+0x80c/+0x818`、`+0x640`、`rec_*` 状态映射
 - [ ] **PHYS-B05** 四轮支撑/悬架/接地与坡面投影完整化
 - [ ] **PHYS-B06** 漂移触发/linger/miniboost 状态机完整化
-- [ ] **PHYS-B07** 集气 `0xA35D60` C/WASM + oracle + 满槽时序（进行中）
+- [x] **PHYS-B07** 集气 `0xA35D60` C/WASM + oracle + 满槽时序
 - [ ] **PHYS-B08** N2O/boost/inst-accel 状态机
 - [ ] **PHYS-B09** 物理内核默认上线 gate（A/B 达标 + kill switch）
 
@@ -230,6 +230,9 @@ trace 对照，禁止只靠猜几何或手工加一块隐形地面。
 | 摄像机 | 跟车、下坡、完赛镜头在 TS 更新。 | `7c46b27d` 的可选 WASM 跑通了 2004 demo 的四类场景。另有 `d032a4fa` §4.1 的 GF3044 静态更新函数定位。等待同版车辆与相机同帧数据，核对位置、朝向和视野角。 |
 | 帧循环、比赛规则与回放 | TS 处理输入边沿、子步、计时、圈门、逆行、冲线及纪录事件。 | 主线渲染帧先截到 100 ms，车辆步进对传入时间另设 250 ms 上限并保存不足 2 ms 的余量。GF3044 的车辆帧证据显示积压上限 500 ms、末尾短步当帧消费。先比对同一输入在正常帧、长帧和暂停重开后的**实际步长序列**，再核对整车结果。[原版帧边界](docs/gf3044-driving-boundary.md) |
 
+集气 `0xA35D60` C/WASM：157/157 native oracle zero-ulp，三分支/gate/maxGauge
+覆盖；A/B 整车动力学 20010/20010 逐位相等；`?gf3044WasmGauge=1` 默认关闭（`b01d23b6`）。
+
 P3563→GF3044 状态映射已部分落地：surface/速度/转向/漂移输入、`flag6B9`、
 `+0x640`、mode-0 `rec_*` 与力/扭矩累加器已确认；`+0x614`、`+0x80c/+0x818`
 仍未定，适配层保持中性。物理 WASM 统一开关默认仍为 off。
@@ -250,7 +253,7 @@ Web 已呈现跨圈胎痕、仪表、车灯和提示音。统一内核的共享�
 | 2026-12-10 | PHYS-B02 纵向力核 | 291/2037 + 732/7100 bit-exact | `2bb67b4c` / `86726ffd` | 完成 |
 | 2026-12-10 | PHYS-B03 surface 1/2 | 分支 bit-exact vs native oracle | `3c3410b8` | 完成（待合 main） |
 | 2026-12-10 | CORE-A04 P3563 实机 | kernel `0xB53F80` 签名匹配、Frida 可 attach | `feat/gf3044-p3-telemetry` | 完成 |
-| 2026-12-10 | PHYS-B07 集气 | 规格/证据已定，WASM 实现中 | `feat/gf3044-drift-wasm-gauge` | 进行中 |
+| 2026-12-10 | PHYS-B07 集气 | 157/157 native oracle 0 ulp；三分支+gate+maxGauge 覆盖；A/B 动力学 20010/20010 逐位相等；默认 off | `b01d23b6` | 完成 |
 | 2026-12-10 | COL-C02 碰撞 | 地址/语义已定位，WASM 实现中 | `feat/gf3044-wasm-collision-mechanics` | 进行中 |
 | 2026-12-10 | CAM-D02 相机 | vftable 待 P3-A dump | `feat/gf3044-wasm-camera` | 进行中 |
 | 2026-12-10 | 主线调用入口与整圈验收盘点 | §6 记录正常发车的调用路径、P3563 角 11 和各分支的验证范围 | `420fa1fa`、`96840860`、`50183616`、`5c0b8013`、`7c46b27d` | 双力核可分别试玩，统一内核与逐图验收继续 |
