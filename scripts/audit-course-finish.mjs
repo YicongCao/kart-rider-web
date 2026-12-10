@@ -5,27 +5,284 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
 
+const DRIVER_VERSION = "3.1.0";
+const TRACE_LIMIT = 500;
+const HISTORY_LIMIT = 500;
+const RESET_EVENT_LIMIT = 200;
+const EVIDENCE_SHOT_LIMIT = 16;
+
 // Runs in the browser. Observe the exposed race state and steer through the
 // normal keyboard handlers. Leave the vehicle, course, timer and lap logic alone.
-async function drive({ cruise, deadline, stallSeconds }) {
+async function drive({
+  cruise, deadline, stallSeconds, hints = [], driverVersion,
+  resetLoopCount = 5, resetLoopWindow = 45,
+}) {
+  const TRACE_LIMIT = 500;
+  const HISTORY_LIMIT = 500;
+  const RESET_EVENT_LIMIT = 200;
+  const EVIDENCE_SHOT_LIMIT = 16;
+  const ANOMALY_SAMPLE_LIMIT = 240;
+  const PRE_HISTORY_SAMPLES = 24;
+  const POST_HISTORY_SAMPLES = 40;
   const { game, world } = window.__kartDebug;
   const route = world.route;
+  const collision = world.collision;
   const pressed = new Set();
   const trace = [];
+  const history = [];
   const laps = [];
   const resets = [];
+  const resetClusters = [];
+  const anomalies = [];
+  const layerCandidates = [];
+  const candidatePasses = [];
+  const recoveries = [];
+  const teleports = [];
+  const resetSources = {};
   const started = performance.now();
   let sample;
-  let lastProgress;
-  let distance = 0;
-  let furthest = 0;
-  let lastAdvance = started;
-  let lastTrace = -Infinity;
+  let lastSample;
+  let lastState;
+  let lastPoint;
+  let nearestTrace = -Infinity;
   let airborneSince;
   let maxAirborne = 0;
   let maxSpeed = 0;
   let frame;
   let timeout;
+  let frameNumber = 0;
+  let settled = false;
+  let lastResetGameTime = null;
+  let lastResetWall = -Infinity;
+  let lastLap = game.currentLap;
+  let bestLapS = null;
+  let furthest = 0;
+  let lastAdvance = started;
+  let openAnomaly = null;
+  let anomalySeq = 0;
+  let openCandidate = null;
+  let clusterSeq = 0;
+  let evidenceShots = 0;
+  let stuckAnchor = { x: game.vehicle.state.x, z: game.vehicle.state.z };
+  let stuckAnchorTime = started;
+  let reverse = null;
+  let reverseAttempts = 0;
+  let lastRecoveryAt = -Infinity;
+  let recentClosedAnomaly = null;
+  let recentClosedUntil = -Infinity;
+  let loopReported = false;
+  let requestFinish = null;
+
+  const hintSpans = Array.isArray(hints) ? hints.filter(span =>
+    Number.isFinite(span?.start) && Number.isFinite(span?.end)) : [];
+
+  function round(value, digits = 3) {
+    return Number.isFinite(value) ? Number(value.toFixed(digits)) : null;
+  }
+
+  function wrapDelta(delta) {
+    return delta - Math.round(delta / route.length) * route.length;
+  }
+
+  function xzDistance(a, b) {
+    return Math.hypot(a.x - b.x, a.z - b.z);
+  }
+
+  function inSpan(s, span) {
+    if (span.start <= span.end) return s >= span.start && s <= span.end;
+    return s >= span.start || s <= span.end;
+  }
+
+  function hintAt(s) {
+    return hintSpans.find(span => inSpan(s, span)) ?? null;
+  }
+
+  function nearWarp(index) {
+    if (route.warpIndex < 0 || !Number.isFinite(index)) return false;
+    const count = route.points.length;
+    const raw = Math.abs(index - route.warpIndex);
+    return Math.min(raw, count - raw) <= 2;
+  }
+
+  function supportMetrics(state, routeSample) {
+    const suspension = state.suspension;
+    let groundY = null;
+    let deckY = null;
+    try {
+      groundY = collision?.groundHeight
+        ? collision.groundHeight(state.x, state.y, state.z)
+        : null;
+    } catch {
+      // A malformed collision cell must not abort the audit.
+    }
+    try {
+      const probeY = Math.max(state.y, routeSample?.y ?? state.y) + 1.6;
+      deckY = collision?.groundHeight
+        ? collision.groundHeight(state.x, probeY, state.z)
+        : null;
+    } catch {
+      // The deck probe is optional evidence, not a driving input.
+    }
+    return {
+      groundY,
+      deckY,
+      supportY: suspension?.surfaceHeight ?? null,
+      contacts: suspension ? (suspension.frontContact + suspension.rearContact) / 2 : 1,
+      grounded: suspension?.grounded !== false,
+    };
+  }
+
+  function samplePoint(state, routeSample, keys) {
+    const metrics = supportMetrics(state, routeSample);
+    const speed = Math.hypot(state.speed ?? 0, state.lateralSpeed ?? 0);
+    const headingDot = routeSample
+      ? Math.sin(state.yaw) * routeSample.forward[0] +
+        Math.cos(state.yaw) * routeSample.forward[2]
+      : null;
+    const hint = hintAt(routeSample?.s ?? 0);
+    return {
+      frame: frameNumber,
+      time: round(state.time),
+      s: round(routeSample?.s ?? 0, 2),
+      x: round(state.x, 2),
+      y: round(state.y, 3),
+      z: round(state.z, 2),
+      speed: round(speed, 2),
+      grounded: metrics.grounded,
+      yaw: round(state.yaw, 4),
+      headingDot: round(headingDot, 3),
+      routeY: round(routeSample?.y ?? 0, 3),
+      routeHalfWidth: round(routeSample?.roadWidth ?? route.halfWidth, 2),
+      lateral: round(routeSample?.lateral ?? 0, 2),
+      onRoad: routeSample?.onRoad ?? null,
+      supportY: round(metrics.supportY, 3),
+      groundY: round(metrics.groundY, 3),
+      deckY: round(metrics.deckY, 3),
+      contacts: round(metrics.contacts, 3),
+      verticalSpeed: round(state.suspension?.verticalSpeed, 3),
+      wheelTravel: Array.isArray(state.suspension?.travel)
+        ? state.suspension.travel.map(value => round(value, 3))
+        : null,
+      targetSpeed: keys?.targetSpeed ?? null,
+      headingError: keys?.error ?? null,
+      collisions: state.collisionCount,
+      resetCount: resets.length,
+      candidate: hint?.pair ?? null,
+      hint: hint ? {
+        start: round(hint.start, 2),
+        end: round(hint.end, 2),
+        pair: hint.pair ?? null,
+        maxGap: round(hint.maxGap, 3),
+      } : null,
+    };
+  }
+
+  function deltas(point, routeSample) {
+    const routeY = routeSample?.y ?? null;
+    return {
+      supportDelta: point.supportY === null ? null : round(point.supportY - point.y),
+      groundDelta: point.groundY === null ? null : round(point.groundY - point.y),
+      deckDelta: point.deckY === null ? null : round(point.deckY - point.y),
+      routeDelta: routeY === null ? null : round(routeY - point.y),
+      deckRouteDelta: point.deckY === null || routeY === null
+        ? null : round(point.deckY - routeY),
+    };
+  }
+
+  function classifySurface(point, routeSample, hint) {
+    const gap = deltas(point, routeSample);
+    const contacts = point.contacts ?? 1;
+    const grounded = point.grounded !== false;
+    const supportNear = gap.supportDelta !== null && Math.abs(gap.supportDelta) <= 0.4;
+    const groundNear = gap.groundDelta !== null && Math.abs(gap.groundDelta) <= 0.45;
+    const supported = supportNear || (gap.supportDelta === null && groundNear);
+    const corridor = routeSample
+      ? Math.abs(routeSample.lateral) <= routeSample.roadWidth + 1.0
+      : false;
+    const along = point.headingDot !== null && Math.abs(point.headingDot) >= 0.3;
+    const missingSupport = gap.supportDelta === null && gap.groundDelta === null;
+    const supportGap = grounded && contacts > 0.2 && !supported && (
+      (gap.supportDelta !== null && Math.abs(gap.supportDelta) > 0.55) ||
+      (gap.groundDelta !== null && Math.abs(gap.groundDelta) > 0.8) ||
+      (missingSupport && gap.routeDelta !== null && gap.routeDelta > 0.8)
+    );
+    const deckNearRoute = gap.deckRouteDelta !== null && Math.abs(gap.deckRouteDelta) <= 0.45;
+    const hintThreshold = hint
+      ? Math.max(0.42, Math.min(0.8, hint.maxGap - 0.25))
+      : 1.2;
+    const overheadGap = grounded && contacts > 0.2 && supported && corridor && along &&
+      gap.routeDelta !== null && Math.abs(gap.routeDelta) <= 0.45 &&
+      gap.deckDelta !== null && gap.deckDelta >= (hint ? hintThreshold : 1.5) &&
+      gap.deckRouteDelta !== null && gap.deckRouteDelta >= 0.5;
+    const routeGap = grounded && contacts > 0.2 && supported && corridor && along &&
+      gap.routeDelta !== null && gap.routeDelta >= hintThreshold &&
+      gap.deckDelta !== null && gap.deckDelta >= 0.5 && deckNearRoute;
+    const bridgeLike = Boolean(hint?.pair?.some(name =>
+      /bridge|tunnel|overpass|underpass/i.test(String(name))));
+    const legalLayerName = Boolean(hint?.pair?.some(name =>
+      /bridge|tunnel|overpass|underpass|fence|guard|rail|wall|barrier|roof|ceiling|canopy|house_inner/i
+        .test(String(name))));
+    const maxGap = Math.max(
+      Math.abs(gap.supportDelta ?? 0),
+      Math.abs(gap.groundDelta ?? 0),
+      Math.abs(gap.routeDelta ?? 0),
+      Math.abs(gap.deckDelta ?? 0),
+    );
+    if (overheadGap) {
+      return {
+        kind: legalLayerName ? "layer-ambiguous" : "overhead-deck-gap",
+        case: "overhead-deck",
+        gap: round(maxGap),
+        hintThreshold: round(hintThreshold),
+        hintMatch: hint
+          ? Math.abs(Math.abs(gap.deckDelta) - hint.maxGap) <= 0.35
+          : false,
+        supportNear,
+        groundNear,
+        deckNearRoute,
+        ...gap,
+      };
+    }
+    if (routeGap) {
+      return {
+        kind: bridgeLike ? "layer-ambiguous" : "route-layer-gap",
+        case: "route-deck",
+        gap: round(maxGap),
+        hintThreshold: round(hintThreshold),
+        hintMatch: hint
+          ? round(Math.abs(Math.abs(gap.routeDelta) - hint.maxGap), 3) <= 0.35
+          : false,
+        supportNear,
+        groundNear,
+        deckNearRoute,
+        ...gap,
+      };
+    }
+    if (supportGap) {
+      return {
+        kind: "support-gap",
+        case: "wheel-support",
+        gap: round(maxGap),
+        hintThreshold: round(hintThreshold),
+        hintMatch: false,
+        supportNear,
+        groundNear,
+        deckNearRoute,
+        ...gap,
+      };
+    }
+    return null;
+  }
+
+  function evidence(payload) {
+    if (typeof window.__courseEvidence !== "function" || evidenceShots >= EVIDENCE_SHOT_LIMIT) return;
+    evidenceShots++;
+    try {
+      void window.__courseEvidence(payload);
+    } catch {
+      // Evidence capture is best effort and must never change driving.
+    }
+  }
 
   function input(code, down) {
     if (down === pressed.has(code)) return;
@@ -36,17 +293,299 @@ async function drive({ cruise, deadline, stallSeconds }) {
     }));
   }
 
-  const resetOverlay = document.querySelector("[data-reset-flash]");
-  const observer = new MutationObserver(changes => {
-    for (const change of changes) {
-      if (change.oldValue === null) continue;
-      const state = game.vehicle.state;
-      resets.push({ time: state.time, s: sample?.s, x: state.x, y: state.y, z: state.z });
+  function recordReset(source, automatic = null, eligible = true) {
+    const state = game.vehicle.state;
+    const now = performance.now();
+    // The DOM flash, the wrapped reset method and the teleport probe can all
+    // describe the same reset. Keep one event per game timestamp.
+    if (lastResetGameTime !== null && Math.abs(state.time - lastResetGameTime) < 1e-3) return;
+    if (now - lastResetWall < 250) return;
+    let toSample;
+    try {
+      toSample = route.query(state.x, state.z, game.routeHint, state.y);
+    } catch {
+      toSample = { s: 0, lateral: 0, y: state.y };
     }
-  });
-  if (resetOverlay) observer.observe(resetOverlay, {
-    attributes: true, attributeFilter: ["hidden"], attributeOldValue: true,
-  });
+    const event = {
+      source,
+      automatic,
+      frame: frameNumber,
+      time: round(state.time),
+      from: lastState ? {
+        x: round(lastState.x, 2),
+        y: round(lastState.y, 3),
+        z: round(lastState.z, 2),
+        s: round(lastSample?.s ?? 0, 2),
+        lap: lastLap,
+      } : null,
+      to: {
+        x: round(state.x, 2),
+        y: round(state.y, 3),
+        z: round(state.z, 2),
+        s: round(toSample.s, 2),
+        lateral: round(toSample.lateral, 2),
+      },
+      lap: game.currentLap,
+      lapsCompleted: laps.length,
+      lapArmed: game.lapArmed,
+      progress: round(state.lapProgress ?? 0, 4),
+      bestLapS: round(bestLapS ?? 0, 2),
+      cluster: null,
+    };
+    lastResetGameTime = state.time;
+    lastResetWall = now;
+    resetSources[source] = (resetSources[source] ?? 0) + 1;
+    resets.push(event);
+    if (resets.length > RESET_EVENT_LIMIT) resets.shift();
+    if (eligible) updateClusters(event);
+  }
+
+  function updateClusters(event) {
+    if (event.lap !== game.currentLap) return;
+    let cluster = resetClusters.find(item =>
+      item.lapAtFirst === event.lap &&
+      xzDistance(item.to, event.to) <= 7 &&
+      Math.abs(wrapDelta(event.to.s - item.to.s)) <= 18);
+    if (!cluster) {
+      cluster = {
+        id: ++clusterSeq,
+        count: 0,
+        firstTime: event.time,
+        lastTime: event.time,
+        lapAtFirst: event.lap,
+        lapsAtFirst: event.lapsCompleted,
+        progressAtFirst: event.bestLapS,
+        to: { ...event.to },
+        fromLatest: event.from,
+        events: [],
+      };
+      resetClusters.push(cluster);
+      if (resetClusters.length > 24) resetClusters.shift();
+    }
+    cluster.count++;
+    cluster.lastTime = event.time;
+    cluster.fromLatest = event.from;
+    cluster.progressNow = event.bestLapS;
+    cluster.events.push(event);
+    if (cluster.events.length > 12) cluster.events.shift();
+    event.cluster = cluster.id;
+    const candidate = hintAt(event.to.s);
+    if (candidate) cluster.candidate = candidate.pair ?? null;
+    if (!loopReported && cluster.count >= resetLoopCount &&
+        event.lap === cluster.lapAtFirst &&
+        cluster.lapsAtFirst === event.lapsCompleted &&
+        event.time - cluster.firstTime <= resetLoopWindow) {
+      loopReported = true;
+      const loop = {
+        id: cluster.id,
+        count: cluster.count,
+        firstTime: cluster.firstTime,
+        lastTime: cluster.lastTime,
+        lapAtFirst: cluster.lapAtFirst,
+        lapsAtFirst: cluster.lapsAtFirst,
+        progressAtFirst: cluster.progressAtFirst,
+        progressNow: cluster.progressNow,
+        to: cluster.to,
+        candidate: cluster.candidate ?? null,
+        windowSeconds: resetLoopWindow,
+        threshold: resetLoopCount,
+        source: event.source,
+      };
+      evidence({
+        kind: "reset-loop", phase: "detected", time: event.time,
+        s: event.to.s, frame: event.frame, x: event.to.x, z: event.to.z,
+        cluster: loop,
+      });
+      requestFinish?.("reset-loop", { resetLoop: loop });
+    }
+  }
+
+  function observeCandidate(point, routeSample) {
+    const hint = hintAt(point.s);
+    if (!hint) {
+      if (openCandidate) closeCandidate(point);
+      return;
+    }
+    if (!openCandidate || openCandidate.hint !== hint) {
+      if (openCandidate) closeCandidate(point);
+      openCandidate = {
+        id: candidatePasses.length + 1,
+        hint,
+        startTime: point.time,
+        startFrame: point.frame,
+        startS: point.s,
+        maxGap: 0,
+        maxRouteGap: 0,
+        samples: [],
+      };
+    }
+    const gap = deltas(point, routeSample);
+    openCandidate.maxGap = Math.max(openCandidate.maxGap,
+      Math.abs(gap.supportDelta ?? 0), Math.abs(gap.groundDelta ?? 0));
+    openCandidate.maxRouteGap = Math.max(openCandidate.maxRouteGap,
+      Math.abs(gap.routeDelta ?? 0));
+    openCandidate.samples.push({ ...point, ...gap });
+    if (openCandidate.samples.length > 120) openCandidate.samples.shift();
+  }
+
+  function closeCandidate(point) {
+    if (!openCandidate) return;
+    const candidate = {
+      ...openCandidate,
+      endTime: point?.time ?? openCandidate.startTime,
+      endFrame: point?.frame ?? openCandidate.startFrame,
+      endS: point?.s ?? openCandidate.startS,
+    };
+    candidate.span = round(Math.abs(wrapDelta(candidate.endS - candidate.startS)), 2);
+    candidate.duration = round(candidate.endTime - candidate.startTime, 3);
+    candidate.hintMaxGap = round(candidate.hint.maxGap, 3);
+    candidate.matchesHintGap =
+      Math.abs(candidate.maxRouteGap - candidate.hint.maxGap) <= 0.35;
+    candidate.exceedsHint =
+      candidate.maxRouteGap > candidate.hint.maxGap + 0.35;
+    candidatePasses.push(candidate);
+    if (candidatePasses.length > 200) candidatePasses.shift();
+    openCandidate = null;
+  }
+
+  function observeSurface(point, routeSample) {
+    const hint = hintAt(point.s);
+    const test = classifySurface(point, routeSample, hint);
+    if (!test) {
+      if (openAnomaly && point.time - openAnomaly.lastSuspectTime > 0.35) {
+        closeAnomaly(point);
+      }
+      return;
+    }
+    if (openAnomaly && openAnomaly.kind !== test.kind) closeAnomaly(point);
+    if (!openAnomaly) {
+      openAnomaly = {
+        id: ++anomalySeq,
+        kind: test.kind,
+        case: test.case,
+        hint: hint ? {
+          start: round(hint.start, 2),
+          end: round(hint.end, 2),
+          pair: hint.pair ?? null,
+          maxGap: round(hint.maxGap, 3),
+        } : null,
+        startTime: point.time,
+        startFrame: point.frame,
+        startS: point.s,
+        lastTime: point.time,
+        lastFrame: point.frame,
+        lastS: point.s,
+        lastSuspectTime: point.time,
+        maxGap: 0,
+        maxRouteGap: 0,
+        maxDeckGap: 0,
+        confirmed: false,
+        midShots: 0,
+        samples: [],
+        preHistory: history.slice(-PRE_HISTORY_SAMPLES),
+      };
+    } else if (hint && !openAnomaly.hint) {
+      openAnomaly.hint = {
+        start: round(hint.start, 2),
+        end: round(hint.end, 2),
+        pair: hint.pair ?? null,
+        maxGap: round(hint.maxGap, 3),
+      };
+      if (test.kind === "layer-ambiguous" && openAnomaly.kind !== "layer-ambiguous") {
+        openAnomaly.kind = "layer-ambiguous";
+        openAnomaly.case = "layer-ambiguous";
+      }
+    }
+    openAnomaly.lastTime = point.time;
+    openAnomaly.lastFrame = point.frame;
+    openAnomaly.lastS = point.s;
+    openAnomaly.lastSuspectTime = point.time;
+    openAnomaly.maxGap = Math.max(openAnomaly.maxGap, test.gap);
+    openAnomaly.maxRouteGap = Math.max(
+      openAnomaly.maxRouteGap, Math.abs(test.routeDelta ?? 0));
+    openAnomaly.maxDeckGap = Math.max(
+      openAnomaly.maxDeckGap, Math.abs(test.deckDelta ?? 0));
+    openAnomaly.samples.push({ ...point, ...test });
+    if (openAnomaly.samples.length > ANOMALY_SAMPLE_LIMIT) openAnomaly.samples.shift();
+    const span = Math.abs(wrapDelta(point.s - openAnomaly.startS));
+    if (!openAnomaly.confirmed && span >= 3.5 && point.time - openAnomaly.startTime >= 0.55) {
+      openAnomaly.confirmed = true;
+      evidence({
+        kind: openAnomaly.kind, phase: "confirmed", ...point, ...test,
+        anomalyId: openAnomaly.id, span: round(span, 2),
+        startFrame: openAnomaly.startFrame,
+        startTime: openAnomaly.startTime,
+        startS: openAnomaly.startS,
+        preHistorySamples: openAnomaly.preHistory.length,
+      });
+    }
+    const midThresholds = [0.75, 4.0];
+    if (openAnomaly.confirmed && openAnomaly.midShots < midThresholds.length &&
+        point.time - openAnomaly.startTime >= midThresholds[openAnomaly.midShots]) {
+      openAnomaly.midShots++;
+      evidence({
+        kind: openAnomaly.kind, phase: "mid" + openAnomaly.midShots,
+        ...point, ...test, anomalyId: openAnomaly.id, span: round(span, 2),
+        startFrame: openAnomaly.startFrame,
+        startTime: openAnomaly.startTime,
+        startS: openAnomaly.startS,
+      });
+    }
+  }
+
+  function closeAnomaly(point) {
+    if (!openAnomaly) return;
+    const anomaly = openAnomaly;
+    openAnomaly = null;
+    anomaly.endTime = point?.time ?? anomaly.lastTime;
+    anomaly.endFrame = point?.frame ?? anomaly.lastFrame;
+    anomaly.endS = point?.s ?? anomaly.lastS;
+    anomaly.span = round(Math.abs(wrapDelta(anomaly.endS - anomaly.startS)), 2);
+    anomaly.duration = round(anomaly.endTime - anomaly.startTime, 3);
+    anomaly.hintMaxGap = anomaly.hint?.maxGap ?? null;
+    const comparableGap = anomaly.case === "overhead-deck"
+      ? anomaly.maxDeckGap
+      : anomaly.maxRouteGap;
+    anomaly.matchesHint = anomaly.hintMaxGap !== null &&
+      Math.abs(comparableGap - anomaly.hintMaxGap) <= 0.35;
+    anomaly.likelyLegalLayer = anomaly.kind === "layer-ambiguous";
+    anomaly.postHistory = [];
+    if (!anomaly.confirmed) {
+      anomaly.discarded = true;
+      return;
+    }
+    if (anomaly.kind === "layer-ambiguous") layerCandidates.push(anomaly);
+    else anomalies.push(anomaly);
+    recentClosedAnomaly = anomaly;
+    recentClosedUntil = anomaly.endTime + 4;
+    evidence({
+      kind: anomaly.kind, phase: "end", time: anomaly.endTime,
+      frame: anomaly.endFrame, s: anomaly.endS, x: point?.x, z: point?.z,
+      anomalyId: anomaly.id, span: anomaly.span,
+      startFrame: anomaly.startFrame, startTime: anomaly.startTime,
+      startS: anomaly.startS,
+      maxGap: round(anomaly.maxGap), matchesHint: anomaly.matchesHint,
+    });
+  }
+
+  function recordHistory(point, keys) {
+    history.push(point);
+    if (history.length > HISTORY_LIMIT) history.shift();
+    trace.push({
+      ...point,
+      targetSpeed: keys?.targetSpeed ?? null,
+      headingError: keys?.error ?? null,
+    });
+    if (trace.length > TRACE_LIMIT) trace.shift();
+    if (recentClosedAnomaly && point.time <= recentClosedUntil) {
+      recentClosedAnomaly.postHistory.push(point);
+      if (recentClosedAnomaly.postHistory.length > POST_HISTORY_SAMPLES) {
+        recentClosedAnomaly.postHistory.shift();
+      }
+    } else if (recentClosedAnomaly && point.time > recentClosedUntil) {
+      recentClosedAnomaly = null;
+    }
+  }
 
   function controls(state, speed) {
     const lookahead = Math.min(22, 7 + speed * 0.55, route.halfWidth * 1.4 + 5);
@@ -87,20 +626,79 @@ async function drive({ cruise, deadline, stallSeconds }) {
     };
   }
 
+  const resetOverlay = document.querySelector("[data-reset-flash]");
+  const observer = resetOverlay ? new MutationObserver(changes => {
+    for (const change of changes) {
+      if (change.attributeName === "hidden" &&
+          change.oldValue !== null && resetOverlay.hidden === false) {
+        recordReset("flash", null, true);
+      }
+    }
+  }) : null;
+  observer?.observe(resetOverlay, {
+    attributes: true, attributeFilter: ["hidden"], attributeOldValue: true,
+  });
+
+  const originalReset = game.resetVehicle;
+  const hadOwnReset = Object.prototype.hasOwnProperty.call(game, "resetVehicle");
+  const resetWrapped = typeof originalReset === "function";
+  if (resetWrapped) {
+    game.resetVehicle = function (automatic) {
+      const result = originalReset.call(this, automatic);
+      recordReset(automatic ? "auto-reset" : "manual-reset", Boolean(automatic), true);
+      return result;
+    };
+  }
+
   try {
     return await new Promise((done, reject) => {
-      function finish(reason) {
-        const snapshot = window.kartGame.snapshot();
+      function finish(reason, extra = {}) {
+        if (settled) return;
+        settled = true;
+        closeAnomaly(lastPoint);
+        closeCandidate(lastPoint);
+        let snapshot;
+        try {
+          snapshot = window.kartGame.snapshot();
+        } catch {
+          snapshot = {};
+        }
+        const state = game.vehicle.state;
         done({
-          reason, phase: snapshot.phase, track: snapshot.track, kart: snapshot.kart,
-          channel: snapshot.speedChannel, laps, expectedLaps: snapshot.totalLaps,
-          time: snapshot.time, collisions: game.vehicle.state.collisionCount,
-          resets, maxAirborne, maxSpeed, furthest, routeMetres: route.length, trace,
+          reason,
+          phase: snapshot.phase ?? game.phase,
+          track: snapshot.track ?? null,
+          kart: snapshot.kart ?? null,
+          channel: snapshot.speedChannel ?? null,
+          laps,
+          expectedLaps: snapshot.totalLaps ?? null,
+          time: snapshot.time ?? state.time,
+          collisions: state.collisionCount ?? null,
+          maxAirborne: round(maxAirborne, 3),
+          maxSpeed: round(maxSpeed, 2),
+          furthest: round(furthest, 2),
+          routeMetres: round(route.length, 2),
+          resets,
+          resetClusters,
+          anomalies,
+          layerCandidates,
+          candidatePasses,
+          recoveries,
+          teleports,
+          resetSources,
+          trace,
+          frameNumber,
+          driverVersion: driverVersion ?? null,
+          finishExtra: extra,
         });
       }
+      requestFinish = finish;
       timeout = setTimeout(() => finish("timeout"), deadline * 1000);
+
       function tick(now) {
         try {
+          if (settled) return;
+          frameNumber++;
           const state = game.vehicle.state;
           const { x, y, z, speed: forward, lateralSpeed, yaw, time } = state;
           if (![x, y, z, forward, lateralSpeed, yaw, time].every(Number.isFinite)) {
@@ -110,41 +708,153 @@ async function drive({ cruise, deadline, stallSeconds }) {
           const speed = Math.hypot(forward, lateralSpeed);
           maxSpeed = Math.max(maxSpeed, speed);
           sample = route.query(x, z, game.routeHint, y);
-          if (lastProgress !== undefined) {
-            const delta = sample.s - lastProgress;
-            const length = route.length;
-            const signed = delta - Math.round(delta / length) * length;
-            // Ignore large projection jumps at overlapping layers or transfers.
-            if (Math.abs(signed) < 35) distance += signed;
-          }
-          lastProgress = sample.s;
-          if (distance > furthest + 1.5) {
-            furthest = distance;
+
+          if (game.currentLap !== lastLap) {
+            lastLap = game.currentLap;
+            bestLapS = sample.s;
             lastAdvance = now;
+            reverseAttempts = 0;
           }
-          if (game.currentLap > laps.length) laps.push({ lap: game.currentLap, time });
+          if (game.currentLap > laps.length) {
+            laps.push({ lap: game.currentLap, time });
+          }
+          if (bestLapS === null) bestLapS = sample.s;
+          if (sample.s > bestLapS + 0.6) {
+            bestLapS = sample.s;
+            lastAdvance = now;
+            reverseAttempts = 0;
+          }
+          furthest = Math.max(furthest, bestLapS);
+
+          if (lastState && lastSample) {
+            const jump = xzDistance(state, lastState);
+            if (jump > 6 && !nearWarp(sample.index) && !nearWarp(lastSample.index) &&
+                now - lastResetWall > 900 && resetOverlay?.hidden === false) {
+              teleports.push({
+                frame: frameNumber,
+                time: round(time),
+                from: { x: round(lastState.x, 2), z: round(lastState.z, 2) },
+                to: { x: round(x, 2), z: round(z, 2) },
+                distance: round(jump, 2),
+                source: "flash-visible",
+              });
+              if (teleports.length > 120) teleports.shift();
+              recordReset("flash", null, true);
+            } else if (jump > 12 && !nearWarp(sample.index) &&
+                       !nearWarp(lastSample.index) && now - lastResetWall > 900) {
+              teleports.push({
+                frame: frameNumber,
+                time: round(time),
+                from: { x: round(lastState.x, 2), z: round(lastState.z, 2) },
+                to: { x: round(x, 2), z: round(z, 2) },
+                distance: round(jump, 2),
+                source: "large-jump-diagnostic",
+              });
+              if (teleports.length > 120) teleports.shift();
+            }
+          }
 
           const grounded = state.suspension?.grounded !== false;
           if (grounded) airborneSince = undefined;
           else airborneSince ??= time;
-          if (airborneSince !== undefined) maxAirborne = Math.max(maxAirborne, time - airborneSince);
-          const driving = game.phase === "racing";
-          const keys = driving ? controls(state, speed) : null;
-          if (now - lastTrace >= 200 || !driving) {
-            lastTrace = now;
-            trace.push({
-              time, s: sample.s, x, y, z, speed, grounded, yaw, routeY: sample.y,
-              verticalSpeed: state.suspension?.verticalSpeed,
-              lateral: sample.lateral, targetSpeed: keys?.targetSpeed,
-              headingError: keys?.error, collisions: state.collisionCount,
-              resetCount: resets.length,
-            });
-            if (trace.length > 90) trace.shift();
+          if (airborneSince !== undefined) {
+            maxAirborne = Math.max(maxAirborne, time - airborneSince);
           }
-          if (!driving) finish(game.phase === "finished" ? "finish" : "unexpected-phase");
-          else if (now - lastAdvance > stallSeconds * 1000) finish("no-progress");
-          else {
-            for (const code of ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]) input(code, keys[code]);
+
+          const driving = game.phase === "racing";
+          let keys = driving ? controls(state, speed) : null;
+          const point = samplePoint(state, sample, keys);
+          lastPoint = point;
+          if (driving) {
+            observeCandidate(point, sample);
+            observeSurface(point, sample);
+          }
+
+          if (driving && xzDistance(state, stuckAnchor) > 0.5) {
+            stuckAnchor = { x, z };
+            stuckAnchorTime = now;
+          }
+
+          if (driving && !reverse && speed < 1.4 && grounded &&
+              keys?.ArrowUp && now - Math.max(stuckAnchorTime, lastAdvance) > 2400 &&
+              now - lastRecoveryAt > 1600 && reverseAttempts < 3) {
+            reverseAttempts++;
+            const away = sample.lateral >= 0 ? "left" : "right";
+            reverse = {
+              attempt: reverseAttempts,
+              startedAt: now,
+              until: now + 900,
+              startFrame: frameNumber,
+              startTime: point.time,
+              startS: point.s,
+              startPos: { x, z },
+              steer: reverseAttempts % 2 === 1
+                ? away
+                : away === "left" ? "right" : "left",
+              moved: false,
+            };
+            stuckAnchorTime = now;
+            if (reverseAttempts === 1) {
+              evidence({
+                kind: "recovery", phase: "start", ...point,
+                attempt: reverse.attempt, steer: reverse.steer,
+              });
+            }
+          }
+          if (reverse) {
+            if (xzDistance(state, reverse.startPos) > 0.8 || speed > 2.2) {
+              reverse.moved = true;
+            }
+            if (now >= reverse.until ||
+                (reverse.moved && now - reverse.startedAt >= 700)) {
+              const end = {
+                attempt: reverse.attempt,
+                steer: reverse.steer,
+                startFrame: reverse.startFrame,
+                startTime: reverse.startTime,
+                startS: reverse.startS,
+                endFrame: frameNumber,
+                endTime: point.time,
+                endS: point.s,
+                moved: reverse.moved,
+                duration: round((now - reverse.startedAt) / 1000, 3),
+              };
+              recoveries.push(end);
+              if (reverse.attempt === 1) {
+                evidence({ kind: "recovery", phase: "end", ...point, ...end });
+              }
+              reverse = null;
+              lastRecoveryAt = now;
+              stuckAnchorTime = now;
+            }
+          }
+          if (reverse) {
+            keys = {
+              ArrowUp: false,
+              ArrowDown: true,
+              ArrowLeft: reverse.steer === "left",
+              ArrowRight: reverse.steer === "right",
+              targetSpeed: 0,
+              error: null,
+            };
+          }
+
+          if (now - nearestTrace >= 200) {
+            nearestTrace = now;
+            recordHistory(point, keys);
+          }
+
+          if (!driving) {
+            finish(game.phase === "finished" ? "finish" : "unexpected-phase");
+          } else if (now - lastAdvance > stallSeconds * 1000 &&
+                     now - lastResetWall > 12_000 && !reverse) {
+            finish("no-progress");
+          } else {
+            for (const code of ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]) {
+              input(code, keys?.[code] === true);
+            }
+            lastState = state;
+            lastSample = sample;
             frame = requestAnimationFrame(tick);
           }
         } catch (error) {
@@ -156,9 +866,25 @@ async function drive({ cruise, deadline, stallSeconds }) {
   } finally {
     clearTimeout(timeout);
     cancelAnimationFrame(frame);
-    observer.disconnect();
+    observer?.disconnect();
+    if (resetWrapped) {
+      if (hadOwnReset) game.resetVehicle = originalReset;
+      else delete game.resetVehicle;
+    }
     for (const key of [...pressed]) input(key, false);
   }
+}
+
+function summarizeEvidence(report) {
+  const resets = (report?.resets ?? []).filter(event => event.source !== "teleport");
+  return {
+    resetCount: resets.length,
+    resetLoop: report?.finishExtra?.resetLoop ?? null,
+    anomalyCount: report?.anomalies?.length ?? 0,
+    layerCandidateCount: report?.layerCandidates?.length ?? 0,
+    recoveryCount: report?.recoveries?.length ?? 0,
+    teleportCount: report?.teleports?.length ?? 0,
+  };
 }
 
 async function attempt(browser, options, track, cruise, screenshot) {
@@ -176,6 +902,51 @@ async function attempt(browser, options, track, cruise, screenshot) {
       errors.push(response.status() + " " + response.url());
     }
   });
+
+  const evidenceDir = screenshot.replace(/\.png$/, "-evidence");
+  await mkdir(evidenceDir, { recursive: true });
+  let evidenceSequence = 0;
+  const evidenceRecords = [];
+  const pendingEvidence = new Set();
+  await page.exposeFunction("__courseEvidence", payload => {
+    if (evidenceSequence >= EVIDENCE_SHOT_LIMIT) return null;
+    const sequence = String(++evidenceSequence).padStart(2, "0");
+    const label = [payload.kind, payload.phase, payload.frame]
+      .filter(value => value !== undefined && value !== null)
+      .join("-").replace(/[^a-zA-Z0-9._-]+/g, "_");
+    const jsonPath = join(evidenceDir, `${sequence}-${label}.json`);
+    const shotPath = join(evidenceDir, `${sequence}-${label}.jpg`);
+    const record = {
+      sequence, kind: payload.kind, phase: payload.phase, frame: payload.frame,
+      json: jsonPath, screenshot: shotPath,
+    };
+    evidenceRecords.push(record);
+    const task = (async () => {
+      await writeFile(jsonPath, JSON.stringify({
+        ...payload,
+        track: track.id,
+        cruise,
+        revision: options.revision ?? null,
+        driverVersion: DRIVER_VERSION,
+        driverSha256: options.driverSha256,
+        hintsSha256: options.hintsSha256 ?? null,
+        capturedAt: new Date().toISOString(),
+      }, null, 2) + "\n");
+      await page.screenshot({
+        path: shotPath, type: "jpeg", quality: 72, timeout: 6000,
+      }).catch(error => {
+        record.screenshotError = String(error.message).split("\n")[0];
+      });
+    })().catch(error => {
+      record.error = String(error.message).split("\n")[0];
+    }).finally(() => pendingEvidence.delete(task));
+    pendingEvidence.add(task);
+    return null;
+  });
+
+  const hints = (options.hints?.[track.id]?.candidateSpans ?? []).filter(span =>
+    Number.isFinite(span?.start) && Number.isFinite(span?.end) &&
+    Number.isFinite(span?.maxGap));
   let report;
   try {
     await page.goto(options.url, { waitUntil: "domcontentloaded" });
@@ -194,28 +965,69 @@ async function attempt(browser, options, track, cruise, screenshot) {
     // Scale the wall-clock deadline by full race distance. A no-progress timer
     // ends stuck attempts early instead of holding a worker until that deadline.
     const deadline = options.seconds ?? Math.max(90, 60 + routeLength * totalLaps / 7);
-    report = await page.evaluate(drive, { cruise, deadline, stallSeconds: options.stall });
+    report = await page.evaluate(drive, {
+      cruise,
+      deadline,
+      stallSeconds: options.stall,
+      hints,
+      driverVersion: DRIVER_VERSION,
+      resetLoopCount: options.resetLoopCount,
+      resetLoopWindow: options.resetLoopWindow,
+    });
+    await Promise.race([
+      Promise.allSettled([...pendingEvidence]),
+      page.waitForTimeout(4000),
+    ]);
     if (report.reason === "finish" && report.laps.length === report.expectedLaps &&
         report.laps.every(({ lap }, index) => lap === index + 1) &&
         report.track === track.id && Number.isFinite(report.time) && report.time > 0) {
       await page.locator("[data-finish-times]").waitFor({ state: "visible", timeout: 25_000 });
       report.finishDisplayed = true;
       await page.screenshot({ path: screenshot, timeout: 6000 });
-      await page.locator('[data-screen="room"] [data-menu-action="start"]').waitFor({ state: "visible", timeout: 25_000 });
+      await page.locator('[data-screen="room"] [data-menu-action="start"]')
+        .waitFor({ state: "visible", timeout: 25_000 });
       report.returnedToRoom = true;
     }
   } catch (error) {
     report ??= { reason: "entry-or-runtime-error" };
     errors.push(String(error.message).split("\n").slice(0, 3).join("\n"));
   } finally {
-    if (!report?.finishDisplayed) await page.screenshot({ path: screenshot, timeout: 5000 }).catch(() => {});
+    if (!report?.finishDisplayed) {
+      await page.screenshot({ path: screenshot, timeout: 5000 }).catch(() => {});
+    }
+    await Promise.race([
+      Promise.allSettled([...pendingEvidence]),
+      page.waitForTimeout(2000),
+    ]).catch(() => {});
     await context.close();
   }
+
+  const evidence = summarizeEvidence(report);
+  let status;
+  if (!errors.length && report.finishDisplayed && report.returnedToRoom) {
+    status = evidence.anomalyCount
+      ? "finished-with-anomaly"
+      : evidence.resetCount
+        ? "finished-with-reset"
+        : "pass";
+  } else if (report.reason === "reset-loop") {
+    status = "reset-loop";
+  } else {
+    status = "needs-review";
+  }
   return {
-    ...report, cruise, errors,
-    status: !errors.length && report.finishDisplayed && report.returnedToRoom
-      ? report.resets.length ? "finished-with-reset" : "pass"
-      : "needs-review",
+    ...report,
+    cruise,
+    errors,
+    status,
+    evidence,
+    evidenceDir,
+    evidenceRecords,
+    driverVersion: DRIVER_VERSION,
+    driverSha256: options.driverSha256,
+    hintsSha256: options.hintsSha256 ?? null,
+    resetLoopCount: options.resetLoopCount,
+    resetLoopWindow: options.resetLoopWindow,
   };
 }
 
@@ -224,21 +1036,65 @@ const { values } = parseArgs({ options: {
   jobs: { type: "string", default: "2" }, seconds: { type: "string" },
   stall: { type: "string", default: "16" }, revision: { type: "string" },
   attempts: { type: "string", default: "2" }, resume: { type: "boolean" },
-  help: { type: "boolean" },
+  hints: { type: "string" }, "reset-loop": { type: "string", default: "5" },
+  "reset-window": { type: "string", default: "45" }, help: { type: "boolean" },
 } });
 if (values.help) {
-  console.log("node scripts/audit-course-finish.mjs --url=http://127.0.0.1:5198 [--ids=village,ice] [--jobs=2] [--out=DIR] [--revision=SHA] [--resume]");
+  console.log([
+    "node scripts/audit-course-finish.mjs --url=http://127.0.0.1:5198",
+    "  [--ids=village,ice] [--jobs=2] [--out=DIR] [--revision=SHA] [--resume]",
+    "  [--hints=route-layer-review.json] [--reset-loop=5] [--reset-window=45]",
+  ].join("\n"));
   process.exit(0);
 }
 if (!values.url) throw new Error("--url must identify the isolated game server");
+const resetLoopCount = Number(values["reset-loop"]);
+const resetLoopWindow = Number(values["reset-window"]);
+if (!Number.isInteger(resetLoopCount) || resetLoopCount < 2 || resetLoopCount > 30) {
+  throw new Error("--reset-loop must be an integer from 2 to 30.");
+}
+if (!Number.isFinite(resetLoopWindow) || resetLoopWindow < 5 || resetLoopWindow > 300) {
+  throw new Error("--reset-window must be from 5 to 300 seconds.");
+}
+
+let hints = null;
+let hintsSha256 = null;
+let hintsRevision = null;
+if (values.hints) {
+  const hintsRaw = await readFile(resolve(values.hints), "utf8");
+  const parsed = JSON.parse(hintsRaw);
+  const tracks = parsed?.tracks && typeof parsed.tracks === "object"
+    ? parsed.tracks
+    : parsed;
+  if (!tracks || typeof tracks !== "object" || Array.isArray(tracks)) {
+    throw new Error("--hints must contain a tracks object.");
+  }
+  hints = tracks;
+  hintsRevision = parsed?.revision ?? null;
+  hintsSha256 = createHash("sha256").update(hintsRaw).digest("hex");
+}
+
 const options = {
-  url: new URL(values.url).href, jobs: Number(values.jobs),
+  url: new URL(values.url).href,
+  jobs: Number(values.jobs),
   seconds: values.seconds === undefined ? undefined : Number(values.seconds),
-  stall: Number(values.stall), attempts: Number(values.attempts),
+  stall: Number(values.stall),
+  attempts: Number(values.attempts),
+  revision: values.revision ?? null,
+  hints,
+  hintsSha256,
+  hintsRevision,
+  resetLoopCount,
+  resetLoopWindow,
+  driverSha256: createHash("sha256")
+    .update(await readFile(new URL(import.meta.url)))
+    .digest("hex"),
 };
 if (!Number.isInteger(options.jobs) || options.jobs < 1 || options.jobs > 6 ||
-    ![1, 2].includes(options.attempts) || !Number.isFinite(options.stall) || options.stall < 3 ||
-    (options.seconds !== undefined && (!Number.isFinite(options.seconds) || options.seconds < 5))) {
+    ![1, 2].includes(options.attempts) || !Number.isFinite(options.stall) ||
+    options.stall < 3 ||
+    (options.seconds !== undefined &&
+      (!Number.isFinite(options.seconds) || options.seconds < 5))) {
   throw new Error("Use 1–6 jobs, 1–2 attempts and a positive race/stall limit.");
 }
 const out = values.out ? resolve(values.out) : await mkdtemp(join(tmpdir(), "course-finish-"));
@@ -248,7 +1104,9 @@ const response = await fetch(catalogUrl);
 if (!response.ok) throw new Error("Track catalog HTTP " + response.status);
 const raw = await response.text();
 const catalog = JSON.parse(raw);
-const ids = values.ids ? [...new Set(values.ids.split(",").map(id => id.trim()).filter(Boolean))] : null;
+const ids = values.ids
+  ? [...new Set(values.ids.split(",").map(id => id.trim()).filter(Boolean))]
+  : null;
 const tracks = ids ? ids.map(id => {
   const track = catalog.find(item => item.id === id);
   if (!track) throw new Error("Track is not in the race catalog: " + id);
@@ -256,23 +1114,39 @@ const tracks = ids ? ids.map(id => {
 }) : catalog;
 if (!tracks.length) throw new Error("No tracks selected");
 const signature = {
+  driverVersion: DRIVER_VERSION,
+  driverSha256: options.driverSha256,
   catalogSha256: createHash("sha256").update(raw).digest("hex"),
-  driverSha256: createHash("sha256").update(await readFile(new URL(import.meta.url))).digest("hex"),
-  revision: values.revision ?? null, url: options.url,
+  hintsSha256,
+  hintsRevision,
+  resetLoopCount,
+  resetLoopWindow,
+  revision: values.revision ?? null,
+  url: options.url,
   ids: tracks.map(track => track.id),
-  seconds: options.seconds ?? null, stall: options.stall, attempts: options.attempts,
+  seconds: options.seconds ?? null,
+  stall: options.stall,
+  attempts: options.attempts,
 };
 const runPath = join(out, "run.json");
 if (values.resume) {
   const previous = JSON.parse(await readFile(runPath, "utf8"));
-  if (JSON.stringify(previous) !== JSON.stringify(signature)) throw new Error("Resume options or catalog changed");
+  if (JSON.stringify(previous) !== JSON.stringify(signature)) {
+    throw new Error("Resume options, driver version, hints or catalog changed");
+  }
 } else {
   await writeFile(runPath, JSON.stringify(signature, null, 2) + "\n", { flag: "wx" });
 }
-console.log("COURSE FINISH AUDIT", out, tracks.length, "tracks");
+console.log("COURSE FINISH AUDIT", out, tracks.length, "tracks",
+  "driver", DRIVER_VERSION, options.driverSha256.slice(0, 12),
+  hintsSha256 ? "hints " + hintsSha256.slice(0, 12) : "no hints");
 const browser = await chromium.launch({
   channel: process.env.CHROME_CHANNEL || "chrome",
-  args: ["--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows"],
+  args: [
+    "--disable-background-timer-throttling",
+    "--disable-renderer-backgrounding",
+    "--disable-backgrounding-occluded-windows",
+  ],
 });
 const iterator = tracks.values();
 const results = new Map();
@@ -290,39 +1164,83 @@ async function worker() {
     }
     const attempts = [];
     for (const cruise of [44, 23].slice(0, options.attempts)) {
-      const result = await attempt(browser, options, track, cruise, file + "-" + cruise + ".png");
+      const result = await attempt(
+        browser, options, track, cruise, file + "-" + cruise + ".png",
+      );
       attempts.push(result);
-      if (result.status === "pass") break;
+      if (["pass", "finished-with-reset", "finished-with-anomaly", "reset-loop"]
+        .includes(result.status)) break;
     }
+    const priority = [
+      "reset-loop", "finished-with-anomaly", "finished-with-reset", "pass", "needs-review",
+    ];
+    const status = priority.find(candidate =>
+      attempts.some(item => item.status === candidate)) ?? "needs-review";
     const result = {
-      id: track.id, name: track.name, theme: track.theme,
-      status: attempts.find(item => item.status === "pass")?.status ??
-        attempts.find(item => item.status === "finished-with-reset")?.status ?? "needs-review",
+      id: track.id,
+      name: track.name,
+      theme: track.theme,
+      status,
+      driverVersion: DRIVER_VERSION,
+      driverSha256: options.driverSha256,
+      hintsSha256,
+      resetLoopCount,
+      resetLoopWindow,
       attempts,
     };
     results.set(track.id, result);
     const temporary = file + ".json.part";
     await writeFile(temporary, JSON.stringify(result, null, 2) + "\n");
     await rename(temporary, file + ".json");
-    console.log(result.status.toUpperCase(), track.id,
-      attempts.map(item => item.reason + " " + (item.laps?.length ?? 0) + "/" + (item.expectedLaps ?? "?")).join(" | "));
+    console.log(status.toUpperCase(), track.id,
+      attempts.map(item =>
+        `${item.reason} ${item.laps?.length ?? 0}/${item.expectedLaps ?? "?"}` +
+        ` resets=${item.evidence?.resetCount ?? 0}` +
+        ` anomalies=${item.evidence?.anomalyCount ?? 0}` +
+        ` recoveries=${item.evidence?.recoveryCount ?? 0}`
+      ).join(" | "));
   }
 }
 try {
-  const workers = await Promise.allSettled(Array.from({ length: Math.min(options.jobs, tracks.length) }, worker));
+  const workers = await Promise.allSettled(
+    Array.from({ length: Math.min(options.jobs, tracks.length) }, worker),
+  );
   const failures = workers.filter(item => item.status === "rejected");
-  if (failures.length) throw new AggregateError(failures.map(item => item.reason), "Audit worker failed");
+  if (failures.length) {
+    throw new AggregateError(failures.map(item => item.reason), "Audit worker failed");
+  }
 } finally {
   await browser.close();
 }
 const entries = tracks.map(track => {
   const result = results.get(track.id);
-  return { id: track.id, status: result?.status ?? "unrun" };
+  const attempts = result?.attempts ?? [];
+  return {
+    id: track.id,
+    status: result?.status ?? "unrun",
+    resets: attempts.reduce((sum, item) => sum + (item.evidence?.resetCount ?? 0), 0),
+    anomalies: attempts.reduce((sum, item) => sum + (item.evidence?.anomalyCount ?? 0), 0),
+    layerCandidates: attempts.reduce(
+      (sum, item) => sum + (item.evidence?.layerCandidateCount ?? 0), 0),
+    recoveries: attempts.reduce(
+      (sum, item) => sum + (item.evidence?.recoveryCount ?? 0), 0),
+    evidenceDirs: attempts.map(item => item.evidenceDir).filter(Boolean),
+  };
 });
-const counts = Object.fromEntries(["pass", "finished-with-reset", "needs-review", "unrun"]
-  .map(status => [status, entries.filter(entry => entry.status === status).length]));
-await writeFile(join(out, "summary.json"), JSON.stringify({ ...signature, counts, entries }, null, 2) + "\n");
+const statuses = [
+  "pass", "finished-with-anomaly", "finished-with-reset",
+  "reset-loop", "needs-review", "unrun",
+];
+const counts = Object.fromEntries(statuses.map(status =>
+  [status, entries.filter(entry => entry.status === status).length]));
+await writeFile(join(out, "summary.json"), JSON.stringify({
+  ...signature,
+  counts,
+  entries,
+}, null, 2) + "\n");
 console.log("TOTAL", JSON.stringify(counts));
 const endCatalog = await fetch(catalogUrl);
-if (!endCatalog.ok || await endCatalog.text() !== raw) throw new Error("Track catalog changed during the audit");
+if (!endCatalog.ok || await endCatalog.text() !== raw) {
+  throw new Error("Track catalog changed during the audit");
+}
 if (counts.pass !== tracks.length) process.exitCode = 1;
