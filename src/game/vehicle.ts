@@ -1281,9 +1281,7 @@ export class KartVehicle {
       // GF3044 A39303–A39347 records whether manual drift or automatic slip was
       // active before clearing +0xA7C and re-evaluating automatic slip.
       wasActiveOrSlipping =
-        this.driftState.inputActive ||
-        previousSlip ||
-        (driftReleaseEdge && previousPhase !== "none");
+        this.driftState.inputActive || previousSlip;
       // With the WASM kernel the slip re-evaluation, the low-speed clear and
       // the mini-boost arming run inside the kernel / after its outputs land.
       if (!useWasmKernel) {

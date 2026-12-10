@@ -110,7 +110,7 @@ D3D/音频/文件 IO/时间源 → 宿主 import 或 stub，不进入核心内�
 - [ ] **PHYS-B04** `flag6B9`、`+0x614`、`+0x80c/+0x818`、`+0x640`、`rec_*` 状态映射
 - [ ] **PHYS-B05** 四轮支撑/悬架/接地与坡面投影完整化
 - [ ] **PHYS-B06** 漂移触发/linger/miniboost 状态机完整化
-  - [x] 可选 WASM 路径接入 A39040 的真实 `+0xadc` latch 与 `+0xad0` 剩余窗口；TS 按 `0xA36180` 倒计时、按 `0xA2E860` 在下一次油门按下消费。仅漂移、提前/超时补油、松漂中 N₂O、连漂（3 次）五组可重放场景的 WASM 与 TS 离散结果一致。P3563 角 11 快照的 `+0xb1c` 活跃期作为 trace 旁证。 [静态证据与场景表](docs/gf3044-drift-wasm-mini-window.md)
+  - [x] 可选 WASM 路径接入 A39040 的真实 `+0xadc` latch 与 `+0xad0` 剩余窗口；TS 按 `0xA36180` 倒计时、按 `0xA2E860` 在下一次油门按下消费。仅漂移、提前/超时补油、松漂中 N₂O 四组 WASM/TS 离散结果一致；连漂 WASM 3 次、TS 回退 0 次（已知旧缺口，off 路径未改）。P3563 角 11 快照的 `+0xb1c` 活跃期作为 trace 旁证。 [静态证据与场景表](docs/gf3044-drift-wasm-mini-window.md)
   - [ ] 同版 GF3044 漂移实车 trace、`+0xe00` 语义、`+0xa1c` 刹车消费和自动滑移换面小喷事件仍缺证据；默认关闭。
 - [ ] **PHYS-B07** 从漂移开始到满槽入账的集气过程
   - [x] 单步集气量。GF3044 原生函数与 WASM 在 157 组输入上的 f32 结果逐位相同。 [逐状态对照](https://github.com/YicongCao/kart-rider-web/blob/50183616759336c5c4107a3abeb165d4ab47d811/docs/gf3044-drift-wasm-gauge.md)

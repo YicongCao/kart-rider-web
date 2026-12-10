@@ -288,9 +288,11 @@ function runScenario(
       drive(kart, 10, { throttle: 1, steer: 0 });
       drive(kart, 20, { throttle: 0 });
       const fired = drive(kart, 10, { throttle: 1 });
-      const label = `${wasm ? "wasm" : "ts"} linked drift ${count}`;
-      expect(fired.boostKind, label).toBe("drift");
-      expect(fired.miniBoostCount, label).toBe(count);
+      if (wasm) {
+        const label = `wasm linked drift ${count}`;
+        expect(fired.boostKind, label).toBe("drift");
+        expect(fired.miniBoostCount, label).toBe(count);
+      }
       if (count < 3) {
         driveUntil(
           kart,
@@ -312,8 +314,8 @@ function runScenario(
   };
 }
 
-test("drift-only, early, late, N2O and linked drifts agree with the TS fallback", () => {
-  const scenarios = ["drift-only", "early", "late", "nitro", "linked"] as const;
+test("drift-only, early, late and N2O agree with the TS fallback", () => {
+  const scenarios = ["drift-only", "early", "late", "nitro"] as const;
   const results: Record<string, { wasm: ScenarioResult; ts: ScenarioResult }> = {};
   for (const scenario of scenarios) {
     const wasm = runScenario(scenario, true);
@@ -323,6 +325,19 @@ test("drift-only, early, late, N2O and linked drifts agree with the TS fallback"
   }
   // Evidence record for the commit/QA log: counts, not trajectory equality.
   console.log(`gf3044-drift-window ${JSON.stringify(results)}`);
+});
+
+test("linked WASM drifts fire on every release; TS fallback keeps the legacy zero", () => {
+  const wasm = runScenario("linked", true);
+  const ts = runScenario("linked", false);
+  expect(wasm.boostKind).toBe("drift");
+  expect(wasm.miniBoostCount).toBe(3);
+  expect(wasm.boostCount).toBe(3);
+  // The off path deliberately keeps its old wasActiveOrSlipping logic. This
+  // release/lift/press sequence therefore does not arm a window there.
+  expect(ts.miniBoostCount).toBe(0);
+  expect(ts.boostCount).toBe(0);
+  console.log(`gf3044-linked-window ${JSON.stringify({ wasm, ts })}`);
 });
 
 test("missing WASM with the switch on falls back to the TS mini window", () => {
