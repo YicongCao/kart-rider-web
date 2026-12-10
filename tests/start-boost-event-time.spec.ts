@@ -45,18 +45,29 @@ async function enterPractice(page: Page, touch: boolean, query = "") {
   await page.evaluate(() => {
     const debug = (window as any).__kartDebug;
     const game = debug.game;
-    const trace = (window as any).startBoostTrace = { events: [], steps: [], ignition: [] };
-    const record = (event: KeyboardEvent | PointerEvent) => trace.events.push({
+    const trace = (window as any).startBoostTrace = { events: [], releases: [], steps: [], ignition: [] };
+    const eventSample = (event: KeyboardEvent | PointerEvent) => ({
       at: event.timeStamp,
       callbackAt: performance.now(),
       trusted: event.isTrusted,
       device: event instanceof PointerEvent ? event.pointerType : "keyboard",
+      pointerId: event instanceof PointerEvent ? event.pointerId : undefined,
+      phase: game.phase,
+      order: trace.events.length + trace.releases.length,
+      throttleBefore: game.input.snapshot().throttle,
     });
     window.addEventListener("pointerdown", (event) => {
-      if ((event.target as Element)?.closest('[data-control="throttle"]')) record(event);
+      if ((event.target as Element)?.closest('[data-control="throttle"]')) {
+        trace.events.push(eventSample(event));
+      }
+    }, true);
+    window.addEventListener("pointerup", (event) => {
+      if ((event.target as Element)?.closest('[data-control="throttle"]')) {
+        trace.releases.push(eventSample(event));
+      }
     }, true);
     window.addEventListener("keydown", (event) => {
-      if (event.code === "ArrowUp") record(event);
+      if (event.code === "ArrowUp") trace.events.push(eventSample(event));
     }, true);
     const input = game.input;
     const recordChange = input.recordChange;
@@ -85,7 +96,7 @@ async function enterPractice(page: Page, touch: boolean, query = "") {
     const resetRaceState = game.resetRaceState;
     game.resetRaceState = function (...args: unknown[]) {
       resetRaceState.apply(this, args);
-      trace.events.length = trace.steps.length = trace.ignition.length = 0;
+      trace.events.length = trace.releases.length = trace.steps.length = trace.ignition.length = 0;
       watchVehicle();
     };
   });
@@ -226,35 +237,57 @@ test("a late touch outside the GO window stays ineligible with physics still ins
 test("a trusted countdown tap released before GO still earns one start boost", async ({ browser }, testInfo) => {
   test.setTimeout(90_000);
   const page = await browser.newPage({ viewport: landscape, isMobile: true, hasTouch: true });
+  let beforeGo: Awaited<ReturnType<typeof read>> | undefined;
+  let sample: Awaited<ReturnType<typeof read>> | undefined;
   try {
-    const session = await page.context().newCDPSession(page);
     await enterPractice(page, true);
     await page.evaluate(() => {
       const game = (window as any).__kartDebug.game;
       cancelAnimationFrame(game.animationFrame);
     });
-    await touchDown(page, session);
-    await touchUp(session);
-    expect((await read(page)).throttle).toBe(false);
-    await page.evaluate(async () => {
+    await page.locator('[data-control="throttle"]').tap();
+    beforeGo = await read(page);
+    expect(beforeGo.throttle).toBe(false);
+    expect(beforeGo.trace.events).toHaveLength(1);
+    expect(beforeGo.trace.releases).toHaveLength(1);
+    const [press] = beforeGo.trace.events;
+    const [release] = beforeGo.trace.releases;
+    const touchInCountdown = { trusted: true, device: "touch", phase: "countdown" };
+    expect(press).toMatchObject({ ...touchInCountdown, order: 0, throttleBefore: false });
+    expect(release).toMatchObject({
+      ...touchInCountdown, pointerId: press.pointerId, order: 1, throttleBefore: true,
+    });
+    expect(press.productAt).toBe(press.at);
+
+    await page.evaluate(async (releaseAt) => {
       const game = (window as any).__kartDebug.game;
-      const eventAt = (window as any).startBoostTrace.events[0].at;
-      const goAt = eventAt + 50;
-      await new Promise((resolve) => setTimeout(resolve, Math.max(0, goAt - performance.now() + 5)));
+      const targetGoAt = releaseAt + 15;
+      const waitMs = targetGoAt - performance.now();
+      if (waitMs > 0) await new Promise((resolve) => setTimeout(resolve, waitMs));
       game.input.discardTransitions(true);
-      game.updateGrid(6.6 - game.gridElapsed + (performance.now() - goAt) / 1000);
+      const overshoot = Math.max(0, performance.now() - targetGoAt);
+      game.updateGrid(6.6 - game.gridElapsed + overshoot / 1000);
       game.lastFrame = performance.now();
       game.animationFrame = requestAnimationFrame(game.frame);
-    });
+    }, release.at);
     await waitForRaceTime(page, 0.2);
-    const sample = await read(page);
-    expect(sample.trace.events[0].at - sample.goAt).toBeCloseTo(-50, 0);
+    sample = await read(page);
+    expect(sample.startWindowMs).toBe(100);
+    expect(press.at - sample.goAt).toBeGreaterThanOrEqual(-sample.startWindowMs);
+    expect(press.at).toBeLessThanOrEqual(release.at);
+    expect(release.at).toBeLessThan(sample.goAt);
     expect(sample.count).toBe(1);
     expect(sample.throttle).toBe(false);
     expect(sample.trace.steps).toEqual([]);
-    writeFileSync(testInfo.outputPath("timing.json"), JSON.stringify(sample, null, 2));
   } finally {
-    await page.close();
+    try {
+      const lastSample = sample ?? await read(page).catch(() => null);
+      writeFileSync(testInfo.outputPath("timing.json"), JSON.stringify({
+        ...lastSample, beforeGo,
+      }, null, 2));
+    } finally {
+      await page.close();
+    }
   }
 });
 
