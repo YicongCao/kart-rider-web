@@ -187,6 +187,38 @@ FOV 随速度/漂移/boost 变化。相机相对 kart 的偏移（投影到 kart
 bit-exact oracle；GF3044 同段仍需自身实机。** 本轮未采集 pick/碰撞法线，
 需要碰撞 hook 才能把“未抬升”归因到 pick 结果还是地面高度采样。
 
+## 城镇手指 I02 / 城镇运河 I04 正常练习整圈（TRK/COL 证据）
+
+两图均从正常练习计时赛入口进入，P3563 客户端、标准速度 S7、个人计时，
+LapDriver 以 30 m/s 巡航纯追踪官方 KAP 赛车线，无漂移脚本、无内存写。
+两圈都跑过起终点线并触发 route 投影回绕；`summarize_lap.py` 的
+`completed_lap` 字段目前是固定 `false` 占位，不作为失败判据，以
+driver `lap complete` marker + `lap_line_wraps` 为准。
+
+| 项 | 城镇 手指 `village_I02` | 城镇 运河 `village_I04` |
+|---|---|---|
+| 进入路径 | 练习计时赛 → 城镇 → 城镇 手指 → F5 | 练习计时赛 → 城镇 → 城镇 运河 → F5 |
+| 车辆 | P3563 当前车（房间该图无记录，未单独读车名） | P3563 当前车；I04 房间显示 **刀锋 V1** |
+| 采集时间 | 2026-12-10 20:03:49–20:04:59 | 2026-12-10 20:08:31–20:09:34 |
+| 原始 JSONL / SHA-256 | 63,106,949 B / `b6eebf99…2af0be` | 57,070,669 B / `63993a01…3d11f7` |
+| 入库 trace / SHA-256 | `capture/i02_lap.jsonl.gz`，8,149,616 B / `258070eb…eecf5d` | `capture/i04_lap.jsonl.gz`，7,357,149 B / `cc0aa4f9…9cce0d` |
+| 驱动日志 / SHA-256 | `capture/i02_lap.drive.jsonl.gz`，39,181 B / `4a4c072b…9614a1` | `capture/i04_lap.drive.jsonl.gz`，30,889 B / `0c650c7b…fd5ff8` |
+| 摘要 | `capture/i02_lap.summary.json` | `capture/i04_lap.summary.json` |
+| 时长 / 去重帧 | 70.474 s / 7,020 行 | 62.880 s / 6,157 行 |
+| driver 完成 | `driver lap complete s=1696.1`；route 回绕 2030.33→0（t=68.504 s） | `driver lap complete s=1650.3`；route 回绕 1664.58→0（t=61.253 s） |
+| 峰值速度 | 33.797 m/s（t=62.474 s） | 34.094 m/s（t=6.720 s，起步直线） |
+| 最大高度 | 11.271 m（t=52.317 s） | 19.286 m（t=55.848 s，运河拱桥段） |
+| 投影不连续 | 2 次 `stacked_route`（t=22.908 / 44.910，route s 跳 127.75 / 145.83 m，地面位移 0.43 / 0.23 m）——同 XY 叠层投影，不是游戏复位 | 0 次 |
+| surface | 全 0 | 全 0 |
+
+城镇运河这圈在 t=55.848 s 达到 19.286 m 桥面高度，随后正常回到 15.846 m
+起终点高度，未出现 P3563 的自动复位；这为“拱桥应抬升车辆”提供了
+同版本正例。I02 的两次 route 投影跳变只发生在重叠路线的 XY 自交段，
+高度只变化 0.02/0.006 m，不能当作穿模或传送证据。
+
+两圈均未触发 surface 1/2；本轮未做草地/冰面切出，surface 1/2 仍只有
+“未触发”证据，不能用 0 值冒充。
+
 ## 采集接口
 
 - `hook_p3563.js`：hook VA `0xB53F80`（横向力/trigger/surface 核）与
