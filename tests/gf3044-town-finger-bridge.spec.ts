@@ -5,12 +5,11 @@
  * triangles, so a kart crossing the canal climbs the arch instead of
  * falling through the hole.
  */
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { existsSync } from "node:fs";
 import type { Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 const executablePath = [
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
@@ -21,24 +20,29 @@ const executablePath = [
 
 let vite: ViteDevServer;
 let url: string;
-let cacheDir: string;
 
 test.use({ launchOptions: { executablePath, args: ["--ignore-gpu-blocklist"] } });
 
 test.beforeAll(async () => {
-  cacheDir = mkdtempSync(join(tmpdir(), "gf3044-finger-bridge-vite-"));
-  vite = await createServer({
+  vite = await startIsolatedViteServer("gf3044-finger-bridge", {
     logLevel: "silent",
-    cacheDir,
-    server: { host: "127.0.0.1", port: 0, strictPort: false, hmr: false },
+    optimizeDeps: { noDiscovery: true, include: [] },
   });
-  await vite.listen();
-  url = vite.resolvedUrls!.local[0];
+  const address = vite.httpServer.address();
+  if (!address || typeof address === "string") {
+    throw new Error("Vite did not expose a loopback address");
+  }
+  expect(address.address).toBe("127.0.0.1");
+  expect(address.port).toBeGreaterThanOrEqual(1024);
+  expect(address.port).not.toBe(5173);
+  url = `http://127.0.0.1:${address.port}/`;
+  expect(vite.resolvedUrls?.local).toContain(url);
+  console.log(`[gf3044-finger-bridge] isolated Vite ${url}`);
 });
 
 test.afterAll(async () => {
+  test.setTimeout(60_000);
   await vite?.close();
-  if (cacheDir) rmSync(cacheDir, { recursive: true, force: true });
 });
 
 async function startTrack(page: Page, trackId: string, kartId?: string): Promise<void> {
