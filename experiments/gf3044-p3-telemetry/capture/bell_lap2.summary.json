@@ -1,0 +1,1099 @@
+{
+  "schema": "gf3044-p3a-lap-summary/v1",
+  "build": "P3563",
+  "trace": {
+    "path": "experiments/gf3044-p3-telemetry/capture/bell_lap2.jsonl.gz",
+    "rows": 6623,
+    "duration_s": 76.066
+  },
+  "route": "public/assets/tracks/village_I01/route.json",
+  "start": {
+    "t": 0.0,
+    "ms": 1796894553443,
+    "route_s": 2135.93,
+    "offset": -0.0,
+    "path_distance": 0.0,
+    "pos": [
+      317.307,
+      152.807,
+      13.293
+    ],
+    "height": 13.293,
+    "speed": 0.0,
+    "surface": 0,
+    "yaw_rate": 0
+  },
+  "first_move": {
+    "t": 4.409,
+    "ms": 1796894557852,
+    "route_s": 2135.96,
+    "offset": -0.0,
+    "path_distance": 0.0,
+    "pos": [
+      317.275,
+      152.807,
+      13.293
+    ],
+    "height": 13.293,
+    "speed": 1.174,
+    "surface": 0,
+    "yaw_rate": 0
+  },
+  "max_height": {
+    "t": 72.847,
+    "ms": 1796894626290,
+    "route_s": 649.56,
+    "offset": -12.78,
+    "path_distance": 12.78,
+    "pos": [
+      272.528,
+      564.274,
+      33.038
+    ],
+    "height": 33.038,
+    "speed": 32.483,
+    "surface": 0,
+    "yaw_rate": 0.0
+  },
+  "max_speed": {
+    "t": 73.472,
+    "ms": 1796894626915,
+    "route_s": 648.16,
+    "offset": 6.87,
+    "path_distance": 6.87,
+    "pos": [
+      271.347,
+      544.613,
+      26.573
+    ],
+    "height": 26.573,
+    "speed": 41.472,
+    "surface": 0,
+    "yaw_rate": 0.0
+  },
+  "max_route_s": {
+    "t": 4.877,
+    "ms": 1796894558320,
+    "route_s": 2138.91,
+    "offset": 0.0,
+    "path_distance": 0.06,
+    "pos": [
+      314.264,
+      152.807,
+      13.293
+    ],
+    "height": 13.293,
+    "speed": 11.642,
+    "surface": 0,
+    "yaw_rate": 0
+  },
+  "lap_line_wraps": [
+    {
+      "dt": 0.001,
+      "before": {
+        "t": 4.97,
+        "ms": 1796894558413,
+        "route_s": 2138.91,
+        "offset": 0.0,
+        "path_distance": 1.02,
+        "pos": [
+          313.302,
+          152.807,
+          13.293
+        ],
+        "height": 13.293,
+        "speed": 13.308,
+        "surface": 0,
+        "yaw_rate": 0
+      },
+      "after": {
+        "t": 4.971,
+        "ms": 1796894558414,
+        "route_s": 0.0,
+        "offset": 0.0,
+        "path_distance": 1.19,
+        "pos": [
+          313.113,
+          152.807,
+          13.293
+        ],
+        "height": 13.293,
+        "speed": 13.608,
+        "surface": 0,
+        "yaw_rate": 0
+      }
+    }
+  ],
+  "discontinuities": [
+    {
+      "kind": "stacked_route",
+      "dt": 0.001,
+      "delta_route_s": 881.89,
+      "ground_distance": 0.42,
+      "implied_ground_speed": 420.46,
+      "height_delta": 0.0,
+      "ends_stopped": false,
+      "before": {
+        "t": 26.188,
+        "ms": 1796894579631,
+        "route_s": 653.31,
+        "offset": 8.97,
+        "path_distance": 8.97,
+        "pos": [
+          276.528,
+          542.566,
+          13.292
+        ],
+        "height": 13.292,
+        "speed": 30.083,
+        "surface": 0,
+        "yaw_rate": -0.013
+      },
+      "after": {
+        "t": 26.189,
+        "ms": 1796894579632,
+        "route_s": 1535.2,
+        "offset": 8.61,
+        "path_distance": 8.61,
+        "pos": [
+          276.947,
+          542.53,
+          13.292
+        ],
+        "height": 13.292,
+        "speed": 29.995,
+        "surface": 0,
+        "yaw_rate": -0.219
+      }
+    },
+    {
+      "kind": "stacked_route",
+      "dt": 0.001,
+      "delta_route_s": -863.72,
+      "ground_distance": 0.5,
+      "implied_ground_speed": 496.82,
+      "height_delta": 0.0,
+      "ends_stopped": false,
+      "before": {
+        "t": 26.813,
+        "ms": 1796894580256,
+        "route_s": 1536.36,
+        "offset": -9.83,
+        "path_distance": 9.83,
+        "pos": [
+          295.392,
+          541.514,
+          13.291
+        ],
+        "height": 13.291,
+        "speed": 31.114,
+        "surface": 0,
+        "yaw_rate": 0.026
+      },
+      "after": {
+        "t": 26.814,
+        "ms": 1796894580257,
+        "route_s": 672.64,
+        "offset": 10.28,
+        "path_distance": 10.28,
+        "pos": [
+          295.889,
+          541.496,
+          13.292
+        ],
+        "height": 13.292,
+        "speed": 31.002,
+        "surface": 0,
+        "yaw_rate": 0.022
+      }
+    },
+    {
+      "kind": "stacked_route",
+      "dt": 0.592,
+      "delta_route_s": -847.26,
+      "ground_distance": 16.19,
+      "implied_ground_speed": 27.34,
+      "height_delta": -6.006,
+      "ends_stopped": false,
+      "before": {
+        "t": 53.847,
+        "ms": 1796894607290,
+        "route_s": 1495.56,
+        "offset": 11.11,
+        "path_distance": 12.68,
+        "pos": [
+          272.643,
+          564.271,
+          33.035
+        ],
+        "height": 33.035,
+        "speed": 28.668,
+        "surface": 0,
+        "yaw_rate": -0.825
+      },
+      "after": {
+        "t": 54.439,
+        "ms": 1796894607882,
+        "route_s": 648.3,
+        "offset": 3.35,
+        "path_distance": 3.35,
+        "pos": [
+          271.447,
+          548.129,
+          27.029
+        ],
+        "height": 27.029,
+        "speed": 38.63,
+        "surface": 0,
+        "yaw_rate": 0.078
+      }
+    },
+    {
+      "kind": "teleport",
+      "dt": 1.092,
+      "delta_route_s": 635.03,
+      "ground_distance": 226.68,
+      "implied_ground_speed": 207.58,
+      "height_delta": -9.687,
+      "ends_stopped": true,
+      "before": {
+        "t": 54.44,
+        "ms": 1796894607883,
+        "route_s": 648.28,
+        "offset": 3.57,
+        "path_distance": 3.57,
+        "pos": [
+          271.428,
+          547.91,
+          26.811
+        ],
+        "height": 26.811,
+        "speed": 38.847,
+        "surface": 0,
+        "yaw_rate": 0.195
+      },
+      "after": {
+        "t": 55.532,
+        "ms": 1796894608975,
+        "route_s": 1283.31,
+        "offset": 0.01,
+        "path_distance": 0.01,
+        "pos": [
+          283.658,
+          774.259,
+          17.124
+        ],
+        "height": 17.124,
+        "speed": 0,
+        "surface": 0,
+        "yaw_rate": 0
+      }
+    },
+    {
+      "kind": "stacked_route",
+      "dt": 0.622,
+      "delta_route_s": -847.34,
+      "ground_distance": 18.46,
+      "implied_ground_speed": 29.68,
+      "height_delta": -5.952,
+      "ends_stopped": false,
+      "before": {
+        "t": 63.347,
+        "ms": 1796894616790,
+        "route_s": 1495.56,
+        "offset": 11.18,
+        "path_distance": 12.76,
+        "pos": [
+          272.562,
+          564.261,
+          33.034
+        ],
+        "height": 33.034,
+        "speed": 31.777,
+        "surface": 0,
+        "yaw_rate": -0.327
+      },
+      "after": {
+        "t": 63.969,
+        "ms": 1796894617412,
+        "route_s": 648.22,
+        "offset": 5.64,
+        "path_distance": 5.64,
+        "pos": [
+          271.4,
+          545.839,
+          27.083
+        ],
+        "height": 27.083,
+        "speed": 40.742,
+        "surface": 0,
+        "yaw_rate": 0.032
+      }
+    },
+    {
+      "kind": "teleport",
+      "dt": 1.062,
+      "delta_route_s": 635.14,
+      "ground_distance": 229.47,
+      "implied_ground_speed": 216.07,
+      "height_delta": -9.296,
+      "ends_stopped": true,
+      "before": {
+        "t": 63.971,
+        "ms": 1796894617414,
+        "route_s": 648.17,
+        "offset": 6.36,
+        "path_distance": 6.36,
+        "pos": [
+          271.353,
+          545.119,
+          26.42
+        ],
+        "height": 26.42,
+        "speed": 40.736,
+        "surface": 0,
+        "yaw_rate": 0.341
+      },
+      "after": {
+        "t": 65.033,
+        "ms": 1796894618476,
+        "route_s": 1283.31,
+        "offset": 0.01,
+        "path_distance": 0.01,
+        "pos": [
+          283.658,
+          774.259,
+          17.124
+        ],
+        "height": 17.124,
+        "speed": 0,
+        "surface": 0,
+        "yaw_rate": 0
+      }
+    },
+    {
+      "kind": "stacked_route",
+      "dt": 0.001,
+      "delta_route_s": -846.0,
+      "ground_distance": 0.25,
+      "implied_ground_speed": 250.33,
+      "height_delta": 0.067,
+      "ends_stopped": false,
+      "before": {
+        "t": 72.846,
+        "ms": 1796894626289,
+        "route_s": 1495.56,
+        "offset": 11.2,
+        "path_distance": 12.77,
+        "pos": [
+          272.543,
+          564.523,
+          32.971
+        ],
+        "height": 32.971,
+        "speed": 32.172,
+        "surface": 0,
+        "yaw_rate": 0.0
+      },
+      "after": {
+        "t": 72.847,
+        "ms": 1796894626290,
+        "route_s": 649.56,
+        "offset": -12.78,
+        "path_distance": 12.78,
+        "pos": [
+          272.528,
+          564.274,
+          33.038
+        ],
+        "height": 33.038,
+        "speed": 32.483,
+        "surface": 0,
+        "yaw_rate": 0.0
+      }
+    },
+    {
+      "kind": "teleport",
+      "dt": 1.061,
+      "delta_route_s": 635.17,
+      "ground_distance": 230.22,
+      "implied_ground_speed": 216.99,
+      "height_delta": -9.228,
+      "ends_stopped": true,
+      "before": {
+        "t": 73.473,
+        "ms": 1796894626916,
+        "route_s": 648.14,
+        "offset": 7.11,
+        "path_distance": 7.11,
+        "pos": [
+          271.332,
+          544.367,
+          26.352
+        ],
+        "height": 26.352,
+        "speed": 41.31,
+        "surface": 0,
+        "yaw_rate": 0.0
+      },
+      "after": {
+        "t": 74.534,
+        "ms": 1796894627977,
+        "route_s": 1283.31,
+        "offset": 0.01,
+        "path_distance": 0.01,
+        "pos": [
+          283.658,
+          774.259,
+          17.124
+        ],
+        "height": 17.124,
+        "speed": 0,
+        "surface": 0,
+        "yaw_rate": 0
+      }
+    }
+  ],
+  "segments": [
+    {
+      "rows": 2426,
+      "start": {
+        "t": 0.0,
+        "ms": 1796894553443,
+        "route_s": 2135.93,
+        "offset": -0.0,
+        "path_distance": 0.0,
+        "pos": [
+          317.307,
+          152.807,
+          13.293
+        ],
+        "height": 13.293,
+        "speed": 0.0,
+        "surface": 0,
+        "yaw_rate": 0
+      },
+      "end": {
+        "t": 26.188,
+        "ms": 1796894579631,
+        "route_s": 653.31,
+        "offset": 8.97,
+        "path_distance": 8.97,
+        "pos": [
+          276.528,
+          542.566,
+          13.292
+        ],
+        "height": 13.292,
+        "speed": 30.083,
+        "surface": 0,
+        "yaw_rate": -0.013
+      },
+      "max_route_s": 2138.91,
+      "max_height": {
+        "t": 10.688,
+        "ms": 1796894564131,
+        "route_s": 175.1,
+        "offset": 1.23,
+        "path_distance": 1.23,
+        "pos": [
+          155.157,
+          186.337,
+          13.298
+        ],
+        "height": 13.298,
+        "speed": 30.586,
+        "surface": 0,
+        "yaw_rate": -0.192
+      },
+      "max_speed": {
+        "t": 23.563,
+        "ms": 1796894577006,
+        "route_s": 573.87,
+        "offset": -0.45,
+        "path_distance": 0.45,
+        "pos": [
+          196.983,
+          551.079,
+          13.295
+        ],
+        "height": 13.295,
+        "speed": 33.396,
+        "surface": 0,
+        "yaw_rate": -0.739
+      }
+    },
+    {
+      "rows": 58,
+      "start": {
+        "t": 26.189,
+        "ms": 1796894579632,
+        "route_s": 1535.2,
+        "offset": 8.61,
+        "path_distance": 8.61,
+        "pos": [
+          276.947,
+          542.53,
+          13.292
+        ],
+        "height": 13.292,
+        "speed": 29.995,
+        "surface": 0,
+        "yaw_rate": -0.219
+      },
+      "end": {
+        "t": 26.813,
+        "ms": 1796894580256,
+        "route_s": 1536.36,
+        "offset": -9.83,
+        "path_distance": 9.83,
+        "pos": [
+          295.392,
+          541.514,
+          13.291
+        ],
+        "height": 13.291,
+        "speed": 31.114,
+        "surface": 0,
+        "yaw_rate": 0.026
+      },
+      "max_route_s": 1536.36,
+      "max_height": {
+        "t": 26.502,
+        "ms": 1796894579945,
+        "route_s": 1535.89,
+        "offset": -0.65,
+        "path_distance": 0.65,
+        "pos": [
+          286.21,
+          541.916,
+          13.293
+        ],
+        "height": 13.293,
+        "speed": 29.469,
+        "surface": 0,
+        "yaw_rate": -0.355
+      },
+      "max_speed": {
+        "t": 26.688,
+        "ms": 1796894580131,
+        "route_s": 1536.16,
+        "offset": -5.76,
+        "path_distance": 5.76,
+        "pos": [
+          291.323,
+          541.681,
+          13.292
+        ],
+        "height": 13.292,
+        "speed": 32.047,
+        "surface": 0,
+        "yaw_rate": 0.092
+      }
+    },
+    {
+      "rows": 2526,
+      "start": {
+        "t": 26.814,
+        "ms": 1796894580257,
+        "route_s": 672.64,
+        "offset": 10.28,
+        "path_distance": 10.28,
+        "pos": [
+          295.889,
+          541.496,
+          13.292
+        ],
+        "height": 13.292,
+        "speed": 31.002,
+        "surface": 0,
+        "yaw_rate": 0.022
+      },
+      "end": {
+        "t": 53.847,
+        "ms": 1796894607290,
+        "route_s": 1495.56,
+        "offset": 11.11,
+        "path_distance": 12.68,
+        "pos": [
+          272.643,
+          564.271,
+          33.035
+        ],
+        "height": 33.035,
+        "speed": 28.668,
+        "surface": 0,
+        "yaw_rate": -0.825
+      },
+      "max_route_s": 1495.56,
+      "max_height": {
+        "t": 53.847,
+        "ms": 1796894607290,
+        "route_s": 1495.56,
+        "offset": 11.11,
+        "path_distance": 12.68,
+        "pos": [
+          272.643,
+          564.271,
+          33.035
+        ],
+        "height": 33.035,
+        "speed": 28.668,
+        "surface": 0,
+        "yaw_rate": -0.825
+      },
+      "max_speed": {
+        "t": 49.126,
+        "ms": 1796894602569,
+        "route_s": 1351.41,
+        "offset": 9.33,
+        "path_distance": 9.36,
+        "pos": [
+          274.491,
+          706.095,
+          16.618
+        ],
+        "height": 16.618,
+        "speed": 33.987,
+        "surface": 0,
+        "yaw_rate": 0.531
+      }
+    },
+    {
+      "rows": 2,
+      "start": {
+        "t": 54.439,
+        "ms": 1796894607882,
+        "route_s": 648.3,
+        "offset": 3.35,
+        "path_distance": 3.35,
+        "pos": [
+          271.447,
+          548.129,
+          27.029
+        ],
+        "height": 27.029,
+        "speed": 38.63,
+        "surface": 0,
+        "yaw_rate": 0.078
+      },
+      "end": {
+        "t": 54.44,
+        "ms": 1796894607883,
+        "route_s": 648.28,
+        "offset": 3.57,
+        "path_distance": 3.57,
+        "pos": [
+          271.428,
+          547.91,
+          26.811
+        ],
+        "height": 26.811,
+        "speed": 38.847,
+        "surface": 0,
+        "yaw_rate": 0.195
+      },
+      "max_route_s": 648.3,
+      "max_height": {
+        "t": 54.439,
+        "ms": 1796894607882,
+        "route_s": 648.3,
+        "offset": 3.35,
+        "path_distance": 3.35,
+        "pos": [
+          271.447,
+          548.129,
+          27.029
+        ],
+        "height": 27.029,
+        "speed": 38.63,
+        "surface": 0,
+        "yaw_rate": 0.078
+      },
+      "max_speed": {
+        "t": 54.44,
+        "ms": 1796894607883,
+        "route_s": 648.28,
+        "offset": 3.57,
+        "path_distance": 3.57,
+        "pos": [
+          271.428,
+          547.91,
+          26.811
+        ],
+        "height": 26.811,
+        "speed": 38.847,
+        "surface": 0,
+        "yaw_rate": 0.195
+      }
+    },
+    {
+      "rows": 731,
+      "start": {
+        "t": 55.532,
+        "ms": 1796894608975,
+        "route_s": 1283.31,
+        "offset": 0.01,
+        "path_distance": 0.01,
+        "pos": [
+          283.658,
+          774.259,
+          17.124
+        ],
+        "height": 17.124,
+        "speed": 0,
+        "surface": 0,
+        "yaw_rate": 0
+      },
+      "end": {
+        "t": 63.347,
+        "ms": 1796894616790,
+        "route_s": 1495.56,
+        "offset": 11.18,
+        "path_distance": 12.76,
+        "pos": [
+          272.562,
+          564.261,
+          33.034
+        ],
+        "height": 33.034,
+        "speed": 31.777,
+        "surface": 0,
+        "yaw_rate": -0.327
+      },
+      "max_route_s": 1495.56,
+      "max_height": {
+        "t": 63.347,
+        "ms": 1796894616790,
+        "route_s": 1495.56,
+        "offset": 11.18,
+        "path_distance": 12.76,
+        "pos": [
+          272.562,
+          564.261,
+          33.034
+        ],
+        "height": 33.034,
+        "speed": 31.777,
+        "surface": 0,
+        "yaw_rate": -0.327
+      },
+      "max_speed": {
+        "t": 62.845,
+        "ms": 1796894616288,
+        "route_s": 1479.48,
+        "offset": 11.3,
+        "path_distance": 11.55,
+        "pos": [
+          273.588,
+          579.561,
+          28.488
+        ],
+        "height": 28.488,
+        "speed": 33.698,
+        "surface": 0,
+        "yaw_rate": -0.779
+      }
+    },
+    {
+      "rows": 3,
+      "start": {
+        "t": 63.969,
+        "ms": 1796894617412,
+        "route_s": 648.22,
+        "offset": 5.64,
+        "path_distance": 5.64,
+        "pos": [
+          271.4,
+          545.839,
+          27.083
+        ],
+        "height": 27.083,
+        "speed": 40.742,
+        "surface": 0,
+        "yaw_rate": 0.032
+      },
+      "end": {
+        "t": 63.971,
+        "ms": 1796894617414,
+        "route_s": 648.17,
+        "offset": 6.36,
+        "path_distance": 6.36,
+        "pos": [
+          271.353,
+          545.119,
+          26.42
+        ],
+        "height": 26.42,
+        "speed": 40.736,
+        "surface": 0,
+        "yaw_rate": 0.341
+      },
+      "max_route_s": 648.22,
+      "max_height": {
+        "t": 63.969,
+        "ms": 1796894617412,
+        "route_s": 648.22,
+        "offset": 5.64,
+        "path_distance": 5.64,
+        "pos": [
+          271.4,
+          545.839,
+          27.083
+        ],
+        "height": 27.083,
+        "speed": 40.742,
+        "surface": 0,
+        "yaw_rate": 0.032
+      },
+      "max_speed": {
+        "t": 63.97,
+        "ms": 1796894617413,
+        "route_s": 648.19,
+        "offset": 6.06,
+        "path_distance": 6.06,
+        "pos": [
+          271.373,
+          545.419,
+          26.696
+        ],
+        "height": 26.696,
+        "speed": 40.875,
+        "surface": 0,
+        "yaw_rate": 0.22
+      }
+    },
+    {
+      "rows": 728,
+      "start": {
+        "t": 65.033,
+        "ms": 1796894618476,
+        "route_s": 1283.31,
+        "offset": 0.01,
+        "path_distance": 0.01,
+        "pos": [
+          283.658,
+          774.259,
+          17.124
+        ],
+        "height": 17.124,
+        "speed": 0,
+        "surface": 0,
+        "yaw_rate": 0
+      },
+      "end": {
+        "t": 72.846,
+        "ms": 1796894626289,
+        "route_s": 1495.56,
+        "offset": 11.2,
+        "path_distance": 12.77,
+        "pos": [
+          272.543,
+          564.523,
+          32.971
+        ],
+        "height": 32.971,
+        "speed": 32.172,
+        "surface": 0,
+        "yaw_rate": 0.0
+      },
+      "max_route_s": 1495.56,
+      "max_height": {
+        "t": 72.846,
+        "ms": 1796894626289,
+        "route_s": 1495.56,
+        "offset": 11.2,
+        "path_distance": 12.77,
+        "pos": [
+          272.543,
+          564.523,
+          32.971
+        ],
+        "height": 32.971,
+        "speed": 32.172,
+        "surface": 0,
+        "yaw_rate": 0.0
+      },
+      "max_speed": {
+        "t": 72.504,
+        "ms": 1796894625947,
+        "route_s": 1485.31,
+        "offset": 11.82,
+        "path_distance": 12.09,
+        "pos": [
+          273.117,
+          573.851,
+          30.128
+        ],
+        "height": 30.128,
+        "speed": 32.893,
+        "surface": 0,
+        "yaw_rate": 0.0
+      }
+    },
+    {
+      "rows": 4,
+      "start": {
+        "t": 72.847,
+        "ms": 1796894626290,
+        "route_s": 649.56,
+        "offset": -12.78,
+        "path_distance": 12.78,
+        "pos": [
+          272.528,
+          564.274,
+          33.038
+        ],
+        "height": 33.038,
+        "speed": 32.483,
+        "surface": 0,
+        "yaw_rate": 0.0
+      },
+      "end": {
+        "t": 73.473,
+        "ms": 1796894626916,
+        "route_s": 648.14,
+        "offset": 7.11,
+        "path_distance": 7.11,
+        "pos": [
+          271.332,
+          544.367,
+          26.352
+        ],
+        "height": 26.352,
+        "speed": 41.31,
+        "surface": 0,
+        "yaw_rate": 0.0
+      },
+      "max_route_s": 649.56,
+      "max_height": {
+        "t": 72.847,
+        "ms": 1796894626290,
+        "route_s": 649.56,
+        "offset": -12.78,
+        "path_distance": 12.78,
+        "pos": [
+          272.528,
+          564.274,
+          33.038
+        ],
+        "height": 33.038,
+        "speed": 32.483,
+        "surface": 0,
+        "yaw_rate": 0.0
+      },
+      "max_speed": {
+        "t": 73.472,
+        "ms": 1796894626915,
+        "route_s": 648.16,
+        "offset": 6.87,
+        "path_distance": 6.87,
+        "pos": [
+          271.347,
+          544.613,
+          26.573
+        ],
+        "height": 26.573,
+        "speed": 41.472,
+        "surface": 0,
+        "yaw_rate": 0.0
+      }
+    },
+    {
+      "rows": 145,
+      "start": {
+        "t": 74.534,
+        "ms": 1796894627977,
+        "route_s": 1283.31,
+        "offset": 0.01,
+        "path_distance": 0.01,
+        "pos": [
+          283.658,
+          774.259,
+          17.124
+        ],
+        "height": 17.124,
+        "speed": 0,
+        "surface": 0,
+        "yaw_rate": 0
+      },
+      "end": {
+        "t": 76.066,
+        "ms": 1796894629509,
+        "route_s": 1283.31,
+        "offset": 0.01,
+        "path_distance": 0.01,
+        "pos": [
+          283.658,
+          774.259,
+          17.124
+        ],
+        "height": 17.124,
+        "speed": 0.0,
+        "surface": 0,
+        "yaw_rate": 0
+      },
+      "max_route_s": 1283.31,
+      "max_height": {
+        "t": 74.534,
+        "ms": 1796894627977,
+        "route_s": 1283.31,
+        "offset": 0.01,
+        "path_distance": 0.01,
+        "pos": [
+          283.658,
+          774.259,
+          17.124
+        ],
+        "height": 17.124,
+        "speed": 0,
+        "surface": 0,
+        "yaw_rate": 0
+      },
+      "max_speed": {
+        "t": 74.564,
+        "ms": 1796894628007,
+        "route_s": 1283.31,
+        "offset": 0.01,
+        "path_distance": 0.01,
+        "pos": [
+          283.658,
+          774.259,
+          17.123
+        ],
+        "height": 17.123,
+        "speed": 0.117,
+        "surface": 0,
+        "yaw_rate": 0
+      }
+    }
+  ],
+  "final": {
+    "t": 76.066,
+    "ms": 1796894629509,
+    "route_s": 1283.31,
+    "offset": 0.01,
+    "path_distance": 0.01,
+    "pos": [
+      283.658,
+      774.259,
+      17.124
+    ],
+    "height": 17.124,
+    "speed": 0.0,
+    "surface": 0,
+    "yaw_rate": 0
+  },
+  "final_2s": {
+    "max_speed": 0.117,
+    "pos_span": [
+      0.0,
+      0.0,
+      0.011
+    ]
+  },
+  "completed_lap": false,
+  "surface_counts": {
+    "0": 6623
+  }
+}

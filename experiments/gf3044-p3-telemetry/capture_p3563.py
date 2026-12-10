@@ -144,6 +144,8 @@ class Driver:
         self.full_rate = False
         self.message = "waiting"
         self.last_progress = (0.0, time.time())
+        self.stuck_since = None
+        self.recover_until = 0.0
         self.thread = threading.Thread(target=self._run, daemon=True)
         self.thread.start()
 
@@ -336,6 +338,174 @@ class Driver:
         self.log.flush()
 
 
+class LapDriver:
+    """Pure-pursuit full-lap driver; no scripted drift."""
+
+    def __init__(self, path_payload, log_path, cruise):
+        self.path = Waypoints(path_payload)
+        self.cruise = cruise
+        self.log = open(log_path, "w", encoding="utf8")
+        self.lock = threading.Lock()
+        self.latest = None
+        self.held = set()
+        self.index = 0
+        self.s = 0.0
+        self.offset = 0.0
+        self.started = time.time()
+        self.done = threading.Event()
+        self.full_rate = True
+        self.message = "waiting"
+        self.last_progress = (0.0, time.time())
+        self.stuck_since = None
+        self.recover_until = 0.0
+        self.thread = threading.Thread(target=self._run, daemon=True)
+        self.thread.start()
+
+    def update(self, row):
+        with self.lock:
+            self.latest = row
+
+    def _mark(self, text):
+        line = {"marker": text, "ms": int(time.time() * 1000)}
+        self.log.write(json.dumps(line, ensure_ascii=False) + "\n")
+        self.log.flush()
+
+    def _set_key(self, name, down):
+        if down == (name in self.held):
+            return
+        key(KEYS[name], down)
+        if down:
+            self.held.add(name)
+        else:
+            self.held.discard(name)
+        self._mark("key %s %s" % (name, "down" if down else "up"))
+
+    def _release_all(self):
+        for name in list(self.held):
+            self._set_key(name, False)
+
+    def _abort(self, reason):
+        if self.done.is_set():
+            return
+        self.message = "abort: " + reason
+        self._mark("driver abort: " + reason)
+        self._release_all()
+        self.done.set()
+
+    def _steer(self, fwd, yaw_rate, target):
+        dx = target[0] - self.pos[0]
+        dy = target[1] - self.pos[1]
+        length = math.hypot(dx, dy)
+        if length < 1e-6:
+            return 0.0
+        dx /= length
+        dy /= length
+        fx, fy = fwd[0], fwd[1]
+        norm = math.hypot(fx, fy)
+        if norm < 1e-6:
+            return 0.0
+        fx /= norm
+        fy /= norm
+        error = math.atan2(fx * dy - fy * dx, fx * dx + fy * dy)
+        error -= 0.18 * yaw_rate
+        if error < -0.030:
+            if "left" in self.held:
+                self._set_key("left", False)
+            if "right" not in self.held:
+                self._set_key("right", True)
+        elif error > 0.030:
+            if "right" in self.held:
+                self._set_key("right", False)
+            if "left" not in self.held:
+                self._set_key("left", True)
+        elif abs(error) < 0.010:
+            self._set_key("left", False)
+            self._set_key("right", False)
+        return error
+
+    def _speed(self, speed, limit):
+        if speed < limit - 1.0:
+            self._set_key("down", False)
+            self._set_key("up", True)
+        elif speed > limit + 1.5:
+            self._set_key("up", False)
+            if speed > limit + 3.0:
+                self._set_key("down", True)
+        elif speed < limit + 0.5:
+            self._set_key("down", False)
+
+    def _write_tick(self, now, speed, error, limit):
+        line = {
+            "kind": "driver",
+            "ms": int(now * 1000),
+            "phase": "lap",
+            "s": round(self.s, 3),
+            "index": self.index,
+            "offset": round(self.offset, 3),
+            "speed": round(float(speed), 4),
+            "error": None if error is None else round(float(error), 5),
+            "limit": round(float(limit), 2),
+            "pos": [round(v, 3) for v in self.pos],
+            "held": sorted(self.held),
+        }
+        self.log.write(json.dumps(line, separators=(",", ":")) + "\n")
+        self.log.flush()
+
+    def _run(self):
+        while not self.done.is_set():
+            time.sleep(1 / 30.0)
+            with self.lock:
+                row = self.latest
+            if not row or "pos" not in row:
+                continue
+            self.pos = row["pos"]
+            fwd = row["fwd"]
+            speed = float(row.get("speed", 0.0))
+            yaw_rate = float(row.get("yaw_rate", 0.0))
+            if not self.started:
+                continue
+            self.index, self.offset = self.path.nearest(
+                self.pos[0], self.pos[1], self.index
+            )
+            self.s = self.path.points[self.index][2]
+            now = time.time()
+            elapsed = now - self.started
+            if elapsed > 15.0 and self.s < 3.0:
+                self._abort("no launch")
+                continue
+            if self.s >= self.path.lap_length - 5.0:
+                self._mark("driver lap complete s=%.1f" % self.s)
+                self._release_all()
+                self.done.set()
+                continue
+            if now < self.recover_until:
+                self._set_key("up", False)
+                self._set_key("down", True)
+                self._write_tick(now, speed, None, 0.0)
+                continue
+            self._set_key("down", False)
+            limit = min(self.cruise, self.path.lookahead_limit(self.s, 45.0))
+            target = self.path.at_s(self.s + 6.0 + 0.35 * speed)
+            error = self._steer(fwd, yaw_rate, target)
+            self._speed(speed, limit)
+            self._write_tick(now, speed, error, limit)
+            if self.offset > 45.0:
+                self._abort("off path %.1f m" % self.offset)
+                continue
+            if self.s > self.last_progress[0] + 2.0:
+                self.last_progress = (self.s, now)
+                self.stuck_since = None
+            elif speed < 1.0:
+                if self.stuck_since is None:
+                    self.stuck_since = now
+                elif now - self.stuck_since > 2.0:
+                    self._mark("recover reverse at s=%.1f" % self.s)
+                    self.recover_until = now + 1.0
+                    self.stuck_since = None
+            elif now - self.last_progress[1] > 10.0:
+                self._abort("stuck at s=%.1f" % self.s)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pid", type=int, required=True)
@@ -351,6 +521,7 @@ def main():
     ap.add_argument("--gate-s", type=float, default=3200.0)
     ap.add_argument("--turnin-lead", type=float, default=8.0)
     ap.add_argument("--outside-every", type=int, default=50)
+    ap.add_argument("--mode", choices=["drift", "lap"], default="drift")
     args = ap.parse_args()
 
     out_dir = os.path.dirname(os.path.abspath(args.out))
@@ -370,20 +541,23 @@ def main():
             drive_log = os.path.splitext(args.out)[0] + ".drive.jsonl"
         with open(args.drive, "r", encoding="utf8") as fh:
             path_payload = json.load(fh)
-        driver = Driver(
-            path_payload,
-            drive_log,
-            args.cruise,
-            args.gate_s,
-            args.turnin_lead,
-        )
+        if args.mode == "lap":
+            driver = LapDriver(path_payload, drive_log, args.cruise)
+        else:
+            driver = Driver(
+                path_payload,
+                drive_log,
+                args.cruise,
+                args.gate_s,
+                args.turnin_lead,
+            )
         print(
             "DRIVER path=%s points=%d turnin_route_s=%.1f turnin_s_ai=%.1f"
             % (
                 args.drive,
                 len(path_payload["points"]),
                 driver.path.turnin_route_s,
-                driver.turnin_s,
+                getattr(driver, "turnin_s", 0.0),
             ),
             flush=True,
         )

@@ -75,6 +75,45 @@ Web 起漂 route s=3546.0、66.1 m/s；首碰 s=3563.8、外侧 13.5 m、
 因此“Web 在角 11 碰墙”本身与 P3563 代理一致；GF3044 是否不同仍需 GF3044
 运行时才能判定。
 
+## 城镇钟楼 `village_I01` 整圈尝试（COL-C06 证据，未完成单圈）
+
+| 项 | 值 |
+|---|---|
+| 场景 | 城镇 钟楼 `village_I01`，计时赛，标准速度 S7，练习/个人计时 |
+| 车辆 | P3563 车库当前车（与 straight/corner11 同一会话；trace 不编码车名） |
+| 进入路径 | 正常离线启动器 → 计时赛 → 城镇 钟楼 → 开始（F5） |
+| 驱动 | `capture_p3563.py --mode lap` 纯追踪，`village_I01_ai1.path.json`（官方 KAP 首圈 800 m 切分），巡航 30 m/s，无漂移脚本、无内存写 |
+| 采集时间 | 2026-12-10 17:22:33–17:23:49（Asia/Shanghai） |
+| 原始文件 | `C:\Users\iDiot\gf3044-p3\bell_lap2.jsonl`，60,039,492 B |
+| 原始 SHA-256 | `1207671692c8568944b2d572736b81984f75dbc76d86483adf48d069979019bb` |
+| 入库 trace | `capture/bell_lap2.jsonl.gz`，6,928,331 B，SHA-256 `a656950ec1119641ee8a3d02050d4551a75cebe3ffe037ad9d91d6f9cb824224` |
+| 驱动日志 | `capture/bell_lap2.drive.jsonl.gz`，40,373 B，SHA-256 `2247d1169e76565a7f9aa1cb3ac8fd8f66d5aea69b3aceb7c58a3b18f802522f` |
+| 摘要 | `capture/bell_lap2.summary.json`（`summarize_lap.py` 生成） |
+| 截图 | `capture/bell_lap2_start.jpg`（起跑前 UI）、`capture/bell_lap2_reset.jpg`（复位后 0 km/h，均为 1280px JPEG） |
+| 行数 / 时长 | 6,623 帧 / 76.066 s；surface 0 全部 6,623 帧 |
+
+关键事件（`summary.json` 的 `discontinuities`，时间相对 trace 起点）：
+
+| 尝试 | 上层记录点 | 落至下层 | 定点复位 |
+|---:|---|---|---|
+| 1 | t=53.847 s，route s=1495.56，h=33.035 m，28.67 m/s | t=54.439 s，route s=648.30，h=27.029 m，38.63 m/s | t=55.532 s，route s=1283.31，h=17.124 m，0 m/s |
+| 2 | t=63.347 s，route s=1495.56，h=33.034 m，31.78 m/s | t=63.969 s，route s=648.22，h=27.083 m，40.74 m/s | t=65.033 s，route s=1283.31，h=17.124 m，0 m/s |
+| 3 | t=72.846 s，route s=1495.56，h=32.971 m，32.17 m/s | t=73.473 s，route s=649.56，h=33.038 m，32.48 m/s | t=74.534 s，route s=1283.31，h=17.124 m，0 m/s |
+
+三次复位的世界坐标完全相同：`[283.658, 774.259, 17.124]`；
+复位后 2 s 内最大速度 0.117 m/s、位置跨度 <0.011 m（`final_2s`）。
+`completed_lap=false`。第一次起步在 F5 后约 4.4 s（t=4.409 速度 >1 m/s），
+前 26 s 的两个 route s 跳变（t=26.188 / 26.813）发生在 h=13.29 m 的地面
+重叠段，属于 route 投影在同一 XY 的自交段切换，不是游戏复位；只有上表
+三次“h≈33 → h≈27 → 定点 h=17.1”是钟楼坡/桥面事件。
+
+第二轮 `bell_lap3`（巡航 24 m/s）在同一坡面再次出现相同落层与复位，
+原始 61 MB 未入库，SHA-256 前缀 `e564af2d86b5…`。结论：P3563 在城镇钟楼
+坡/桥面不会把车辆抬升到上层路面，而是落至下层并触发固定检查点复位；
+该行为在 3/3 次尝试中可重复。**这是 P3563 行为代理证据，不是 GF3044
+bit-exact oracle；GF3044 同段仍需自身实机。** 本轮未采集 pick/碰撞法线，
+需要碰撞 hook 才能把“未抬升”归因到 pick 结果还是地面高度采样。
+
 ## 采集接口
 
 - `hook_p3563.js`：hook VA `0xB53F80`（横向力/trigger/surface 核）与

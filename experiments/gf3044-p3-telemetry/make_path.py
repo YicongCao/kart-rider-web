@@ -21,14 +21,14 @@ sys.path.insert(0, os.path.join(ROOT, "scripts", "gf3044"))
 from ai_path import decode_kap  # noqa: E402
 
 
-def first_lap(points):
-    """Split at the first return to the start after 3 km (2 laps in each KAP)."""
+def first_lap(points, min_distance=3000.0):
+    """Split at the first return to the start after min_distance."""
     distances = [math.dist(a, b) for a, b in zip(points, points[1:])]
     cumulative = [0.0]
     for distance in distances:
         cumulative.append(cumulative[-1] + distance)
     for index in range(1, len(points)):
-        if cumulative[index] > 3000 and math.dist(points[index], points[0]) < 8:
+        if cumulative[index] > min_distance and math.dist(points[index], points[0]) < 8:
             return points[: index + 1], cumulative[: index + 1]
     return points, cumulative
 
@@ -41,11 +41,14 @@ def main():
     parser.add_argument("--turnin-route-s", type=float, default=3546)
     parser.add_argument("--turnin-lead-m", type=float, default=8.0)
     parser.add_argument("--out", required=True)
+    parser.add_argument("--single-lap", action="store_true")
     args = parser.parse_args()
 
     with open(args.kap, "rb") as handle:
         path = decode_kap(handle.read(), args.track_id)
-    points, cumulative = first_lap(path.points)
+    points, cumulative = first_lap(
+        path.points, 800.0 if args.single_lap else 3000.0
+    )
 
     with open(args.route, "r", encoding="utf8") as handle:
         route = json.load(handle)

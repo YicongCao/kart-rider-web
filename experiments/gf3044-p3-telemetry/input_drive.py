@@ -51,11 +51,14 @@ def key(vk, down):
 
 
 class Guard:
-    def __init__(self, expected_title=None):
+    def __init__(self, expected_title=None, enabled=True):
         self.last = cursor()
         self.expected_title = expected_title
+        self.enabled = enabled
 
     def check(self):
+        if not self.enabled:
+            return
         now = cursor()
         moved = abs(now[0] - self.last[0]) + abs(now[1] - self.last[1]) > 25
         self.last = now
@@ -112,11 +115,12 @@ def main():
     ap.add_argument("--markers", default=None)
     ap.add_argument("--lead", type=float, default=1.5)
     ap.add_argument("--window", default=None)
+    ap.add_argument("--no-guard", action="store_true", help="disable pointer/foreground guard (attended automation)")
     args = ap.parse_args()
 
     with open(args.timeline, "r", encoding="utf8") as fh:
         timeline = json.load(fh)
-    guard = Guard(args.window)
+    guard = Guard(args.window, enabled=not args.no_guard)
     guard.check()
     time.sleep(1.0)
     guard.check()
