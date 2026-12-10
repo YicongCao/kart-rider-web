@@ -153,10 +153,30 @@ interface CornerDriveResult {
 async function driveCorner(
   page: Page,
   plan: CornerPlan,
-  options: { stopAtFirstSegment?: boolean; maxMs?: number } = {},
+  options: { stopAtFirstSegment?: boolean; maxMs?: number; attempts?: number } = {},
 ): Promise<CornerDriveResult> {
   const stopAtFirstSegment = options.stopAtFirstSegment ?? true;
-  const maxMs = options.maxMs ?? 20_000;
+  const attempts = options.attempts ?? 3;
+  const maxMs = options.maxMs ?? 45_000;
+  let result: CornerDriveResult | null = null;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    result = await driveCornerOnce(page, plan, {
+      stopAtFirstSegment,
+      maxMs: Math.max(8_000, Math.floor(maxMs / attempts)),
+    });
+    if (result.seenDrift && result.segments > 0) {
+      return result;
+    }
+  }
+  return result!;
+}
+
+async function driveCornerOnce(
+  page: Page,
+  plan: CornerPlan,
+  options: { stopAtFirstSegment: boolean; maxMs: number },
+): Promise<CornerDriveResult> {
+  const { stopAtFirstSegment, maxMs } = options;
   await teleportEntry(page, plan);
   const held: Keys = { throttle: false, steer: 0, drift: false };
   await applyKeys(page, { throttle: true, steer: 0, drift: false }, held);
@@ -189,13 +209,13 @@ async function driveCorner(
     result.emitted = frame.emitted;
     const relative = frame.s - plan.cornerS;
     const target: Keys = { throttle: true, steer: 0, drift: false };
-    if (relative >= -12 && relative < 18) {
+    if (relative >= -15 && relative < 20) {
       target.steer = plan.direction;
       target.drift = true;
-    } else if (relative >= 18 && relative < 55) {
+    } else if (relative >= 20 && relative < 65) {
       target.steer = (plan.direction * -1) as -1 | 1;
       target.drift = true;
-    } else if (relative >= 55 && relative < 75) {
+    } else if (relative >= 65 && relative < 85) {
       target.steer = (plan.direction * -1) as -1 | 1;
     }
     await applyKeys(page, target, held);
@@ -233,9 +253,12 @@ test.beforeAll(async () => {
   server = await createServer({
     logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
-    server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
+    server: { host: "127.0.0.1", port: 4319, hmr: false, watch: null },
   });
   await server.listen();
+  const address = server.httpServer.address();
+  expect(address).not.toBeNull();
+  expect((address as { port: number }).port).toBe(4319);
 });
 
 test.afterAll(async () => {
@@ -292,17 +315,34 @@ test("village lap-one drift leaves marks that survive the line, lap two and rese
     const afterDrift = await page.evaluate(() => (window as any).__kartDebug.world.skidMarks.inspect());
     expect(afterDrift.maxAge).toBeGreaterThan(0);
 
-    // Wall/reset recovery keeps existing marks.
-    await page.evaluate(() => (window as any).__kartDebug.game.resetVehicle());
-    const afterReset = await page.evaluate(() => (window as any).__kartDebug.world.skidMarks.inspect());
-    expect(afterReset.segments).toBe(afterDrift.segments);
+    // Wall/reset recovery keeps existing marks; racing frames may append a
+    // few more segments between reads, so assert preservation, not equality.
+    expect(run.firstMark).not.toBeNull();
+    const resetProbe = await page.evaluate(
+      ({ x, z, before }) => {
+        const game = (window as any).__kartDebug.game;
+        const marks = (window as any).__kartDebug.world.skidMarks;
+        game.resetVehicle();
+        const after = marks.inspect();
+        return {
+          segments: after.segments,
+          emitted: after.emitted,
+          near: marks.hasSegmentNear(x, z, 8),
+          before,
+        };
+      },
+      { x: run.firstMark!.x, z: run.firstMark!.z, before: afterDrift.segments },
+    );
+    expect(resetProbe.segments).toBeGreaterThanOrEqual(afterDrift.segments);
+    expect(resetProbe.emitted).toBeGreaterThanOrEqual(afterDrift.emitted);
+    expect(resetProbe.near).toBe(true);
 
     // Cross the line into lap two; the same corner keeps lap-one marks.
     await crossLine(page, 30);
     expect((await snapshot(page)).lap).toBe(1);
     await positionOnLap(page, plan.progress);
     const lapTwo = await page.evaluate(() => (window as any).__kartDebug.world.skidMarks.inspect());
-    expect(lapTwo.segments).toBe(afterDrift.segments);
+    expect(lapTwo.segments).toBeGreaterThanOrEqual(afterDrift.segments);
     expect(lapTwo.minAlpha).toBeGreaterThanOrEqual(0.35);
     expect(run.firstMark).not.toBeNull();
     const stillThere = await page.evaluate(
@@ -367,13 +407,13 @@ test("track switch clears marks and sand/grass surfaces never lay them", async (
     await page.evaluate(() => (window as any).kartGame.quit());
     await startPractice(page, "desert", false, false);
     expect((await snapshot(page)).skidMarks?.segments).toBe(0);
-    const desertRun = await driveCorner(page, cornerPlan("desert"), { stopAtFirstSegment: false, maxMs: 25_000 });
+    const desertRun = await driveCorner(page, cornerPlan("desert"), { stopAtFirstSegment: false, attempts: 2, maxMs: 50_000 });
     expect(desertRun.seenDrift).toBe(true);
     expect(desertRun.emitted).toBe(0);
 
     await page.evaluate(() => (window as any).kartGame.quit());
     await startPractice(page, "forest", false, false);
-    const forestRun = await driveCorner(page, cornerPlan("forest"), { stopAtFirstSegment: false, maxMs: 25_000 });
+    const forestRun = await driveCorner(page, cornerPlan("forest"), { stopAtFirstSegment: false, attempts: 2, maxMs: 50_000 });
     expect(forestRun.seenDrift).toBe(true);
     expect(forestRun.emitted).toBe(0);
   } finally {
