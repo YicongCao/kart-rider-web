@@ -208,6 +208,11 @@ kbd {
   aspect-ratio: 250 / 98;
 }
 
+.countdown-layer:not([data-hud-era="late"]):has(> img[data-signal="开始"]:not([hidden])) {
+  width: calc(min(29vh, 52vw) * 260 / 169);
+  aspect-ratio: 260 / 77;
+}
+
 .countdown-layer img {
   width: 100%;
   height: 100%;

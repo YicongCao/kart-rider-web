@@ -10,6 +10,7 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from export_action_art import render_action_art
 from rho5_unpack import extract_payload, read_table
 from rho_extract import RhoArchive
 
@@ -59,9 +60,39 @@ def verify_output_metadata(target, asset):
                 raise ValueError(f"Output size differs for {asset['output']}")
 
 
-def export_ui(archives, manifest, check=False):
+def export_ui(archives, manifest, check=False, public_root=None, rerender=False):
     spec = json.loads(manifest.read_text(encoding="utf-8"))
+    manifest_dir = manifest.parent.resolve()
+    if "outputBase" in spec:
+        if public_root is None:
+            raise ValueError("Manifest outputBase requires --public-root")
+        allowed_root = public_root.resolve()
+        base = (manifest_dir / spec["outputBase"]).resolve()
+        if not base.is_relative_to(allowed_root):
+            raise ValueError(f"Manifest outputBase escapes --public-root: {base}")
+    else:
+        base = manifest_dir
+        allowed_root = public_root.resolve() if public_root is not None else base
+        if not base.is_relative_to(allowed_root):
+            raise ValueError(f"Manifest directory escapes --public-root: {base}")
+
     outputs = set()
+
+    def output_target(filename):
+        relative = Path(filename)
+        if (
+            relative.is_absolute()
+            or ".." in relative.parts
+            or relative.suffix != ".png"
+            or filename in outputs
+        ):
+            raise ValueError(f"Invalid or duplicate output {filename!r}")
+        target = (base / relative).resolve()
+        if not target.is_relative_to(base):
+            raise ValueError(f"Output escapes manifest base: {filename!r}")
+        outputs.add(filename)
+        return target
+
     for package, assets in package_entries(spec).items():
         if Path(package).name != package or Path(package).suffix not in {".rho", ".rho5"}:
             raise ValueError(f"Invalid archive name {package!r}")
@@ -76,12 +107,7 @@ def export_ui(archives, manifest, check=False):
             if "output" not in asset:
                 continue  # Control definitions establish the meaning and coordinates of the images.
             filename = asset["output"]
-            relative = Path(filename)
-            if (relative.is_absolute() or ".." in relative.parts or relative.suffix != ".png" or
-                    filename in outputs or not (manifest.parent / relative).resolve().is_relative_to(manifest.parent.resolve())):
-                raise ValueError(f"Invalid or duplicate output {filename!r}")
-            outputs.add(filename)
-            target = manifest.parent / relative
+            target = output_target(filename)
             if not check:
                 target.parent.mkdir(parents=True, exist_ok=True)
             with Image.open(BytesIO(raw)) as sheet:
@@ -119,6 +145,49 @@ def export_ui(archives, manifest, check=False):
                 else:
                     pixels.save(target)
                     verify_output_metadata(target, asset)
+
+    for asset in spec.get("meshExports", []):
+        package = asset["archive"]
+        if Path(package).name != package or Path(package).suffix not in {".rho", ".rho5"}:
+            raise ValueError(f"Invalid archive name {package!r}")
+        read = archive_reader(archives / package)
+        action = read(asset["action"])
+        texture = read(asset["texture"])
+        if hashlib.sha256(action).hexdigest() != asset["actionSha256"]:
+            raise ValueError(f"Action checksum mismatch for {package}/{asset['action']}")
+        if len(action) != asset["actionBytes"]:
+            raise ValueError(f"Action byte count mismatch for {package}/{asset['action']}")
+        if hashlib.sha256(texture).hexdigest() != asset["textureSha256"]:
+            raise ValueError(f"Texture checksum mismatch for {package}/{asset['texture']}")
+        if len(texture) != asset["textureBytes"]:
+            raise ValueError(f"Texture byte count mismatch for {package}/{asset['texture']}")
+        target = output_target(asset["output"])
+        settings = asset.get("render", {})
+        render_args = {
+            "scale": settings.get("scale", 4),
+            "supersample": settings.get("supersample", 3),
+            "pad": settings.get("pad", 4),
+            "mesh_index": settings.get("mesh_index", 0),
+        }
+        if check:
+            data = target.read_bytes()
+            if len(data) != asset["outputBytes"]:
+                raise ValueError(f"Output byte count differs for {asset['output']}")
+            if hashlib.sha256(data).hexdigest() != asset["outputSha256"]:
+                raise ValueError(f"Output checksum differs for {asset['output']}")
+            with Image.open(BytesIO(data)) as saved:
+                saved.load()
+                if (saved.width, saved.height) != (asset["outputWidth"], asset["outputHeight"]):
+                    raise ValueError(f"Output size differs for {asset['output']}")
+                if rerender:
+                    rendered = render_action_art(action, texture, **render_args)
+                    if saved.convert("RGBA").tobytes() != rendered.tobytes():
+                        raise ValueError(f"Rendered pixels differ for {asset['output']}")
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            rendered = render_action_art(action, texture, **render_args)
+            rendered.save(target)
+            verify_output_metadata(target, asset)
     return len(outputs)
 
 
@@ -469,8 +538,10 @@ if __name__ == "__main__":
     parser.add_argument("--archives", type=Path, required=True, help="Directory containing GF3044 CN RHO and RHO5 archives")
     parser.add_argument("--effects", type=Path, help="Directory containing effect.rho (defaults to --archives)")
     parser.add_argument("--manifest", type=Path, help="Recipe stored beside its output PNGs")
+    parser.add_argument("--public-root", type=Path, help="Directory that a manifest outputBase may resolve under")
     parser.add_argument("--polish", type=Path, help="Export GF3044 combobox/button/scroll/lamp polish assets into this directory")
     parser.add_argument("--check", action="store_true", help="Compare existing output with the original resources")
+    parser.add_argument("--rerender", action="store_true", help="Re-render mesh exports and compare pixels during --check")
     parser.add_argument("--polish-check", action="store_true", help="Verify the polish package against its manifest and source archives")
     args = parser.parse_args()
     if args.polish:
@@ -480,5 +551,5 @@ if __name__ == "__main__":
     else:
         if args.manifest is None:
             parser.error("--manifest is required unless --polish is used")
-        count = export_ui(args.archives, args.manifest, args.check)
+        count = export_ui(args.archives, args.manifest, args.check, args.public_root, args.rerender)
         print(f"{'Verified' if args.check else 'Exported'} {count} UI images")

@@ -10,7 +10,13 @@ import { HUD_LATE_ASSETS, isHudEra, type HudEra } from "./hud-era";
 export const GRID_SIGNALS = ["开始", "1", "2", "3"] as const;
 
 const COUNTDOWN_ART = {
-  early: { base: "/assets/ui/countdown", width: 169, height: 77 },
+  early: {
+    base: "/assets/ui/countdown",
+    width: 169,
+    height: 77,
+    startWidth: 260,
+    startHeight: 77,
+  },
   late: { base: "/assets/ui/gf3044/hud-late/countdown", width: 250, height: 98 },
 } as const;
 
@@ -20,8 +26,8 @@ const RACE_CALLOUTS = {
     duration: 1100,
     exitLeadMs: 260,
     src: "/assets/ui/race/callouts/slices/finallap.png",
-    width: 248,
-    height: 67,
+    width: 1284,
+    height: 179,
     lateSrc: "/assets/ui/gf3044/hud-late/callouts/finallap.png",
     lateWidth: 363,
     lateHeight: 95,
@@ -31,8 +37,8 @@ const RACE_CALLOUTS = {
     duration: null,
     exitLeadMs: 0,
     src: "/assets/ui/race/callouts/slices/finish.png",
-    width: 143,
-    height: 67,
+    width: 825,
+    height: 185,
     lateSrc: "/assets/ui/gf3044/hud-late/callouts/finish.png",
     lateWidth: 210,
     lateHeight: 110,
@@ -815,11 +821,13 @@ export class Hud {
     else delete layer.dataset.hudEra;
     this.setText("[data-countdown]", signal);
     for (const image of layer.querySelectorAll<HTMLImageElement>("[data-signal]")) {
-      const name = image.dataset.signal === "开始" ? "start" : image.dataset.signal;
-      const src = `${art.base}/${name}.png`;
+      const imageName = image.dataset.signal === "开始" ? "start" : image.dataset.signal;
+      const src = `${art.base}/${imageName}.png`;
+      const width = imageName === "start" && "startWidth" in art ? art.startWidth : art.width;
+      const height = imageName === "start" && "startHeight" in art ? art.startHeight : art.height;
       if (image.getAttribute("src") !== src) image.src = src;
-      if (image.width !== art.width) image.width = art.width;
-      if (image.height !== art.height) image.height = art.height;
+      if (image.width !== width) image.width = width;
+      if (image.height !== height) image.height = height;
       image.hidden = image.dataset.signal !== signal;
     }
   }

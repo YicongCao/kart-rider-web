@@ -1,0 +1,243 @@
+{
+  "source": "GF3044 classic HUD early countdown and race callouts",
+  "client": "GF3044 stage_00000.rho5",
+  "archive_sha256": "ab7b2e3a709fc0cc3d35d6c8ff21d0fa44a58be5ef27bdf77ce97644b3da6b14",
+  "outputBase": "../../",
+  "controls": {
+    "countdown": {
+      "entry": "stage/speedIndiGame/action2d@cn.bml",
+      "bytes": 11796,
+      "sha256": "8b02827f587020cae2b7e6e13b686fe4a35d02b61766fcc3a231feeb24c36423",
+      "control": "start@zz",
+      "definition": "TonCharPanel: windowSize=169 77, fontSize=169 77, fontStr=3210, autoScroll=true, autoScrollTick=1000",
+      "texture": "s_03@zz"
+    },
+    "actionRegistry": {
+      "entry": "stage/speedIndiGame/action.bml",
+      "bytes": 788,
+      "sha256": "2101c98437e609e86f2ccc45980d3f1f321e484d85d053650da52b1da3ab5bc3",
+      "controls": ["finallap@zz", "finish@zz"]
+    }
+  },
+  "reference": {
+    "video": "Bilibili BV1aXfJBREz6 (local survey clip, not committed)",
+    "videoSha256": "63b76323a8d19e71dd5ad7580f896ff5a7f407f982f5f9ec29d2b45442bca49f",
+    "countdownScreenshot": "../../../../../test-evidence/gf3044-hud-era-art/references/user-countdown-2-960x720.png",
+    "countdownScreenshotSha256": "b60a8f2d8c6cec46a627688cfefa1806a4f09c4e4e638ae243d5fe054449817a",
+    "finalLapScreenshot": "../../../../../test-evidence/gf3044-hud-era-art/references/user-final-lap-960x720.png",
+    "finalLapScreenshotSha256": "78bae4d5d10078e51bb95eb58cf559fe35620ba8212d3eb3c985840a05a8979f",
+    "finishFrame": "../../../../../test-evidence/gf3044-hud-era-art/references/reference-finish-118.0s-960x720.png",
+    "finishFrameSha256": "09057744575a6a80c26575e3afb477a77f1b244d7aa66e14942e8c89a28d943b",
+    "newRecordFrame": "../../../../../test-evidence/gf3044-hud-era-art/references/reference-new-record-120.5s-960x720.png",
+    "newRecordFrameSha256": "2d5b6b532c0013e7137a00594a0d724be3037253a4b4c6c4b83f497b5d64c608"
+  },
+  "packages": {
+    "stage_00000.rho5": [
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/s_03@cn.png",
+        "crop": [0, 0, 169, 77],
+        "output": "countdown/3.png",
+        "bytes": 24561,
+        "width": 169,
+        "height": 308,
+        "sha256": "1a5c69fff7676a30f60adef7caf4b55f6d3270f04f30b179b4ae782a426fbe0e",
+        "outputBytes": 4699,
+        "outputWidth": 169,
+        "outputHeight": 77,
+        "outputSha256": "6e6068630bc44e86227f3ccbdda6d75a464c9f475af4af86672b0f81fb950012",
+        "frame": 1,
+        "purpose": "倒数 3；CN/ZZ 帧逐像素相同，参考视频中的黑边金数字与 CN 帧一致",
+        "classification": "exact"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/s_03@cn.png",
+        "crop": [0, 77, 169, 154],
+        "output": "countdown/2.png",
+        "bytes": 24561,
+        "width": 169,
+        "height": 308,
+        "sha256": "1a5c69fff7676a30f60adef7caf4b55f6d3270f04f30b179b4ae782a426fbe0e",
+        "outputBytes": 3867,
+        "outputWidth": 169,
+        "outputHeight": 77,
+        "outputSha256": "fe7d63e30e4493a73d5e4c45dc27194534d550bc139e7381a3a7538b630cae84",
+        "frame": 2,
+        "purpose": "倒数 2；用户实图金数字黑边核对为同款；CN/ZZ 帧逐像素相同",
+        "classification": "exact"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/s_03@cn.png",
+        "crop": [0, 154, 169, 231],
+        "output": "countdown/1.png",
+        "bytes": 24561,
+        "width": 169,
+        "height": 308,
+        "sha256": "1a5c69fff7676a30f60adef7caf4b55f6d3270f04f30b179b4ae782a426fbe0e",
+        "outputBytes": 3048,
+        "outputWidth": 169,
+        "outputHeight": 77,
+        "outputSha256": "a9be454bfdadf5b92ec0ff552432dcefae2304dc11daa9d9c1c8f9c2b9768fee",
+        "frame": 3,
+        "purpose": "倒数 1；CN 帧保留向右延伸的黑影，参考视频同帧可见该黑影；ZZ 的 1 没有这段黑影，故不使用 ZZ 的 1",
+        "classification": "exact"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/s_03@zz.png",
+        "crop": [0, 231, 260, 308],
+        "output": "countdown/start.png",
+        "bytes": 26638,
+        "width": 260,
+        "height": 308,
+        "sha256": "4b771ba50dcd0fc1a62395d6a45b91bde0b4a2eabcadab0a4c1ff19ca18dcfd7",
+        "outputBytes": 12959,
+        "outputWidth": 260,
+        "outputHeight": 77,
+        "outputSha256": "0757d8982d3383facfeca8bab9b5de75de11b2697ea3e9e8f933ebec61bf107a",
+        "frame": 4,
+        "purpose": "开始；@zz 为金色英文 START，与参考视频一致；@cn/@kr/@tw 分别为中/韩/繁中开始",
+        "classification": "exact"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/2d_1S_통합@cn.png",
+        "crop": [0, 204, 194, 274],
+        "output": "race/callouts/slices/newrecord.png",
+        "bytes": 206563,
+        "width": 512,
+        "height": 512,
+        "sha256": "ae0835df87c7ce51cd9ff74198e3034277a3d48bfcbb07e976f8e5a9a1bad48d",
+        "outputBytes": 16104,
+        "outputWidth": 194,
+        "outputHeight": 70,
+        "outputSha256": "6752db12f42040ac3e8eb784939cba906b9959c31cda01014c03c5aac22f33c7",
+        "purpose": "新纪录；保留有据可查的 CN 金色中文切片；本地未找到参考视频的青色英文 NEW RECORD",
+        "classification": "missing",
+        "difference": "参考视频为青色渐变、白描边英文 NEW RECORD；本地只找到金色中文切片与金色 2D 英文图集，无对应的青色 3D 网格或纹理。"
+      }
+    ]
+  },
+  "meshExports": [
+    {
+      "archive": "stage_00000.rho5",
+      "action": "stage/common/action/finallap@zz.1s",
+      "actionBytes": 42046,
+      "actionSha256": "13fb0ba696a4d763be125bef56bc954b68674b751b0af5a8e8996fb198903117",
+      "texture": "stage/common/action/3D_final lap.dds",
+      "textureBytes": 8320,
+      "textureSha256": "6de59134c9d66bec0dd074d50a1895a642e775fb3afe217708ad00e54b2d1de5",
+      "output": "race/callouts/slices/finallap.png",
+      "outputBytes": 74822,
+      "outputWidth": 1284,
+      "outputHeight": 179,
+      "outputSha256": "f22f00b1d29e007f74399aa91bf49013a6f1dc840d45550124093155c80724a4",
+      "control": "finallap@zz",
+      "mesh": {
+        "index": 0,
+        "vertices": 1152,
+        "triangles": 576,
+        "projection": "x,z",
+        "uvBounds": [0.016122031956911087, 0.03760439157485962, 2.586825370788574, 0.9677121043205261],
+        "uvWrap": "repeat"
+      },
+      "textureWidth": 128,
+      "textureHeight": 128,
+      "render": {
+        "projection": "x,z",
+        "mesh_index": 0,
+        "scale": 4,
+        "supersample": 3,
+        "pad": 4,
+        "stableScale": 1,
+        "alpha": "mesh coverage"
+      },
+      "purpose": "最后一圈；3D 网格 + 3D_final lap 纹理重建为透明 PNG；粉紫渐变、黑描边与参考实图的 FINAL LAP 字形同源",
+      "classification": "exact"
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "action": "stage/common/action/finish@zz.1s",
+      "actionBytes": 71092,
+      "actionSha256": "c8a622723a46f4752b10f812fe5c665cbbab83079942c68862b63ea7ecf9351f",
+      "texture": "stage/common/action/3D_finish.dds",
+      "textureBytes": 8320,
+      "textureSha256": "1d20e43915dccdf013e8260ca029486d5d23bfaafb3ebc79fc10116c2f4bdac2",
+      "output": "race/callouts/slices/finish.png",
+      "outputBytes": 61623,
+      "outputWidth": 825,
+      "outputHeight": 185,
+      "outputSha256": "fc2f1bb20c0e0fcb39bf2ff636d27c26b85fc8a92fbdb8ef67ddf6c2eb1ad6b5",
+      "control": "finish@zz",
+      "mesh": {
+        "index": 0,
+        "vertices": 978,
+        "triangles": 520,
+        "projection": "x,z",
+        "uvBounds": [0.03695521503686905, 0.071186363697052, 0.9630246162414551, 0.9508659839630127],
+        "uvWrap": "clamp"
+      },
+      "textureWidth": 128,
+      "textureHeight": 128,
+      "render": {
+        "projection": "x,z",
+        "mesh_index": 0,
+        "scale": 4,
+        "supersample": 3,
+        "pad": 4,
+        "stableScale": 1,
+        "alpha": "mesh coverage"
+      },
+      "purpose": "完成；与 FINAL LAP 同一动作包的原包英文 FINISH；原生纹理为蓝青渐变，参考视频因叠加/曝光呈白灰，保留原纹理色",
+      "classification": "approximate",
+      "difference": "参考视频 FINISH 为白灰/浅蓝；本地所有版本的 3D_finish.dds 只有蓝青渐变纹理，未找到白灰纹理或材质色动画证据。"
+    }
+  ],
+  "matchMatrix": [
+    {
+      "item": "countdown-3",
+      "classification": "exact",
+      "evidence": "s_03@cn.png frame 1 与 s_03@zz.png frame 1 bbox 对齐后逐像素相同；参考视频黑边金数字一致"
+    },
+    {
+      "item": "countdown-2",
+      "classification": "exact",
+      "evidence": "s_03@cn.png frame 2 与 s_03@zz.png frame 2 bbox 对齐后逐像素相同；用户 960×720 实图原位核对"
+    },
+    {
+      "item": "countdown-1",
+      "classification": "exact",
+      "evidence": "s_03@cn.png frame 3 宽 75px 的黑影与参考视频 12.0s 帧一致；s_03@zz frame 3 黑影较窄"
+    },
+    {
+      "item": "countdown-start",
+      "classification": "exact",
+      "evidence": "s_03@zz.png frame 4 为金色英文 START；@cn/@kr/@tw 分别为中/韩/繁中开始"
+    },
+    {
+      "item": "final-lap",
+      "classification": "exact",
+      "evidence": "finallap@zz.1s 的 final/ReTriList + 3D_final lap.dds；粉紫渐变/黑描边字形与参考实图同源"
+    },
+    {
+      "item": "finish",
+      "classification": "approximate",
+      "evidence": "finish@zz.1s 的 finish/ReTriList + 3D_finish.dds；英文 FINISH 同包，但本地纹理为蓝青，参考视频为白灰"
+    },
+    {
+      "item": "new-record",
+      "classification": "missing",
+      "evidence": "本地仅见金色 2D 英文 NEW RECORD（newrecord_01@zz.png / 2d_1S_통합@zz.png）和金色中文；无 3D/青色英文源"
+    }
+  ],
+  "searched": [
+    "GF3044 stage_00000.rho5 stage/speedIndiGame/s_03@cn.png, s_03@kr.png, s_03@tw.png, s_03@zz.png",
+    "GF3044 stage_00000.rho5 stage/common/action/finallap@zz.1s + 3D_final lap.dds, finish@zz.1s + 3D_finish.dds",
+    "GF3044 stage_00000.rho5 stage/timeAttack/newrecord_01@zz.png, newrecord_02@zz.png",
+    "GF3044 stage_00000.rho5 stage/speedIndiGame/2d_1S_통합@zz.png, 2d_1S_통합2@zz.png",
+    "P3415 / deepsea / work/client/Data stage_speedIndiGame.rho and stage_common.rho (same 3D_finish.dds hash; no 3D_newrecord)",
+    "Bilibili BV1aXfJBREz6 frames: gold 3/2/1/START, pink FINAL LAP, white FINISH, cyan NEW RECORD"
+  ]
+}

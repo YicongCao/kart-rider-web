@@ -223,6 +223,12 @@
   height: 67px;
 }
 
+.hud.is-finishing:not([data-hud-era="late"]) .race-callout[data-kind="finish"] .race-callout-art {
+  width: 280px;
+  height: auto;
+  aspect-ratio: 825 / 185;
+}
+
 .hud.is-finishing[data-hud-era="late"] .race-callout[data-kind="finish"] .race-callout-art {
   width: 210px;
   height: 110px;

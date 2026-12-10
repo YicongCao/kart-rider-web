@@ -2,18 +2,19 @@
 
 复验车辆为 `cotton6`，赛道为城镇高速公路 `village`，个人竞速两圈。画面构图和比赛节奏参照韩服 L3 录像。车辆资源、中文提示和音色从国服 GF3044 安装核对。视频的有效游戏区域是 960×720。[逐帧对照与原方案](README.md)
 
-## 中文艺术字
+## 倒数和比赛艺术字
 
-指定 GF3044 客户端的 `stage_00000.rho5` 包含一张 512×512 中文赛车图集 `stage/speedIndiGame/2d_1S_통합@cn.png`。其 SHA-256 为 `ae0835df87c7ce51cd9ff74198e3034277a3d48bfcbb07e976f8e5a9a1bad48d`。这份图集的「最后一圈」「完成」「新纪录」均为金色字形。此前调研分支记录的三张图集来自另一套客户端资料。
+指定 GF3044 客户端的 `stage_00000.rho5` 包含一张 512×512 中文赛车图集 `stage/speedIndiGame/2d_1S_통합@cn.png`。其 SHA-256 为 `ae0835df87c7ce51cd9ff74198e3034277a3d48bfcbb07e976f8e5a9a1bad48d`。该图集提供中文「新纪录」切片；参考视频中的粉紫英文 `FINAL LAP` 和蓝青英文 `FINISH` 来自同目录 `stage/common/action/` 的 3D 网格，不能由这张 2D 中文图集直接复现。逐项来源、UV 和匹配等级见[早期 HUD 清单](../../../public/assets/ui/gf3044/hud-early/manifest.json)。
 
 | 提示 | 原资源与事件 | 像素范围，右下为开区间 | 原版显示尺寸 |
 | --- | --- | --- | --- |
-| 最后一圈 | `stage/speedIndiGame/action2d@cn.bml` 的 `finallap@zz` | (192,205)–(440,272) | 248×67 |
-| 完成 | 同一 BML 的 `finish@zz` | (193,135)–(336,205) | 143×67，源切片 143×70 |
+| 最后一圈 | `stage/common/action/finallap@zz.1s` + `3D_final lap.dds`；BML 的 `action.bml` 只登记动作名 | 网格 UV 见早期清单 | 1284×179（网格重建） |
+| 完成 | `stage/common/action/finish@zz.1s` + `3D_finish.dds`；BML 的 `action.bml` 只登记动作名 | 网格 UV 见早期清单 | 825×185（网格重建，颜色近似视频） |
 | 新纪录 | `stage/timeAttack/mq_window@cn.bml` 的 `newRecord` | (0,204)–(194,274) | 192×70，源切片 194×70 |
-| 发车 | `stage/speedIndiGame/s_03@cn.png` | 169×308 纵排，依次为 3、2、1、开始 | 每帧 169×77 |
+| 发车 3/2/1 | `stage/speedIndiGame/s_03@cn.png` | 169×308 纵排前三帧 | 每帧 169×77 |
+| 发车 START | `stage/speedIndiGame/s_03@zz.png` | 260×308 纵排第 4 帧 | 260×77，英文金色字形 |
 
-两份 BML 的 SHA-256 分别为 `8b02827f587020cae2b7e6e13b686fe4a35d02b61766fcc3a231feeb24c36423` 和 `82dba9db806792e0bc19c069e0f9fae8bc94f18225a5d7c8cbd4c24aeaa042f1`。倒数图集为 `1a5c69fff7676a30f60adef7caf4b55f6d3270f04f30b179b4ae782a426fbe0e`。末圈在中心上方 230 个布局单位，完成字在上方 80 个单位，原包的弹出缩放用 100 ms。[HUD 实现](../../../src/ui/hud.ts)
+`action2d@cn.bml` 的 `start@zz` 指定 `windowSize=169 77`、`fontStr=3210` 和纵向 `autoScroll`。`action.bml` 登记 `finallap@zz` 与 `finish@zz`，其 SHA-256 为 `2101c98437e609e86f2ccc45980d3f1f321e484d85d053650da52b1da3ab5bc3`。CN 倒数图集为 `1a5c69fff7676a30f60adef7caf4b55f6d3270f04f30b179b4ae782a426fbe0e`。`FINAL LAP` 的粉紫渐变与用户实图同源，`FINISH` 为近似（本地纹理比视频偏蓝青），`NEW RECORD` 的青色英文源仍缺失。[HUD 实现](../../../src/ui/hud.ts)
 
 ## 冲线与声音
 

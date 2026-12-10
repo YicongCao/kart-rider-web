@@ -23,6 +23,8 @@ const lateAssets = [
   "callouts/finallap.png", "callouts/finish.png", "callouts/newrecord.png",
 ];
 const countdownFile = (signal: "3" | "2" | "1" | "开始") => signal === "开始" ? "start.png" : `${signal}.png`;
+const earlyCountdownSize = (signal: "3" | "2" | "1" | "开始") =>
+  signal === "开始" ? [260, 77] as const : [169, 77] as const;
 
 let server: ViteDevServer;
 const baseUrl = () => server.resolvedUrls!.local[0];
@@ -140,13 +142,14 @@ test("early era keeps the existing asset paths in race", async ({ browser }) => 
     await showCountdown(page, signal);
     const image = page.locator(`[data-countdown-layer] img[data-signal="${signal}"]`);
     await expect(image).toBeVisible();
-    await expectNaturalSize(image, 169, 77);
+    const [width, height] = earlyCountdownSize(signal);
+    await expectNaturalSize(image, width, height);
     expect(await imageInfo(image)).toEqual({
       src: `/assets/ui/countdown/${countdownFile(signal)}`,
-      naturalWidth: 169,
-      naturalHeight: 77,
-      attrWidth: "169",
-      attrHeight: "77",
+      naturalWidth: width,
+      naturalHeight: height,
+      attrWidth: String(width),
+      attrHeight: String(height),
     });
     await expectInsideViewport(image, 1024, 768);
   }
@@ -154,24 +157,26 @@ test("early era keeps the existing asset paths in race", async ({ browser }) => 
   await page.evaluate(() => (window as any).__kartDebug.game.hud.showFinalLap());
   const finalLap = page.locator("[data-race-callout] img.race-callout-art");
   await expect(finalLap).toBeVisible();
-  await expectNaturalSize(finalLap, 248, 67);
+  await expectNaturalSize(finalLap, 1284, 179);
   expect(await imageInfo(finalLap)).toEqual({
     src: "/assets/ui/race/callouts/slices/finallap.png",
-    naturalWidth: 248,
-    naturalHeight: 67,
-    attrWidth: "248",
-    attrHeight: "67",
+    naturalWidth: 1284,
+    naturalHeight: 179,
+    attrWidth: "1284",
+    attrHeight: "179",
   });
   await expectInsideViewport(finalLap, 1024, 768);
   await page.evaluate(() => (window as any).__kartDebug.game.hud.hideRaceCallout());
   await page.evaluate(() => (window as any).__kartDebug.game.hud.showFinish());
   const finish = page.locator("[data-race-callout] img.race-callout-art");
   await expect(finish).toBeVisible();
-  await expectNaturalSize(finish, 143, 70);
+  await expectNaturalSize(finish, 825, 185);
   expect(await imageInfo(finish)).toMatchObject({
     src: "/assets/ui/race/callouts/slices/finish.png",
-    attrWidth: "143",
-    attrHeight: "67",
+    naturalWidth: 825,
+    naturalHeight: 185,
+    attrWidth: "825",
+    attrHeight: "185",
   });
   const newRecord = page.locator("[data-finish-newrecord] img");
   await expectNaturalSize(newRecord, 194, 70);
@@ -288,7 +293,7 @@ test("a missing hud-late asset falls back to the early group", async ({ browser 
   await page.evaluate(() => (window as any).__kartDebug.game.hud.showFinalLap());
   const finalLap = page.locator("[data-race-callout] img.race-callout-art");
   await expect(finalLap).toBeVisible();
-  await expectNaturalSize(finalLap, 248, 67);
+  await expectNaturalSize(finalLap, 1284, 179);
   expect(await finalLap.getAttribute("src")).toBe("/assets/ui/race/callouts/slices/finallap.png");
 });
 
@@ -312,7 +317,7 @@ test("a missing late callout falls back countdown and HUD to early", async ({ br
   await page.evaluate(() => (window as any).__kartDebug.game.hud.showFinalLap());
   const finalLap = page.locator("[data-race-callout] img.race-callout-art");
   await expect(finalLap).toBeVisible();
-  await expectNaturalSize(finalLap, 248, 67);
+  await expectNaturalSize(finalLap, 1284, 179);
   expect(await finalLap.getAttribute("src")).toBe("/assets/ui/race/callouts/slices/finallap.png");
 });
 
@@ -359,9 +364,9 @@ test("early and late eras differ in key selectors and screenshots", async ({ bro
 });
 
 for (const era of ["early", "late"] as const) {
-  test(`${era} countdown and callouts stay inside a 390×844 viewport`, async ({ browser }) => {
+  test(`${era} countdown and callouts stay inside an 844×390 landscape viewport`, async ({ browser }) => {
     test.setTimeout(120_000);
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    const page = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true });
     await openRoom(page);
     if (era === "late") await pickEra(page, "late");
     await startRace(page);
@@ -378,8 +383,8 @@ for (const era of ["early", "late"] as const) {
     for (const box of boxes) {
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.y).toBeGreaterThanOrEqual(0);
-      expect(box.right).toBeLessThanOrEqual(390);
-      expect(box.bottom).toBeLessThanOrEqual(844);
+      expect(box.right).toBeLessThanOrEqual(844);
+      expect(box.bottom).toBeLessThanOrEqual(390);
     }
 
     await waitForRacing(page);
@@ -387,27 +392,28 @@ for (const era of ["early", "late"] as const) {
       await showCountdown(page, signal);
       const image = page.locator(`[data-countdown-layer] img[data-signal="${signal}"]`);
       await expect(image).toBeVisible();
-      await expectNaturalSize(image, era === "late" ? 250 : 169, era === "late" ? 98 : 77);
+      const [width, height] = era === "late" ? [250, 98] as const : earlyCountdownSize(signal);
+      await expectNaturalSize(image, width, height);
       const src = era === "late"
         ? hudLateUrl(`countdown/${countdownFile(signal)}`)
         : `/assets/ui/countdown/${countdownFile(signal)}`;
       expect(await image.getAttribute("src")).toBe(src);
-      await expectInsideViewport(image, 390, 844);
+      await expectInsideViewport(image, 844, 390);
     }
     await page.evaluate(() => (window as any).__kartDebug.game.hud.hideCountdown());
 
     await page.evaluate(() => (window as any).__kartDebug.game.hud.showFinalLap());
     const finalLap = page.locator("[data-race-callout] img.race-callout-art");
     await expect(finalLap).toBeVisible();
-    await expectNaturalSize(finalLap, era === "late" ? 363 : 248, era === "late" ? 95 : 67);
-    await expectInsideViewport(finalLap, 390, 844);
+    await expectNaturalSize(finalLap, era === "late" ? 363 : 1284, era === "late" ? 95 : 179);
+    await expectInsideViewport(finalLap, 844, 390);
     await page.evaluate(() => (window as any).__kartDebug.game.hud.hideRaceCallout());
 
     await page.evaluate(() => (window as any).__kartDebug.game.hud.showFinish());
     const finish = page.locator("[data-race-callout] img.race-callout-art");
     await expect(finish).toBeVisible();
-    await expectNaturalSize(finish, era === "late" ? 210 : 143, era === "late" ? 110 : 70);
-    await expectInsideViewport(finish, 390, 844);
+    await expectNaturalSize(finish, era === "late" ? 210 : 825, era === "late" ? 110 : 185);
+    await expectInsideViewport(finish, 844, 390);
 
     await page.evaluate((result) => (window as any).__kartDebug.game.hud.showFinishTimes(result), {
       totalTime: 106_410,
@@ -419,6 +425,6 @@ for (const era of ["early", "late"] as const) {
     const newRecord = page.locator("[data-finish-newrecord] img");
     await expect(newRecord).toBeVisible();
     await expectNaturalSize(newRecord, era === "late" ? 297 : 194, era === "late" ? 109 : 70);
-    await expectInsideViewport(newRecord, 390, 844);
+    await expectInsideViewport(newRecord, 844, 390);
   });
 }

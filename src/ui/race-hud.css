@@ -567,6 +567,17 @@
 .race-hud[data-hud-era="late"] .race-callout[data-kind="finish"] .race-callout-art {
   aspect-ratio: 210 / 110;
 }
+
+.race-hud:not([data-hud-era="late"]) .race-callout[data-kind="last-lap"] .race-callout-art {
+  width: clamp(260px, min(54vw, 60vh), 620px);
+  aspect-ratio: 1284 / 179;
+}
+
+.race-hud:not([data-hud-era="late"]) .race-callout[data-kind="finish"] .race-callout-art {
+  width: clamp(180px, min(36vw, 40vh), 360px);
+  aspect-ratio: 825 / 185;
+}
+
 .race-callout.is-exiting .race-callout-art {
   animation: race-callout-stretch-out 240ms ease-in forwards;
 }

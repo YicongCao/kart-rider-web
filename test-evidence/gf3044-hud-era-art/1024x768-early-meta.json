@@ -1,0 +1,15 @@
+{
+  "viewport": {
+    "width": 1024,
+    "height": 768,
+    "touch": false
+  },
+  "era": "early",
+  "phase": "racing",
+  "raceTime": 1.9160000000000015,
+  "countdownHidden": true,
+  "hudEra": "early",
+  "calloutKind": "last-lap",
+  "finalLapSrc": "/assets/ui/race/callouts/slices/finallap.png",
+  "evidenceFreeze": "callout timers cleared after timed visibility for screenshot; runtime timing unchanged"
+}

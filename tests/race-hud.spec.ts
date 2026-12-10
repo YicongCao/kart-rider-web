@@ -85,8 +85,8 @@ test.afterAll(async () => {
 const viewports = [
   { width: 1024, height: 768, mobile: false, kartId: "cotton6", trackId: "village" },
   { width: 1270, height: 720, mobile: false, kartId: "shefferV1", trackId: "village_I04" },
-  { width: 390, height: 844, mobile: true, kartId: "cotton6", trackId: "village" },
-  { width: 390, height: 844, mobile: true, kartId: "shefferV1", trackId: "village_I04" },
+  { width: 844, height: 390, mobile: true, kartId: "cotton6", trackId: "village" },
+  { width: 844, height: 390, mobile: true, kartId: "shefferV1", trackId: "village_I04" },
 ];
 
 for (const viewport of viewports) {
@@ -146,7 +146,10 @@ for (const viewport of viewports) {
           attrW: img.getAttribute("width"),
           attrH: img.getAttribute("height"),
         }));
-        expect(signalDims).toEqual({ w: 169, h: 77, attrW: "169", attrH: "77" });
+        const expected = signal === "开始"
+          ? { w: 260, h: 77, attrW: "260", attrH: "77" }
+          : { w: 169, h: 77, attrW: "169", attrH: "77" };
+        expect(signalDims).toEqual(expected);
       }
 
       await page.waitForFunction(() => {
@@ -388,10 +391,10 @@ for (const viewport of viewports) {
       });
       expect(finalLapCheck).toEqual({
         src: "/assets/ui/race/callouts/slices/finallap.png",
-        w: 248,
-        h: 67,
-        attrW: "248",
-        attrH: "67",
+        w: 1284,
+        h: 179,
+        attrW: "1284",
+        attrH: "179",
         bg: "rgba(0, 0, 0, 0)",
       });
       const finalLapBox = await mustBox(callout);

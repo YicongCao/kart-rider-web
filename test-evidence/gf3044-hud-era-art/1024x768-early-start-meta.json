@@ -1,0 +1,12 @@
+{
+  "viewport": {
+    "width": 1024,
+    "height": 768,
+    "touch": false
+  },
+  "era": "early",
+  "phase": "racing",
+  "hudEra": "early",
+  "countdownSrc": "/assets/ui/countdown/start.png",
+  "ariaLabel": "开始"
+}
