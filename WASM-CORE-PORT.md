@@ -126,6 +126,8 @@ D3D/音频/文件 IO/时间源 → 宿主 import 或 stub，不进入核心内�
 - [ ] **COL-C06** 拱桥/高架/多层地面：抬升、桥面碰撞、桥下通行
 - [ ] **COL-C07** 城镇钟楼等可穿越建筑/装饰物
 - [ ] **COL-C08** 城镇手指等窄路/装饰物碰撞与完赛
+  - [x] 城镇手指常规车道。棉花糖 SR 从练习房发车，连续驾驶经过桥面及终点门一圈，0 碰撞、0 复位。
+  - [ ] 桥面极右边缘的可通行范围与原版对照，三圈完整计时赛及其他车型验证。
 - [ ] **TRK-C09** 跳板/飞坡：起跳、腾空、落地、速度保持（进行中）
 - [ ] **TRK-C10** 加速带/绿色喷射装置（进行中）
 - [ ] **TRK-C11** rail/隧道高速段（进行中）
@@ -179,7 +181,7 @@ trace 对照，禁止只靠猜几何或手工加一块隐形地面。
 
 - 现象：多款赛车无法跑完全程，疑似窄路/装饰物碰撞、车辆包围盒或支撑尺寸不匹配。
 - 选图时记录精确 ID。目录还含城镇手指（道具）`village_C01`、手指2 `village_R02` 和破碎手指 `village_R10`。[赛道清单](public/assets/tracks.json)
-- 开发分支从 `village_I02` 的 `Object01_Geom` 找到 8 个桥面三角形，原资源带有石桥路面属性。修复的独立验收正在对照原复现速度下的入桥、桥顶、落地和后续完圈。[桥面修复与采样位置](https://github.com/YicongCao/kart-rider-web/blob/576372bb126908d011052ea14e1c1f7d16375539/docs/track-export/collision-format.md)
+- `6df2d38d` 恢复了 `village_I02` 的 `Object01_Geom` 节点 #55 中带石桥路面属性的 8 个三角形。修复前棉花糖 SR 在常规车道失去支撑，两次复位。修复后的独立验收从练习房 F5 发车，用键盘跟随器连续驾驶，以 1 分 41.37 秒通过首圈终点门，HUD 进入第 2/3 圈，碰撞和复位均为零。桥顶车高约 11.09 m，下桥后回到 8.58 m。横向偏移 +7.5 m 的两次运行结果不同，+8 m 处静态查询缺少桥面。 [桥面来源](https://github.com/YicongCao/kart-rider-web/blob/6df2d38df9abffc48aa6ff6349ba3d7e47811f99/docs/track-export/collision-format.md) · [正常发车与桥边对照](https://github.com/YicongCao/kart-rider-web/blob/7baf0ce482abc6a4a36e4faa2bb623e07e2dd0a7/docs/playtests/town-bridge/README.md)
 - 取证：原版同一车同一图完整跑一圈的逐帧位置/碰撞/复位；Web 同输入 trace；对比首个
   分叉点。
 - 目标：`COL-C08` 完成，单圈可完赛，无异常复位。
