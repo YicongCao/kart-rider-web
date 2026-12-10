@@ -28,6 +28,7 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 | `public/assets/effects/default-booster.glb` | P3563 `effect.rho/booster/default/booster.1s` and its atlases | Six animated meshes for the orange Cotton C1 exhaust jet, attached to its original left-hand port |
 | `public/assets/effects/default-wave.glb` | P3563 `effect.rho/boosterWave/effect.1s` and its textures | Original chassis-level air trails visible on either side of the kart during a boost |
 | `public/assets/effects/sr/sr-cotton6-{booster,flare}.glb` | GF3044 `effect.rho/booster/cotton6/` and `boosterFlare/cotton6/` | Personal short jet and camera-facing glow, sampled on the kart's visible transform ports. [Model, texture and source hashes](../public/assets/effects/sr/manifest.json) |
+| `public/assets/effects/gf3044/` | GF3044 `effect.rho/booster/{8soon,8main,8sub,85main,85sub,9soon,9main,9sub,10soon1,10main1,10main,10sub1,11soon,11main1,11main2,11sub,12soon,12main1,12main2}` and `boosterWave/{boost8,driftBoost9}.1s` | 19 booster GLBs and 2 wave GLBs converted from the original `.1s` scenes and textures. Routing, whole-group fallback and model hashes in [GF3044 booster effects](gf3044-booster-effects.md) and [manifest](../public/assets/effects/gf3044/manifest.json) |
 | `public/assets/effects/exhaust.png`, `boost-blur-mask.png` | P3563 `effect.rho/exhaust/exhaust.png`, `boosterBlur/blurMask.png` | Original exhaust puff sprite and screen-space radial blur mask |
 | `public/assets/effects/skidmark-tire.png` | GF3044 `theme_00000.rho5` entry `theme/common/texture/tire.dds` (payload SHA-256 `aacd5368893f2a04048cf1b17805dafce1ddfca6a59c96abdfc539604140fafe`) | 256×64 DXT1 decoded to RGBA PNG; rendered by `src/game/skid-marks.ts` as persistent drift skid marks, tinted white in the shader |
 | `public/assets/audio/booster.ogg`, `boosterDrift.ogg` | P3563 `sound_fx_kart.rho/engine_common/` | Cotton C1 uses the common bank for boost sounds. The archive supplies identical audio for `boosterStart.ogg` and `booster.ogg`, and a separate cue for drift boosts |
@@ -55,7 +56,7 @@ GF3044 的 307 个赛道包中，221 个能在 `track_common.rho/trackLocale@cn.
 
 `src/game/collision-mesh-ranges.json` 大小为 **160,300 B**，SHA-256 为 `e21215bb8815ea386c60dc255e3fc883dbaf10e464584a9b3d6114f991bab773`。180 张比赛地图中，16 张有补充地面或墙，126 张仅排除复位面，38 张无补充索引。运河使用既有网格的 32 个桥面三角形，企鹅岛使用两处可见冰壁的 6 个侧面。月光之城 #656 和 WKC #1850 分别保留 744 和 124 个按 alpha 裁剪的多边形。原版树体代理形状、其他主题的障碍行为和 14 个待确认候选仍待验证。[逐点坐标与生成规则](track-export/collision-format.md)
 
-棉花糖 SR 的个人氮气从车模的五个变形挂点采样光焰；小喷沿用两个普通排气口。末圈、完赛和破纪录提示使用 GF3044 中文图集，读屏提示随比赛事件更新。
+棉花糖 SR 的个人氮气从车模的五个变形挂点采样光焰；小喷沿用两个普通排气口。HT、9/10/11/12 代车型按 `BoosterType*` 和 `BoosterWaveType` 选用原版 soon/main/sub 光焰及 boost8/driftBoost9 气浪；资产缺失时整组回退经典火焰。规则见 [GF3044 booster effects](gf3044-booster-effects.md)。末圈、完赛和破纪录提示使用 GF3044 中文图集，读屏提示随比赛事件更新。
 
 ### 本地重建
 

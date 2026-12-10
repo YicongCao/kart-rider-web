@@ -1,0 +1,912 @@
+{
+  "version": 1,
+  "archive": {
+    "name": "effect.rho",
+    "sha256": "7a7f562a74e66676f3ea6d7dc0bd2e420fb1ae42a74d8a28839b4fef9f5767c2"
+  },
+  "boosters": {
+    "8soon": {
+      "glb": "8soon-booster.glb",
+      "bytes": 35208,
+      "sha256": "98d38b9d4068133aaa72c562517eaf621e48c099064a1dba36a921553bc1c33c",
+      "source": "effect.rho/booster/8soon/booster.1s",
+      "sourceSha256": "64fa15e39aedbe5b73f7185512397ed176b292143f1c17af624e188a9a3a977f",
+      "nodes": 10,
+      "meshNodes": 4,
+      "primitives": 4,
+      "materialCount": 3,
+      "textureCount": 3,
+      "animations": 1,
+      "animationChannels": 6,
+      "root": 0,
+      "textures": {
+        "8Flashbooster_01.png": {
+          "bytes": 9009,
+          "sha256": "3c4b0a77f9da4ab5864019f0edb1a54771566735c47fa2310a62b88e8806f1f3"
+        },
+        "8Flashbooster_02.png": {
+          "bytes": 3162,
+          "sha256": "6159a53bdf5b7315893986c79652fe9eafb4a032c95888666627679a66021ade"
+        },
+        "8Flashbooster_03.png": {
+          "bytes": 3143,
+          "sha256": "d178b4deca83f1833d9fdabe9dbcb92397c8aa848858070b3ea3d5302bf4d992"
+        },
+        "8Flashbooster_04.png": {
+          "bytes": 14471,
+          "sha256": "e835893356bf0ce5e61d3ad10587d448ce58974f48d82605272c1b25c3c218d8"
+        },
+        "8Flashbooster_05.png": {
+          "bytes": 12749,
+          "sha256": "ddda739e7115e53313e9dcbbc43269b0f8683ecb7460d0bd52490459dc5f93ec"
+        }
+      }
+    },
+    "8main": {
+      "glb": "8main-booster.glb",
+      "bytes": 77924,
+      "sha256": "a32c1639265cc3a68657718ced417ac4607be90e1f3eaa60ddbe117cbda7b3b6",
+      "source": "effect.rho/booster/8main/booster.1s",
+      "sourceSha256": "dd0deac4f2e18adc607f44120ce521d00be98a0d20bb00b4bf161db81241ce01",
+      "nodes": 36,
+      "meshNodes": 15,
+      "primitives": 15,
+      "materialCount": 4,
+      "textureCount": 4,
+      "animations": 1,
+      "animationChannels": 13,
+      "root": 0,
+      "textures": {
+        "8Flashbooster_05.png": {
+          "bytes": 12749,
+          "sha256": "ddda739e7115e53313e9dcbbc43269b0f8683ecb7460d0bd52490459dc5f93ec"
+        },
+        "cloud_blue.png": {
+          "bytes": 3231,
+          "sha256": "dffab97f97b5ca25b4114a0e02a3023a06e327fea1837447d682a983c4200118"
+        },
+        "cloud_purple.png": {
+          "bytes": 3230,
+          "sha256": "672663544025af3c7f8c8941652336657cb2943b14c10ecbc8a44c31207c66c6"
+        },
+        "core_blue.png": {
+          "bytes": 11735,
+          "sha256": "a58f4870f196947974fcb70e002d2edc0691ae56f0928d47253ef15882254ecc"
+        },
+        "core_purple.png": {
+          "bytes": 4881,
+          "sha256": "0a4d6122a5a82a5084c583fd9ce2660bdde8e2a634c477276550159e828bd30d"
+        },
+        "f1_wave06.png": {
+          "bytes": 3709,
+          "sha256": "4076c6df2e56d7a5d72d99e1be69a7621e0d00a3c59bb3660d7ff09311e1f4ca"
+        },
+        "nova_air.png": {
+          "bytes": 7779,
+          "sha256": "61758295c8b634f86e1f2001711b8b4bba9de4f2c8ca41178accd9c968a13f3c"
+        },
+        "nova_air2.png": {
+          "bytes": 6383,
+          "sha256": "b1e7cd56e3843fc57ef5673bc7e66b62718133c47ae23556a7e3ed22657c3162"
+        },
+        "sprak_purple1.png": {
+          "bytes": 22400,
+          "sha256": "0367d0d7815d42599f02eec58cd62b6706cd5f65c4d4df82f53506bf64a27ed6"
+        },
+        "sprak_purple2.png": {
+          "bytes": 22411,
+          "sha256": "f1c83fb0c57869ad00a65d094298313e2992a315c6a88a5255f6605551dacfdc"
+        },
+        "소용돌이2.png": {
+          "bytes": 10812,
+          "sha256": "30537da4aaae9bf7c72644355918f2a7485bc394de111c4c4adcf67ec0dc2910"
+        }
+      }
+    },
+    "8sub": {
+      "glb": "8sub-booster.glb",
+      "bytes": 20300,
+      "sha256": "307b84c273b13bdaccc9d0cedf03ee77323c97d6051c686ebe0d0850f7af2c3b",
+      "source": "effect.rho/booster/8sub/booster.1s",
+      "sourceSha256": "f9a58c4e818fd0df635942a1aaa2c0fbc8647e5cd7be8f8719e36376888b0f30",
+      "nodes": 6,
+      "meshNodes": 2,
+      "primitives": 2,
+      "materialCount": 2,
+      "textureCount": 2,
+      "animations": 1,
+      "animationChannels": 1,
+      "root": 0,
+      "textures": {
+        "8Flashbooster_01.png": {
+          "bytes": 9009,
+          "sha256": "3c4b0a77f9da4ab5864019f0edb1a54771566735c47fa2310a62b88e8806f1f3"
+        },
+        "8Flashbooster_02.png": {
+          "bytes": 3162,
+          "sha256": "6159a53bdf5b7315893986c79652fe9eafb4a032c95888666627679a66021ade"
+        },
+        "8Flashbooster_05.png": {
+          "bytes": 12749,
+          "sha256": "ddda739e7115e53313e9dcbbc43269b0f8683ecb7460d0bd52490459dc5f93ec"
+        },
+        "core_blue.png": {
+          "bytes": 4721,
+          "sha256": "4c207eb43bcdf7df2fd331c5eb44cff185b208f60c97b57f8589c679b86df298"
+        },
+        "core_purple2.png": {
+          "bytes": 4821,
+          "sha256": "c388ab026972ad6bad3b1e4bc7f9fe12162a56408986acdda6e1ba8e42126147"
+        },
+        "sprak_blue1.png": {
+          "bytes": 22393,
+          "sha256": "dd9a2ea59275545bdaef188448d8beefb4709b9293948ae0ccf31fde89fa7306"
+        },
+        "sprak_blue2.png": {
+          "bytes": 22499,
+          "sha256": "54c1a2de89d548dbad623d8884752a0a5296a5e899a6619a0ddc6060d4d2126d"
+        },
+        "소용돌이.png": {
+          "bytes": 10322,
+          "sha256": "91599fba6a377dfc7a6023394021de7ed520365427d7cb4a8b2044e6982c6d63"
+        },
+        "소용돌이2.png": {
+          "bytes": 11381,
+          "sha256": "e4bf83d78701d511a0c1d931565a125f9edb34076485a1cff85b8fd4fdd67beb"
+        }
+      }
+    },
+    "85main": {
+      "glb": "85main-booster.glb",
+      "bytes": 31896,
+      "sha256": "f24bcf37f5a1329da1885721069daafb8f7ccc09f9ed64aa6f3339d437e8c462",
+      "source": "effect.rho/booster/85main/booster.1s",
+      "sourceSha256": "53de53379ab47ad94537a2f33dc3fe12b28dbe3637fee4c609f22b51e03abd2e",
+      "nodes": 16,
+      "meshNodes": 6,
+      "primitives": 6,
+      "materialCount": 3,
+      "textureCount": 3,
+      "animations": 1,
+      "animationChannels": 5,
+      "root": 0,
+      "textures": {
+        "85booster1.png": {
+          "bytes": 7145,
+          "sha256": "2dd05c84eaa3cea672d5af1c1bd77795a9c221000fce79a86533eddfad7067b0"
+        },
+        "85booster2.png": {
+          "bytes": 6574,
+          "sha256": "0f4b3686d08522e3cbb27e82b1b8ffd7486ba0306bb2bdddd5e818e107d9119d"
+        },
+        "85booster3.png": {
+          "bytes": 4404,
+          "sha256": "011e6d9a3eecd3dba6acd94e8c514248e98e1563fefbcd8363d0ba03e4e77554"
+        }
+      }
+    },
+    "85sub": {
+      "glb": "85sub-booster.glb",
+      "bytes": 28656,
+      "sha256": "bb716ffba7fda0ae00745d1cd37f93cbb1311075209396ab0b061d97e3cfd8bf",
+      "source": "effect.rho/booster/85sub/booster.1s",
+      "sourceSha256": "a7fd13a660b42f12fd7c7a1add4eb0cfe10d30e4447056cd83153e39ef7c771a",
+      "nodes": 16,
+      "meshNodes": 6,
+      "primitives": 6,
+      "materialCount": 3,
+      "textureCount": 3,
+      "animations": 1,
+      "animationChannels": 5,
+      "root": 0,
+      "textures": {
+        "85booster2.png": {
+          "bytes": 6574,
+          "sha256": "0f4b3686d08522e3cbb27e82b1b8ffd7486ba0306bb2bdddd5e818e107d9119d"
+        },
+        "85booster3.png": {
+          "bytes": 4404,
+          "sha256": "011e6d9a3eecd3dba6acd94e8c514248e98e1563fefbcd8363d0ba03e4e77554"
+        },
+        "85booster4.png": {
+          "bytes": 4023,
+          "sha256": "d62d56a5f841449d78a150c2c59ce7c93089cac13f1b594f4589a61c33d070dc"
+        }
+      }
+    },
+    "9soon": {
+      "glb": "9soon-booster.glb",
+      "bytes": 82596,
+      "sha256": "3df9d8e91d7b1eb56963c923417037a583b17e51f01c85ddd99bff77f0f4013a",
+      "source": "effect.rho/booster/9soon/booster.1s",
+      "sourceSha256": "4844ee3994bcf8e456d9c483098893d9f40d1b285b435a6e91b5080db73a15d2",
+      "nodes": 17,
+      "meshNodes": 7,
+      "primitives": 7,
+      "materialCount": 7,
+      "textureCount": 5,
+      "animations": 1,
+      "animationChannels": 11,
+      "root": 0,
+      "textures": {
+        "9main02.png": {
+          "bytes": 4553,
+          "sha256": "52d7f48a9c6bdfdcb2b6f9c33f6b6dec022be175d55d41fd26a226d0699bd620"
+        },
+        "9main03.png": {
+          "bytes": 21285,
+          "sha256": "5ea0be2d8d2e8561295921a75a4c844456eeea459516d005a5e0fb7c45327dc9"
+        },
+        "9main04.png": {
+          "bytes": 6516,
+          "sha256": "d25ac8cf3d642c944f42685c24cd2d735bc2cfad2f8729f1eb84b06943ff0b34"
+        },
+        "9main05.png": {
+          "bytes": 22777,
+          "sha256": "7da888cc9dc6a12f303673686dd09ef944df65bc49d6961245157b3dd984d51f"
+        },
+        "9soon01.png": {
+          "bytes": 6253,
+          "sha256": "6a533cb0febe0c459fa04bb15f8a012f73fb7f09ab608381379f6ec99246c156"
+        }
+      }
+    },
+    "9main": {
+      "glb": "9main-booster.glb",
+      "bytes": 76224,
+      "sha256": "1a87c19124536120005bcdef66af898b059468582d4e278ad95158da07abdb77",
+      "source": "effect.rho/booster/9main/booster.1s",
+      "sourceSha256": "ab4e13988fd89b6d11ccca92b078d3183ebf19bf043142bbb4f78be8c70cf291",
+      "nodes": 17,
+      "meshNodes": 7,
+      "primitives": 7,
+      "materialCount": 7,
+      "textureCount": 4,
+      "animations": 1,
+      "animationChannels": 10,
+      "root": 0,
+      "textures": {
+        "9main02.png": {
+          "bytes": 4553,
+          "sha256": "52d7f48a9c6bdfdcb2b6f9c33f6b6dec022be175d55d41fd26a226d0699bd620"
+        },
+        "9main03.png": {
+          "bytes": 21285,
+          "sha256": "5ea0be2d8d2e8561295921a75a4c844456eeea459516d005a5e0fb7c45327dc9"
+        },
+        "9main04.png": {
+          "bytes": 6516,
+          "sha256": "d25ac8cf3d642c944f42685c24cd2d735bc2cfad2f8729f1eb84b06943ff0b34"
+        },
+        "9main05.png": {
+          "bytes": 22777,
+          "sha256": "7da888cc9dc6a12f303673686dd09ef944df65bc49d6961245157b3dd984d51f"
+        }
+      }
+    },
+    "9sub": {
+      "glb": "9sub-booster.glb",
+      "bytes": 35904,
+      "sha256": "1a4ade3e3effaafef7caa9d43aed35c27fbfa8c1e391e0c3535f67576a4b55f1",
+      "source": "effect.rho/booster/9sub/booster.1s",
+      "sourceSha256": "32c39f4b9206dc1b101b45edac4876795e872c54f5b4a61aba82d328ff822d6e",
+      "nodes": 12,
+      "meshNodes": 4,
+      "primitives": 4,
+      "materialCount": 4,
+      "textureCount": 4,
+      "animations": 1,
+      "animationChannels": 5,
+      "root": 0,
+      "textures": {
+        "9sub01.png": {
+          "bytes": 7485,
+          "sha256": "4240f56aa92d167511764ef28fe308d0657850a9bcdb2cf55b01d9a79c5f473d"
+        },
+        "9sub02.png": {
+          "bytes": 5799,
+          "sha256": "2d4cd75096f9dad06a8864df7254e6735591e07c418eb45a67ed6abdc9834b35"
+        },
+        "9sub03.png": {
+          "bytes": 8610,
+          "sha256": "3a74031fc964307de5e9f7d1f00046be784a7533a1ea6a6ccc807c37b5a0b6f0"
+        },
+        "9sub04.png": {
+          "bytes": 3897,
+          "sha256": "40f6fd95a25538ebf25ff5f7e40c19be11c228ec31b960c141e28a87637af213"
+        }
+      }
+    },
+    "10soon1": {
+      "glb": "10soon1-booster.glb",
+      "bytes": 81212,
+      "sha256": "21c8b1ae2c900fefc9892c18f940542951174a764910dc5ffc982a159edb1ebb",
+      "source": "effect.rho/booster/10soon1/booster.1s",
+      "sourceSha256": "a9fc8ffc4d265c9908812e7815025bd0ed9b2dd2e6d26bb043fa021955e78934",
+      "nodes": 17,
+      "meshNodes": 7,
+      "primitives": 7,
+      "materialCount": 7,
+      "textureCount": 5,
+      "animations": 1,
+      "animationChannels": 11,
+      "root": 0,
+      "textures": {
+        "9main02.png": {
+          "bytes": 4765,
+          "sha256": "e322959c5c09a0e6b7a896a3d5c0092f7e86f57cd686a84464abf36301644ec5"
+        },
+        "9main03.png": {
+          "bytes": 22194,
+          "sha256": "d739b89f8dbaec4486e21b5415ae76118d8c5efd5e96e5fadaa4436753a9b938"
+        },
+        "9main04.png": {
+          "bytes": 6250,
+          "sha256": "8d81b780af22efeba438800dad0ed9a8a33bb502d0afb72f7feb7b02e933f7fd"
+        },
+        "9main05.png": {
+          "bytes": 20563,
+          "sha256": "1c3499e126ae681b130d45d0c54f41fc33c7dfb9e1c89252d82bab8302f2ef5f"
+        },
+        "9soon01.png": {
+          "bytes": 6220,
+          "sha256": "bb725460042230c91b8963ddbe39bbe44cfdbdc989fe03251a91d5fc83aacf11"
+        }
+      }
+    },
+    "10main1": {
+      "glb": "10main1-booster.glb",
+      "bytes": 74880,
+      "sha256": "8061b9ebce9e318a4d023b1a13caacbd70b4e3ba9522b7723e3b6a28f62eb68b",
+      "source": "effect.rho/booster/10main1/booster.1s",
+      "sourceSha256": "258cb47f09a31bd0347d66eef8a350785cb5336f5624e83a6f475526e836bc54",
+      "nodes": 17,
+      "meshNodes": 7,
+      "primitives": 7,
+      "materialCount": 7,
+      "textureCount": 4,
+      "animations": 1,
+      "animationChannels": 10,
+      "root": 0,
+      "textures": {
+        "9main02.png": {
+          "bytes": 4765,
+          "sha256": "e322959c5c09a0e6b7a896a3d5c0092f7e86f57cd686a84464abf36301644ec5"
+        },
+        "9main03.png": {
+          "bytes": 22194,
+          "sha256": "d739b89f8dbaec4486e21b5415ae76118d8c5efd5e96e5fadaa4436753a9b938"
+        },
+        "9main04.png": {
+          "bytes": 6250,
+          "sha256": "8d81b780af22efeba438800dad0ed9a8a33bb502d0afb72f7feb7b02e933f7fd"
+        },
+        "9main05.png": {
+          "bytes": 20563,
+          "sha256": "1c3499e126ae681b130d45d0c54f41fc33c7dfb9e1c89252d82bab8302f2ef5f"
+        }
+      }
+    },
+    "10main": {
+      "glb": "10main-booster.glb",
+      "bytes": 100420,
+      "sha256": "750b583681f9116086713e8662da35315f705c14f05ae75d1207bfe1a8fd2b01",
+      "source": "effect.rho/booster/10main/booster.1s",
+      "sourceSha256": "93afc401c57198bc902f20ea90e1d130cbc014a9fa86486fd7f07f97685c1a9b",
+      "nodes": 26,
+      "meshNodes": 10,
+      "primitives": 10,
+      "materialCount": 10,
+      "textureCount": 7,
+      "animations": 1,
+      "animationChannels": 15,
+      "root": 0,
+      "textures": {
+        "10Fire01.png": {
+          "bytes": 7179,
+          "sha256": "4ff6c0fe9b953deebfc644605102e03a5379e5c44772e3d4a1ed8ba5b9fda991"
+        },
+        "10Fire02.png": {
+          "bytes": 7554,
+          "sha256": "4a9111de71ebf4ceb607dd2830deb9f244776494a165feccf68fdc460d95666b"
+        },
+        "10Fire03.png": {
+          "bytes": 7737,
+          "sha256": "0f89376e55fb4b005242f018cb9e3d028fdccf2f8fcf7794546b8ace57735439"
+        },
+        "10Fire04.png": {
+          "bytes": 11029,
+          "sha256": "f54cf0e635c8cbb0d83545e39732cf1420a6905d62c381433ddc85e56d005d82"
+        },
+        "10Fire05.png": {
+          "bytes": 11670,
+          "sha256": "860230906896b4ce4c51e2fe1759d0b00bb4090baa9f179d1b7ab1827f13c397"
+        },
+        "10Fire06.png": {
+          "bytes": 3116,
+          "sha256": "74801845ab7896db03ffec3ac198a216f56e7a7212b642fac23a393820926f25"
+        },
+        "10Fire07.png": {
+          "bytes": 5384,
+          "sha256": "bec3b09e9dbaac5e383a2ffbcd04337bad9c546eb5edf005c4308316c2e1a3bd"
+        },
+        "10Fire08.png": {
+          "bytes": 5014,
+          "sha256": "07b1b75c8f64c7787e3a573eb23d7c1001578636a1b4a03bf9689bbee0531e16"
+        },
+        "10boom01.png": {
+          "bytes": 19937,
+          "sha256": "4d9349354e27f190b3f83b0d4e0c154abdc4e834640a7d1492eb3c3b4320f941"
+        },
+        "10boom02.png": {
+          "bytes": 14082,
+          "sha256": "48694928423e7acd28100258a6b13f00f1eeea640c6aaa3d0df858221c8a18e5"
+        }
+      }
+    },
+    "10sub1": {
+      "glb": "10sub1-booster.glb",
+      "bytes": 33060,
+      "sha256": "a84b6a0d89c7fc0153edc76f592e3b43b58c054134e069e453785ec1457823fc",
+      "source": "effect.rho/booster/10sub1/booster.1s",
+      "sourceSha256": "0d64dd232b829d2c0304d03382cd52765320e7ea2929012b25c513120ca9b289",
+      "nodes": 12,
+      "meshNodes": 4,
+      "primitives": 4,
+      "materialCount": 4,
+      "textureCount": 4,
+      "animations": 1,
+      "animationChannels": 5,
+      "root": 0,
+      "textures": {
+        "9sub01.png": {
+          "bytes": 6250,
+          "sha256": "8d81b780af22efeba438800dad0ed9a8a33bb502d0afb72f7feb7b02e933f7fd"
+        },
+        "9sub02.png": {
+          "bytes": 6220,
+          "sha256": "bb725460042230c91b8963ddbe39bbe44cfdbdc989fe03251a91d5fc83aacf11"
+        },
+        "9sub03.png": {
+          "bytes": 6552,
+          "sha256": "5948b710f15970008a121fa6cf467711bf1cf31798af54088d78c4a8d2208490"
+        },
+        "9sub04.png": {
+          "bytes": 3921,
+          "sha256": "ff4f2407b79af7998f2e3feb7648cb7e3c39c834d6410c5c726c7b8c7d9bd738"
+        }
+      }
+    },
+    "11soon": {
+      "glb": "11soon-booster.glb",
+      "bytes": 70668,
+      "sha256": "1fb10134936cbe6b87ffc81e3dd8cfcbc5d830ba7bcba740df4cc97d795b437f",
+      "source": "effect.rho/booster/11soon/booster.1s",
+      "sourceSha256": "a3328a3b1833dc2046f9c75c2250109d7ca90505cb9cd09ec64b21276e116423",
+      "nodes": 23,
+      "meshNodes": 7,
+      "primitives": 7,
+      "materialCount": 6,
+      "textureCount": 6,
+      "animations": 1,
+      "animationChannels": 15,
+      "root": 0,
+      "textures": {
+        "V1Fire08.png": {
+          "bytes": 5027,
+          "sha256": "9092ff86226503bef8f18dd77a71261571538a85f9558355779993cda3bb028c"
+        },
+        "v1Fire01.png": {
+          "bytes": 5956,
+          "sha256": "668e71ab431a9033fd5452343193d955fd52fe74667110eb4ae206e606ad4cba"
+        },
+        "v1Fire02.png": {
+          "bytes": 7288,
+          "sha256": "484d420a4fcf60aba39ffccaf24ac626bd3f7229e8bda029b941a23df8bf05a2"
+        },
+        "v1Fire04_1.png": {
+          "bytes": 4702,
+          "sha256": "2fd81c8c0aac1cae2ef81dfd5ad16714800715fdb99f0eb979f6dfe198e0a6db"
+        },
+        "v1Fire05.png": {
+          "bytes": 11670,
+          "sha256": "860230906896b4ce4c51e2fe1759d0b00bb4090baa9f179d1b7ab1827f13c397"
+        },
+        "v1boom02.png": {
+          "bytes": 13911,
+          "sha256": "e4a068a6e45575034921a8648b8e914cd251bdedbe4b74f8514293c63205d96c"
+        }
+      }
+    },
+    "11main1": {
+      "glb": "11main1-booster.glb",
+      "bytes": 181604,
+      "sha256": "352508a7ba76f075ef5a5508a6420dcf2d516be0d6334ff4261ff503a396ac98",
+      "source": "effect.rho/booster/11main1/booster.1s",
+      "sourceSha256": "b9503cbb43b87962c767625a54af8f9d06970bf956c42c00612935da24b51272",
+      "nodes": 100,
+      "meshNodes": 44,
+      "primitives": 44,
+      "materialCount": 8,
+      "textureCount": 8,
+      "animations": 1,
+      "animationChannels": 126,
+      "root": 0,
+      "textures": {
+        "V1Fire01_S.png": {
+          "bytes": 5102,
+          "sha256": "6cdba7a573402c3440685321ffa2f6ded9c00aba15b171c3062441e547f52357"
+        },
+        "V1Fire01_T.png": {
+          "bytes": 5956,
+          "sha256": "668e71ab431a9033fd5452343193d955fd52fe74667110eb4ae206e606ad4cba"
+        },
+        "V1Fire02_S.png": {
+          "bytes": 7319,
+          "sha256": "ec09957121f52e02a3fd0d3b0b55930740377117562179e1eea0b271deb73a22"
+        },
+        "V1Fire02_T.png": {
+          "bytes": 7288,
+          "sha256": "484d420a4fcf60aba39ffccaf24ac626bd3f7229e8bda029b941a23df8bf05a2"
+        },
+        "V1Fire04_1.png": {
+          "bytes": 4702,
+          "sha256": "2fd81c8c0aac1cae2ef81dfd5ad16714800715fdb99f0eb979f6dfe198e0a6db"
+        },
+        "V1Fire05.png": {
+          "bytes": 11670,
+          "sha256": "860230906896b4ce4c51e2fe1759d0b00bb4090baa9f179d1b7ab1827f13c397"
+        },
+        "V1Fire06_S.png": {
+          "bytes": 3357,
+          "sha256": "6b8342bd941784193c609f8f2fc5f1c756d1264c1256fe0b86b7d05b0482bb1b"
+        },
+        "V1Fire06_T.png": {
+          "bytes": 3249,
+          "sha256": "4bd4799b171017b78fd1d44d06da5f6964c03f2b362708dfe433c236ac970e1a"
+        },
+        "V1Fire08_S.png": {
+          "bytes": 4987,
+          "sha256": "91ba5d9dfc2fa4b8cfb16848baecaef5c6400dac981e0c4bbbb5b56fcd0b62a2"
+        },
+        "V1Fire08_T.png": {
+          "bytes": 5027,
+          "sha256": "9092ff86226503bef8f18dd77a71261571538a85f9558355779993cda3bb028c"
+        },
+        "V1boom02_S.png": {
+          "bytes": 15949,
+          "sha256": "0859455793b1f4c1a719240ba8dc7e97cbbf552108f0131e31e1608fa1bc797a"
+        },
+        "V1boom02_T.png": {
+          "bytes": 13911,
+          "sha256": "e4a068a6e45575034921a8648b8e914cd251bdedbe4b74f8514293c63205d96c"
+        },
+        "V1point_S.png": {
+          "bytes": 2858,
+          "sha256": "30e3221f1ef21cd9fdafd2ca09d485773a0bd9a081af7e83b9e4462652b8e36a"
+        },
+        "V1point_T.png": {
+          "bytes": 2865,
+          "sha256": "bfe5a6772b2804ba78425789dc54b184355ceeef30f14d9070121f9301d7eac7"
+        }
+      }
+    },
+    "11main2": {
+      "glb": "11main2-booster.glb",
+      "bytes": 219384,
+      "sha256": "8f9a3f1b3166341cd1c1edd2f4f6700888b5282f855324122359cf035c23454f",
+      "source": "effect.rho/booster/11main2/booster.1s",
+      "sourceSha256": "f696e2eafa9d997de0c3be8062e90937ae017dd1cb3b0f45ad12fd79e6fc4403",
+      "nodes": 112,
+      "meshNodes": 50,
+      "primitives": 50,
+      "materialCount": 12,
+      "textureCount": 9,
+      "animations": 1,
+      "animationChannels": 139,
+      "root": 0,
+      "textures": {
+        "V1Fire01_S.png": {
+          "bytes": 5102,
+          "sha256": "6cdba7a573402c3440685321ffa2f6ded9c00aba15b171c3062441e547f52357"
+        },
+        "V1Fire01_T.png": {
+          "bytes": 5956,
+          "sha256": "668e71ab431a9033fd5452343193d955fd52fe74667110eb4ae206e606ad4cba"
+        },
+        "V1Fire02_S.png": {
+          "bytes": 7319,
+          "sha256": "ec09957121f52e02a3fd0d3b0b55930740377117562179e1eea0b271deb73a22"
+        },
+        "V1Fire02_T.png": {
+          "bytes": 7288,
+          "sha256": "484d420a4fcf60aba39ffccaf24ac626bd3f7229e8bda029b941a23df8bf05a2"
+        },
+        "V1Fire03_S.png": {
+          "bytes": 2930,
+          "sha256": "3ccb0ad3aadabf119125f91cedf882fc9956e5afadc5377fe6ee27bbd314c009"
+        },
+        "V1Fire03_T.png": {
+          "bytes": 2939,
+          "sha256": "bd09084d57fcc7fd308cd9b873c1f6fb9b7d3f96dfa210640fecd6799240d41e"
+        },
+        "V1Fire04_1.png": {
+          "bytes": 4702,
+          "sha256": "2fd81c8c0aac1cae2ef81dfd5ad16714800715fdb99f0eb979f6dfe198e0a6db"
+        },
+        "V1Fire04_S.png": {
+          "bytes": 11414,
+          "sha256": "46122987f4810341d644ad7d3d826d19945634268e78659cce2c1e58563ba867"
+        },
+        "V1Fire04_T.png": {
+          "bytes": 11328,
+          "sha256": "d59515a556af456e634075b9a389fb5051f8f1b8839f3cf824848e82c33f1c60"
+        },
+        "V1Fire05.png": {
+          "bytes": 11670,
+          "sha256": "860230906896b4ce4c51e2fe1759d0b00bb4090baa9f179d1b7ab1827f13c397"
+        },
+        "V1Fire06_S.png": {
+          "bytes": 3357,
+          "sha256": "6b8342bd941784193c609f8f2fc5f1c756d1264c1256fe0b86b7d05b0482bb1b"
+        },
+        "V1Fire06_T.png": {
+          "bytes": 3249,
+          "sha256": "4bd4799b171017b78fd1d44d06da5f6964c03f2b362708dfe433c236ac970e1a"
+        },
+        "V1Fire07_S.png": {
+          "bytes": 5620,
+          "sha256": "93c9aa55980757cd5eab50ca35671c17405f98399525c53bc317c5ff66d9166e"
+        },
+        "V1Fire07_T.png": {
+          "bytes": 5862,
+          "sha256": "84f9487db0b5553f8fea6bd7322d5e5bbdc137a214529295c47ee9dc135aa3b7"
+        },
+        "V1Fire08_S.png": {
+          "bytes": 4987,
+          "sha256": "91ba5d9dfc2fa4b8cfb16848baecaef5c6400dac981e0c4bbbb5b56fcd0b62a2"
+        },
+        "V1Fire08_T.png": {
+          "bytes": 5027,
+          "sha256": "9092ff86226503bef8f18dd77a71261571538a85f9558355779993cda3bb028c"
+        },
+        "V1boom02_S.png": {
+          "bytes": 15949,
+          "sha256": "0859455793b1f4c1a719240ba8dc7e97cbbf552108f0131e31e1608fa1bc797a"
+        },
+        "V1boom02_T.png": {
+          "bytes": 13911,
+          "sha256": "e4a068a6e45575034921a8648b8e914cd251bdedbe4b74f8514293c63205d96c"
+        },
+        "V1point2_S.png": {
+          "bytes": 3343,
+          "sha256": "736bf8e643c17093917e34d01dee595b620e23efcd5802f2d14d80d3d0ce4183"
+        },
+        "V1point2_T.png": {
+          "bytes": 3296,
+          "sha256": "8a209c9604a336d635b4b4ea39aff26e71b417cb2530b702c103ab4c785bfe37"
+        },
+        "V1point_S.png": {
+          "bytes": 2858,
+          "sha256": "30e3221f1ef21cd9fdafd2ca09d485773a0bd9a081af7e83b9e4462652b8e36a"
+        },
+        "V1point_t.png": {
+          "bytes": 2865,
+          "sha256": "bfe5a6772b2804ba78425789dc54b184355ceeef30f14d9070121f9301d7eac7"
+        }
+      }
+    },
+    "11sub": {
+      "glb": "11sub-booster.glb",
+      "bytes": 46544,
+      "sha256": "77fc677e4c3643528096a4fbadd44446be4826e0fd290e4b3bbb8c882d3298a3",
+      "source": "effect.rho/booster/11sub/booster.1s",
+      "sourceSha256": "06a3d817c633175963215745b098ad603bdffbd46402d0b2e1393c48ddec5eac",
+      "nodes": 17,
+      "meshNodes": 4,
+      "primitives": 4,
+      "materialCount": 4,
+      "textureCount": 3,
+      "animations": 1,
+      "animationChannels": 8,
+      "root": 0,
+      "textures": {
+        "v1Fire02.png": {
+          "bytes": 7288,
+          "sha256": "484d420a4fcf60aba39ffccaf24ac626bd3f7229e8bda029b941a23df8bf05a2"
+        },
+        "v1Fire05.png": {
+          "bytes": 11670,
+          "sha256": "860230906896b4ce4c51e2fe1759d0b00bb4090baa9f179d1b7ab1827f13c397"
+        },
+        "v1boom02.png": {
+          "bytes": 13911,
+          "sha256": "e4a068a6e45575034921a8648b8e914cd251bdedbe4b74f8514293c63205d96c"
+        }
+      }
+    },
+    "12soon": {
+      "glb": "12soon-booster.glb",
+      "bytes": 66484,
+      "sha256": "c91cbab9e89cabbc8e02b6836466564aa60c56f915c0b979cbd4fb9cb284ad4b",
+      "source": "effect.rho/booster/12soon/booster.1s",
+      "sourceSha256": "7e037424f9d69a9b341cd99adf4848705f5404a4abc176ee18b72f558d493235",
+      "nodes": 22,
+      "meshNodes": 9,
+      "primitives": 9,
+      "materialCount": 3,
+      "textureCount": 2,
+      "animations": 1,
+      "animationChannels": 3,
+      "root": 0,
+      "textures": {
+        "12booster_01.png": {
+          "bytes": 14342,
+          "sha256": "eb490860de9fac6463a918a837dc079238ce3433f58a87b08f1e5b4e2ff67166"
+        },
+        "12booster_05.png": {
+          "bytes": 22922,
+          "sha256": "9fcb636e0527b1cd3056f3e14393ea3d8ec899718c95ce74dd6dd2a9aa15a87d"
+        },
+        "240x400_12단계부스터순부.png": {
+          "bytes": 10411,
+          "sha256": "c39bdc3bfd65c8d5ec35afcafa310747cbabb50388ba1638eaf0f403c092fc6f"
+        }
+      }
+    },
+    "12main1": {
+      "glb": "12main1-booster.glb",
+      "bytes": 109620,
+      "sha256": "6c8018e5db197a3d68cb5e97f07026a6dc9299a0e5c2bbd168c9f03c7089d2ef",
+      "source": "effect.rho/booster/12main1/booster.1s",
+      "sourceSha256": "7141b1dd757c8bc1520be66eaae9102dc16f8c90766fd44893a6b028f19db121",
+      "nodes": 32,
+      "meshNodes": 14,
+      "primitives": 14,
+      "materialCount": 5,
+      "textureCount": 4,
+      "animations": 1,
+      "animationChannels": 5,
+      "root": 0,
+      "textures": {
+        "12booster_01.png": {
+          "bytes": 14342,
+          "sha256": "eb490860de9fac6463a918a837dc079238ce3433f58a87b08f1e5b4e2ff67166"
+        },
+        "12booster_01T.png": {
+          "bytes": 14811,
+          "sha256": "c05895e3a5a4c858f68d3fa751355b33e741955fd21a614f669b1aabf7de6fb2"
+        },
+        "12booster_02.png": {
+          "bytes": 18441,
+          "sha256": "31f7947741dd9f94221bd1b730883ada0ec3b217799f0b9dcb4f40a1bb3724af"
+        },
+        "12booster_02T.png": {
+          "bytes": 19211,
+          "sha256": "662506e8e22acea6c54dc25ac981649be31fdcc8e5b503e35cb59da557f530a2"
+        },
+        "12booster_03.png": {
+          "bytes": 13788,
+          "sha256": "9dacdcfb78535a7655526ac0ca5f9781b0071e71de42bfba00bf4a239bf3c27f"
+        },
+        "12booster_03T.png": {
+          "bytes": 15177,
+          "sha256": "1308b08afce990279ce85d38a00dbca8f0787b7bcf8573fe24d26644c38f9194"
+        },
+        "12booster_05.png": {
+          "bytes": 20163,
+          "sha256": "b92efda2f4578ebcf7486e5ea02a09033368f821cbfb97e6e8fb0db528c65875"
+        },
+        "12booster_05T.png": {
+          "bytes": 20168,
+          "sha256": "d8a3e11f760f2957822c433bf6909849786f1bb5be1a5d8f7036d0fc1df1abdf"
+        }
+      }
+    },
+    "12main2": {
+      "glb": "12main2-booster.glb",
+      "bytes": 176112,
+      "sha256": "7f56528f34c537949ed40cefee316a83b8b79925bc98360d8a74774483e919e3",
+      "source": "effect.rho/booster/12main2/booster.1s",
+      "sourceSha256": "59f1da6a7bd372c266abfe6fa4b99de81dfb74dedee2c62ea4f80e294034ec5c",
+      "nodes": 74,
+      "meshNodes": 34,
+      "primitives": 34,
+      "materialCount": 10,
+      "textureCount": 7,
+      "animations": 1,
+      "animationChannels": 10,
+      "root": 0,
+      "textures": {
+        "12booster_01.png": {
+          "bytes": 14342,
+          "sha256": "eb490860de9fac6463a918a837dc079238ce3433f58a87b08f1e5b4e2ff67166"
+        },
+        "12booster_01T.png": {
+          "bytes": 14811,
+          "sha256": "c05895e3a5a4c858f68d3fa751355b33e741955fd21a614f669b1aabf7de6fb2"
+        },
+        "12booster_02.png": {
+          "bytes": 18441,
+          "sha256": "31f7947741dd9f94221bd1b730883ada0ec3b217799f0b9dcb4f40a1bb3724af"
+        },
+        "12booster_02T.png": {
+          "bytes": 19211,
+          "sha256": "662506e8e22acea6c54dc25ac981649be31fdcc8e5b503e35cb59da557f530a2"
+        },
+        "12booster_03.png": {
+          "bytes": 13788,
+          "sha256": "9dacdcfb78535a7655526ac0ca5f9781b0071e71de42bfba00bf4a239bf3c27f"
+        },
+        "12booster_03T.png": {
+          "bytes": 15177,
+          "sha256": "1308b08afce990279ce85d38a00dbca8f0787b7bcf8573fe24d26644c38f9194"
+        },
+        "12booster_04.png": {
+          "bytes": 19127,
+          "sha256": "e23e15a3409897416f7291cea5f753aa0a20930b39a1a00a21c56e5bb5e43df6"
+        },
+        "12booster_04T.png": {
+          "bytes": 19353,
+          "sha256": "c605ea47751b24bbcf9af5c42f5ce4b880cf8a6109ef0b3faf2b41658ed4fdff"
+        },
+        "12booster_05.png": {
+          "bytes": 20163,
+          "sha256": "b92efda2f4578ebcf7486e5ea02a09033368f821cbfb97e6e8fb0db528c65875"
+        },
+        "12booster_05T.png": {
+          "bytes": 20168,
+          "sha256": "d8a3e11f760f2957822c433bf6909849786f1bb5be1a5d8f7036d0fc1df1abdf"
+        },
+        "12booster_06.png": {
+          "bytes": 1510,
+          "sha256": "adbebd4431b2927821c90365a0a271ff9987c26604af4bcad7cf864467a7356b"
+        },
+        "12booster_06T.png": {
+          "bytes": 1542,
+          "sha256": "2493cc2567be41180553f37b41c2b88df72b58d77db67a973064b62f5574334e"
+        },
+        "12booster_07.png": {
+          "bytes": 4735,
+          "sha256": "b39fac4b1d643cd43483df50708ef2c1d1d6bfddaa703b318779cc64f5aef8da"
+        },
+        "12booster_07T.png": {
+          "bytes": 6057,
+          "sha256": "d9b0d7780ecacfac262928a717ce6d8caf7a61ca519eacd1be7d7835531976e9"
+        }
+      }
+    }
+  },
+  "waves": {
+    "boost8": {
+      "glb": "boost8-wave.glb",
+      "bytes": 107724,
+      "sha256": "5b927a51417de7f37de6e9523ffe1d919bd11cc3141c04cae40bb22c2abd81e1",
+      "source": "effect.rho/boosterWave/boost8.1s",
+      "sourceSha256": "70582fca3d46939a01c546849cca03e28fab93403510348086013cb7f1307194",
+      "nodes": 33,
+      "meshNodes": 15,
+      "primitives": 15,
+      "materialCount": 14,
+      "textureCount": 7,
+      "animations": 1,
+      "animationChannels": 14,
+      "root": 0
+    },
+    "driftBoost9": {
+      "glb": "driftBoost9-wave.glb",
+      "bytes": 66344,
+      "sha256": "b4e44bb1ec2629fd77955d284943f5dac8d3d80885c75fc872bbd6a5573ec1d6",
+      "source": "effect.rho/boosterWave/driftBoost9.1s",
+      "sourceSha256": "1982c1b29e3f75880b2db7b338fca5d8a9adb19bad2f24a98c60af2571300ff5",
+      "nodes": 15,
+      "meshNodes": 6,
+      "primitives": 6,
+      "materialCount": 5,
+      "textureCount": 5,
+      "animations": 1,
+      "animationChannels": 10,
+      "root": 0
+    }
+  }
+}

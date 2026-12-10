@@ -30,7 +30,11 @@ import { loadCharacterModel, RIDER_CLIPS, type CharacterModel } from "./characte
 import { KartAnimator } from "./kart-animator";
 import { deriveKartAnimationsUrl, isKnownStaticKart, isSelectableKart } from "./kart-catalog";
 import {
+  DEFAULT_BOOSTER_ASSET,
+  DEFAULT_WAVE_ASSET,
   KartExhaust,
+  classicKartBoosterProfile,
+  type BoosterAsset,
   type KartBoosterProfile,
   resolveKartBoosterProfile,
 } from "./exhaust";
@@ -46,10 +50,6 @@ import type {
   RouteSample,
 } from "../types";
 
-const BOOSTER_EFFECT_URL = "/assets/effects/default-booster.glb";
-const SR_BOOSTER_EFFECT_URL = "/assets/effects/sr/sr-cotton6-booster.glb";
-const SR_FLARE_EFFECT_URL = "/assets/effects/sr/sr-cotton6-flare.glb";
-const WAVE_EFFECT_URL = "/assets/effects/default-wave.glb";
 const SMOKE_TEXTURE_URL = "/assets/effects/exhaust.png";
 const MAX_TRAIL_VERTICES = 4200;
 const REAR_TIRE_EDGES = [-0.76, -0.48, 0.48, 0.76];
@@ -78,6 +78,15 @@ export interface KartRigDebugInfo {
   portCount: number;
   lampCount: number;
   warnings: string[];
+  booster: {
+    fallback: boolean;
+    nitroOnlyTransform: boolean;
+    normal: string[];
+    nitro: string[];
+    wave: string;
+    driftWave: string | null;
+    warnings: string[];
+  } | null;
 }
 
 interface HeadlampBinding {
@@ -138,6 +147,40 @@ function extractPortNames(entries?: Array<KartPortSpec | string> | null): string
     }
   }
   return names;
+}
+
+export function discoverLegacyFirePorts(root: Object3D): Object3D[] {
+  const byIndex = new Map<number, Object3D>();
+  const hasModAncestor = (node: Object3D): boolean => {
+    let current: Object3D | null = node;
+    while (current) {
+      if (/^mod/i.test(current.name.trim())) return true;
+      if (current === root) break;
+      current = current.parent;
+    }
+    return false;
+  };
+  root.traverse((node) => {
+    const match = /^fire(\d+)$/i.exec(node.name.trim());
+    if (!match) return;
+    if (hasModAncestor(node)) return;
+    const index = Number(match[1]);
+    if (!Number.isSafeInteger(index) || byIndex.has(index)) return;
+    byIndex.set(index, node);
+  });
+  return [...byIndex.entries()]
+    .sort(([indexA, nodeA], [indexB, nodeB]) =>
+      indexA - indexB || nodeA.name.localeCompare(nodeB.name),
+    )
+    .map(([, node]) => node);
+}
+
+export function combineLegacyFirePorts(root: Object3D, ports: Object3D[]): Object3D[] {
+  const combined = new Map<string, Object3D>();
+  for (const port of [...ports, ...discoverLegacyFirePorts(root)]) {
+    if (!combined.has(port.name)) combined.set(port.name, port);
+  }
+  return [...combined.values()];
 }
 
 function findNode(root: Object3D, fallbackRoot: Object3D, name: string | null | undefined): Object3D | null {
@@ -342,19 +385,16 @@ export class KartView {
 
     let kartGltf: GLTF | null = null;
     let characterModel: CharacterModel | null = null;
-    let boosterGltf: GLTF | null = null;
-    let srBoosterGltf: GLTF | null = null;
-    let srFlareGltf: GLTF | null = null;
-    let waveGltf: GLTF | null = null;
     let smokeTexture: Texture | null = null;
+    let boosterProfile: KartBoosterProfile | null = null;
+    const effectGltfs = new Map<string, GLTF>();
+    const boosterWarnings: string[] = [];
 
     const cleanupPendingAssets = () => {
       if (kartGltf) disposeObjectTree(kartGltf.scene);
       if (characterModel) disposeObjectTree(characterModel.scene);
-      if (boosterGltf) disposeObjectTree(boosterGltf.scene);
-      if (srBoosterGltf) disposeObjectTree(srBoosterGltf.scene);
-      if (srFlareGltf) disposeObjectTree(srFlareGltf.scene);
-      if (waveGltf) disposeObjectTree(waveGltf.scene);
+      for (const gltf of effectGltfs.values()) disposeObjectTree(gltf.scene);
+      effectGltfs.clear();
       smokeTexture?.dispose();
     };
 
@@ -381,36 +421,62 @@ export class KartView {
           throw new Error(`车辆 ${kart.id} 模型加载失败 (${modelUrl}): ${detail}`);
         }),
         characterTask,
-        loader.loadAsync(BOOSTER_EFFECT_URL),
-        loader.loadAsync(WAVE_EFFECT_URL),
+        loader.loadAsync(DEFAULT_BOOSTER_ASSET.url),
+        loader.loadAsync(DEFAULT_WAVE_ASSET.url),
         textureLoader.loadAsync(SMOKE_TEXTURE_URL),
       ] as const;
       const [metaResult, visibilityResult, model, character, booster, wave, smoke] =
         await Promise.allSettled(pending);
       kartGltf = model.status === "fulfilled" ? model.value : null;
       characterModel = character.status === "fulfilled" ? character.value : null;
-      boosterGltf = booster.status === "fulfilled" ? booster.value : null;
-      waveGltf = wave.status === "fulfilled" ? wave.value : null;
       smokeTexture = smoke.status === "fulfilled" ? smoke.value : null;
       for (const result of [metaResult, visibilityResult, model, character, booster, wave, smoke]) {
         if (result.status === "rejected") throw result.reason;
       }
       const meta = metaResult.status === "fulfilled" ? metaResult.value : null;
       const animationsData = visibilityResult.status === "fulfilled" ? visibilityResult.value : null;
-      if (!kartGltf || !boosterGltf || !waveGltf || !smokeTexture) {
+      if (model.status !== "fulfilled" || booster.status !== "fulfilled" ||
+        wave.status !== "fulfilled" || !kartGltf || !smokeTexture) {
         throw new Error(`车辆 ${kart.id} 资源不完整`);
       }
+      effectGltfs.set(DEFAULT_BOOSTER_ASSET.url, booster.value);
+      effectGltfs.set(DEFAULT_WAVE_ASSET.url, wave.value);
 
-      const boosterProfile = resolveKartBoosterProfile(kart, meta);
-      if (generation === this.loadGeneration && boosterProfile.nitroStyle === "sr-cotton6") {
-        const [srBoosterResult, srFlareResult] = await Promise.allSettled([
-          loader.loadAsync(SR_BOOSTER_EFFECT_URL),
-          loader.loadAsync(SR_FLARE_EFFECT_URL),
-        ]);
-        srBoosterGltf = srBoosterResult.status === "fulfilled" ? srBoosterResult.value : null;
-        srFlareGltf = srFlareResult.status === "fulfilled" ? srFlareResult.value : null;
-        if (srBoosterResult.status === "rejected") throw srBoosterResult.reason;
-        if (srFlareResult.status === "rejected") throw srFlareResult.reason;
+      boosterProfile = resolveKartBoosterProfile(kart, meta);
+      const requiredUrls = new Set<string>();
+      const requiredAssets = [...boosterProfile.normal];
+      if (boosterProfile.nitroOnlyTransform) requiredAssets.push(...boosterProfile.nitro);
+      for (const asset of requiredAssets) {
+        requiredUrls.add(asset.url);
+        if (asset.flareUrl) requiredUrls.add(asset.flareUrl);
+      }
+      requiredUrls.add(boosterProfile.wave.url);
+      if (boosterProfile.nitroOnlyTransform && boosterProfile.driftWave) {
+        requiredUrls.add(boosterProfile.driftWave.url);
+      }
+      const missingUrls = [...requiredUrls].filter((url) => !effectGltfs.has(url));
+      const loaded = await Promise.allSettled(missingUrls.map(async (url) => {
+        const gltf = await loader.loadAsync(url);
+        effectGltfs.set(url, gltf);
+      }));
+      if (loaded.some((result) => result.status === "rejected")) {
+        boosterWarnings.push("Booster effect GLB load failed; using the classic default group.");
+        boosterProfile = classicKartBoosterProfile(kart, meta, []);
+      }
+      const usedUrls = new Set<string>();
+      for (const asset of boosterProfile.normal) usedUrls.add(asset.url);
+      if (boosterProfile.nitroOnlyTransform) {
+        for (const asset of boosterProfile.nitro) {
+          usedUrls.add(asset.url);
+          if (asset.flareUrl) usedUrls.add(asset.flareUrl);
+        }
+        if (boosterProfile.driftWave) usedUrls.add(boosterProfile.driftWave.url);
+      }
+      usedUrls.add(boosterProfile.wave.url);
+      for (const [url, gltf] of [...effectGltfs]) {
+        if (usedUrls.has(url)) continue;
+        disposeObjectTree(gltf.scene);
+        effectGltfs.delete(url);
       }
 
       if (generation !== this.loadGeneration) {
@@ -433,6 +499,7 @@ export class KartView {
       const kartScene = this.prepareModel(kartGltf.scene, true);
       const rig = meta?.rig;
       const warnings: string[] = [];
+      warnings.push(...(boosterProfile?.warnings ?? []), ...boosterWarnings);
 
       const rootName = rig && "root" in rig ? (rig.root ?? null) : "ReKart";
       const rekartFound = rootName ? kartScene.getObjectByName(rootName) ?? null : null;
@@ -542,46 +609,53 @@ export class KartView {
       const resolvedPorts = resolvePorts(candidatePortNames);
       const firePorts = resolvePorts(firePortNames);
       if ((kart.grade === 4 || kart.grade === 5) && firePortNames.length === 0 && resolvedPorts.length) {
-        const additionalPorts = ["fire0", "fire1"].flatMap(name => {
-          const node = findNode(rekart, kartScene, name);
-          return node ? [node] : [];
-        });
-        if (additionalPorts.length) firePorts.push(...new Set([...resolvedPorts, ...additionalPorts]));
+        const combined = combineLegacyFirePorts(rekart, resolvedPorts);
+        if (combined.length > resolvedPorts.length) firePorts.push(...combined);
       }
       if (resolvedPorts.length || firePorts.length) {
+        const profile = boosterProfile;
+        if (!profile) throw new Error(`车辆 ${kart.id} 缺少喷焰配置`);
+        const effectFor = (asset: BoosterAsset): GLTF => {
+          const gltf = effectGltfs.get(asset.url);
+          if (!gltf) throw new Error(`车辆 ${kart.id} 缺少喷焰资源 ${asset.url}`);
+          return gltf;
+        };
+        const ordinaryBoosters = profile.normal.map(effectFor);
+        if (!ordinaryBoosters.length) throw new Error(`车辆 ${kart.id} 缺少普通喷焰资源`);
+        const defaultBooster = ordinaryBoosters[0];
+        const nitroBoosters = profile.nitroOnlyTransform ? profile.nitro.map(effectFor) : [];
+        const nitroFlares = profile.nitroOnlyTransform
+          ? profile.nitro.map((asset) => asset.flareUrl ? effectFor({ ...asset, url: asset.flareUrl }) : null)
+          : [];
+        const profileWave = effectFor(profile.wave);
+        const driftWave = profile.driftWave ? effectFor(profile.driftWave) : null;
         this.exhaust = new KartExhaust(
           resolvedPorts,
           firePorts,
           rekart,
-          boosterGltf,
-          waveGltf,
+          defaultBooster,
+          profileWave,
           smokeTexture,
           this.scene,
           {
             visibilityRoot: kartScene,
-            nitroOnlyTransform: boosterProfile.nitroOnlyTransform,
-            nitroBooster: srBoosterGltf,
-            nitroFlare: srFlareGltf,
+            nitroOnlyTransform: profile.nitroOnlyTransform,
+            ordinaryBoosters,
+            nitroBoosters,
+            nitroFlares,
+            driftWave,
           },
         );
-        boosterGltf = null;
-        srBoosterGltf = null;
-        srFlareGltf = null;
-        waveGltf = null;
         smokeTexture = null;
+        const consumed = new Set(effectGltfs.keys());
+        for (const url of consumed) effectGltfs.delete(url);
       } else {
         const warning = `Kart "${kart.id}" has no valid exhaust ports; exhaust effects disabled.`;
         warnings.push(warning);
         console.warn(`[KartView] ${warning}`);
-        disposeObjectTree(boosterGltf.scene);
-        if (srBoosterGltf) disposeObjectTree(srBoosterGltf.scene);
-        if (srFlareGltf) disposeObjectTree(srFlareGltf.scene);
-        disposeObjectTree(waveGltf.scene);
+        for (const gltf of effectGltfs.values()) disposeObjectTree(gltf.scene);
+        effectGltfs.clear();
         smokeTexture.dispose();
-        boosterGltf = null;
-        srBoosterGltf = null;
-        srFlareGltf = null;
-        waveGltf = null;
         smokeTexture = null;
       }
 
@@ -633,6 +707,17 @@ export class KartView {
         portCount: resolvedPorts.length,
         lampCount: this.headlamps.length,
         warnings,
+        booster: boosterProfile
+          ? {
+              fallback: boosterProfile.fallback,
+              nitroOnlyTransform: boosterProfile.nitroOnlyTransform,
+              normal: boosterProfile.normal.map((asset) => asset.id),
+              nitro: boosterProfile.nitro.map((asset) => asset.id),
+              wave: boosterProfile.wave.id,
+              driftWave: boosterProfile.driftWave?.id ?? null,
+              warnings: boosterProfile.warnings,
+            }
+          : null,
       };
       this.loaded = true;
       this.root.visible = true;
