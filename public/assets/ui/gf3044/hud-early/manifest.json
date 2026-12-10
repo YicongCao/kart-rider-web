@@ -7,7 +7,7 @@
         "sha256": "f74d2901fc822232cd864695cf7023d5367f279147d4daf59956ebf4a2bf4635",
         "output": "rank_ordinals.png",
         "crop": [
-          244,
+          0,
           34,
           508,
           88
