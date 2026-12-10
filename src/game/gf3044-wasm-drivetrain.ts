@@ -11,9 +11,13 @@
  * experiments/gf3044-drivetrain/native-oracle/):
  * - tangent = cross(+0xa38 right axis, +0x9c8 ground normal) — same formula
  *   as the existing TS `traction` vector.
- * - c0 (+0xc0) <- suspension ground normal; b0c (+0xb0c) <- grounded flag.
- * - a44 (+0xa44) <- linear velocity vector (inferred; native writer not yet
- *   located — listed as an oracle must-sample for the nvidia-yes follow-up).
+ * - c0 (+0xc0) <- world linear velocity; b0c (+0xb0c) <- grounded flag.
+ *   Native projections: +0xa5c = dot(c0, a50), +0xa70 = |c0|,
+ *   +0xa6c = dot(c0, a44) (vertical speed).
+ * - a44 (+0xa44) <- chassis up axis. Native orientation-column writers
+ *   0xA37356..0xA37380 and 0xA36B21..0xA36B4E copy column 2 of +0x9c via
+ *   0x660500; Unicorn execution of 0xA37240 confirmed the pose/velocity
+ *   split. Feeding raw world velocity here reproduced the 43 kN brake spike.
  * - coef_6f4 / coef_6f8 <- gripBrake / slipBrake (the native 0.8 alignment
  *   threshold matches GF3044_BRAKE_ALIGNMENT; inferred).
  * - g_6bc*g_b44 folds the TS drive force (forwardAccel * accelMultiplier *
@@ -24,6 +28,8 @@
  * - The native phase/mode ladder (st_1a8 etc.) has no TS equivalent: the
  *   adapter only supports normal driving (all phase gates 0); any drift /
  *   slip / boost phase returns null and the caller falls back to TS.
+ * - Braking below 0.5 m/s stays on the verified TS path: the native
+ *   low-speed branch zeroes +0xc0 and this adapter does not write +0xc0 back.
  * - Unsupported surface mode returns null (P1 convention, surface 0 only).
  */
 import {
@@ -41,6 +47,8 @@ import {
 
 export const GF3044_DRIVETRAIN_OK = 0;
 export const GF3044_DRIVETRAIN_UNSUPPORTED = -1;
+/** Native low-speed brake branch (v_forward < 0.5) stays on the TS path. */
+export const GF3044_BRAKE_MIN_FORWARD_SPEED = 0.5;
 
 export interface Gf3044DrivetrainModule {
   /** DataView over the exported linear memory. */
@@ -82,11 +90,13 @@ export interface Gf3044DrivetrainStepInput {
   slipBrake: number;
   /** Body right axis (native +0xa38, cross operand A). */
   right: { x: number; y: number; z: number };
-  /** Ground normal (native +0x9c8 cross operand B / +0xc0). */
+  /** Ground normal (native +0x9c8 cross operand B). */
   normal: { x: number; y: number; z: number };
   /** Body forward direction (native +0xa50). */
   forwardDir: { x: number; y: number; z: number };
-  /** World linear velocity (native +0xa44, inferred). */
+  /** Chassis up axis (native +0xa44, orientation column 2). */
+  up: { x: number; y: number; z: number };
+  /** World linear velocity (native +0xc0). */
   velocity: { x: number; y: number; z: number };
   grounded: boolean;
   /** Native +0xa00 timer; returned value is written back. */
@@ -123,6 +133,11 @@ export function stepGf3044Drivetrain(
     recordDrivetrainUnsupported();
     return null;
   }
+  const braking = input.throttle <= 0 && input.brake > 0;
+  if (braking && input.forwardVelocity < GF3044_BRAKE_MIN_FORWARD_SPEED) {
+    recordDrivetrainUnsupported();
+    return null;
+  }
   const drive = input.driveForceN * input.accelerationMultiplier;
   const brake = input.brakeForceN * input.accelerationMultiplier;
   const state = withVectors({
@@ -141,8 +156,8 @@ export function stepGf3044Drivetrain(
     vec_a38: [input.right.x, input.right.y, input.right.z],
     vec_c9c8: [input.normal.x, input.normal.y, input.normal.z],
     vec_a50: [input.forwardDir.x, input.forwardDir.y, input.forwardDir.z],
-    vec_a44: [input.velocity.x, input.velocity.y, input.velocity.z],
-    vec_c0: [input.normal.x, input.normal.y, input.normal.z],
+    vec_a44: [input.up.x, input.up.y, input.up.z],
+    vec_c0: [input.velocity.x, input.velocity.y, input.velocity.z],
     acc_5fc: [0, 0, 0],
     g_6bc: drive,
     g_b44: 1,

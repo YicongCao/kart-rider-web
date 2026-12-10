@@ -158,6 +158,7 @@ function driveInput(
     right: { x: 1, y: 0, z: 0 },
     normal: { x: 0, y: 1, z: 0 },
     forwardDir: { x: 0, y: 0, z: 1 },
+    up: { x: 0, y: 1, z: 0 },
     velocity: { x: 0, y: 0, z: 20 },
     grounded: true,
     reverseReadySeconds: 0,
@@ -295,13 +296,80 @@ test("adapter falls back for unsupported phases and runs drive/brake/reverse cha
   }
   expect(timer).toBeGreaterThan(0.2);
 
-  /* Brake after the 0.2 s gate opposes forward travel along the tangent. */
+  /* Low-speed braking stays on the TS path (native zeroes +0xc0). */
+  expect(stepGf3044Drivetrain(module, driveInput({
+    throttle: 0,
+    brake: 1,
+    forwardVelocity: 0.4,
+    velocity: { x: 0, y: 0, z: 0.4 },
+    worldSpeed: 0.4,
+  }))).toBeNull();
+
+  /* Brake above the native 0.5 m/s gate opposes forward travel along the
+     tangent. */
   const braking = stepGf3044Drivetrain(module, {
     ...input,
     brake: 1,
+    forwardVelocity: 10,
+    velocity: { x: 0, y: 0, z: 10 },
+    worldSpeed: 10,
+    reverseReadySeconds: 0.3,
   });
   expect(braking).not.toBeNull();
   expect(braking!.force.z).toBeLessThan(0);
+});
+
+test("brake projection uses native c0=velocity / a44=bodyUp without amplification", () => {
+  const module = instantiate();
+  /* Frozen village_I01 run3 t=35.950 pose. The old mapping (c0=ground
+     normal, a44=world velocity) produced ~46.7 kN along travel; the native
+     mapping must produce the ~1.65 kN braking force independently confirmed
+     by the Unicorn/native oracle. */
+  const tracePose = {
+    throttle: 0,
+    brake: 1,
+    forwardVelocity: 33.245431835235244,
+    lateralVelocity: -2.28165699950711,
+    worldSpeed: 36.26472832261952,
+    right: {
+      x: -0.29037216143858835,
+      y: 0.009986623941012185,
+      z: 0.9568616802880884,
+    },
+    normal: {
+      x: -0.00003391452450293313,
+      y: 0.9999999992437909,
+      z: -0.000019032160006689783,
+    },
+    forwardDir: {
+      x: -0.890114806244176,
+      y: -0.3698689087556255,
+      z: -0.266256684499782,
+    },
+    up: {
+      x: -0.35125438013834936,
+      y: 0.9290302781277818,
+      z: -0.11628887631859036,
+    },
+    velocity: {
+      x: -33.954818014564125,
+      y: 0.971605489453298,
+      z: -12.698694290520507,
+    },
+    driveForceN: 2150,
+    brakeForceN: 1725,
+  };
+  const braking = stepGf3044Drivetrain(module, driveInput(tracePose));
+  expect(braking).not.toBeNull();
+  const expected = { x: 1651.31591796875, y: 703.1851806640625, z: 629.8833618164062 };
+  expect(Math.abs(braking!.force.x - expected.x)).toBeLessThan(1e-3);
+  expect(Math.abs(braking!.force.y - expected.y)).toBeLessThan(1e-3);
+  expect(Math.abs(braking!.force.z - expected.z)).toBeLessThan(1e-3);
+  expect(Math.hypot(braking!.force.x, braking!.force.z)).toBeLessThan(5000);
+  expect(
+    braking!.force.x * tracePose.velocity.x +
+      braking!.force.z * tracePose.velocity.z,
+  ).toBeLessThan(0);
 });
 
 test("vehicle drivetrain switch off/unloaded is bit-identical; on tracks TS with kernel calls", () => {
@@ -415,6 +483,7 @@ test("browser loader installs both modules via the dev server and retries after 
             gripBrake: 2070, slipBrake: 1415,
             right: { x: 1, y: 0, z: 0 }, normal: { x: 0, y: 1, z: 0 },
             forwardDir: { x: 0, y: 0, z: 1 },
+            up: { x: 0, y: 1, z: 0 },
             velocity: { x: 0, y: 0, z: 20 }, grounded: true,
             reverseReadySeconds: 0, driftInputActive: false,
             slipDetected: false, boostActive: false, boostMultiplier: 1,
