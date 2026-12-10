@@ -202,6 +202,11 @@ export class RaceWorld {
       if (!response.ok) {
         throw new Error(`track mechanics read failed: ${response.status}`);
       }
+      // Static hosts with an SPA fallback answer a missing sidecar with
+      // index.html and status 200. Only parse an actual JSON response.
+      if (!response.headers.get("content-type")?.includes("application/json")) {
+        return null;
+      }
       return (await response.json()) as TrackMechanicData;
     });
     const [trackGltf, skyGltf, routeResponse, mechanicsData] = await Promise.all([
