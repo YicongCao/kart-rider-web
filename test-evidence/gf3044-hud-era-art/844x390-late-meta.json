@@ -1,0 +1,15 @@
+{
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "touch": true
+  },
+  "era": "late",
+  "phase": "racing",
+  "raceTime": 1.8160000000000014,
+  "countdownHidden": true,
+  "hudEra": "late",
+  "calloutKind": "last-lap",
+  "finalLapSrc": "/assets/ui/gf3044/hud-late/callouts/finallap.png",
+  "evidenceFreeze": "callout timers cleared after timed visibility for screenshot; runtime timing unchanged"
+}

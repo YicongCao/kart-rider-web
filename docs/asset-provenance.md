@@ -16,8 +16,11 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 | `public/assets/karts/` | GF3044 `DataPack2_*.rho5` kart models, parameters, textures and sequences, `etc_/itemTable.kml` catalog and CN overrides | Per-kart source, model inheritance, exceptions and measurements in `docs/kart-export/manifest.json` and `docs/kart-export/all-karts.md` |
 | `public/assets/karts/cotton1/` | `DataPack2_00007/kart_/cotton1/model.1s` | Kart mesh and textures to glTF |
 | `public/assets/ui/` | KartRider 1.0 UI archive | PNG images |
-| `public/assets/ui/countdown/` | GF3044 `stage_00000.rho5/stage/speedIndiGame/s_03@cn.png` | Four 169×77 RGBA frames from the Chinese start-signal atlas |
-| `public/assets/ui/race/callouts/slices/` | GF3044 `stage/speedIndiGame/2d_1S_통합@cn.png` | Last lap, finish and new record, cut at the UV rectangles in the race and time-trial BMLs. [Source hashes and rectangles](playtests/l3-cotton-sr/implementation.md) |
+| `public/assets/ui/countdown/` | GF3044 `stage_00000.rho5/stage/speedIndiGame/s_03@cn.png` frames 1–3 and `s_03@zz.png` frame 4 | Early `3/2/1` are 169×77 CN frames; `START` is the 260×77 English frame. The `action2d@cn.bml` `start@zz` control specifies the 169×77 cell and vertical scroll. Source and output hashes in the [early HUD manifest](../public/assets/ui/gf3044/hud-early/manifest.json) |
+| `public/assets/ui/race/callouts/slices/` | GF3044 `stage/common/action/finallap@zz.1s` + `3D_final lap.dds`, `finish@zz.1s` + `3D_finish.dds`, and `stage/speedIndiGame/2d_1S_통합@cn.png` | Early FINAL LAP and FINISH are transparent mesh/texture reconstructions from the common action package; NEW RECORD remains the sourced 194×70 Chinese slice. FINISH texture differs from the brighter reference video, so it is approximate. [Source, UV and hashes](../public/assets/ui/gf3044/hud-early/manifest.json) |
+| `public/assets/ui/gf3044/hud-early/manifest.json` | GF3044 `stage_00000.rho5` | Reproducible early countdown/callout manifest with BML controls, archive/entry/output byte counts, dimensions, SHA-256, mesh UV bounds and exact/approximate/missing classification |
+| `public/assets/ui/gf3044/hud-late/countdown/` | GF3229/P3415/P3563 `stage/speedIndiGame/s_03@cn.png` | Four 250×98 RGBA frames from the late CN start-signal atlas, split at the 250×98 `start@zz` window. Source and output hashes in the [late HUD manifest](../public/assets/ui/gf3044/hud-late/manifest.json) |
+| `public/assets/ui/gf3044/hud-late/callouts/` | GF3229/P3415/P3563 `stage/speedIndiGame/2d_1S_통합2@cn.png` and `2d_1S_통합@cn.png` | Late last-lap 363×95, finish 210×110 and new-record 297×109 slices at the `action2d@cn.bml` UV rectangles. `2d_1S_통합@cn.png` differs in bytes in P3563, but the finish crop matches GF3229/P3415 pixel-for-pixel |
 | `public/assets/ui/race/` | `gui_tachometer/v1_exceed/` | Original speedometer plates, digits and indicators |
 | `public/assets/ui/gf3044/fonts/` | GF3044 `gui_00000.rho5/gui/font/nsimsun_9.bmh` + `.bmx` | 12 px CN bitmap subset rebuilt as regular and bold WOFF2; source and output hashes in the [font manifest](../public/assets/ui/gf3044/fonts/manifest.json) |
 | `public/assets/ui/gf3044/menu/` | GF3044 `gui_00000.rho5`, `stage_00000.rho5`, `zeta_cn_stage.rho` | 62 PNG controls and cards, including practice entry four-state, window frames, theme icons, difficulty lamps and track-picker panels. [Source hashes and rectangles](../public/assets/ui/gf3044/menu/manifest.json) |
@@ -55,7 +58,7 @@ GF3044 的 307 个赛道包中，221 个能在 `track_common.rho/trackLocale@cn.
 
 `src/game/collision-mesh-ranges.json` 大小为 **160,300 B**，SHA-256 为 `e21215bb8815ea386c60dc255e3fc883dbaf10e464584a9b3d6114f991bab773`。180 张比赛地图中，16 张有补充地面或墙，126 张仅排除复位面，38 张无补充索引。运河使用既有网格的 32 个桥面三角形，企鹅岛使用两处可见冰壁的 6 个侧面。月光之城 #656 和 WKC #1850 分别保留 744 和 124 个按 alpha 裁剪的多边形。原版树体代理形状、其他主题的障碍行为和 14 个待确认候选仍待验证。[逐点坐标与生成规则](track-export/collision-format.md)
 
-棉花糖 SR 的个人氮气从车模的五个变形挂点采样光焰；小喷沿用两个普通排气口。末圈、完赛和破纪录提示使用 GF3044 中文图集，读屏提示随比赛事件更新。
+棉花糖 SR 的个人氮气从车模的五个变形挂点采样光焰；小喷沿用两个普通排气口。早期末圈与完赛使用 GF3044 同动作目录的 3D 网格和纹理，破纪录仍使用有来源的中文图集；后期使用后期图集。读屏提示随比赛事件更新，新增的英文美术字不改变中文 ARIA。
 
 ### 本地重建
 

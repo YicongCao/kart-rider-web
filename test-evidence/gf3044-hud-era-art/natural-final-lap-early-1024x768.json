@@ -1,0 +1,24 @@
+{
+  "build": "production dist served by vite preview",
+  "viewport": {
+    "width": 1024,
+    "height": 768
+  },
+  "track": "village",
+  "kart": "cotton6",
+  "uiLanguage": "zh-CN",
+  "hudEra": "early",
+  "startPhase": "racing",
+  "raceTimeBeforeCross": 1.5160000000000011,
+  "lapBefore": 0,
+  "lapAfter": 1,
+  "phaseAfter": "racing",
+  "callout": {
+    "kind": "last-lap",
+    "label": "最后一圈",
+    "src": "/assets/ui/race/callouts/slices/finallap.png",
+    "hudEra": "early",
+    "countdownHidden": true
+  },
+  "method": "real race loop; debug placed the vehicle on the authored route near the gate after the start cue cleared, throttle stayed held across the line"
+}

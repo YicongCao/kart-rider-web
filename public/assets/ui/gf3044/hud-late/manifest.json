@@ -205,6 +205,146 @@
       },
       {
         "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/s_03@cn.png",
+        "crop": [
+          0,
+          0,
+          250,
+          98
+        ],
+        "output": "countdown/3.png",
+        "bytes": 27653,
+        "width": 250,
+        "height": 392,
+        "sha256": "6ac8e4c8df9982fc58da8cafde2f98e1f06296500e921abda92df79e79b32797",
+        "outputBytes": 4811,
+        "outputWidth": 250,
+        "outputHeight": 98,
+        "outputSha256": "01b3ebd308d319238539fe55d645f5eacd18d0c3bfd34311041fcaa8e3e633d3",
+        "purpose": "倒数 3；BML start@zz 窗口 250×98，CN 图集按 4×250×98 纵排"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/s_03@cn.png",
+        "crop": [
+          0,
+          98,
+          250,
+          196
+        ],
+        "output": "countdown/2.png",
+        "bytes": 27653,
+        "width": 250,
+        "height": 392,
+        "sha256": "6ac8e4c8df9982fc58da8cafde2f98e1f06296500e921abda92df79e79b32797",
+        "outputBytes": 4196,
+        "outputWidth": 250,
+        "outputHeight": 98,
+        "outputSha256": "e673045d6dfc44c113e692ca27e519533a9e43862e5d374bf45f9c6c49c49ad0",
+        "purpose": "倒数 2；BML start@zz 窗口 250×98，CN 图集按 4×250×98 纵排"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/s_03@cn.png",
+        "crop": [
+          0,
+          196,
+          250,
+          294
+        ],
+        "output": "countdown/1.png",
+        "bytes": 27653,
+        "width": 250,
+        "height": 392,
+        "sha256": "6ac8e4c8df9982fc58da8cafde2f98e1f06296500e921abda92df79e79b32797",
+        "outputBytes": 2587,
+        "outputWidth": 250,
+        "outputHeight": 98,
+        "outputSha256": "40c94740576b62dfb6dad698e0a1500c1a6065357871ace609acaa9c6452c366",
+        "purpose": "倒数 1；BML start@zz 窗口 250×98，CN 图集按 4×250×98 纵排"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/s_03@cn.png",
+        "crop": [
+          0,
+          294,
+          250,
+          392
+        ],
+        "output": "countdown/start.png",
+        "bytes": 27653,
+        "width": 250,
+        "height": 392,
+        "sha256": "6ac8e4c8df9982fc58da8cafde2f98e1f06296500e921abda92df79e79b32797",
+        "outputBytes": 8330,
+        "outputWidth": 250,
+        "outputHeight": 98,
+        "outputSha256": "6ca599d54cf6b179efd2115bfd51dfcb7324f99d109bc73a9aa6e00654bcdc70",
+        "purpose": "开始；BML start@zz 窗口 250×98，CN 图集按 4×250×98 纵排"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/2d_1S_통합2@cn.png",
+        "crop": [
+          0,
+          109,
+          363,
+          204
+        ],
+        "output": "callouts/finallap.png",
+        "bytes": 87633,
+        "width": 512,
+        "height": 512,
+        "sha256": "af67c78c5ff58486a4e72a0fecdd28631b38d2a7f04a07c51433ad435a8ccdc6",
+        "outputBytes": 7777,
+        "outputWidth": 363,
+        "outputHeight": 95,
+        "outputSha256": "28082cca7ac3ced421def42ad68aca1899240b2e49295f0fda8432fa831233e6",
+        "purpose": "最后一圈；action2d@cn.bml finallap@zz 的首个 TonPanel（363×95）"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/2d_1S_통합@cn.png",
+        "crop": [
+          0,
+          322,
+          210,
+          432
+        ],
+        "output": "callouts/finish.png",
+        "bytes": 145157,
+        "width": 512,
+        "height": 512,
+        "sha256": "830cc0587fe7a0509df947f2a1edc6075d916e4b8bde8a6a9b4d0303e3def6ef",
+        "outputBytes": 22891,
+        "outputWidth": 210,
+        "outputHeight": 110,
+        "outputSha256": "a2fe084ad20c8842c2b5322a85afbffdebf579a902619cbba8f6df9eb50912bf",
+        "purpose": "完成；action2d@cn.bml finish@zz 的 TonPanel（210×110）；P3563 同 UV 切图逐字节相同"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/2d_1S_통합2@cn.png",
+        "crop": [
+          0,
+          0,
+          297,
+          109
+        ],
+        "output": "callouts/newrecord.png",
+        "bytes": 87633,
+        "width": 512,
+        "height": 512,
+        "sha256": "af67c78c5ff58486a4e72a0fecdd28631b38d2a7f04a07c51433ad435a8ccdc6",
+        "outputBytes": 33381,
+        "outputWidth": 297,
+        "outputHeight": 109,
+        "outputSha256": "8c112de0573cf2489ae6e9e10e2952ac8d38c1beec20c07432344d1f26827ef3",
+        "purpose": "新纪录；action2d@cn.bml newRecord@zz 的 TonPanel（297×109）"
+      },
+      {
+        "archive": "stage_00000.rho5",
         "entry": "stage/speedIndiGame/rankBoard.bml",
         "bytes": 1510,
         "width": null,

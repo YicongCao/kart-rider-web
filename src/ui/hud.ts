@@ -29,22 +29,39 @@ import {
 
 export const GRID_SIGNALS = ["开始", "1", "2", "3"] as const;
 
+const COUNTDOWN_ART = {
+  early: {
+    base: "/assets/ui/countdown",
+    width: 169,
+    height: 77,
+    startWidth: 260,
+    startHeight: 77,
+  },
+  late: { base: "/assets/ui/gf3044/hud-late/countdown", width: 250, height: 98 },
+} as const;
+
 const RACE_CALLOUTS = {
   "last-lap": {
     text: "最后一圈",
     duration: 1100,
     exitLeadMs: 260,
     src: "/assets/ui/race/callouts/slices/finallap.png",
-    width: 248,
-    height: 67,
+    width: 1284,
+    height: 179,
+    lateSrc: "/assets/ui/gf3044/hud-late/callouts/finallap.png",
+    lateWidth: 363,
+    lateHeight: 95,
   },
   finish: {
     text: "完成",
     duration: null,
     exitLeadMs: 0,
     src: "/assets/ui/race/callouts/slices/finish.png",
-    width: 143,
-    height: 67,
+    width: 825,
+    height: 185,
+    lateSrc: "/assets/ui/gf3044/hud-late/callouts/finish.png",
+    lateWidth: 210,
+    lateHeight: 110,
   },
 } as const;
 
@@ -52,6 +69,9 @@ const NEW_RECORD_ART = {
   src: "/assets/ui/race/callouts/slices/newrecord.png",
   width: 192,
   height: 70,
+  lateSrc: "/assets/ui/gf3044/hud-late/callouts/newrecord.png",
+  lateWidth: 297,
+  lateHeight: 109,
 } as const;
 const PRACTICE_ART = "/assets/ui/gf3044/race-dialogs";
 
@@ -668,6 +688,7 @@ export class Hud {
         else delete hud.dataset.textureState;
       }
     }
+    this.refreshEraArt();
     hud?.classList.remove("is-hidden");
     this.root.classList.add("hud-active");
     const map = this.query<SVGSVGElement>("[data-minimap]");
@@ -963,6 +984,7 @@ export class Hud {
     this.hideRaceCallout();
     const times = this.query<HTMLElement>("[data-finish-times]");
     if (!times) return;
+    this.refreshEraArt();
 
     const totalText = raceClock(result.totalTime);
     // GF3044 displays the overall PB beside the authored “最佳单圈” artwork.
@@ -1007,17 +1029,36 @@ export class Hud {
     this.hideRaceCallout();
   }
 
+  private refreshEraArt() {
+    const late = this.hudEra === "late";
+    const layer = this.query("[data-countdown-layer]");
+    if (layer) {
+      if (late) layer.dataset.hudEra = "late";
+      else delete layer.dataset.hudEra;
+    }
+    const record = this.query("[data-finish-newrecord]");
+    const image = record?.querySelector<HTMLImageElement>("img");
+    if (!record || !image) return;
+    const src = late ? NEW_RECORD_ART.lateSrc : NEW_RECORD_ART.src;
+    if (image.getAttribute("src") !== src) image.src = src;
+    image.width = late ? NEW_RECORD_ART.lateWidth : NEW_RECORD_ART.width;
+    image.height = late ? NEW_RECORD_ART.lateHeight : NEW_RECORD_ART.height;
+    if (late) record.dataset.hudEra = "late";
+    else delete record.dataset.hudEra;
+  }
+
   private showRaceCallout(kind: RaceCallout) {
     const callout = this.query("[data-race-callout]");
     if (!callout || (callout.dataset.kind === "finish" && kind !== "finish")) return;
     window.clearTimeout(this.calloutTimer);
     window.clearTimeout(this.calloutExitTimer);
     const spec = RACE_CALLOUTS[kind];
+    const late = this.hudEra === "late";
     const art = document.createElement("img");
     art.className = "race-callout-art";
-    art.src = spec.src;
-    art.width = spec.width;
-    art.height = spec.height;
+    art.src = late ? spec.lateSrc : spec.src;
+    art.width = late ? spec.lateWidth : spec.width;
+    art.height = late ? spec.lateHeight : spec.height;
     art.alt = "";
     art.setAttribute("aria-hidden", "true");
     callout.querySelector(".race-callout-art")?.remove();
@@ -1060,9 +1101,19 @@ export class Hud {
     if (!layer) {
       return;
     }
+    const art = this.hudEra === "late" ? COUNTDOWN_ART.late : COUNTDOWN_ART.early;
     layer.classList.remove("is-hidden");
+    if (this.hudEra === "late") layer.dataset.hudEra = "late";
+    else delete layer.dataset.hudEra;
     this.setText("[data-countdown]", signal);
     for (const image of layer.querySelectorAll<HTMLImageElement>("[data-signal]")) {
+      const imageName = image.dataset.signal === "开始" ? "start" : image.dataset.signal;
+      const src = `${art.base}/${imageName}.png`;
+      const width = imageName === "start" && "startWidth" in art ? art.startWidth : art.width;
+      const height = imageName === "start" && "startHeight" in art ? art.startHeight : art.height;
+      if (image.getAttribute("src") !== src) image.src = src;
+      if (image.width !== width) image.width = width;
+      if (image.height !== height) image.height = height;
       image.hidden = image.dataset.signal !== signal;
     }
   }

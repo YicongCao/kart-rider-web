@@ -1,0 +1,12 @@
+{
+  "viewport": {
+    "width": 844,
+    "height": 390,
+    "touch": true
+  },
+  "era": "late",
+  "phase": "racing",
+  "hudEra": "late",
+  "countdownSrc": "/assets/ui/gf3044/hud-late/countdown/start.png",
+  "ariaLabel": "开始"
+}

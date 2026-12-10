@@ -223,15 +223,35 @@
   height: 67px;
 }
 
+.hud.is-finishing:not([data-hud-era="late"]) .race-callout[data-kind="finish"] .race-callout-art {
+  width: 280px;
+  height: auto;
+  aspect-ratio: 825 / 185;
+}
+
+.hud.is-finishing[data-hud-era="late"] .race-callout[data-kind="finish"] .race-callout-art {
+  width: 210px;
+  height: 110px;
+}
+
 .practice-finish-record {
   position: absolute;
   left: calc(50% - 96px);
   top: calc(50% - 115px);
 }
 
+.practice-finish-record[data-hud-era="late"] {
+  left: calc(50% - 148.5px);
+}
+
 .practice-finish-record img {
   display: block;
   animation: race-callout-pop 100ms ease-out both;
+}
+
+.practice-finish-record[data-hud-era="late"] img {
+  max-width: calc(100vw - 24px);
+  height: auto;
 }
 
 .practice-finish-result {

@@ -51,4 +51,11 @@ export const HUD_LATE_ASSETS = [
   "n2o_solo_bar.png",
   "n2o_solo_full.png",
   "n2o_solo_marker.png",
+  "countdown/3.png",
+  "countdown/2.png",
+  "countdown/1.png",
+  "countdown/start.png",
+  "callouts/finallap.png",
+  "callouts/finish.png",
+  "callouts/newrecord.png",
 ] as const;
