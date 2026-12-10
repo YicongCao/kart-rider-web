@@ -46,6 +46,10 @@ export interface Gf3044CoreShadowModule {
   stepAtWithGaugeInputs:
     | ((ptr: number, vForward: number, vLateral: number, driftEvent: number) => number)
     | null;
+  /** Shadow-only entry that leaves A387C0 history frozen while gated off. */
+  stepAtWithGaugeInputsNoDrive:
+    | ((ptr: number, vForward: number, vLateral: number, driftEvent: number) => number)
+    | null;
 }
 
 let sharedModule: Gf3044CoreShadowModule | null = null;
@@ -73,7 +77,8 @@ export type Gf3044CoreShadowSection =
   | "lateral"
   | "drivetrain"
   | "gauge"
-  | "accumulator";
+  | "accumulator"
+  | "nativeState";
 
 export interface Gf3044CoreShadowDivergence {
   step: number;
@@ -83,13 +88,44 @@ export interface Gf3044CoreShadowDivergence {
   shadow: number;
   reference: number;
   referencePath: "wasm" | "ts" | "derived";
+  kind: "numeric" | "signedZero";
 }
 
 export interface Gf3044CoreShadowCounter {
   compared: number;
   exact: number;
+  signedZero: number;
+  numericMismatch: number;
+  /** Alias for numericMismatch; signed zeros are not force mismatches. */
   mismatched: number;
+  signedZeroByField: Record<string, number>;
+  mismatchByField: Record<string, number>;
 }
+
+export interface Gf3044CoreShadowTransitionCounter {
+  latchGrant: number;
+  latchClear: number;
+  windowGrant: number;
+  windowClear: number;
+  driftEventSet: number;
+  driftEventClear: number;
+}
+
+export interface Gf3044CoreShadowHostTransitions {
+  latchSetByInput: number;
+  windowConsumed: number;
+  windowExpired: number;
+  windowClearedLowSpeed: number;
+}
+
+export const GF3044_CORE_SHADOW_OWNERSHIP = {
+  latch: "wasm:A39040 (+0xadc; TS mirror is entryWasForward)",
+  windowArmClear: "wasm:A39040 (+0xad0 arm/clear)",
+  windowCountdown: "ts:miniBoostWindowUntil absolute deadline",
+  windowConsume: "ts:throttle press edge before A39040",
+  driftEvent: "wasm:A39040/shared canonical (+0xa9c)",
+  gaugeEventInput: "web-inferred:always 1 while the Web gauge runs",
+} as const;
 
 export interface Gf3044CoreShadowStats {
   installed: boolean;
@@ -112,10 +148,22 @@ export interface Gf3044CoreShadowStats {
     oldGaugeTs: number;
     gaugeSkipped: number;
     shadowGaugeGated: number;
+    nativeStateCompared: number;
+    nativeStateSkipped: number;
   };
   comparison: Record<Gf3044CoreShadowSection, Gf3044CoreShadowCounter>;
+  transitions: {
+    reference: Gf3044CoreShadowTransitionCounter;
+    shadow: Gf3044CoreShadowTransitionCounter;
+    host: Gf3044CoreShadowHostTransitions;
+  };
+  ownership: typeof GF3044_CORE_SHADOW_OWNERSHIP;
   firstDivergence: Gf3044CoreShadowDivergence | null;
   firstBySection: Partial<
+    Record<Gf3044CoreShadowSection, Gf3044CoreShadowDivergence>
+  >;
+  firstSignedZero: Gf3044CoreShadowDivergence | null;
+  firstSignedZeroBySection: Partial<
     Record<Gf3044CoreShadowSection, Gf3044CoreShadowDivergence>
   >;
   lastTrace: Record<string, number> | null;
@@ -138,6 +186,14 @@ export interface Gf3044CoreShadowLateralReference {
   /** A39040 accumulator after this substep (independent instance). */
   acc: Gf3044CoreShadowVec3 | null;
   drift: OriginalDriftState;
+  /** Native latch/window/event outputs; absent for the TS lateral path. */
+  nativeState: Gf3044CoreShadowNativeStateReference | null;
+}
+
+export interface Gf3044CoreShadowNativeStateReference {
+  miniBoostLatch: number;
+  miniBoostWindow: number;
+  driftEvent: number;
 }
 
 export interface Gf3044CoreShadowDrivetrainReference {
@@ -197,6 +253,17 @@ export interface Gf3044CoreShadowStepInput {
   gripBrake: number;
   slipBrake: number;
   reverseReadySeconds: number;
+  /** Native +0xadc latch passed to A39040 for this substep. */
+  miniBoostLatch: number;
+  /** Native +0xad0 remaining seconds passed to A39040 for this substep. */
+  miniBoostWindowSeconds: number;
+  /** Native +0xa9c drift event passed to A39040 for this substep. */
+  driftEvent: number;
+  /** Host-side ownership/transition evidence for this substep. */
+  hostWindowConsumed: boolean;
+  hostWindowExpired: boolean;
+  hostWindowClearedLowSpeed: boolean;
+  hostLatchSet: boolean;
   gauge: {
     value: number;
     elapsed: number;
@@ -265,6 +332,9 @@ const SYNC_FIELDS = [
   "gauge_flag_188",
   "gauge_mode_1cc",
   "drift_max_gauge",
+  "miniboost_latch",
+  "miniboost_window",
+  "drift_event",
 ] as const;
 
 const READ_FIELDS = [
@@ -305,12 +375,76 @@ function vec(value: Gf3044CoreShadowVec3): [number, number, number] {
   return [finite(value.x), finite(value.y), finite(value.z)];
 }
 
-function compareF32(a: number, b: number): boolean {
-  return Object.is(f32(finite(a)), f32(finite(b)));
+export type Gf3044CoreShadowF32Class =
+  | "exact"
+  | "signedZero"
+  | "numericMismatch";
+
+/**
+ * Classify a pair of f32 values without collapsing signed zero into an exact
+ * match. Numeric equality is not enough for a bit-exact oracle.
+ */
+export function classifyGf3044CoreShadowF32(
+  a: number,
+  b: number,
+): Gf3044CoreShadowF32Class {
+  const left = f32(finite(a));
+  const right = f32(finite(b));
+  if (Object.is(left, right)) return "exact";
+  if (left === 0 && right === 0) return "signedZero";
+  return "numericMismatch";
 }
 
 function emptyCounter(): Gf3044CoreShadowCounter {
-  return { compared: 0, exact: 0, mismatched: 0 };
+  return {
+    compared: 0,
+    exact: 0,
+    signedZero: 0,
+    numericMismatch: 0,
+    mismatched: 0,
+    signedZeroByField: {},
+    mismatchByField: {},
+  };
+}
+
+function emptyTransitions(): Gf3044CoreShadowTransitionCounter {
+  return {
+    latchGrant: 0,
+    latchClear: 0,
+    windowGrant: 0,
+    windowClear: 0,
+    driftEventSet: 0,
+    driftEventClear: 0,
+  };
+}
+
+function copyCounter(counter: Gf3044CoreShadowCounter): Gf3044CoreShadowCounter {
+  return {
+    ...counter,
+    signedZeroByField: { ...counter.signedZeroByField },
+    mismatchByField: { ...counter.mismatchByField },
+  };
+}
+
+function countNativeTransitions(
+  counter: Gf3044CoreShadowTransitionCounter,
+  input: Gf3044CoreShadowNativeStateReference,
+  output: Gf3044CoreShadowNativeStateReference,
+): void {
+  const inputLatch = input.miniBoostLatch !== 0;
+  const outputLatch = output.miniBoostLatch !== 0;
+  if (!inputLatch && outputLatch) counter.latchGrant += 1;
+  else if (inputLatch && !outputLatch) counter.latchClear += 1;
+
+  const inputWindow = input.miniBoostWindow > 0;
+  const outputWindow = output.miniBoostWindow > 0;
+  if (!inputWindow && outputWindow) counter.windowGrant += 1;
+  else if (inputWindow && !outputWindow) counter.windowClear += 1;
+
+  const inputEvent = input.driftEvent !== 0;
+  const outputEvent = output.driftEvent !== 0;
+  if (!inputEvent && outputEvent) counter.driftEventSet += 1;
+  else if (inputEvent && !outputEvent) counter.driftEventClear += 1;
 }
 
 export function gf3044CoreShadowStateSize(): number {
@@ -332,6 +466,17 @@ export class Gf3044CoreShadow {
     drivetrain: emptyCounter(),
     gauge: emptyCounter(),
     accumulator: emptyCounter(),
+    nativeState: emptyCounter(),
+  };
+  private transitions = {
+    reference: emptyTransitions(),
+    shadow: emptyTransitions(),
+    host: {
+      latchSetByInput: 0,
+      windowConsumed: 0,
+      windowExpired: 0,
+      windowClearedLowSpeed: 0,
+    },
   };
   private coverage: Gf3044CoreShadowStats["coverage"] = {
     oldLateralWasm: 0,
@@ -342,9 +487,15 @@ export class Gf3044CoreShadow {
     oldGaugeTs: 0,
     gaugeSkipped: 0,
     shadowGaugeGated: 0,
+    nativeStateCompared: 0,
+    nativeStateSkipped: 0,
   };
   private firstDivergence: Gf3044CoreShadowDivergence | null = null;
   private firstBySection: Partial<
+    Record<Gf3044CoreShadowSection, Gf3044CoreShadowDivergence>
+  > = {};
+  private firstSignedZero: Gf3044CoreShadowDivergence | null = null;
+  private firstSignedZeroBySection: Partial<
     Record<Gf3044CoreShadowSection, Gf3044CoreShadowDivergence>
   > = {};
   private lastTrace: Record<string, number> | null = null;
@@ -374,6 +525,17 @@ export class Gf3044CoreShadow {
       drivetrain: emptyCounter(),
       gauge: emptyCounter(),
       accumulator: emptyCounter(),
+      nativeState: emptyCounter(),
+    };
+    this.transitions = {
+      reference: emptyTransitions(),
+      shadow: emptyTransitions(),
+      host: {
+        latchSetByInput: 0,
+        windowConsumed: 0,
+        windowExpired: 0,
+        windowClearedLowSpeed: 0,
+      },
     };
     this.coverage = {
       oldLateralWasm: 0,
@@ -384,9 +546,13 @@ export class Gf3044CoreShadow {
       oldGaugeTs: 0,
       gaugeSkipped: 0,
       shadowGaugeGated: 0,
+      nativeStateCompared: 0,
+      nativeStateSkipped: 0,
     };
     this.firstDivergence = null;
     this.firstBySection = {};
+    this.firstSignedZero = null;
+    this.firstSignedZeroBySection = {};
     this.lastTrace = null;
     this.lastWrites = 0;
     this.lastReads = 0;
@@ -410,15 +576,26 @@ export class Gf3044CoreShadow {
       },
       coverage: { ...this.coverage },
       comparison: {
-        lateral: { ...this.comparison.lateral },
-        drivetrain: { ...this.comparison.drivetrain },
-        gauge: { ...this.comparison.gauge },
-        accumulator: { ...this.comparison.accumulator },
+        lateral: copyCounter(this.comparison.lateral),
+        drivetrain: copyCounter(this.comparison.drivetrain),
+        gauge: copyCounter(this.comparison.gauge),
+        accumulator: copyCounter(this.comparison.accumulator),
+        nativeState: copyCounter(this.comparison.nativeState),
       },
+      transitions: {
+        reference: { ...this.transitions.reference },
+        shadow: { ...this.transitions.shadow },
+        host: { ...this.transitions.host },
+      },
+      ownership: GF3044_CORE_SHADOW_OWNERSHIP,
       firstDivergence: this.firstDivergence
         ? { ...this.firstDivergence }
         : null,
       firstBySection: { ...this.firstBySection },
+      firstSignedZero: this.firstSignedZero
+        ? { ...this.firstSignedZero }
+        : null,
+      firstSignedZeroBySection: { ...this.firstSignedZeroBySection },
       lastTrace: this.lastTrace ? { ...this.lastTrace } : null,
     };
   }
@@ -437,8 +614,19 @@ export class Gf3044CoreShadow {
       throw new Error("GF3044 shadow canonical dt was not written");
     }
     const gaugeEvent = input.reference.gauge ? 1 : 0;
+    const driveGated = input.reference.drivetrain.path !== "wasm";
+    const noDriveStep = driveGated
+      ? this.module.stepAtWithGaugeInputsNoDrive
+      : null;
     const status =
-      this.module.stepAtWithGaugeInputs
+      noDriveStep
+        ? noDriveStep(
+            this.base,
+            f32(input.gaugeForwardVelocity),
+            f32(input.gaugeLateralVelocity),
+            gaugeEvent,
+          )
+        : this.module.stepAtWithGaugeInputs
         ? this.module.stepAtWithGaugeInputs(
             this.base,
             f32(input.gaugeForwardVelocity),
@@ -467,11 +655,36 @@ export class Gf3044CoreShadow {
     if (core.gauge_status !== 0) {
       this.coverage.shadowGaugeGated += 1;
     }
+    const nativeInput: Gf3044CoreShadowNativeStateReference = {
+      miniBoostLatch: input.miniBoostLatch,
+      miniBoostWindow: input.miniBoostWindowSeconds,
+      driftEvent: input.driftEvent,
+    };
+    const nativeOutput: Gf3044CoreShadowNativeStateReference = {
+      miniBoostLatch: core.miniboost_latch,
+      miniBoostWindow: core.miniboost_window,
+      driftEvent: core.drift_event,
+    };
+    countNativeTransitions(this.transitions.shadow, nativeInput, nativeOutput);
+    if (input.reference.lateral.nativeState) {
+      countNativeTransitions(
+        this.transitions.reference,
+        nativeInput,
+        input.reference.lateral.nativeState,
+      );
+    }
+    if (input.hostWindowConsumed) this.transitions.host.windowConsumed += 1;
+    if (input.hostWindowExpired) this.transitions.host.windowExpired += 1;
+    if (input.hostWindowClearedLowSpeed) {
+      this.transitions.host.windowClearedLowSpeed += 1;
+    }
+    if (input.hostLatchSet) this.transitions.host.latchSetByInput += 1;
 
     this.compareLateral(input, core);
     this.compareDrivetrain(input, core, trace);
     this.compareGauge(input, core);
     this.compareAccumulator(input, core, trace);
+    this.compareNativeState(input, nativeOutput);
     return { status, core, trace };
   }
 
@@ -494,6 +707,8 @@ export class Gf3044CoreShadow {
       trigger: drift.triggerActive ? 1 : 0,
       trigger_timer: drift.triggerTimer,
       linger: drift.lingerTimer,
+      /* Raw +0xa7c for A387C0. The shared wrapper folds input/linger only
+         for A39040's was_active_or_slip latch (field overlap). */
       slip_state: drift.slipDetected ? 1 : 0,
       steer_prev: input.previousSteerAngleRad,
       timer_a00: input.reverseReadySeconds,
@@ -523,6 +738,9 @@ export class Gf3044CoreShadow {
       gauge_flag_188: input.gauge.latch188,
       gauge_mode_1cc: 0,
       drift_max_gauge: input.gauge.max,
+      miniboost_latch: input.miniBoostLatch,
+      miniboost_window: input.miniBoostWindowSeconds,
+      drift_event: input.driftEvent,
       max_steer_deg: input.maxSteerDeg,
       slip_force_640: 0,
     };
@@ -626,10 +844,7 @@ export class Gf3044CoreShadow {
       drivetrain_status: 0,
       field_b44: 1,
       phase_e00: 0,
-      drift_event: 0,
       flag_6b9: GF3044_P3563_FLAG_6E5,
-      miniboost_latch: 0,
-      miniboost_window: 0,
       drift_cnt: 0,
       drift_cnt_rate: 0,
       drift_cnt_limit: 0,
@@ -666,11 +881,11 @@ export class Gf3044CoreShadow {
   ): void {
     const counter = this.comparison[section];
     counter.compared += 1;
-    if (compareF32(shadow, reference)) {
+    const classification = classifyGf3044CoreShadowF32(shadow, reference);
+    if (classification === "exact") {
       counter.exact += 1;
       return;
     }
-    counter.mismatched += 1;
     const divergence: Gf3044CoreShadowDivergence = {
       step: input.step,
       time: input.time,
@@ -679,7 +894,22 @@ export class Gf3044CoreShadow {
       shadow: f32(finite(shadow)),
       reference: f32(finite(reference)),
       referencePath,
+      kind: classification === "signedZero" ? "signedZero" : "numeric",
     };
+    if (classification === "signedZero") {
+      counter.signedZero += 1;
+      counter.signedZeroByField[field] =
+        (counter.signedZeroByField[field] ?? 0) + 1;
+      if (!this.firstSignedZero) this.firstSignedZero = divergence;
+      if (!this.firstSignedZeroBySection[section]) {
+        this.firstSignedZeroBySection[section] = divergence;
+      }
+      return;
+    }
+    counter.mismatched += 1;
+    counter.numericMismatch += 1;
+    counter.mismatchByField[field] =
+      (counter.mismatchByField[field] ?? 0) + 1;
     if (!this.firstDivergence) this.firstDivergence = divergence;
     if (!this.firstBySection[section]) {
       this.firstBySection[section] = divergence;
@@ -859,6 +1089,42 @@ export class Gf3044CoreShadow {
       "derived",
     );
   }
+
+  private compareNativeState(
+    input: Gf3044CoreShadowStepInput,
+    output: Gf3044CoreShadowNativeStateReference,
+  ): void {
+    const reference = input.reference.lateral.nativeState;
+    if (!reference) {
+      this.coverage.nativeStateSkipped += 1;
+      return;
+    }
+    this.coverage.nativeStateCompared += 1;
+    this.compare(
+      input,
+      "nativeState",
+      "drift_event",
+      output.driftEvent,
+      reference.driftEvent,
+      "wasm",
+    );
+    this.compare(
+      input,
+      "nativeState",
+      "miniboost_latch",
+      output.miniBoostLatch,
+      reference.miniBoostLatch,
+      "wasm",
+    );
+    this.compare(
+      input,
+      "nativeState",
+      "miniboost_window",
+      output.miniBoostWindow,
+      reference.miniBoostWindow,
+      "wasm",
+    );
+  }
 }
 
 /** A nullable helper used by the adapter's tests and diagnostics. */
@@ -876,5 +1142,6 @@ export function coreShadowLateralFromTs(
     cornerDrawForwardForce: output.cornerDrawForwardForce,
     acc: null,
     drift: { ...drift },
+    nativeState: null,
   };
 }

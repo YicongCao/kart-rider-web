@@ -58,6 +58,13 @@ try {
       shadowFn("gf3044CoreStepAtWithGaugeVel")(ptr, vf, vl),
     stepAtWithGaugeInputs: (ptr, vf, vl, driftEvent) =>
       shadowFn("gf3044CoreStepAtWithGaugeInputs")(ptr, vf, vl, driftEvent),
+    stepAtWithGaugeInputsNoDrive: (ptr, vf, vl, driftEvent) =>
+      shadowFn("gf3044CoreStepAtWithGaugeInputsNoDrive")(
+        ptr,
+        vf,
+        vl,
+        driftEvent,
+      ),
   });
 
   const lateral = await WebAssembly.instantiate(
@@ -180,10 +187,28 @@ try {
     afterReset,
   }));
 
+  const lowSpeedStop = makeVehicle(25);
+  run(lowSpeedStop, 120, () => ({ throttle: 1, steer: 0.7, drift: true }));
+  run(lowSpeedStop, 300, () => ({ throttle: 1, steer: 0.2 }));
+  run(lowSpeedStop, 3000, () => ({ throttle: 0, brake: 1, steer: 0 }));
+  results.push(report("low-speed-stop", lowSpeedStop, {
+    speedKmh: lowSpeedStop.state.speed * 3.6,
+  }));
+
+  const windowConsume = makeVehicle(25);
+  run(windowConsume, 120, () => ({ throttle: 1, steer: 0.7, drift: true }));
+  run(windowConsume, 8, () => ({ throttle: 0, steer: 0.2 }));
+  run(windowConsume, 1, () => ({ throttle: 1, steer: 0.2 }));
+  run(windowConsume, 40, () => ({ throttle: 1, steer: 0.2 }));
+  results.push(report("window-consume", windowConsume, {
+    miniBoostCount: windowConsume.state.miniBoostCount,
+    boostKind: windowConsume.state.boostKind,
+  }));
+
   const out = {
     generatedAt: new Date().toISOString(),
-    branch: "feat/gf3044-core-shadow-practice",
-    base: "11d4053e",
+    branch: "integration/gf3044-core-shadow-drift-window",
+    base: "7253fab7 + decbed26 (merge 18b5fa63)",
     sharedWasm: "experiments/gf3044-shared-state/gf3044-core-shared.wasm",
     activePath: "independent kernels",
     results,

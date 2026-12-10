@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T13:41:50.607Z",
+  "generatedAt": "2026-12-10T14:49:42.498Z",
   "provenance": {
     "branch": "feat/gf3044-p3-telemetry",
     "commit": "a739110b",
@@ -37,32 +37,93 @@
           "oldGaugeWasm": 0,
           "oldGaugeTs": 0,
           "gaugeSkipped": 1,
-          "shadowGaugeGated": 1
+          "shadowGaugeGated": 1,
+          "nativeStateCompared": 1,
+          "nativeStateSkipped": 0
         },
         "comparison": {
           "lateral": {
             "compared": 11,
             "exact": 11,
-            "mismatched": 0
+            "signedZero": 0,
+            "numericMismatch": 0,
+            "mismatched": 0,
+            "signedZeroByField": {},
+            "mismatchByField": {}
           },
           "drivetrain": {
             "compared": 4,
             "exact": 4,
-            "mismatched": 0
+            "signedZero": 0,
+            "numericMismatch": 0,
+            "mismatched": 0,
+            "signedZeroByField": {},
+            "mismatchByField": {}
           },
           "gauge": {
             "compared": 0,
             "exact": 0,
-            "mismatched": 0
+            "signedZero": 0,
+            "numericMismatch": 0,
+            "mismatched": 0,
+            "signedZeroByField": {},
+            "mismatchByField": {}
           },
           "accumulator": {
             "compared": 6,
             "exact": 6,
-            "mismatched": 0
+            "signedZero": 0,
+            "numericMismatch": 0,
+            "mismatched": 0,
+            "signedZeroByField": {},
+            "mismatchByField": {}
+          },
+          "nativeState": {
+            "compared": 3,
+            "exact": 3,
+            "signedZero": 0,
+            "numericMismatch": 0,
+            "mismatched": 0,
+            "signedZeroByField": {},
+            "mismatchByField": {}
           }
+        },
+        "transitions": {
+          "reference": {
+            "latchGrant": 0,
+            "latchClear": 0,
+            "windowGrant": 0,
+            "windowClear": 0,
+            "driftEventSet": 0,
+            "driftEventClear": 0
+          },
+          "shadow": {
+            "latchGrant": 0,
+            "latchClear": 0,
+            "windowGrant": 0,
+            "windowClear": 0,
+            "driftEventSet": 0,
+            "driftEventClear": 0
+          },
+          "host": {
+            "latchSetByInput": 0,
+            "windowConsumed": 0,
+            "windowExpired": 0,
+            "windowClearedLowSpeed": 0
+          }
+        },
+        "ownership": {
+          "latch": "wasm:A39040 (+0xadc; TS mirror is entryWasForward)",
+          "windowArmClear": "wasm:A39040 (+0xad0 arm/clear)",
+          "windowCountdown": "ts:miniBoostWindowUntil absolute deadline",
+          "windowConsume": "ts:throttle press edge before A39040",
+          "driftEvent": "wasm:A39040/shared canonical (+0xa9c)",
+          "gaugeEventInput": "web-inferred:always 1 while the Web gauge runs"
         },
         "firstDivergence": null,
         "firstBySection": {},
+        "firstSignedZero": null,
+        "firstSignedZeroBySection": {},
         "lastTrace": {
           "drive_acc_x": -2.1002683639526367,
           "drive_acc_y": -2279.9990234375,
@@ -113,40 +174,101 @@
           "oldGaugeWasm": 1,
           "oldGaugeTs": 0,
           "gaugeSkipped": 0,
-          "shadowGaugeGated": 0
+          "shadowGaugeGated": 0,
+          "nativeStateCompared": 1,
+          "nativeStateSkipped": 0
         },
         "comparison": {
           "lateral": {
             "compared": 11,
             "exact": 11,
-            "mismatched": 0
+            "signedZero": 0,
+            "numericMismatch": 0,
+            "mismatched": 0,
+            "signedZeroByField": {},
+            "mismatchByField": {}
           },
           "drivetrain": {
             "compared": 0,
             "exact": 0,
-            "mismatched": 0
+            "signedZero": 0,
+            "numericMismatch": 0,
+            "mismatched": 0,
+            "signedZeroByField": {},
+            "mismatchByField": {}
           },
           "gauge": {
             "compared": 5,
             "exact": 5,
-            "mismatched": 0
+            "signedZero": 0,
+            "numericMismatch": 0,
+            "mismatched": 0,
+            "signedZeroByField": {},
+            "mismatchByField": {}
           },
           "accumulator": {
             "compared": 0,
             "exact": 0,
-            "mismatched": 0
+            "signedZero": 0,
+            "numericMismatch": 0,
+            "mismatched": 0,
+            "signedZeroByField": {},
+            "mismatchByField": {}
+          },
+          "nativeState": {
+            "compared": 3,
+            "exact": 3,
+            "signedZero": 0,
+            "numericMismatch": 0,
+            "mismatched": 0,
+            "signedZeroByField": {},
+            "mismatchByField": {}
           }
+        },
+        "transitions": {
+          "reference": {
+            "latchGrant": 0,
+            "latchClear": 0,
+            "windowGrant": 0,
+            "windowClear": 0,
+            "driftEventSet": 0,
+            "driftEventClear": 0
+          },
+          "shadow": {
+            "latchGrant": 0,
+            "latchClear": 0,
+            "windowGrant": 0,
+            "windowClear": 0,
+            "driftEventSet": 0,
+            "driftEventClear": 0
+          },
+          "host": {
+            "latchSetByInput": 0,
+            "windowConsumed": 0,
+            "windowExpired": 0,
+            "windowClearedLowSpeed": 0
+          }
+        },
+        "ownership": {
+          "latch": "wasm:A39040 (+0xadc; TS mirror is entryWasForward)",
+          "windowArmClear": "wasm:A39040 (+0xad0 arm/clear)",
+          "windowCountdown": "ts:miniBoostWindowUntil absolute deadline",
+          "windowConsume": "ts:throttle press edge before A39040",
+          "driftEvent": "wasm:A39040/shared canonical (+0xa9c)",
+          "gaugeEventInput": "web-inferred:always 1 while the Web gauge runs"
         },
         "firstDivergence": null,
         "firstBySection": {},
+        "firstSignedZero": null,
+        "firstSignedZeroBySection": {},
         "lastTrace": {
-          "drive_acc_x": 2206.940185546875,
-          "drive_acc_y": -488.6927185058594,
-          "drive_acc_z": 298.3216552734375,
+          "drive_acc_x": 0,
+          "drive_acc_y": 0,
+          "drive_acc_z": 0,
           "drive_timer_a00": 0,
-          "lateral_acc_x": 2377.982421875,
-          "lateral_acc_y": -488.6927185058594,
-          "lateral_acc_z": 298.3216552734375,
+          "lateral_acc_x": 171.042236328125,
+          "lateral_acc_y": 0,
+          "lateral_acc_z": 0,
           "lateral_front_force": 0,
           "lateral_rear_force": 171.042236328125,
           "lateral_roll_torque": 0,
@@ -189,40 +311,101 @@
           "oldGaugeWasm": 1,
           "oldGaugeTs": 0,
           "gaugeSkipped": 0,
-          "shadowGaugeGated": 0
+          "shadowGaugeGated": 0,
+          "nativeStateCompared": 1,
+          "nativeStateSkipped": 0
         },
         "comparison": {
           "lateral": {
             "compared": 11,
             "exact": 11,
-            "mismatched": 0
+            "signedZero": 0,
+            "numericMismatch": 0,
+            "mismatched": 0,
+            "signedZeroByField": {},
+            "mismatchByField": {}
           },
           "drivetrain": {
             "compared": 0,
             "exact": 0,
-            "mismatched": 0
+            "signedZero": 0,
+            "numericMismatch": 0,
+            "mismatched": 0,
+            "signedZeroByField": {},
+            "mismatchByField": {}
           },
           "gauge": {
             "compared": 5,
             "exact": 5,
-            "mismatched": 0
+            "signedZero": 0,
+            "numericMismatch": 0,
+            "mismatched": 0,
+            "signedZeroByField": {},
+            "mismatchByField": {}
           },
           "accumulator": {
             "compared": 0,
             "exact": 0,
-            "mismatched": 0
+            "signedZero": 0,
+            "numericMismatch": 0,
+            "mismatched": 0,
+            "signedZeroByField": {},
+            "mismatchByField": {}
+          },
+          "nativeState": {
+            "compared": 3,
+            "exact": 3,
+            "signedZero": 0,
+            "numericMismatch": 0,
+            "mismatched": 0,
+            "signedZeroByField": {},
+            "mismatchByField": {}
           }
+        },
+        "transitions": {
+          "reference": {
+            "latchGrant": 0,
+            "latchClear": 0,
+            "windowGrant": 0,
+            "windowClear": 0,
+            "driftEventSet": 0,
+            "driftEventClear": 0
+          },
+          "shadow": {
+            "latchGrant": 0,
+            "latchClear": 0,
+            "windowGrant": 0,
+            "windowClear": 0,
+            "driftEventSet": 0,
+            "driftEventClear": 0
+          },
+          "host": {
+            "latchSetByInput": 0,
+            "windowConsumed": 0,
+            "windowExpired": 0,
+            "windowClearedLowSpeed": 0
+          }
+        },
+        "ownership": {
+          "latch": "wasm:A39040 (+0xadc; TS mirror is entryWasForward)",
+          "windowArmClear": "wasm:A39040 (+0xad0 arm/clear)",
+          "windowCountdown": "ts:miniBoostWindowUntil absolute deadline",
+          "windowConsume": "ts:throttle press edge before A39040",
+          "driftEvent": "wasm:A39040/shared canonical (+0xa9c)",
+          "gaugeEventInput": "web-inferred:always 1 while the Web gauge runs"
         },
         "firstDivergence": null,
         "firstBySection": {},
+        "firstSignedZero": null,
+        "firstSignedZeroBySection": {},
         "lastTrace": {
-          "drive_acc_x": 2206.84521484375,
-          "drive_acc_y": -492.00421142578125,
-          "drive_acc_z": 293.5409851074219,
+          "drive_acc_x": 0,
+          "drive_acc_y": 0,
+          "drive_acc_z": 0,
           "drive_timer_a00": 0,
-          "lateral_acc_x": 2377.887451171875,
-          "lateral_acc_y": -492.00421142578125,
-          "lateral_acc_z": 293.5409851074219,
+          "lateral_acc_x": 171.042236328125,
+          "lateral_acc_y": 0,
+          "lateral_acc_z": 0,
           "lateral_front_force": 0,
           "lateral_rear_force": 171.042236328125,
           "lateral_roll_torque": 0,

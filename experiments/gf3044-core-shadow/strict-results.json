@@ -1,0 +1,890 @@
+{
+  "generatedAt": "2026-12-10T14:49:41.350Z",
+  "results": [
+    {
+      "name": "straight",
+      "steps": 300,
+      "stateMismatches": 0,
+      "firstStateMismatch": null,
+      "boundaryBytes": {
+        "hostWrites": 192,
+        "hostReads": 172,
+        "hostTotal": 364,
+        "cInternal": 824
+      },
+      "coverage": {
+        "oldLateralWasm": 300,
+        "oldLateralTs": 0,
+        "oldDrivetrainWasm": 300,
+        "oldDrivetrainFallback": 0,
+        "oldGaugeWasm": 0,
+        "oldGaugeTs": 0,
+        "gaugeSkipped": 300,
+        "shadowGaugeGated": 300,
+        "nativeStateCompared": 300,
+        "nativeStateSkipped": 0
+      },
+      "transitions": {
+        "reference": {
+          "latchGrant": 0,
+          "latchClear": 0,
+          "windowGrant": 0,
+          "windowClear": 0,
+          "driftEventSet": 0,
+          "driftEventClear": 0
+        },
+        "shadow": {
+          "latchGrant": 0,
+          "latchClear": 0,
+          "windowGrant": 0,
+          "windowClear": 0,
+          "driftEventSet": 0,
+          "driftEventClear": 0
+        },
+        "host": {
+          "latchSetByInput": 0,
+          "windowConsumed": 0,
+          "windowExpired": 0,
+          "windowClearedLowSpeed": 0
+        }
+      },
+      "comparison": {
+        "lateral": {
+          "compared": 3300,
+          "exact": 3300,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "drivetrain": {
+          "compared": 1200,
+          "exact": 1200,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "gauge": {
+          "compared": 0,
+          "exact": 0,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "accumulator": {
+          "compared": 1800,
+          "exact": 1800,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "nativeState": {
+          "compared": 900,
+          "exact": 900,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        }
+      },
+      "firstDivergence": null,
+      "firstSignedZero": null
+    },
+    {
+      "name": "driftRelease",
+      "steps": 1200,
+      "stateMismatches": 0,
+      "firstStateMismatch": null,
+      "boundaryBytes": {
+        "hostWrites": 192,
+        "hostReads": 172,
+        "hostTotal": 364,
+        "cInternal": 824
+      },
+      "coverage": {
+        "oldLateralWasm": 1200,
+        "oldLateralTs": 0,
+        "oldDrivetrainWasm": 1000,
+        "oldDrivetrainFallback": 200,
+        "oldGaugeWasm": 301,
+        "oldGaugeTs": 0,
+        "gaugeSkipped": 899,
+        "shadowGaugeGated": 899,
+        "nativeStateCompared": 1200,
+        "nativeStateSkipped": 0
+      },
+      "transitions": {
+        "reference": {
+          "latchGrant": 0,
+          "latchClear": 0,
+          "windowGrant": 1,
+          "windowClear": 0,
+          "driftEventSet": 1,
+          "driftEventClear": 0
+        },
+        "shadow": {
+          "latchGrant": 0,
+          "latchClear": 0,
+          "windowGrant": 1,
+          "windowClear": 0,
+          "driftEventSet": 1,
+          "driftEventClear": 0
+        },
+        "host": {
+          "latchSetByInput": 1,
+          "windowConsumed": 0,
+          "windowExpired": 1,
+          "windowClearedLowSpeed": 0
+        }
+      },
+      "comparison": {
+        "lateral": {
+          "compared": 13200,
+          "exact": 13200,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "drivetrain": {
+          "compared": 4000,
+          "exact": 4000,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "gauge": {
+          "compared": 1505,
+          "exact": 1505,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "accumulator": {
+          "compared": 6000,
+          "exact": 6000,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "nativeState": {
+          "compared": 3600,
+          "exact": 3600,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        }
+      },
+      "firstDivergence": null,
+      "firstSignedZero": null
+    },
+    {
+      "name": "fullGauge",
+      "steps": 700,
+      "stateMismatches": 0,
+      "firstStateMismatch": null,
+      "boundaryBytes": {
+        "hostWrites": 192,
+        "hostReads": 172,
+        "hostTotal": 364,
+        "cInternal": 824
+      },
+      "coverage": {
+        "oldLateralWasm": 700,
+        "oldLateralTs": 0,
+        "oldDrivetrainWasm": 700,
+        "oldDrivetrainFallback": 0,
+        "oldGaugeWasm": 1,
+        "oldGaugeTs": 0,
+        "gaugeSkipped": 699,
+        "shadowGaugeGated": 699,
+        "nativeStateCompared": 700,
+        "nativeStateSkipped": 0
+      },
+      "transitions": {
+        "reference": {
+          "latchGrant": 0,
+          "latchClear": 1,
+          "windowGrant": 0,
+          "windowClear": 0,
+          "driftEventSet": 0,
+          "driftEventClear": 0
+        },
+        "shadow": {
+          "latchGrant": 0,
+          "latchClear": 1,
+          "windowGrant": 0,
+          "windowClear": 0,
+          "driftEventSet": 0,
+          "driftEventClear": 0
+        },
+        "host": {
+          "latchSetByInput": 1,
+          "windowConsumed": 0,
+          "windowExpired": 0,
+          "windowClearedLowSpeed": 0
+        }
+      },
+      "comparison": {
+        "lateral": {
+          "compared": 7700,
+          "exact": 7700,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "drivetrain": {
+          "compared": 2800,
+          "exact": 2800,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "gauge": {
+          "compared": 5,
+          "exact": 5,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "accumulator": {
+          "compared": 4200,
+          "exact": 4200,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "nativeState": {
+          "compared": 2100,
+          "exact": 2100,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        }
+      },
+      "firstDivergence": null,
+      "firstSignedZero": null
+    },
+    {
+      "name": "fullGaugeBoundary",
+      "steps": 20,
+      "stateMismatches": 0,
+      "firstStateMismatch": null,
+      "boundaryBytes": {
+        "hostWrites": 192,
+        "hostReads": 172,
+        "hostTotal": 364,
+        "cInternal": 824
+      },
+      "coverage": {
+        "oldLateralWasm": 20,
+        "oldLateralTs": 0,
+        "oldDrivetrainWasm": 20,
+        "oldDrivetrainFallback": 0,
+        "oldGaugeWasm": 0,
+        "oldGaugeTs": 0,
+        "gaugeSkipped": 20,
+        "shadowGaugeGated": 20,
+        "nativeStateCompared": 20,
+        "nativeStateSkipped": 0
+      },
+      "transitions": {
+        "reference": {
+          "latchGrant": 0,
+          "latchClear": 0,
+          "windowGrant": 0,
+          "windowClear": 0,
+          "driftEventSet": 0,
+          "driftEventClear": 0
+        },
+        "shadow": {
+          "latchGrant": 0,
+          "latchClear": 0,
+          "windowGrant": 0,
+          "windowClear": 0,
+          "driftEventSet": 0,
+          "driftEventClear": 0
+        },
+        "host": {
+          "latchSetByInput": 0,
+          "windowConsumed": 0,
+          "windowExpired": 0,
+          "windowClearedLowSpeed": 0
+        }
+      },
+      "comparison": {
+        "lateral": {
+          "compared": 220,
+          "exact": 220,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "drivetrain": {
+          "compared": 80,
+          "exact": 80,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "gauge": {
+          "compared": 0,
+          "exact": 0,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "accumulator": {
+          "compared": 120,
+          "exact": 120,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "nativeState": {
+          "compared": 60,
+          "exact": 60,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        }
+      },
+      "firstDivergence": null,
+      "firstSignedZero": null
+    },
+    {
+      "name": "driftReleaseDev",
+      "steps": 820,
+      "stateMismatches": 0,
+      "firstStateMismatch": null,
+      "boundaryBytes": {
+        "hostWrites": 192,
+        "hostReads": 172,
+        "hostTotal": 364,
+        "cInternal": 824
+      },
+      "coverage": {
+        "oldLateralWasm": 820,
+        "oldLateralTs": 0,
+        "oldDrivetrainWasm": 700,
+        "oldDrivetrainFallback": 120,
+        "oldGaugeWasm": 301,
+        "oldGaugeTs": 0,
+        "gaugeSkipped": 519,
+        "shadowGaugeGated": 519,
+        "nativeStateCompared": 820,
+        "nativeStateSkipped": 0
+      },
+      "transitions": {
+        "reference": {
+          "latchGrant": 0,
+          "latchClear": 0,
+          "windowGrant": 1,
+          "windowClear": 0,
+          "driftEventSet": 1,
+          "driftEventClear": 0
+        },
+        "shadow": {
+          "latchGrant": 0,
+          "latchClear": 0,
+          "windowGrant": 1,
+          "windowClear": 0,
+          "driftEventSet": 1,
+          "driftEventClear": 0
+        },
+        "host": {
+          "latchSetByInput": 1,
+          "windowConsumed": 0,
+          "windowExpired": 1,
+          "windowClearedLowSpeed": 0
+        }
+      },
+      "comparison": {
+        "lateral": {
+          "compared": 9020,
+          "exact": 9020,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "drivetrain": {
+          "compared": 2800,
+          "exact": 2800,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "gauge": {
+          "compared": 1505,
+          "exact": 1505,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "accumulator": {
+          "compared": 4200,
+          "exact": 4200,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "nativeState": {
+          "compared": 2460,
+          "exact": 2460,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        }
+      },
+      "firstDivergence": null,
+      "firstSignedZero": null
+    },
+    {
+      "name": "restart",
+      "steps": 80,
+      "stateMismatches": 0,
+      "firstStateMismatch": null,
+      "boundaryBytes": {
+        "hostWrites": 192,
+        "hostReads": 172,
+        "hostTotal": 364,
+        "cInternal": 824
+      },
+      "coverage": {
+        "oldLateralWasm": 80,
+        "oldLateralTs": 0,
+        "oldDrivetrainWasm": 80,
+        "oldDrivetrainFallback": 0,
+        "oldGaugeWasm": 0,
+        "oldGaugeTs": 0,
+        "gaugeSkipped": 80,
+        "shadowGaugeGated": 80,
+        "nativeStateCompared": 80,
+        "nativeStateSkipped": 0
+      },
+      "transitions": {
+        "reference": {
+          "latchGrant": 0,
+          "latchClear": 0,
+          "windowGrant": 0,
+          "windowClear": 0,
+          "driftEventSet": 0,
+          "driftEventClear": 0
+        },
+        "shadow": {
+          "latchGrant": 0,
+          "latchClear": 0,
+          "windowGrant": 0,
+          "windowClear": 0,
+          "driftEventSet": 0,
+          "driftEventClear": 0
+        },
+        "host": {
+          "latchSetByInput": 0,
+          "windowConsumed": 0,
+          "windowExpired": 0,
+          "windowClearedLowSpeed": 0
+        }
+      },
+      "comparison": {
+        "lateral": {
+          "compared": 880,
+          "exact": 880,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "drivetrain": {
+          "compared": 320,
+          "exact": 320,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "gauge": {
+          "compared": 0,
+          "exact": 0,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "accumulator": {
+          "compared": 480,
+          "exact": 480,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "nativeState": {
+          "compared": 240,
+          "exact": 240,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        }
+      },
+      "firstDivergence": null,
+      "firstSignedZero": null
+    },
+    {
+      "name": "airborne",
+      "steps": 400,
+      "stateMismatches": 0,
+      "firstStateMismatch": null,
+      "boundaryBytes": {
+        "hostWrites": 192,
+        "hostReads": 172,
+        "hostTotal": 364,
+        "cInternal": 824
+      },
+      "coverage": {
+        "oldLateralWasm": 308,
+        "oldLateralTs": 92,
+        "oldDrivetrainWasm": 308,
+        "oldDrivetrainFallback": 92,
+        "oldGaugeWasm": 0,
+        "oldGaugeTs": 0,
+        "gaugeSkipped": 400,
+        "shadowGaugeGated": 400,
+        "nativeStateCompared": 308,
+        "nativeStateSkipped": 92
+      },
+      "transitions": {
+        "reference": {
+          "latchGrant": 0,
+          "latchClear": 0,
+          "windowGrant": 0,
+          "windowClear": 0,
+          "driftEventSet": 0,
+          "driftEventClear": 0
+        },
+        "shadow": {
+          "latchGrant": 0,
+          "latchClear": 0,
+          "windowGrant": 0,
+          "windowClear": 0,
+          "driftEventSet": 0,
+          "driftEventClear": 0
+        },
+        "host": {
+          "latchSetByInput": 0,
+          "windowConsumed": 0,
+          "windowExpired": 0,
+          "windowClearedLowSpeed": 0
+        }
+      },
+      "comparison": {
+        "lateral": {
+          "compared": 4400,
+          "exact": 4216,
+          "signedZero": 184,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {
+            "roll_torque": 92,
+            "corner_draw": 92
+          },
+          "mismatchByField": {}
+        },
+        "drivetrain": {
+          "compared": 1232,
+          "exact": 1232,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "gauge": {
+          "compared": 0,
+          "exact": 0,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "accumulator": {
+          "compared": 1848,
+          "exact": 1848,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "nativeState": {
+          "compared": 924,
+          "exact": 924,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        }
+      },
+      "firstDivergence": null,
+      "firstSignedZero": {
+        "step": 308,
+        "time": 0.6160000000000004,
+        "section": "lateral",
+        "field": "roll_torque",
+        "shadow": 0,
+        "reference": 0,
+        "referencePath": "ts",
+        "kind": "signedZero"
+      }
+    },
+    {
+      "name": "collision",
+      "steps": 400,
+      "stateMismatches": 0,
+      "firstStateMismatch": null,
+      "boundaryBytes": {
+        "hostWrites": 192,
+        "hostReads": 172,
+        "hostTotal": 364,
+        "cInternal": 824
+      },
+      "coverage": {
+        "oldLateralWasm": 400,
+        "oldLateralTs": 0,
+        "oldDrivetrainWasm": 400,
+        "oldDrivetrainFallback": 0,
+        "oldGaugeWasm": 0,
+        "oldGaugeTs": 0,
+        "gaugeSkipped": 400,
+        "shadowGaugeGated": 400,
+        "nativeStateCompared": 400,
+        "nativeStateSkipped": 0
+      },
+      "transitions": {
+        "reference": {
+          "latchGrant": 0,
+          "latchClear": 0,
+          "windowGrant": 0,
+          "windowClear": 0,
+          "driftEventSet": 0,
+          "driftEventClear": 0
+        },
+        "shadow": {
+          "latchGrant": 0,
+          "latchClear": 0,
+          "windowGrant": 0,
+          "windowClear": 0,
+          "driftEventSet": 0,
+          "driftEventClear": 0
+        },
+        "host": {
+          "latchSetByInput": 0,
+          "windowConsumed": 0,
+          "windowExpired": 0,
+          "windowClearedLowSpeed": 0
+        }
+      },
+      "comparison": {
+        "lateral": {
+          "compared": 4400,
+          "exact": 4400,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "drivetrain": {
+          "compared": 1600,
+          "exact": 1600,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "gauge": {
+          "compared": 0,
+          "exact": 0,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "accumulator": {
+          "compared": 2400,
+          "exact": 2400,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "nativeState": {
+          "compared": 1200,
+          "exact": 1200,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        }
+      },
+      "firstDivergence": null,
+      "firstSignedZero": null
+    },
+    {
+      "name": "collisionDrift",
+      "steps": 500,
+      "stateMismatches": 0,
+      "firstStateMismatch": null,
+      "boundaryBytes": {
+        "hostWrites": 192,
+        "hostReads": 172,
+        "hostTotal": 364,
+        "cInternal": 824
+      },
+      "coverage": {
+        "oldLateralWasm": 500,
+        "oldLateralTs": 0,
+        "oldDrivetrainWasm": 304,
+        "oldDrivetrainFallback": 196,
+        "oldGaugeWasm": 197,
+        "oldGaugeTs": 0,
+        "gaugeSkipped": 303,
+        "shadowGaugeGated": 355,
+        "nativeStateCompared": 500,
+        "nativeStateSkipped": 0
+      },
+      "transitions": {
+        "reference": {
+          "latchGrant": 0,
+          "latchClear": 0,
+          "windowGrant": 0,
+          "windowClear": 0,
+          "driftEventSet": 1,
+          "driftEventClear": 1
+        },
+        "shadow": {
+          "latchGrant": 0,
+          "latchClear": 0,
+          "windowGrant": 0,
+          "windowClear": 0,
+          "driftEventSet": 1,
+          "driftEventClear": 1
+        },
+        "host": {
+          "latchSetByInput": 1,
+          "windowConsumed": 0,
+          "windowExpired": 0,
+          "windowClearedLowSpeed": 0
+        }
+      },
+      "comparison": {
+        "lateral": {
+          "compared": 5500,
+          "exact": 5500,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "drivetrain": {
+          "compared": 1216,
+          "exact": 1216,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "gauge": {
+          "compared": 985,
+          "exact": 985,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "accumulator": {
+          "compared": 1824,
+          "exact": 1824,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        },
+        "nativeState": {
+          "compared": 1500,
+          "exact": 1500,
+          "signedZero": 0,
+          "numericMismatch": 0,
+          "mismatched": 0,
+          "signedZeroByField": {},
+          "mismatchByField": {}
+        }
+      },
+      "firstDivergence": null,
+      "firstSignedZero": null
+    }
+  ]
+}

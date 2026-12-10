@@ -133,6 +133,8 @@ try {
       se.gf3044CoreStepAtWithGaugeVel(ptr, vf, vl),
     stepAtWithGaugeInputs: (ptr, vf, vl, event) =>
       se.gf3044CoreStepAtWithGaugeInputs(ptr, vf, vl, event),
+    stepAtWithGaugeInputsNoDrive: (ptr, vf, vl, event) =>
+      se.gf3044CoreStepAtWithGaugeInputsNoDrive(ptr, vf, vl, event),
   });
 
   const lateral = await WebAssembly.instantiate(
@@ -186,6 +188,7 @@ try {
       triggerTimer: row.trigger_timer,
       lingerTimer: row.linger,
     };
+    const driftEventBefore = kernel.nativeDriftEvent();
     const lateralOut = kernel.step({
       mass: tuning.mass,
       maxSteerDeg: tuning.maxSteerDeg,
@@ -300,6 +303,13 @@ try {
       gripBrake: tuning.gripBrake,
       slipBrake: tuning.slipBrake,
       reverseReadySeconds: 0,
+      miniBoostLatch: row.entry_was_forward,
+      miniBoostWindowSeconds: 0,
+      driftEvent: driftEventBefore,
+      hostWindowConsumed: false,
+      hostWindowExpired: false,
+      hostWindowClearedLowSpeed: false,
+      hostLatchSet: false,
       gauge: {
         value: 0,
         elapsed: 0,
@@ -323,6 +333,11 @@ try {
             lateralOut.lateral.cornerDrawForwardForce,
           acc: lateralOut.acc,
           drift: { ...lateralOut.drift },
+          nativeState: {
+            miniBoostLatch: lateralOut.miniBoostLatch,
+            miniBoostWindow: lateralOut.miniBoostWindowSeconds,
+            driftEvent: lateralOut.driftEvent,
+          },
         },
         drivetrain: drive
           ? {

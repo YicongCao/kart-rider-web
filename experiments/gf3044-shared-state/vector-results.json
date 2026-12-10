@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-10T13:37:03.360Z",
+  "generatedAt": "2026-12-10T14:53:01.624Z",
   "sharedWasm": {
-    "bytes": 9151,
+    "bytes": 9364,
     "imports": 0,
     "memoryPages": 3,
     "coreStateBytes": 588

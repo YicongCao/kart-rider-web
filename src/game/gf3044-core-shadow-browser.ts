@@ -48,6 +48,8 @@ export function installSharedGf3044CoreShadow(): Promise<void> {
       const stepAt = exportFn(exports, "gf3044CoreStepAt");
       const stepAtWithGaugeVel = exports.gf3044CoreStepAtWithGaugeVel;
       const stepAtWithGaugeInputs = exports.gf3044CoreStepAtWithGaugeInputs;
+      const stepAtWithGaugeInputsNoDrive =
+        exports.gf3044CoreStepAtWithGaugeInputsNoDrive;
       const module: Gf3044CoreShadowModule = {
         memory: new DataView(memory.buffer),
         stateSize: () => stateSize(),
@@ -72,6 +74,18 @@ export function installSharedGf3044CoreShadow(): Promise<void> {
           typeof stepAtWithGaugeInputs === "function"
             ? (ptr, vForward, vLateral, driftEvent) => {
                 const fn = stepAtWithGaugeInputs as (
+                  a: number,
+                  b: number,
+                  c: number,
+                  d: number,
+                ) => number;
+                return fn(ptr, vForward, vLateral, driftEvent);
+              }
+            : null,
+        stepAtWithGaugeInputsNoDrive:
+          typeof stepAtWithGaugeInputsNoDrive === "function"
+            ? (ptr, vForward, vLateral, driftEvent) => {
+                const fn = stepAtWithGaugeInputsNoDrive as (
                   a: number,
                   b: number,
                   c: number,

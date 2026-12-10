@@ -614,6 +614,10 @@ export class KartVehicle {
   private miniBoostWindowUntil = -Infinity;
   private boostActivations: number;
   private miniBoostCount = 0;
+  private gf3044HostWindowConsumed = false;
+  private gf3044HostWindowExpired = false;
+  private gf3044HostWindowClearedLowSpeed = false;
+  private gf3044HostLatchSet = false;
   private nitroCount = 0;
   private collisionCount = 0;
   private impactSpeed = 0;
@@ -1198,6 +1202,17 @@ export class KartVehicle {
     const frontContact = this.suspension?.frontContact ?? 1;
     const rearContact = this.suspension?.rearContact ?? 1;
     const tireContact = (frontContact + rearContact) / 2;
+    this.gf3044HostWindowConsumed = false;
+    this.gf3044HostWindowExpired = false;
+    this.gf3044HostWindowClearedLowSpeed = false;
+    this.gf3044HostLatchSet = false;
+    if (
+      Number.isFinite(this.miniBoostWindowUntil) &&
+      this.elapsedSeconds >= this.miniBoostWindowUntil
+    ) {
+      this.miniBoostWindowUntil = -Infinity;
+      this.gf3044HostWindowExpired = true;
+    }
 
     const surface =
       this.surfaceSampler?.(this.x, this.z, this.routeProgress) ?? {};
@@ -1239,6 +1254,9 @@ export class KartVehicle {
     if (!throttleDown && this.boostKind === "drift") this.endBoost();
     if (Math.hypot(this.forwardSpeed, this.lateralVelocity) <
         this.configuration.driftStopSpeed) {
+      if (Number.isFinite(this.miniBoostWindowUntil)) {
+        this.gf3044HostWindowClearedLowSpeed = true;
+      }
       this.miniBoostWindowUntil = -Infinity;
     }
 
@@ -1273,6 +1291,7 @@ export class KartVehicle {
     } else if (!finishCoast && throttleEdge && this.boostKind === "none" &&
                this.elapsedSeconds < this.miniBoostWindowUntil) {
       this.miniBoostWindowUntil = -Infinity;
+      this.gf3044HostWindowConsumed = true;
       this.miniBoostCount++;
       this.beginBoost("drift", this.configuration.miniBoostDuration);
     }
@@ -1332,6 +1351,7 @@ export class KartVehicle {
     if (grounded) {
       if (driftPressEdge && !startBoostTriggered && !(inStartWindow && throttleDown)) {
         setOriginalDriftInput(this.driftState, true, this.forwardSpeed);
+        this.gf3044HostLatchSet = this.driftState.entryWasForward;
         if (this.driftState.triggerActive) {
           this.driftStartSeconds = this.elapsedSeconds;
           this.driftGaugeElapsed = 0;
@@ -1387,6 +1407,10 @@ export class KartVehicle {
     // Ordinary traction follows the road tangent recovered at B53610.
     const traction = crossVec3(axes.right, normal);
     const shadow = this.gf3044CoreShadowForSubstep();
+    /* Stage 1 input: captured before the active A39040 call and shared by
+       both the legacy kernel and the shadow. */
+    const shadowWindowBefore = this.gf3044MiniBoostWindowRemaining();
+    const shadowDriftEventBefore = wasmKernel?.nativeDriftEvent() ?? 0;
     const shadowStart: Omit<
       Gf3044CoreShadowStepInput,
       "reference" | "gaugeForwardVelocity" | "gaugeLateralVelocity"
@@ -1431,6 +1455,13 @@ export class KartVehicle {
           gripBrake: spec.gripBrake,
           slipBrake: spec.slipBrake,
           reverseReadySeconds: this.reverseReadySeconds,
+          miniBoostLatch: this.driftState.entryWasForward ? 1 : 0,
+          miniBoostWindowSeconds: shadowWindowBefore,
+          driftEvent: shadowDriftEventBefore,
+          hostWindowConsumed: this.gf3044HostWindowConsumed,
+          hostWindowExpired: this.gf3044HostWindowExpired,
+          hostWindowClearedLowSpeed: this.gf3044HostWindowClearedLowSpeed,
+          hostLatchSet: this.gf3044HostLatchSet,
           gauge: {
             value: this.pendingGauge,
             elapsed: this.driftGaugeElapsed,
@@ -1448,7 +1479,6 @@ export class KartVehicle {
       // The contact sampler provides the native mode when it has evidence;
       // track/material labels are not mapped. An incomplete mode row falls
       // back to lateral-physics.ts.
-      const windowBefore = this.gf3044MiniBoostWindowRemaining();
       const kernelStep = wasmKernel.step({
         mass: spec.mass,
         maxSteerDeg: spec.maxSteerDeg,
@@ -1472,7 +1502,7 @@ export class KartVehicle {
         dt: partialStep,
         surfaceMode,
         drift: this.driftState,
-        miniBoostWindowSeconds: windowBefore,
+        miniBoostWindowSeconds: shadowWindowBefore,
       });
       if (kernelStep) {
         Object.assign(this.driftState, kernelStep.drift);
@@ -1483,9 +1513,9 @@ export class KartVehicle {
         const windowAfter = kernelStep.miniBoostWindowSeconds;
         const windowAfterLive =
           Number.isFinite(windowAfter) && windowAfter > 0;
-        if (windowBefore === 0 && windowAfterLive) {
+        if (shadowWindowBefore === 0 && windowAfterLive) {
           this.miniBoostWindowUntil = this.elapsedSeconds + windowAfter;
-        } else if (windowBefore > 0 && !windowAfterLive) {
+        } else if (shadowWindowBefore > 0 && !windowAfterLive) {
           this.miniBoostWindowUntil = -Infinity;
         }
         lateral = kernelStep.lateral;
@@ -1503,6 +1533,11 @@ export class KartVehicle {
             kernelStep.lateral.cornerDrawForwardForce,
           acc: kernelStep.acc,
           drift: { ...this.driftState },
+          nativeState: {
+            miniBoostLatch: kernelStep.miniBoostLatch,
+            miniBoostWindow: kernelStep.miniBoostWindowSeconds,
+            driftEvent: kernelStep.driftEvent,
+          },
         };
       } else {
         this.armGf3044MiniBoost(wasActiveOrSlipping);

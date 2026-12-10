@@ -372,7 +372,8 @@ static int gf3044_core_step_impl(gf3044_core_state *c,
                                  float gauge_v_lateral,
                                  float gauge_drift_event,
                                  int override_gauge_velocity,
-                                 int override_gauge_event) {
+                                 int override_gauge_event,
+                                 int run_drive) {
   gf3044_drivetrain_state drive;
   gf3044_state vehicle;
   volatile float *trace = gf3044_core_trace_ptr();
@@ -382,20 +383,33 @@ static int gf3044_core_step_impl(gf3044_core_state *c,
   *gf3044_core_copy_acc_ptr() = 0;
   gf3044_core_trace_clear();
 
-  /* Native A34B40 order: 0xA387C0 first. */
-  gf3044_core_to_drivetrain(c, &drive);
-  *gf3044_core_copy_acc_ptr() += GF_CORE_TO_DRIVE_BYTES;
-  gf3044_a387c0_drivetrain(&drive);
-  gf3044_drivetrain_to_core(&drive, c);
-  *gf3044_core_copy_acc_ptr() += DRIVE_TO_CORE_BYTES;
-  trace[0] = c->acc_x;
-  trace[1] = c->acc_y;
-  trace[2] = c->acc_z;
-  trace[3] = c->timer_a00;
+  /* Native A34B40 order: 0xA387C0 first. The shadow-only no-drive entry
+     skips it when the active path gates the drivetrain off, so the shadow's
+     native history does not advance ahead of the reference. */
+  if (run_drive) {
+    gf3044_core_to_drivetrain(c, &drive);
+    *gf3044_core_copy_acc_ptr() += GF_CORE_TO_DRIVE_BYTES;
+    gf3044_a387c0_drivetrain(&drive);
+    gf3044_drivetrain_to_core(&drive, c);
+    *gf3044_core_copy_acc_ptr() += DRIVE_TO_CORE_BYTES;
+    trace[0] = c->acc_x;
+    trace[1] = c->acc_y;
+    trace[2] = c->acc_z;
+    trace[3] = c->timer_a00;
+  }
 
   /* Then 0xA39040. */
   gf3044_core_to_vehicle(c, &vehicle);
   *gf3044_core_copy_acc_ptr() += CORE_TO_VEHICLE_BYTES;
+  /* Field overlap: +0xa7c is consumed by A387C0 as the raw automatic-slip
+     byte and by A39040 as its was_active_or_slip latch. decbed26 supplies
+     the A39040 view with input/linger folded in; the drivetrain above has
+     already consumed the raw value from the canonical field. */
+  vehicle.slip_state =
+      (vehicle.drift_input != 0.0f || vehicle.slip_state != 0.0f ||
+       vehicle.linger > 0.0f)
+          ? 1.0f
+          : 0.0f;
   gf3044_a39040_surface0(&vehicle);
   gf3044_vehicle_to_core(&vehicle, c);
   *gf3044_core_copy_acc_ptr() += VEHICLE_TO_CORE_BYTES;
@@ -441,7 +455,7 @@ __attribute__((export_name("gf3044CoreStepAt")))
 int gf3044_core_step_at(int ptr) {
   return gf3044_core_step_impl(
       (gf3044_core_state *)(unsigned long)(unsigned int)ptr, 0.0f, 0.0f, 0.0f,
-      0, 0);
+      0, 0, 1);
 }
 
 __attribute__((export_name("gf3044CoreStepAtWithGaugeVel")))
@@ -449,7 +463,7 @@ int gf3044_core_step_at_with_gauge_vel(int ptr, float gauge_v_forward,
                                        float gauge_v_lateral) {
   return gf3044_core_step_impl(
       (gf3044_core_state *)(unsigned long)(unsigned int)ptr,
-      gauge_v_forward, gauge_v_lateral, 0.0f, 1, 0);
+      gauge_v_forward, gauge_v_lateral, 0.0f, 1, 0, 1);
 }
 
 __attribute__((export_name("gf3044CoreStepAtWithGaugeInputs")))
@@ -458,7 +472,16 @@ int gf3044_core_step_at_with_gauge_inputs(int ptr, float gauge_v_forward,
                                           float gauge_drift_event) {
   return gf3044_core_step_impl(
       (gf3044_core_state *)(unsigned long)(unsigned int)ptr,
-      gauge_v_forward, gauge_v_lateral, gauge_drift_event, 1, 1);
+      gauge_v_forward, gauge_v_lateral, gauge_drift_event, 1, 1, 1);
+}
+
+__attribute__((export_name("gf3044CoreStepAtWithGaugeInputsNoDrive")))
+int gf3044_core_step_at_with_gauge_inputs_no_drive(
+    int ptr, float gauge_v_forward, float gauge_v_lateral,
+    float gauge_drift_event) {
+  return gf3044_core_step_impl(
+      (gf3044_core_state *)(unsigned long)(unsigned int)ptr,
+      gauge_v_forward, gauge_v_lateral, gauge_drift_event, 1, 1, 0);
 }
 
 __attribute__((export_name("gf3044CoreStep")))
