@@ -62,7 +62,8 @@ trace 不在本次通过范围内。
 ### 正常运行入口换车取样
 
 从正常练习房菜单选择 `village_I02`，分别换 `cotton1`（棉花糖 C1）与
-`shefferV1`（刀锋 V1），F5 发车；`snapshot.kart` 与所选车型一致，`phase=racing`。
+`shefferV1`（刀锋 V1），F5 发车，油门 0.5 s 后取样；`snapshot.kart` 与所选
+车型一致，`phase=racing`，取样速度约 37.8 / 40.4 km/h。
 
 | 车型 | 半宽 | 半长 | 横向探点 | 纵向探点 | 四探点 |
 | --- | ---: | ---: | ---: | ---: | --- |
