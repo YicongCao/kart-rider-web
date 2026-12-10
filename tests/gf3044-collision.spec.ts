@@ -124,6 +124,44 @@ test("014 the finger canal bridge supports the route across its arch", async () 
   expect(kart.state.collisionCount).toBe(0);
 });
 
+for (const track of ["village_I01", "village_I08"]) {
+  test(`015 ${track} climbs the windmill interior deck instead of the flat road underneath`, async () => {
+    const { route, collision } = await loadTrack(track);
+    const near = (s: number) => route.points.reduce((best, point) =>
+      Math.abs(point.s - s) < Math.abs(best.s - s) ? point : best);
+    const startPoint = near(1045);
+    const target = near(1090);
+    const yaw = Math.atan2(target.p[0] - startPoint.p[0], target.p[2] - startPoint.p[2]);
+    const start = {
+      x: startPoint.p[0],
+      y: collision.groundHeight(startPoint.p[0], startPoint.p[1], startPoint.p[2]) ?? startPoint.p[1],
+      z: startPoint.p[2],
+    };
+    const kart = new KartVehicle({
+      position: start,
+      yaw,
+      speed: 22,
+      groundHeightAt: (x, z, _progress, hint, ceiling) => collision.groundHeight(x, hint, z, ceiling),
+      wallContactAt: collision.queryWall.bind(collision),
+      sweepGround: collision.sweepGround.bind(collision),
+    });
+    let peak = kart.state.y;
+    let front = 0;
+    let rear = 0;
+    for (let step = 0; step < 2500 && kart.state.z > -800; step++) {
+      kart.step(.002, { throttle: 1 });
+      peak = Math.max(peak, kart.state.y);
+      front = Math.max(front, kart.state.suspension?.frontContact ?? 0);
+      rear = Math.max(rear, kart.state.suspension?.rearContact ?? 0);
+    }
+    expect(kart.state.z).toBeLessThanOrEqual(-800);
+    expect(peak).toBeGreaterThan(18.0);
+    expect(front).toBeGreaterThan(0.5);
+    expect(rear).toBeGreaterThan(0.5);
+    expect(kart.state.suspension?.grounded).toBe(true);
+  });
+}
+
 for (const { issue, node, begin, end } of [
   { issue: "012", node: 514, begin: [149.618, -286.852], end: [167.731, -308.174] },
   { issue: "013", node: 518, begin: [534.44, -663.07], end: [551.583, -679.909] },

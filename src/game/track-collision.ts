@@ -292,6 +292,9 @@ export class TrackCollision {
     if (!cell) return null;
     let height: number | null = null;
     let nearest = 4;
+    let climb: number | null = null;
+    const climbCeiling = Number.isFinite(ceiling) && ceiling - y >= 0.5 && ceiling - y <= 0.66
+      ? ceiling : -Infinity;
     // When an authored ramp or overlay deck rises directly above a flat terrace
     // within the step-up ceiling, wheels must climb the top surface rather than
     // staying pinned to the flat deck underneath it.
@@ -311,12 +314,19 @@ export class TrackCollision {
       if (isOverlayHit && (overlay === null || surfaceY > overlay)) {
         overlay = surfaceY;
       }
+      if (normal.y > 0.65 && normal.y < 0.999 && surfaceY > y + 0.018 &&
+          surfaceY <= climbCeiling && face.maxY - y >= 0.4 &&
+          (climb === null || surfaceY > climb)) {
+        climb = surfaceY;
+      }
       if (delta < nearest) {
         height = surfaceY;
         nearest = delta;
       }
     }
-    return overlay ?? height;
+    const supportedClimb = climb !== null && height !== null && Math.abs(height - y) <= 0.005
+      ? climb : null;
+    return overlay ?? supportedClimb ?? height;
   }
 
   /** First drivable triangle crossed from its top side during one physics step. */
