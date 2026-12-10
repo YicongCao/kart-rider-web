@@ -531,6 +531,34 @@
       "role": "cn_font_bitmap",
       "bytes": 396756,
       "sha256": "26c7db42bd78f901b7626c3c5803cabdff311aa8be8c4f8d892c442ce90225a8"
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/speedIndiGame/action.bml",
+      "role": "wrongway_action_layer",
+      "notes": "actionList names wrongway with layer 2.",
+      "bytes": 788,
+      "sha256": "2101c98437e609e86f2ccc45980d3f1f321e484d85d053650da52b1da3ab5bc3"
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/common/action/wrongway.1s",
+      "role": "wrongway_action",
+      "notes": "128×128 plane; alpha 1.0 at 0 ms and 433 ms, 0.0 at 1000 ms, looping.",
+      "bytes": 1525,
+      "sha256": "8b748f09ff4158e3299cb9e09f6823d9e94d421f95d04003207d8c2f053e0c34"
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "entry": "stage/common/action/restricted area.png",
+      "role": "wrongway_texture",
+      "output": "public/assets/ui/gf3044/hud/wrongway.png",
+      "bytes": 4512,
+      "sha256": "115e81ea9e085f9dfcd5bbb9e641a711959dd4d1099a85c92ceff1da766c00eb",
+      "dimensions": [
+        128,
+        128
+      ]
     }
   ]
 }

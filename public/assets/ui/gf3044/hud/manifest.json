@@ -153,6 +153,22 @@
         "entry": "stage/timeAttack/timeAttack_ingame_infoBoxBG.png",
         "sha256": "a82b3b6ce1ca0a471ca581da594b7c2aa0d2115493830829c96b5ab6ba94f818",
         "output": "timeattack_infobox_bg.png"
+      },
+      {
+        "entry": "stage/speedIndiGame/action.bml",
+        "bytes": 788,
+        "sha256": "2101c98437e609e86f2ccc45980d3f1f321e484d85d053650da52b1da3ab5bc3"
+      },
+      {
+        "entry": "stage/common/action/wrongway.1s",
+        "bytes": 1525,
+        "sha256": "8b748f09ff4158e3299cb9e09f6823d9e94d421f95d04003207d8c2f053e0c34"
+      },
+      {
+        "entry": "stage/common/action/restricted area.png",
+        "bytes": 4512,
+        "sha256": "115e81ea9e085f9dfcd5bbb9e641a711959dd4d1099a85c92ceff1da766c00eb",
+        "output": "wrongway.png"
       }
     ],
     "item_00000.rho5": [
