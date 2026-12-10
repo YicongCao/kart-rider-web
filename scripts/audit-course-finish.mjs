@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
 
-const DRIVER_VERSION = "3.1.1";
+const DRIVER_VERSION = "3.2.0";
 const TRACE_LIMIT = 500;
 const HISTORY_LIMIT = 500;
 const RESET_EVENT_LIMIT = 200;
@@ -14,7 +14,7 @@ const EVIDENCE_SHOT_LIMIT = 16;
 // Runs in the browser. Observe the exposed race state and steer through the
 // normal keyboard handlers. Leave the vehicle, course, timer and lap logic alone.
 async function drive({
-  cruise, deadline, stallSeconds, hints = [], driverVersion,
+  cruise, jumpCruise, deadline, stallSeconds, hints = [], driverVersion,
   resetLoopCount = 5, resetLoopWindow = 45,
 }) {
   const TRACE_LIMIT = 500;
@@ -36,6 +36,7 @@ async function drive({
   const anomalies = [];
   const layerCandidates = [];
   const candidatePasses = [];
+  const jumps = [];
   const recoveries = [];
   const teleports = [];
   const resetSources = {};
@@ -169,6 +170,12 @@ async function drive({
         : null,
       targetSpeed: keys?.targetSpeed ?? null,
       headingError: keys?.error ?? null,
+      laneOffset: keys?.laneOffset ?? null,
+      bend: round(keys?.bend),
+      authoredBend: round(keys?.authoredBend),
+      jumpAhead: round(keys?.jumpAhead),
+      throttle: keys?.ArrowUp ?? null,
+      brake: keys?.ArrowDown ?? null,
       collisions: state.collisionCount,
       resetCount: resets.length,
       candidate: hint?.pair ?? null,
@@ -592,35 +599,194 @@ async function drive({
     }
   }
 
+  const tangents = route.points.map(({ p }, index) => {
+    if (index === route.warpIndex) return null;
+    const next = route.pointAt(index + 1).p;
+    const dx = next[0] - p[0];
+    const dz = next[2] - p[2];
+    const horizontal = Math.hypot(dx, dz);
+    return horizontal >= 0.15 && Math.abs(next[1] - p[1]) <= horizontal
+      ? Math.atan2(dx, dz) : null;
+  });
+  const tangentAt = index => tangents[(index % tangents.length + tangents.length) % tangents.length];
+  const angle = radians => Math.atan2(Math.sin(radians), Math.cos(radians));
+  const horizontalBends = tangents.map((tangent, index) => {
+    if (tangent === null) return 0;
+    let before = tangent;
+    let after = tangent;
+    for (let step = 1; step <= 2; step++) {
+      const previous = tangentAt(index - step);
+      if (previous === null) break;
+      before = previous;
+    }
+    for (let step = 1; step <= 2; step++) {
+      const next = tangentAt(index + step);
+      if (next === null) break;
+      after = next;
+    }
+    return Math.abs(angle(after - before));
+  });
+
+  function routeRight(point) {
+    const horizontal = Math.hypot(point.f[0], point.f[2]) || 1;
+    return [point.f[2] / horizontal, 0, -point.f[0] / horizontal];
+  }
+
+  function jumpApproach(edge) {
+    if (!collision?.groundHeight || tangentAt(edge) !== null ||
+        (edge + tangents.length) % tangents.length === route.warpIndex) return null;
+    const lip = route.pointAt(edge).p;
+    if (route.pointAt(edge + 1).p[1] >= lip[1] - 0.6) return null;
+    const heading = tangentAt(edge - 1);
+    if (heading === null) return null;
+    let latestGround = null;
+    let firstGround = null;
+    for (let index = edge - 4; index < edge; index++) {
+      const [x, y, z] = route.pointAt(index).p;
+      const ground = collision.groundHeight(x, y, z, y + 0.9);
+      const step = latestGround === null ? 0 : ground - latestGround;
+      if (!Number.isFinite(ground) || Math.abs(ground - y) > 1.4 ||
+          step < -0.2 || step > 1.5) return null;
+      firstGround ??= ground;
+      latestGround = ground;
+    }
+    return latestGround - firstGround >= 0.6 ? { lip, heading } : null;
+  }
+
+  function probeLane(point, offset) {
+    const right = routeRight(point);
+    const x = point.p[0] + right[0] * offset;
+    const z = point.p[2] + right[2] * offset;
+    const y = point.p[1];
+    const ground = collision.groundHeight(x, y, z, y + 0.9);
+    return Number.isFinite(ground) && ground >= y - 1.6 &&
+      !collision.queryWall(x, ground, z, Math.atan2(point.f[0], point.f[2]), 1.15, 1.7);
+  }
+
+  function lanePlan(speed) {
+    const look = Math.min(47, Math.max(20, 14 + speed * 0.8));
+    const points = [];
+    for (let step = 1; step < tangents.length; step++) {
+      const index = sample.segment + step;
+      const point = route.pointAt(index);
+      const ahead = (point.s - sample.s + route.length) % route.length;
+      if (ahead > look || tangentAt(index) === null) break;
+      points.push({ point, ahead });
+    }
+    const blocked = points.filter(({ point }) => !probeLane(point, 0));
+    if (blocked.length === 0) return null;
+    const first = blocked[0].ahead;
+    const last = blocked.at(-1).ahead;
+    const corridor = points.filter(({ ahead }) => ahead >= first - 3 && ahead <= last + 5);
+    const side = sample.lateral >= 0 ? 1 : -1;
+    for (let width = 4; width <= Math.min(12, sample.roadWidth - 2); width += 2) {
+      for (const offset of [side * width, -side * width]) {
+        if (corridor.every(({ point }) => probeLane(point, offset))) {
+          return { offset, firstS: blocked[0].point.s, endS: blocked.at(-1).point.s };
+        }
+      }
+    }
+    return null;
+  }
+
+  let lane = null;
+  let lastLanePlan = -Infinity;
+  let jumpRun = null;
+
   function controls(state, speed) {
+    const now = performance.now();
+    const currentCurvature = horizontalBends[sample.segment];
     const lookahead = Math.min(22, 7 + speed * 0.55, route.halfWidth * 1.4 + 5);
     const preview = Math.max(35, speed ** 2 / 38 + speed * 0.032);
     const cornerLimit = curvature => 120 / Math.max(0.02, Math.abs(curvature));
-    let speedLimit = cornerLimit(route.pointAt(sample.segment).curvature);
+    let speedLimit = cornerLimit(currentCurvature);
+    let bend = currentCurvature;
+    let authoredBend = route.pointAt(sample.segment).curvature;
+    let distance = 0;
     let target;
+    let targetPoint;
+    let jump;
+    let jumpAhead;
+    let previous = [sample.x, sample.y, sample.z];
     for (let offset = 1; offset <= route.points.length; offset++) {
       const index = sample.segment + offset;
       const next = route.pointAt(index);
-      const ahead = (next.s - sample.s + route.length) % route.length;
-      if (ahead > preview && target) break;
-      target ??= ahead >= lookahead ? next.p : undefined;
-      speedLimit = Math.min(speedLimit, cornerLimit(next.curvature) + 38 * ahead);
+      distance += Math.hypot(next.p[0] - previous[0], next.p[2] - previous[2]);
+      previous = next.p;
+      if (distance > preview && target) break;
+      if (distance >= lookahead && !target) {
+        target = next.p;
+        targetPoint = next;
+      }
+      const nextBend = horizontalBends[index % tangents.length];
+      bend = Math.max(bend, nextBend);
+      authoredBend = Math.max(authoredBend, next.curvature);
+      speedLimit = Math.min(speedLimit, cornerLimit(nextBend) + 38 * distance);
       if (route.warpIndex >= 0 && index % route.points.length === route.warpIndex) {
         // Aim through the entrance gate, never across the discontinuity.
-        target ??= [next.p[0] + next.f[0] * 3, next.p[1], next.p[2] + next.f[2] * 3];
+        if (!target) {
+          target = [next.p[0] + next.f[0] * 3, next.p[1], next.p[2] + next.f[2] * 3];
+          targetPoint = next;
+        }
+        break;
+      }
+      jump = jumpApproach(index);
+      if (jump) {
+        jumpAhead = distance;
         break;
       }
     }
-    target ??= route.pointAt(sample.segment + 1).p;
-    const yaw = Math.atan2(target[0] - state.x, target[2] - state.z) - state.yaw;
-    const error = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+    if (!target) {
+      targetPoint = route.pointAt(sample.segment + 1);
+      target = targetPoint.p;
+    }
+    if (lane && (wrapDelta(sample.s - lane.endS) > 7 ||
+        wrapDelta(lane.firstS - sample.s) > 55)) lane = null;
+    if (!jump && now - lastLanePlan >= 110 && collision?.groundHeight && collision?.queryWall) {
+      lastLanePlan = now;
+      const plan = lanePlan(speed);
+      if (!lane || (plan?.offset === lane.offset &&
+          wrapDelta(plan.endS - lane.endS) > 0)) lane = plan;
+    }
+    const laneTaper = Math.max(0, Math.min(1, (0.55 - currentCurvature) / 0.35));
+    const laneOffset = jump ? 0 : (lane?.offset ?? 0) * laneTaper;
+    if (laneOffset !== 0 && targetPoint) {
+      const right = routeRight(targetPoint);
+      target = [
+        target[0] + right[0] * laneOffset,
+        target[1],
+        target[2] + right[2] * laneOffset,
+      ];
+    }
+    let heading = Math.atan2(target[0] - state.x, target[2] - state.z);
+    const slipAngle = Math.atan2(state.lateralSpeed, Math.max(5, state.speed));
+    if (jump && jumpAhead <= lookahead + 8) {
+      const crossTrack = (state.x - jump.lip[0]) * Math.cos(jump.heading) -
+        (state.z - jump.lip[2]) * Math.sin(jump.heading);
+      heading = jump.heading - Math.atan2(crossTrack, Math.max(7, jumpAhead * 0.65)) -
+        slipAngle * 0.8;
+    } else if (laneOffset !== 0) {
+      heading -= slipAngle * 0.8;
+      const tangent = tangentAt(sample.segment);
+      if (tangent !== null && currentCurvature < 0.22) {
+        heading = tangent + Math.atan2(laneOffset - sample.lateral, 6) - slipAngle * 0.8;
+      }
+    }
+    const error = angle(heading - state.yaw);
     let steer = Math.abs(error) > 0.035 ? Math.sign(error) : 0;
     const slip = Math.abs(state.lateralSpeed) / Math.max(1, Math.abs(state.speed));
-    if (state.suspension?.grounded && state.speed > 5 &&
+    if (!jump && !laneOffset && state.suspension?.grounded && state.speed > 5 &&
         slip >= 0.21 && steer * state.lateralSpeed < 0) steer = 0;
     const grade = route.sampleGrade(sample).grade;
     const downhillLimit = cruise / (1 + Math.max(0, -grade - 0.06));
-    const targetSpeed = Math.max(7, Math.min(downhillLimit, Math.sqrt(speedLimit)));
+    let targetSpeed = Math.max(7, Math.min(downhillLimit, Math.sqrt(speedLimit)));
+    if (jump && jumpCruise !== null) {
+      targetSpeed = Math.min(targetSpeed, Math.sqrt(jumpCruise ** 2 + 18 * jumpAhead));
+    }
+    if (laneOffset !== 0) {
+      const shift = Math.abs(laneOffset - sample.lateral);
+      targetSpeed = Math.min(targetSpeed, Math.max(8, 23 - shift * 2.5));
+    }
     return {
       ArrowUp: speed < targetSpeed - 2,
       ArrowDown: speed > targetSpeed && state.suspension?.grounded !== false,
@@ -628,7 +794,35 @@ async function drive({
       ArrowRight: steer < 0,
       targetSpeed,
       error,
+      laneOffset,
+      bend,
+      authoredBend,
+      jumpAhead,
     };
+  }
+
+  function observeJump(point, keys) {
+    if (jumpRun && jumpRun.resetCount !== point.resetCount) jumpRun = null;
+    if (!jumpRun && jumps.length < 12 && point.grounded &&
+        Number.isFinite(keys.jumpAhead) && keys.jumpAhead <= 22) {
+      jumpRun = { approach: point, resetCount: point.resetCount };
+    }
+    if (!jumpRun) return;
+    if (!jumpRun.takeoff && !point.grounded && lastPoint?.grounded &&
+        Number.isFinite(lastPoint.jumpAhead) && lastPoint.jumpAhead <= 4) {
+      jumpRun.takeoff = point;
+      jumpRun.lastGrounded = lastPoint;
+      if (jumps.length === 0) evidence({ kind: "jump", phase: "takeoff", ...point });
+    } else if (jumpRun.takeoff && point.grounded) {
+      const flightDistance = round(xzDistance(jumpRun.takeoff, point));
+      if (jumps.length === 0 || flightDistance >= 2) {
+        evidence({ kind: "jump", phase: "landing", ...point, flightDistance });
+      }
+      jumps.push({ ...jumpRun, landing: point, flightDistance });
+      jumpRun = null;
+    } else if (!jumpRun.takeoff && point.time - jumpRun.approach.time > 5) {
+      jumpRun = null;
+    }
   }
 
   const resetOverlay = document.querySelector("[data-reset-flash]");
@@ -688,6 +882,7 @@ async function drive({
           anomalies,
           layerCandidates,
           candidatePasses,
+          jumps,
           recoveries,
           teleports,
           resetSources,
@@ -779,11 +974,12 @@ async function drive({
           let keys = driving ? controls(state, speed) : null;
           const point = samplePoint(state, sample, keys);
           point.lapDistance = round(lapDistance, 2);
-          lastPoint = point;
           if (driving) {
+            observeJump(point, keys);
             observeCandidate(point, sample);
             observeSurface(point, sample);
           }
+          lastPoint = point;
 
           if (driving && xzDistance(state, stuckAnchor) > 0.5) {
             stuckAnchor = { x, z };
@@ -982,6 +1178,7 @@ async function attempt(browser, options, track, cruise, screenshot) {
     const deadline = options.seconds ?? Math.max(90, 60 + routeLength * totalLaps / 7);
     report = await page.evaluate(drive, {
       cruise,
+      jumpCruise: options.jumpCruise,
       deadline,
       stallSeconds: options.stall,
       hints,
@@ -1051,6 +1248,7 @@ const { values } = parseArgs({ options: {
   jobs: { type: "string", default: "2" }, seconds: { type: "string" },
   stall: { type: "string", default: "16" }, revision: { type: "string" },
   attempts: { type: "string", default: "2" }, resume: { type: "boolean" },
+  "jump-cruise": { type: "string" },
   hints: { type: "string" }, "reset-loop": { type: "string", default: "5" },
   "reset-window": { type: "string", default: "45" }, help: { type: "boolean" },
 } });
@@ -1059,6 +1257,7 @@ if (values.help) {
     "node scripts/audit-course-finish.mjs --url=http://127.0.0.1:5198",
     "  [--ids=village,ice] [--jobs=2] [--out=DIR] [--revision=SHA] [--resume]",
     "  [--hints=route-layer-review.json] [--reset-loop=5] [--reset-window=45]",
+    "  [--jump-cruise=25] [--attempts=1]",
   ].join("\n"));
   process.exit(0);
 }
@@ -1095,6 +1294,7 @@ const options = {
   seconds: values.seconds === undefined ? undefined : Number(values.seconds),
   stall: Number(values.stall),
   attempts: Number(values.attempts),
+  jumpCruise: values["jump-cruise"] === undefined ? null : Number(values["jump-cruise"]),
   revision: values.revision ?? null,
   hints,
   hintsSha256,
@@ -1107,10 +1307,12 @@ const options = {
 };
 if (!Number.isInteger(options.jobs) || options.jobs < 1 || options.jobs > 6 ||
     ![1, 2].includes(options.attempts) || !Number.isFinite(options.stall) ||
+    (options.jumpCruise !== null && (!Number.isFinite(options.jumpCruise) ||
+      options.jumpCruise < 9 || options.jumpCruise > 65)) ||
     options.stall < 3 ||
     (options.seconds !== undefined &&
       (!Number.isFinite(options.seconds) || options.seconds < 5))) {
-  throw new Error("Use 1–6 jobs, 1–2 attempts and a positive race/stall limit.");
+  throw new Error("Use 1–6 jobs, 1–2 attempts, jump cruise 9–65 m/s and a positive race/stall limit.");
 }
 const out = values.out ? resolve(values.out) : await mkdtemp(join(tmpdir(), "course-finish-"));
 await mkdir(out, { recursive: true });
@@ -1142,6 +1344,7 @@ const signature = {
   seconds: options.seconds ?? null,
   stall: options.stall,
   attempts: options.attempts,
+  jumpCruise: options.jumpCruise,
 };
 const runPath = join(out, "run.json");
 if (values.resume) {
