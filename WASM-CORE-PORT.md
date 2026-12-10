@@ -110,7 +110,9 @@ D3D/音频/文件 IO/时间源 → 宿主 import 或 stub，不进入核心内�
 - [ ] **PHYS-B04** `flag6B9`、`+0x614`、`+0x80c/+0x818`、`+0x640`、`rec_*` 状态映射
 - [ ] **PHYS-B05** 四轮支撑/悬架/接地与坡面投影完整化
 - [ ] **PHYS-B06** 漂移触发/linger/miniboost 状态机完整化
-- [ ] **PHYS-B07** 集气 `0xA35D60` C/WASM + oracle + 满槽时序（进行中）
+- [ ] **PHYS-B07** 从漂移开始到满槽入账的集气过程
+  - [x] 单步集气量。GF3044 原生函数与 WASM 在 157 组输入上的 f32 结果逐位相同。 [逐状态对照](https://github.com/YicongCao/kart-rider-web/blob/50183616759336c5c4107a3abeb165d4ab47d811/docs/gf3044-drift-wasm-gauge.md)
+  - [ ] 同版实车、相同输入下的加倍阶段、满槽帧、道具入账帧及 HUD 动画起点。
 - [ ] **PHYS-B08** N2O/boost/inst-accel 状态机
 - [ ] **PHYS-B09** 物理内核默认上线 gate（A/B 达标 + kill switch）
 
@@ -230,7 +232,13 @@ trace 对照，禁止只靠猜几何或手工加一块隐形地面。
 | 悬架、碰撞与复位 | 四轮接地、桥面高度、墙面查询及脱轨复位仍走 TS。 | `5c0b8013` 的墙面响应通过 78 组、1,638 项原生比较，三角形相交及拾取各通过 56 组。该分支实际连入比赛的是墙面速度响应，接触面与推出深度仍由 TS 提供。实车验收见 §4。 |
 | 赛道机关 | 跳板、加速带、隧道 rail 和移动对象尚无经主线整圈验证的 WASM 状态机。 | 以一个原生装置串起场景属性、触发面、车速或垂直速度、持续时间和离开装置后的轨迹，再扩到其他赛道。 |
 | 摄像机 | 跟车、下坡、完赛镜头在 TS 更新。 | `32553382` 已将 GF3044 追车相机的逐帧更新移入可选 WASM。四组共 750 帧合成车辆输入下，WASM 与原生函数的位置、目标点、视野和横滚一致。车辆姿态矩阵和宽视野触发条件仍需同版实机同帧核验。 [函数对照结果](https://github.com/YicongCao/kart-rider-web/blob/325533829ca1a8d6f2adda928ae616bfa1aa4bdf/experiments/gf3044-camera/validation.json) |
-| 帧循环、比赛规则与回放 | TS 处理输入边沿、子步、计时、圈门、逆行、冲线及纪录事件。 | 主线渲染帧先截到 100 ms，车辆步进另设 250 ms 上限。分支 `61c6fe02` 的可选 WASM 帧时钟已能从练习房发车，按 2 ms 切分子步、消费当帧余量，并将积压限制在 500 ms。下一项是同版原生子步序列和整车轨迹对照。 [帧时钟与回放](https://github.com/YicongCao/kart-rider-web/blob/61c6fe02cff7aea47345093f19334c6d6dbeb219/docs/gf3044-wasm-frame-clock.md) |
+| 帧循环、比赛规则与回放 | TS 处理输入边沿、子步、计时、圈门、逆行、冲线及纪录事件。 | 可选 WASM 帧时钟已从练习房发车。同版原生函数消费 17 ms 时跑八个 2 ms 子步和一个 1 ms 尾步，输入 501 ms 时只消费 500 ms。浏览器小数毫秒、暂停与转屏恢复、整车逐帧轨迹另行核对。 [帧时钟与回放](https://github.com/YicongCao/kart-rider-web/blob/41f0849f0dffb6a5c9c807afbcf01a062552b720/docs/gf3044-wasm-frame-clock.md) |
+
+三核分支 `1a9ab2ab` 已通过可选开关的独立验收。普通房间 F5 发车后，测试部一次自然驾驶采得横向力 2,441 次、纵向驱动 681 次、集气 681 次 WASM 执行。默认发车三个计数均为零。此版加载三份 WASM，各自实例化和分配线性内存。CORE-A05 的下一步是让三个函数在一次车辆更新中共享同一份车辆状态。 [横纵向加载器](https://github.com/YicongCao/kart-rider-web/blob/1a9ab2ab754201016b834ecd7b183999d3e5ff25/src/game/gf3044-wasm-browser.ts) · [集气加载器](https://github.com/YicongCao/kart-rider-web/blob/1a9ab2ab754201016b834ecd7b183999d3e5ff25/src/game/gf3044-wasm-gauge-browser.ts)
+
+PHYS-B09 仍待放行。实际车轮接触采样缺少显式的路面模式。在注入模式的对照中，模式 1 因缺 GF3044 同版记录而回退，模式 2 的速度最大差为 1.495 km/h，验收上限为 0.1 km/h。还需在原版和 Web 的同车同图记录中核对接触面、漂移相位和轨迹。 [三种路面的逐组速度对照](https://github.com/YicongCao/kart-rider-web/blob/1a9ab2ab754201016b834ecd7b183999d3e5ff25/experiments/gf3044-ab/physics-default-gate-summary.json)
+
+车型支撑分支已从 GF3044 原包取得 1,424 辆可选车中 1,299 辆的支撑半宽和半长。408 组原生函数对照逐位一致，两种尺寸的车已从正常练习房采到四轮探点。其余 125 辆仍用共享回退。悬架弹簧、阻尼和坡面投影仍列在 PHYS-B05。 [车型来源与支撑几何](https://github.com/YicongCao/kart-rider-web/blob/7102315a8f13aa799c2fdd836c5de22b00ca13af/docs/gf3044-support-geometry.md)
 
 P3-A 已在 P3563 单机采得直线（`c5c1ec51`）和城镇高速第 11 弯（`96840860`）。该弯实机与 Web 从相近位置高速起漂，均碰外墙，首碰里程约差 1.6 m。车型、速度、起漂位置和客户端版本应随样本保留。GF3044 的逐帧状态仍需同版本核对。
 
