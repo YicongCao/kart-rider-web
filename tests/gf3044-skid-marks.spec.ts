@@ -374,8 +374,10 @@ test("village lap-one drift leaves marks that survive the line, lap two and rese
       legacyVertices: 0,
       skidVisible: true,
     });
+    await page.waitForFunction(
+      () => (window as any).kartGame.snapshot().skidMarks?.maxAge > 0,
+    );
     const afterDrift = await page.evaluate(() => (window as any).__kartDebug.world.skidMarks.inspect());
-    expect(afterDrift.maxAge).toBeGreaterThan(0);
 
     // Wall/reset recovery keeps existing marks; racing frames may append a
     // few more segments between reads, so assert preservation, not equality.
