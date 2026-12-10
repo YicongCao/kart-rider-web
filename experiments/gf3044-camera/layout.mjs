@@ -1,158 +1,154 @@
 /*
- * Byte layout for wasm-src/gf3044_camera_abi.h. Every field is four bytes.
- * The native ChaseCameraman prefix is 0x00..0x4f; the host ABI starts at
- * 0x50 and is append-only.
+ * Byte layout for wasm-src/gf3044_camera_abi.h (ABI v3).
+ *
+ * 0x00..0xbb mirrors GF3044 ChaseCameraman's native this block. Host inputs
+ * start at 0xbc. Arrays are little-endian f32 unless noted.
  */
-export const FIELDS = [
-  ["vtable_mirror", "u32"],
-  ["refcount_mirror", "u32"],
-  ["reset_flag", "u32"],
-  ["kart_ref_mirror", "u32"],
-  ["pad_0x10", "u32"],
-  ["orientation_w", "f32"],
-  ["orientation_x", "f32"],
-  ["orientation_y", "f32"],
-  ["orientation_z", "f32"],
-  ["filtered_speed", "f32"],
-  ["camera_position_x", "f32"],
-  ["camera_position_y", "f32"],
-  ["camera_position_z", "f32"],
-  ["fov_deg", "f32"],
-  ["previous_ms", "u32"],
-  ["extra_pitch", "f32"],
-  ["kart_position_x", "f32"],
-  ["kart_position_y", "f32"],
-  ["kart_position_z", "f32"],
-  ["mode", "u32"],
-  ["abi_version", "u32"],
-  ["time_now_ms", "u32"],
-  ["kart_in_x", "f32"],
-  ["kart_in_y", "f32"],
-  ["kart_in_z", "f32"],
-  ["kart_right_x", "f32"],
-  ["kart_right_y", "f32"],
-  ["kart_right_z", "f32"],
-  ["kart_forward_x", "f32"],
-  ["kart_forward_y", "f32"],
-  ["kart_forward_z", "f32"],
-  ["kart_up_x", "f32"],
-  ["kart_up_y", "f32"],
-  ["kart_up_z", "f32"],
-  ["kart_speed", "f32"],
-  ["wide_view", "u32"],
-  ["host_flags", "u32"],
-  ["out_position_x", "f32"],
-  ["out_position_y", "f32"],
-  ["out_position_z", "f32"],
-  ["out_right_x", "f32"],
-  ["out_right_y", "f32"],
-  ["out_right_z", "f32"],
-  ["out_up_x", "f32"],
-  ["out_up_y", "f32"],
-  ["out_up_z", "f32"],
-  ["out_forward_x", "f32"],
-  ["out_forward_y", "f32"],
-  ["out_forward_z", "f32"],
-  ["out_fov_deg", "f32"],
-  ["status", "i32"],
-  ["out_elapsed_ms", "u32"],
-  ["reserved_0xd0", "u32"],
-];
-
-export const OFFSETS = Object.fromEntries(
-  FIELDS.map(([name], index) => [name, index * 4]),
-);
-export const CAMERA_STATE_SIZE = FIELDS.length * 4;
-/** Host-chosen base; the C step rejects a NULL pointer. */
+export const CAMERA_ABI_VERSION = 3;
+export const CAMERA_UPDATE_ADDRESS = 0xa6cc20;
 export const CAMERA_STATE_BASE = 0x1000;
-
-export const CAMERA_ABI_VERSION = 2;
+export const CAMERA_STATE_SIZE = 0x160;
 export const CAMERA_OK = 0;
-export const CAMERA_HOST_INITIALIZED = 1;
 
-const WRITERS = {
-  u32: (view, offset, value) => view.setUint32(offset, value >>> 0, true),
-  i32: (view, offset, value) => view.setInt32(offset, value | 0, true),
-  f32: (view, offset, value) => view.setFloat32(offset, Math.fround(value), true),
-};
+export const OFFSETS = Object.freeze({
+  vtable_mirror: 0x00,
+  refcount_mirror: 0x04,
+  effect_enable: 0x08,
+  effect_channels: 0x0c,
+  effect_dt: 0x10,
+  first_ms: 0x78,
+  previous_ms: 0x7c,
+  elapsed_ms: 0x80,
+  target_array_mirror: 0x84,
+  target_count_mirror: 0x88,
+  target_index_mirror: 0x8c,
+  initialized: 0x90,
+  filtered_speed: 0x94,
+  orientation: 0x98,
+  position: 0xa8,
+  fov: 0xb4,
+  lead_timer: 0xb8,
+  abi_version: 0xbc,
+  time_now_ms: 0xc0,
+  dt_scalar: 0xc4,
+  target_position: 0xc8,
+  target_basis: 0xd4,
+  target_velocity: 0xf8,
+  target_scale_scalar: 0x104,
+  wide_fov_a: 0x108,
+  wide_fov_b: 0x10c,
+  wide_fov_c: 0x110,
+  reset_requested: 0x114,
+  out_position: 0x118,
+  out_rotation: 0x124,
+  out_fov: 0x148,
+  status: 0x14c,
+  out_elapsed_ms: 0x150,
+  out_initialized: 0x154,
+  out_update_address: 0x158,
+});
 
-const READERS = {
-  u32: (view, offset) => view.getUint32(offset, true),
-  i32: (view, offset) => view.getInt32(offset, true),
-  f32: (view, offset) => view.getFloat32(offset, true),
-};
+function writeVec3(view, offset, value) {
+  view.setFloat32(offset, Math.fround(value.x), true);
+  view.setFloat32(offset + 4, Math.fround(value.y), true);
+  view.setFloat32(offset + 8, Math.fround(value.z), true);
+}
 
-export function writeCameraState(view, state, base = 0) {
-  for (const [name, type] of FIELDS) {
-    WRITERS[type](view, base + OFFSETS[name], state[name] ?? 0);
+function writeMat3(view, offset, value) {
+  for (let index = 0; index < 9; index++) {
+    view.setFloat32(offset + index * 4, Math.fround(value[index]), true);
   }
 }
 
-export function readCameraState(view, base = 0) {
-  const state = {};
-  for (const [name, type] of FIELDS) {
-    state[name] = READERS[type](view, base + OFFSETS[name]);
+function readVec3(view, offset) {
+  return {
+    x: view.getFloat32(offset, true),
+    y: view.getFloat32(offset + 4, true),
+    z: view.getFloat32(offset + 8, true),
+  };
+}
+
+function readMat3(view, offset) {
+  const value = new Array(9);
+  for (let index = 0; index < 9; index++) {
+    value[index] = view.getFloat32(offset + index * 4, true);
   }
-  return state;
+  return value;
 }
 
 /**
- * Writes only the host-owned tail. Orientation, filtered speed, FOV timestamp
- * and the previous camera position stay in WASM linear memory between steps.
+ * Host-owned inputs. The native prefix state (orientation, filters, position,
+ * timestamps) is persisted in WASM memory between calls.
  */
-export function writeCameraInputs(view, input, base = 0) {
-  const set = (name, value) => {
-    const type = FIELDS.find(([field]) => field === name)[1];
-    WRITERS[type](view, base + OFFSETS[name], value);
-  };
-  set("abi_version", input.abiVersion ?? CAMERA_ABI_VERSION);
-  set("time_now_ms", Math.max(0, Math.round(input.timeNowMs ?? 0)));
-  set("kart_in_x", input.kartPosition.x);
-  set("kart_in_y", input.kartPosition.y);
-  set("kart_in_z", input.kartPosition.z);
-  set("kart_right_x", input.kartRight.x);
-  set("kart_right_y", input.kartRight.y);
-  set("kart_right_z", input.kartRight.z);
-  set("kart_forward_x", input.kartForward.x);
-  set("kart_forward_y", input.kartForward.y);
-  set("kart_forward_z", input.kartForward.z);
-  set("kart_up_x", input.kartUp.x);
-  set("kart_up_y", input.kartUp.y);
-  set("kart_up_z", input.kartUp.z);
-  set("kart_speed", input.kartSpeed);
-  set("wide_view", input.wideView ? 1 : 0);
+export function writeCameraInputs(view, input, base = CAMERA_STATE_BASE) {
+  view.setUint32(base + OFFSETS.abi_version, CAMERA_ABI_VERSION, true);
+  view.setUint32(
+    base + OFFSETS.time_now_ms,
+    Math.max(0, Math.round(input.timeNowMs ?? 0)),
+    true,
+  );
+  view.setFloat32(
+    base + OFFSETS.dt_scalar,
+    Math.fround(input.dtScalar ?? 0),
+    true,
+  );
+  writeVec3(view, base + OFFSETS.target_position, input.targetPosition);
+  writeMat3(view, base + OFFSETS.target_basis, input.targetBasis);
+  writeVec3(view, base + OFFSETS.target_velocity, input.targetVelocity);
+  view.setFloat32(
+    base + OFFSETS.target_scale_scalar,
+    Math.fround(input.targetScale ?? 1),
+    true,
+  );
+  view.setUint32(base + OFFSETS.wide_fov_a, input.wideFovA ? 1 : 0, true);
+  view.setUint32(base + OFFSETS.wide_fov_b, input.wideFovB ? 1 : 0, true);
+  view.setUint32(base + OFFSETS.wide_fov_c, input.wideFovC ? 1 : 0, true);
+  view.setUint32(
+    base + OFFSETS.reset_requested,
+    input.reset ? 1 : 0,
+    true,
+  );
 }
 
 /**
- * Mirrors the native reset branch's prefix writes before the first update:
- * identity orientation, narrow FOV, zero filters, and reset_flag = 1.
+ * Mirrors the native reset slot 8: only this+0x90 = 0. Timestamps and filter
+ * state persist exactly as they do in the native object.
  */
-export function writeCameraResetPrefix(view, base = 0) {
-  const set = (name, value) => {
-    const type = FIELDS.find(([field]) => field === name)[1];
-    WRITERS[type](view, base + OFFSETS[name], value);
+export function writeCameraResetPrefix(view, base = CAMERA_STATE_BASE) {
+  view.setUint32(base + OFFSETS.initialized, 0, true);
+}
+
+export function readCameraState(view, base = CAMERA_STATE_BASE) {
+  return {
+    effect_enable: view.getUint32(base + OFFSETS.effect_enable, true),
+    effect_dt: view.getFloat32(base + OFFSETS.effect_dt, true),
+    first_ms: view.getUint32(base + OFFSETS.first_ms, true),
+    previous_ms: view.getUint32(base + OFFSETS.previous_ms, true),
+    elapsed_ms: view.getUint32(base + OFFSETS.elapsed_ms, true),
+    initialized: view.getUint32(base + OFFSETS.initialized, true),
+    filtered_speed: view.getFloat32(base + OFFSETS.filtered_speed, true),
+    orientation: [
+      view.getFloat32(base + OFFSETS.orientation, true),
+      view.getFloat32(base + OFFSETS.orientation + 4, true),
+      view.getFloat32(base + OFFSETS.orientation + 8, true),
+      view.getFloat32(base + OFFSETS.orientation + 12, true),
+    ],
+    position: readVec3(view, base + OFFSETS.position),
+    fov: view.getFloat32(base + OFFSETS.fov, true),
+    lead_timer: view.getFloat32(base + OFFSETS.lead_timer, true),
+    target_scale_scalar: view.getFloat32(
+      base + OFFSETS.target_scale_scalar,
+      true,
+    ),
+    out_position: readVec3(view, base + OFFSETS.out_position),
+    out_rotation: readMat3(view, base + OFFSETS.out_rotation),
+    out_fov: view.getFloat32(base + OFFSETS.out_fov, true),
+    status: view.getInt32(base + OFFSETS.status, true),
+    out_elapsed_ms: view.getUint32(base + OFFSETS.out_elapsed_ms, true),
+    out_initialized: view.getUint32(base + OFFSETS.out_initialized, true),
+    out_update_address: view.getUint32(
+      base + OFFSETS.out_update_address,
+      true,
+    ),
   };
-  set("vtable_mirror", 0);
-  set("refcount_mirror", 0);
-  set("reset_flag", 1);
-  set("kart_ref_mirror", 0);
-  set("pad_0x10", 0);
-  set("orientation_w", 1);
-  set("orientation_x", 0);
-  set("orientation_y", 0);
-  set("orientation_z", 0);
-  set("filtered_speed", 0);
-  set("camera_position_x", 0);
-  set("camera_position_y", 0);
-  set("camera_position_z", 0);
-  set("fov_deg", 0);
-  set("previous_ms", 0);
-  set("extra_pitch", 0);
-  set("kart_position_x", 0);
-  set("kart_position_y", 0);
-  set("kart_position_z", 0);
-  set("mode", 0);
-  set("abi_version", CAMERA_ABI_VERSION);
-  set("host_flags", CAMERA_HOST_INITIALIZED);
-  set("status", 0);
 }

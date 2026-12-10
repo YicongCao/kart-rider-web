@@ -129,6 +129,9 @@ interface DebugSnapshot {
   finishParked: boolean;
   headlampsLit: boolean;
   skidMarks: SkidMarkInspect | null;
+  wasmCameraVersion: string;
+  wasmCameraPath: "ts" | "ts-fallback" | "wasm";
+  wasmCameraActive: boolean;
 }
 
 function normalizeAngle(value: number) {
@@ -1299,6 +1302,9 @@ export class Game {
           finishParked: this.finishPlayback?.parked ?? false,
           headlampsLit: this.kartView.headlampsLit,
           skidMarks: this.world.skidMarks?.inspect() ?? null,
+          wasmCameraVersion: this.chaseCamera.wasmCameraVersion,
+          wasmCameraPath: this.chaseCamera.wasmCameraPath,
+          wasmCameraActive: this.chaseCamera.wasmCameraActive,
         };
       },
       startTrack: (id: string, kartId?: string, channelId?: string, characterId?: string) => {

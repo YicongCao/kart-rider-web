@@ -133,10 +133,10 @@ D3D/音频/文件 IO/时间源 → 宿主 import 或 stub，不进入核心内�
 ### D. 相机
 
 - [x] **CAM-D01** TS 临时横滚/俯仰/陡坡地平线修正（非最终实现）
-- [ ] **CAM-D02** ChaseCameraman 注册、vftable、update 函数定位（P3-A 取证中）
-- [ ] **CAM-D03** 相机对象原版布局与 WASM 状态块（demo 前缀已实现，GF3044 偏移待 P3-A）
-- [ ] **CAM-D04** 相机更新逻辑 C/WASM（demo `0x00444C30` 公式已转写，GF3044 update 待 P3-A）
-- [ ] **CAM-D05** 直线/漂移/松漂/下坡/撞墙逐帧对照（仅完成 demo 公式参考，实机 trace 待 P3-A）
+- [x] **CAM-D02** ChaseCameraman 注册、vftable、update 函数定位（静态 `0x1030C18` / `0xA6CC20`；运行时实例待 P3-A）
+- [x] **CAM-D03** 相机对象原版布局与 WASM 状态块（GF3044 `0xBC` 前缀 + ABI v3；宿主字段语义见未验证项）
+- [x] **CAM-D04** 相机更新逻辑 C/WASM（`0xA6CC20` 转写；Unicorn 四组 750 帧静态对照通过）
+- [ ] **CAM-D05** 直线/漂移/松漂/下坡/撞墙逐帧对照（四组静态原生对照已过；实机相机 trace 与撞墙未到）
 - [ ] **CAM-D06** 相机默认上线
 
 ### E. 比赛逻辑
@@ -221,7 +221,10 @@ trace 对照，禁止只靠猜几何或手工加一块隐形地面。
 - P1 横向力核与 P2 纵向力核已合 main，原生 oracle bit-exact；默认关闭。
 - surface 1/2 分支已在 `feat/gf3044-p3-telemetry` 验证 bit-exact（`3c3410b8`）。
 - P3563 实机已跑通直线 trace：`straight.jsonl` 37.5 MB，内核 `0xB53F80` 签名匹配，
-  3D 画面正常；角 11、surface 1/2、相机 vftable、跳板、撞墙采集进行中。
+  3D 画面正常；角 11、surface 1/2、相机实例/同帧 trace、跳板、撞墙采集进行中。
+- GF3044 ChaseCameraman 的静态 vftable `0x1030C18` 与 update `0xA6CC20` 已定位；
+  C/WASM 已按反汇编转写，Unicorn 四组 750 帧对照 position/target/FOV/roll 为 0；
+  可选路径默认关闭。P3-A 相机实例/同帧 trace 仍未到。
 - 早期/后期 HUD、跨圈胎痕、仪表/车灯/喷火、练习房入口已合 main（表现层）。
 
 进行中（分支）：
@@ -229,7 +232,7 @@ trace 对照，禁止只靠猜几何或手工加一块隐形地面。
 - `feat/gf3044-p3-telemetry`：P3-A 实机 trace（直线已出，角 11/表面/相机/跳板/碰撞待补）。
 - `feat/gf3044-drift-wasm-gauge`：集气 `0xA35D60` WASM + oracle。
 - `feat/gf3044-drift-wasm-default`：状态映射与物理默认上线评估。
-- `feat/gf3044-wasm-camera`：ChaseCameraman WASM。
+- `feat/gf3044-wasm-camera`：ChaseCameraman 静态核已交付；实机相机 trace 待 P3-A。
 - `feat/gf3044-wasm-collision-mechanics`：碰撞响应 + 跳板/加速带/rail。
 - `docs/gf3044-wasm-extension-priority`：其它 WASM 候选优先级矩阵。
 
@@ -252,15 +255,18 @@ trace 对照，禁止只靠猜几何或手工加一块隐形地面。
 | 2026-12-10 | CORE-A04 P3563 实机 | kernel `0xB53F80` 签名匹配、Frida 可 attach | `feat/gf3044-p3-telemetry` | 完成 |
 | 2026-12-10 | PHYS-B07 集气 | 规格/证据已定，WASM 实现中 | `feat/gf3044-drift-wasm-gauge` | 进行中 |
 | 2026-12-10 | COL-C02 碰撞 | 地址/语义已定位，WASM 实现中 | `feat/gf3044-wasm-collision-mechanics` | 进行中 |
-| 2026-12-10 | CAM-D02 相机 | vftable 待 P3-A dump | `feat/gf3044-wasm-camera` | 进行中 |
-| 2026-12-10 | CAM-D02 采集请求 | 已向主 Agent 发 P3563 vftable/update/同帧字段/四场景请求；分支仍无相机 trace | `feat/gf3044-wasm-camera` | 待回执 |
-| 2026-12-10 | CAM-D03/D04 相机 WASM 骨架 | demo vftable `0x00572650`/update `0x00444C30` 公式转写；四组公式 trace 最大 pos `2.08e-5`、角 `7.04e-5°`；GF3044/P3563 实机 trace 未到 | `feat/gf3044-wasm-camera` | 部分验证，未勾选 |
+| 2026-12-10 | CAM-D02 相机 | vftable 待 P3-A dump | `feat/gf3044-wasm-camera` | 已被下条静态复核取代 |
+| 2026-12-10 | CAM-D02 采集请求 | 已向主 Agent 发 P3563 vftable/update/同帧字段/四场景请求；分支仍无相机 trace | `feat/gf3044-wasm-camera` | 已被静态核行取代（运行时仍待） |
+| 2026-12-10 | CAM-D03/D04 相机 WASM 骨架 | demo vftable `0x00572650`/update `0x00444C30` 公式转写；四组公式 trace 最大 pos `2.08e-5`、角 `7.04e-5°`；GF3044/P3563 实机 trace 未到 | `feat/gf3044-wasm-camera` | 已被静态核行取代 |
+| 2026-12-10 | CAM-D02/D03/D04 相机静态核 | GF3044 vftable `0x1030C18`、update `0xA6CC20`；ABI v3；Unicorn 750 帧 pos/target/FOV/roll `0`、rotation `5.96e-8`、pitch `1.39e-6°`、yaw `4.99e-6°`；默认 off golden 逐位；菜单+F5 实测 `ts`/`wasm` 路径；844×390 横屏构图；测试 Vite 隔离端口 `53284`/`53743` 且断言 `httpServer.address()`，未占主 Vite `5173`/预览 `4178`；实机相机 trace 与撞墙未到 | `feat/gf3044-wasm-camera`（本次提交） | CAM-D02..D04 完成；D05 部分；D06 未开始 |
 
 ## 8. 风险与对策
 
 - **VM 保护区**：`0xA35D60`、`0xA2FCC0` 等会跳进 `0x1400000+` 虚拟化区；纯静态不可读。
   对策：保留残留正文 + 逐帧 trace + Frida 动态取证；不能确认的公式不写死。
-- **壳化 `.rdata`**：vftable/类指针静态不可读。对策：运行时注册断点 + dump。
+- **壳化 `.rdata`**：部分类指针区仍不可读；ChaseCameraman 的 vftable
+  `0x1030C18` 已可静态读取，旧“全部不可读”结论不能套到所有类。运行时实例
+  仍需注册断点 + dump。
 - **D3D/场景耦合**：pick 与渲染对象链耦合。对策：把场景三角形作为纯数据输入，
   pick 在 WASM 内执行；D3D 只做展示。
 - **浮点差异**：x87 双精度/CRT `exp` 与 f32 差异。对策：oracle 逐位对照，必要时用
@@ -271,7 +277,7 @@ trace 对照，禁止只靠猜几何或手工加一块隐形地面。
 
 ## 9. 下一步（按顺序）
 
-1. P3-A 交付角 11、surface 1/2、相机 vftable、跳板、撞墙 trace。
+1. P3-A 交付角 11、surface 1/2、相机实例/同帧 trace、跳板、撞墙 trace。
 2. 集气/相机/碰撞三个 WASM 分支先出可运行增量，默认关闭。
 3. 完成 `CORE-A05` 统一 ABI，把 P1/P2/集气收敛到 core 状态块。
 4. 用拱桥/钟楼/城镇手指三张图做「特殊赛道专项」，先修导出与 pick，再补响应。

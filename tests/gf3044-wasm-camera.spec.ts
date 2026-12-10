@@ -1,13 +1,15 @@
 /*
  * GF3044 ChaseCameraman WASM checks.
  *
- * The native GF3044/P3563 vftable and per-frame trace are still P3-A
- * deliverables. These tests cover the parts that are executable today:
- *  1. the module builds dependency-free and exposes the ABI;
- *  2. the default TS camera is bit-identical to the pre-change golden;
- *  3. four recovered scenarios match the independent reference trace;
- *  4. missing/throwing WASM falls back bit-identically;
- *  5. the WASM path stays finite and projects on a 390x844 viewport.
+ * The camera update is the statically located GF3044 function 0xA6CC20.
+ * The native oracle is Unicorn execution of that function from the dump
+ * (oracle.py); the four traces are committed in native-trace.json.
+ *
+ * 1. dependency-free ABI v3 module;
+ * 2. default TS path is bit-identical to the pre-WASM golden;
+ * 3. four native traces match position/target/FOV/roll/pitch/yaw;
+ * 4. missing/throwing WASM falls back bit-identically;
+ * 5. landscape 844x390 keeps the horizon and kart framed without NaN.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -15,9 +17,10 @@ import path, { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Matrix4, PerspectiveCamera, Vector3 } from "three";
 import { expect, test } from "playwright/test";
-import { chromium, type Browser } from "playwright";
-import { createServer, type ViteDevServer } from "vite";
+import { chromium, type Browser, type Page } from "playwright";
+import type { ViteDevServer } from "vite";
 import {
+  CAMERA_ABI_VERSION,
   CAMERA_STATE_SIZE,
 } from "../experiments/gf3044-camera/layout.mjs";
 import { ChaseCamera } from "../src/game/chase-camera";
@@ -26,6 +29,7 @@ import {
   type Gf3044WasmCameraModule,
 } from "../src/game/gf3044-wasm-camera";
 import { KartVehicle, type VehicleState } from "../src/game/vehicle";
+import { startIsolatedVite } from "./support/isolated-vite";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
 const wasmPath = join(
@@ -46,6 +50,7 @@ const goldenPath = join(
   "fixtures",
   "gf3044-camera-off-golden.json",
 );
+const LANDSCAPE = { width: 844, height: 390 };
 
 function chromeExecutable() {
   return [
@@ -124,15 +129,20 @@ function expectFinitePose(pose: ReturnType<ChaseCamera["step"]>) {
       pose.orientation.rightY,
       pose.orientation.rightZ,
     );
-    expect(forward.length()).toBeCloseTo(1, 5);
-    expect(up.length()).toBeCloseTo(1, 5);
-    expect(right.length()).toBeCloseTo(1, 5);
-    expect(forward.dot(up)).toBeCloseTo(0, 5);
-    expect(forward.dot(right)).toBeCloseTo(0, 5);
-    expect(up.dot(right)).toBeCloseTo(0, 5);
+    // The native 0xEB9340 normalization is a fitted reciprocal-sqrt, so the
+    // basis is intentionally not exact to 1e-6.
+    const basisTolerance = 2e-3;
+    expect(Math.abs(forward.length() - 1)).toBeLessThan(basisTolerance);
+    expect(Math.abs(up.length() - 1)).toBeLessThan(basisTolerance);
+    expect(Math.abs(right.length() - 1)).toBeLessThan(basisTolerance);
+    expect(Math.abs(forward.dot(up))).toBeLessThan(basisTolerance);
+    expect(Math.abs(forward.dot(right))).toBeLessThan(basisTolerance);
+    expect(Math.abs(up.dot(right))).toBeLessThan(basisTolerance);
+    // The approximate normalization also perturbs the composed handedness by
+    // up to ~1.1e-3 on filtered frames; a reflection would be near -1.
     expect(
       new Vector3().crossVectors(right, up).dot(forward.clone().negate()),
-    ).toBeCloseTo(1, 5);
+    ).toBeGreaterThan(1 - 3e-3);
   }
 }
 
@@ -153,7 +163,9 @@ function installCameraBasis(
     -orientation.forwardZ,
   );
   camera.position.set(pose.positionX, pose.positionY, pose.positionZ);
-  camera.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(right, up, back));
+  camera.quaternion.setFromRotationMatrix(
+    new Matrix4().makeBasis(right, up, back),
+  );
   camera.fov = pose.fov;
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
@@ -167,7 +179,7 @@ test.afterEach(() => {
   setSharedGf3044Camera(null);
 });
 
-test("the camera WASM builds dependency-free and matches the ABI", () => {
+test("the camera WASM builds dependency-free and matches ABI v3", () => {
   build();
   expect(existsSync(wasmPath)).toBe(true);
   const module = new WebAssembly.Module(readFileSync(wasmPath));
@@ -183,7 +195,11 @@ test("the camera WASM builds dependency-free and matches the ABI", () => {
   expect((instance.exports.gf3044CameraStateSize as () => number)()).toBe(
     CAMERA_STATE_SIZE,
   );
-  expect((instance.exports.gf3044CameraAbiVersion as () => number)()).toBe(2);
+  expect((instance.exports.gf3044CameraAbiVersion as () => number)()).toBe(
+    CAMERA_ABI_VERSION,
+  );
+  expect(CAMERA_STATE_SIZE).toBe(0x160);
+  expect(CAMERA_ABI_VERSION).toBe(3);
 });
 
 test("the default camera path is bit-identical to the pre-WASM golden", () => {
@@ -202,7 +218,7 @@ test("the default camera path is bit-identical to the pre-WASM golden", () => {
   }
 });
 
-test("four recovered camera traces stay within the reference tolerance", () => {
+test("four native GF3044 traces stay inside the measured tolerance", () => {
   build();
   execFileSync(
     "node",
@@ -228,12 +244,13 @@ test("four recovered camera traces stay within the reference tolerance", () => {
     expect(scenario.frames).toBeGreaterThan(100);
     expect(scenario.statusFailures).toBe(0);
     expect(scenario.nonFinite).toBe(0);
-    expect(scenario.maxErrors.position).toBeLessThan(1e-4);
-    expect(scenario.maxErrors.target).toBeLessThan(1e-4);
+    expect(scenario.maxErrors.position).toBeLessThan(1e-6);
+    expect(scenario.maxErrors.target).toBeLessThan(1e-6);
     expect(scenario.maxErrors.fov).toBeLessThan(1e-6);
-    expect(scenario.maxErrors.roll).toBeLessThan(1e-3);
-    expect(scenario.maxErrors.pitch).toBeLessThan(1e-3);
-    expect(scenario.maxErrors.yaw).toBeLessThan(1e-3);
+    expect(scenario.maxErrors.roll).toBeLessThan(1e-5);
+    expect(scenario.maxErrors.pitch).toBeLessThan(1e-4);
+    expect(scenario.maxErrors.yaw).toBeLessThan(1e-4);
+    expect(scenario.maxErrors.rotation).toBeLessThan(1e-6);
   }
 });
 
@@ -245,6 +262,7 @@ test("missing or throwing WASM falls back bit-identically to the TS camera", asy
   const missing = new ChaseCamera();
   missing.setWasmCamera(true);
   expect(missing.wasmCameraActive).toBe(false);
+  expect(missing.wasmCameraPath).toBe("ts-fallback");
   const missingPose = {
     ...missing.step(
       0,
@@ -263,7 +281,7 @@ test("missing or throwing WASM falls back bit-identically to the TS camera", asy
     run: () => {
       throw new Error("synthetic camera failure");
     },
-    abiVersion: () => 2,
+    abiVersion: () => CAMERA_ABI_VERSION,
     stateSize: () => CAMERA_STATE_SIZE,
   };
   setSharedGf3044Camera(throwing);
@@ -281,10 +299,11 @@ test("missing or throwing WASM falls back bit-identically to the TS camera", asy
   for (const key of Object.keys(golden[0])) {
     expect(fallbackPose[key], key).toBe(golden[0][key]);
   }
-  expect(fallback.wasmCameraActive).toBe(true);
+  expect(fallback.wasmCameraActive).toBe(false);
+  expect(fallback.wasmCameraPath).toBe("ts-fallback");
 });
 
-test("the WASM camera follows kart yaw/speed without NaN and widens FOV on boost", async () => {
+test("the WASM camera follows yaw/speed without NaN and widens FOV on boost", async () => {
   const module = await instantiateCamera();
   setSharedGf3044Camera(module);
   const flat = { grade: 0, forwardX: 0, forwardZ: 1 };
@@ -296,12 +315,18 @@ test("the WASM camera follows kart yaw/speed without NaN and widens FOV on boost
 
   const first = camera.step(0, still.state, flat, null, true);
   expect(camera.wasmCameraActive).toBe(true);
+  expect(camera.wasmCameraPath).toBe("wasm");
+  expect(camera.wasmCameraVersion).toBe("gf3044-static-a6cc20");
   expect(first.orientation).toBeDefined();
   expectFinitePose(first);
   expect(first.fov).toBe(75);
-  expect(first.positionY).toBeCloseTo(3, 4);
-  expect(Math.hypot(first.positionX - still.state.x, first.positionZ - still.state.z))
-    .toBeCloseTo(5.5, 3);
+  expect(first.positionY - still.state.y).toBeCloseTo(3, 3);
+  expect(
+    Math.hypot(
+      first.positionX - still.state.x,
+      first.positionZ - still.state.z,
+    ),
+  ).toBeCloseTo(5.5, 3);
 
   let pose = first;
   for (let frame = 0; frame < 240; frame++) {
@@ -337,7 +362,7 @@ test("the WASM camera follows kart yaw/speed without NaN and widens FOV on boost
   expect(pose.fov).toBeLessThanOrEqual(110);
 });
 
-test("the WASM camera basis projects the kart on a 390x844 viewport", async () => {
+test("the WASM camera frames the horizon and kart on an 844x390 landscape", async () => {
   const module = await instantiateCamera();
   setSharedGf3044Camera(module);
   const flat = { grade: 0, forwardX: 0, forwardZ: 1 };
@@ -345,49 +370,83 @@ test("the WASM camera basis projects the kart on a 390x844 viewport", async () =
   const camera = new ChaseCamera();
   camera.setWasmCamera(true);
   camera.reset(kart.state.yaw, kart.state.y, 0);
-  const pose = camera.step(0, kart.state, flat, null, true);
-  expectFinitePose(pose);
+  let pose = camera.step(0, kart.state, flat, null, true);
+  for (let frame = 0; frame < 180; frame++) {
+    const t = frame / 60;
+    const state = kart.step(1 / 60, {
+      throttle: 1,
+      steer: t < 0.8 ? 1 : t < 1.4 ? -1 : 0,
+      drift: t < 0.8,
+    });
+    pose = camera.step(1 / 60, state, flat, null);
+    expectFinitePose(pose);
+  }
 
-  const lens = new PerspectiveCamera(pose.fov, 390 / 844, 0.1, 2000);
+  const lens = new PerspectiveCamera(
+    pose.fov,
+    LANDSCAPE.width / LANDSCAPE.height,
+    0.1,
+    2000,
+  );
   installCameraBasis(lens, pose);
   const kartPoint = new Vector3(kart.state.x, kart.state.y + 0.4, kart.state.z);
   const projected = kartPoint.clone().project(lens);
   expect(Number.isFinite(projected.x)).toBe(true);
   expect(Number.isFinite(projected.y)).toBe(true);
-  expect(Number.isFinite(projected.z)).toBe(true);
-  expect(Math.abs(projected.x)).toBeLessThan(1);
-  expect(Math.abs(projected.y)).toBeLessThan(1);
+  expect(Math.abs(projected.x)).toBeLessThan(0.95);
+  expect(Math.abs(projected.y)).toBeLessThan(0.95);
   expect(lens.position.y).toBeGreaterThan(kart.state.y);
-  // With a right-handed Three camera behind a kart facing +Z, the kart's
-  // right-hand side (+X) is on screen-left. This distinguishes a proper basis
-  // from the raw D3D view matrix mapped one-to-one.
-  expect(pose.orientation!.rightX).toBeLessThan(-0.9);
-  const kartRight = new Vector3(kart.state.x + 2, kart.state.y + 0.4, kart.state.z)
-    .project(lens);
-  expect(kartRight.x).toBeLessThan(0);
 
-  // A vertical 75-degree lens must keep a point 6 m ahead above the bottom
-  // edge; this catches an accidental horizontal-FOV interpretation.
-  const ahead = new Vector3(
-    kart.state.x + Math.sin(kart.state.yaw) * 6,
-    kart.state.y + 0.2,
-    kart.state.z + Math.cos(kart.state.yaw) * 6,
+  const forward = new Vector3(
+    pose.orientation!.forwardX,
+    pose.orientation!.forwardY,
+    pose.orientation!.forwardZ,
+  );
+  const right = new Vector3(
+    pose.orientation!.rightX,
+    pose.orientation!.rightY,
+    pose.orientation!.rightZ,
+  );
+  const up = new Vector3(
+    pose.orientation!.upX,
+    pose.orientation!.upY,
+    pose.orientation!.upZ,
+  );
+  const ahead = lens.position.clone().addScaledVector(forward, 20);
+  const rightPoint = ahead.clone().addScaledVector(right, 4).project(lens);
+  const upPoint = ahead.clone().addScaledVector(up, 4).project(lens);
+  expect(rightPoint.x).toBeGreaterThan(0.05);
+  expect(upPoint.y).toBeGreaterThan(0.1);
+
+  const horizon = new Vector3(
+    lens.position.x + forward.x * 1000,
+    lens.position.y,
+    lens.position.z + forward.z * 1000,
   ).project(lens);
-  expect(ahead.y).toBeGreaterThan(-1);
-  expect(ahead.y).toBeLessThan(1);
+  expect(Math.abs(horizon.y)).toBeLessThan(0.9);
+  expect(Math.abs(horizon.x)).toBeLessThan(1);
 });
 
-test("?gf3044WasmCamera=1 installs in the browser and stays off by default", async () => {
+test("?gf3044WasmCamera=1 installs in a landscape browser and stays off by default", async () => {
   test.setTimeout(180_000);
+  const enterRaceByF5 = async (page: Page) => {
+    await page.locator('[data-menu-action="karts"]').first().click();
+    await page.locator("[data-kart-search]").fill("cotton6");
+    await page.locator('[data-kart-id="cotton6"]').click();
+    await page.locator('[data-menu-action="apply"]').click();
+    await page.locator('[data-menu-action="tracks"]:visible').first().click();
+    await page.locator("[data-search]").fill("village");
+    await page.locator('[data-track-id="village"]').click();
+    await page.locator('[data-menu-action="apply"]').click();
+    await page.keyboard.press("F5");
+    await page.waitForFunction(
+      () => (window as any).kartGame.snapshot().phase === "countdown",
+    );
+  };
   let vite: ViteDevServer | null = null;
   let browser: Browser | null = null;
   try {
-    vite = await createServer({
-      logLevel: "silent",
-      optimizeDeps: { noDiscovery: true, include: [] },
-      server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
-    });
-    await vite.listen();
+    vite = (await startIsolatedVite()).vite;
     browser = await chromium.launch({
       executablePath: chromeExecutable(),
       args: ["--ignore-gpu-blocklist"],
@@ -395,49 +454,56 @@ test("?gf3044WasmCamera=1 installs in the browser and stays off by default", asy
     const url = vite.resolvedUrls!.local[0];
 
     const offPage = await browser.newPage({
-      viewport: { width: 390, height: 844 },
+      viewport: LANDSCAPE,
       hasTouch: true,
       reducedMotion: "reduce",
     });
+    offPage.setDefaultTimeout(120_000);
     await offPage.goto(url);
     await offPage.waitForFunction(() => !!(window as any).kartGame);
-    expect(
-      await offPage.evaluate(
-        () => !!(window as any).__kartDebug.game.chaseCamera.wasmCameraEnabled,
-      ),
-    ).toBe(false);
+    await enterRaceByF5(offPage);
+    await offPage.waitForFunction(
+      () => (window as any).kartGame.snapshot().phase === "racing",
+    );
+    const off = await offPage.evaluate(() =>
+      (window as any).kartGame.snapshot(),
+    );
+    expect(off.wasmCameraPath).toBe("ts");
+    expect(off.wasmCameraActive).toBe(false);
+    expect(off.wasmCameraVersion).toBe("gf3044-static-a6cc20");
     await offPage.close();
 
     const onPage = await browser.newPage({
-      viewport: { width: 390, height: 844 },
+      viewport: LANDSCAPE,
       hasTouch: true,
       reducedMotion: "no-preference",
     });
     onPage.setDefaultTimeout(120_000);
     await onPage.goto(`${url}?gf3044WasmCamera=1`);
     await onPage.waitForFunction(() => !!(window as any).kartGame);
-    await onPage.evaluate(() =>
-      (window as any).kartGame.startTrack("village", "cotton6", "cn-s7"));
-    await onPage.waitForFunction(
-      () => (window as any).kartGame.snapshot().phase === "countdown",
-    );
+    await enterRaceByF5(onPage);
     await onPage.waitForFunction(
       () => (window as any).kartGame.snapshot().phase === "racing",
     );
     await onPage.waitForFunction(
-      () => !!(window as any).__kartDebug.game.chaseCamera.wasmCameraActive,
+      () => (window as any).kartGame.snapshot().wasmCameraActive,
     );
     await onPage.waitForTimeout(300);
     const view = await onPage.evaluate(() => {
       const camera = (window as any).__kartDebug.camera;
+      const snapshot = (window as any).kartGame.snapshot();
       return {
         fov: camera.fov,
         position: camera.position.toArray(),
         quaternion: camera.quaternion.toArray(),
-        active: (window as any).__kartDebug.game.chaseCamera.wasmCameraActive,
+        path: snapshot.wasmCameraPath,
+        active: snapshot.wasmCameraActive,
+        version: snapshot.wasmCameraVersion,
       };
     });
     expect(view.active).toBe(true);
+    expect(view.path).toBe("wasm");
+    expect(view.version).toBe("gf3044-static-a6cc20");
     expect(view.fov).toBeCloseTo(75, 3);
     for (const value of [...view.position, ...view.quaternion]) {
       expect(Number.isFinite(value)).toBe(true);

@@ -146,6 +146,12 @@ for (const f of funcs) {
     );
     instr = instr.replace(/offset=(-?\d+):p2align=\d+/g, "offset=$1");
     instr = instr.replace(/\b__stack_pointer\b/g, "$__stack_pointer");
+    // LLVM can print table branches as `br_table {1, 2, 0}`; wabt expects
+    // the bare space-separated list.
+    instr = instr.replace(
+      /^br_table\s+\{([^}]*)\}$/,
+      (_, list) => `br_table ${list.replaceAll(",", " ").trim()}`,
+    );
     out.push(`    ${instr}`);
   }
   out.push("  )");

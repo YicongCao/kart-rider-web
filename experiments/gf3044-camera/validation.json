@@ -1,13 +1,30 @@
 {
-  "wasmSha256": "861b3629ecc80417634d62c2ff30754e7a099270b626e26ed9abf205bbbefdd3",
-  "wasmBytes": 4300,
-  "reference": "Double-precision transcription of the recovered 2004 demo ChaseCameraman mode-0 update (0x00444c30); GF3044/P3563 native trace pending P3-A.",
+  "nativeTrace": {
+    "file": "experiments/gf3044-camera/native-trace.json",
+    "provenance": {
+      "dump": "/private/tmp/gf3044_dump.bin",
+      "dumpSha256": "7aa1c9d9ba6ae63c77944b0eb7be68635825d3fe61b7e0aebfecd6c6fb6e895f",
+      "codeBase": "0x400000",
+      "updateAddress": "0xa6cc20",
+      "updateRange": "0xa6cc20..0xa6d690",
+      "hooks": [
+        "0xa66eb0 skipped (host dt)",
+        "0xa6a1f0 synthetic target",
+        "0x67dfe0/0x67e070/0xa29f90 host predicates",
+        "0x4dded0 skipped",
+        "0xfaf770 sqrt / 0xfafa40 cos / 0xfaf870 sin host libm"
+      ]
+    }
+  },
+  "reference": "Unicorn execution of GF3044 ChaseCameraman update 0xA6CC20; no TS fit.",
+  "wasmSha256": "a5f2ffe6c78004261c7da15f5dc43a843daf9f5265cebf10da2467c11ac207fb",
+  "wasmBytes": 3454,
   "units": {
-    "position": "engine world units (original Z-up frame)",
-    "target": "engine world units; target = position + forward * 10",
+    "position": "engine world units (native basis: X right, Y back, Z up)",
+    "target": "position + native view-forward * 10, engine units",
     "fov": "degrees",
     "rollPitchYaw": "degrees",
-    "basis": "unit vector component"
+    "rotation": "row-major component; max absolute difference"
   },
   "scenarios": [
     {
@@ -16,15 +33,28 @@
       "statusFailures": 0,
       "nonFinite": 0,
       "maxErrors": {
-        "position": 0.0000020541929899309253,
-        "target": 0.0000025419363476331114,
+        "position": 0,
+        "target": 0,
         "fov": 0,
         "roll": 0,
-        "pitch": 0.0000070920162897891714,
-        "yaw": 0,
-        "forward": 1.215497176243474e-7,
-        "up": 1.215497176243474e-7,
-        "right": 0
+        "pitch": 9.74623901583982e-7,
+        "yaw": 8.057744764755626e-7,
+        "rotation": 5.960464477539063e-8,
+        "right": 0,
+        "up": 5.960464477539063e-8,
+        "forward": 5.960464477539063e-8
+      },
+      "firstErrorFrames": {
+        "position": -1,
+        "target": -1,
+        "fov": -1,
+        "roll": -1,
+        "pitch": 233,
+        "yaw": 68,
+        "rotation": 18,
+        "right": -1,
+        "up": 18,
+        "forward": 18
       }
     },
     {
@@ -33,15 +63,28 @@
       "statusFailures": 0,
       "nonFinite": 0,
       "maxErrors": {
-        "position": 0.00002081710508683443,
-        "target": 0.00002453340284347405,
+        "position": 0,
+        "target": 0,
         "fov": 0,
-        "roll": 0.000058864983031980955,
-        "pitch": 0.000025361417357316896,
-        "yaw": 0.00007040962198345824,
-        "forward": 0.0000010995484297504632,
-        "up": 0.0000010628011652413782,
-        "right": 3.613885198872069e-7
+        "roll": 0,
+        "pitch": 0.0000012235183248776593,
+        "yaw": 0.0000028188024714381754,
+        "rotation": 5.960464477539063e-8,
+        "right": 0,
+        "up": 5.960464477539063e-8,
+        "forward": 5.960464477539063e-8
+      },
+      "firstErrorFrames": {
+        "position": -1,
+        "target": -1,
+        "fov": -1,
+        "roll": -1,
+        "pitch": 68,
+        "yaw": 104,
+        "rotation": 37,
+        "right": -1,
+        "up": 37,
+        "forward": 37
       }
     },
     {
@@ -50,15 +93,28 @@
       "statusFailures": 0,
       "nonFinite": 0,
       "maxErrors": {
-        "position": 0.0000036292224461220712,
-        "target": 0.00000175124439794061,
+        "position": 0,
+        "target": 0,
         "fov": 0,
-        "roll": 0.00006325280861574356,
-        "pitch": 0.00003086114741179813,
-        "yaw": 0.000008575225947993204,
-        "forward": 4.240936033461651e-7,
-        "up": 1.5819473248024352e-7,
-        "right": 4.4492540962615124e-7
+        "roll": 0,
+        "pitch": 9.916982151025877e-7,
+        "yaw": 0.0000025716856271174038,
+        "rotation": 5.960464477539063e-8,
+        "right": 0,
+        "up": 5.960464477539063e-8,
+        "forward": 5.960464477539063e-8
+      },
+      "firstErrorFrames": {
+        "position": -1,
+        "target": -1,
+        "fov": -1,
+        "roll": -1,
+        "pitch": 96,
+        "yaw": 42,
+        "rotation": 42,
+        "right": -1,
+        "up": 42,
+        "forward": 42
       }
     },
     {
@@ -67,27 +123,114 @@
       "statusFailures": 0,
       "nonFinite": 0,
       "maxErrors": {
-        "position": 0.000009833912727685856,
-        "target": 0.000010280381800953364,
+        "position": 0,
+        "target": 0,
         "fov": 0,
         "roll": 0,
-        "pitch": 0.000005009980434067529,
-        "yaw": 0,
-        "forward": 8.987705724106121e-8,
-        "up": 8.987705724106121e-8,
-        "right": 0
+        "pitch": 0.0000013866694246189581,
+        "yaw": 0.000004990629264511881,
+        "rotation": 5.960464477539063e-8,
+        "right": 0,
+        "up": 5.960464477539063e-8,
+        "forward": 5.960464477539063e-8
+      },
+      "firstErrorFrames": {
+        "position": -1,
+        "target": -1,
+        "fov": -1,
+        "roll": -1,
+        "pitch": 88,
+        "yaw": 136,
+        "rotation": 5,
+        "right": -1,
+        "up": 5,
+        "forward": 5
       }
     }
   ],
   "overall": {
-    "position": 0.00002081710508683443,
-    "target": 0.00002453340284347405,
+    "position": 0,
+    "target": 0,
     "fov": 0,
-    "roll": 0.00006325280861574356,
-    "pitch": 0.00003086114741179813,
-    "yaw": 0.00007040962198345824,
-    "forward": 0.0000010995484297504632,
-    "up": 0.0000010628011652413782,
-    "right": 4.4492540962615124e-7
+    "roll": 0,
+    "pitch": 0.0000013866694246189581,
+    "yaw": 0.000004990629264511881,
+    "rotation": 5.960464477539063e-8,
+    "right": 0,
+    "up": 5.960464477539063e-8,
+    "forward": 5.960464477539063e-8
+  },
+  "firstErrorFrames": {
+    "position": [],
+    "target": [],
+    "fov": [],
+    "roll": [],
+    "pitch": [
+      {
+        "scenario": "downhill",
+        "frame": 88
+      }
+    ],
+    "yaw": [
+      {
+        "scenario": "downhill",
+        "frame": 136
+      }
+    ],
+    "rotation": [
+      {
+        "scenario": "straight",
+        "frame": 18
+      },
+      {
+        "scenario": "drift-entry",
+        "frame": 37
+      },
+      {
+        "scenario": "drift-release",
+        "frame": 42
+      },
+      {
+        "scenario": "downhill",
+        "frame": 5
+      }
+    ],
+    "right": [],
+    "up": [
+      {
+        "scenario": "straight",
+        "frame": 18
+      },
+      {
+        "scenario": "drift-entry",
+        "frame": 37
+      },
+      {
+        "scenario": "drift-release",
+        "frame": 42
+      },
+      {
+        "scenario": "downhill",
+        "frame": 5
+      }
+    ],
+    "forward": [
+      {
+        "scenario": "straight",
+        "frame": 18
+      },
+      {
+        "scenario": "drift-entry",
+        "frame": 37
+      },
+      {
+        "scenario": "drift-release",
+        "frame": 42
+      },
+      {
+        "scenario": "downhill",
+        "frame": 5
+      }
+    ]
   }
 }

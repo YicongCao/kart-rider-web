@@ -1,19 +1,19 @@
 /**
- * GF3044 ChaseCameraman mode-0 WASM adapter.
+ * GF3044 ChaseCameraman WASM adapter.
  *
  * The module is supplied by the browser loader or by a Node test through the
  * shared registry. This file has no Vite `?url` import, so the camera class
  * and tests can run without a bundler.
  *
- * All vectors in this adapter's input/output are in the original engine frame
- * (X right, Y back, Z up). ChaseCamera maps Three's Y-up frame at the boundary.
+ * Native frame convention at the camera boundary: X right, Y back, Z up.
+ * The target matrix columns are [right, back, up], matching 0xA6CC20's
+ * lead-point and offset math. The Three mapping lives in chase-camera.ts.
  */
 import {
   CAMERA_ABI_VERSION,
   CAMERA_OK,
   CAMERA_STATE_BASE,
   CAMERA_STATE_SIZE,
-  OFFSETS,
   readCameraState,
   writeCameraInputs,
   writeCameraResetPrefix,
@@ -33,27 +33,33 @@ export interface Gf3044WasmCameraModule {
 }
 
 export interface Gf3044CameraStepInput {
-  /** Original-frame kart centre. */
-  kartPosition: Gf3044CameraVec3;
-  /** Original-frame kart basis; forward is the travelling direction. */
-  kartRight: Gf3044CameraVec3;
-  kartForward: Gf3044CameraVec3;
-  kartUp: Gf3044CameraVec3;
-  /** World-space velocity magnitude in m/s. */
-  kartSpeed: number;
-  /** Booster-like runtime flag read through kart vftable slot 26. */
-  wideView: boolean;
+  /** Original-frame target/kart centre. */
+  targetPosition: Gf3044CameraVec3;
+  /** Row-major target basis columns [right, back, up]. */
+  targetBasis: number[];
+  /** Original-frame velocity; its length is the native filtered speed. */
+  targetVelocity: Gf3044CameraVec3;
+  /**
+   * Native target+0x218.z height/distance scale. The host currently supplies
+   * the neutral P3563-proxy value 1.0; GF3044 same-frame data is still missing.
+   */
+  targetScale: number;
+  /** Native this+0x10 effect-channel dt; zero in the normal chase path. */
+  dtScalar?: number;
+  /** Native wide-FOV predicates 0x67DFE0, 0x67E070, 0xA29F90. */
+  wideFovA?: boolean;
+  wideFovB?: boolean;
+  wideFovC?: boolean;
   /** Absolute simulation time in milliseconds. */
   timeNowMs: number;
-  /** Paste the kart sample and clear the filters (native reset branch). */
+  /** Clear the native first-frame flag (this+0x90) before this step. */
   reset?: boolean;
 }
 
 export interface Gf3044CameraStepResult {
   position: Gf3044CameraVec3;
-  right: Gf3044CameraVec3;
-  up: Gf3044CameraVec3;
-  forward: Gf3044CameraVec3;
+  /** Row-major camera rotation matrix columns [right, back, up]. */
+  rotation: number[];
   fovDeg: number;
   elapsedMs: number;
 }
@@ -94,18 +100,20 @@ export class Gf3044CameraKernel {
     }
   }
 
-  /** Clear the native-side filter/orientation state on the next step. */
+  /** Mirror the native reset slot: only this+0x90 = 0. */
   reset(): void {
     this.primed = false;
   }
 
   step(input: Gf3044CameraStepInput): Gf3044CameraStepResult | null {
     if (
-      !finiteVec(input.kartPosition) ||
-      !finiteVec(input.kartRight) ||
-      !finiteVec(input.kartForward) ||
-      !finiteVec(input.kartUp) ||
-      !finite(input.kartSpeed)
+      !finiteVec(input.targetPosition) ||
+      !finiteVec(input.targetVelocity) ||
+      !finite(input.targetScale) ||
+      !finite(input.dtScalar ?? 0) ||
+      !finite(input.timeNowMs) ||
+      input.targetBasis.length !== 9 ||
+      input.targetBasis.some((value) => !finite(value))
     ) {
       return null;
     }
@@ -114,64 +122,38 @@ export class Gf3044CameraKernel {
       writeCameraResetPrefix(view, CAMERA_STATE_BASE);
       this.primed = true;
     }
-    writeCameraInputs(view, input, CAMERA_STATE_BASE);
+    writeCameraInputs(
+      view,
+      {
+        timeNowMs: input.timeNowMs,
+        dtScalar: input.dtScalar ?? 0,
+        targetPosition: input.targetPosition,
+        targetBasis: input.targetBasis,
+        targetVelocity: input.targetVelocity,
+        targetScale: input.targetScale,
+        wideFovA: input.wideFovA ?? false,
+        wideFovB: input.wideFovB ?? false,
+        wideFovC: input.wideFovC ?? false,
+        reset: false,
+      },
+      CAMERA_STATE_BASE,
+    );
     const status = this.module.run(CAMERA_STATE_BASE);
     const out = readCameraState(view, CAMERA_STATE_BASE);
     if (status !== CAMERA_OK || out.status !== CAMERA_OK) return null;
-
-    const result: Gf3044CameraStepResult = {
-      position: {
-        x: out[OFFSET_NAMES.positionX],
-        y: out[OFFSET_NAMES.positionY],
-        z: out[OFFSET_NAMES.positionZ],
-      },
-      right: {
-        x: out[OFFSET_NAMES.rightX],
-        y: out[OFFSET_NAMES.rightY],
-        z: out[OFFSET_NAMES.rightZ],
-      },
-      up: {
-        x: out[OFFSET_NAMES.upX],
-        y: out[OFFSET_NAMES.upY],
-        z: out[OFFSET_NAMES.upZ],
-      },
-      forward: {
-        x: out[OFFSET_NAMES.forwardX],
-        y: out[OFFSET_NAMES.forwardY],
-        z: out[OFFSET_NAMES.forwardZ],
-      },
-      fovDeg: out[OFFSET_NAMES.fov],
-      elapsedMs: out[OFFSET_NAMES.elapsed],
-    };
     if (
-      !finiteVec(result.position) ||
-      !finiteVec(result.right) ||
-      !finiteVec(result.up) ||
-      !finiteVec(result.forward) ||
-      !finite(result.fovDeg)
+      !finiteVec(out.out_position) ||
+      out.out_rotation.length !== 9 ||
+      out.out_rotation.some((value) => !finite(value)) ||
+      !finite(out.out_fov)
     ) {
       return null;
     }
-    return result;
+    return {
+      position: out.out_position,
+      rotation: out.out_rotation,
+      fovDeg: out.out_fov,
+      elapsedMs: out.out_elapsed_ms,
+    };
   }
 }
-
-const OFFSET_NAMES = {
-  positionX: "out_position_x",
-  positionY: "out_position_y",
-  positionZ: "out_position_z",
-  rightX: "out_right_x",
-  rightY: "out_right_y",
-  rightZ: "out_right_z",
-  upX: "out_up_x",
-  upY: "out_up_y",
-  upZ: "out_up_z",
-  forwardX: "out_forward_x",
-  forwardY: "out_forward_y",
-  forwardZ: "out_forward_z",
-  fov: "out_fov_deg",
-  elapsed: "out_elapsed_ms",
-} as const;
-
-/* Keep the offset table imported so a mismatch fails at module load. */
-void OFFSETS;

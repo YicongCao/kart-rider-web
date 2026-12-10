@@ -127,6 +127,8 @@ export class ChaseCamera {
   private wasmCameraModule: Gf3044WasmCameraModule | null = null;
   private wasmCameraKernel: Gf3044CameraKernel | null = null;
   private wasmCameraReset = true;
+  private wasmCameraPathValue: "ts" | "ts-fallback" | "wasm" = "ts";
+  readonly wasmCameraVersion = "gf3044-static-a6cc20";
 
   /**
    * Opt-in GF3044 ChaseCameraman WASM path. Off by default; the TS path
@@ -137,12 +139,19 @@ export class ChaseCamera {
     if (!enabled) {
       this.wasmCameraModule = null;
       this.wasmCameraKernel = null;
+      this.wasmCameraPathValue = "ts";
+    } else {
+      this.wasmCameraPathValue = "ts-fallback";
     }
     this.wasmCameraReset = true;
   }
 
   get wasmCameraActive(): boolean {
-    return this.wasmCameraEnabled && this.wasmCameraKernel !== null;
+    return this.wasmCameraPathValue === "wasm";
+  }
+
+  get wasmCameraPath(): "ts" | "ts-fallback" | "wasm" {
+    return this.wasmCameraPathValue;
   }
 
   reset(yaw: number, rideHeight: number, grade = 0) {
@@ -166,6 +175,7 @@ export class ChaseCamera {
     probeFloor?: FloorHeightProbe | null,
     snap = false,
   ): ChaseCameraPose {
+    this.wasmCameraPathValue = this.wasmCameraEnabled ? "ts-fallback" : "ts";
     if (this.wasmCameraEnabled) {
       const module = getSharedGf3044Camera();
       if (module) {
@@ -181,6 +191,19 @@ export class ChaseCamera {
         }
         if (this.wasmCameraKernel) {
           const basis = buildOriginalKartBasis(state, routeGrade);
+          const back = {
+            x: -basis.forward.x,
+            y: -basis.forward.y,
+            z: -basis.forward.z,
+          };
+          const targetBasis = [
+            basis.right.x, back.x, basis.up.x,
+            basis.right.y, back.y, basis.up.y,
+            basis.right.z, back.z, basis.up.z,
+          ];
+          const worldSpeed = Number.isFinite(state.worldSpeed)
+            ? state.worldSpeed
+            : Math.hypot(state.speed, state.lateralSpeed);
           const reset = snap || this.wasmCameraReset;
           const timeNowMs = Math.max(
             0,
@@ -189,18 +212,25 @@ export class ChaseCamera {
           let wasmPose: Gf3044CameraStepResult | null = null;
           try {
             wasmPose = this.wasmCameraKernel.step({
-              kartPosition: {
+              targetPosition: {
                 x: state.x,
                 y: -state.z,
                 z: state.y,
               },
-              kartRight: basis.right,
-              kartForward: basis.forward,
-              kartUp: basis.up,
-              kartSpeed: Number.isFinite(state.worldSpeed)
-                ? state.worldSpeed
-                : Math.hypot(state.speed, state.lateralSpeed),
-              wideView: state.boosting,
+              targetBasis,
+              targetVelocity: {
+                x: basis.forward.x * worldSpeed,
+                y: basis.forward.y * worldSpeed,
+                z: basis.forward.z * worldSpeed,
+              },
+              // target+0x218 is a 3-component kart/camera scale, not a
+              // vertical speed. P3563 proxy snapshots hold (1,1,1); the GF3044
+              // same-frame value still needs P3-A evidence.
+              targetScale: 1,
+              dtScalar: 0,
+              wideFovA: state.boosting,
+              wideFovB: false,
+              wideFovC: false,
               timeNowMs,
               reset,
             });
@@ -209,6 +239,7 @@ export class ChaseCamera {
           }
           if (wasmPose) {
             this.wasmCameraReset = false;
+            this.wasmCameraPathValue = "wasm";
             return wasmCameraPose(wasmPose, state, routeGrade);
           }
         }
@@ -471,13 +502,32 @@ function wasmCameraPose(
   routeGrade: RouteGradeSample,
 ): ChaseCameraPose {
   const position = mapOriginalVector(pose.position);
-  const up = mapOriginalVector(pose.up);
-  const forward = mapOriginalVector(pose.forward);
-  const originalRight = mapOriginalVector(pose.right);
+  const m = pose.rotation;
+  const originalRight = mapOriginalVector({
+    x: m[0],
+    y: m[3],
+    z: m[6],
+  });
+  const originalBack = mapOriginalVector({
+    x: m[1],
+    y: m[4],
+    z: m[7],
+  });
+  const up = mapOriginalVector({
+    x: m[2],
+    y: m[5],
+    z: m[8],
+  });
+  const forward = {
+    x: -originalBack.x,
+    y: -originalBack.y,
+    z: -originalBack.z,
+  };
   // The original camera basis is a D3D left-handed view frame. Three's camera
   // is right-handed, so flip its X axis; otherwise makeBasis yields a
   // reflection and setFromRotationMatrix cannot represent it without mirroring
-  // the image.
+  // the image. Column 1 is the native camera back (+Z in Three), column 2 is
+  // up.
   const right = {
     x: -originalRight.x,
     y: -originalRight.y,
