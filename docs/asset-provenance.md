@@ -19,6 +19,7 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 | `public/assets/ui/countdown/` | GF3044 `stage_00000.rho5/stage/speedIndiGame/s_03@cn.png` | Four 169×77 RGBA frames from the Chinese start-signal atlas |
 | `public/assets/ui/race/callouts/slices/` | GF3044 `stage/speedIndiGame/2d_1S_통합@cn.png` | Last lap, finish and new record, cut at the UV rectangles in the race and time-trial BMLs. [Source hashes and rectangles](playtests/l3-cotton-sr/implementation.md) |
 | `public/assets/ui/race/` | `gui_tachometer/v1_exceed/` | Original speedometer plates, digits and indicators |
+| `public/assets/ui/gf3044/hud/wrongway.png` | GF3044 `stage_00000.rho5`（归档 359,244,800 B，SHA-256 `ab7b2e3a709fc0cc3d35d6c8ff21d0fa44a58be5ef27bdf77ce97644b3da6b14`）条目 `stage/common/action/restricted area.png`（4,512 B，SHA-256 `115e81ea9e085f9dfcd5bbb9e641a711959dd4d1099a85c92ceff1da766c00eb`） | 原始 128×128 RGBA PNG。同包 `stage/common/action/wrongway.1s`（1,525 B，SHA-256 `8b748f09ff4158e3299cb9e09f6823d9e94d421f95d04003207d8c2f053e0c34`）给出 1 秒透明脉冲，`stage/speedIndiGame/action.bml` 将 `wrongway` 列为 layer 2。 |
 | `public/assets/ui/gf3044/fonts/` | GF3044 `gui_00000.rho5/gui/font/nsimsun_9.bmh` + `.bmx` | 12 px CN bitmap subset rebuilt as regular and bold WOFF2; source and output hashes in the [font manifest](../public/assets/ui/gf3044/fonts/manifest.json) |
 | `public/assets/ui/gf3044/menu/` | GF3044 `gui_00000.rho5`, `stage_00000.rho5`, `zeta_cn_stage.rho` | 62 PNG controls and cards, including practice entry four-state, window frames, theme icons, difficulty lamps and track-picker panels. [Source hashes and rectangles](../public/assets/ui/gf3044/menu/manifest.json) |
 | `public/assets/ui/race/n2o_solo*.png` | P3563 `stage_speedIndiGame.rho/boostGauge.bml` | Original 198×26 solo nitro bar, 146×12 fill, 8×22 marker and full-bar highlight |
@@ -29,11 +30,15 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 | `public/assets/effects/default-wave.glb` | P3563 `effect.rho/boosterWave/effect.1s` and its textures | Original chassis-level air trails visible on either side of the kart during a boost |
 | `public/assets/effects/sr/sr-cotton6-{booster,flare}.glb` | GF3044 `effect.rho/booster/cotton6/` and `boosterFlare/cotton6/` | Personal short jet and camera-facing glow, sampled on the kart's visible transform ports. [Model, texture and source hashes](../public/assets/effects/sr/manifest.json) |
 | `public/assets/effects/exhaust.png`, `boost-blur-mask.png` | P3563 `effect.rho/exhaust/exhaust.png`, `boosterBlur/blurMask.png` | Original exhaust puff sprite and screen-space radial blur mask |
+| `public/assets/effects/skidmark-tire.png` | GF3044 `theme_00000.rho5` entry `theme/common/texture/tire.dds` (payload SHA-256 `aacd5368893f2a04048cf1b17805dafce1ddfca6a59c96abdfc539604140fafe`) | 256×64 DXT1 decoded to RGBA PNG; rendered by `src/game/skid-marks.ts` as persistent drift skid marks, tinted white in the shader |
 | `public/assets/audio/booster.ogg`, `boosterDrift.ogg` | P3563 `sound_fx_kart.rho/engine_common/` | Cotton C1 uses the common bank for boost sounds. The archive supplies identical audio for `boosterStart.ogg` and `booster.ogg`, and a separate cue for drift boosts |
 | `public/assets/audio/cotton6/{motor,booster}.ogg` | GF3044 `sound_00000.rho5/sound/fx/kart/engine_cotton6/` | 原始 Ogg 字节。按车辆 `EngineSound` 选用引擎循环和个人氮气声，小喷与起步仍取通用声库。 |
 | `public/assets/audio/{final-lap,race-finish}.flac` | GF3044 `sound_00000.rho5/sound/fx/etc/{final_lab,race_over}.flac` | 原始 FLAC 字节，分别在进入最后一圈和冲线时各触发一次。`final_lab` 为包内拼写。 |
-| `public/assets/audio/countdown.flac` | GF3044 `sound_fx_etc.rho`（GF3044 CN 客户端 Data，归档 SHA-256 `ff6a3275f516a6967ec0acfc8463b88befbb8b5405dd692691af213b4df34c61`）条目 `count_n.flac` | 3/2/1 倒计时原版 FLAC 字节（SHA-256 `b8c3c470687c6b857fd1499ff910a9ad4447e17d5e1bee148d956721c830b6dc`），每个数秒节拍播放一次。GO/起步复用菜单开始音效 `click.ogg`。 |
-| `public/assets/audio/click.ogg` | GF3044 `sound_fx_interface.rho` 条目 `click.flac`（SHA-256 `9a0f0e260a992db96c65f598d6d666d8191488b249c54b66426c5dbc7122a9a1`）的 Ogg 转码 | 菜单点击音；起步/GO 复用同一菜单开始音效。旧 `start.ogg`（`startButton.flac` 转码）与 `countdown.ogg`（`waitingroom_countdown.ogg` 转码）已移除。 |
+| `public/assets/audio/countdown.flac` | GF3044 `sound_fx_etc.rho`（GF3044 CN 客户端 Data，归档 SHA-256 `ff6a3275f516a6967ec0acfc8463b88befbb8b5405dd692691af213b4df34c61`）条目 `count_n.flac` | 3/2/1 倒计时原版 FLAC 字节（SHA-256 `b8c3c470687c6b857fd1499ff910a9ad4447e17d5e1bee148d956721c830b6dc`），每个数秒节拍播放一次。 |
+| `public/assets/audio/count-go.flac` | GF3044 `sound_fx_etc.rho` 条目 `count_go.flac` | GO/起步瞬间原版 FLAC 字节（SHA-256 `572d2dc8e2f0f44417837dc90c50e75f2b54b2dd2bb32e4f605c8639eece6dc8`），在最后一个数秒节拍之后播放一次。 |
+| `public/assets/audio/wrongway.flac` | GF3044 `sound_fx_etc.rho`（归档 7,023,872 B，SHA-256 `ff6a3275f516a6967ec0acfc8463b88befbb8b5405dd692691af213b4df34c61`）条目 `wrongway.flac` | 原始 FLAC 字节，22.05 kHz mono，0.97 s，22,620 B，SHA-256 `e39e63944e0519ff61753f7b5a854fa078a93080fe6fa3cc8b193016a8b213d8`；进入逆行时播放一次。 |
+| `public/assets/audio/reset.flac` | GF3044 `sound_fx_etc.rho`（7,023,872 B）条目 `reset.flac` | 原始 FLAC 字节，22.05 kHz mono，2.0 s，56,513 B，SHA-256 `33aa19281735a4ca300074640f98d86bfef4b3cd271a64d7bfacb81e42306127`；手动重置和自动复位各播放一次。 |
+| `public/assets/audio/click.ogg` | GF3044 `sound_fx_interface.rho` 条目 `click.flac`（SHA-256 `9a0f0e260a992db96c65f598d6d666d8191488b249c54b66426c5dbc7122a9a1`）的 Ogg 转码 | 菜单点击音（含按下开始比赛时的菜单反馈音）。旧 `start.ogg`（`startButton.flac` 转码）与 `countdown.ogg`（`waitingroom_countdown.ogg` 转码）已移除。 |
 | `public/assets/audio/` | KartRider 1.0 sound archive | Ogg Vorbis |
 
 ## GF3044 赛道
@@ -104,7 +109,8 @@ GF3044 国服实机帧、车参、HUD 资源条目与 Web 接入范围见[国服
 | 画面元素 | 当前来源 |
 | --- | --- |
 | 氮气槽与集气条 | 从国服 RHO5 提取个人槽框、氮气图标、连续集气底板、填充和闪光。槽数及进度取车辆实值。 |
-| 码表、圈数、计时及名次 | 国服位图按 BML 的字序、字距和小图矩形显示。经典 SR 与 V1 使用各自的数字表。44 张 HUD 位图可按归档清单复核。[HUD 位图归档清单](../public/assets/ui/gf3044/hud/manifest.json) |
+| 码表、圈数、计时及名次 | 国服位图按 BML 的字序、字距和小图矩形显示。经典 SR 与 V1 使用各自的数字表。45 张 HUD 位图可按归档清单复核。[HUD 位图归档清单](../public/assets/ui/gf3044/hud/manifest.json) |
+| 后期扁平 HUD（可选） | GF3229 / P3415 / P3563 `stage_speedIndiGame` 的 20 张原图与 7 份控制 BML。练习房「HUD 风格」切到后期时整组加载，任一缺失整组回退早期。[后期 HUD 归档清单](../public/assets/ui/gf3044/hud-late/manifest.json) |
 | 随车仪表 | 国服 `gui_00000.rho5/gui/tachometer/` 的 27 张原始 PNG 用于八种命名仪表，含 `dual` 的四张底盘图。字格、排版和针轴来自 BML，`dual` 开合取自对应的 `.1s` 场景。[仪表归档清单](../public/assets/ui/gf3044/skins/manifest.json) |
 | 小地图 | 从赛道 PNG 和 `ToMinimap` 数据绘制路线与国服车标。计数板随三个位置一起移动。可提供本地授权箭头图。 |
 | 广告牌与缺失材质 | 保留 glTF 自带贴图。缺贴图的 `ad_*` 从本地授权素材目录加载。缺失的广告面和导出器生成的灰色占位面不绘制。 |

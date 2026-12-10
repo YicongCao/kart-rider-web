@@ -1,0 +1,271 @@
+{
+  "source": "GF3229 CN Wide stage_speedIndiGame（与 P3415/P3563 对应条目逐字节同源）",
+  "archive_sha256": "c5c1f46626572114132bb48604a9793fe7bfd06cd507d9c843e262cba5a0a62b",
+  "packages": {
+    "stage_00000.rho5": [
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/big_num.png",
+        "output": "big_num.png",
+        "bytes": 17953,
+        "width": 512,
+        "height": 160,
+        "sha256": "35f8537d541301397fa91400db2f9c539c287751d8edc2deb397451548d6f9cf",
+        "purpose": "名次与圈数大数字（空心描边，8×2 字格 64×80）"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/st.png",
+        "output": "st.png",
+        "bytes": 3578,
+        "width": 160,
+        "height": 28,
+        "sha256": "387e030f8f8413782d0c1f467a8a84d2a0c4cdf9f2d849162f1d40541348b61a",
+        "purpose": "名次后缀 st/nd/rd/th"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/diagonal.png",
+        "output": "diagonal.png",
+        "bytes": 1497,
+        "width": 24,
+        "height": 34,
+        "sha256": "425ddd0525ce7d2c43f9163ce4ed4597c66ef587d827fa3901ac7fd7df2073e9",
+        "purpose": "名次斜杠分隔"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/small_num.png",
+        "output": "small_num.png",
+        "bytes": 7348,
+        "width": 260,
+        "height": 34,
+        "sha256": "193b52f083b235aecbeaa31636631d3503e4b0482f781c5c07100f05ab7b21d5",
+        "purpose": "车手数/总圈数小数字"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/digit_rank_basic.png",
+        "output": "digit_rank_basic.png",
+        "bytes": 4864,
+        "width": 242,
+        "height": 22,
+        "sha256": "936d61af7b829c8a1f66ce68df0ff478c334318749f277d9b3cc030842615bb5",
+        "purpose": "车手行名次数字"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/내순위표시_2.png",
+        "output": "rank_self_bg.png",
+        "bytes": 1004,
+        "width": 220,
+        "height": 30,
+        "sha256": "44a117c97e7e86e057dc5d2ab3573321d8683fa4e96a0fa5e0ff551d852833c2",
+        "purpose": "车手行条底（mySpot 高亮条）"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/내순위표시_1.png",
+        "output": "rank_strip_line.png",
+        "bytes": 1020,
+        "width": 220,
+        "height": 30,
+        "sha256": "de9c53a1430ee3fc74c4edd8f6a26ef0b3a3b8da237f06e31a9c1f43e90db411",
+        "purpose": "车手行条底描边"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/rank_slot_observer.png",
+        "output": "rank_slot_frame.png",
+        "bytes": 971,
+        "width": 30,
+        "height": 30,
+        "sha256": "7fd4ba193771d1e4ba5b1480de13bb96c9d6c36082bbb93d3063c2ab5722bb1d",
+        "purpose": "车手行名次槽外框"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/rank_slot_observer2.png",
+        "output": "rank_slot_fill.png",
+        "bytes": 952,
+        "width": 30,
+        "height": 30,
+        "sha256": "a96897e5c520ec1d1fdb4288222ad07af8e45f891664d22d9216007561d08aab",
+        "purpose": "车手行名次槽填充"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/laptime_line.png",
+        "output": "laptime_line.png",
+        "bytes": 1258,
+        "width": 174,
+        "height": 5,
+        "sha256": "974c4e59133b308de0d1140ec77df76a0bde5ff72fc0141ebba327de8c8571df",
+        "purpose": "圈数/计时区分隔线"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/laptime_time@cn.png",
+        "output": "laptime_time.png",
+        "bytes": 2797,
+        "width": 84,
+        "height": 22,
+        "sha256": "1243e40a6455054c82dee537f9525d65bc0ac20a72dbbe858c9e34e5b9822818",
+        "purpose": "比赛时间标签（CN）"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/laptime_best@cn.png",
+        "output": "laptime_best.png",
+        "bytes": 2734,
+        "width": 84,
+        "height": 22,
+        "sha256": "2edb7fd4276603ac6e078556c4376c2b1a3fb4e8afac4e235650c55c588522b3",
+        "purpose": "最佳单圈标签（CN）"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/time_num.png",
+        "output": "time_num.png",
+        "bytes": 4722,
+        "width": 198,
+        "height": 22,
+        "sha256": "0df0870447017386e106150dc549f694549343034b789201fa654c74e9d2b3be",
+        "purpose": "计时数字（含冒号）"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/tacho.png",
+        "output": "tacho.png",
+        "bytes": 4067,
+        "width": 146,
+        "height": 32,
+        "sha256": "0abd8caa356b4ce4e78d2a2bf965aa45b3ad74931682b806415316c5613516fb",
+        "purpose": "经典仪表底盘"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/tacho_light.png",
+        "output": "tacho_light.png",
+        "bytes": 3410,
+        "width": 33,
+        "height": 14,
+        "sha256": "efbc9d4ba6e59325dabd86f14004ec3c4bf40d962038f5c63f092445b16f78d1",
+        "purpose": "经典仪表灯列"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/속도_num.png",
+        "output": "speed_num.png",
+        "bytes": 14180,
+        "width": 380,
+        "height": 44,
+        "sha256": "55fab9f34720b973f924064eaa5a112f313e7fa48d8eb64a5ae30747ccf0ac6a",
+        "purpose": "经典仪表三位速度数字"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/n2o_solo.png",
+        "output": "n2o_solo.png",
+        "bytes": 4580,
+        "width": 198,
+        "height": 26,
+        "sha256": "d8929d9855ab9990bb253e5c59ea6059a77d2236e2fe74bab13d173614dc7b96",
+        "purpose": "氮气槽底板"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/n2o_solo_bar.png",
+        "output": "n2o_solo_bar.png",
+        "bytes": 3031,
+        "width": 198,
+        "height": 26,
+        "sha256": "4017136a9fe6cf20d9127959f9f6f1251cd87d4bb826c193ab319ffc8392b42c",
+        "purpose": "氮气槽填充"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/n2o_solo_full.png",
+        "output": "n2o_solo_full.png",
+        "bytes": 4792,
+        "width": 198,
+        "height": 26,
+        "sha256": "3931895852a30a333c00cf6c609fa3dcb0247cf6228035292832aa70632c4e12",
+        "purpose": "氮气槽满闪光"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/n2o_solo_marker.png",
+        "output": "n2o_solo_marker.png",
+        "bytes": 1220,
+        "width": 8,
+        "height": 22,
+        "sha256": "bad781cda1329c3ed0dd06d043d08b50a54ff50c678a4df72f66a9307c8e3d0d",
+        "purpose": "氮气槽指针"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/rankBoard.bml",
+        "bytes": 1510,
+        "width": null,
+        "height": null,
+        "sha256": "a32fa60232cce929347c5709f73e719f4f6082ce5a99d2814a814568396bc74a",
+        "purpose": "名次面板布局（控制定义）"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/ranklist_mySpot.bml",
+        "bytes": 3702,
+        "width": null,
+        "height": null,
+        "sha256": "a49fc3a97c65393fe90619cadf149249cbdc80c0c79194c5120f7c106466d192",
+        "purpose": "车手行布局（控制定义）"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/timeInfo@cn.bml",
+        "bytes": 6332,
+        "width": null,
+        "height": null,
+        "sha256": "6e139cf56d2d92b35960c4cca03d1f8b81f208274169c768d09f5074225c3a38",
+        "purpose": "圈数/计时布局（控制定义）"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/tachometer.bml",
+        "bytes": 1566,
+        "width": null,
+        "height": null,
+        "sha256": "4897b62d695c13c745f59dc096b761631688699e379ccbb8f44dac659d9778d3",
+        "purpose": "经典仪表布局（控制定义）"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/boostGauge.bml",
+        "bytes": 950,
+        "width": null,
+        "height": null,
+        "sha256": "d4d88812d4be54a7c02f9f29c6b0f6e1c8116a427a788b54807dc90c8d7be819",
+        "purpose": "氮气槽布局（控制定义）"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/screenui.bml",
+        "bytes": 1660,
+        "width": null,
+        "height": null,
+        "sha256": "17bb2f6dc846248448641ddcf62f3e2dded8d56701836bbb1dcccdcabccf0abd",
+        "purpose": "HUD 屏幕布局（控制定义）"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/action2d@cn.bml",
+        "bytes": 14968,
+        "width": null,
+        "height": null,
+        "sha256": "8c75c36f8ea496c1fe9d78da67f7937a6e5c3a7009569283e58b8cf9ec9022d2",
+        "purpose": "HUD 动作布局（控制定义）"
+      }
+    ]
+  }
+}

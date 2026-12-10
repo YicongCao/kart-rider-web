@@ -63,9 +63,11 @@ import {
   writePracticeRecords,
   type PracticeRecords,
 } from "./practice-records";
-import { trackSurface } from "./track-surface";
+import { surfaceAllowsSkidMarks, trackSurface } from "./track-surface";
+import { skidMarkEmissionWanted, type SkidMarkInspect } from "./skid-marks";
 import { Menu } from "../ui/menu";
 import { GRID_SIGNALS, Hud, type RaceResult } from "../ui/hud";
+import type { HudEra } from "../ui/hud-era";
 
 const GRID_INTRO_SECONDS = 3.6;
 const START_SIGNAL_SECONDS = 1.3;
@@ -85,6 +87,7 @@ interface RaceSelection {
   kartId: string;
   characterId: string;
   channel: SpeedChannelId;
+  hudEra: HudEra;
 }
 
 interface DebugSnapshot {
@@ -121,6 +124,7 @@ interface DebugSnapshot {
   suspension: VehicleState["suspension"];
   finishParked: boolean;
   headlampsLit: boolean;
+  skidMarks: SkidMarkInspect | null;
 }
 
 function normalizeAngle(value: number) {
@@ -155,6 +159,7 @@ export class Game {
   private selectedKartId = "";
   private selectedCharacterId = "";
   private selectedSpeedChannelId: SpeedChannelId = DEFAULT_SPEED_CHANNEL_ID;
+  private selectedHudEra: HudEra = "early";
   private currentTrack: TrackInfo | null = null;
   private currentKart: KartCatalogEntry | null = null;
   private currentTuning: ResolvedKartTuning | null = null;
@@ -176,6 +181,7 @@ export class Game {
   private lastRacePosition: Vec3 = [0, 0, 0];
   private offCourseSeconds = 0;
   private lastGroundedRouteIndex = 0;
+  private readonly rearTreads = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
   private lapArmed = false;
   private bestLap = Number.POSITIVE_INFINITY;
   private wrongWay = false;
@@ -270,7 +276,7 @@ export class Game {
         void this.audio.unlock().then(() => this.audio.playMenu());
       },
       loadCharacterPreview: (id) => loadCharacterModel(this.requireCharacter(id)),
-      onStart: (trackId, channel) => this.startFromRoom(trackId, channel),
+      onStart: (trackId, channel, hudEra) => this.startFromRoom(trackId, channel, hudEra),
       onToggleMute: () => this.toggleMute(),
       onFullscreen: () => void this.toggleFullscreen(),
     });
@@ -346,7 +352,7 @@ export class Game {
   };
 
   private async startRace(selection: RaceSelection) {
-    const { trackId, kartId, characterId, channel } = selection;
+    const { trackId, kartId, characterId, channel, hudEra } = selection;
     const track = this.tracks.find((candidate) => candidate.id === trackId);
     if (!track) return;
     const kart = this.karts.find((candidate) => candidate.id === kartId);
@@ -357,6 +363,7 @@ export class Game {
     this.failedStart = null;
     this.pendingStart = selection;
     this.selectedTrackId = trackId;
+    this.selectedHudEra = hudEra;
     this.phase = "loading";
     this.finishPlayback = null;
     this.input.releaseAll();
@@ -413,6 +420,7 @@ export class Game {
 
       this.currentTrack = track;
       this.currentKart = kart;
+      await this.hud.prepareEra(hudEra);
       this.resetRaceState(track, channel);
       this.world.update(0);
       this.world.render();
@@ -441,6 +449,7 @@ export class Game {
       kartId: this.selectedKartId || this.menu.getSelectedKartId(),
       characterId: this.selectedCharacterId || this.menu.getSelectedCharacterId(),
       channel: this.selectedSpeedChannelId,
+      hudEra: this.selectedHudEra,
     };
   }
 
@@ -539,6 +548,7 @@ export class Game {
     if (!route || !collision) {
       return;
     }
+    this.world.skidMarks?.clear();
     this.audio.setKartEngine(this.kartView.meta?.parameters?.EngineSound);
     const start = route.points[0];
     const yaw = Math.atan2(start.f[0], start.f[2]);
@@ -599,6 +609,7 @@ export class Game {
       targetLaps: this.lapRule.laps,
       tachometerName: this.kartView.meta?.parameters?.TachometerName,
       speedChannel: this.selectedSpeedChannelId,
+      hudEra: this.selectedHudEra,
     });
     this.hud.setMuted(this.audio.isMuted());
     this.kartView.resetTrail();
@@ -644,7 +655,7 @@ export class Game {
     this.vehicle.setStartAt(0);
     this.vehicle.primeThrottleHeld(this.input.snapshot().throttle);
     this.hud.showCountdown("开始");
-    this.audio.sfx("click");
+    this.audio.sfx("countGo");
   }
 
   private updateRace(state: VehicleState, delta: number) {
@@ -693,6 +704,7 @@ export class Game {
       false,
       throttle,
     );
+    this.updateSkidMarks(state, delta);
     this.updateChaseCamera(delta, state);
     if (this.countdownBeat && state.time >= START_SIGNAL_SECONDS) {
       this.hud.hideCountdown();
@@ -715,6 +727,7 @@ export class Game {
     if (isWrong !== this.wrongWay) {
       this.wrongWay = isWrong;
       this.hud.setWrongWay(isWrong);
+      if (isWrong) this.audio.sfx("wrongWay");
     }
 
     if (state.boostCount > this.previousBoostCount) {
@@ -820,6 +833,35 @@ export class Game {
       MathUtils.lerp(0.85, 0.73, descent),
       0.66 * arc * MathUtils.smoothstep(aspect, 0.6, 1.4),
     );
+  }
+
+  private updateSkidMarks(state: VehicleState, delta: number) {
+    const skidMarks = this.world.skidMarks;
+    if (!skidMarks) {
+      return;
+    }
+    const track = this.currentTrack;
+    const emissionWanted = track
+      ? skidMarkEmissionWanted({
+          drifting: state.drifting,
+          grounded: state.suspension?.grounded !== false,
+          planarSpeed: state.planarSpeed,
+          lateralSpeed: state.lateralSpeed,
+          forwardSpeed: state.speed,
+          allowOnSurface: surfaceAllowsSkidMarks(track.id),
+        })
+      : false;
+    let treads: Vector3[] | null = null;
+    if (emissionWanted && this.world.collision) {
+      treads = this.kartView.rearTreadWorldPositions(
+        this.rearTreads,
+        state,
+        this.world.collision.groundHeight.bind(this.world.collision),
+      )
+        ? this.rearTreads
+        : null;
+    }
+    skidMarks.tick(delta, emissionWanted, treads);
   }
 
   private updateChaseCamera(delta: number, state: VehicleState, snap = false) {
@@ -1102,7 +1144,8 @@ export class Game {
     this.routeHint = sample.index;
     this.lastGroundedRouteIndex = sample.index;
     this.kartView.resetTrail();
-    this.hud.notice("重置", 900, "warn");
+    this.audio.sfx("reset");
+    this.hud.flashReset();
   }
 
   private onAction = (action: GameAction) => {
@@ -1159,9 +1202,10 @@ export class Game {
     this.menu.setSelectedKart(kartId);
   }
 
-  private startFromRoom(trackId: string, channel: SpeedChannelId) {
+  private startFromRoom(trackId: string, channel: SpeedChannelId, hudEra: HudEra) {
     if (this.phase !== "menu") return;
     this.selectedSpeedChannelId = channel;
+    this.selectedHudEra = hudEra;
     void this.startRace(this.raceSelection(trackId));
   }
 
@@ -1210,6 +1254,7 @@ export class Game {
           suspension: state?.suspension ?? null,
           finishParked: this.finishPlayback?.parked ?? false,
           headlampsLit: this.kartView.headlampsLit,
+          skidMarks: this.world.skidMarks?.inspect() ?? null,
         };
       },
       startTrack: (id: string, kartId?: string, channelId?: string, characterId?: string) => {

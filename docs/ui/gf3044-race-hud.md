@@ -12,8 +12,9 @@
 | 圈数、时钟、名次 | `timeInfo.bml` 给出计时栏和中文字贴图。`rankBoard.bml`、`ranklist_mySpot.bml` 给出单车名次。`16` 显示 `1/2`，`28` 显示 `1/3`。 | 赛中圈数、时间与名次由各自的原版数字和标签图集绘制，DOM 另保留读屏用的当前值。起步显示第一圈，分母取比赛传入的目标圈数。 |
 | 迷你导航 | `stage/timeAttack/mq_window@cn.bml` 定义 180×180 导航、外侧右方的对齐和下方统计条。`47`、`48` 与 `49-native-m-cycle.jpg` 核实了 `M` 的三个位置。 | 开赛后，`M` 或移动小地图按钮让导航与计数栏一起循环移位。道路投影与右上角的圈数和计时位置保持固定。暂停和倒数时按 `M` 保持地图与声音状态。`Alt+M` 或声音按钮切换静音。 |
 | F5 起跑与末圈 | `12`–`15`、`27` 显示右下赛道卡，刀锋 V1 仪表仍在中央。已有起跑、末圈、冲线切片的来源是 `s_03@cn.png` 与 `2d_1S_통합@cn.png`。 | 起跑预览用现有赛道卡图和难度数据，倒数及开始提示走原有事件链。末圈与冲线继续走现有比赛提示接口。 |
+| 逆行与复位 | `stage/speedIndiGame/action.bml` 把 `wrongway` 列为 layer 2；`stage/common/action/wrongway.1s` 引用 128×128 `restricted area` 纹理，透明度在 0–433 ms 全亮、1000 ms 归零并循环。`sound_fx_etc.rho` 提供 `wrongway.flac` 与 `reset.flac`。 | 逆行显示原禁止通行标志，按原 1 秒曲线脉冲，进入时播放一次提示音，退出立即隐藏。手动 `R` 与自动复位播放 `reset.flac`，并触发不超过 0.46 秒的冷白闪屏和一次轻微 HUD 闪烁；减少动态效果时只保留声音。 |
 
-随包的 44 张 PNG 取自 GF3044 国服的 stage、gui、item 三个 RHO5 包。发布清单记录原条目、SHA-256 和裁剪矩形。图集用 CSS 背景定位逐字排版，触屏单独给驾驶按键预留空间。玩家名和小地图计数仍用文字显示。[发布清单](../../public/assets/ui/gf3044/hud/manifest.json)
+随包的 45 张 PNG 取自 GF3044 国服的 stage、gui、item 三个 RHO5 包。发布清单记录原条目、SHA-256 和裁剪矩形。图集用 CSS 背景定位逐字排版，触屏单独给驾驶按键预留空间。玩家名和小地图计数仍用文字显示。[发布清单](../../public/assets/ui/gf3044/hud/manifest.json)
 
 在 1024×768 Chromium 截图中，棉花糖 SR 三位数字的原图实心区域平均 RGB 绝对差低于 0.1/255，覆盖原机停车的 000 和行驶中的 149。刀锋 V1 停车的 0 位于 (494,680)，实心区域逐像素一致。原机录屏给出了 0 至 196 km/h 间的灯数样本，其中 147–165 km/h 观测为八格。Web 按 350 km/h 对应 19 格换算；更高车速的原机换段点仍待实测。
 
@@ -39,6 +40,21 @@ python3 -I scripts/gf3044/export_ui.py --archives "$GF3044_ARCHIVES" \
 ```
 
 `dual` 在二维数字下绘制国服 Play1SPanel 底盘。实际氮气开始和结束时分别播放 433 ms 的开合曲线。XUN 在已核对的 GF3044 包表中无对应车型和仪表，Web 继续使用经典读数。韩服复古 L3 继续使用参考录像的指针布局。[底盘与 XUN 来源核对](gf3044-dual-instrument.md)
+
+## HUD 时代切换（早期/后期）
+
+练习房设置面板提供「HUD 风格」早期/后期二选一。`early` 为 GF3044 经典拟物画面（现状，默认，资产路径不变）；`late` 为 GF3229 / P3415 / P3563 后期扁平族（三版 `stage_speedIndiGame` 对应条目逐字节同源，导出源取 GF3229 `stage_00000.rho5`）。选择持久化在 `kart-rider-remake.menu-hud-era.v1`，非法值回退 `early`；切换只对下一场比赛生效，比赛中不闪变。
+
+后期资源全部放在独立目录 `public/assets/ui/gf3044/hud-late/`，HUD 根节点输出 `data-hud-era="late"`，CSS 按该作用域换用后期图集：左上名次（空心大数字、30×30 名次槽、220×30 条底）、右上圈数/计时（64×80 圈数、18×22 计时、84×22 标签）、右下经典仪表与底部气槽（两时代字节相同的条目同样从 `hud-late` 目录加载）。发车前整组预加载 20 张 PNG，任何一张缺失或加载失败时整组回退早期并标记 `data-texture-state="missing"`，不允许半套混用。暂停、加载、结算、小地图与槽图标不属 §4 后期表，保持现状。
+
+复古韩服 L3 的 SVG 指针盘替换为原版 `gui_tachometer/default/tachometer.png` 需重构仪表适配器的针轴分层（PNG 内嵌表盘与指针，不能按现有 `[data-tacho-needle]` 旋转变换直接复用），与时代开关解耦，留待独立任务。
+
+```sh
+python3 scripts/gf3044/export_ui.py --archives "$GF3229_ARCHIVES" \
+  --manifest public/assets/ui/gf3044/hud-late/manifest.json --check
+```
+
+[后期 HUD 归档清单](../../public/assets/ui/gf3044/hud-late/manifest.json) 与[时代调查](../research/gf3044-hud-era-survey.md)另有逐条目 SHA-256 与尺寸。
 
 ## 核验范围
 
