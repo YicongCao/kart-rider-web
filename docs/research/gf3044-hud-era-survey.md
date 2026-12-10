@@ -6,21 +6,34 @@
 - 决策输入：用户已拍板 **HUD = TS + 原版资源，不重绘**；本文件收敛为可直接开工的实现规格（盘点 → 导出计划 → 赛前切换设计 → 动态头像 → 风险与缺失）。
 - 证据（scratch，未提交）：`work/hud-era-survey/{inventory,extracted,png,video,web}/`、`work/playtests/BV1aXfJBREz6/`、`/tmp/hud-era/dims.json`。
 
+## 0. 更正记录（2026-12-10，v2）
+
+本文件的 v1 曾以错误的区域分析得出“视频左上不存在头像、GF3044 classic 即早期 HUD”的结论。经主 Agent 复核并逐字节比对确认，用户提供的两帧参考图就是同一视频的裁帧，v1 结论作废，更正如下：
+
+- 两帧参考图与 `work/playtests/BV1aXfJBREz6/execution/product/ref-frames/ref_11.5s.png`（SHA-256 `b60a8f2d8c6cec46a627688cfefa1806a4f09c4e4e638ae243d5fe054449817a`，金色 2 起步帧）与 `ref_67.0s.png`（SHA-256 `78bae4d5d10078e51bb95eb58cf559fe35620ba8212d3eb3c985840a05a8979f`，粉色 FINAL LAP 帧）逐字节相同，是同一份资料，不是另一视频。
+- 该视频是 1280×720 信箱式 4:3：游戏画面在 x=160..1119 的 960×720 视口（QA `runtime.json` 的 `frameCrop{x:160,y:0,width:960,height:720}` 已核实）。v1 的像素差分在 x0..160 黑边与“圆∩边框”上计算 3600 帧，区域错误，因此“无头像、无动画”的结论无效。
+- 正确区域内，左上确有“名次 + 圆形车手头像”（约视口内左上，视频坐标需加 +160 偏移）；头像是否随转向切换不能从两帧定论，需按正确区域做多帧/全帧率重测（第 7、13 节）。
+- 早期 HUD 目标外观（金色 1st/2nd、名次下方圆形头像、白字黑边 LAPS/TIME/BEST 配黄数字、右下银蓝红机械指针表 + 三位数 + LUCCI 区、底部 N₂O 槽、粉色 FINAL LAP、透明黑底小地图黄指针）**不是 GF3044 classic**；GF3044 仅结构邻近。`gui_tachometer/default/tachometer.png`（239×198，五版同 SHA `88b052218a0950df…`）已核对为黑青底 + BGP 字标 + 电子数字排，与参考图银蓝红表盘不同款，记录为反例。
+- 主线 `6d63d6b5` 已实现 era 切换（练习房“早期/后期”，early=GF3044 classic、late=GF3229 扁平），与“early 应显示参考图早期拟物外观”的新目标不同；后续在 `feat/reference-early-race-hud` 修正。参考截图：`work/playtests/reference-early-hud/6d63d6b5-fpdxSw/{race,final-lap-visual,countdown-2}.png`。
+- 裁片复核（`reference-detail.png`，主 Agent 放大图）：气槽右端灰牌清楚写 **N₂O**（下有两个小图标），并非“No.69”；头像旁是灰色小图标，**读不出“×2”**。两帧车手墨镜/头盔/身体姿态明显不同，何种输入驱动（换装/转向/时间）仍待核对。
+- 口径：本文“在已枚举的 stage/gui 条目与 rank BML 中未定位到”≠“五个版本全包肯定无”。头像等早期 KR 专属条目仍未排除存在于未穷举的包内，定位工作继续。
+- 普通早期待发态也必须显示 **000 指针盘与 0/2**，避免贴图做对却在起跑前被赛道缩略图遮挡。
+
 ## 1. 结论摘要
 
 | 问题 | 结论 |
 | --- | --- |
-| 哪一版含“早期拟物 HUD” | 视频（BV1aXfJBREz6，韩服 L3 城镇高速公路·棉花糖 SR）的五要素在结构上对应 **GF3044 经典画面版** 的 `stage/speedIndiGame` 资产族（大号实心名次数字、三位速度读数 + 灯列、BGP 状态灯、n2o 气槽、圈数/计时标签）。GF3044 的这套资产就是 Web 端已经导出并默认使用的 “classic” HUD（`public/assets/ui/gf3044/hud/`、`public/assets/ui/race/`）。 |
+| 哪一版含“早期拟物 HUD” | 目标外观以 ref_11.5s / ref_67.0s（= 用户两帧，960×720 视口裁片）为准：金色 1st/2nd、名次下方圆形车手头像、白字黑边 LAPS/TIME/BEST 配黄数字、右下银蓝红机械指针表 + 三位数 + LUCCI、底部 N₂O 槽、粉色 FINAL LAP、透明小地图黄指针。**五个 CN 版本中尚未定位到全套同款**；GF3044 classic（Web 现用“早期”）仅结构邻近，不是同款；资产定位与本报告更正同步进行（见第 0、7、11 节）。 |
 | 后期扁平 HUD | **GF3229 / P3415 / P3563** 三个版本的 `stage_speedIndiGame` 关键条目互相逐字节相同（空心描边大数字、30×30 名次槽、`내순위표시_1/2` 细条底、V1 仪表），构成“后期扁平”族。深海之城(2020)是混合版（一半条目与 GF3044 逐字节相同，rank/tacho BML 另有版本），不建议作为任一时代的代表。 |
-| 左上动态主角头像 | **不存在**：视频逐帧像素分析证明左上只有“名次 + 玩家名”文字带，无任何头像/动画；五个版本的 `rankBoard`/`ranklist_mySpot` BML 只有名次数字 + 18×18 / 30×30 方块槽，没有头像引用；`character_*/costume/face/` 的 64×32 PNG 是车手模型脸部贴图（f0x_0/f0x_1 为表情/眨眼双帧），不是 HUD 头像。详见第 7 节。 |
-| 转向切换 | 视频中不存在头像，故无从“随转向切换”。Web 端转向驱动能力完备（`InputController.snapshot().steer`、`KartView.visualSteer`、`VehicleState.roll/yawRate/lateralSpeed`），将来若取得头像素材可直接映射，见第 8 节。 |
-| 唯一违反“不重绘”的现状 | 现网 `kr-retro-l3` 复古指针盘是手写 SVG（`src/ui/retro-speedometer.ts:33` `RETRO_DIAL`）。五个版本 `gui_tachometer/default/tachometer.png`（239×198 圆形指针表盘 + BGP 灯 + 0-9 数字带）逐字节相同（SHA-256 `88b052218a0950df…`），可原版替换，见第 9.3 节。 |
+| 左上动态主角头像 | **视频左上确有圆形车手头像（名次下方）**；v1“无头像”结论系在黑边区域分析所致，已作废。五个 CN 版本的 `rankBoard`/`ranklist_mySpot` BML 仍未找到 2D 头像条目（名次槽只有 18×18 / 30×30 方块），头像素材可能来自早期 KR 客户端的专用 2D 图集或 3D 车手渲染，待定位，见第 7 节。 |
+| 转向切换 | 头像存在，但“是否随转向切换”不能从两帧定论：需在正确区域（视口内，视频坐标 +160）做多帧/全帧率差分重测。Web 端转向驱动能力完备（`InputController.snapshot().steer`、`KartView.visualSteer`、`VehicleState.roll/yawRate/lateralSpeed`），映射方案见第 8 节。 |
+| 唯一违反“不重绘”的现状 | 现网 `kr-retro-l3` 复古指针盘是手写 SVG（`src/ui/retro-speedometer.ts:33` `RETRO_DIAL`）。原版替换候选 `gui_tachometer/default/tachometer.png`（239×198）已核对为黑青底 + BGP 字标 + 电子数字排，**与参考图银蓝红表盘不同款，记录为反例**，不能用作替换件；参考图表盘的原版分件仍在定位。 |
 
 ## 2. 方法与验证口径
 
 - 档案定位沿用 `scripts/gf3044/sources.py` 与 `docs/ui/gf3044-race-hud.md` 的既有方法；只读取数与哈希使用仓库 `scripts/gf3044/rho_extract.py`、`rho5_unpack.py`（`.rho` 用 `RhoArchive`，`.rho5` 用 `read_table` + `extract_payload`），未重写解析器。
 - 每行 SHA-256 是对归档内解压后条目字节的哈希；尺寸是 PNG IHDR；BML 行尺寸为 “—”。P3415/P3563/GF3229/深海之城档案经 Windows 侧 `Get-FileHash` 与本地 `shasum -a 256` 双侧一致（传输记录见 scratch）。
-- 视频：`BV1aXfJBREz6.mp4`（1280×720、30 fps、131.3 s，`work/playtests/BV1aXfJBREz6/source.json` sha256 `63b76323a8…`）。抽帧 0.5 s 均匀 263 帧 + 26 张指定时刻精帧 + 左上区 3600 张全帧率裁片，程序化像素差分。结论报告 `work/hud-era-survey/video/report.md`。
+- 视频：`BV1aXfJBREz6.mp4`（1280×720、30 fps、131.3 s，`work/playtests/BV1aXfJBREz6/source.json` sha256 `63b76323a8…`）。抽帧 0.5 s 均匀 263 帧 + 26 张指定时刻精帧 + 左上区 3600 张全帧率裁片，程序化像素差分。`work/hud-era-survey/video/report.md` 中“左上无头像”的差分区域取在 x0..160 黑边，该结论已被本文件第 0 节更正取代；其包围盒/时间轴数据仍可作坐标参考。
 - 完整逐条目清单（含全部非 HUD 条目）在 `work/hud-era-survey/inventory/*.json`（stage：gf3044 113 / gf3229 128 / p3415 128 / p3563 129 / deepsea 107；gui：p3415 348 / p3563 348 / deepsea 157）。
 
 ## 3. 版本矩阵
@@ -355,45 +368,54 @@ entry 为归档内完整路径（GF3044/GF3229 为 `stage/speedIndiGame/…`；P
 
 ## 5. 视频帧对照（早期 HUD 五要素 ↔ GF3044 条目）
 
-视频为 16:9 信箱式 4:3（游戏视口 (160,0,960,720)），HUD 出现在 6.3–125.0 s，125.5 s 起切换结算画面。包围盒与比对（`work/hud-era-survey/video/report.md`）：
+视频为 16:9 信箱式 4:3（游戏视口 x=160..1119，即 960×720），HUD 出现在 6.3–125.0 s，125.5 s 起切换结算画面。下表包围盒为 1280×720 视频坐标；QA 已按 `frameCrop{x:160,y:0,width:960,height:720}` 裁出 960×720 参考图（ref_11.5s、ref_67.0s，与用户两帧逐字节相同）。v1 的错误包围盒与“圆∩边框”差分已作废，此处只保留经两帧核实的结论：
 
 | 视频元素（1280×720 包围盒） | 对应 GF3044 条目 | 对照结论 |
 | --- | --- | --- |
-| 左上名次/玩家名文字带 (24,36,136,25)，全程静态 | `rankBoard.bml`（`big_num` 43×52/字 + 名字 `#sb(kartRider)`）、`ranklist_mySpot.bml`（`digit_rank_basic` 13×17/字 + `내순위표시` 220×34 条底） | 结构一致；视频为韩服英文标签，CN 包为 @cn 标签 |
-| 左上“主角正面动态头像” | — | **视频中不存在**（0.5 s 采样 225 帧 + 30 fps 全帧率 3600 帧，左上区相邻帧差均值 0.0009、最大 0.294 灰阶，无任何瞬态）。此点推翻了任务前提，见第 7 节 |
-| 右上 LAPS/TIME/BEST 三行 (840,24,276,100)，数值逐帧变化 | `timeInfo.bml`、`laptime_lap/time/best@cn.png`（80×22 标签）、`time_num.png`（165×17 数字）、`small_num.png` | 结构一致（三行标签 + 数字条） |
-| 右下读数面板 (848,524,264,176)，三位速度数字逐帧变化 + 分隔线 y=611/665 | `tachometer.bml`（窗口 185×91，`align=right;bottom`）、`tacho.png`（146×32 底盘）、`속도_num.png`（38×44/字，字距 −4）、`tacho_light.png`（33×14 灯列）、`bgp_01/02.png` | 完全对应 GF3044 classic 三位仪表；与 `docs/ui/gf3044-race-hud.md` 已核实的 1024×768 布局一致 |
-| 底部中央状态牌 (510,640,280,66)（疑似 N₂O 状态） | `boostGauge.bml` + `n2o_solo.png / n2o_solo_bar.png / n2o_solo_full.png / n2o_solo_marker.png`（198×26 / 8×22） | 结构一致；视频状态牌较宽含边框装饰，需实机截图核对（待补） |
+| 左上“金色 1st/2nd + 圆形车手头像”（视口左上角，视频坐标 x≈200 起、y≈40–120 一带；具体包围盒待按正确区域重测） | 名次数字近 GF3044 `big_num`/后期 `st.png` 风格但为金色，CN 包无金色变体；头像在五个 CN 版本 rank BML 中无对应 2D 条目 | 名次/头像均需另找早期 KR 资源；金色“1st”须随真实名次显示（影子车组 4e54fc76 送当前名次与参赛车数，勿硬编码 1） |
+| 左上“主角正面动态头像” | — | **视频确有**（两帧均见名次下方圆形头像）；v1 在黑边区域分析得出的“无头像”结论无效，见第 0、7 节 |
+| 右上 LAPS/TIME/BEST 三行（白字黑边标签 + 黄数字；旧包围盒 (840,24,276,100) 为 v1 近似值，待按正确区域重测） | `timeInfo.bml`、`laptime_lap/time/best@cn.png`（80×22 标签）、`time_num.png`（165×17 数字）、`small_num.png` | 结构一致；参考图数字为黄色，CN 包 @cn 标签与白数字需按参考图替换/调色，原版黄色数字图集待定位 |
+| 右下仪表（银蓝红机械指针表，刻度 0/80/120/180/240/300，红指针，下方三位数字 273 + km/h，再下 LUCCI 998950） | GF3044 classic `tachometer.bml` + `속도_num.png` + `tacho_light.png` 是白字三位读数 + 灯列，无指针盘与 LUCCI；`gui_tachometer/default/tachometer.png`（239×198）为黑青底 BGP 字标反例 | **与 GF3044 classic 不同款**；指针盘/数字/LUCCI 原版分件待定位（早期 KR 资源），见第 7、11 节 |
+| 底部中央 N₂O 槽（橙色渐变横条 + 左下红描边 N₂O 字标 + 右端灰牌写 N₂O、下有两个小图标） | `boostGauge.bml` + `n2o_solo.png / n2o_solo_bar.png / n2o_solo_full.png / n2o_solo_marker.png`（198×26 / 8×22） | 结构近似；参考图右端灰牌与红描边 N₂O 字标、双小图标装饰 CN 包无同款，待定位/补齐 |
+| 左上小地图（透明黑底 + 黄色自车指针） | GF3044 `미니맵빨강자신.png` 为红色；Web 现有 `minimap_arrow_self.png` 待逐像素核对颜色 | 黄色指针原版待定位；见第 7 节 |
+| 粉色 FINAL LAP 艺术字 | 艺术字组（5a5dad6b）负责，本组不实现；找到可用原版艺术字资产时移交路径 | CN 包 `2d_1S_통합@cn.png` 最后一圈切片为金色中文，非粉色 FINAL LAP |
 
 ## 6. 早期拟物 HUD 资源完整度（五要素 × 五版本）
 
 | 要素 | GF3044 | GF3229 | P3415 | P3563 | 深海之城 | 视频 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 左上名次 | 有（实心大数字族） | 有（空心描边族） | 同 GF3229 | 同 GF3229 | 有（GF3044 同源） | 有，无头像 |
-| 左上动态头像 | 无 | 无 | 无 | 无 | 无 | 无 |
-| 右上圈数/计时 | 有 | 有 | 有 | 有 | 有 | 有 |
-| 右下仪表盘 | 有（classic 三位读数） | 有（同源+各车专用/V1） | 同 | 同 | 同 | 有（三位读数） |
-| 底部气槽 | 有（198×26） | 有（nine 变体 360×36） | 同 | 同 | 有（GF3044 同源） | 有 |
+| 左上名次 | 有（实心大数字族，白/黑） | 有（空心描边族） | 同 GF3229 | 同 GF3229 | 有（GF3044 同源） | 有，金色 1st/2nd（CN 包无金色变体） |
+| 左上动态头像 | 无 2D 头像条目 | 无 | 无 | 无 | 无 | **有**（名次下方圆形头像，素材来源待定位） |
+| 右上圈数/计时 | 有 | 有 | 有 | 有 | 有 | 有（白字黑边标签 + 黄数字，CN 包为白字 @cn 标签） |
+| 右下仪表盘 | 有（classic 三位读数，白字灯列） | 有（同源+各车专用/V1） | 同 | 同 | 同 | 有（银蓝红指针表 + 数字 + LUCCI，CN 五版无同款） |
+| 底部气槽 | 有（198×26） | 有（nine 变体 360×36） | 同 | 同 | 有（GF3044 同源） | 有（右端灰牌 N₂O + 双图标、红描边 N₂O 字标，CN 包无同款装饰） |
 
 ## 7. 头像专项：证据链与结论
 
-1. 视频证据：左上区域（x0..260, y20..200）在全时段无肖像图形；名次/玩家名文字带与 t=10 s 参考帧平均差 2.79、最大 4.4 灰阶（编码噪声量级），转向/直线 17 个时点裁剪逐像素差 ≤0.44 灰阶 —— **没有头像，也就没有随转向切换**（详情 `work/hud-era-survey/video/report.md` §2–§3）。
-2. 档案证据：五个版本 `rankBoard*.bml` 的 `CharPanel` 仅引用 `big_num`、`small_num`、`digit_rank_*` 数字图集，`ranklist_mySpot.bml` 的 `RankSlot` 只含 `rank_slot_observer[2]`（18×18 / 30×30 方块）与名字 `Label`；不存在圆形头像面板或头像纹理引用。
-3. 唯一“脸”相关条目是车手模型贴图：如 `character_*.rho` 的 `character/bazzi/costume/face/bazzi_org/f0x_{0,1}.png`，64×32、20 帧（f00–f09 × 2），是 3D 车手脸部的表情/眨眼贴图帧，不是 HUD sprite；`gui_tachometer/{nine,nine_lodi}/autobotFace_*.png` 等 36–46 px 小图是变形金刚仪表盘脸装饰，同样不是 HUD 头像。
-4. 结论：**“左上动态主角头像”在已装五个版本与参考视频中均无原版素材**。按“不重绘”原则，头像元素只能：a) 暂不实现（推荐，视频本身就没有）；b) 由主 Agent 协调寻找早期韩服客户端档案再议（未找到、未授权）。
+1. 视频证据（更正后）：两帧参考图（ref_11.5s、ref_67.0s）左上名次下方**确有圆形车手头像**（头盔+墨镜车手造型，旁侧灰色小图标，内容不可辨，不能读作 ×2）；v1 在黑边区域（x0..160）与错误“圆∩边框”上的差分结论作废。两帧车手的墨镜/头盔/身体姿态明显不同，何种输入驱动（换装/转向/时间）仍待核对。头像在 960×720 视口内的精确包围盒与帧序列，需在正确区域做多帧/全帧率重测（第 13 节待补项）。
+2. 档案证据：五个 CN 版本 `rankBoard*.bml` 的 `CharPanel` 仅引用 `big_num`、`small_num`、`digit_rank_*` 数字图集，`ranklist_mySpot.bml` 的 `RankSlot` 只含 `rank_slot_observer[2]`（18×18 / 30×30 方块）与名字 `Label`。**口径**：这只能说明“在已枚举的 stage/gui 条目与 rank BML 中未定位到 2D 头像”，不等于“五个版本全包肯定无”；参考图头像来自更早的（KR）客户端样式，本地五版定位继续。
+3. 候选素材：`character_*.rho` 的 `character/bazzi/costume/face/bazzi_org/f0x_{0,1}.png`（64×32、20 帧，3D 车手脸部表情/眨眼贴图）与 `gui_tachometer/{nine,nine_lodi}/autobotFace_*.png`（36–46 px 仪表盘装饰）都不是 HUD 头像，只作“脸”类目录线索；头像也可能是比赛内实时渲染的 3D 车手正面（与车手模型联动）。需要区分：名次标记（金色 1st/2nd）、2D 头像图、实际选装车手动态正面三件事，不能混为一谈。
+4. 结论：参考图头像为早期 KR 样式，**在已装五版的已枚举条目中未定位到同款 2D 图**；下一步 a) 在正确视频区域做多帧重测确定头像时序（是否随转向/换装/时间变化）；b) 继续在本地早期缓存（`work/unpacked/` KartRider 1.0 解包、旧分支、Windows 只读目录）与主线截图 `work/playtests/reference-early-hud/6d63d6b5-fpdxSw/` 中定位同款；c) 若确无同款 2D 原图，明确缺哪项并改用已确认的原版部件（名次/仪表/气槽/地图），头像以占位或 3D 车手方案提交主 Agent 决策，不重绘。
 
-## 8. 动态头像的实现规格（若取得素材；当前不实现）
+## 8. 动态头像的实现规格（素材定位中；映射方案先冻结，供定位后直接接入）
 
 - 驱动源（Web 端现状，全部 file:line 引用见 `work/hud-era-survey/web/report.md`）：
   - 离散转向：`InputController.snapshot().steer`，`-1|0|1`（`src/game/input.ts:111`）；键盘/触摸共用 `SteeringOwnership` 仲裁（`src/game/input.ts:9-46`）。
   - 平滑转向：`KartView.visualSteer`（私有，衰减率 20/s，`src/game/kart-view.ts:744-745`）——建议提升为 getter 供 HUD 用。
   - 物理连续量：`VehicleState.roll / lateralSpeed / yawRate`（`src/game/vehicle.ts:108-126,734-736`）。
+- 前提核查：头像是否随转向切换**未定论**——先在正确视频区域（视口内，+160 偏移）做多帧/全帧率差分，确认头像的时序（转向联动 / 眨眼 / 静态）后再决定用以下哪种映射；不能从两张静图定转向联动方式。
+- 两帧头像差异已确认：墨镜/头盔/身体姿态明显不同（一帧正对、一帧背后视角）。可能驱动：a) 车手朝向由转向/镜头决定（3D 渲染头像）；b) 换装/皮肤差异；c) 不同比赛阶段固定造型。重测时按“同一时点两帧 + 转向段多帧”区分。
 - 映射方案：以 `visualSteer`（或 `snapshot().steer`）为输入，阈值映射到帧索引：`<-0.15 → 左帧`、`>+0.15 → 右帧`、否则 `正前帧`；若素材为 N 帧连续序列，用 `round((steer+1)/2*(N-1))`。帧率跟随 `requestAnimationFrame`，无新序列则保持当前帧（不做插值回放）。
 - 若素材实为眨眼/表情序列（如 64×32 face 双帧）：改由定时器触发（如每 3–5 s 播一次双帧），与转向解耦。
 - 渲染插入点：`Hud` 在 `mount()` 已有 `data-tacho`/`data-skin-host` 的注入模式（`src/ui/hud.ts:246-262`），头像可挂到名次区容器，帧切换复用 `setGlyphRun` 式的最小 DOM 更新（`src/ui/hud.ts:104-116`）。
+- 名次共享接口：影子车组（4e54fc76）将当前名次与参赛车数送 HUD，草稿接口 `Hud.setStandings(position, total)`（`.worktrees/time-trial-ghost/src/ui/hud.ts:440,477`）。早期金色 `1st/2nd` 必须读同一真实名次状态渲染，**不得把参考帧的“1”硬编码**；接入时与影子分支对齐该接口，避免双写。
 - 测试：仿 `tests/input-steering.spec.ts`（离散三态采样）与 `tests/race-hud.spec.ts:505`（皮肤选择/释放）各加一条：转向阈值切帧 + 返房释放。
 
-## 9. 赛前切换方案（实现规格，本次不实现）
+## 9. 赛前切换方案（实现规格；主线 6d63d6b5 已落地开关，本任务在其上修 early 外观）
+
+主线已实现：`src/ui/hud-era.ts`（`HUD_ERA_STORAGE_KEY = "kart-rider-remake.menu-hud-era.v1"`、`isHudEra`、`HUD_LATE_ASSETS` 整组加载）、练习房“早期/后期”开关（`src/ui/menu.ts:446-450`，点击处理 791-796）、`Hud.prepareEra` 整组加载失败回退 early（`src/ui/hud.ts:179-197`）、late 条目集已按 GF3229 导出（`public/assets/ui/gf3044/hud-late/manifest.json`）。本任务只需：early 外观从 GF3044 classic 换成参考图早期拟物样式（金色名次 + 头像 + 黄字圈时 + 银蓝红表盘/LUCCI + N₂O 装饰 + 黄指针小地图），late 保留现状。
+
+新增约束（主 Agent）：普通早期待发态必须显示 **000 指针盘与 0/2**（参考帧 ref_11.5s 即待发 0/2、表盘 000），避免早期贴图在起跑前被赛道缩略图/加载态遮挡；early 渲染不依赖速度频道或车型，正常菜单选“早期”即可生效。
 
 ### 9.1 设置入口（练习房，不新增首屏）
 
@@ -436,28 +458,29 @@ entry 为归档内完整路径（GF3044/GF3229 为 `stage/speedIndiGame/…`；P
 
 ## 11. 风险与缺失资源
 
-- 头像素材缺失（最高优先级）：五版本 + 参考视频均无“左上动态头像”。按“不重绘”决策，头像功能目前无法开工；若坚持要头像，需要主 Agent 协调获取早期韩服客户端档案并授权，否则建议从需求中删除该元素。
-- 复古表盘现状是 SVG 重绘，与“不重绘”决策冲突；原版圆表盘 `default/tachometer.png` 五版齐备，替换无素材风险，但有布局/指针换算工作量。
-- 视频是韩服（L3/英文标签）且 16:9 信箱；CN 包的 @cn 标签与 1024×768 布局是既有已验收基准（`docs/ui/gf3044-race-hud.md`），切换实现必须以 CN 包为准，视频只用于时代/结构确认。
+- 头像 2D 原图未定位（最高优先级）：参考图确有头像，但已装五版的已枚举条目中没有同款；`work/unpacked/`（KartRider 1.0 解包）等早期缓存还在排查。若最终确无 2D 原图，需明确“缺哪个”并提交占位/3D 车手方案由主 Agent 决策，不重绘。
+- 参考图表盘（银蓝红指针 + 数字 + LUCCI）原版分件未定位：GF3044 classic 为白字三位读数 + 灯列；`gui_tachometer/default/tachometer.png`（239×198）已核实为黑青底 BGP 字标反例；SVG `RETRO_DIAL` 仍是重绘，替换件待定位（不可用 239×198）。
+- 视频是韩服（L3/英文标签）且 16:9 信箱；本任务以 960×720 裁帧（ref_11.5s/ref_67.0s）为像素基准，CN 包只作部件候选来源；标签语言差异（LAPS/TIME/BEST 英文 vs @cn 中文）按参考图为准。
 - 深海之城为混合版本，不得用作任何一方的代表样本；P3415/P3563 stage 与 GF3229 同源但各自 `gui_tachometer.rho` 全等，导出源三选一即可（推荐 GF3229 `stage_00000.rho5`，与现有 `rho5_unpack` 工具链一致）。
 - 授权边界：只提交清单/文档，不提交原版二进制；实机未启动任何客户端（P3-A 占用 nvidia-yes）。
 
 ## 12. 需要用户确认的点
 
-1. 时代命名与默认：`early=GF3044 经典（现默认）`、`late=GF3229/P3415/P3563 扁平`；默认 era 建议 `early`（零回归）。是否认可。
-2. 头像元素：接受“删除/暂缓头像”（证据：视频与五版本均无），还是要协调寻找早期韩服客户端（未找到、未授权）。
-3. 复古表盘：是否同意用原版 `default/tachometer.png` 替换现有 SVG `RETRO_DIAL`（落实“不重绘”）。
-4. 后期导出源：推荐 GF3229 `stage_00000.rho5`（与 P3415/P3563 条目等价），是否同意。
+1. 时代语义：`early` 改为“参考图早期拟物样式”（金色名次 + 头像 + 黄字圈时 + 银蓝红表盘/LUCCI + N₂O 装饰 + 黄指针小地图），`late` 保持 GF3229 扁平；默认 `early`。early 不依赖速度频道/车型，正常菜单即生效。
+2. 头像元素：2D 原图仍未定位；若找不到，接受“3D 车手正面渲染”或“暂缺占位”哪个方案，由主 Agent 定。
+3. 表盘：银蓝红指针表原版分件未定位，`default/tachometer.png` 为反例；`RETRO_DIAL` SVG 是否顺带替换、替换件用哪个，待定位结果。
+4. 后期导出源：已按 GF3229 `stage_00000.rho5` 落地于主线 `public/assets/ui/gf3044/hud-late/`（本项已解决）。
 
 ## 13. 待补实机截图（等主 Agent 协调 P3-A 空档，本任务不启动客户端）
 
-- 五版本各一张比赛 HUD 实机截图（同一赛道/车辆），核对第 4 节条目映射与“无头像”结论。
-- 视频底部中央状态牌 (510,640,280,66) 与 `n2o_solo*` 的逐帧关系（视频分辨率与资产 4:3 不一致）。
-- `kr-retro-l3` 实机指针盘与 `default/tachometer.png` 的视觉核对。
-- 若寻得早期韩服客户端：定位 `stage/speedIndiGame` 头像/名次条目并录转向样例。
+- 正确区域（视口内，+160）头像/名次区多帧与全帧率差分：确定头像包围盒、是否随转向/换装/时间变化（两帧已见墨镜/头盔/姿态差异）。
+- 普通早期待发态截图：确认 000 指针盘与 0/2 显示、不被赛道缩略图遮挡。
+- 五版本各一张比赛 HUD 实机截图（同一赛道/车辆），用于核对第 4 节条目映射（“无头像”结论已作废，不再沿用）。
+- 若寻得早期韩服客户端：定位头像/名次/指针盘/黄指针条目并录转向样例。
 
 ## 14. 验证记录（本任务实际执行）
 
+- v2/v3 更正（2026-12-10）：用户两帧与 ref_11.5s/ref_67.0s 逐字节同一（SHA 已列第 0 节）；v1 的黑边区域差分作废；`reference-detail.png` 放大图核实 N₂O 灰牌与头像旁小图标；主线 `6d63d6b5` era 实现与 `hud-late` 清单、`Hud.setStandings` 草稿（`.worktrees/time-trial-ghost/src/ui/hud.ts:440,477`）均已现场核对。
 - 只读取数：`/tmp/hud-era/inventory.py list|extract`（封装 `rho_extract.RhoArchive` / `rho5_unpack`）对五版本 8 个 stage/gui 档案生成 `work/hud-era-survey/inventory/*.json`；`/tmp/hud-era/dims.py` 输出本报告第 4 节全部哈希与 IHDR 尺寸（`/tmp/hud-era/dims.json`）。
 - 双侧哈希：P3415/P3563/GF3229/深海之城由 Windows（nvidia-yes）`Get-FileHash` 回传与本地 `shasum -a 256` 一致；GF3044 用仓库本地档案。
 - 视频：`ffmpeg` 抽帧 + PIL/numpy 程序化差分（0.5 s 抽样 + 30 fps 全帧率 + 转向时点对比），结论见 `work/hud-era-survey/video/report.md`。
