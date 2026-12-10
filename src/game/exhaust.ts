@@ -83,6 +83,7 @@ interface KartExhaustOptions {
 
 const SMOKE_ALPHA = 125 / 255;
 const SMOKE_LIFETIME = 0.24;
+const SMOKE_COLOR = 0xffffff;
 
 function cloneEffectRoot(source: Group): Group {
   const cloned = source.clone(true);
@@ -392,7 +393,7 @@ export class KartExhaust {
         const sprite = new Sprite(
           new SpriteMaterial({
             map: smoke,
-            color: 0xbac0c7,
+            color: SMOKE_COLOR,
             transparent: true,
             depthWrite: false,
             toneMapped: false,

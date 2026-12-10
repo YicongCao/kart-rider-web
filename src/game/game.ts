@@ -655,7 +655,7 @@ export class Game {
     this.vehicle.setStartAt(0);
     this.vehicle.primeThrottleHeld(this.input.snapshot().throttle);
     this.hud.showCountdown("开始");
-    this.audio.sfx("click");
+    this.audio.sfx("countGo");
   }
 
   private updateRace(state: VehicleState, delta: number) {

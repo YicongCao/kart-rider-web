@@ -1233,6 +1233,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
           const flames = exhaust.flames.map((flame: any) => flame.root.parent.name);
           const ports = exhaust.emitters.map((emitter: any) => emitter.port.name);
           const smokeSprites = exhaust.emitters.flatMap((emitter: any) => emitter.puffs.map((puff: any) => puff.sprite));
+          const smokeColor = smokeSprites[0]?.material.color.getHex();
           const sceneSprites = kartView.scene.children.filter((child: any) => child.isSprite);
           exhaust.reset();
           kartView.updateExhaust(vehicle.state, step);
@@ -1312,6 +1313,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
           }
           return { images, rig: kartView.rigInfo, initial, drift, nitro, ports, flames, smokePerPort, trailVertices,
             srMini, srNitro, srEnd, fourPort,
+            smokeColor,
             uniqueSmokePool: new Set(smokeSprites).size === sceneSprites.length && sceneSprites.every((s: any) => smokeSprites.includes(s)),
             waveInstances: exhaust.wave.root.parent.children.filter((node: any) => node.name === exhaust.wave.root.name).length,
             shadowVisible: kartView.shadow.visible };
@@ -1342,6 +1344,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
         expect(result.waveInstances).toBe(1);
         expect(result.uniqueSmokePool).toBe(true);
         expect(result.smokePerPort).toEqual(result.ports.map(() => 1));
+        expect(result.smokeColor).toBe(0xffffff);
         expect(result.shadowVisible).toBe(true);
         expect(result.trailVertices).toBeGreaterThan(0);
         if (id === "cotton19") {
