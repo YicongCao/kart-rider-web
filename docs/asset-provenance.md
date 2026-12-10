@@ -7,6 +7,7 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 | Web path | Original source | Conversion |
 | --- | --- | --- |
 | `public/assets/tracks/village/` | `track_village_R01` | Track and skydome meshes to glTF; card, thumbnail, and minimap to PNG; BGM to Ogg Vorbis |
+| `public/assets/tracks/village/track_textures/ad_*.png` | GF3044 `zeta_cn_ppl.rho`（SHA-256 `7223c5981f950b62891f9698413d3627ddbcd273d056a4f78d5dc3faeff77793`）的 `ppl.bml` → `ingame/trackFestival/village/` | 六张同名 128×64 / 256×64 PNG 原始字节，补入 `track.gltf` 的 `ad_board_a/b/c`、`ad_start`、`ad_fence_a/b` |
 | `public/assets/tracks/forest/` | `track_forest_R02` | Track and skydome meshes to glTF; card, thumbnail, and minimap to PNG; BGM to Ogg Vorbis |
 | `public/assets/tracks/desert/` | `track_desert_R01` | Track and skydome meshes to glTF; card, thumbnail, and minimap to PNG; BGM to Ogg Vorbis |
 | `public/assets/tracks/ice/` | `track_ice_R01` | Track and skydome meshes to glTF; card, thumbnail, and minimap to PNG; BGM to Ogg Vorbis |
@@ -113,7 +114,7 @@ GF3044 国服实机帧、车参、HUD 资源条目与 Web 接入范围见[国服
 | 后期扁平 HUD（可选） | GF3229 / P3415 / P3563 `stage_speedIndiGame` 的 20 张原图与 7 份控制 BML。练习房「HUD 风格」切到后期时整组加载，任一缺失整组回退早期。[后期 HUD 归档清单](../public/assets/ui/gf3044/hud-late/manifest.json) |
 | 随车仪表 | 国服 `gui_00000.rho5/gui/tachometer/` 的 27 张原始 PNG 用于八种命名仪表，含 `dual` 的四张底盘图。字格、排版和针轴来自 BML，`dual` 开合取自对应的 `.1s` 场景。[仪表归档清单](../public/assets/ui/gf3044/skins/manifest.json) |
 | 小地图 | 从赛道 PNG 和 `ToMinimap` 数据绘制路线与国服车标。计数板随三个位置一起移动。可提供本地授权箭头图。 |
-| 广告牌与缺失材质 | 保留 glTF 自带贴图。缺贴图的 `ad_*` 从本地授权素材目录加载。缺失的广告面和导出器生成的灰色占位面不绘制。 |
+| 广告牌与缺失材质 | 城镇高速六块 `ad_*` 已内置 GF3044 `trackFestival` 原图；其它缺贴图的 `ad_*` 从本地授权素材目录加载。缺失的广告面和导出器生成的灰色占位面不绘制。 |
 | 赛道粒子、车底阴影和轮胎拖痕 | 优先加载本地授权贴图，缺省由 Web 运行时生成。喷气、加速气浪、尾气贴图与加速模糊遮罩的来源见上表。 |
 | 撞击与完赛反馈 | V1 码表切换撞击底图，复古 L3 短时高亮表盘。正向碰撞速度达到 10 m/s 时播放 `crash.ogg`，其余碰撞播放 `collide.ogg`。本地 `finish.ogg` 可覆盖随包的完赛音效。 |
 | 暂停、声音、全屏和地图切换 | HUD 入口使用 SVG 图标。赛中计时用位图，DOM 提供可访问文本。练习赛暂停窗口、倒数和完赛计时沿用 GF3044 资源。[画面衔接与原生切片](ui/gf3044-race-transitions.md) |
