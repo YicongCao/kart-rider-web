@@ -424,5 +424,5 @@ test("all published supplements construct against their actual scene meshes", as
       for (const row of rows) polygons += row.clips?.length ?? 0;
     }
   }
-  expect(polygons).toBe(994);
+  expect(polygons).toBe(997);
 });

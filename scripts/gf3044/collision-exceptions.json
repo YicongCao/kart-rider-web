@@ -38,6 +38,7 @@
     {"issue":"COL-017","node":4104,"texture":"ds_street_bg2","road":true,"alphaMode":"OPAQUE","kind":"ground","xz":[422.03,-410.18,447.97,-399.82],"minY":49.99},
     {"issue":"COL-017","node":4109,"texture":"ds_street_bg2","road":true,"alphaMode":"OPAQUE","kind":"ground","xz":[450.82,-304.97,461.18,-279.03],"minY":49.99},
     {"issue":"COL-018","node":6107,"texture":"ds_railtrack","railDeck":"highSpeed","xz":[929,-277,966,-247],"minY":50.0,"maxY":56.5},
-    {"issue":"COL-018","node":7138,"texture":"ds_railtrack","railDeck":"highSpeed","xz":[929,-277,966,-247],"minY":50.0,"maxY":56.5}
+    {"issue":"COL-018","node":7138,"texture":"ds_railtrack","railDeck":"highSpeed","xz":[929,-277,966,-247],"minY":50.0,"maxY":56.5},
+    {"issue":"COL-019","node":5964,"texture":"transparency","road":true,"alphaMode":"MASK","collisionProxy":true,"sourceFormat":"rho","sourceBlend":true,"propertyId":4444,"kind":"ground","xz":[885.66,-241.06,889.79,-230.90],"minY":51.18,"maxY":51.93}
   ]
 }

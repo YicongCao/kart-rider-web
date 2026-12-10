@@ -4,7 +4,7 @@ import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { TrackCollision, type CourseCollisionRanges } from "../src/game/track-collision";
 import { loadTrack } from "./support/drift-course";
 import { wallDepth } from "./support/gf3044-wall-probes";
-import { KartVehicle } from "../src/game/vehicle";
+import { DEFAULT_TUNING, KartVehicle } from "../src/game/vehicle";
 
 const STEP = 0.65;
 
@@ -54,6 +54,32 @@ test("the Jurassic rail approach selects the top ahead of the frozen right-front
   const { collision } = await loadTrack("jurassic_R03");
   expect(collision.groundHeight(946.612423, 52.095576, -260.615179, 52.745576)).toBeCloseTo(52.178219, 5);
   expect(collision.groundHeight(946.300530, 52.110679, -260.812630, 52.760679)).toBeCloseTo(52.215274, 5);
+});
+
+test("the Jurassic entrance carries the kart over the authored approach without removing the preceding wall", async () => {
+  const { collision } = await loadTrack("jurassic_R03");
+  const x = 887.5991386361;
+  const z = -233.8130126847;
+  expect(collision.groundHeight(x, 51.8414, z, 52.4914)).toBeCloseTo(51.65988045, 5);
+  expect(collision.sweepGround(x, 52.4914, z, x, 51, z)?.y).toBeCloseTo(51.65988045, 5);
+  expect(collision.sweepGround(x, 51, z, x, 52.4914, z)).toBeNull();
+
+  const yaw = 1.9576;
+  const { collisionCenterForward, vehicleHalfWidth, vehicleHalfLength } = DEFAULT_TUNING;
+  const wall = collision.queryWall(
+    879.7 + Math.sin(yaw) * collisionCenterForward,
+    51.376,
+    -222.79 + Math.cos(yaw) * collisionCenterForward,
+    yaw,
+    vehicleHalfWidth,
+    vehicleHalfLength,
+  );
+  expect(wall?.depth).toBeGreaterThan(0);
+  expect(wall?.normalX).toBeCloseTo(-0.8928902, 5);
+  expect(wall?.normalZ).toBeCloseTo(-0.4502744, 5);
+
+  expect(collision.queryWall(1035.7488, 50.2, -610, 0, vehicleHalfWidth, vehicleHalfLength))
+    .toBeNull();
 });
 
 test("a one-sided deck carries traffic above and below while the neighboring wall stays solid", () => {

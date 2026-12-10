@@ -170,9 +170,13 @@ class RuntimeCollisionIndexTest(unittest.TestCase):
                         self.assertLessEqual(weights.sum(axis=1).max(), 1 + 1e-9)
                         u, v = weights.T
                         self.assertGreater((u * np.roll(v, -1) - v * np.roll(u, -1)).sum(), 0)
-                        if row['source'] == 'COL-011':
+                        if row['source'] in {'COL-011', 'COL-019'}:
                             self.assertEqual(poly, [0, 0, 1, 0, 0, 1])
-                            self.assertEqual(int(alpha.min()), 255)
+                            opacity = 255 if row['source'] == 'COL-011' else 0
+                            self.assertEqual((int(alpha.min()), int(alpha.max())), (opacity, opacity))
+                            if row['source'] == 'COL-019':
+                                self.assertEqual((track, mesh_id, row['node'], row['kind']), ('jurassic_R03', '35', 5964, 'ground'))
+                                self.assertIn(row['first'], (738, 741, 744))
                             self.assertTrue(np.isfinite([a, b, c]).all())
                             polygons[track, row['node']] += 1
                             continue
@@ -197,7 +201,7 @@ class RuntimeCollisionIndexTest(unittest.TestCase):
                         self.assertGreaterEqual(tile.min(), mat['alphaCutoff'] * 255)
                         polygons[track, row['node']] += 1
         self.assertEqual(polygons, {('moonhill_I02', 656): 744, ('wkc_R01', 1850): 124,
-                                    ('village_I04', 148): 32, ('jurassic_R03', 5372): 94})
+                                    ('village_I04', 148): 32, ('jurassic_R03', 5372): 94, ('jurassic_R03', 5964): 3})
 
     def test_overlay_flag_is_absent_from_legacy_index_and_scoped_to_castle_ramp(self):
         index = json.loads((ROOT / 'src/game/collision-mesh-ranges.json').read_bytes())

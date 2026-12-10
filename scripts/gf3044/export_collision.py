@@ -159,9 +159,9 @@ def build_course(track, source, folder, exceptions, stats, *, source_format='rho
             if (tex != manual['texture'] or bool(roads) != manual.get('road', False) or surface or
                     material.get('alphaMode', 'OPAQUE') != manual.get('alphaMode', 'OPAQUE')):
                 raise ValueError(f'{track} source changed for {manual}')
-            if proxy and (source_format != 'rho5' or manual.get('kind') != 'ground' or
+            if proxy and (source_format != manual.get('sourceFormat', 'rho5') or manual.get('kind') != 'ground' or
                           material.get('alphaMode') != 'MASK' or row['propertyId'] != manual['propertyId'] or
-                          not authored_ground(roads) or alpha_blended(path)):
+                          not authored_ground(roads) or alpha_blended(path) != manual.get('sourceBlend', False)):
                 raise ValueError(f'{track} #{node}: source changed for collision proxy')
             # Bounds only select complete original faces, with tolerance for the
             # audit's one-decimal coordinates. The bounds never become geometry.
