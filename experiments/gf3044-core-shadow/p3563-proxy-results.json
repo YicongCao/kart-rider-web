@@ -1,0 +1,239 @@
+{
+  "generatedAt": "2026-12-10T13:41:50.607Z",
+  "provenance": {
+    "branch": "feat/gf3044-p3-telemetry",
+    "commit": "a739110b",
+    "version": "P3563",
+    "limitation": "P3563 is a behavioural proxy; fields/RVAs are not GF3044 oracle evidence"
+  },
+  "rows": [
+    {
+      "name": "straight-50mps",
+      "source": "P3 telemetry straight_town seq 5336",
+      "derived": {
+        "forwardVelocity": 50.00343704223633,
+        "lateralVelocity": -0.000503917634957462,
+        "worldSpeed": 50.003439157655784,
+        "steerTarget": 0
+      },
+      "status": 0,
+      "stats": {
+        "installed": true,
+        "unavailable": 0,
+        "steps": 1,
+        "resets": 2,
+        "statusFallback": 0,
+        "boundaryBytes": {
+          "hostWrites": 588,
+          "hostReads": 172,
+          "hostTotal": 760,
+          "cInternal": 824
+        },
+        "coverage": {
+          "oldLateralWasm": 1,
+          "oldLateralTs": 0,
+          "oldDrivetrainWasm": 1,
+          "oldDrivetrainFallback": 0,
+          "oldGaugeWasm": 0,
+          "oldGaugeTs": 0,
+          "gaugeSkipped": 1,
+          "shadowGaugeGated": 1
+        },
+        "comparison": {
+          "lateral": {
+            "compared": 11,
+            "exact": 11,
+            "mismatched": 0
+          },
+          "drivetrain": {
+            "compared": 4,
+            "exact": 4,
+            "mismatched": 0
+          },
+          "gauge": {
+            "compared": 0,
+            "exact": 0,
+            "mismatched": 0
+          },
+          "accumulator": {
+            "compared": 6,
+            "exact": 6,
+            "mismatched": 0
+          }
+        },
+        "firstDivergence": null,
+        "firstBySection": {},
+        "lastTrace": {
+          "drive_acc_x": -2.1002683639526367,
+          "drive_acc_y": -2279.9990234375,
+          "drive_acc_z": -0.007388310041278601,
+          "drive_timer_a00": 0,
+          "lateral_acc_x": -2.00150728225708,
+          "lateral_acc_y": -2280.022216796875,
+          "lateral_acc_z": -0.007388310041278601,
+          "lateral_front_force": 0.04938053339719772,
+          "lateral_rear_force": 0.04938053339719772,
+          "lateral_roll_torque": -0.0009876106632873416,
+          "lateral_corner_draw": -0.023208850994706154,
+          "lateral_drift_event": 0,
+          "lateral_status": 0,
+          "gauge_elapsed": 0,
+          "gauge": 0,
+          "gauge_status": 1
+        }
+      }
+    },
+    {
+      "name": "corner11-drift-trigger",
+      "source": "P3 telemetry corner11 seq 52466",
+      "derived": {
+        "forwardVelocity": 64.09588623046875,
+        "lateralVelocity": 8.757486251885627,
+        "worldSpeed": 65.4935294096589,
+        "steerTarget": -1
+      },
+      "status": 0,
+      "stats": {
+        "installed": true,
+        "unavailable": 0,
+        "steps": 1,
+        "resets": 3,
+        "statusFallback": 0,
+        "boundaryBytes": {
+          "hostWrites": 588,
+          "hostReads": 172,
+          "hostTotal": 760,
+          "cInternal": 824
+        },
+        "coverage": {
+          "oldLateralWasm": 1,
+          "oldLateralTs": 0,
+          "oldDrivetrainWasm": 0,
+          "oldDrivetrainFallback": 1,
+          "oldGaugeWasm": 1,
+          "oldGaugeTs": 0,
+          "gaugeSkipped": 0,
+          "shadowGaugeGated": 0
+        },
+        "comparison": {
+          "lateral": {
+            "compared": 11,
+            "exact": 11,
+            "mismatched": 0
+          },
+          "drivetrain": {
+            "compared": 0,
+            "exact": 0,
+            "mismatched": 0
+          },
+          "gauge": {
+            "compared": 5,
+            "exact": 5,
+            "mismatched": 0
+          },
+          "accumulator": {
+            "compared": 0,
+            "exact": 0,
+            "mismatched": 0
+          }
+        },
+        "firstDivergence": null,
+        "firstBySection": {},
+        "lastTrace": {
+          "drive_acc_x": 2206.940185546875,
+          "drive_acc_y": -488.6927185058594,
+          "drive_acc_z": 298.3216552734375,
+          "drive_timer_a00": 0,
+          "lateral_acc_x": 2377.982421875,
+          "lateral_acc_y": -488.6927185058594,
+          "lateral_acc_z": 298.3216552734375,
+          "lateral_front_force": 0,
+          "lateral_rear_force": 171.042236328125,
+          "lateral_roll_torque": 0,
+          "lateral_corner_draw": 0,
+          "lateral_drift_event": 0,
+          "lateral_status": 0,
+          "gauge_elapsed": 0.0020000000949949026,
+          "gauge": 0.4601614475250244,
+          "gauge_status": 0
+        }
+      }
+    },
+    {
+      "name": "corner11-drift-linger",
+      "source": "P3 telemetry corner11 seq 52467",
+      "derived": {
+        "forwardVelocity": 64.0994873046875,
+        "lateralVelocity": 8.612826035592022,
+        "worldSpeed": 65.4935364294174,
+        "steerTarget": -1
+      },
+      "status": 0,
+      "stats": {
+        "installed": true,
+        "unavailable": 0,
+        "steps": 1,
+        "resets": 4,
+        "statusFallback": 0,
+        "boundaryBytes": {
+          "hostWrites": 588,
+          "hostReads": 172,
+          "hostTotal": 760,
+          "cInternal": 824
+        },
+        "coverage": {
+          "oldLateralWasm": 1,
+          "oldLateralTs": 0,
+          "oldDrivetrainWasm": 0,
+          "oldDrivetrainFallback": 1,
+          "oldGaugeWasm": 1,
+          "oldGaugeTs": 0,
+          "gaugeSkipped": 0,
+          "shadowGaugeGated": 0
+        },
+        "comparison": {
+          "lateral": {
+            "compared": 11,
+            "exact": 11,
+            "mismatched": 0
+          },
+          "drivetrain": {
+            "compared": 0,
+            "exact": 0,
+            "mismatched": 0
+          },
+          "gauge": {
+            "compared": 5,
+            "exact": 5,
+            "mismatched": 0
+          },
+          "accumulator": {
+            "compared": 0,
+            "exact": 0,
+            "mismatched": 0
+          }
+        },
+        "firstDivergence": null,
+        "firstBySection": {},
+        "lastTrace": {
+          "drive_acc_x": 2206.84521484375,
+          "drive_acc_y": -492.00421142578125,
+          "drive_acc_z": 293.5409851074219,
+          "drive_timer_a00": 0,
+          "lateral_acc_x": 2377.887451171875,
+          "lateral_acc_y": -492.00421142578125,
+          "lateral_acc_z": 293.5409851074219,
+          "lateral_front_force": 0,
+          "lateral_rear_force": 171.042236328125,
+          "lateral_roll_torque": 0,
+          "lateral_corner_draw": 0,
+          "lateral_drift_event": 0,
+          "lateral_status": 0,
+          "gauge_elapsed": 0.0020000000949949026,
+          "gauge": 0.44508469104766846,
+          "gauge_status": 0
+        }
+      }
+    }
+  ]
+}

@@ -123,6 +123,8 @@ export interface Gf3044KernelLateralResult {
 
 export interface Gf3044KernelStepResult {
   lateral: Gf3044KernelLateralResult;
+  /** Native +0x5fc accumulator after this isolated kernel step. */
+  acc: { x: number; y: number; z: number };
   drift: Pick<
     OriginalDriftState,
     | "inputActive"
@@ -338,6 +340,11 @@ export class Gf3044VehicleKernel {
         /* Native frame sign flip: kernel corner_draw is negative drag. */
         cornerDrawForwardForce: -out.corner_draw,
         nextPreviousSteerAngleRad: out.steer_prev,
+      },
+      acc: {
+        x: out.acc5fc_x,
+        y: out.acc5fc_y,
+        z: out.acc5fc_z,
       },
       drift: {
         inputActive: out.drift_input !== 0,

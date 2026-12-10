@@ -68,6 +68,23 @@ static volatile unsigned int *gf3044_core_copy_acc_ptr(void) {
   return (volatile unsigned int *)(unsigned long)GF3044_CORE_COPY_COUNTER_ADDR;
 }
 
+/* Debug-only stage trace. It is outside the canonical slots and is never
+   read by the three kernels. The shadow adapter uses it to show the native
+   drivetrain -> lateral accumulation order even though the Web path zeroes
+   each independent kernel's accumulator. */
+#define GF3044_CORE_TRACE_ADDR (GF3044_CORE_STATE_BASE + 0x0F10)
+#define GF3044_CORE_TRACE_FLOATS 16
+
+static volatile float *gf3044_core_trace_ptr(void) {
+  return (volatile float *)(unsigned long)GF3044_CORE_TRACE_ADDR;
+}
+
+static void gf3044_core_trace_clear(void) {
+  volatile float *trace = gf3044_core_trace_ptr();
+  int i;
+  for (i = 0; i < GF3044_CORE_TRACE_FLOATS; i += 1) trace[i] = 0.0f;
+}
+
 __attribute__((export_name("gf3044CoreAbiVersion")))
 int gf3044_core_abi_version(void) {
   return GF3044_CORE_ABI_VERSION;
@@ -96,6 +113,11 @@ int gf3044_core_copy_bytes_per_step(void) {
 __attribute__((export_name("gf3044CoreLastCopyBytes")))
 int gf3044_core_last_copy_bytes(void) {
   return (int)*gf3044_core_copy_acc_ptr();
+}
+
+__attribute__((export_name("gf3044CoreTraceOffset")))
+int gf3044_core_trace_offset(void) {
+  return (int)GF3044_CORE_TRACE_ADDR;
 }
 
 static void gf3044_core_zero(void *ptr, unsigned int bytes) {
@@ -345,11 +367,20 @@ static void gf3044_gauge_to_core(const gf3044_state *v,
   c->gauge_elapsed = v->gauge_elapsed;
 }
 
-static int gf3044_core_step_impl(gf3044_core_state *c) {
+static int gf3044_core_step_impl(gf3044_core_state *c,
+                                 float gauge_v_forward,
+                                 float gauge_v_lateral,
+                                 float gauge_drift_event,
+                                 int override_gauge_velocity,
+                                 int override_gauge_event) {
   gf3044_drivetrain_state drive;
   gf3044_state vehicle;
+  volatile float *trace = gf3044_core_trace_ptr();
+  float saved_v_forward;
+  float saved_v_lateral;
 
   *gf3044_core_copy_acc_ptr() = 0;
+  gf3044_core_trace_clear();
 
   /* Native A34B40 order: 0xA387C0 first. */
   gf3044_core_to_drivetrain(c, &drive);
@@ -357,6 +388,10 @@ static int gf3044_core_step_impl(gf3044_core_state *c) {
   gf3044_a387c0_drivetrain(&drive);
   gf3044_drivetrain_to_core(&drive, c);
   *gf3044_core_copy_acc_ptr() += DRIVE_TO_CORE_BYTES;
+  trace[0] = c->acc_x;
+  trace[1] = c->acc_y;
+  trace[2] = c->acc_z;
+  trace[3] = c->timer_a00;
 
   /* Then 0xA39040. */
   gf3044_core_to_vehicle(c, &vehicle);
@@ -364,12 +399,40 @@ static int gf3044_core_step_impl(gf3044_core_state *c) {
   gf3044_a39040_surface0(&vehicle);
   gf3044_vehicle_to_core(&vehicle, c);
   *gf3044_core_copy_acc_ptr() += VEHICLE_TO_CORE_BYTES;
+  trace[4] = c->acc_x;
+  trace[5] = c->acc_y;
+  trace[6] = c->acc_z;
+  trace[7] = c->front_force;
+  trace[8] = c->rear_force;
+  trace[9] = c->roll_torque;
+  trace[10] = c->corner_draw;
+  trace[11] = c->drift_event;
+  trace[12] = (float)c->lateral_status;
 
   /* Then 0xA35D60 on the same gf3044_state value, so it sees the lateral
-     kernel's drift_event/slip/linger updates from this substep. */
+     kernel's drift_event/slip/linger updates from this substep. The debug
+     entry can override only the two speed inputs for the gauge stage, which
+     lets the shadow compare against the Web path's post-integration gauge
+     call without changing the canonical state. */
+  saved_v_forward = vehicle.v_forward;
+  saved_v_lateral = vehicle.v_lateral;
+  if (override_gauge_velocity) {
+    vehicle.v_forward = gauge_v_forward;
+    vehicle.v_lateral = gauge_v_lateral;
+  }
+  /* The Web gauge adapter passes drift_event=1 for every fill call (its
+     documented inferred bridge). Shadow-only override so the gauge stage
+     sees the same effective input as the Web adapter without feeding that
+     inferred bit through A39040. */
+  if (override_gauge_event) vehicle.drift_event = gauge_drift_event;
   gf3044_a35d60_gauge(&vehicle);
+  vehicle.v_forward = saved_v_forward;
+  vehicle.v_lateral = saved_v_lateral;
   gf3044_gauge_to_core(&vehicle, c);
   *gf3044_core_copy_acc_ptr() += GAUGE_TO_CORE_BYTES;
+  trace[13] = c->gauge_elapsed;
+  trace[14] = c->gauge;
+  trace[15] = (float)c->gauge_status;
 
   return c->lateral_status;
 }
@@ -377,7 +440,25 @@ static int gf3044_core_step_impl(gf3044_core_state *c) {
 __attribute__((export_name("gf3044CoreStepAt")))
 int gf3044_core_step_at(int ptr) {
   return gf3044_core_step_impl(
-      (gf3044_core_state *)(unsigned long)(unsigned int)ptr);
+      (gf3044_core_state *)(unsigned long)(unsigned int)ptr, 0.0f, 0.0f, 0.0f,
+      0, 0);
+}
+
+__attribute__((export_name("gf3044CoreStepAtWithGaugeVel")))
+int gf3044_core_step_at_with_gauge_vel(int ptr, float gauge_v_forward,
+                                       float gauge_v_lateral) {
+  return gf3044_core_step_impl(
+      (gf3044_core_state *)(unsigned long)(unsigned int)ptr,
+      gauge_v_forward, gauge_v_lateral, 0.0f, 1, 0);
+}
+
+__attribute__((export_name("gf3044CoreStepAtWithGaugeInputs")))
+int gf3044_core_step_at_with_gauge_inputs(int ptr, float gauge_v_forward,
+                                          float gauge_v_lateral,
+                                          float gauge_drift_event) {
+  return gf3044_core_step_impl(
+      (gf3044_core_state *)(unsigned long)(unsigned int)ptr,
+      gauge_v_forward, gauge_v_lateral, gauge_drift_event, 1, 1);
 }
 
 __attribute__((export_name("gf3044CoreStep")))

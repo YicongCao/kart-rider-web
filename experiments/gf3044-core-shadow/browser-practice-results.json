@@ -1,0 +1,254 @@
+{
+  "generatedAt": "2026-12-10T13:42:01.016Z",
+  "source": "tests/gf3044-core-shadow.spec.ts practice room keyboard test (real DOM keyboard events)",
+  "caveat": "Real-time keyboard run; exact time/step counts vary between runs. This is one captured run.",
+  "url": "?gf3044Wasm=1&gf3044CoreShadow=1",
+  "track": "village",
+  "kart": "cotton1",
+  "checkpoints": {
+    "straightStart": {
+      "time": 0.5480000000000004,
+      "speedKmh": 40.57959857608372,
+      "driftPhase": "none",
+      "gauge": 0,
+      "steps": 274,
+      "resets": 1,
+      "coverage": {
+        "oldLateralWasm": 274,
+        "oldLateralTs": 0,
+        "oldDrivetrainWasm": 274,
+        "oldDrivetrainFallback": 0,
+        "oldGaugeWasm": 0,
+        "oldGaugeTs": 0,
+        "gaugeSkipped": 274,
+        "shadowGaugeGated": 274
+      },
+      "comparison": {
+        "lateral": {
+          "compared": 3014,
+          "exact": 3014,
+          "mismatched": 0
+        },
+        "drivetrain": {
+          "compared": 1096,
+          "exact": 1096,
+          "mismatched": 0
+        },
+        "gauge": {
+          "compared": 0,
+          "exact": 0,
+          "mismatched": 0
+        },
+        "accumulator": {
+          "compared": 1644,
+          "exact": 1644,
+          "mismatched": 0
+        }
+      },
+      "firstDivergence": null,
+      "boundaryBytes": {
+        "hostWrites": 180,
+        "hostReads": 172,
+        "hostTotal": 352,
+        "cInternal": 824
+      }
+    },
+    "straightEnd": {
+      "time": 1.5820000000000012,
+      "speedKmh": 105.76367642136125,
+      "driftPhase": "none",
+      "gauge": 0,
+      "steps": 791,
+      "resets": 1,
+      "coverage": {
+        "oldLateralWasm": 791,
+        "oldLateralTs": 0,
+        "oldDrivetrainWasm": 791,
+        "oldDrivetrainFallback": 0,
+        "oldGaugeWasm": 0,
+        "oldGaugeTs": 0,
+        "gaugeSkipped": 791,
+        "shadowGaugeGated": 791
+      },
+      "comparison": {
+        "lateral": {
+          "compared": 8701,
+          "exact": 8701,
+          "mismatched": 0
+        },
+        "drivetrain": {
+          "compared": 3164,
+          "exact": 3164,
+          "mismatched": 0
+        },
+        "gauge": {
+          "compared": 0,
+          "exact": 0,
+          "mismatched": 0
+        },
+        "accumulator": {
+          "compared": 4746,
+          "exact": 4746,
+          "mismatched": 0
+        }
+      },
+      "firstDivergence": null,
+      "boundaryBytes": {
+        "hostWrites": 180,
+        "hostReads": 172,
+        "hostTotal": 352,
+        "cInternal": 824
+      }
+    },
+    "drift": {
+      "time": 1.5980000000000012,
+      "speedKmh": 106.5815166087309,
+      "driftPhase": "trigger",
+      "gauge": 1.5407616491185847e-9,
+      "steps": 799,
+      "resets": 1,
+      "coverage": {
+        "oldLateralWasm": 799,
+        "oldLateralTs": 0,
+        "oldDrivetrainWasm": 794,
+        "oldDrivetrainFallback": 5,
+        "oldGaugeWasm": 5,
+        "oldGaugeTs": 0,
+        "gaugeSkipped": 794,
+        "shadowGaugeGated": 794
+      },
+      "comparison": {
+        "lateral": {
+          "compared": 8789,
+          "exact": 8789,
+          "mismatched": 0
+        },
+        "drivetrain": {
+          "compared": 3176,
+          "exact": 3176,
+          "mismatched": 0
+        },
+        "gauge": {
+          "compared": 25,
+          "exact": 25,
+          "mismatched": 0
+        },
+        "accumulator": {
+          "compared": 4764,
+          "exact": 4764,
+          "mismatched": 0
+        }
+      },
+      "firstDivergence": null,
+      "boundaryBytes": {
+        "hostWrites": 180,
+        "hostReads": 172,
+        "hostTotal": 352,
+        "cInternal": 824
+      }
+    },
+    "driftRelease": {
+      "time": 2.1979999999999795,
+      "speedKmh": 132.83217315488022,
+      "driftPhase": "none",
+      "gauge": 0.0004267425869786462,
+      "steps": 1099,
+      "resets": 1,
+      "coverage": {
+        "oldLateralWasm": 1099,
+        "oldLateralTs": 0,
+        "oldDrivetrainWasm": 1090,
+        "oldDrivetrainFallback": 9,
+        "oldGaugeWasm": 301,
+        "oldGaugeTs": 0,
+        "gaugeSkipped": 798,
+        "shadowGaugeGated": 798
+      },
+      "comparison": {
+        "lateral": {
+          "compared": 12089,
+          "exact": 12089,
+          "mismatched": 0
+        },
+        "drivetrain": {
+          "compared": 4360,
+          "exact": 4360,
+          "mismatched": 0
+        },
+        "gauge": {
+          "compared": 1505,
+          "exact": 1505,
+          "mismatched": 0
+        },
+        "accumulator": {
+          "compared": 6540,
+          "exact": 6540,
+          "mismatched": 0
+        }
+      },
+      "firstDivergence": null,
+      "boundaryBytes": {
+        "hostWrites": 180,
+        "hostReads": 172,
+        "hostTotal": 352,
+        "cInternal": 824
+      }
+    },
+    "restartReset": {
+      "stats": null
+    },
+    "afterRestart": {
+      "time": 0.3980000000000003,
+      "speedKmh": 30.208543914871193,
+      "driftPhase": "none",
+      "gauge": 0,
+      "steps": 199,
+      "resets": 1,
+      "coverage": {
+        "oldLateralWasm": 199,
+        "oldLateralTs": 0,
+        "oldDrivetrainWasm": 199,
+        "oldDrivetrainFallback": 0,
+        "oldGaugeWasm": 0,
+        "oldGaugeTs": 0,
+        "gaugeSkipped": 199,
+        "shadowGaugeGated": 199
+      },
+      "comparison": {
+        "lateral": {
+          "compared": 2189,
+          "exact": 2189,
+          "mismatched": 0
+        },
+        "drivetrain": {
+          "compared": 796,
+          "exact": 796,
+          "mismatched": 0
+        },
+        "gauge": {
+          "compared": 0,
+          "exact": 0,
+          "mismatched": 0
+        },
+        "accumulator": {
+          "compared": 1194,
+          "exact": 1194,
+          "mismatched": 0
+        }
+      },
+      "firstDivergence": null,
+      "boundaryBytes": {
+        "hostWrites": 180,
+        "hostReads": 172,
+        "hostTotal": 352,
+        "cInternal": 824
+      }
+    }
+  },
+  "oneToOne": {
+    "vehicleSubsteps": 517.0000000000003,
+    "shadowSteps": 517,
+    "delta": 3.410605131648481e-13
+  },
+  "allMismatchesZero": true
+}

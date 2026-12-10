@@ -56,6 +56,20 @@ export const OFFSETS = Object.fromEntries(
 );
 export const STATE_SIZE = FIELDS.length * 4;
 
+/* Debug stage trace written by wasm-src/gf3044_core_shared.c. Offsets are
+ * relative to gf3044CoreTraceOffset(), not to the canonical state. */
+export const TRACE_FIELDS = [
+  "drive_acc_x", "drive_acc_y", "drive_acc_z", "drive_timer_a00",
+  "lateral_acc_x", "lateral_acc_y", "lateral_acc_z",
+  "lateral_front_force", "lateral_rear_force", "lateral_roll_torque",
+  "lateral_corner_draw", "lateral_drift_event", "lateral_status",
+  "gauge_elapsed", "gauge", "gauge_status",
+];
+export const TRACE_OFFSETS = Object.fromEntries(
+  TRACE_FIELDS.map((name, i) => [name, 4 * i]),
+);
+export const TRACE_SIZE = TRACE_FIELDS.length * 4;
+
 const INT_FIELDS = new Set([
   "st_1c0", "st_580", "st_1a8", "st_938",
   "b_614", "b_6b8", "b_5a4", "b_1c", "e70", "x64_mode",
@@ -82,6 +96,14 @@ export function readCore(view, base = 0) {
     state[name] = INT_FIELDS.has(name)
       ? view.getInt32(offset, true)
       : view.getFloat32(offset, true);
+  }
+  return state;
+}
+
+export function readTrace(view, base = 0) {
+  const state = {};
+  for (const name of TRACE_FIELDS) {
+    state[name] = view.getFloat32(base + TRACE_OFFSETS[name], true);
   }
   return state;
 }
