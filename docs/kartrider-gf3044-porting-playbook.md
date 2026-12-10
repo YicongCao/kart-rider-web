@@ -1,15 +1,61 @@
 # GF3044 移植工作流与经验
 
-本文根据本仓库截至 `5dd0847` 的提交历史、碰撞调研分支和独立验收记录，总结
-跑跑卡丁车 Web 移植的实际工作方法。目标不是复述功能，而是让后续 Agent 知道
-哪些证据已经存在、哪些探索不要重复、哪些结论不能凭视觉猜。
+遇到相同的移植问题，先用下面的速查找到复现条件和原始证据。新证据推翻旧判断时，更新对应条目，并注明在哪个版本、哪个场景验证过。各模块的合入状态与默认开关查[内核移植进度](../WASM-CORE-PORT.md)。
 
 配套阅读：
 
 - [GF3044 资源包与二进制架构](kartrider-gf3044-resource-format.md)
 - [素材溯源](asset-provenance.md)
 - [漂移与物理证据边界](handling.md)
-- [217 图导出清单](track-export/manifest.json)
+- [赛道导出清单](track-export/manifest.json)
+
+## 现场排障速查
+
+### 打不开原版，或抓到一张白图
+
+需要马上录一段驾驶时，用 P3563 自带的启动脚本进计时赛。判断白屏前，对齐窗口、截图时间和本次登录日志，从菜单实际发车，留倒数和加速后两帧。需要 GF3044 精确数值时，用该版的程序和样本做对照。五版实测、RDP 白屏和 Mac 端 UAC 操作都收在[Windows 实机手册](windows-native-clients.md)。
+
+### WASM 和原生函数数值对上了，车的手感仍有差距
+
+1. **先对函数。** 固定客户端构建、单位、内存布局和输入，让同版原函数与 WASM 处理同一批状态。遇到差异，从第一个不同的字段查分支、浮点舍入和时间源。在完整检出中可直接重放仓库已录的横向力样本，只需 Node。输出写入临时目录。
+
+   ```sh
+   oracle_dir="$(git rev-parse --show-toplevel)/experiments/gf3044-core/native-oracle"
+   replay_dir="$(mktemp -d)"
+   (cd "$replay_dir" && node "$oracle_dir/compare.mjs" "$oracle_dir/states.json" "$oracle_dir/native.json")
+   ```
+
+   在 `0ebfe63c` 的 `[ALL]` 段应读到 166 组状态、3,320 次比较、0 个差异，临时目录的 `compare-rows.json` 应有 166 条记录。脚本会跳过缺失或出错的原生样本，所以同时看样本数和差异数。[离线比较脚本](../experiments/gf3044-core/native-oracle/compare.mjs)
+
+2. **查游戏实际调用了哪段代码。** 在支持三核的构建上分别用无参数、`?gf3044Wasm=1` 和 `?gf3044Wasm=0` 从练习房 F5 发车、加速、按 Shift 入漂。查看 `window.kartGame.gf3044WasmStats()` 的 `lateral.executedByMode`、`drivetrain.executed`、`gauge.executed`、各核的 `unavailable` 及 `surfaceSamples.missingMode`。曾经两个模块共用重试计时，车辆正常加速，纵向核却迟迟没有执行。改成发车前并行加载、分模块重试后，一次生产冷启动的首个 16 ms 横纵向各执行了 8 次。单独让一个模块首次加载失败，还应看见它独立重试、恢复计数。[正常发车与单核失败用例](https://github.com/YicongCao/kart-rider-web/blob/a2e96059e5653720321815801954485d20604161/tests/gf3044-wasm-default.spec.ts)
+
+3. **再对驾驶轨迹。** 尽量固定车、频道、赛道、起步状态和按键时序，逐帧比较。漂移看侧滑角、纵横速度和首碰时刻。集气分别记满槽和道具入账的帧。相机同帧采车身姿态、镜头位置、朝向和视场角。城镇高速角 11，P3563 光明骑士迅和 Web 棉花糖 SR 在相近输入下都撞了外墙，首碰里程仅差约 1.6 m。这条记录足以重新检查“此输入应当无碰撞”的预期，GF3044 的精确手感仍需同版同车对照。[角 11 实车记录](https://github.com/YicongCao/kart-rider-web/blob/2fd68f842feb76c42e9c775e5e1299caf3838913/experiments/gf3044-p3-telemetry/provenance.md) · [力核 A/B](gf3044-drift-wasm-ab.md) · [集气函数边界](https://github.com/YicongCao/kart-rider-web/blob/50183616759336c5c4107a3abeb165d4ab47d811/docs/gf3044-drift-wasm-gauge.md) · [相机函数对照](https://github.com/YicongCao/kart-rider-web/blob/325533829ca1a8d6f2adda928ae616bfa1aa4bdf/docs/gf3044-drift-wasm-camera.md)
+
+### 桥面看得见，车却穿过去
+
+从正常发车录像找到**首次失去支撑**的一帧，记世界坐标、路线里程、车高、地面查询高度和垂直速度。回查原包的 `<road/>`、节点和三角面索引。同一起点测两次，一次保留候选桥面，一次只移除它，确认地面查询随之改变。分别测桥前、桥顶、下桥、桥边和桥下，最后连续驾驶通过终点门。多层路面还要看世界坐标是否跳变，路线投影在自交处会换到另一段。
+
+城镇手指 `village_I02` 的 #55 漏了 8 个桥面三角形（24 个索引）。补回后，测试部从练习房开棉花糖 SR 沿常规车道跑过首圈门，用时 1 分 41.37 秒，0 碰撞、0 复位。极右侧 +7.5 m 两次结果仍有差异。城镇钟楼 `village_I01` 则在 P3563 三次落到下层后回到同一坐标，应查分层接触与固定检查点。[手指桥面移除对照及首圈](https://github.com/YicongCao/kart-rider-web/blob/7baf0ce482abc6a4a36e4faa2bb623e07e2dd0a7/docs/playtests/town-bridge/README.md) · [钟楼原始记录](https://github.com/YicongCao/kart-rider-web/blob/2fd68f842feb76c42e9c775e5e1299caf3838913/experiments/gf3044-p3-telemetry/capture/bell_lap2.summary.json)
+
+### 资源导出成功，画面还是不像原作
+
+先锁定地区、年代、车型和参考帧，裁出游戏视口再找素材。韩服 L3 录像是 1280×720，游戏画面为 `x=160, y=0, w=960, h=720`。曾在左侧黑边上做差分，把有头像误判为无头像。11.5 秒能核对金色倒数、名次和头像、英文计时、银蓝指针表与底部气槽。67 秒看粉色 `FINAL LAP`，117.57 秒看蓝白 `FINISH`。从普通练习房选择早期风格，按这些场景截 Web 画面。国服资产导出成功和韩服参考画面复现分别登记。[参考帧与五版资源调查](research/gf3044-hud-era-survey.md)
+
+从启用的配置追到归档条目、贴图或动画，再查实际画出的材质或字形。保留源路径、尺寸、字节数与哈希，用导出器的 `--check` 复核。城镇高速龙门和围栏的广告来自 `ppl.bml` 启用的活动，模型上有广告板也可能没有绑定贴图。练习房「早期」曾因 WOFF2 缺一个「早」混入系统字体。查 cmap 后，用 Chromium 的 `CSS.getPlatformFontsForNode` 核对屏幕上这两个字究竟由哪个字面绘制。[广告贴图来源](https://github.com/YicongCao/kart-rider-web/blob/5dcf50043bd9cd4f46c1c75f366246c0b75dd053/docs/track-ad-textures-investigation.md) · [字体覆盖](ui/gf3044-small-ui-font.md)
+
+### 独立测试通过，试玩服 5173 却无法发车
+
+1. 在 Mac 上用 `lsof -nP -iTCP:5173 -sTCP:LISTEN` 查监听，再用 `lsof -a -p <PID> -d cwd` 核对工作树。macOS 可以同时出现 `*:5173` 和 `127.0.0.1:5173`。从 localhost 和局域网地址分别 F5，核对实际 TCP 对端、赛车与车手是否可见、能否加速和失败的资源 URL。
+2. 报「模型没有可渲染网格」时，比较浏览器收到的 `three.js` 和 `GLTFLoader` 引用的依赖 chunk。两者来自不同的 Three.js 实例时，包含网格的模型也会在 `instanceof Mesh` 处失败。主试玩服的 `cacheDir` 放在自己的工作树。测试先申请非零回环端口，以 `strictPort` 启动，断言 `httpServer.address().port`，缓存按工作树和套件隔离。这里的 Vite 7.2.2 曾把 `port: 0` 落到 5173。 [缓存配置](../vite.config.ts) · [隔离测试服务](https://github.com/YicongCao/kart-rider-web/blob/a4e5570c70b0e393d08bff0286cb93f28607768a/tests/support/isolated-vite.ts)
+3. 恢复正在用的服务时，先确认新配置解析到独立缓存，再由运维在原进程重载并从两个地址复验。旧配置哈希不合时，Vite 重载可能清理共享缓存。验证隔离可用两个共享 `node_modules` 的检出并行发车，单独重优化 A 后让 B 再发车，查 B 的缓存时间戳。
+
+另有两种只在并行时出现的失败。构建清理 `dist` 报 `ENOENT/ENOTEMPTY` 时，核对是否有两个 build 正在写同一工作树。Playwright 报 `Execution context was destroyed` 时，把服务端的 `page reload` 和浏览器导航时间对齐。其他用例重建被页面引用的 WASM 就曾触发整页刷新。复用隔离 helper 的 `hmr: false`、`watch: null` 后，以原并发度重跑失败组合，保留首次加载失败、第二次请求成功的断言。[并行重试修复](https://github.com/YicongCao/kart-rider-web/commit/d97a6af1c9fdc57febfa0d967844117b851a3719)
+
+### 复用验收证据
+
+交接时留下**客户端与提交 SHA、赛道／车／速度档、正常入口或注入、输入与场景时间、实测结果、证据位置、尚待复验的条件**。调试传送能验桥面局部，连续驾驶通过圈门能验一圈，冲线回房再刷新能验到全场和存档。复验本地影子用相同的协议、主机名、端口和浏览器存储。手机用 844×390 和 667×375 横屏触控。途中转竖屏检查提示、计时与驾驶输入冻结，回横屏检查同局继续、原有手动暂停保留。
+
+测试部按精确 SHA 验收，写清哪些用例本次重跑，哪些沿用相同代码或资产哈希的结果。分别记录分支验证、是否已合主线、普通玩家发车时实际启用的开关。Paseo 会话中断时，先用原 agentId 查状态，核对工作树、远端提交和最后一份证据，再从第一个未完成步骤续派。录屏和日志可留在外层工作区的 `work/playtests/` 或 `测试证据/`，能随仓库重放的最小样本和结论则给出固定提交链接。例如 5173 双地址实测的本机回执在 `work/playtests/hud-audit/ops-5173-20261210-183437.eXKGSV/receipt.md`。[验收与派工约定](../AGENTS.md) · [移植进度](../WASM-CORE-PORT.md)
 
 ## 1. 推荐工作流
 
@@ -60,26 +106,22 @@ worktree/branch，从当前接受的远端基线开始；共享 playtest 服务�
 
 ### 1.4 验证顺序
 
-推荐从窄到宽：
+在独立检出中先装依赖，再跑构建和赛道资产审计。
 
 ```sh
 npm ci
 npm run build
 node scripts/audit-tracks.mjs
-npm run verify
-node scripts/verify-tracks.mjs --ids=id1,id2 --jobs=1 \
-  --url=http://127.0.0.1:5198
 ```
 
-物理/漂移任务还要跑：
+物理与漂移改动可以先跑相关套件。
 
 ```sh
 npx playwright test tests/grip-lap.spec.ts tests/drift-corners.spec.ts \
-  tests/original-physics.spec.ts tests/contact-force.spec.ts --reporter=line
+  tests/original-physics.spec.ts tests/contact-force.spec.ts --workers=1 --reporter=line
 ```
 
-浏览器测试使用独立端口（例如 5198/5199），不要占用或重启用户已有的
-5173/5180/5181；结束后停止自己启动的 Vite/Chrome，保留日志和截图证据。
+抽查赛道时在自己工作树的独占回环端口启动 Vite（例如 `npx vite --host 127.0.0.1 --port 5198 --strictPort`），在另一终端运行 `node scripts/verify-tracks.mjs --ids=village,ice --jobs=1 --url=http://127.0.0.1:5198`。合并候选用 `npm run verify` 跑完整套件与构建。结束后关闭自己启动的服务并保留日志。
 
 ### 1.5 独立验收
 
@@ -176,14 +218,14 @@ npx playwright test tests/grip-lap.spec.ts tests/drift-corners.spec.ts \
 
 ### 3.4 地图和路线
 
-- 307 个赛道包，221 个有中文名，217 张导出，180 张闭环，37 张仅资产；
+- 首批 GF3044 导出从 307 个赛道包中得到 217 张图，其中 180 张闭环、37 张仅资产。当前覆盖范围从 [manifest](track-export/manifest.json) 及 `node scripts/audit-tracks.mjs` 读取。
 - `village_R07` 的逻辑 ID 与实际场景包 `village_A07` 不同，必须按
   `track@zz.bml` 的 `folder` 解析；
 - `track.course.road` 是作者路线，`ToRoad` 是路段帧，KAP 是录像；
 - KAP 可能多圈、包含备选线和终点后出口，不能直接当闭环中心线；
 - 独立终点、夺旗、Boss、缺失 `RoadObj04`、接缝无据的地图不进入计时赛；
 - `tracks.json`、`meta.json`、`route.json` 和 `manifest.json` 必须一致；
-- 37 张仅资产图不能出现在菜单，也不能有伪造的 `route.json`。
+- 仅有资产的图保留在资源清单中，比赛菜单只列有可验证路线的图。
 
 ### 3.5 音效
 
@@ -236,8 +278,7 @@ npx playwright test tests/grip-lap.spec.ts tests/drift-corners.spec.ts \
 - 运行时旧四图继续用 `road-mesh-ranges.json`；新图用
   `collision-mesh-ranges.json` 的 `first/count/kind`，缺范围或越界必须
   fail-fast；
-- 索引完整性测试必须从 manifest 的 180 张 exported 图出发（包括预期为零的
-  地图），只遍历已生成索引会漏掉整图漏导；
+- 索引完整性测试从 manifest 列出的 exported 图出发，包含预期为零的地图。只遍历已生成索引会漏掉整图漏导。
 - 复验要记录 `collisionCount`、是否进入物体 bbox、`grounded`、y 变化和是否
   异常重生；从正常菜单出生静置也是独立用例；
 - COL-005 说明“原审计轨迹穿过树”可能是车身从树干旁通过，不能用扩大树冠
@@ -281,7 +322,7 @@ npx playwright test tests/grip-lap.spec.ts tests/drift-corners.spec.ts \
 1. [资源包与二进制架构](kartrider-gf3044-resource-format.md)
 2. [素材溯源](asset-provenance.md)
 3. [漂移与物理](handling.md)
-4. [217 图导出清单](track-export/manifest.json)
+4. [赛道导出清单](track-export/manifest.json)
 5. 本文件
 6. 根 `AGENTS.md`
 

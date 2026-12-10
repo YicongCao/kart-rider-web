@@ -4,6 +4,8 @@
 > 顺序读专项文档。长期主线以 `WASM-CORE-PORT.md` 为准；本文件负责讲清楚
 > **我们为什么做、怎么做、什么算做完，以及哪些坑已经踩过**。
 
+遇到原版白屏、WASM 数值对上但手感有差、桥面穿模、早期 HUD 对不上或 5173 无法发车，先按症状查[移植手册的现场排障速查](docs/kartrider-gf3044-porting-playbook.md#现场排障速查)。
+
 ## 0. 北极星
 
 把原版计时赛的**帧循环、车辆物理、碰撞、赛道机制、相机、比赛逻辑**按原版内存布局
@@ -177,9 +179,8 @@ WASM 化，但命名、单位和状态块要朝统一 core 收敛。
 - P3563 只是**行为代理**，不是 GF3044 oracle。P3563 的 `+0x614/+0x640/+0x80c/
   +0x818/rec_*` 与 GF3044 布局语义不同，不能直接回填 GF3044。
 - x87 双精度/CRT `exp` 与 f32 有差异；oracle 要逐位比较，必要时保留 double 中间量。
-- `0xA35D60`、`0xA2FCC0` 等会跳进 `0x1400000+` 虚拟化区；纯静态不可读，必须
-  保留残留正文 + 逐帧 trace + Frida 动态取证。
-- 壳化 `.rdata` 使 vftable/类指针静态不可读；用运行时注册断点 + dump。
+- 函数进入虚拟化区时先查已有的同版样本。集气函数 `0xA35D60` 已从恢复的正文转写，并用 157 组原生输入输出核对。游戏何时传入加倍状态、满槽何时入账仍要看比赛帧。[集气实现与证据](https://github.com/YicongCao/kart-rider-web/blob/50183616759336c5c4107a3abeb165d4ab47d811/docs/gf3044-drift-wasm-gauge.md)
+- 先查同版已有的虚函数表定位结果。GF3044 追车相机的表与每帧更新函数 `0xA6CC20` 已静态定位，运行中的实例、车辆输入及调用顺序仍须同版逐帧核对。[相机函数及验证范围](https://github.com/YicongCao/kart-rider-web/blob/325533829ca1a8d6f2adda928ae616bfa1aa4bdf/docs/gf3044-drift-wasm-camera.md)
 - 范围过大时禁止 big-bang 重写；按里程碑逐子系统替换，始终保留 TS 回退。
 
 ### 5.2 赛道/碰撞
@@ -274,17 +275,10 @@ WASM 化，但命名、单位和状态块要朝统一 core 收敛。
 
 - 桌面操作默认用 **CUA**；`windows-mcp`、`windows-use` 已 deprecated，不要新用。
 - 启动前检查 `consent.exe` 和前台窗口；UAC 未清掉前不要向游戏发送输入。
-- GF3044 的 `KartRider.exe`/`Launcher.exe` 清单是 `asInvoker`；UAC 来自 Launcher
-  内部对游戏 `runas`。Launcher 已提供本地登录服务时，优先直接启动
-  `KartRider.exe "TGC -region:3 -passport:..."`，避免弹 UAC。
-- GF3229/P3415/P3563/深海之城的 `KartRider.exe` 是 `requireAdministrator`；用已建好的
-  Highest 计划任务或已提权会话，不要反复触发 UAC。
-- UAC secure desktop 对 Windows 内 CUA 不可见、不可点；Windows 实际跑在 Mac 的
-  Windows App RDP 会话里，Mac 端 Computer Use 可以看到并点击 RDP 窗口中的 UAC
-  提示。遇到 Windows 侧点不到 UAC，改用 Mac 端 CUA 在 Windows App 窗口点「是/Yes」。
-- 机器上有 GF3044、GF3229、P3415、P3563、深海之城五个单机版；不要只试一个。
-  按 `docs/windows-native-clients.md` 的 5 分钟横向选择流程，哪个能无验证码进练习
-  模式就用哪个，并在 provenance 记录版本、路径、SHA。
+- GF3044 的游戏与 Launcher 清单均为 `asInvoker`，Launcher 启动游戏时仍可能请求 `runas`。若本版 Launcher 的本地登录服务已就绪，可沿用已有的游戏直接启动入口。
+- 运行权限按本次启动的游戏进程核对。GF3229 自动登录后运行在提权进程中。P3563 用自带的 `game\启动P3563.cmd` 曾以普通权限进比赛并成功采样。
+- Windows 普通桌面的 CUA 无法操作 UAC 安全桌面。如果 Mac 上的 Windows App 正连接同一 RDP 会话且显示本次启动的确认框，用 Mac 端 Computer Use 在该窗口点「是」，随后重新核对游戏窗口。
+- 五个客户端现有的启动与取证结果见[Windows 实机手册](docs/windows-native-clients.md)。驾驶行为先用已跑通的 P3563，同版精确数据注明客户端、文件 SHA 和场景。
 - **不要让 Windows 机器长期空闲**：可以排实机 trace、内存布局取证、Frida、
   录屏、视频抽帧、资产核对。但同一时间只允许一个 Agent 占用前台键鼠；P3-A 等
   实机任务优先。其他 Agent 先做只读 PowerShell/文件分析，等前台空闲 ≥3 分钟
