@@ -144,6 +144,9 @@ for (const viewport of [
         ".practice-record-values dt",
         ".practice-record-values dd",
         ".practice-setting span, .practice-setting strong, .practice-setting button",
+        ".practice-hud-era > span",
+        '[data-room-hud-era="early"]',
+        '[data-room-hud-era="late"]',
       ]) {
         await expectBitmapPainted(page, inspect, selector, `room ${selector}`);
       }
@@ -197,6 +200,47 @@ for (const viewport of [
         width: Math.ceil(pauseBox.width + 32),
         height: Math.ceil(pauseBox.height + 32),
       });
+    } finally {
+      await page.close();
+    }
+  });
+}
+
+for (const viewport of [
+  { width: 844, height: 390 },
+  { width: 667, height: 375 },
+]) {
+  test(`room HUD era labels paint GF3044 bitmap fonts at ${viewport.width}×${viewport.height}`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const page = await browser.newPage({
+      viewport,
+      isMobile: true,
+      hasTouch: true,
+    });
+    const inspect = await page.context().newCDPSession(page);
+    try {
+      await inspect.send("DOM.enable");
+      await inspect.send("CSS.enable");
+      await openRoom(page, true);
+      await page.evaluate(() => document.fonts.ready);
+
+      await expect(page.locator(".practice-hud-era > span")).toHaveText("HUD 风格");
+      await expect(page.locator('[data-room-hud-era="early"]')).toHaveText("早期");
+      await expect(page.locator('[data-room-hud-era="late"]')).toHaveText("后期");
+
+      await page.locator(".practice-hud-era").scrollIntoViewIfNeeded();
+      for (const selector of [
+        ".practice-hud-era > span",
+        '[data-room-hud-era="early"]',
+        '[data-room-hud-era="late"]',
+      ]) {
+        await expect(page.locator(selector)).toBeInViewport();
+        expect(await paintedFamilies(inspect, selector)).toEqual(["GF3044 CN Small"]);
+      }
+      for (const selector of [".practice-setting span", ".practice-setting strong", ".practice-setting button"]) {
+        await expectBitmapPainted(page, inspect, selector, `room settings ${selector}`);
+      }
+      await saveShot(page, `room-hud-era-${viewport.width}x${viewport.height}`);
     } finally {
       await page.close();
     }

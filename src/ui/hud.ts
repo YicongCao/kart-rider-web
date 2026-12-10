@@ -140,6 +140,8 @@ export class Hud {
   private calloutExitTimer = 0;
   private nitroAnimations: Animation[] = [];
   private impactTimer = 0;
+  private resetFlashTimer = 0;
+  private resetFlashAnimations: Animation[] = [];
   private track: TrackInfo | null = null;
   private mapAnchor = 0;
   private mapPosition = { x: 128, y: 128, heading: 0 };
@@ -263,7 +265,9 @@ export class Hud {
         </div>
 
         <div class="race-center">
-          <div class="wrong-way is-hidden" data-wrong-way>逆行</div>
+          <div class="wrong-way is-hidden" data-wrong-way role="img" aria-label="逆行">
+            <img src="/assets/ui/gf3044/hud/wrongway.png" width="128" height="128" alt="" draggable="false">
+          </div>
           <div class="race-callout" data-race-callout hidden role="status" aria-live="polite" aria-atomic="true">
             <span class="sr-only" data-race-callout-label></span>
           </div>
@@ -375,6 +379,7 @@ export class Hud {
         <button type="button" class="practice-pause-button practice-pause-quit"
           data-modal-action="quit" aria-label="菜单，返回练习房">${pauseArt("menu", 64, 50)}<span>菜单</span></button>
       </dialog>
+      <div class="race-reset-flash" data-reset-flash hidden aria-hidden="true"></div>
     `;
 
     this.root.addEventListener("click", this.onClick);
@@ -547,6 +552,35 @@ export class Hud {
     this.clearImpact();
     this.query("[data-tacho]")?.classList.add("is-impact");
     this.impactTimer = window.setTimeout(() => this.clearImpact(), 240);
+  }
+
+  flashReset() {
+    const overlay = this.query<HTMLElement>("[data-reset-flash]");
+    const hud = this.query(".hud");
+    this.clearResetFlash();
+    if (!overlay) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    overlay.hidden = false;
+    this.resetFlashAnimations.push(overlay.animate([
+      { opacity: 0 },
+      { opacity: 0.9, offset: 0.36 },
+      { opacity: 0 },
+    ], { duration: 400, easing: "ease-out", fill: "both" }));
+    if (hud) {
+      void hud.offsetWidth;
+      hud.classList.add("is-reset-flash");
+    }
+    this.resetFlashTimer = window.setTimeout(() => this.clearResetFlash(), 460);
+  }
+
+  private clearResetFlash() {
+    window.clearTimeout(this.resetFlashTimer);
+    for (const animation of this.resetFlashAnimations) animation.cancel();
+    this.resetFlashAnimations.length = 0;
+    const overlay = this.query<HTMLElement>("[data-reset-flash]");
+    if (overlay) overlay.hidden = true;
+    this.query(".hud")?.classList.remove("is-reset-flash");
   }
 
   private clearImpact() {

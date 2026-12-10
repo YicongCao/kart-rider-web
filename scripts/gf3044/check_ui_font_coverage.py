@@ -32,6 +32,7 @@ PROJECT_INTRO_COPY = (
     "技术原版资源解包与溯源、RHO5 赛道导出、Three.js / WebGL 渲染、"
     "原版二进制对齐的车辆物理、原生按键回放与差分测试、位图 UI 字体与原始控件资源"
 )
+ROOM_HUD_ERA_COPY = "HUD 风格早期后期"
 UI_SOURCES = ["src/ui/hud.ts", "src/ui/menu.ts", "src/ui/gf-combobox.ts"]
 # Placeholder labels whose glyphs do not exist in the original nsimsun_9
 # bitmap; the CN interfaces never paint them.
@@ -42,6 +43,7 @@ def main() -> int:
     spec = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     required = set(spec["characters"]) | set(PAUSE_COPY)
     required |= set(re.findall(r"[^\x00-\x7f]", PROJECT_INTRO_COPY))
+    required |= set(ROOM_HUD_ERA_COPY)
     for relative in UI_SOURCES:
         required |= set(re.findall(r"[\u3400-\u9fff]", (ROOT / relative).read_text(encoding="utf-8")))
     required -= UNAVAILABLE_IN_SOURCE
