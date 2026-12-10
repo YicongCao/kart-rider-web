@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import type { Mesh, Object3D } from "three";
 import { chromium, type Browser, type Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer } from "vite";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 function chromeExecutable() {
   return [process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -90,10 +90,9 @@ async function inspectGrid(page: Page, legacyControl = false) {
 
 test("grid keeps both grips by the wheel and the entire lower eye patch unobstructed", async ({}, testInfo) => {
   test.setTimeout(180_000);
-  const vite = await createServer({ logLevel: "silent", server: { host: "127.0.0.1", port: 0 } });
+  const vite = await startIsolatedViteServer("rider-occlusion", { logLevel: "silent" });
   let browser: Browser | undefined;
   try {
-    await vite.listen();
     browser = await chromium.launch({executablePath: chromeExecutable(), args:["--ignore-gpu-blocklist"]});
     // The narrow 390×844 case is a desktop/mouse render sample, not phone play;
     // touch portrait is covered by the landscape gate rotation tests.

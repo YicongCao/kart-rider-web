@@ -2,8 +2,9 @@ import { existsSync, readFileSync } from "node:fs";
 import type { Page } from "playwright";
 import { expect, test } from "playwright/test";
 import { Group, Vector3 } from "three";
-import { createServer, type ViteDevServer } from "vite";
+import type { ViteDevServer } from "vite";
 import { SkidMarks } from "../src/game/skid-marks";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 const chrome = [
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
@@ -250,15 +251,13 @@ async function crossLine(page: Page, seconds: number) {
 }
 
 test.beforeAll(async () => {
-  server = await createServer({
+  server = await startIsolatedViteServer("gf3044-skid-marks", {
     logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
-    server: { host: "127.0.0.1", port: 4319, hmr: false, watch: null },
   });
-  await server.listen();
   const address = server.httpServer.address();
   expect(address).not.toBeNull();
-  expect((address as { port: number }).port).toBe(4319);
+  expect((address as { port: number }).port).toBeGreaterThanOrEqual(1024);
 });
 
 test.afterAll(async () => {
