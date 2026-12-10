@@ -78,6 +78,8 @@ node scripts/audit-course-finish.mjs \
 
 2026-12-11 在 `test/course-autopilot-efficiency` 上冻结 driver `3.1.0`，脚本 SHA-256 为 `5f442e04a3bd218d8aa54b86e170e02991a6a9244c105873091b77a18ce54351`；候选文件 revision `65b6ee51`，SHA-256 `aa5cf98c26a81cb60e07e9518581fd38e221ad6aa2af0400181756f6e87e554a`。APP revision 为 `f6b5610b3f127d5c5fa4dcc1391fa3e6c0b6fcb7`。
 
+driver `3.1.1` 修正跨圈进度：按相邻采样的最短环绕差累计本圈里程，投影跳变（≥35 m）不计入，圈门重置后从零重新计。此前起点 `s=3707.23` 回绕到 `s=0.42` 会被当成路线终点，导致正常直道被误报为 `no-progress`。`lapDistance` 同时写入每个采样和复位事件。
+
 - `beach_I01`：reset-loop，5 次真实 auto-reset / 45 秒以内，全部回到 `(1436.21, 356.906, -1092.82)`、`s=559.46`，圈门 0/3 无进展。
 - `village_I01`：保留 1 个 `overhead-deck-gap`，`s=1071.11–1109.45`，车/轮支撑 `y=17.124`，头顶板面 `deckY=18.226`，候选 `F_road00 / windmill_inner_set` 的 `maxGap=1.102` 精确匹配；帧 `2045/2079/2091/2123`。该场在 `s≈1493` 的护栏处三次倒车后仍无进展，因此整体为 needs-review，但异常证据没有丢失。
 - `village`：pass，2/2 圈，0 复位、0 碰撞，显示成绩并回房。

@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
 
-const DRIVER_VERSION = "3.1.0";
+const DRIVER_VERSION = "3.1.1";
 const TRACE_LIMIT = 500;
 const HISTORY_LIMIT = 500;
 const RESET_EVENT_LIMIT = 200;
@@ -56,6 +56,9 @@ async function drive({
   let lastResetWall = -Infinity;
   let lastLap = game.currentLap;
   let bestLapS = null;
+  let lastProgressS = null;
+  let lapDistance = 0;
+  let maximumLapDistance = 0;
   let furthest = 0;
   let lastAdvance = started;
   let openAnomaly = null;
@@ -144,6 +147,7 @@ async function drive({
       frame: frameNumber,
       time: round(state.time),
       s: round(routeSample?.s ?? 0, 2),
+      lapProgress: round(state.lapProgress ?? 0, 4),
       x: round(state.x, 2),
       y: round(state.y, 3),
       z: round(state.z, 2),
@@ -329,6 +333,7 @@ async function drive({
       lapsCompleted: laps.length,
       lapArmed: game.lapArmed,
       progress: round(state.lapProgress ?? 0, 4),
+      lapDistance: round(lapDistance, 2),
       bestLapS: round(bestLapS ?? 0, 2),
       cluster: null,
     };
@@ -711,19 +716,28 @@ async function drive({
 
           if (game.currentLap !== lastLap) {
             lastLap = game.currentLap;
-            bestLapS = sample.s;
+            lastProgressS = sample.s;
+            lapDistance = 0;
+            maximumLapDistance = 0;
+            bestLapS = 0;
             lastAdvance = now;
             reverseAttempts = 0;
           }
           if (game.currentLap > laps.length) {
             laps.push({ lap: game.currentLap, time });
           }
-          if (bestLapS === null) bestLapS = sample.s;
-          if (sample.s > bestLapS + 0.6) {
-            bestLapS = sample.s;
+          if (lastProgressS === null) lastProgressS = sample.s;
+          const routeDelta = wrapDelta(sample.s - lastProgressS);
+          if (Math.abs(routeDelta) < 35) {
+            lapDistance = Math.max(0, lapDistance + routeDelta);
+          }
+          lastProgressS = sample.s;
+          if (lapDistance > maximumLapDistance + 0.6) {
+            maximumLapDistance = lapDistance;
             lastAdvance = now;
             reverseAttempts = 0;
           }
+          bestLapS = maximumLapDistance;
           furthest = Math.max(furthest, bestLapS);
 
           if (lastState && lastSample) {
@@ -764,6 +778,7 @@ async function drive({
           const driving = game.phase === "racing";
           let keys = driving ? controls(state, speed) : null;
           const point = samplePoint(state, sample, keys);
+          point.lapDistance = round(lapDistance, 2);
           lastPoint = point;
           if (driving) {
             observeCandidate(point, sample);
