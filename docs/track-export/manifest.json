@@ -24828,6 +24828,11 @@
       "name": "月光之城 都市风情",
       "source": "moonhill_I02",
       "gameType": "item",
+      "startRoad": {
+        "sourceNode": 1146,
+        "mesh": 124,
+        "roadRanges": [[0, 18]]
+      },
       "render": {
         "track": {
           "meshGroups": 149,
@@ -26751,6 +26756,11 @@
       "name": "像素世界 咕咕鸟巢",
       "source": "nemo_I03",
       "gameType": "item",
+      "startRoad": {
+        "sourceNode": 1885,
+        "mesh": 122,
+        "roadRanges": [[0, 18]]
+      },
       "render": {
         "track": {
           "meshGroups": 150,

@@ -57,6 +57,7 @@ GF3044 的 307 个赛道包中，221 个能在 `track_common.rho/trackLocale@cn.
 第二批跨主题路面修复（`jurassic_I01`、`forest_I07`、`fairy_I04`、`village_I06`）只在 `track.gltf` 的 `mesh.extras.roadRanges` 追加原场景 `<road/>` 同高三角面，未改几何、`track.bin` 或 `route.json`。规则、增量和真实 F5 对照见 [gf3044-ground-coverage-batch2.md](gf3044-ground-coverage-batch2.md) 与 `experiments/gf3044-ground-batch/`。
 
 龙之遗迹（`china_C01`）从 GF3044 原场景的 12 个水泥路面节点恢复了 54 个三角的拾取范围，覆盖弯道、坡脚和高架进出口。[源条目、上下层坐标与重建步骤](gf3044-china-c01-road.md)
+`nemo_I03` 和 `moonhill_I02` 的起跑带从 GF3044 `track_00001.rho5` 的原场景空 `<road/>` 声明恢复。两图各追加六个同高上表面，索引范围登记在清单的 `startRoad`。原包条目、网格映射、支撑探针和实驾边界见 [起跑带证据](gf3044-start-surfaces.md)。
 
 清单刻意区分 `assets: exported` 与可进入计时赛的 `status: exported`。仅资产地图不造闭环，`meta.json` 不声明不存在的路线。`separate_finish` 表示原配置有独立终点（也可能仅最后一圈使用）；`unsupported_course_gap` 表示有指定路段，但无法验证所有接缝；`invalid_course` 记录缺少的路段或重名检查门。竞技场和 Boss 不按圈赛处理。
 
