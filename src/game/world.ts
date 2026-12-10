@@ -31,6 +31,7 @@ import { Route } from "./route";
 import { TrackCollision } from "./track-collision";
 import { localRaceAsset } from "./local-race-assets";
 import { prepareTrackMaterial } from "./track-materials";
+import type { DirectionJumpProbe } from "./gf3044-direction-jump";
 import { SkidMarks, SKID_MARK_TEXTURE_URL } from "./skid-marks";
 
 interface WeatherCue {
@@ -98,6 +99,7 @@ export class RaceWorld {
 
   route: Route | null = null;
   collision: TrackCollision | null = null;
+  directionJumpAt: DirectionJumpProbe | null = null;
   track: TrackInfo | null = null;
   skidMarks: SkidMarks | null = null;
 
@@ -202,6 +204,10 @@ export class RaceWorld {
     const routeData = (await routeResponse.json()) as RouteData;
     this.route = new Route(routeData, track.start);
     this.collision = new TrackCollision(trackGltf, track.id);
+    if (new URLSearchParams(window.location.search).get("gf3044DirectionJump") === "1") {
+      const { directionJumpProbe } = await import("./gf3044-direction-jump-surfaces");
+      this.directionJumpAt = directionJumpProbe(trackGltf, track.id);
+    }
 
     reported = Math.max(reported, 0.94);
     onProgress(reported, "准备起跑");
@@ -449,6 +455,7 @@ export class RaceWorld {
     }
     this.route = null;
     this.collision = null;
+    this.directionJumpAt = null;
   }
 
   private disposeObject(root: Group) {

@@ -75,6 +75,14 @@ import {
   recordLateralUnsupported,
   recordSurfaceSample,
 } from "./gf3044-wasm-stats";
+import {
+  advanceDirectionJumpCooldown,
+  DIRECTION_JUMP_COOLDOWN,
+  directionJumpVelocity,
+  type DirectionJumpContact,
+  type DirectionJumpEvent,
+  type DirectionJumpProbe,
+} from "./gf3044-direction-jump";
 
 export const FIXED_STEP_SECONDS = 0.002;
 /** Planar speed below which post-finish coasting comes to a full park (m/s). */
@@ -108,6 +116,7 @@ export interface VehicleInput {
 }
 
 export interface VehicleState {
+  directionJump?: { cooldown: number; last: DirectionJumpEvent | null };
   x: number;
   y: number;
   z: number;
@@ -529,6 +538,8 @@ export interface VehicleOptions {
   ) => number | null) | null;
   /** Top-side road intersection along an airborne physics step. */
   sweepGround?: TrackCollision["sweepGround"];
+  directionJumpAt?: DirectionJumpProbe | null;
+  directionJumpScaleFlag?: boolean;
   /** Deepest overlapping track wall, sampled at the kart's footprint centre. */
   wallContactAt?: ((
     x: number, y: number, z: number, yaw: number, halfWidth: number, halfLength: number,
@@ -610,6 +621,10 @@ export class KartVehicle {
   private surfaceSampler: SurfaceSampler | null;
   private readonly probeGround: ((x: number, z: number, height: number, ceiling: number) => number | null) | null;
   private readonly sweepGround: VehicleOptions["sweepGround"];
+  private readonly directionJumpAt: DirectionJumpProbe | null;
+  private readonly directionJumpScaleFlag: boolean;
+  private directionJumpCooldown = 0;
+  private lastDirectionJump: DirectionJumpEvent | null = null;
   private readonly suspension: KartSuspension | null;
   private readonly wallContactAt: NonNullable<VehicleOptions["wallContactAt"]> | null;
   private halfWidthSampler: RoadHalfWidthSampler | null;
@@ -672,6 +687,8 @@ export class KartVehicle {
       ? (x, z, height, ceiling) => groundHeightAt(x, z, this.routeProgress, height, ceiling)
       : null;
     this.sweepGround = options.sweepGround;
+    this.directionJumpAt = options.directionJumpAt ?? null;
+    this.directionJumpScaleFlag = options.directionJumpScaleFlag === true;
     this.suspension = this.probeGround ? new KartSuspension() : null;
     this.wallContactAt = options.wallContactAt ?? null;
     this.halfWidthSampler =
@@ -785,6 +802,9 @@ export class KartVehicle {
       boostRemaining: this.boostRemainingValue,
       boostElapsed: this.boostKind === "none" ? 0 : this.elapsedSeconds - this.boostStartedAt,
       time: this.elapsedSeconds,
+      ...(this.directionJumpAt ? {
+        directionJump: { cooldown: this.directionJumpCooldown, last: this.lastDirectionJump },
+      } : {}),
     };
   }
 
@@ -844,6 +864,8 @@ export class KartVehicle {
     this.previousDriftHeld = false;
     this.accumulatorSeconds = 0;
     this.reverseReadySeconds = 0;
+    this.directionJumpCooldown = 0;
+    this.lastDirectionJump = null;
     this.routeSample = null;
     this.previousRouteProgress = this.routeProgress;
     this.lateralOffsetValue = 0;
@@ -1529,7 +1551,13 @@ export class KartVehicle {
         accelerationMultiplier;
     }
 
-    const support = this.computeSupport(axes, normal, partialStep);
+    if (this.directionJumpAt && grounded) {
+      this.directionJumpCooldown = advanceDirectionJumpCooldown(this.directionJumpCooldown, partialStep);
+    }
+    const { support, jump } = this.computeSupport(
+      axes, normal, partialStep,
+      grounded && this.directionJumpCooldown === 0 ? this.directionJumpAt : null,
+    );
     const exit = this.driftExitSteering;
     const catchSlip = exit && exit.catchWeight > 0 ? Math.atan2(this.lateralVelocity, this.forwardSpeed) : 0;
     const catchAmount = exit ? driftCatchWeight(exit, catchSlip) : 0;
@@ -1605,6 +1633,28 @@ export class KartVehicle {
       inverseInertia,
       partialStep,
     );
+    if (jump && this.suspension) {
+      const before = { x: this.velocityX, y: this.verticalSpeed, z: this.velocityZ };
+      const assigned = directionJumpVelocity(jump.contact.nativeVelocity, this.directionJumpScaleFlag);
+      this.velocityX = assigned.x;
+      this.velocityZ = assigned.z;
+      this.supportSpeed = 0;
+      this.supportDisplacement = 0;
+      this.suspension.launch(assigned.y, Math.hypot(assigned.x, assigned.z));
+      this.directionJumpCooldown = DIRECTION_JUMP_COOLDOWN;
+      this.lastDirectionJump = {
+        count: (this.lastDirectionJump?.count ?? 0) + 1,
+        time: this.elapsedSeconds,
+        position: { x: this.x, y: this.y, z: this.z },
+        wheel: jump.wheel,
+        mesh: jump.contact.mesh,
+        first: jump.contact.first,
+        surface: jump.contact.surface,
+        before,
+        assigned,
+        after: assigned,
+      };
+    }
     const pose = integratePose(
       { x: this.x, y: this.supportDisplacement, z: this.z },
       this.orientation,
@@ -1681,6 +1731,9 @@ export class KartVehicle {
       !finishCoast,
       partialStep,
     );
+    if (jump && this.lastDirectionJump) {
+      this.lastDirectionJump.after = { x: this.velocityX, y: this.verticalSpeed, z: this.velocityZ };
+    }
     // KartSuspension supplies the ballistic height and speed during flight.
     if (this.suspension && !this.suspension.grounded) {
       this.supportDisplacement = 0;
@@ -1769,9 +1822,12 @@ export class KartVehicle {
   private computeSupport(
     axes: ReturnType<typeof bodyAxes>,
     normal: Vec3,
-    stepSeconds = FIXED_STEP_SECONDS,
+    stepSeconds: number,
+    directionJumpAt: DirectionJumpProbe | null,
   ) {
     const samples: WheelSupportSample[] = [];
+    let jump: { contact: DirectionJumpContact; wheel: number } | null = null;
+    let firstWheel = true;
     const normalProjection = dotVec3(axes.up, normal);
     const bodyY = this.y + this.supportDisplacement;
     const dimensions = this.configuration.supportDimensions ?? ORIGINAL_SUPPORT_DIMENSIONS;
@@ -1799,6 +1855,11 @@ export class KartVehicle {
       // support ray below the deck, where it can no longer see the road and
       // the chassis free-falls through the track.
       const active = distance >= -ORIGINAL_REST_COMPRESSION;
+      if (directionJumpAt && firstWheel && active && groundY !== null) {
+        firstWheel = false;
+        const contact = directionJumpAt(wheelX, groundY, wheelZ, ceiling);
+        if (contact) jump = { contact, wheel: samples.length };
+      }
       const compression = active
         ? Math.max(
           0,
@@ -1818,7 +1879,7 @@ export class KartVehicle {
       dimensions,
     );
     this.supportCompressions = samples.map(sample => sample.compression);
-    return support;
+    return { support, jump };
   }
 
   /**
