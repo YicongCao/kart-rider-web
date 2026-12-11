@@ -22,6 +22,7 @@ import { DriveCameraWriter } from "./gf3044-drive-camera";
 import { InputController, type GameAction } from "./input";
 import { readGf3044DebugQuery, resolveGf3044DebugRuntime } from "./gf3044-debug-settings";
 import { parseGf3044Flag } from "./gf3044-wasm-flags";
+import { Gf3044SceneRayRuntime } from "./gf3044-scene-ray";
 import { resetGf3044CoreShadowRuntimeStats } from "./gf3044-core-shadow";
 import {
   getGf3044WasmStats,
@@ -71,6 +72,9 @@ import { GRID_SIGNALS, Hud, type RaceResult } from "../ui/hud";
 import type { HudEra } from "../ui/hud-era";
 
 const gf3044DebugQuery = readGf3044DebugQuery();
+const GF3044_SCENE_RAY_QUERY = gf3044DebugQuery.get("gf3044WasmSceneRay") === "1" &&
+  parseGf3044Flag(gf3044DebugQuery.get("gf3044Wasm")) !== false &&
+  parseGf3044Flag(gf3044DebugQuery.get("gf3044WasmPhysics")) !== false;
 const GF3044_NATIVE_SUPPORT_QUERY = gf3044DebugQuery.get("gf3044WasmSupport") === "1" &&
   parseGf3044Flag(gf3044DebugQuery.get("gf3044Wasm")) !== false &&
   parseGf3044Flag(gf3044DebugQuery.get("gf3044WasmPhysics")) !== false;
@@ -281,6 +285,7 @@ export class Game {
   private countdownBeat = 0;
   private chaseCamera = new ChaseCamera();
   private driveCamera = GF3044_WASM_DRIVE_CAMERA_QUERY ? new DriveCameraWriter() : null;
+  private sceneRay: Gf3044SceneRayRuntime | null = null;
   private cameraOwner: CameraOwner = "none";
   private cameraTraceSerial = 0;
   private cameraTrace: CameraTraceFrame[] = [];
@@ -837,6 +842,8 @@ export class Game {
       this.currentKart?.id ?? null,
       this.kartView.meta,
     );
+    const sceneRay = GF3044_SCENE_RAY_QUERY ? new Gf3044SceneRayRuntime() : null;
+    this.sceneRay = sceneRay;
     this.vehicle = new KartVehicle({
       position: { x: start.p[0], y: startHeight, z: start.p[2] },
       yaw,
@@ -876,10 +883,13 @@ export class Game {
       nativeAttitudeShadow: GF3044_NATIVE_ATTITUDE_QUERY,
       nativeSupportShadow: GF3044_NATIVE_SUPPORT_QUERY,
       nativeAttitudeWriter: GF3044_NATIVE_ATTITUDE_WRITER_QUERY,
-      groundHeightAt: (x, z, _progress, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
+      groundHeightAt: sceneRay
+        ? (x, z, _progress, height, ceiling) => collision.groundHeightWithSceneRay(sceneRay, x, height, z, ceiling ?? Infinity)
+        : (x, z, _progress, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
       surfaceAt,
     });
     this.vehicle.prepareGf3044Wasm();
+    sceneRay?.prepare();
     this.driveCamera?.prepare();
     this.finishPlayback = null;
     this.lapRule = practiceLapRule(track.id);
@@ -1688,6 +1698,7 @@ export class Game {
       gf3044WasmStats: () => getGf3044WasmStats(),
       gf3044NativeAttitudeStats: () => this.vehicle?.gf3044NativeAttitudeStats() ?? null,
       gf3044NativeSupportStats: () => this.vehicle?.gf3044NativeSupportStats() ?? null,
+      gf3044SceneRayStats: () => this.sceneRay?.stats() ?? null,
       gf3044DriveCameraStats: () => this.driveCamera?.stats() ?? null,
       gf3044CoreShadowStats: () =>
         this.vehicle?.gf3044CoreShadowStats() ?? null,
