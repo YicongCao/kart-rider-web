@@ -49,7 +49,7 @@
   - `gf3229_desktop_view.png`
   - `keys.log`, `keys_up.markers.jsonl`, `tl_up.json`
   - `SHA256SUMS.txt`
-- Windows 暂存：`C:\Users\iDiot\gf3044-corner11\`（同名文件；`gf3229_*` 截图与键控日志已核对 SHA-256）。
+- Windows 精确副本：`C:\Users\iDiot\gf3044-corner11\gf3229-evidence\`；与本目录同名文件 SHA-256 一致。Windows 暂存源文件仍在 `C:\Users\iDiot\gf3044-corner11\`。
 
 ### 未验证与清理
 
