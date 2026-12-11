@@ -134,6 +134,29 @@ test("a reset masks only its own footprint on the coplanar deck", () => {
   expect(collision.sweepGround(9, 2, 3, 9, -1, 3)?.y).toBe(1);
 });
 
+test("a reviewed ground proxy helps enter an overlapping ramp within contact reach", () => {
+  const scene = new Group();
+  const associations = new Map();
+  const meshes = [0, .2, -1].map((height, meshes) => {
+    const positions = new Float32BufferAttribute([0,height,0, 1,height,0, 0,height,1], 3);
+    const mesh = new Mesh(new BufferGeometry().setAttribute("position", positions), new MeshBasicMaterial());
+    scene.add(mesh);
+    associations.set(mesh, { meshes });
+    return { primitives: [{ material: meshes === 1 ? 1 : 0 }], extras: { roadRanges: [[0, 3]] } };
+  });
+  const json = { meshes, materials: [{}, { alphaMode: "MASK" }] };
+  const gltf = { scene, parser: { associations, json } } as unknown as GLTF;
+  const row = { first: 0, count: 3, kind: "ground" as const, node: 1, source: "fixture",
+    clips: [[0, 0, 1, 0, 0, 1]] };
+  expect(new TrackCollision(gltf, "ramp", { 1: [row] }).groundHeight(.2, 0, .2)).toBe(0);
+  const withRamp = new TrackCollision(gltf, "ramp", { 1: [{ ...row, preferGround: true }] });
+  expect(withRamp.groundHeight(.2, 0, .2)).toBeCloseTo(.2);
+  expect(withRamp.groundHeight(.2, 0, .2, .1)).toBe(0);
+  expect(withRamp.groundHeight(.2, -1, .2)).toBe(-1);
+  expect(() => new TrackCollision(gltf, "ramp", { 0: [{ ...row, clips: undefined, preferGround: true }] }))
+    .toThrow("Invalid preferred ground ramp/0/0");
+});
+
 test("malformed supplemental ranges and MASK polygons fail during construction", async () => {
   const masked = { first: 270, count: 3, kind: "wall" as const, node: 656, source: "COL-006" };
   const valid = [0, 0, 1, 0, 0, 1];

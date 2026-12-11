@@ -19,6 +19,7 @@ from rho5_tracks import NativeTrackInputs, TRACK_ID
 from sources import LEGACY
 
 INPUT_ERRORS = (OSError, ValueError, EOFError, KeyError, struct.error, zlib.error, NotImplementedError, ImportError)
+PLAYTEST_PATH = HERE / 'native-course-playtest.json'
 
 
 def publication_lock(path, stack):
@@ -67,7 +68,7 @@ def embed_collision(track_id, source, course):
     dump(path, gltf)
 
 
-def convert_one(track_id, inputs, signature, sound, staged, report):
+def convert_one(track_id, inputs, signature, sound, staged, report, playtest=None):
     row = native_row(track_id, inputs.config.get(track_id, {}), inputs.locale[track_id])
     report.update(name=row['name'], source=row['folder'], sourceId=row['folder'],
                   gameType=row['gameType'], laps=row['laps'])
@@ -85,8 +86,24 @@ def convert_one(track_id, inputs, signature, sound, staged, report):
     else:
         report['stage'] = 'collision'
         source = inputs.cache / 'unpacked' / f"track_{row['folder']}" / 'track.1s'
-        embed_collision(track_id, source, staged / 'tracks' / track_id)
+        course = staged / 'tracks' / track_id
+        embed_collision(track_id, source, course)
         report['status'] = 'exported'
+        if playtest is not None:
+            report['stage'] = 'playtest'
+            if playtest['status'] not in ('exported', 'assets_only'):
+                raise ValueError(f'{track_id}: invalid playtest status {playtest["status"]!r}')
+            if playtest['sceneMd5'] != report['sceneSource']['md5']:
+                playtest = {'status': 'assets_only', 'reviewedSceneMd5': playtest['sceneMd5'],
+                            'reason': 'Native scene changed since the keyboard playtest.'}
+            report['playtest'] = playtest
+            if playtest['status'] == 'assets_only':
+                for key in ('route', 'length', 'start', 'startYaw'):
+                    entry.pop(key)
+                dump(course / 'meta.json', entry, True)
+                (course / 'route.json').unlink()
+                report.update(status='assets_only', reason=playtest['reason'])
+                entry = None
     report.pop('stage')
     return entry
 
@@ -160,6 +177,7 @@ def export(inputs, assets, sound, ids):
                 else {'legacy': LEGACY, 'excludedUnnamed': [], 'tracks': {}})
     reports = manifest['tracks']
     menu = {entry['id']: entry for entry in index}
+    playtests = load(PLAYTEST_PATH) if PLAYTEST_PATH.is_file() else {}
     if len(menu) != len(index):
         raise ValueError(f'{index_path} contains duplicate track IDs')
     owned = {track_id for track_id, row in reports.items() if row.get('sourceFormat') == 'rho5'}
@@ -194,7 +212,7 @@ def export(inputs, assets, sound, ids):
             # A failed retry retains the previous catalog row and its files.
             report = {'sourceFormat': 'rho5', 'stage': 'input'}
             try:
-                entry = convert_one(track_id, inputs, signature, sound, staged, report)
+                entry = convert_one(track_id, inputs, signature, sound, staged, report, playtests.get(track_id))
             except INPUT_ERRORS as error:
                 failure = {'stage': report['stage'], 'reason': str(error)}
                 if reports.get(track_id, {}).get('assets') == 'exported':

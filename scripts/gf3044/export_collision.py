@@ -209,8 +209,11 @@ def build_course(track, source, folder, exceptions, stats, *, source_format='rho
                     except ValueError as exc:
                         raise ValueError(f'{location} / first {first} / TEXCOORD_0 accessor {uv_id}: {exc}') from exc
                     if polygons:
-                        meshes[row['mesh']].append(dict(first=first, count=3,
-                            kind=kind, node=node, source=manual['issue'], clips=polygons))
+                        collision_range = dict(first=first, count=3, kind=kind, node=node,
+                                               source=manual['issue'], clips=polygons)
+                        if proxy and manual.get('preferGround', False):
+                            collision_range['preferGround'] = True
+                        meshes[row['mesh']].append(collision_range)
                         used.add(node)
             return
         for kind, mask in masks.items():

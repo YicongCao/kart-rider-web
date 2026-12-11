@@ -75,9 +75,11 @@ node scripts/audit-gf3044-collision.mjs http://127.0.0.1:5173/
 原生 RHO5 可从有效纹理实例的空 `<road/>` 或 `road.surface=bcharge` 补充静态地面。
 构建器按原三角面的法线选择地面区间，排除源 `AlphaProperty` 开启混合或 glTF 材质启用
 透明的片段。`bcharge` 仅提供地面接触。复位面、起跑区网格和已审核的墙面沿用各自的规则。
-`native-collision-exceptions.json` 单独记录城堡 `castle_R02` 的 `Object95@s0`（#894）。
-该节点的空 `<road/>`、全透明纹理及沿路线布置的静态面均经核对。构建器通过材质、
-纹理 alpha 和源属性校验后，以完整原三角形的权重写入该节点的地面裁剪区间。
+`native-collision-exceptions.json` 单独记录城堡 `castle_R02` 的静态代理 #894 和 #901。
+这两处都使用带空 `<road/>` 的全透明纹理。构建器校验材质、纹理 alpha 和源属性，
+只把审核范围内的原始地面三角形写入裁剪区间。#901 的坡面与下层平面重叠，
+标为 `preferGround` 的原面仅在距当前接触高度 0.25 m 内参加优先选择，仍受查询上限
+及复位面排除。回放可沿该坡面接到 mesh 15 的原桥面。
 
 下文的原型实验和“现有 Web”记录均为接入前基线。
 

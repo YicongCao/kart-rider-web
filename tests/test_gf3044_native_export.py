@@ -323,6 +323,47 @@ class NativeExportTest(unittest.TestCase):
         self.assertEqual(row['lastFailure']['stage'], 'collision')
         self.assertIn('source changed', row['lastFailure']['reason'])
 
+    def test_failed_playtest_withholds_the_route_and_keeps_original_assets(self):
+        initial = self.cli('shape_R01')
+        self.assertEqual(initial.returncode, 0, initial.stderr)
+        row = exporter.load(self.manifest)['tracks']['shape_R01']
+        playtest = {'sceneMd5': row['sceneSource']['md5'], 'status': 'assets_only',
+                    'reason': 'Fixture did not pass the rail gate'}
+        path = self.root / 'playtest.json'
+        dump(path, {'shape_R01': playtest})
+        course = self.assets / 'tracks/shape_R01'
+        gltf_before = (course / 'track.gltf').read_bytes()
+        with ExitStack() as stack, patch.object(exporter, 'PLAYTEST_PATH', path):
+            inputs = exporter.NativeTrackInputs(self.archives, self.root / 'cache', stack)
+            self.assertEqual(exporter.export(inputs, self.assets, self.audio, ['shape_R01']), 0)
+            manifest_bytes = self.manifest.read_bytes()
+            self.assertEqual(exporter.export(inputs, self.assets, self.audio, ['shape_R01']), 0)
+            self.assertEqual(self.manifest.read_bytes(), manifest_bytes)
+        row = exporter.load(self.manifest)['tracks']['shape_R01']
+        self.assertEqual(row['status'], 'assets_only')
+        self.assertEqual(row['playtest'], playtest)
+        self.assertEqual(row['reason'], playtest['reason'])
+        self.assertEqual(row['route']['status'], 'ok')
+        self.assertFalse((course / 'route.json').exists())
+        self.assertEqual(exporter.load(self.assets / 'tracks.json'), [])
+        meta = exporter.load(course / 'meta.json')
+        self.assertNotIn('route', meta)
+        self.assertEqual((meta['sourceId'], meta['laps']), ('shape_Source', 2))
+        self.assertEqual((course / 'track.gltf').read_bytes(), gltf_before)
+
+    def test_review_from_another_scene_cannot_admit_a_course(self):
+        path = self.root / 'playtest.json'
+        old_digest = '0' * 32
+        dump(path, {'shape_R01': {'sceneMd5': old_digest, 'status': 'exported'}})
+        with ExitStack() as stack, patch.object(exporter, 'PLAYTEST_PATH', path):
+            inputs = exporter.NativeTrackInputs(self.archives, self.root / 'cache', stack)
+            self.assertEqual(exporter.export(inputs, self.assets, self.audio, ['shape_R01']), 0)
+        row = exporter.load(self.manifest)['tracks']['shape_R01']
+        self.assertEqual(row['status'], 'assets_only')
+        self.assertEqual(row['playtest']['reviewedSceneMd5'], old_digest)
+        self.assertIn('scene changed', row['reason'])
+        self.assertEqual(exporter.load(self.assets / 'tracks.json'), [])
+
     def test_failed_retry_retains_good_outputs_and_protects_legacy_entries(self):
         result = self.cli('shape_R01')
         self.assertEqual(result.returncode, 0, result.stderr)

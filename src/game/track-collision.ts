@@ -16,6 +16,7 @@ interface Face {
   maxY: number;
   lastQuery: number;
   xzTolerance: number;
+  preferGround: boolean;
 }
 
 interface Cell {
@@ -39,6 +40,7 @@ interface SourceRange {
   node: number;
   source: string;
   clips?: number[][]; // Convex polygons inside one face, as (weight B, weight C) pairs.
+  preferGround?: true;
 }
 export type CourseCollisionRanges = Record<string, SourceRange[]>;
 const authored = sourceRanges as Record<string, CourseCollisionRanges>;
@@ -77,6 +79,9 @@ function validateRanges(rows: SourceRange[], count: number, masked: boolean, loc
         first % 3 !== 0 || row.count <= 0 || row.count % 3 !== 0 || first + row.count > count ||
         !["ground", "wall", "reset"].includes(kind)) {
       throw new Error(`Invalid collision range ${location}/${first}`);
+    }
+    if (row.preferGround !== undefined && (row.preferGround !== true || kind !== "ground" || !masked)) {
+      throw new Error(`Invalid preferred ground ${location}/${first}`);
     }
     end = first + row.count;
     if (masked && kind !== "reset") {
@@ -213,7 +218,7 @@ export class TrackCollision {
               for (let j = 4; j < polygon.length; j += 2) {
                 const next = corner(j);
                 // An absolute edge tolerance can cover an entire narrow alpha gap.
-                if (!this.addFace(new Triangle(first, previous, next), kind, 0)) {
+                if (!this.addFace(new Triangle(first, previous, next), kind, 0, source.preferGround)) {
                   throw new Error(`Unqueryable collision clip ${trackId}/${meshId}/${i}`);
                 }
                 previous = next;
@@ -246,14 +251,14 @@ export class TrackCollision {
     }
   }
 
-  private addFace(triangle: Triangle, kind: "auto" | "wall" | "ground", xzTolerance = 1e-7) {
+  private addFace(triangle: Triangle, kind: "auto" | "wall" | "ground", xzTolerance = 1e-7, preferGround = false) {
     const { a, b, c } = triangle;
     const normal = triangle.getNormal(new Vector3());
     const isGround = Math.abs(normal.y) >= FLOOR_NORMAL_Y;
     const lengthSq = normal.lengthSq();
     if (!Number.isFinite(lengthSq) || lengthSq < 0.5 || (kind !== "auto" && (kind === "ground") !== isGround)) return false;
     const face: Face = {
-      triangle, normal, xzTolerance, lastQuery: 0,
+      triangle, normal, xzTolerance, preferGround, lastQuery: 0,
       minY: Math.min(a.y, b.y, c.y),
       maxY: Math.max(a.y, b.y, c.y),
     };
@@ -287,18 +292,28 @@ export class TrackCollision {
     if (!cell) return null;
     let height: number | null = null;
     let nearest = 4;
+    // Reviewed proxy ramps can overlap a flat render deck. Prefer the ramp
+    // only while its height remains within reach of the current contact.
+    let preferred: number | null = null;
+    let preferredDistance = 0.25;
     for (const face of cell.ground) {
       const { triangle: { a, b, c }, normal, minY, maxY } = face;
-      if (minY > Math.min(y + nearest, ceiling) || maxY < y - nearest) continue;
+      const reach = face.preferGround ? Math.max(nearest, preferredDistance) : nearest;
+      if (minY > Math.min(y + reach, ceiling) || maxY < y - reach) continue;
       if (!containsXZ(a, b, c, x, z, face.xzTolerance)) continue;
       const surfaceY = planeHeight(a, normal, x, z);
       const delta = Math.abs(surfaceY - y);
-      if (surfaceY <= ceiling && delta < nearest && !this.resetAt(cell, face, x, z)) {
+      if (!(surfaceY <= ceiling && delta < reach) || this.resetAt(cell, face, x, z)) continue;
+      if (delta < nearest) {
         height = surfaceY;
         nearest = delta;
       }
+      if (face.preferGround && delta < preferredDistance) {
+        preferred = surfaceY;
+        preferredDistance = delta;
+      }
     }
-    return height;
+    return preferred ?? height;
   }
 
   /** First drivable triangle crossed from its top side during one physics step. */

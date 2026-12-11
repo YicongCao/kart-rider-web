@@ -86,7 +86,15 @@ node scripts/audit-tracks.mjs /path/to/stage/public/assets
 省略 `--ids` 时处理所有可写入的有名条目。新入口保护既有目录、旧四图别名和
 既有清单行。成功的 RHO5 条目可重复发布。转换失败会返回非零状态。已成功的条目
 会保留上次产物，并记录 `lastFailure`。独立终点等未建立闭环的条目按 `assets_only`
-记录。旧 RHO 输入继续使用 `export_tracks.py --data`。
+记录。已审核的原生赛道按 `scripts/gf3044/native-course-playtest.json` 发布，
+复核记录绑定主场景 MD5。实车未过门或主场景已变更时，仅发布资产并保留原路线审计。
+旧 RHO 输入继续使用 `export_tracks.py --data`。
+
+首批三图的主场景和天空都来自 `track_00002.rho5/track_/<sourceId>/`，圈数来自
+`track_00000.rho5/track/common/track@zz.bml`。卡图、缩略图和小地图的包内位置，
+以及本地化名、原模式、圈数、闭环审核和实际驾驶结果均见清单对应 ID。
+`sound_bgm_castle.rho`、`sound_bgm_village.rho` 与原包旁提供的两份音频归档逐字节一致。
+交通高峰在国服练习列表可选，本次交付保留原生 `item` 类型及 3 圈规则供计时整合。
 
 ## 比赛画面素材审查
 
