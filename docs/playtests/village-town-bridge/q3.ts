@@ -1,0 +1,13 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { MeshBasicMaterial, Mesh, Box3 } from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+const track="village_I02";
+const sceneText=readFileSync(resolve(`public/assets/tracks/${track}/track.gltf`),"utf8");
+const binary=readFileSync(resolve(`public/assets/tracks/${track}/track.bin`));
+const loader=new GLTFLoader().register(parser=>({name:"local",loadBufferView:async(index:number)=>{const view=parser.json.bufferViews[index];const start=view.byteOffset??0;return Uint8Array.from(binary.subarray(start,start+view.byteLength)).buffer;},loadMaterial:async(index:number)=>new MeshBasicMaterial({name:parser.json.materials[index].name})}));
+const gltf=await loader.parseAsync(sceneText,"");
+gltf.scene.updateMatrixWorld(true);
+let count=0;
+gltf.scene.traverse(n=>{ if(!(n instanceof Mesh)) return; count++; const id=gltf.parser.associations.get(n)?.meshes; const name=gltf.parser.json.nodes[gltf.parser.associations.get(n)?.nodes??-1]?.name; if (id===36||id===37||id===31||id===6) { const b=new Box3().setFromObject(n); console.log('mesh',id,name,'prims',gltf.parser.json.meshes[id!].primitives.length,'bbox',b.min.toArray().map(v=>+v.toFixed(1)),b.max.toArray().map(v=>+v.toFixed(1)),'range',gltf.parser.json.meshes[id!].extras?.roadRanges); }});
+console.log('mesh count',count);
