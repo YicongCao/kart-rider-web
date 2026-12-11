@@ -222,6 +222,36 @@ test("the default camera path is bit-identical to the pre-WASM golden", () => {
   }
 });
 
+test("both chase paths use planar landing slip without consuming tilted body velocity", async () => {
+  setSharedGf3044Camera(await instantiateCamera());
+  const flat = { grade: 0, forwardX: 0, forwardZ: 1 };
+  const kart = new KartVehicle({ speed: 30, groundHeightAt: () => 0 });
+  const state: VehicleState = {
+    ...kart.state,
+    speed: 24,
+    lateralSpeed: 18,
+    cameraTravel: { forward: 30, lateral: 0 },
+  };
+  for (const wasm of [false, true]) {
+    const level = new ChaseCamera();
+    const recovering = new ChaseCamera();
+    level.setWasmCamera(wasm);
+    recovering.setWasmCamera(wasm);
+    const baseline = level.step(1 / 60, kart.state, flat, null, true);
+    const actual = recovering.step(1 / 60, state, flat, null, true);
+    expect(recovering.wasmCameraPath).toBe(wasm ? "wasm" : "ts");
+    expect(actual).toEqual(baseline);
+
+    const realSlip = recovering.step(1 / 60, {
+      ...state,
+      cameraTravel: { forward: 30, lateral: 3 },
+      velocity: { x: 3, y: 0, z: 30 },
+    }, flat, null, true);
+    expect(Math.abs(realSlip.yaw - Math.atan2(3, 30))).toBeLessThan(0.01);
+    expect(Math.abs(realSlip.roll)).toBeLessThan(1.1 * Math.PI / 180);
+  }
+});
+
 test("four native GF3044 traces stay inside the measured tolerance", () => {
   build();
   execFileSync(

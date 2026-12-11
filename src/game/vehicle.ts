@@ -26,6 +26,7 @@ import {
   computeOriginalLateralResponse,
   createOriginalDriftState,
   DRIFT_EXIT_HANDOFF_SECONDS,
+  ORIGINAL_LOW_SPEED,
   originalLateralMode,
   setOriginalDriftInput,
   stepDriftExitSteering,
@@ -103,6 +104,12 @@ import {
 import { getSharedGf3044TrackMechanics } from "./gf3044-wasm-track-mechanics";
 
 export const FIXED_STEP_SECONDS = 0.002;
+// A momentary loss of a ground probe at a seam is not a jump.
+const MIN_DRIFT_FLIGHT_SECONDS = 0.08;
+// Inferred Web response for sustained flight and the grip recovery on contact.
+const FLIGHT_TILT_FREQUENCY = 10;
+const FLIGHT_YAW_FREQUENCY = 5;
+const LANDING_YAW_DAMPING = 5;
 /** Planar speed below which post-finish coasting comes to a full park (m/s). */
 export const FINISH_STOP_SPEED = 0.4;
 const WORLD_UP: Vec3 = { x: 0, y: 1, z: 0 };
@@ -157,6 +164,8 @@ export interface VehicleState {
   speed: number;
   /** Body-right lateral speed in m/s. */
   lateralSpeed: number;
+  /** Horizontal travel in the heading frame during flight and touchdown recovery. */
+  cameraTravel?: { forward: number; lateral: number };
   /** World-space planar speed magnitude in m/s. */
   planarSpeed: number;
   /** World-space velocity magnitude in m/s, including vertical motion. */
@@ -632,6 +641,10 @@ export class KartVehicle {
   private yawRate: number;
   private planarSpeedValue: number;
   private previousSteerAngle = 0;
+  private airborneSeconds = 0;
+  private driftFlight = false;
+  private landingGrip = false;
+  private driftReleasedInAir = false;
   private supportCompressions = WHEEL_OFFSETS.map(
     () => ORIGINAL_REST_COMPRESSION,
   );
@@ -832,6 +845,9 @@ export class KartVehicle {
   get state(): VehicleState {
     const gaugeTotal = this.committedGauge + this.pendingGauge;
     const suspension = this.suspension;
+    const cameraTravel = this.driftFlight || this.landingGrip
+      ? this.horizontalTravel()
+      : undefined;
     return {
       x: this.x,
       y: this.suspension ? this.y : this.y + this.supportDisplacement,
@@ -850,6 +866,7 @@ export class KartVehicle {
       yaw: this.yawValue,
       speed: this.forwardSpeed,
       lateralSpeed: this.lateralVelocity,
+      ...(cameraTravel && { cameraTravel }),
       planarSpeed: this.planarSpeedValue,
       worldSpeed: Math.hypot(this.planarSpeedValue, this.verticalSpeed),
       velocity: {
@@ -953,6 +970,10 @@ export class KartVehicle {
   }
 
   private resetSuspension() {
+    this.airborneSeconds = 0;
+    this.driftFlight = false;
+    this.landingGrip = false;
+    this.driftReleasedInAir = false;
     this.supportDisplacement = 0;
     this.supportSpeed = 0;
     this.supportCompressions = WHEEL_OFFSETS.map(
@@ -1340,6 +1361,8 @@ export class KartVehicle {
     const throttleEdge = throttleDown && !this.previousThrottleDown;
     const boostEdge = boostHeld && !this.previousBoostDown;
     const grounded = this.suspension?.grounded ?? true;
+    const landed = grounded && this.airborneSeconds >= MIN_DRIFT_FLIGHT_SECONDS;
+    this.updateFlightDrift(grounded, landed, driftHeld, finishCoast, partialStep);
     const frontContact = this.suspension?.frontContact ?? 1;
     const rearContact = this.suspension?.rearContact ?? 1;
     const tireContact = (frontContact + rearContact) / 2;
@@ -1450,7 +1473,9 @@ export class KartVehicle {
     const wasmKernel = this.gf3044KernelForSubstep();
     const surfaceSupported =
       wasmKernel?.supportsSurface(surfaceMode) ?? false;
-    const useWasmKernel = wasmKernel !== null && grounded && surfaceSupported;
+    // A39040 re-evaluates automatic slip internally. Use the host grip mode
+    // until the landing has settled or the driver requests a new drift.
+    const useWasmKernel = wasmKernel !== null && grounded && surfaceSupported && !this.landingGrip;
     if (spec.gf3044WasmKernel === true && grounded && !wasmKernel) {
       recordLateralUnavailable();
     } else if (wasmKernel && grounded && !surfaceSupported) {
@@ -1472,7 +1497,8 @@ export class KartVehicle {
     const previousPhase = this.driftPhaseValue;
     // B53610 selects traction before B53F80 updates slip for the tires.
     const previousSlip = this.driftState.slipDetected;
-    const driftPressEdge = driftHeld && !this.previousDriftHeld;
+    const driftPressEdge = driftHeld && (!this.previousDriftHeld ||
+      (landed && !this.driftState.inputActive && !this.driftState.triggerActive));
     const driftReleaseEdge = !driftHeld && this.previousDriftHeld;
     const releasedActiveDrift = driftReleaseEdge && this.driftState.inputActive;
 
@@ -1487,6 +1513,7 @@ export class KartVehicle {
         };
       }
       setOriginalDriftInput(this.driftState, false, this.forwardSpeed);
+      if (!grounded && releasedActiveDrift) this.driftReleasedInAir = true;
     }
     let wasActiveOrSlipping = false;
     if (grounded) {
@@ -1504,7 +1531,9 @@ export class KartVehicle {
         releasedActiveDrift || this.driftState.inputActive || previousSlip;
       // With the WASM kernel the slip re-evaluation, the low-speed clear and
       // the mini-boost arming run inside the kernel / after its outputs land.
-      if (!useWasmKernel) {
+      if (this.landingGrip) {
+        this.driftState.slipDetected = false;
+      } else if (!useWasmKernel) {
         updateOriginalDriftSlip(
           this.driftState,
           gf3044RoadForces
@@ -1905,6 +1934,30 @@ export class KartVehicle {
         drag.torque.z,
     };
     const inverseInertia = inverseInertiaDiagonal(spec.mass);
+    const settlingInFlight = this.driftFlight && this.airborneSeconds >= MIN_DRIFT_FLIGHT_SECONDS;
+    if (!driftHeld && inverseInertia > 0 && (settlingInFlight || this.landingGrip)) {
+      // Let pitch and roll converge to upright in flight and to the measured
+      // contact normal on landing. This applies angular torque only.
+      const tiltError = crossVec3(axes.up, grounded ? normal : WORLD_UP);
+      const stiffness = FLIGHT_TILT_FREQUENCY ** 2;
+      const damping = 2 * FLIGHT_TILT_FREQUENCY;
+      torque.x += (stiffness * dotVec3(tiltError, axes.right) -
+        damping * this.angularVelocity.x) / inverseInertia;
+      torque.z += (stiffness * dotVec3(tiltError, axes.forward) -
+        damping * this.angularVelocity.z) / inverseInertia;
+      if (settlingInFlight) {
+        // Align residual drift yaw to the direction of horizontal air travel.
+        // This bounded angular correction adds no linear force or route target.
+        const { forward, lateral } = this.horizontalTravel();
+        const slip = forward > 0 && speed > ORIGINAL_LOW_SPEED
+          ? clamp(lateral / speed, -0.5, 0.5)
+          : 0;
+        torque.y += ((FLIGHT_YAW_FREQUENCY ** 2) * slip -
+          2 * FLIGHT_YAW_FREQUENCY * this.angularVelocity.y) / inverseInertia;
+      } else {
+        torque.y -= LANDING_YAW_DAMPING * this.angularVelocity.y / inverseInertia;
+      }
+    }
     if (catchAmount > 0 && inverseInertia > 0) {
       const targetRate = clamp(catchSlip / 0.18, -4.7, 4.7);
       const authority = catchAmount * frontContact * contactGrip;
@@ -2226,6 +2279,48 @@ export class KartVehicle {
     this.planarSpeedValue = Math.hypot(this.velocityX, this.velocityZ);
     this.yawValue = Math.atan2(axes.forward.x, axes.forward.z);
     this.yawRate = this.angularVelocity.y;
+  }
+
+  private horizontalTravel() {
+    const sin = Math.sin(this.yawValue);
+    const cos = Math.cos(this.yawValue);
+    return {
+      forward: this.velocityX * sin + this.velocityZ * cos,
+      lateral: this.velocityX * cos - this.velocityZ * sin,
+    };
+  }
+
+  private updateFlightDrift(
+    grounded: boolean, landed: boolean, driftHeld: boolean, finishCoast: boolean, dt: number,
+  ): void {
+    if (!grounded) {
+      if (this.airborneSeconds === 0) {
+        // Retain a manual drift through the first loss of support, including
+        // its normal linger after releasing Shift on the approach.
+        this.driftFlight = this.landingGrip || this.driftState.inputActive ||
+          (this.driftState.entryWasForward && this.driftPhaseValue !== "none");
+      }
+      this.airborneSeconds += dt;
+      return;
+    }
+
+    if (landed && this.driftFlight && !driftHeld && !finishCoast) {
+      const releasedManualDrift = this.driftReleasedInAir || this.driftState.inputActive;
+      setOriginalDriftInput(this.driftState, false, this.forwardSpeed);
+      this.driftState.slipDetected = false;
+      this.armGf3044MiniBoost(releasedManualDrift);
+      this.completeDrift();
+      this.landingGrip = true;
+    } else if (this.landingGrip) {
+      const { forward, lateral } = this.horizontalTravel();
+      if (driftHeld || this.planarSpeedValue <= ORIGINAL_LOW_SPEED ||
+        (forward > 0 && Math.abs(lateral) <= 0.12 * forward && Math.abs(this.yawRate) < 0.5)) {
+        this.landingGrip = false;
+      }
+    }
+    this.driftFlight = false;
+    this.airborneSeconds = 0;
+    this.driftReleasedInAir = false;
   }
 
   private beginBoost(kind: Exclude<BoostKind, "none">, duration: number): void {

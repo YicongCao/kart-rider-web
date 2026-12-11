@@ -158,8 +158,7 @@ export class ChaseCamera {
   readonly wasmCameraVersion = "gf3044-static-a6cc20";
 
   /**
-   * Opt-in GF3044 ChaseCameraman WASM path. Off by default; the TS path
-   * above stays byte-for-byte unchanged while this is false.
+   * Opt-in GF3044 ChaseCameraman WASM path. Off by default.
    */
   setWasmCamera(enabled: boolean) {
     this.wasmCameraEnabled = enabled;
@@ -278,11 +277,13 @@ export class ChaseCamera {
       }
     }
 
-    const speed = Math.hypot(state.speed, state.lateralSpeed);
+    const forward = state.cameraTravel?.forward ?? state.speed;
+    const lateral = state.cameraTravel?.lateral ?? state.lateralSpeed;
+    const speed = Math.hypot(forward, lateral);
     const grounded = state.suspension?.grounded !== false;
     // Track actual travel direction from planar speed rather than forward speed
     // so 80°–100° hairpin drifts do not collapse speedBlend and whip the camera.
-    const rawSlip = speed > 0.25 ? Math.atan2(state.lateralSpeed, state.speed) : 0;
+    const rawSlip = speed > 0.25 ? Math.atan2(lateral, forward) : 0;
     const motionBlend = smoothstep(speed, 1, 6);
     // Keep camera behind the kart only when genuinely reversing (|slip| near PI).
     const reverseFade = 1 - smoothstep(Math.abs(rawSlip), 1.9, 2.5);
@@ -476,7 +477,13 @@ function buildOriginalKartBasis(
   forward: Gf3044CameraVec3;
   up: Gf3044CameraVec3;
 } {
-  const yaw = state.yaw;
+  const recoveryTravel = state.drifting ? undefined : state.cameraTravel;
+  let yaw = state.yaw;
+  if (recoveryTravel && recoveryTravel.forward > 0) {
+    const speed = Math.hypot(recoveryTravel.forward, recoveryTravel.lateral);
+    const slip = Math.atan2(recoveryTravel.lateral, recoveryTravel.forward);
+    yaw += slip * smoothstep(speed, 1, 6);
+  }
   const cosYaw = Math.cos(yaw);
   const sinYaw = Math.sin(yaw);
   let right: Gf3044CameraVec3 = { x: cosYaw, y: sinYaw, z: 0 };
@@ -509,9 +516,10 @@ function buildOriginalKartBasis(
     up = rotateAroundAxis(up, right, suspensionPitch);
   }
 
+  const maxDriftBank = recoveryTravel ? Math.PI / 180 : 0.11;
   const visualDriftBank = state.suspension?.grounded === false
     ? 0
-    : Math.max(-0.11, Math.min(0.11, -state.lateralSpeed * 0.009));
+    : clamp(-(state.cameraTravel?.lateral ?? state.lateralSpeed) * 0.009, -maxDriftBank, maxDriftBank);
   const roll = (state.suspension?.roll ?? 0) + visualDriftBank;
   if (Math.abs(roll) > 1e-6) {
     right = rotateAroundAxis(right, forward, roll);
