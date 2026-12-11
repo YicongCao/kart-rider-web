@@ -21,6 +21,7 @@ import { ChaseCamera, type RouteGradeSample } from "./chase-camera";
 import { DriveCameraWriter } from "./gf3044-drive-camera";
 import { InputController, type GameAction } from "./input";
 import { readGf3044DebugQuery, resolveGf3044DebugRuntime } from "./gf3044-debug-settings";
+import { parseGf3044Flag } from "./gf3044-wasm-flags";
 import { resetGf3044CoreShadowRuntimeStats } from "./gf3044-core-shadow";
 import {
   getGf3044WasmStats,
@@ -70,6 +71,9 @@ import { GRID_SIGNALS, Hud, type RaceResult } from "../ui/hud";
 import type { HudEra } from "../ui/hud-era";
 
 const gf3044DebugQuery = readGf3044DebugQuery();
+const GF3044_NATIVE_SUPPORT_QUERY = gf3044DebugQuery.get("gf3044WasmSupport") === "1" &&
+  parseGf3044Flag(gf3044DebugQuery.get("gf3044Wasm")) !== false &&
+  parseGf3044Flag(gf3044DebugQuery.get("gf3044WasmPhysics")) !== false;
 const GF3044_NATIVE_ATTITUDE_QUERY = gf3044DebugQuery.get("gf3044WasmAttitude") === "1";
 const {
   gf3044WasmKernel: GF3044_WASM_KERNEL_QUERY,
@@ -870,6 +874,7 @@ export class Game {
       wallContactAt: collision.queryWall.bind(collision),
       wallCountersteerTrial: GF3044_WALL_COUNTERSTEER_QUERY,
       nativeAttitudeShadow: GF3044_NATIVE_ATTITUDE_QUERY,
+      nativeSupportShadow: GF3044_NATIVE_SUPPORT_QUERY,
       nativeAttitudeWriter: GF3044_NATIVE_ATTITUDE_WRITER_QUERY,
       groundHeightAt: (x, z, _progress, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
       surfaceAt,
@@ -1682,6 +1687,7 @@ export class Game {
       speedChannels: () => [...SPEED_CHANNEL_IDS],
       gf3044WasmStats: () => getGf3044WasmStats(),
       gf3044NativeAttitudeStats: () => this.vehicle?.gf3044NativeAttitudeStats() ?? null,
+      gf3044NativeSupportStats: () => this.vehicle?.gf3044NativeSupportStats() ?? null,
       gf3044DriveCameraStats: () => this.driveCamera?.stats() ?? null,
       gf3044CoreShadowStats: () =>
         this.vehicle?.gf3044CoreShadowStats() ?? null,

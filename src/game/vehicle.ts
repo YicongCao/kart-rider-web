@@ -1,4 +1,5 @@
 import { NativeAttitudeRuntime } from "./gf3044-native-attitude";
+import { NativeSupportRuntime } from "./gf3044-native-support";
 /**
  * Deterministic fixed-step kart simulator.
  *
@@ -601,6 +602,7 @@ export interface VehicleOptions {
   useWasmDirectionJump?: boolean;
   wallCountersteerTrial?: boolean;
   nativeAttitudeShadow?: boolean;
+  nativeSupportShadow?: boolean;
   nativeAttitudeWriter?: boolean;
   /** Deepest overlapping track wall, sampled at the kart's footprint centre. */
   wallContactAt?: ((
@@ -662,6 +664,7 @@ export class KartVehicle {
   private gf3044CoreShadow: Gf3044CoreShadow | null = null;
   private gf3044CoreShadowStep = 0;
   private readonly nativeAttitude: NativeAttitudeRuntime | null;
+  private readonly nativeSupport: NativeSupportRuntime | null;
   private reverseReadySeconds = 0;
   private driftExitSteering: DriftExitSteering | null;
   private driftGaugeElapsed: number;
@@ -718,6 +721,7 @@ export class KartVehicle {
     this.configuration = { ...DEFAULT_TUNING, ...(options.tuning ?? {}) };
     this.nativeAttitude = options.nativeAttitudeWriter ? new NativeAttitudeRuntime("writer") :
       options.nativeAttitudeShadow ? new NativeAttitudeRuntime("compute-only") : null;
+    this.nativeSupport = options.nativeSupportShadow ? new NativeSupportRuntime() : null;
     this.x = finiteOr(options.position?.x, 0);
     this.y = finiteOr(options.position?.y, 0);
     this.z = finiteOr(options.position?.z, 0);
@@ -797,6 +801,10 @@ export class KartVehicle {
   /** Reports the enabled attitude mode and its execution counters. */
   gf3044NativeAttitudeStats() {
     return this.nativeAttitude?.stats() ?? null;
+  }
+
+  gf3044NativeSupportStats() {
+    return this.nativeSupport?.stats() ?? null;
   }
 
   gf3044CoreShadowStats(): Gf3044CoreShadowStats | null {
@@ -1119,6 +1127,7 @@ export class KartVehicle {
   /** Start the enabled WASM installs in parallel during race preparation. */
   prepareGf3044Wasm(): void {
     this.nativeAttitude?.prepare();
+    this.nativeSupport?.prepare();
     if (this.configuration.gf3044WasmKernel === true) {
       this.ensureGf3044KernelInstall();
     }
@@ -2264,6 +2273,7 @@ export class KartVehicle {
   ) {
     const samples: WheelSupportSample[] = [];
     const probes: SupportProbeSample[] = [];
+    const points: (Vec3 | null)[] | null = this.nativeSupport?.ready ? [] : null;
     let jump: { contact: DirectionJumpContact; wheel: number } | null = null;
     let firstWheel = true;
     const normalProjection = dotVec3(axes.up, normal);
@@ -2283,6 +2293,7 @@ export class KartVehicle {
       const groundY = this.probeGround
         ? this.probeGround(wheelX, wheelZ, wheelY, ceiling)
         : this.y;
+      points?.push(groundY === null ? null : { x: wheelX, y: groundY, z: wheelZ });
       // Intersect the contact plane with the finite ray along body up. The
       // track height query chooses the deck and supplies a point on that plane.
       const distance = groundY === null || normalProjection <= 0
@@ -2326,6 +2337,11 @@ export class KartVehicle {
       stepSeconds,
       dimensions,
     );
+    this.nativeSupport?.observe({
+      position: { x: this.x, y: bodyY, z: this.z }, up: axes.up, normal, points,
+      dt: stepSeconds, mass: this.configuration.mass, dimensions, previous: this.supportCompressions,
+      wasGrounded: this.supportProbesValue.some(wheel => wheel.active), samples, ts: support,
+    });
     this.supportCompressions = samples.map(sample => sample.compression);
     this.supportProbesValue = probes;
     return { support, jump };
