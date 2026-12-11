@@ -108,7 +108,7 @@ D3D/音频/文件 IO/时间源 → 宿主 import 或 stub，不进入核心内�
 - [x] **PHYS-B02** 纵向 `0xA387C0` C/WASM，291 状态 2037/2037 + 全量 732 状态 7100/7100
 - [x] **PHYS-B03** 横向力函数覆盖路面模式 0、1、2。在给定原生记录的 226 组输入上通过 6,328 项逐位比较。比赛中的路面选择与误差验收见 PHYS-B09。
 - [ ] **PHYS-B04** `flag6B9`、`+0x614`、`+0x80c/+0x818`、`+0x640`、`rec_*` 状态映射
-- [ ] **PHYS-B05** 四轮支撑/悬架/接地与坡面投影完整化
+- [ ] **PHYS-B05** 四轮支撑/悬架/接地与坡面投影完整化。[姿态 P1](docs/gf3044-native-attitude-oracle.md) 已定位 `A37420/A38550/A3BF10/A3E2B0`，同版场景与落地 trace 待验。
 - [ ] **PHYS-B06** 漂移触发/linger/miniboost 状态机完整化
   - [x] 可选 WASM 路径接入 A39040 的真实 `+0xadc` latch 与 `+0xad0` 剩余窗口；TS 按 `0xA36180` 倒计时、按 `0xA2E860` 在下一次油门按下消费。仅漂移、提前/超时补油、松漂中 N₂O 四组 WASM/TS 离散结果一致；连漂 WASM 3 次、TS 回退 0 次（已知旧缺口，off 路径未改）。P3563 角 11 快照的 `+0xb1c` 活跃期作为 trace 旁证。 [静态证据与场景表](docs/gf3044-drift-wasm-mini-window.md)
   - [ ] 同版 GF3044 漂移实车 trace、`+0xe00` 语义、`+0xa1c` 刹车消费和自动滑移换面小喷事件仍缺证据；默认关闭。
@@ -258,6 +258,12 @@ Web 已呈现跨圈胎痕、仪表、车灯和提示音。[共享核心第二段
 ## 7. 进度日志
 
 每完成一项，在这里追加一行；`[x]` 必须有可复现证据或独立验收。
+
+### 2026-12-11 · 原生姿态 P1
+
+`feat/gf3044-native-attitude-oracle` 的 [静态定位、trace schema、Unicorn 和 ABI v2 草案](docs/gf3044-native-attitude-oracle.md) 在 `1449b70c681fc8c8e1775c9005964feb18837358`。6 个合成物理子步核对 203 个 f32 字和 25 个离散项，750 个归档合成相机更新核对 9,750 个 f32 字，均逐位或逐值一致。P3563 的 157 帧为代理，分歧另记。普通 F5 的 WASM 请求、实例化与执行均为 0。命令见 [原生移植工作流](docs/gf3044-native-port-workflow.md)，完整证据在 `/Volumes/SNDK/private-tmp/gf3044-native-attitude-oracle-vSHIsQ/REPORT.md`。
+
+地基完成，接管未完成。CORE-A05 侧槽和单 writer 仍是草案，CORE-A06/COL-C01/C06 的真实选面、碰撞和跨层桥面复验仍待验。PHYS-B04/B05 待同版车辆字段、四轮命中、力与力矩前后快照，CAM-D05 待实际相机 writer、目标 basis 与落地帧同步。同版 trace 到齐后，在 `village` 和 `desert` 逐子步核对首触地与抓地恢复。
 
 | 日期 | 项目 | 证据 | Commit/分支 | 状态 |
 |---|---|---|---|---|
