@@ -295,6 +295,10 @@ CORE-A05/A06、PHYS-B04/B05、COL-C01/C06、CAM-D05 继续开放。仍为 UNVERI
 
 `feat/gf3044-drive-camera-compute` 从 `6a6986e4` 建实验分支。转写 `0xA6A400` 的时钟、速度、朝向、位置与 FOV 数学段，宿主提供已解析的选择与场景状态。1,541 组合成输入经同版 Unicorn 与 WASM 对照，20,033 个原生输出字逐位一致。air7 695 帧均缺完整输入，其中 694 帧在普通 FOV 分支假设下的基础 FOV 字一致。实验未接入浏览器相机，CAM-D05 保持开放。见 [ABI 与复跑](docs/gf3044-drive-camera-compute.md)。
 
+### 2026-12-12 · CAM-D05 Drive 实验 writer
+
+`feat/gf3044-drive-camera-writer` 从 `a87731bc` 增加默认关闭的 `gf3044WasmDriveCamera=1`。比赛阶段消费 Web 车辆状态，写 Drive 相机位姿与 FOV，TS 并行推进以支持当帧完整回退。场景输入暂用宿主普通分支与中性效果。默认 F5 零 WASM；显式开旗、坏模块及无效输出回退见 [接线与证据](docs/gf3044-drive-camera-writer.md)。真实分派、落地收敛及 `A6A400` 整帧同版对照保持 UNVERIFIED。
+
 ### 2026-12-12 · air7 writer desert 正式 2 圈独立验收
 
 `main@39f60ea9` 的独立生产 dist 由测试部重建，`desert / cotton6` 正式 2 圈第 2 场通过：圈 1 `136.861 s`、圈 2 `270.323 s`，5 次碰撞、0 次复位，显示成绩并自动回房。末坡空中 `1.1499 s`，writer `applied=147,163`、`appliedAirborne=4,266`、`rejected=0`；独立 dist 入口 `cb245b8c…` / `fc814d08…`。第 1 场 600 s 超时、0/2 圈、13 次复位，首复位 `s=2897.96`；复位前支撑与输入未采，单列失败样本、未归因。桥层仅 `village_I04` 上层与 `village_I01` 桥下各自局部 0 碰撞，不能合并为同一桥上下贯通；原生 `A6CC20/A6A400` 相机对齐仍 UNVERIFIED。测试部原 agy 配额耗尽，改用测试部 `gpt-6.1-terra` 完成，报告已注明换模。报告 `/Volumes/SNDK/private-tmp/qa-main39-air7/REPORT.md`。

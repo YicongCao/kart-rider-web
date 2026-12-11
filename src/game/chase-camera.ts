@@ -536,8 +536,8 @@ function mapOriginalVector(v: Gf3044CameraVec3): Gf3044CameraVec3 {
   return { x: v.x, y: v.z, z: -v.y };
 }
 
-function wasmCameraPose(
-  pose: Gf3044CameraStepResult,
+export function wasmCameraPose(
+  pose: Pick<Gf3044CameraStepResult, "position" | "rotation" | "fovDeg">,
   state: VehicleState,
   routeGrade: RouteGradeSample,
 ): ChaseCameraPose {
