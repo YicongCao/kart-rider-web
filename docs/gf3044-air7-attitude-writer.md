@@ -98,4 +98,10 @@ TS `ChaseCamera` 用同一原生车辆姿态、平面速度、司机键及原生
 - `trace` 候选前 Web writer 未同步这三个清零。host 松键边沿实际清除手漂输入，A39040 有正常递减 linger，随后基于车体投影越过 `|lat| > 1.2 × |fwd|` 而重入。在首触地仍持 Shift 时，`updateFlightDrift()` 的已有落地恢复不会建立，后续松键前 `driftFlight` 已被清除。帧时钟只负责分步和输入；在锁定 2 ms、不经帧时钟的同种子复跑中，固定松键后 B（力核、无 writer）102 步，C（含 writer）599 步，关横向力核但保留 writer 仍为 599 步。在相同反事实中只取消 writer 的原生空中 `−30ω`，长尾回到 102 步。差异由空中姿态改变后的地面赛线与撞击进入侧滑门放大，空中角速度本身衰减更快。
 - 修复位于 `vehicle.ts` 的 writer 成功分支。只在原有的普通无支撑空中步，把上述三个原生锁存清零同步至宿主，并按空中清锁存的结果跳过宿主在首触地用持续按住的 Shift 合成的按下沿。新 Shift 按下沿可进入手漂。代码保留 native linger、已有 TS 回退、角阻尼、赛道路面、墙、落地恢复及相机路径。
 
-开发自验固定键序 A/B/C 实际普通 F5 分别为 135 / 194 / 53 个无 Shift active 子步。去掉落地截图阻塞，第一触地到 C 释放为 37.5 ms，A/B/C 分别为 321 / 457 / 152 步。近 220 ms 的同状态固定 2 ms 对照中，默认 101，B 102，候选 C 45（均为正常 linger 含出口 phase 采样）。候选 C 的同种子 air7 飞行相对原生的最大姿态差 0.004402°，旧版同脚本 0.005537°。本批待独立 QA，证据与复跑命令在 `/Volumes/SNDK/private-tmp/gf3044-writer-drift-diagnostic-wt/evidence/REPORT.md`。
+开发自验固定键序 A/B/C 实际普通 F5 分别为 135 / 194 / 53 个无 Shift active 子步。去掉落地截图阻塞，第一触地到 C 释放为 37.5 ms，A/B/C 分别为 321 / 457 / 152 步。近 220 ms 的同状态固定 2 ms 对照中，默认 101，B 102，候选 C 45（均为正常 linger 含出口 phase 采样）。候选 C 的同种子 air7 飞行相对原生的最大姿态差 0.004402°，旧版同脚本 0.005537°。开发自验的证据与复跑命令在 `/Volumes/SNDK/private-tmp/gf3044-writer-drift-diagnostic-wt/evidence/REPORT.md`。
+
+## 独立 QA 结论
+
+`1b7a796d2096febb9b94b36706214a553e75d1fb`（tree `bf6dbce386259028300bf516ec2cc7e12df52377`）通过分支级验收及合并候选级验收，已快进合入 main。独立全量 Playwright 411/411，退出码 0，耗时 20.9 分钟。`village / cotton6` 普通练习房 fixed F5 的 A/B/C 无 Shift active 为 165 / 164 / 77 步，累计 dt 为 330 / 305.2 / 143 ms。受控同种子在触地后 220 ms 松键，旧 C 599 步，候选 C 45 步。air7 飞行最大姿态角差 0.004401705°，默认路径 1600/1600 子步逐字段一致。独立 QA 报告、逐步数据和测试日志索引见 `/Volumes/SNDK/private-tmp/qa-air7-drift-recheck/REPORT.md`。
+
+仍为 UNVERIFIED 的项目包括原生 `A6CC20/A6A400` 相机前态、实际分派及落地 yaw/pitch/roll/FOV 收敛，`desert` 完整圈，桥下与上层真实选层，本次候选完整比赛成绩与回房，以及其他车型和赛道。CORE-A05/A06、PHYS-B04/B05、COL-C01/C06、CAM-D05 继续开放。

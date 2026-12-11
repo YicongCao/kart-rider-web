@@ -283,7 +283,9 @@ CORE-A05/A06、PHYS-B04/B05 和 COL-C01/C06 继续开放。仍缺已配对的 `A
 
 `fix/gf3044-air7-writer-drift` 实现提交 `9eac6185af691ce73291fe639c267e74b9bdc625`，从独立 QA 判定 FAIL 的 `5d52216e` 切出。按 `0xA3B99C–0xA3B9BC` 和 air7 trace 同步无支撑飞行中的手漂、侧滑、触发锁存清零，保留原生 linger。三方固定 2 ms 同种子对照中，无 Shift active 为默认 101、仅力核 102、旧 writer 599、候选 writer 45 步。普通 F5 与原生空中姿态复查见 [air7 报告](docs/gf3044-air7-attitude-writer.md#独立-qa-失败的落地漂移复查) 和 `/Volumes/SNDK/private-tmp/gf3044-writer-drift-diagnostic-wt/evidence/REPORT.md`。
 
-候选待独立 QA。CORE-A05/A06、PHYS-B04/B05、COL-C01/C06、CAM-D05 的验收状态沿用上一节。`desert` 完整圈、桥下与上层选面、`A6A400/A6CC20` 相机分派待复验。
+独立 QA 分支级及合并候选级均为 PASS，全量 Playwright 411/411，已快进合入 main `1b7a796d`。PASS 范围为本次修复、专项及自动化测试门。复验数据见 [air7 独立 QA 结论](docs/gf3044-air7-attitude-writer.md#独立-qa-结论)。
+
+CORE-A05/A06、PHYS-B04/B05、COL-C01/C06、CAM-D05 继续开放。仍为 UNVERIFIED 的项目包括 `A6CC20/A6A400` 相机前态、实际分派及落地收敛，`desert` 完整圈，桥下与上层真实选层，本次候选完整比赛成绩与回房，以及其他车型和赛道。
 
 | 日期 | 项目 | 证据 | Commit/分支 | 状态 |
 |---|---|---|---|---|
