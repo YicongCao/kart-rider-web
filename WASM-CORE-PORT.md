@@ -146,7 +146,7 @@ D3D/音频/文件 IO/时间源 → 宿主 import 或 stub，不进入核心内�
 - [x] **CAM-D02** ChaseCameraman 注册、vftable、update 函数定位（静态 `0x1030C18` / `0xA6CC20`；运行时实例待 P3-A）
 - [x] **CAM-D03** 相机对象原版布局与 WASM 状态块（GF3044 `0xBC` 前缀 + ABI v3；宿主字段语义见未验证项）
 - [x] **CAM-D04** 相机更新逻辑 C/WASM（`0xA6CC20` 转写；Unicorn 四组 750 帧静态对照通过）
-- [ ] **CAM-D05** 直线/漂移/松漂/下坡/撞墙逐帧对照（四组静态原生对照已过；实机相机 trace 与撞墙未到）
+- [ ] **CAM-D05** 直线/漂移/松漂/下坡/撞墙逐帧对照（四组 Chase 静态对照已过；air7 的 Drive 有出口，逐帧输入与前态待采）
 - [ ] **CAM-D06** 相机默认上线
 
 ### E. 比赛逻辑
@@ -286,6 +286,10 @@ CORE-A05/A06、PHYS-B04/B05 和 COL-C01/C06 继续开放。仍缺已配对的 `A
 独立 QA 分支级及合并候选级均为 PASS，全量 Playwright 411/411，已快进合入 main `1b7a796d`。PASS 范围为本次修复、专项及自动化测试门。复验数据见 [air7 独立 QA 结论](docs/gf3044-air7-attitude-writer.md#独立-qa-结论)。
 
 CORE-A05/A06、PHYS-B04/B05、COL-C01/C06、CAM-D05 继续开放。仍为 UNVERIFIED 的项目包括 `A6CC20/A6A400` 相机前态、实际分派及落地收敛，`desert` 完整圈，桥下与上层真实选层，本次候选完整比赛成绩与回房，以及其他车型和赛道。
+
+### 2026-12-11 · CAM-D05 air7 相机分派复查
+
+固定镜像的 RTTI 和虚槽 `+0x28` 确认 `0xA6A400` 为 `DriveCameraman`，`0xA6CC20` 为 `ChaseCameraman`。air7 的 695 个出口全部为 Drive，两个类的状态布局不同。严格 Drive 入口探针的第一个缺采读是帧时钟 `0xA66E4A` 的 `this+0x78`。相机分派的实际调用者、同帧目标及场景结果仍需配对采集，CAM-D05 保持开放。见 [分派与采集契约](docs/gf3044-drive-camera-dispatch.md)。
 
 | 日期 | 项目 | 证据 | Commit/分支 | 状态 |
 |---|---|---|---|---|
