@@ -34,8 +34,22 @@ export interface Gf3044LateralStats {
 export interface Gf3044DrivetrainStats {
   requested: number;
   executed: number;
-  /** Unsupported native phase (drift/slip/boost/airborne). */
+  /** Adapter requests rejected before calling WASM. */
   unsupported: number;
+  /** Each rejected request is attributed to its first blocking gate. */
+  unsupportedByGate: {
+    airborne: number;
+    driftInputActive: number;
+    slipDetected: number;
+    boostActive: number;
+    lowSpeedBrake: number;
+  };
+  /** Configured road-force substeps that bypassed the adapter in KartVehicle. */
+  skippedByGate: {
+    airborne: number;
+    finishCoast: number;
+    driftExitSteering: number;
+  };
   /** Module configured but not installed yet. */
   unavailable: number;
   /** Kernel returned a non-zero status. */
@@ -78,6 +92,8 @@ function emptyStats(): Gf3044WasmStats {
       requested: 0,
       executed: 0,
       unsupported: 0,
+      unsupportedByGate: { airborne: 0, driftInputActive: 0, slipDetected: 0, boostActive: 0, lowSpeedBrake: 0 },
+      skippedByGate: { airborne: 0, finishCoast: 0, driftExitSteering: 0 },
       unavailable: 0,
       statusFallback: 0,
     },
@@ -128,7 +144,11 @@ export function getGf3044WasmStats(): Gf3044WasmStats {
         stats.lateral.unsupportedByMode[2],
       ],
     },
-    drivetrain: { ...stats.drivetrain },
+    drivetrain: {
+      ...stats.drivetrain,
+      unsupportedByGate: { ...stats.drivetrain.unsupportedByGate },
+      skippedByGate: { ...stats.drivetrain.skippedByGate },
+    },
     gauge: { ...stats.gauge },
   };
 }
@@ -178,8 +198,13 @@ export function recordDrivetrainExecuted(): void {
   stats.drivetrain.executed++;
 }
 
-export function recordDrivetrainUnsupported(): void {
+export function recordDrivetrainUnsupported(gate: keyof Gf3044DrivetrainStats["unsupportedByGate"]): void {
   stats.drivetrain.unsupported++;
+  stats.drivetrain.unsupportedByGate[gate]++;
+}
+
+export function recordDrivetrainSkipped(gate: keyof Gf3044DrivetrainStats["skippedByGate"]): void {
+  stats.drivetrain.skippedByGate[gate]++;
 }
 
 export function recordDrivetrainUnavailable(): void {

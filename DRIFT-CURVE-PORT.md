@@ -157,7 +157,20 @@
 
 ## 当前实现说明
 
-仓库里的 `public/experiments/lateral-step.wasm` 是 239 字节、手写的 f64 试件，只导出 `stepLateral`，不是原版二进制代码。真正的“直接运行原版逻辑”尚未发生；方案 C 要从反编译力核开始，方案 D 仅作为 oracle。
+方案 C 已按 GF3044 反汇编和反编译证据交付多个可独立运行的 WASM 片段。方案 D 的同版 x86 oracle 继续用于对照。各片段经以下开关启用，默认由 TS 路径处理。
+
+| 片段 | 开关与证据 |
+| --- | --- |
+| 横向力 `A39040` | `gf3044WasmKernel=1`，[力核与对照](docs/gf3044-drift-wasm-research.md) |
+| 纵向力 `A387C0` | `gf3044WasmDrivetrain=1`，覆盖普通驾驶相位，[牵引、制动与回退边界](docs/gf3044-drift-wasm-longitudinal.md) |
+| 集气 `A35D60` | `gf3044WasmGauge=1`，[已转写的门控与集气段](docs/gf3044-drift-wasm-gauge.md) |
+| 静态墙速度响应 `A3C250` | `gf3044WasmCollision=1`，[对照与 TS 选面、推离边界](experiments/gf3044-collision/README.md) |
+| 帧时钟 | `gf3044WasmFrameClock=1`，[帧计时与入口验证](docs/gf3044-wasm-frame-clock.md) |
+| 姿态积分 `A3BF10/A3E2B0` | `gf3044WasmAttitude=1` 计算对照，`gf3044WasmAttitudeWriter=1` 可选写回，[姿态 oracle](docs/gf3044-native-attitude-oracle.md) · [写回证据](docs/gf3044-air7-attitude-writer.md) |
+| Chase 相机 `A6CC20` compute | `gf3044WasmCamera=1`，[数学段与宿主证据](docs/gf3044-drift-wasm-camera.md) |
+| Drive 相机 `A6A400` compute | `gf3044WasmDriveCamera=1` 可选写回，[ABI 与逐帧对照](docs/gf3044-drive-camera-compute.md) · [写回边界](docs/gf3044-drive-camera-writer.md) |
+
+浏览器在模块缺失、适配器遇到未支持的状态或部分场景依赖仍由宿主负责时，使用相应的 TS 路径。纵向漂移相位、同版实车选面与完整碰撞链仍待验证，统一内核尚未完整接管。`public/experiments/lateral-step.wasm` 是保留的早期 239 字节 f64 试件，导出 `stepLateral`。
 
 ## 参考
 

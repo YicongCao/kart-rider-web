@@ -124,18 +124,17 @@ export function stepGf3044Drivetrain(
   input: Gf3044DrivetrainStepInput,
 ): Gf3044DrivetrainResult | null {
   recordDrivetrainRequest();
-  if (
-    !input.grounded ||
-    input.driftInputActive ||
-    input.slipDetected ||
-    input.boostActive
-  ) {
-    recordDrivetrainUnsupported();
+  const blockedBy = !input.grounded ? "airborne" :
+    input.driftInputActive ? "driftInputActive" :
+    input.slipDetected ? "slipDetected" :
+    input.boostActive ? "boostActive" : null;
+  if (blockedBy) {
+    recordDrivetrainUnsupported(blockedBy);
     return null;
   }
   const braking = input.throttle <= 0 && input.brake > 0;
   if (braking && input.forwardVelocity < GF3044_BRAKE_MIN_FORWARD_SPEED) {
-    recordDrivetrainUnsupported();
+    recordDrivetrainUnsupported("lowSpeedBrake");
     return null;
   }
   const drive = input.driveForceN * input.accelerationMultiplier;
