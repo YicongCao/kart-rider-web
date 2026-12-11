@@ -348,6 +348,7 @@ CORE-A05/A06、PHYS-B04/B05、COL-C01/C06、CAM-D05 继续开放。仍为 UNVERI
 | 2026-12-11 | 练习房 WASM 调试入口 | [图形化调试菜单](docs/gf3044-debug-menu.md)管理十二个现有 URL 开关，回显运行时优先级，支持本地保存、刷新、复制与清除配置。 | `feat/gf3044-debug-menu` | 无参数默认路径继续执行 TS。 |
 | 2026-12-12 | 角 11 漂移诊断 | 横向 `A39040` 6,328/6,328 bit-exact，高侧滑 1,288/1,288。纵向 `A387C0` 漂移段 225 次回退、0 次成功，面采样无显式 surface mode。[六次 A/B](docs/playtests/town-highway/corner11-drift-diagnosis.md) · [采集规格](docs/playtests/town-highway/native-drift-trace-request.md) | `docs/corner11-drift-diagnosis`，采样 `6a6986e4` | 缺 GF3044 同版逐子步 trace，待配对 surface mode 与原生漂移相。PHYS-B06/B07/B09、TRK-C09 保持未勾选。 |
 | 2026-12-12 | 角 11 纵向回退归因 | 普通房间 F5 注入固定初态后，持漂至首碰前 225 次适配器拒绝都命中 `driftInputActive`。同版函数 oracle 生产核 2,037/2,037，实验全量核 7,100/7,100。[相位读点与待采字段](docs/gf3044-drift-wasm-longitudinal.md#十角-11-相位取证与回退计数) | `fix/gf3044-drivetrain-fallback-diagnostics` | 新增回退计数。实际相位进入、退出和系数组装待同版实车配对。 |
+| 2026-12-12 | 角 11 原生纵向相位取证 | [原生写入链与回放](docs/gf3044-a387c0-native-phase.md)区分计时事件、雷电、加速效果、上一子步自动侧滑与 ReKart 动画槽。49 个状态 343/343 f32 字逐位相同，35 项写入观测。普通练习房生产预览首碰 s3563.755–3563.760，持漂窗仍有 225 次适配器拒绝。 | `docs/gf3044-a387c0-native-phase`（基线 `535da124`） | 交付取证。仍缺调用时组件值、原生接触/路面和宿主分项配对。 |
 
 ## 8. 风险与对策
 
