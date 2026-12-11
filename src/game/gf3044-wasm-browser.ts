@@ -9,6 +9,7 @@ import gf3044WasmUrl from "../../experiments/gf3044-core/gf3044-core.wasm?url";
 import gf3044DrivetrainWasmUrl from "../../experiments/gf3044-drivetrain/gf3044-drivetrain.wasm?url";
 import gf3044CameraWasmUrl from "../../experiments/gf3044-camera/gf3044-camera.wasm?url";
 import gf3044MechanicsWasmUrl from "../../experiments/gf3044-track-mechanics/gf3044-track-mechanics.wasm?url&no-inline";
+import gf3044CollisionWasmUrl from "../../experiments/gf3044-collision/gf3044-collision.wasm?url&no-inline";
 import {
   setSharedGf3044Kernel,
   type Gf3044WasmModule,
@@ -22,6 +23,7 @@ import {
   type Gf3044WasmCameraModule,
 } from "./gf3044-wasm-camera";
 import { bindGf3044TrackMechanics, setSharedGf3044TrackMechanics } from "./gf3044-wasm-track-mechanics";
+import { GF3044_COLLISION_STATE_SIZE, setSharedGf3044Collision } from "./gf3044-wasm-collision";
 
 let pending: Promise<void> | null = null;
 
@@ -140,4 +142,32 @@ export function installSharedGf3044TrackMechanics(): Promise<void> {
     });
   }
   return pendingMechanics;
+}
+
+let pendingCollision: Promise<void> | null = null;
+
+export function installSharedGf3044Collision(): Promise<void> {
+  if (!pendingCollision) {
+    pendingCollision = (async () => {
+      const response = await fetch(gf3044CollisionWasmUrl);
+      if (!response.ok) throw new Error(`gf3044 collision fetch failed: ${response.status}`);
+      const { instance } = await WebAssembly.instantiate(await response.arrayBuffer());
+      const { memory, gf3044A3C250Collision, gf3044CollisionStateSize } = instance.exports;
+      if (!(memory instanceof WebAssembly.Memory) ||
+          typeof gf3044A3C250Collision !== "function" ||
+          typeof gf3044CollisionStateSize !== "function" ||
+          gf3044CollisionStateSize() !== GF3044_COLLISION_STATE_SIZE ||
+          memory.buffer.byteLength < GF3044_COLLISION_STATE_SIZE) {
+        throw new Error("gf3044 collision ABI mismatch");
+      }
+      setSharedGf3044Collision({
+        memory: new DataView(memory.buffer),
+        run: gf3044A3C250Collision as (ptr: number) => number,
+      });
+    })().catch(error => {
+      pendingCollision = null;
+      throw error;
+    });
+  }
+  return pendingCollision;
 }
