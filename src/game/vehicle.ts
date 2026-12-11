@@ -1171,10 +1171,8 @@ export class KartVehicle {
   }
 
   /**
-   * GF3044 A3AB67–A3AC32 arms the 0.5 s mini-boost window (+0xAD0) when
-   * leaving active drift/automatic slip with +0xADC set and no window
-   * already open; expiring linger without entering slip never arms a mini.
-   * Shared by the TS path and the WASM-kernel path.
+   * The TS path arms a mini-boost window on exit from manual drift or
+   * automatic slip, given a forward entry and no live window.
    */
   private armGf3044MiniBoost(wasActiveOrSlipping: boolean): void {
     if (
@@ -1379,6 +1377,7 @@ export class KartVehicle {
     const previousSlip = this.driftState.slipDetected;
     const driftPressEdge = driftHeld && !this.previousDriftHeld;
     const driftReleaseEdge = !driftHeld && this.previousDriftHeld;
+    const releasedActiveDrift = driftReleaseEdge && this.driftState.inputActive;
 
     if (driftReleaseEdge) {
       if (assistDriftExit && grounded &&
@@ -1401,10 +1400,10 @@ export class KartVehicle {
           this.driftGaugeElapsed = 0;
         }
       }
-      // GF3044 A39303–A39347 records whether manual drift or automatic slip was
-      // active before clearing +0xA7C and re-evaluating automatic slip.
+      // A Shift release clears inputActive before this substep checks slip.
+      // Retain the pre-release state for the TS mini-boost check.
       wasActiveOrSlipping =
-        this.driftState.inputActive || previousSlip;
+        releasedActiveDrift || this.driftState.inputActive || previousSlip;
       // With the WASM kernel the slip re-evaluation, the low-speed clear and
       // the mini-boost arming run inside the kernel / after its outputs land.
       if (!useWasmKernel) {

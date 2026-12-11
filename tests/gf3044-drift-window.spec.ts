@@ -259,7 +259,7 @@ function runScenario(
   const kart = new KartVehicle({
     speed: scenario === "linked" ? 42 : 40,
     initialN2oCharges: scenario === "nitro" ? 1 : 0,
-    tuning: tuning({ gf3044WasmKernel: wasm }),
+    tuning: tuning({ gf3044WasmKernel: wasm ? true : undefined }),
   });
 
   if (scenario === "drift-only") {
@@ -288,11 +288,9 @@ function runScenario(
       drive(kart, 10, { throttle: 1, steer: 0 });
       drive(kart, 20, { throttle: 0 });
       const fired = drive(kart, 10, { throttle: 1 });
-      if (wasm) {
-        const label = `wasm linked drift ${count}`;
-        expect(fired.boostKind, label).toBe("drift");
-        expect(fired.miniBoostCount, label).toBe(count);
-      }
+      const label = `${wasm ? "WASM" : "TS"} linked drift ${count}`;
+      expect(fired.boostKind, label).toBe("drift");
+      expect(fired.miniBoostCount, label).toBe(count);
       if (count < 3) {
         driveUntil(
           kart,
@@ -327,38 +325,60 @@ test("drift-only, early, late and N2O agree with the TS fallback", () => {
   console.log(`gf3044-drift-window ${JSON.stringify(results)}`);
 });
 
-test("linked WASM drifts fire on every release; TS fallback keeps the legacy zero", () => {
+test("three manual drift releases each grant a mini in WASM and default TS", () => {
   const wasm = runScenario("linked", true);
   const ts = runScenario("linked", false);
-  expect(wasm.boostKind).toBe("drift");
-  expect(wasm.miniBoostCount).toBe(3);
-  expect(wasm.boostCount).toBe(3);
-  // The off path deliberately keeps its old wasActiveOrSlipping logic. This
-  // release/lift/press sequence therefore does not arm a window there.
-  expect(ts.miniBoostCount).toBe(0);
-  expect(ts.boostCount).toBe(0);
+  expect(wasm).toEqual({
+    boostKind: "drift",
+    miniBoostCount: 3,
+    nitroCount: 0,
+    boostCount: 3,
+  });
+  expect(ts).toEqual(wasm);
   console.log(`gf3044-linked-window ${JSON.stringify({ wasm, ts })}`);
 });
 
-test("releasing manual drift keeps the accelerator edge pending until a new press", () => {
-  const kart = new KartVehicle({ speed: 42, tuning: tuning() });
+for (const gf3044WasmKernel of [undefined, true]) {
+  const path = gf3044WasmKernel ? "WASM" : "default TS";
+  const manualDrift: VehicleInput = { throttle: 1, steer: -0.125, drift: true };
+  const spawn = () =>
+    new KartVehicle({ speed: 42, tuning: tuning({ gf3044WasmKernel }) });
 
-  const held = drive(kart, 100, { throttle: 1, steer: -1, drift: true });
-  expect(held.drifting).toBe(true);
-  expect(held.miniBoostCount).toBe(0);
+  test(`${path} consumes a manual drift release on a new accelerator press`, () => {
+    const kart = spawn();
+    const held = drive(kart, 100, manualDrift);
+    expect(held.drifting).toBe(true);
+    expect(held.miniBoostCount).toBe(0);
 
-  const released = drive(kart, 10, { throttle: 1 });
-  expect(released.boostKind).toBe("none");
-  expect(released.miniBoostCount).toBe(0);
+    const released = drive(kart, 10, { throttle: 1 });
+    expect(released.boostKind).toBe("none");
+    expect(released.miniBoostCount).toBe(0);
 
-  const lifted = drive(kart, 20, { throttle: 0 });
-  expect(lifted.miniBoostCount).toBe(0);
+    const lifted = drive(kart, 20, { throttle: 0 });
+    expect(lifted.miniBoostCount).toBe(0);
 
-  const pressed = drive(kart, 10, { throttle: 1 });
-  expect(pressed.boostKind).toBe("drift");
-  expect(pressed.miniBoostCount).toBe(1);
-  expect(drive(kart, 20, { throttle: 1 }).miniBoostCount).toBe(1);
-});
+    const pressed = drive(kart, 10, { throttle: 1 });
+    expect(pressed.boostKind).toBe("drift");
+    expect(pressed.miniBoostCount).toBe(1);
+    expect(drive(kart, 20, { throttle: 1 }).miniBoostCount).toBe(1);
+  });
+
+  test(`${path} ignores an accelerator press before release or after expiry`, () => {
+    const early = spawn();
+    drive(early, 100, manualDrift);
+    drive(early, 20, { ...manualDrift, throttle: 0 });
+    expect(drive(early, 10, manualDrift).miniBoostCount).toBe(0);
+    expect(drive(early, 600, { throttle: 1 }).miniBoostCount).toBe(0);
+
+    const late = spawn();
+    drive(late, 100, manualDrift);
+    drive(late, 10, { throttle: 1 });
+    const settled = driveUntil(late, (state) => !state.drifting, 4_000, { throttle: 0 });
+    expect(settled.drifting).toBe(false);
+    drive(late, 600, { throttle: 0 });
+    expect(drive(late, 10, { throttle: 1 }).miniBoostCount).toBe(0);
+  });
+}
 
 test("missing WASM with the switch on falls back to the TS mini window", () => {
   setSharedGf3044Kernel(null);
