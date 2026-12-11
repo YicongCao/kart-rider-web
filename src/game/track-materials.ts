@@ -21,6 +21,11 @@ export async function prepareTrackMaterial(
   }
 
   if (material.map) {
+    // Some GF3044 tracks export the transparent helper texture as OPAQUE.
+    // Discard clear texels before they can write color or depth.
+    if (material.name === "transparency" && !material.transparent && material.alphaTest === 0) {
+      material.alphaTest = 1 / 255;
+    }
     material.map.colorSpace = SRGBColorSpace;
     material.map.anisotropy = anisotropy;
     material.map.minFilter = LinearFilter;
