@@ -340,6 +340,26 @@ test("linked WASM drifts fire on every release; TS fallback keeps the legacy zer
   console.log(`gf3044-linked-window ${JSON.stringify({ wasm, ts })}`);
 });
 
+test("releasing manual drift keeps the accelerator edge pending until a new press", () => {
+  const kart = new KartVehicle({ speed: 42, tuning: tuning() });
+
+  const held = drive(kart, 100, { throttle: 1, steer: -1, drift: true });
+  expect(held.drifting).toBe(true);
+  expect(held.miniBoostCount).toBe(0);
+
+  const released = drive(kart, 10, { throttle: 1 });
+  expect(released.boostKind).toBe("none");
+  expect(released.miniBoostCount).toBe(0);
+
+  const lifted = drive(kart, 20, { throttle: 0 });
+  expect(lifted.miniBoostCount).toBe(0);
+
+  const pressed = drive(kart, 10, { throttle: 1 });
+  expect(pressed.boostKind).toBe("drift");
+  expect(pressed.miniBoostCount).toBe(1);
+  expect(drive(kart, 20, { throttle: 1 }).miniBoostCount).toBe(1);
+});
+
 test("missing WASM with the switch on falls back to the TS mini window", () => {
   setSharedGf3044Kernel(null);
   const kart = new KartVehicle({
