@@ -399,12 +399,11 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	block
 	block
 	block
-	block
 	local.get	5
 	f32.const	0x1.4p2
 	f32.gt
 	i32.eqz
-	br_if   	0                               # 0: down to label10
+	br_if   	0                               # 0: down to label9
 # %bb.4:
 	local.get	0
 	f32.load	20
@@ -418,7 +417,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	local.tee	11
 	f32.const	0x0p0
 	f32.eq
-	br_if   	0                               # 0: down to label11
+	br_if   	0                               # 0: down to label10
 # %bb.5:
 	local.get	10
 	local.get	0
@@ -440,19 +439,19 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.div
 	local.set	10
 .LBB3_6:
-	end_block                               # label11:
+	end_block                               # label10:
 	i32.const	0
 	local.set	6
 	block
 	local.get	2
 	i32.eqz
-	br_if   	0                               # 0: down to label12
+	br_if   	0                               # 0: down to label11
 # %bb.7:
 	local.get	0
 	f32.load	348
 	f32.const	0x0p0
 	f32.eq
-	br_if   	0                               # 0: down to label12
+	br_if   	0                               # 0: down to label11
 # %bb.8:
 	local.get	0
 	local.get	2
@@ -466,20 +465,20 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.abs
 	f32.lt
 	i32.eqz
-	br_if   	0                               # 0: down to label12
+	br_if   	0                               # 0: down to label11
 # %bb.9:
 	local.get	0
 	f32.load	352
 	f32.const	0x0p0
 	f32.le
 	i32.eqz
-	br_if   	0                               # 0: down to label12
+	br_if   	0                               # 0: down to label11
 # %bb.10:
 	local.get	0
 	f32.load	356
 	f32.const	0x0p0
 	f32.ne
-	br_if   	0                               # 0: down to label12
+	br_if   	0                               # 0: down to label11
 # %bb.11:
 	local.get	0
 	i32.const	1056964608
@@ -499,7 +498,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	i32.add
 	i32.store	328
 .LBB3_12:
-	end_block                               # label12:
+	end_block                               # label11:
 	local.get	0
 	f32.load	232
 	local.set	4
@@ -509,14 +508,14 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	local.get	7
 	f32.const	0x0p0
 	f32.ne
-	br_if   	0                               # 0: down to label13
+	br_if   	0                               # 0: down to label12
 # %bb.13:
 	f32.const	0x0p0
 	local.set	12
 	local.get	4
 	f32.const	0x0p0
 	f32.ne
-	br_if   	0                               # 0: down to label13
+	br_if   	0                               # 0: down to label12
 # %bb.14:
 	block
 	local.get	0
@@ -527,20 +526,20 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	local.get	9
 	f32.abs
 	f32.lt
-	br_if   	0                               # 0: down to label14
+	br_if   	0                               # 0: down to label13
 # %bb.15:
 	f32.const	0x0p0
 	local.set	12
-	br      	1                               # 1: down to label13
+	br      	1                               # 1: down to label12
 .LBB3_16:
-	end_block                               # label14:
+	end_block                               # label13:
 	f32.const	0x0p0
 	local.set	12
 	local.get	5
 	f32.const	0x1.ep3
 	f32.gt
 	i32.eqz
-	br_if   	0                               # 0: down to label13
+	br_if   	0                               # 0: down to label12
 # %bb.17:
 	local.get	0
 	i32.const	1065353216
@@ -548,12 +547,12 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.const	0x1p0
 	local.set	12
 .LBB3_18:
-	end_block                               # label13:
+	end_block                               # label12:
 	block
 	local.get	4
 	f32.const	0x0p0
 	f32.eq
-	br_if   	0                               # 0: down to label15
+	br_if   	0                               # 0: down to label14
 # %bb.19:
 	local.get	0
 	i32.const	0
@@ -595,7 +594,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.const	0x0p0
 	f32.gt
 	i32.eqz
-	br_if   	0                               # 0: down to label16
+	br_if   	0                               # 0: down to label15
 # %bb.20:
 	local.get	0
 	local.get	9
@@ -610,7 +609,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.const	0x0p0
 	f32.le
 	i32.eqz
-	br_if   	0                               # 0: down to label17
+	br_if   	0                               # 0: down to label16
 # %bb.21:
 	local.get	0
 	i64.const	0
@@ -620,13 +619,13 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.load	252
 	f32.const	0x0p0
 	f32.ne
-	br_if   	0                               # 0: down to label18
+	br_if   	0                               # 0: down to label17
 # %bb.22:
 	local.get	0
 	i32.const	1065353216
 	i32.store	252
 .LBB3_23:
-	end_block                               # label18:
+	end_block                               # label17:
 	local.get	0
 	local.get	0
 	i32.load	328
@@ -634,12 +633,12 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	i32.add
 	i32.store	328
 .LBB3_24:
-	end_block                               # label17:
+	end_block                               # label16:
 	block
 	local.get	11
 	f32.const	0x0p0
 	f32.ne
-	br_if   	0                               # 0: down to label19
+	br_if   	0                               # 0: down to label18
 # %bb.25:
 	f32.const	0x0p0
 	local.set	10
@@ -647,9 +646,9 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	local.set	5
 	f32.const	0x0p0
 	local.set	4
-	br      	5                               # 5: down to label8
+	br      	5                               # 5: down to label7
 .LBB3_26:
-	end_block                               # label19:
+	end_block                               # label18:
 	local.get	0
 	f32.load	264
 	local.tee	4
@@ -661,7 +660,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.mul
 	f32.lt
 	i32.eqz
-	br_if   	3                               # 3: down to label9
+	br_if   	3                               # 3: down to label8
 # %bb.27:
 	local.get	0
 	local.get	0
@@ -671,9 +670,9 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	local.get	4
 	f32.add
 	f32.store	264
-	br      	3                               # 3: down to label9
+	br      	3                               # 3: down to label8
 .LBB3_28:
-	end_block                               # label16:
+	end_block                               # label15:
 	local.get	0
 	local.get	10
 	f32.store	268
@@ -694,9 +693,9 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.ne
 	f32.select
 	local.set	5
-	br      	2                               # 2: down to label9
+	br      	2                               # 2: down to label8
 .LBB3_29:
-	end_block                               # label15:
+	end_block                               # label14:
 	local.get	0
 	f32.load	24
 	f32.const	0x1p-1
@@ -709,27 +708,27 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	local.get	7
 	f32.const	0x0p0
 	f32.ne
-	br_if   	0                               # 0: down to label21
+	br_if   	0                               # 0: down to label20
 # %bb.30:
 	local.get	0
 	f32.load	228
 	f32.const	0x0p0
 	f32.gt
-	br_if   	0                               # 0: down to label21
+	br_if   	0                               # 0: down to label20
 # %bb.31:
 	local.get	12
 	f32.const	0x0p0
 	f32.ne
-	br_if   	0                               # 0: down to label21
+	br_if   	0                               # 0: down to label20
 # %bb.32:
 	local.get	0
 	f32.load	32
 	f32.const	0x0p0
 	f32.gt
 	i32.eqz
-	br_if   	1                               # 1: down to label20
+	br_if   	1                               # 1: down to label19
 .LBB3_33:
-	end_block                               # label21:
+	end_block                               # label20:
 	local.get	0
 	i32.const	0
 	i32.store	316
@@ -747,7 +746,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	local.tee	13
 	i32.const	1
 	i32.ne
-	br_if   	0                               # 0: down to label23
+	br_if   	0                               # 0: down to label22
 # %bb.34:
 	f32.const	0x0p0
 	local.set	14
@@ -756,7 +755,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	local.get	7
 	f32.const	0x0p0
 	f32.eq
-	br_if   	0                               # 0: down to label25
+	br_if   	0                               # 0: down to label24
 # %bb.35:
 	local.get	0
 	f32.const	0x1p0
@@ -837,9 +836,9 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	local.set	13
 	i32.const	132
 	local.set	15
-	br      	1                               # 1: down to label24
+	br      	1                               # 1: down to label23
 .LBB3_36:
-	end_block                               # label25:
+	end_block                               # label24:
 	local.get	0
 	i32.const	0
 	i32.store	336
@@ -866,7 +865,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	i32.const	168
 	local.set	15
 .LBB3_37:
-	end_block                               # label24:
+	end_block                               # label23:
 	local.get	0
 	local.get	15
 	i32.add
@@ -885,7 +884,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.const	0x1p0
 	f32.gt
 	i32.eqz
-	br_if   	0                               # 0: down to label26
+	br_if   	0                               # 0: down to label25
 # %bb.38:
 	local.get	0
 	i32.const	1065353216
@@ -893,7 +892,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.const	0x1p0
 	local.set	5
 .LBB3_39:
-	end_block                               # label26:
+	end_block                               # label25:
 	local.get	0
 	local.get	0
 	f32.load	32
@@ -943,14 +942,14 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	local.get	5
 	f32.mul
 	local.set	5
-	br      	1                               # 1: down to label22
+	br      	1                               # 1: down to label21
 .LBB3_40:
-	end_block                               # label23:
+	end_block                               # label22:
 	block
 	local.get	7
 	f32.const	0x0p0
 	f32.eq
-	br_if   	0                               # 0: down to label27
+	br_if   	0                               # 0: down to label26
 # %bb.41:
 	local.get	9
 	f32.const	0x0p0
@@ -1015,9 +1014,9 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	local.get	14
 	f32.mul
 	local.set	4
-	br      	1                               # 1: down to label22
+	br      	1                               # 1: down to label21
 .LBB3_42:
-	end_block                               # label27:
+	end_block                               # label26:
 	local.get	0
 	f32.load	56
 	local.tee	4
@@ -1052,7 +1051,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.mul
 	local.set	4
 .LBB3_43:
-	end_block                               # label22:
+	end_block                               # label21:
 	f32.const	0x0p0
 	local.set	8
 	f32.const	0x0p0
@@ -1077,7 +1076,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	local.get	11
 	f32.const	0x0p0
 	f32.eq
-	br_if   	0                               # 0: down to label28
+	br_if   	0                               # 0: down to label27
 # %bb.44:
 	block
 	local.get	0
@@ -1091,7 +1090,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.mul
 	f32.lt
 	i32.eqz
-	br_if   	0                               # 0: down to label29
+	br_if   	0                               # 0: down to label28
 # %bb.45:
 	local.get	0
 	local.get	0
@@ -1102,7 +1101,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.add
 	f32.store	264
 .LBB3_46:
-	end_block                               # label29:
+	end_block                               # label28:
 	local.get	0
 	local.get	10
 	f32.const	-0x1.666666p-2
@@ -1111,7 +1110,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.abs
 	f32.store	320
 .LBB3_47:
-	end_block                               # label28:
+	end_block                               # label27:
 	local.get	0
 	local.get	0
 	f32.load	228
@@ -1124,9 +1123,9 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.ge
 	f32.select
 	f32.store	228
-	br      	3                               # 3: down to label8
+	br      	3                               # 3: down to label7
 .LBB3_48:
-	end_block                               # label20:
+	end_block                               # label19:
 	local.get	0
 	i32.const	0
 	i32.store	320
@@ -1143,13 +1142,13 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.const	0x0p0
 	f32.le
 	i32.eqz
-	br_if   	0                               # 0: down to label32
+	br_if   	0                               # 0: down to label31
 # %bb.49:
 	local.get	4
 	f32.const	0x0p0
 	f32.lt
 	i32.eqz
-	br_if   	2                               # 2: down to label30
+	br_if   	2                               # 2: down to label29
 # %bb.50:
 	local.get	4
 	f32.const	0x1.0624dep-9
@@ -1161,9 +1160,9 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.le
 	f32.select
 	local.set	4
-	br      	1                               # 1: down to label31
+	br      	1                               # 1: down to label30
 .LBB3_51:
-	end_block                               # label32:
+	end_block                               # label31:
 	local.get	4
 	f32.const	-0x1.0624dep-9
 	f32.add
@@ -1175,16 +1174,16 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.select
 	local.set	4
 .LBB3_52:
-	end_block                               # label31:
+	end_block                               # label30:
 	local.get	0
 	local.get	4
 	f32.store	264
 .LBB3_53:
-	end_block                               # label30:
+	end_block                               # label29:
 	block
 	block
 	local.get	13
-	br_if   	0                               # 0: down to label34
+	br_if   	0                               # 0: down to label33
 # %bb.54:
 	local.get	9
 	f32.const	0x0p0
@@ -1213,9 +1212,9 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.sub
 	f32.mul
 	local.set	4
-	br      	1                               # 1: down to label33
+	br      	1                               # 1: down to label32
 .LBB3_55:
-	end_block                               # label34:
+	end_block                               # label33:
 	f32.const	0x1p0
 	local.get	0
 	f32.load	340
@@ -1247,7 +1246,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	local.get	13
 	i32.const	2
 	i32.ne
-	br_if   	0                               # 0: down to label36
+	br_if   	0                               # 0: down to label35
 # %bb.56:
 	local.get	5
 	local.get	0
@@ -1264,9 +1263,9 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.mul
 	f32.mul
 	local.set	4
-	br      	1                               # 1: down to label35
+	br      	1                               # 1: down to label34
 .LBB3_57:
-	end_block                               # label36:
+	end_block                               # label35:
 	local.get	5
 	f32.const	0x1p0
 	f32.add
@@ -1275,7 +1274,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.mul
 	local.set	4
 .LBB3_58:
-	end_block                               # label35:
+	end_block                               # label34:
 	local.get	9
 	f32.const	0x0p0
 	local.get	10
@@ -1318,7 +1317,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.mul
 	local.set	4
 .LBB3_59:
-	end_block                               # label33:
+	end_block                               # label32:
 	f32.const	0x0p0
 	local.set	10
 	block
@@ -1326,7 +1325,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	local.get	11
 	f32.const	0x0p0
 	f32.eq
-	br_if   	0                               # 0: down to label38
+	br_if   	0                               # 0: down to label37
 # %bb.60:
 	local.get	5
 	local.get	4
@@ -1341,7 +1340,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	i32.sub
 	i32.const	701
 	i32.lt_u
-	br_if   	1                               # 1: down to label37
+	br_if   	1                               # 1: down to label36
 # %bb.61:
 	f32.const	0x0p0
 	local.get	8
@@ -1352,9 +1351,9 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.const	-0x1p2
 	f32.mul
 	local.set	10
-	br      	1                               # 1: down to label37
+	br      	1                               # 1: down to label36
 .LBB3_62:
-	end_block                               # label38:
+	end_block                               # label37:
 	f32.const	0x0p0
 	local.get	5
 	local.get	4
@@ -1366,7 +1365,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.mul
 	local.set	10
 .LBB3_63:
-	end_block                               # label37:
+	end_block                               # label36:
 	local.get	0
 	f32.const	0x0p0
 	local.get	8
@@ -1377,9 +1376,9 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.mul
 	local.tee	8
 	f32.store	316
-	br      	2                               # 2: down to label8
+	br      	2                               # 2: down to label7
 .LBB3_64:
-	end_block                               # label10:
+	end_block                               # label9:
 	local.get	0
 	i32.const	0
 	i32.store	320
@@ -1392,13 +1391,13 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.const	0x0p0
 	f32.le
 	i32.eqz
-	br_if   	0                               # 0: down to label41
+	br_if   	0                               # 0: down to label40
 # %bb.65:
 	local.get	4
 	f32.const	0x0p0
 	f32.lt
 	i32.eqz
-	br_if   	2                               # 2: down to label39
+	br_if   	2                               # 2: down to label38
 # %bb.66:
 	local.get	4
 	f32.const	0x1.0624dep-8
@@ -1410,9 +1409,9 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.le
 	f32.select
 	local.set	4
-	br      	1                               # 1: down to label40
+	br      	1                               # 1: down to label39
 .LBB3_67:
-	end_block                               # label41:
+	end_block                               # label40:
 	local.get	4
 	f32.const	-0x1.0624dep-8
 	f32.add
@@ -1424,12 +1423,12 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.select
 	local.set	4
 .LBB3_68:
-	end_block                               # label40:
+	end_block                               # label39:
 	local.get	0
 	local.get	4
 	f32.store	264
 .LBB3_69:
-	end_block                               # label39:
+	end_block                               # label38:
 	local.get	0
 	i64.const	0
 	i64.store	232:p2align=2
@@ -1450,31 +1449,31 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.mul
 	f32.const	0x1.4p2
 	f32.div
-	local.set	12
+	local.set	7
 	f32.const	0x0p0
 	local.set	10
 	f32.const	0x0p0
-	local.set	7
+	local.set	12
 	block
 	local.get	5
 	f32.const	0x1p-1
 	f32.ge
 	i32.eqz
-	br_if   	0                               # 0: down to label42
+	br_if   	0                               # 0: down to label41
 # %bb.70:
 	local.get	8
 	local.get	0
 	f32.load	276
 	f32.mul
-	local.set	7
+	local.set	12
 .LBB3_71:
-	end_block                               # label42:
+	end_block                               # label41:
 	i32.const	0
 	local.set	6
 	local.get	0
 	i32.const	0
 	i32.store	316
-	local.get	12
+	local.get	7
 	f32.const	0x0p0
 	local.get	4
 	f32.sub
@@ -1487,10 +1486,10 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.mul
 	f32.mul
 	local.set	5
-	local.get	7
+	local.get	12
 	local.get	4
 	f32.sub
-	local.get	12
+	local.get	7
 	f32.sub
 	local.get	8
 	local.get	0
@@ -1500,55 +1499,48 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	local.set	4
 	f32.const	0x0p0
 	local.set	8
-	f32.const	0x0p0
-	local.set	12
+	local.get	1
+	i32.const	1
+	i32.xor
 	local.get	0
 	f32.load	256
 	f32.const	0x0p0
-	f32.ne
-	local.get	1
-	i32.and
-	i32.const	1
-	i32.ne
-	br_if   	4                               # 4: down to label5
-	br      	2                               # 2: down to label7
+	f32.eq
+	i32.or
+	br_if   	3                               # 3: down to label5
+	br      	2                               # 2: down to label6
 .LBB3_72:
-	end_block                               # label9:
+	end_block                               # label8:
 	f32.const	0x0p0
 	local.set	10
 	f32.const	0x0p0
 	local.set	4
 .LBB3_73:
-	end_block                               # label8:
+	end_block                               # label7:
+	local.get	12
+	f32.const	0x0p0
+	f32.eq
+	local.get	7
+	f32.const	0x0p0
+	f32.eq
+	i32.and
 	local.get	0
 	f32.load	256
 	f32.const	0x0p0
 	f32.ne
+	i32.and
 	local.get	1
 	i32.and
-	i32.const	1
-	i32.ne
-	br_if   	1                               # 1: down to label6
-# %bb.74:
-	local.get	12
-	f32.const	0x0p0
-	f32.ne
-	br_if   	1                               # 1: down to label6
-# %bb.75:
-	local.get	8
-	local.set	12
-	local.get	7
-	f32.const	0x0p0
-	f32.ne
-	br_if   	2                               # 2: down to label5
-.LBB3_76:
-	end_block                               # label7:
+	i32.eqz
+	br_if   	1                               # 1: down to label5
+.LBB3_74:
+	end_block                               # label6:
 	local.get	0
 	f32.load	260
 	f32.const	0x0p0
 	f32.ne
-	br_if   	0                               # 0: down to label6
-# %bb.77:
+	br_if   	0                               # 0: down to label5
+# %bb.75:
 	local.get	0
 	i32.const	1056964608
 	i32.store	260
@@ -1561,11 +1553,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.gt
 	f32.select
 	f32.store	256
-.LBB3_78:
-	end_block                               # label6:
-	local.get	8
-	local.set	12
-.LBB3_79:
+.LBB3_76:
 	end_block                               # label5:
 	local.get	0
 	local.get	10
@@ -1598,7 +1586,7 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	f32.add
 	f32.store	360
 	local.get	0
-	local.get	12
+	local.get	8
 	local.get	0
 	f32.load	364
 	f32.add
@@ -1608,12 +1596,12 @@ gf3044_a39040_surface0:                 # @gf3044_a39040_surface0
 	local.get	6
 	i32.eqz
 	br_if   	0                               # 0: down to label3
-# %bb.80:
+# %bb.77:
 	local.get	0
 	local.get	2
 	f32.convert_i32_u
 	f32.store	244
-.LBB3_81:
+.LBB3_78:
 	end_block                               # label3:
 	local.get	0
 	local.get	1

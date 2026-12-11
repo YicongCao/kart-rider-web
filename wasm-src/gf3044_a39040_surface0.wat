@@ -349,7 +349,6 @@
     block
     block
     block
-    block
     local.get	5
     f32.const	0x1.4p2
     f32.gt
@@ -1334,11 +1333,11 @@
     f32.mul
     f32.const	0x1.4p2
     f32.div
-    local.set	12
+    local.set	7
     f32.const	0x0p0
     local.set	10
     f32.const	0x0p0
-    local.set	7
+    local.set	12
     block
     local.get	5
     f32.const	0x1p-1
@@ -1349,14 +1348,14 @@
     local.get	0
     f32.load offset=276
     f32.mul
-    local.set	7
+    local.set	12
     end
     i32.const	0
     local.set	6
     local.get	0
     i32.const	0
     i32.store offset=316
-    local.get	12
+    local.get	7
     f32.const	0x0p0
     local.get	4
     f32.sub
@@ -1369,10 +1368,10 @@
     f32.mul
     f32.mul
     local.set	5
-    local.get	7
+    local.get	12
     local.get	4
     f32.sub
-    local.get	12
+    local.get	7
     f32.sub
     local.get	8
     local.get	0
@@ -1382,17 +1381,15 @@
     local.set	4
     f32.const	0x0p0
     local.set	8
-    f32.const	0x0p0
-    local.set	12
+    local.get	1
+    i32.const	1
+    i32.xor
     local.get	0
     f32.load offset=256
     f32.const	0x0p0
-    f32.ne
-    local.get	1
-    i32.and
-    i32.const	1
-    i32.ne
-    br_if   	4
+    f32.eq
+    i32.or
+    br_if   	3
     br      	2
     end
     f32.const	0x0p0
@@ -1400,25 +1397,22 @@
     f32.const	0x0p0
     local.set	4
     end
+    local.get	12
+    f32.const	0x0p0
+    f32.eq
+    local.get	7
+    f32.const	0x0p0
+    f32.eq
+    i32.and
     local.get	0
     f32.load offset=256
     f32.const	0x0p0
     f32.ne
+    i32.and
     local.get	1
     i32.and
-    i32.const	1
-    i32.ne
+    i32.eqz
     br_if   	1
-    local.get	12
-    f32.const	0x0p0
-    f32.ne
-    br_if   	1
-    local.get	8
-    local.set	12
-    local.get	7
-    f32.const	0x0p0
-    f32.ne
-    br_if   	2
     end
     local.get	0
     f32.load offset=260
@@ -1437,9 +1431,6 @@
     f32.gt
     select
     f32.store offset=256
-    end
-    local.get	8
-    local.set	12
     end
     local.get	0
     local.get	10
@@ -1472,7 +1463,7 @@
     f32.add
     f32.store offset=360
     local.get	0
-    local.get	12
+    local.get	8
     local.get	0
     f32.load offset=364
     f32.add
