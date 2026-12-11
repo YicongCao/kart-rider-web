@@ -2,6 +2,23 @@ import { expect, test } from "playwright/test";
 import { MeshBasicMaterial, MeshStandardMaterial, SRGBColorSpace, Texture } from "three";
 import { prepareTrackMaterial } from "../src/game/track-materials";
 
+test("opaque transparency helpers respect texture alpha and preserve other material modes", async () => {
+  const map = new Texture();
+  const helper = new MeshBasicMaterial({ name: "transparency", map });
+  const masked = new MeshBasicMaterial({ name: "transparency", map, alphaTest: 0.5 });
+  const blended = new MeshStandardMaterial({ name: "transparency", map, transparent: true });
+  const road = new MeshBasicMaterial({ name: "road", color: "#efa210", map });
+  for (const material of [helper, masked, blended, road]) {
+    await prepareTrackMaterial(material, 4, async () => null);
+  }
+  expect(helper.alphaTest).toBe(1 / 255);
+  expect(helper.visible).toBe(true);
+  expect(masked.alphaTest).toBe(0.5);
+  expect(blended.alphaTest).toBe(0);
+  expect(road.alphaTest).toBe(0);
+  expect(road.visible).toBe(true);
+});
+
 test("billboards keep embedded textures or use a locally provided image", async () => {
   const embedded = new Texture();
   const provided = new Texture();
