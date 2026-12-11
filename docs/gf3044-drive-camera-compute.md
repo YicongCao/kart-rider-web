@@ -1,6 +1,6 @@
 # GF3044 DriveCameraman 纯函数核
 
-基线 `6a6986e474902c3a4001ce1520d068a306e19cb3`。本核按同版 `0xA6A400` 的已定位计算段实现。实验 WASM 留在 `experiments/gf3044-drive-camera/`，浏览器相机不加载该模块。原生分派边界见 [Drive 与 Chase 的实录取证](gf3044-drive-camera-dispatch.md)。
+基线 `6a6986e474902c3a4001ce1520d068a306e19cb3`。本核按同版 `0xA6A400` 的已定位计算段实现。实验 WASM 位于 `experiments/gf3044-drive-camera/`。浏览器只在独立开旗时通过 [宿主适配](gf3044-drive-camera-writer.md) 加载。原生分派边界见 [Drive 与 Chase 的实录取证](gf3044-drive-camera-dispatch.md)。
 
 ## 调用边界
 
@@ -45,4 +45,4 @@ python3 experiments/gf3044-drive-camera/oracle.py --air7 "$raw" "$out/vectors.js
 node experiments/gf3044-drive-camera/verify.mjs "$out/vectors.json" "$out/verify.json"
 ```
 
-省略 `--air7` 可只跑合成对照。完整 `0xA6A400` 的模式选择、场景段和原生实录输出仍需续采、配对及独立验收。该模块没有 writer 接线，CAM-D05 保持开放。
+省略 `--air7` 可只跑合成对照。完整 `0xA6A400` 的模式选择、场景段和原生实录输出仍需续采、配对及独立验收。CAM-D05 保持开放。

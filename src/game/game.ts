@@ -18,6 +18,7 @@ import {
 } from "./character-catalog";
 import { loadCharacterModel } from "./character-model";
 import { ChaseCamera, type RouteGradeSample } from "./chase-camera";
+import { DriveCameraWriter } from "./gf3044-drive-camera";
 import { InputController, type GameAction } from "./input";
 import { readGf3044DebugQuery, resolveGf3044DebugRuntime } from "./gf3044-debug-settings";
 import { resetGf3044CoreShadowRuntimeStats } from "./gf3044-core-shadow";
@@ -112,6 +113,8 @@ type CameraOwner =
   | "chase-ts"
   | "chase-ts-fallback"
   | "chase-wasm"
+  | "drive-wasm"
+  | "drive-ts-fallback"
   | "reset-hold"
   | "finish-ts"
   | "frozen";
@@ -275,6 +278,9 @@ export class Game {
   private pendingStartBoostAt = Number.POSITIVE_INFINITY;
   private countdownBeat = 0;
   private chaseCamera = new ChaseCamera();
+  private driveCamera = !GF3044_WASM_CAMERA_QUERY && gf3044DebugQuery.get("gf3044WasmDriveCamera") === "1"
+    ? new DriveCameraWriter()
+    : null;
   private cameraOwner: CameraOwner = "none";
   private cameraTraceSerial = 0;
   private cameraTrace: CameraTraceFrame[] = [];
@@ -873,6 +879,7 @@ export class Game {
       surfaceAt,
     });
     this.vehicle.prepareGf3044Wasm();
+    this.driveCamera?.prepare();
     this.finishPlayback = null;
     this.lapRule = practiceLapRule(track.id);
     this.lapStartTime = 0;
@@ -907,6 +914,7 @@ export class Game {
     this.countdownBeat = 0;
     this.routeGrade = route.sampleGrade(sample);
     this.chaseCamera.reset(yaw, startHeight, this.routeGrade.grade);
+    this.driveCamera?.reset();
     this.phase = "countdown";
     this.hud.hideCountdown();
     this.updateGridCamera(this.vehicle.state, 0);
@@ -970,6 +978,7 @@ export class Game {
       const warpSample = route.query(state.x, state.z, this.routeHint, state.y);
       this.routeGrade = route.sampleGrade(warpSample);
       this.chaseCamera.reset(warp.yaw, state.y, this.routeGrade.grade);
+      this.driveCamera?.reset();
       this.kartView.resetTrail();
     }
     this.lastRacePosition = [state.x, state.y, state.z];
@@ -1187,15 +1196,24 @@ export class Game {
   }
 
   private updateChaseCamera(delta: number, state: VehicleState, snap = false) {
-    const pose = this.chaseCamera.step(
+    const collision = this.world.collision;
+    const probeFloor = collision ? (x: number, y: number, z: number) => collision.groundHeight(x, y, z) : null;
+    // Keep the fallback current while Drive owns the view. With both flags
+    // set the existing Chase selector retains ownership.
+    const chasePose = this.chaseCamera.step(
       delta,
       state,
       this.routeGrade,
-      this.world.collision ? (x, y, z) => this.world.collision!.groundHeight(x, y, z) : null,
+      probeFloor,
       snap,
     );
-    const owner: CameraOwner = this.chaseCamera.wasmCameraPath === "wasm"
-      ? "chase-wasm"
+    const drive = this.phase === "racing" && this.vehicle ? this.driveCamera : null;
+    const drivePose = drive && this.vehicle
+      ? drive.step(state, this.vehicle.physicsSnapshot.orientation, this.routeGrade, probeFloor)
+      : null;
+    const pose = drivePose ?? chasePose;
+    const owner: CameraOwner = drive ? (drivePose ? "drive-wasm" : "drive-ts-fallback")
+      : this.chaseCamera.wasmCameraPath === "wasm" ? "chase-wasm"
       : this.chaseCamera.wasmCameraPath === "ts-fallback"
         ? "chase-ts-fallback"
         : "chase-ts";
@@ -1520,6 +1538,7 @@ export class Game {
     this.offCourseSeconds = 0;
     this.routeGrade = route.sampleGrade(sample);
     this.chaseCamera.reset(yaw, height, this.routeGrade.grade);
+    this.driveCamera?.reset();
     this.markCameraOwner("reset-hold");
     if (Math.abs(sample.s - this.previousProgress) > route.length * 0.5) this.lapArmed = false;
     this.previousProgress = sample.s;
@@ -1667,6 +1686,7 @@ export class Game {
       speedChannels: () => [...SPEED_CHANNEL_IDS],
       gf3044WasmStats: () => getGf3044WasmStats(),
       gf3044NativeAttitudeStats: () => this.vehicle?.gf3044NativeAttitudeStats() ?? null,
+      gf3044DriveCameraStats: () => this.driveCamera?.stats() ?? null,
       gf3044CoreShadowStats: () =>
         this.vehicle?.gf3044CoreShadowStats() ?? null,
       cameraTrace: () => this.cameraTrace.map((frame) => ({
