@@ -10,9 +10,11 @@ export const GF3044_DEBUG_FLAGS = [
   { key: "gf3044WasmGauge", label: "集气", syntax: "boolean" },
   { key: "gf3044WasmKernel", label: "横向力 A39040", syntax: "boolean" },
   { key: "gf3044WasmDrivetrain", label: "纵向驱动 A387C0", syntax: "boolean" },
-  { key: "gf3044WasmCamera", label: "相机", syntax: "binary" },
-  { key: "gf3044WasmFrameClock", label: "帧时钟", syntax: "binary" },
+  { key: "gf3044WasmAttitudeWriter", label: "姿态写回", syntax: "binary" },
   { key: "gf3044WasmCollision", label: "碰撞", syntax: "boolean" },
+  { key: "gf3044WasmCamera", label: "相机", syntax: "binary" },
+  { key: "gf3044WasmDriveCamera", label: "Drive 相机", syntax: "binary" },
+  { key: "gf3044WasmFrameClock", label: "帧时钟", syntax: "binary" },
   { key: "gf3044DirectionJump", label: "方向跳板", syntax: "binary" },
   { key: "gf3044WasmTrackMechanics", label: "赛道机制", syntax: "binary" },
   { key: "gf3044CoreShadow", label: "共享核心影子", syntax: "boolean" },
@@ -80,6 +82,7 @@ export function getGf3044DebugMode(
 
 export function resolveGf3044DebugRuntime(query: URLSearchParams): Record<Gf3044DebugFlag, boolean> {
   const core = resolveGf3044WasmFlags(query);
+  const chaseCamera = query.get("gf3044WasmCamera") === "1";
   const directionJump = query.get("gf3044DirectionJump") === "1";
   const trackMechanics = query.get("gf3044WasmTrackMechanics") === "1" &&
     directionJump && query.get("gf3044WasmPhysics") !== "0" &&
@@ -90,7 +93,11 @@ export function resolveGf3044DebugRuntime(query: URLSearchParams): Record<Gf3044
     gf3044WasmGauge: core.gauge,
     gf3044WasmKernel: core.lateralKernel,
     gf3044WasmDrivetrain: core.drivetrain,
-    gf3044WasmCamera: query.get("gf3044WasmCamera") === "1",
+    gf3044WasmAttitudeWriter: query.get("gf3044WasmAttitudeWriter") === "1" &&
+      parseGf3044Flag(query.get("gf3044Wasm")) !== false &&
+      parseGf3044Flag(query.get("gf3044WasmPhysics")) !== false,
+    gf3044WasmCamera: chaseCamera,
+    gf3044WasmDriveCamera: query.get("gf3044WasmDriveCamera") === "1" && !chaseCamera,
     gf3044WasmFrameClock: query.get("gf3044WasmFrameClock") === "1",
     gf3044WasmCollision: resolveGf3044WasmCollisionFlag(query),
     gf3044DirectionJump: directionJump,

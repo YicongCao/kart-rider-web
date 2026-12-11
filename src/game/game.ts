@@ -67,20 +67,18 @@ import { surfaceAllowsSkidMarks, trackSurface } from "./track-surface";
 import { skidMarkEmissionWanted, type SkidMarkInspect } from "./skid-marks";
 import { Menu } from "../ui/menu";
 import { GRID_SIGNALS, Hud, type RaceResult } from "../ui/hud";
-import { parseGf3044Flag } from "./gf3044-wasm-flags";
 import type { HudEra } from "../ui/hud-era";
 
 const gf3044DebugQuery = readGf3044DebugQuery();
-const GF3044_NATIVE_ATTITUDE_WRITER_QUERY = gf3044DebugQuery.get("gf3044WasmAttitudeWriter") === "1" &&
-  parseGf3044Flag(gf3044DebugQuery.get("gf3044Wasm")) !== false &&
-  parseGf3044Flag(gf3044DebugQuery.get("gf3044WasmPhysics")) !== false;
 const GF3044_NATIVE_ATTITUDE_QUERY = gf3044DebugQuery.get("gf3044WasmAttitude") === "1";
 const {
   gf3044WasmKernel: GF3044_WASM_KERNEL_QUERY,
   gf3044WasmDrivetrain: GF3044_WASM_DRIVETRAIN_QUERY,
   gf3044WasmGauge: GF3044_WASM_GAUGE_QUERY,
+  gf3044WasmAttitudeWriter: GF3044_NATIVE_ATTITUDE_WRITER_QUERY,
   gf3044WasmFrameClock: GF3044_WASM_FRAME_CLOCK_QUERY,
   gf3044WasmCamera: GF3044_WASM_CAMERA_QUERY,
+  gf3044WasmDriveCamera: GF3044_WASM_DRIVE_CAMERA_QUERY,
   gf3044WasmTrackMechanics: GF3044_WASM_TRACK_MECHANICS_QUERY,
   gf3044WasmCollision: GF3044_WASM_COLLISION_QUERY,
   gf3044CoreShadow: GF3044_CORE_SHADOW_QUERY,
@@ -278,9 +276,7 @@ export class Game {
   private pendingStartBoostAt = Number.POSITIVE_INFINITY;
   private countdownBeat = 0;
   private chaseCamera = new ChaseCamera();
-  private driveCamera = !GF3044_WASM_CAMERA_QUERY && gf3044DebugQuery.get("gf3044WasmDriveCamera") === "1"
-    ? new DriveCameraWriter()
-    : null;
+  private driveCamera = GF3044_WASM_DRIVE_CAMERA_QUERY ? new DriveCameraWriter() : null;
   private cameraOwner: CameraOwner = "none";
   private cameraTraceSerial = 0;
   private cameraTrace: CameraTraceFrame[] = [];

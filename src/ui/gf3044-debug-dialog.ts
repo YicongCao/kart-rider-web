@@ -19,7 +19,7 @@ const rows = GF3044_DEBUG_FLAGS.map(({ key, label }) => `<tr>
       return `<input type="radio" name="${key}" id="${id}" value="${value}"><label for="${id}">${text}</label>`;
     }).join("")}
   </div></td>
-  <td><span id="debug-${key}-effective" data-debug-effective="${key}"></span></td>
+  <td><span id="debug-${key}-effective" data-debug-effective="${key}" aria-live="polite"></span></td>
 </tr>`);
 
 function flagTable(body: string[], label: string) {
@@ -83,17 +83,23 @@ export function createGf3044DebugDialog(current: URLSearchParams): HTMLDialogEle
       for (const radio of radios) radio.checked = radio.value === mode;
       const on = effective[key];
       output.dataset.on = String(on);
-      output.textContent = on ? key === "gf3044CoreShadow" ? "仅诊断" : "开启" : "关闭";
+      let effectiveLabel = on ? key === "gf3044CoreShadow" ? "仅诊断" : "开启" : "关闭";
       if (mode === "invalid") messages.push(`${label}的 URL 值无效。`);
       if (draft.getAll(key).length > 1) messages.push(`${label}有重复参数，首个值生效。`);
       if (mode !== "" && mode !== "invalid" && (mode === "1") !== on) {
-        if (unified !== null && (key === "gf3044WasmPhysics" || key === "gf3044WasmGauge" ||
+        if (key === "gf3044WasmAttitudeWriter") {
+          const blockers = [unified === false && "总开关", pair === false && "物理对"].filter(Boolean);
+          effectiveLabel = `${blockers.join("、")}已关闭`;
+        } else if (key === "gf3044WasmDriveCamera") {
+          effectiveLabel = "Chase 已覆盖";
+        } else if (unified !== null && (key === "gf3044WasmPhysics" || key === "gf3044WasmGauge" ||
           key === "gf3044WasmKernel" || key === "gf3044WasmDrivetrain")) {
           overriddenByTotal.push(label);
         } else if (pair !== null && (key === "gf3044WasmKernel" || key === "gf3044WasmDrivetrain")) {
           overriddenByPair.push(label);
         }
       }
+      if (output.textContent !== effectiveLabel) output.textContent = effectiveLabel;
     }
     if (overriddenByTotal.length) {
       messages.push(`三核总开关${unified ? "开启" : "关闭"}已覆盖${overriddenByTotal.join("、")}。`);

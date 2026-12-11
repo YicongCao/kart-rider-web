@@ -7,7 +7,7 @@ import {
 } from "../src/game/gf3044-debug-settings";
 import { startIsolatedViteServer } from "./support/isolated-vite";
 
-test("debug query keeps all twelve tristates and an explicit URL replaces saved settings", () => {
+test("debug query keeps all tristates and an explicit URL replaces saved settings", () => {
   const input = new URLSearchParams();
   for (const flag of GF3044_DEBUG_FLAGS) {
     expect(getGf3044DebugMode(input, flag)).toBe("");
@@ -17,9 +17,12 @@ test("debug query keeps all twelve tristates and an explicit URL replaces saved 
     }
     input.delete(flag.key);
   }
-  const stored = "gf3044Wasm=1&gf3044WasmCamera=1&gf3044WasmGauge=0&other=discard";
+  const stored = "gf3044Wasm=1&gf3044WasmCamera=1&gf3044WasmGauge=0&gf3044WasmAttitudeWriter=1&gf3044WasmDriveCamera=0&other=discard";
   const saved = resolveGf3044DebugQuery("?foo=bar", stored);
-  expect(Object.fromEntries(saved)).toEqual({ foo: "bar", gf3044Wasm: "1", gf3044WasmCamera: "1", gf3044WasmGauge: "0" });
+  expect(Object.fromEntries(saved)).toEqual({
+    foo: "bar", gf3044Wasm: "1", gf3044WasmCamera: "1", gf3044WasmGauge: "0",
+    gf3044WasmAttitudeWriter: "1", gf3044WasmDriveCamera: "0",
+  });
   expect(Object.fromEntries(resolveGf3044DebugQuery("?gf3044WasmCamera=0", stored))).toEqual({ gf3044WasmCamera: "0" });
   expect(resolveGf3044DebugQuery("?gf3044Other=1", stored).toString()).toBe("gf3044Other=1");
   expect(getGf3044DebugParams(resolveGf3044DebugQuery("?foo=bar", null)).size).toBe(0);
@@ -37,7 +40,7 @@ test("debug query keeps all twelve tristates and an explicit URL replaces saved 
 
 test("effective settings follow each runtime gate and keep camera and frame clock independent", () => {
   const flags = (search: string) => resolveGf3044DebugRuntime(new URLSearchParams(search));
-  expect(Object.values(flags(""))).toEqual(Array(12).fill(false));
+  expect(Object.values(flags(""))).toEqual(Array(GF3044_DEBUG_FLAGS.length).fill(false));
   expect(flags("gf3044Wasm=0&gf3044WasmPhysics=1&gf3044WasmGauge=1&gf3044WasmKernel=1&gf3044WasmDrivetrain=1"))
     .toMatchObject({ gf3044Wasm: false, gf3044WasmPhysics: false, gf3044WasmGauge: false, gf3044WasmKernel: false, gf3044WasmDrivetrain: false });
   expect(flags("gf3044WasmPhysics=0&gf3044WasmKernel=1&gf3044WasmGauge=1"))
@@ -52,6 +55,19 @@ test("effective settings follow each runtime gate and keep camera and frame cloc
     .toMatchObject({ gf3044WasmCamera: true, gf3044WasmFrameClock: true, gf3044CoreShadow: true });
   expect(flags("gf3044WasmCamera=on&gf3044WasmGauge=on"))
     .toMatchObject({ gf3044WasmCamera: false, gf3044WasmGauge: true });
+});
+
+test("attitude and Drive preserve their legacy URL gate semantics", () => {
+  const flags = (search: string) => resolveGf3044DebugRuntime(new URLSearchParams(search));
+  const writers = "gf3044WasmAttitudeWriter=1&gf3044WasmDriveCamera=1";
+  expect(flags(writers)).toMatchObject({ gf3044WasmAttitudeWriter: true, gf3044WasmDriveCamera: true });
+  for (const kill of ["gf3044Wasm=0", "gf3044WasmPhysics=0&gf3044Wasm=1", "gf3044WasmPhysics=off"]) {
+    expect(flags(`${writers}&${kill}`)).toMatchObject({ gf3044WasmAttitudeWriter: false, gf3044WasmDriveCamera: true });
+  }
+  expect(flags(`${writers}&gf3044WasmCamera=1`)).toMatchObject({ gf3044WasmCamera: true, gf3044WasmDriveCamera: false });
+  expect(flags(`${writers}&gf3044WasmCamera=on`)).toMatchObject({ gf3044WasmCamera: false, gf3044WasmDriveCamera: true });
+  expect(flags("gf3044WasmAttitudeWriter=on&gf3044WasmDriveCamera=on"))
+    .toMatchObject({ gf3044WasmAttitudeWriter: false, gf3044WasmDriveCamera: false });
 });
 
 const chrome = [process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
@@ -261,8 +277,8 @@ test("landscape dialog is keyboard accessible and shows overrides and dependenci
     await open(page).focus();
     await page.keyboard.press("Enter");
     await expect(dialog(page)).toBeVisible();
-    await expect(dialog(page).getByRole("radiogroup")).toHaveCount(12);
-    await expect(dialog(page).getByRole("radio")).toHaveCount(36);
+    await expect(dialog(page).getByRole("radiogroup")).toHaveCount(GF3044_DEBUG_FLAGS.length);
+    await expect(dialog(page).getByRole("radio")).toHaveCount(GF3044_DEBUG_FLAGS.length * 3);
     await expect(dialog(page).locator("select")).toHaveCount(0);
     for (const { key, label } of GF3044_DEBUG_FLAGS) {
       const group = dialog(page).getByRole("radiogroup", { name: label, exact: true });
@@ -339,6 +355,8 @@ test("landscape dialog is keyboard accessible and shows overrides and dependenci
       };
     });
     expect(narrowLayout).toEqual({ stacked: true, scrollsVertically: true, overflowsHorizontally: false });
+    await field(page, "gf3044WasmDriveCamera").scrollIntoViewIfNeeded();
+    await page.screenshot({ path: testInfo.outputPath("wasm-debug-600x390.png") });
     await page.keyboard.press("Escape");
     await expect(dialog(page)).toBeHidden();
     await expect(open(page)).toBeFocused();
@@ -346,6 +364,73 @@ test("landscape dialog is keyboard accessible and shows overrides and dependenci
   } finally {
     await page.close();
   }
+});
+
+test("the two writer controls keep selections visible through overrides, sharing and reset", async ({ page }, testInfo) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 844, height: 390 });
+  const evidence = observe(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (value: string) => Object.assign(window, { __copiedDebug: value }) },
+    });
+  });
+  const original = `${base}?tag=keep#room`;
+  await page.goto(original);
+  await waitForRoomPreview(page);
+  await open(page).click();
+  for (const key of ["gf3044WasmAttitudeWriter", "gf3044WasmDriveCamera"] as const) {
+    await segment(page, key, "1").click();
+    await expect(radio(page, key, "1")).toBeChecked();
+    await expect(status(page, key)).toHaveText("开启");
+  }
+  await segment(page, "gf3044Wasm", "0").click();
+  await expect(status(page, "gf3044WasmAttitudeWriter")).toHaveText("总开关已关闭");
+  await segment(page, "gf3044Wasm", "").click();
+  await expect(status(page, "gf3044WasmAttitudeWriter")).toHaveText("开启");
+  await segment(page, "gf3044WasmPhysics", "0").click();
+  await expect(status(page, "gf3044WasmAttitudeWriter")).toHaveText("物理对已关闭");
+  await segment(page, "gf3044WasmCamera", "1").click();
+  await expect(status(page, "gf3044WasmDriveCamera")).toHaveText("Chase 已覆盖");
+  await expect(radio(page, "gf3044WasmAttitudeWriter", "1")).toBeChecked();
+  await expect(radio(page, "gf3044WasmDriveCamera", "1")).toBeChecked();
+  const body = dialog(page).locator(".gf3044-debug-body");
+  expect(await body.evaluate((el) => ({ x: el.scrollWidth - el.clientWidth, y: el.scrollHeight - el.clientHeight })))
+    .toEqual({ x: 0, y: 0 });
+  await page.screenshot({ path: testInfo.outputPath("wasm-debug-writer-overrides-844x390.png") });
+  await dialog(page).getByRole("button", { name: "复制调试链接" }).click();
+  await expect(dialog(page).getByRole("status")).toHaveText("已复制调试链接。");
+  const copied = await page.evaluate(() => (window as any).__copiedDebug as string);
+  const url = new URL(copied);
+  expect(url.hash).toBe("#room");
+  expect(Object.fromEntries(url.searchParams)).toEqual({
+    tag: "keep", gf3044WasmPhysics: "0", gf3044WasmAttitudeWriter: "1", gf3044WasmDriveCamera: "1", gf3044WasmCamera: "1",
+  });
+  await Promise.all([page.waitForURL(copied), dialog(page).getByRole("button", { name: "应用并刷新" }).click()]);
+  await waitForRoomPreview(page);
+  await page.reload();
+  await waitForRoomPreview(page);
+  await open(page).click();
+  await expect(radio(page, "gf3044WasmAttitudeWriter", "1")).toBeChecked();
+  await expect(radio(page, "gf3044WasmDriveCamera", "1")).toBeChecked();
+  await page.goto(original);
+  await waitForRoomPreview(page);
+  await open(page).click();
+  await expect(radio(page, "gf3044WasmAttitudeWriter", "1")).toBeChecked();
+  await expect(radio(page, "gf3044WasmDriveCamera", "1")).toBeChecked();
+  await page.goto(`${base}?tag=keep&gf3044WasmDriveCamera=0#room`);
+  await waitForRoomPreview(page);
+  await open(page).click();
+  await expect(radio(page, "gf3044WasmAttitudeWriter", "")).toBeChecked();
+  await expect(radio(page, "gf3044WasmDriveCamera", "0")).toBeChecked();
+  await Promise.all([page.waitForURL(original), dialog(page).getByRole("button", { name: "恢复默认" }).click()]);
+  await waitForRoomPreview(page);
+  await open(page).click();
+  await expect(radio(page, "gf3044WasmAttitudeWriter", "")).toBeChecked();
+  await expect(radio(page, "gf3044WasmDriveCamera", "")).toBeChecked();
+  expect(await page.evaluate((key) => localStorage.getItem(key), GF3044_DEBUG_STORAGE_KEY)).toBeNull();
+  expect([...new Set(evidence.requests)]).toEqual([expect.stringMatching(/\/gf3044-camera\.wasm$/)]);
+  expect(evidence.errors).toEqual([]);
 });
 
 test("camera and frame clock share, apply, reload, execute and reset together", async ({ browser }, testInfo) => {
