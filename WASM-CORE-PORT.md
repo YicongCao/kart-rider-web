@@ -334,6 +334,7 @@ CORE-A05/A06、PHYS-B04/B05、COL-C01/C06、CAM-D05 继续开放。仍为 UNVERI
 | 2026-12-11 | PHYS-B05 支撑面切换与起飞 | Web 2 ms 记录显示，侏罗纪 R03 中心探点丢失后从轮组支撑切回上层三角面，旧 TS 将 0.350 m 的高度差换算成约 175 m/s 的起飞速度。仅在相邻中心命中且高度变化符合支撑坡度时使用差分，其余情况以支撑坡面和水平速度估计爬升。普通 F5 同司机、TS 纵向的故障区域峰值垂直速度绝对值从 174.66 降至 9.73 m/s。70 项定向回归、`tsc`、生产构建通过。 | `fix/gf3044-crest-contact-velocity`（基线 `39d73350`） | TS 修复待独立验收。GF3044 原生悬挂、接地和起飞尚未还原，PHYS-B05 保持未勾选。 |
 | 2026-12-11 | COL-C06 侏罗纪决斗场桥坡 | 同司机 F5 全开和 TS 纵向对照均在 s3189 驶出 38.5 m 的下层面。恢复 s1870–1921 的原版 `<road/>` 桥坡和连接片，以及前往 s3195 的四片上层道路接缝。坡面重复 UV 保留经过周期接缝的合格 MASK 裁剪，参见 COL-015 至 COL-017。 | `fix/gf3044-jurassic-r03-support`（基线 `9a1f3002`） | 静态几何修复，待独立验收。 |
 | 2026-12-11 | 练习房 WASM 调试入口 | [图形化调试菜单](docs/gf3044-debug-menu.md)管理十二个现有 URL 开关，回显运行时优先级，支持本地保存、刷新、复制与清除配置。 | `feat/gf3044-debug-menu` | 无参数默认路径继续执行 TS。 |
+| 2026-12-12 | 角 11 漂移诊断 | 横向 `A39040` 6,328/6,328 bit-exact，高侧滑 1,288/1,288。纵向 `A387C0` 漂移段 225 次回退、0 次成功，面采样无显式 surface mode。[六次 A/B](docs/playtests/town-highway/corner11-drift-diagnosis.md) · [采集规格](docs/playtests/town-highway/native-drift-trace-request.md) | `docs/corner11-drift-diagnosis`，采样 `6a6986e4` | 缺 GF3044 同版逐子步 trace，待配对 surface mode 与原生漂移相。PHYS-B06/B07/B09、TRK-C09 保持未勾选。 |
 
 ## 8. 风险与对策
 
