@@ -503,3 +503,40 @@ test("attitude writer applies a finite pose, preserves flight and settles a rele
   expect(result.firstRecoveryMs).not.toBeNull();
   expect(result.firstRecoveryMs).toBeLessThanOrEqual(1600);
 });
+
+test("native writer clears airborne drift latches and requires a fresh press after contact", async ({ page }) => {
+  await page.goto(base);
+  const vehicle = await page.evaluateHandle(async () => {
+    const modulePath = "/src/game/vehicle.ts";
+    const { KartVehicle } = await import(modulePath);
+    const kart = new KartVehicle({ speed: 32, groundHeightAt: () => 0, nativeAttitudeWriter: true });
+    kart.prepareGf3044Wasm();
+    return kart;
+  });
+  await page.waitForFunction((kart) => kart.gf3044NativeAttitudeStats()?.load === "ready", vehicle);
+  const result = await vehicle.evaluate((kart) => {
+    const held = { throttle: 1, drift: true };
+    kart.stepSubstep(0.002, held);
+    const latched = { ...kart.driftState };
+    kart.y = 3;
+    kart.suspension.launch(4, kart.state.planarSpeed);
+    kart.stepSubstep(0.002, held);
+    const afterAirStep = { ...kart.driftState };
+    // Isolate the synthetic landing press from the independent linger gate.
+    Object.assign(kart.driftState, { lingerTimer: 0, triggerTimer: 0 });
+    for (let step = 0; step < 400 && !kart.state.suspension.grounded; step++) kart.stepSubstep(0.002, held);
+    kart.stepSubstep(0.002, held);
+    const afterContact = { ...kart.driftState };
+    const grounded = kart.state.suspension.grounded;
+    kart.stepSubstep(0.002, { throttle: 1, drift: false });
+    kart.stepSubstep(0.002, held);
+    return { latched, afterAirStep, afterContact, grounded, repressed: { ...kart.driftState } };
+  });
+  expect(result.latched).toMatchObject({ inputActive: true, triggerActive: true, entryWasForward: true });
+  expect(result.latched.lingerTimer).toBeGreaterThan(0);
+  expect(result.afterAirStep).toMatchObject({ inputActive: false, slipDetected: false, triggerActive: false,
+    lingerTimer: result.latched.lingerTimer, triggerTimer: result.latched.triggerTimer, entryWasForward: true });
+  expect(result.grounded).toBe(true);
+  expect(result.afterContact).toMatchObject({ inputActive: false, triggerActive: false });
+  expect(result.repressed).toMatchObject({ inputActive: true, triggerActive: true });
+});

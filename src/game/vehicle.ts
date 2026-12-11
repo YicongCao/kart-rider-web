@@ -649,6 +649,7 @@ export class KartVehicle {
   private landingGrip = false;
   private landingNeedsDriftInput = false;
   private driftReleasedInAir = false;
+  private nativeAirDriftCleared = false;
   private supportCompressions = WHEEL_OFFSETS.map(
     () => ORIGINAL_REST_COMPRESSION,
   );
@@ -988,6 +989,7 @@ export class KartVehicle {
     this.landingGrip = false;
     this.landingNeedsDriftInput = false;
     this.driftReleasedInAir = false;
+    this.nativeAirDriftCleared = false;
     this.supportDisplacement = 0;
     this.supportSpeed = 0;
     this.supportCompressions = WHEEL_OFFSETS.map(
@@ -1515,7 +1517,8 @@ export class KartVehicle {
     // B53610 selects traction before B53F80 updates slip for the tires.
     const previousSlip = this.driftState.slipDetected;
     const driftPressEdge = driftHeld && (!this.previousDriftHeld ||
-      (landed && !this.driftState.inputActive && !this.driftState.triggerActive));
+      (landed && !this.nativeAirDriftCleared && !this.driftState.inputActive && !this.driftState.triggerActive));
+    if (grounded) this.nativeAirDriftCleared = false;
     const driftReleaseEdge = !driftHeld && this.previousDriftHeld;
     const releasedActiveDrift = driftReleaseEdge && this.driftState.inputActive;
 
@@ -1978,13 +1981,15 @@ export class KartVehicle {
       torque.y += clamp((targetRate - this.yawRate) / 0.085, -70, 70) * authority / inverseInertia;
     }
     let nativePose = null;
+    let clearNativeAirDrift = false;
     if (attitude?.ready && (!attitude.writing || (!jump && surfaceMode === 0))) {
       const contactMask = this.supportProbesValue.reduce((mask, wheel) => mask | (Number(wheel.active) << wheel.index), 0);
       const airborne = attitude.writing && !grounded;
       const supportRelative = attitude.writing && grounded;
       // GF3044 A3BA12 subtracts 30 * body omega when all four probes miss.
       // Keep Web's landing/released-drift corrections in the supplied torque.
-      const airDamping = airborne && contactMask === 0 ? 30 : 0;
+      clearNativeAirDrift = airborne && contactMask === 0;
+      const airDamping = clearNativeAirDrift ? 30 : 0;
       // Grounded Y is spring travel relative to the TS-selected deck. A
       // flight instead passes world Y and vertical speed to the sweep below.
       nativePose = attitude.step({
@@ -2007,6 +2012,15 @@ export class KartVehicle {
       }) ?? null;
     }
     if (nativePose) {
+      if (clearNativeAirDrift) {
+        // A3B99C–A3B9BC clears +A74/+A7C/+A88 on the same unsupported
+        // branch that adds angular damping. Keep +A78 linger and release
+        // eligibility. A held key across contact cannot re-create the latch.
+        this.driftState.inputActive = false;
+        this.driftState.slipDetected = false;
+        this.driftState.triggerActive = false;
+        this.nativeAirDriftCleared = true;
+      }
       this.velocityX = nativePose.velocity.x;
       this.velocityZ = nativePose.velocity.z;
       if (grounded) this.supportSpeed = nativePose.velocity.y;
