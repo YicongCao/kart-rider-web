@@ -66,9 +66,13 @@ import { surfaceAllowsSkidMarks, trackSurface } from "./track-surface";
 import { skidMarkEmissionWanted, type SkidMarkInspect } from "./skid-marks";
 import { Menu } from "../ui/menu";
 import { GRID_SIGNALS, Hud, type RaceResult } from "../ui/hud";
+import { parseGf3044Flag } from "./gf3044-wasm-flags";
 import type { HudEra } from "../ui/hud-era";
 
 const gf3044DebugQuery = readGf3044DebugQuery();
+const GF3044_NATIVE_ATTITUDE_WRITER_QUERY = gf3044DebugQuery.get("gf3044WasmAttitudeWriter") === "1" &&
+  parseGf3044Flag(gf3044DebugQuery.get("gf3044Wasm")) !== false &&
+  parseGf3044Flag(gf3044DebugQuery.get("gf3044WasmPhysics")) !== false;
 const GF3044_NATIVE_ATTITUDE_QUERY = gf3044DebugQuery.get("gf3044WasmAttitude") === "1";
 const {
   gf3044WasmKernel: GF3044_WASM_KERNEL_QUERY,
@@ -864,6 +868,7 @@ export class Game {
       wallContactAt: collision.queryWall.bind(collision),
       wallCountersteerTrial: GF3044_WALL_COUNTERSTEER_QUERY,
       nativeAttitudeShadow: GF3044_NATIVE_ATTITUDE_QUERY,
+      nativeAttitudeWriter: GF3044_NATIVE_ATTITUDE_WRITER_QUERY,
       groundHeightAt: (x, z, _progress, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
       surfaceAt,
     });

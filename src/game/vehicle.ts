@@ -1,4 +1,4 @@
-import { NativeAttitudeShadow } from "./gf3044-native-attitude";
+import { NativeAttitudeRuntime } from "./gf3044-native-attitude";
 /**
  * Deterministic fixed-step kart simulator.
  *
@@ -13,7 +13,7 @@ import { NativeAttitudeShadow } from "./gf3044-native-attitude";
  */
 
 import type { TrackCollision, TrackWallContact } from "./track-collision";
-import { KartSuspension, WHEEL_OFFSETS } from "./suspension";
+import { KartSuspension, WHEEL_OFFSETS, type FlightProjection } from "./suspension";
 import {
   computeOriginalSupportForces,
   ORIGINAL_REST_COMPRESSION,
@@ -600,6 +600,7 @@ export interface VehicleOptions {
   useWasmDirectionJump?: boolean;
   wallCountersteerTrial?: boolean;
   nativeAttitudeShadow?: boolean;
+  nativeAttitudeWriter?: boolean;
   /** Deepest overlapping track wall, sampled at the kart's footprint centre. */
   wallContactAt?: ((
     x: number, y: number, z: number, yaw: number, halfWidth: number, halfLength: number,
@@ -658,7 +659,7 @@ export class KartVehicle {
   private gf3044GaugeKernel: Gf3044DriftGaugeKernel | null = null;
   private gf3044CoreShadow: Gf3044CoreShadow | null = null;
   private gf3044CoreShadowStep = 0;
-  private readonly nativeAttitudeShadow: NativeAttitudeShadow | null;
+  private readonly nativeAttitude: NativeAttitudeRuntime | null;
   private reverseReadySeconds = 0;
   private driftExitSteering: DriftExitSteering | null;
   private driftGaugeElapsed: number;
@@ -713,7 +714,8 @@ export class KartVehicle {
 
   constructor(options: VehicleOptions = {}) {
     this.configuration = { ...DEFAULT_TUNING, ...(options.tuning ?? {}) };
-    this.nativeAttitudeShadow = options.nativeAttitudeShadow ? new NativeAttitudeShadow() : null;
+    this.nativeAttitude = options.nativeAttitudeWriter ? new NativeAttitudeRuntime("writer") :
+      options.nativeAttitudeShadow ? new NativeAttitudeRuntime("compute-only") : null;
     this.x = finiteOr(options.position?.x, 0);
     this.y = finiteOr(options.position?.y, 0);
     this.z = finiteOr(options.position?.z, 0);
@@ -790,9 +792,9 @@ export class KartVehicle {
     return this.configuration;
   }
 
-  /** Development-only shadow diagnostics; never used by physics. */
+  /** Reports the enabled attitude mode and its execution counters. */
   gf3044NativeAttitudeStats() {
-    return this.nativeAttitudeShadow?.stats() ?? null;
+    return this.nativeAttitude?.stats() ?? null;
   }
 
   gf3044CoreShadowStats(): Gf3044CoreShadowStats | null {
@@ -832,7 +834,7 @@ export class KartVehicle {
     this.driftState = createOriginalDriftState();
     this.gf3044Kernel?.reset();
     this.gf3044CoreShadow?.reset();
-    this.nativeAttitudeShadow?.reset();
+    this.nativeAttitude?.reset();
     this.gf3044CoreShadowStep = 0;
     this.gf3044ObservedExpiredWindow = -Infinity;
     this.driftPhaseValue = "none";
@@ -950,7 +952,7 @@ export class KartVehicle {
   resetPose(x: number, y: number, z: number, yaw: number, speed = 0): void {
     this.finishDrift();
     this.gf3044CoreShadow?.reset();
-    this.nativeAttitudeShadow?.reset();
+    this.nativeAttitude?.reset();
     this.gf3044CoreShadowStep = 0;
     this.gf3044ObservedExpiredWindow = -Infinity;
     this.miniBoostWindowUntil = -Infinity;
@@ -1113,7 +1115,7 @@ export class KartVehicle {
 
   /** Start the enabled WASM installs in parallel during race preparation. */
   prepareGf3044Wasm(): void {
-    this.nativeAttitudeShadow?.prepare();
+    this.nativeAttitude?.prepare();
     if (this.configuration.gf3044WasmKernel === true) {
       this.ensureGf3044KernelInstall();
     }
@@ -1923,20 +1925,14 @@ export class KartVehicle {
       grounded,
       1,
     );
-    const attitudeVelocity = this.nativeAttitudeShadow?.ready
-      ? { x: this.velocityX, y: this.verticalSpeed, z: this.velocityZ }
-      : null;
-    this.velocityX +=
-      (linearForce.x + drag.force.x) / spec.mass * partialStep;
-    // On tracks the ride height follows the selected deck and carries the
-    // flight trajectory. While grounded the spring integrates chassis travel
-    // relative to that height, which can move independently on a grade.
-    if (grounded) {
-      this.supportSpeed +=
-        (linearForce.y + drag.force.y) / spec.mass * partialStep;
-    }
-    this.velocityZ +=
-      (linearForce.z + drag.force.z) / spec.mass * partialStep;
+    const attitude = this.nativeAttitude;
+    const force = {
+      x: linearForce.x + drag.force.x,
+      y: linearForce.y + drag.force.y,
+      z: linearForce.z + drag.force.z,
+    };
+    const nextVelocityX = this.velocityX + force.x / spec.mass * partialStep;
+    const nextVelocityZ = this.velocityZ + force.z / spec.mass * partialStep;
 
     // Body-local torque: local +Y is up (yaw) and local +Z is forward (roll).
     // The native roll torque is stored about its local backwards axis, hence
@@ -1966,7 +1962,7 @@ export class KartVehicle {
       if (settlingInFlight) {
         // Align residual drift yaw to the direction of horizontal air travel.
         // This bounded angular correction adds no linear force or route target.
-        const { forward, lateral } = this.horizontalTravel();
+        const { forward, lateral } = this.horizontalTravel(nextVelocityX, nextVelocityZ);
         const slip = forward > 0 && speed > ORIGINAL_LOW_SPEED
           ? clamp(lateral / speed, -0.5, 0.5)
           : 0;
@@ -1981,32 +1977,45 @@ export class KartVehicle {
       const authority = catchAmount * frontContact * contactGrip;
       torque.y += clamp((targetRate - this.yawRate) / 0.085, -70, 70) * authority / inverseInertia;
     }
-    if (attitudeVelocity) {
-      this.nativeAttitudeShadow?.step({
-        position: { x: this.x, y: this.y + this.supportDisplacement, z: this.z },
+    let nativePose = null;
+    if (attitude?.ready && (!attitude.writing || (!jump && surfaceMode === 0))) {
+      const contactMask = this.supportProbesValue.reduce((mask, wheel) => mask | (Number(wheel.active) << wheel.index), 0);
+      const airborne = attitude.writing && !grounded;
+      const supportRelative = attitude.writing && grounded;
+      // GF3044 A3BA12 subtracts 30 * body omega when all four probes miss.
+      // Keep Web's landing/released-drift corrections in the supplied torque.
+      const airDamping = airborne && contactMask === 0 ? 30 : 0;
+      // Grounded Y is spring travel relative to the TS-selected deck. A
+      // flight instead passes world Y and vertical speed to the sweep below.
+      nativePose = attitude.step({
+        position: { x: this.x, y: supportRelative ? this.supportDisplacement : this.y + this.supportDisplacement, z: this.z },
         axes,
-        velocity: attitudeVelocity,
+        velocity: { x: this.velocityX, y: supportRelative ? this.supportSpeed : this.verticalSpeed, z: this.velocityZ },
         angularVelocity: this.angularVelocity,
-        force: {
-          x: linearForce.x + drag.force.x,
-          y: linearForce.y + drag.force.y,
-          z: linearForce.z + drag.force.z,
-        },
-        torque,
+        force: airborne ? { ...force, y: ORIGINAL_WORLD_GRAVITY * spec.mass + drag.force.y } : force,
+        torque: airDamping ? {
+          x: torque.x - this.angularVelocity.x * airDamping,
+          y: torque.y - this.angularVelocity.y * airDamping,
+          z: torque.z - this.angularVelocity.z * airDamping,
+        } : torque,
         mass: spec.mass,
         inverseInertia,
         dt: partialStep,
         groundNormal: normal,
         grounded,
-        contactMask: this.supportProbesValue.reduce((mask, wheel) => mask | (Number(wheel.active) << wheel.index), 0),
-      });
+        contactMask,
+      }) ?? null;
     }
-    this.angularVelocity = integrateAngularVelocity(
-      this.angularVelocity,
-      torque,
-      inverseInertia,
-      partialStep,
-    );
+    if (nativePose) {
+      this.velocityX = nativePose.velocity.x;
+      this.velocityZ = nativePose.velocity.z;
+      if (grounded) this.supportSpeed = nativePose.velocity.y;
+    } else {
+      this.velocityX = nextVelocityX;
+      this.velocityZ = nextVelocityZ;
+      if (grounded) this.supportSpeed += force.y / spec.mass * partialStep;
+      this.angularVelocity = integrateAngularVelocity(this.angularVelocity, torque, inverseInertia, partialStep);
+    }
     if (jump && this.suspension) {
       const before = { x: this.velocityX, y: this.verticalSpeed, z: this.velocityZ };
       const { nativeVelocity } = jump.contact;
@@ -2035,7 +2044,7 @@ export class KartVehicle {
         after: assigned,
       };
     }
-    const pose = integratePose(
+    const pose = nativePose ?? integratePose(
       { x: this.x, y: this.supportDisplacement, z: this.z },
       this.orientation,
       { x: this.velocityX, y: this.supportSpeed, z: this.velocityZ },
@@ -2045,7 +2054,7 @@ export class KartVehicle {
     const previousX = this.x;
     const previousZ = this.z;
     this.x = pose.position.x;
-    this.supportDisplacement = pose.position.y;
+    if (grounded || !nativePose) this.supportDisplacement = pose.position.y;
     if (grounded) {
       const minimum = -ORIGINAL_REST_COMPRESSION * 2;
       const maximum = ORIGINAL_REST_COMPRESSION;
@@ -2131,6 +2140,7 @@ export class KartVehicle {
       previousZ,
       !finishCoast,
       partialStep,
+      nativePose && !grounded ? { y: nativePose.position.y, velocity: nativePose.velocity.y } : undefined,
     );
     if (shadow && shadowStart && shadowLateral) {
       shadow.observeEvents(
@@ -2319,12 +2329,12 @@ export class KartVehicle {
     this.yawRate = this.angularVelocity.y;
   }
 
-  private horizontalTravel() {
+  private horizontalTravel(vx = this.velocityX, vz = this.velocityZ) {
     const sin = Math.sin(this.yawValue);
     const cos = Math.cos(this.yawValue);
     return {
-      forward: this.velocityX * sin + this.velocityZ * cos,
-      lateral: this.velocityX * cos - this.velocityZ * sin,
+      forward: vx * sin + vz * cos,
+      lateral: vx * cos - vz * sin,
     };
   }
 
@@ -2511,6 +2521,7 @@ export class KartVehicle {
     previousZ: number,
     recordStats = true,
     stepSeconds = FIXED_STEP_SECONDS,
+    flight?: FlightProjection,
   ): void {
     if (this.wallContactAt) {
       const { vehicleHalfWidth, vehicleHalfLength, collisionCenterForward } = this.configuration;
@@ -2540,7 +2551,7 @@ export class KartVehicle {
             this.z = hit.z;
           }
           return hit;
-        });
+        }, flight);
     }
 
     if (this.routeValue !== null) {
@@ -2596,7 +2607,7 @@ export class KartVehicle {
     if (suspension && probeGround) {
       if (!sweptFlight) {
         this.y = suspension.step(this.x, this.y, this.z, this.yawValue,
-          this.forwardSpeed, this.lateralVelocity, probeGround, stepSeconds);
+          this.forwardSpeed, this.lateralVelocity, probeGround, stepSeconds, undefined, flight);
       }
     } else if (this.routeSample && this.followRouteHeightValue) {
       this.y = this.routeSample.y;

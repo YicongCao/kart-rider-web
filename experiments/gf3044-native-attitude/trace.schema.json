@@ -16,7 +16,8 @@
         "source": {"enum": ["gf3044-live", "p3563-proxy", "synthetic"]},
         "provenance": {"type": "string", "minLength": 1},
         "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "cadence": {"enum": ["fixed-2ms", "native-ms", "proxy-sparse"]}
+        "cadence": {"enum": ["fixed-2ms", "native-ms", "proxy-sparse"]},
+        "capture_boundary": {"const": "integration-exit"}
       },
       "required": ["kind", "schema", "source", "provenance", "source_sha256", "cadence"],
       "additionalProperties": false

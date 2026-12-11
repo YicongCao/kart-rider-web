@@ -159,8 +159,8 @@ test("default F5 issues zero WASM requests and executes no WASM kernels", async 
   }
 });
 
-for (const brokenWasm of [false, true]) {
-  test(`native attitude F5 ${brokenWasm ? "keeps driving when the module is invalid" : "executes the compute-only WASM"}`, async ({ browser }, testInfo) => {
+for (const [mode, brokenWasm] of [["compute-only", false], ["compute-only", true], ["writer", false], ["writer", true]] as const) {
+  test(`native attitude F5 ${mode} ${brokenWasm ? "keeps driving when the module is invalid" : "executes WASM"}`, async ({ browser }, testInfo) => {
     test.setTimeout(90_000);
     const page = await browser.newPage();
     const evidence = observe(page);
@@ -172,7 +172,8 @@ for (const brokenWasm of [false, true]) {
       });
     }
     try {
-      await page.goto(`${base}?gf3044WasmAttitude=1`);
+      const flag = mode === "writer" ? "gf3044WasmAttitudeWriter" : "gf3044WasmAttitude";
+      await page.goto(`${base}?${flag}=1`);
       expect(evidence.requests).toEqual([]);
       await f5Drive(page);
       await page.waitForFunction((broken) => {
@@ -188,17 +189,30 @@ for (const brokenWasm of [false, true]) {
         };
       });
       expect(runtime).toMatchObject({ phase: "racing", camera: "chase-ts", instantiates: 1 });
-      expect(runtime.attitude).toMatchObject({ mode: "compute-only", load: brokenWasm ? "failed" : "ready" });
+      expect(runtime.attitude).toMatchObject({ mode, load: brokenWasm ? "failed" : "ready" });
       if (brokenWasm) {
         expect(runtime.attitude).toMatchObject({ calls: 0, executed: 0, rejected: 0, last: null });
       } else {
         const { executed, twoMsSteps, groundedSteps, last } = runtime.attitude;
         expect(runtime.attitude).toMatchObject({ calls: executed, rejected: 0 });
         expect(groundedSteps).toBeGreaterThan(0);
+        if (mode === "writer") expect(runtime.attitude.applied).toBe(executed);
         expect(twoMsSteps).toBeGreaterThanOrEqual(100);
         expect(last.basis).toHaveLength(9);
         expect([...last.position, ...last.velocity, ...last.angularVelocity, ...last.basis].every(Number.isFinite)).toBe(true);
         await page.screenshot({ path: testInfo.outputPath("attitude-f5.png") });
+      }
+      if (mode === "writer" && !brokenWasm) {
+        await page.keyboard.press("r");
+        await expect(page.locator("[data-reset-flash]")).toBeVisible();
+        const afterReset = await page.evaluate(() => {
+          const api = (window as any).kartGame;
+          return { stats: api.gf3044NativeAttitudeStats(), snapshot: api.snapshot() };
+        });
+        expect(afterReset.stats.applied).toBeLessThan(runtime.attitude.applied);
+        expect(afterReset.snapshot.phase).toBe("racing");
+        expect(afterReset.snapshot.speedKmh).toBeLessThan(2);
+        writeFileSync(testInfo.outputPath("attitude-writer-key-reset.json"), JSON.stringify(afterReset, null, 2));
       }
       expect(evidence.requests).toHaveLength(1);
       expect(evidence.requests[0]).toMatch(/gf3044-native-attitude.*\.wasm$/);
@@ -410,4 +424,82 @@ test("camera and frame clock share, apply, reload, execute and reset together", 
   } finally {
     await page.close();
   }
+});
+
+test("attitude writer applies a finite pose, preserves flight and settles a released drift", async ({ page }, testInfo) => {
+  await page.goto(base);
+  const fixture = await page.evaluateHandle(async () => {
+    const vehiclePath = "/src/game/vehicle.ts";
+    const cameraPath = "/src/game/chase-camera.ts";
+    const kinePath = "/src/game/original-kinematics.ts";
+    const [{ KartVehicle }, { ChaseCamera }, kinematics] = await Promise.all([
+      import(vehiclePath), import(cameraPath), import(kinePath),
+    ]);
+    const options = { speed: 32, groundHeightAt: () => 0 };
+    const writer = new KartVehicle({ ...options, nativeAttitudeWriter: true });
+    const baseline = new KartVehicle(options);
+    writer.prepareGf3044Wasm();
+    return { writer, baseline, chase: new ChaseCamera(), kinematics };
+  });
+  await page.waitForFunction(({ writer }) => writer.gf3044NativeAttitudeStats()?.load === "ready", fixture);
+  const result = await fixture.evaluate(({ writer, baseline, chase, kinematics }) => {
+    const { bodyAxes, quatFromYawRoll } = kinematics;
+    const grade = { grade: 0, forwardX: 0, forwardZ: 1 };
+    for (let i = 0; i < 80; i++) {
+      const controls = { throttle: 1, steer: 0.55, drift: true };
+      writer.stepSubstep(0.002, controls);
+      baseline.stepSubstep(0.002, controls);
+    }
+    const before = writer.physicsSnapshot;
+    const differs = JSON.stringify(before) !== JSON.stringify(baseline.physicsSnapshot);
+    const hadDrift = writer.state.drifting;
+    // Seed close to the tilt retry threshold and rolling outward at launch.
+    writer.orientation = quatFromYawRoll(writer.state.yaw, 58 * Math.PI / 180);
+    writer.angularVelocity.z = 4;
+    writer.suspension.launch(12, writer.state.planarSpeed);
+    let landingStep: number | null = null;
+    let noInputDriftSteps = 0;
+    let minUp = 1;
+    let tiltSteps = 0;
+    let maxTiltMs = 0;
+    let streak = 0;
+    let firstRecoveryMs: number | null = null;
+    for (let n = 1; n <= 1300; n++) {
+      const state = writer.stepSubstep(0.002, { throttle: 1 });
+      const grounded = state.suspension.grounded;
+      const cameraPose = chase.step(0.002, state, grade, null, n === 1);
+      const axes = bodyAxes(writer.physicsSnapshot.orientation);
+      minUp = Math.min(minUp, axes.up.y);
+      tiltSteps = axes.up.y <= .5001 ? tiltSteps + 1 : 0;
+      maxTiltMs = Math.max(maxTiltMs, tiltSteps * 2);
+      if (grounded && landingStep === null) landingStep = n;
+      if (landingStep === null) continue;
+      noInputDriftSteps += Number(state.drifting);
+      const travel = Math.atan2(state.velocity.x, state.velocity.z) - state.yaw;
+      const slip = Math.atan2(Math.sin(travel), Math.cos(travel));
+      const cameraError = cameraPose.yaw - (state.yaw + slip);
+      const yawError = Math.atan2(Math.sin(cameraError), Math.cos(cameraError));
+      if (Math.abs(slip) <= 5*Math.PI/180 && Math.abs(yawError) <= 5*Math.PI/180 && Math.abs(cameraPose.roll) <= 2*Math.PI/180) streak++;
+      else streak = 0;
+      if (streak === 100) firstRecoveryMs ??= (n - landingStep - 99) * 2;
+    }
+    const stats = writer.gf3044NativeAttitudeStats();
+    const finalUp = bodyAxes(writer.physicsSnapshot.orientation).up.y;
+    writer.resetPose(0, 0, 0, 0);
+    return { differs, hadDrift, landingStep, noInputDriftSteps, minUp, finalUp, maxTiltMs, firstRecoveryMs,
+      stats, reset: writer.gf3044NativeAttitudeStats() };
+  });
+  writeFileSync(testInfo.outputPath("attitude-writer-flight.json"), JSON.stringify(result, null, 2));
+  expect(result.differs).toBe(true);
+  expect(result.hadDrift).toBe(true);
+  expect(result.landingStep).toBeGreaterThan(100);
+  expect(result.stats).toMatchObject({ mode: "writer", applied: 1380, rejected: 0 });
+  expect(result.stats.appliedAirborne).toBeGreaterThan(100);
+  expect(result.reset).toMatchObject({ applied: 0, appliedAirborne: 0, last: null });
+  expect(result.noInputDriftSteps).toBe(0);
+  expect(result.minUp).toBeLessThan(0.53);
+  expect(result.maxTiltMs).toBeLessThan(150);
+  expect(result.finalUp).toBeGreaterThan(0.95);
+  expect(result.firstRecoveryMs).not.toBeNull();
+  expect(result.firstRecoveryMs).toBeLessThanOrEqual(1600);
 });

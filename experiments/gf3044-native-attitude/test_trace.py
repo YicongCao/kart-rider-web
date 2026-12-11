@@ -1,4 +1,5 @@
 import copy
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -81,6 +82,26 @@ class TraceTest(unittest.TestCase):
             self.read(source="p3563-proxy", cadence="proxy-sparse")
         self.steps[1]["sim_ms"] += 1
         self.assertEqual(len(self.read(source="p3563-proxy", cadence="proxy-sparse")), 7)
+
+    def test_exit_only_capture_preserves_unknown_wheel_heights_and_initial_edge(self):
+        self.read()
+        header, *samples = map(json.loads, self.path.read_text().splitlines())
+        header.update(source="gf3044-live", capture_boundary="integration-exit")
+        samples = samples[:4]
+        for step in samples:
+            step.pop("x86", None)
+            step["input_bits"] = None
+            for wheel in step["wheels"]:
+                wheel["support_height"] = None
+        samples[0].update(was_grounded=None, landing=None)
+        def check():
+            self.path.write_text("\n".join(map(json.dumps, [header, *samples])) + "\n")
+            return list(rows(self.path))
+
+        self.assertEqual(len(check()), len(samples) + 1)
+        samples[2]["x86"] = self.steps[2]["x86"]
+        with self.assertRaisesRegex(ValueError, "no x86 checkpoints"):
+            check()
 
     def test_comparator_signed_zero_and_missing_contact(self):
         sample = compare({"value": -0.0, "n": None}, {"value": 0.0, "n": [0, 0, 1]})

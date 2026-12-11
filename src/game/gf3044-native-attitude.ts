@@ -1,5 +1,5 @@
 import { gf3044Export } from "./gf3044-core-io";
-import type { BodyAxes, Vec3 } from "./original-kinematics";
+import type { BodyAxes, Quat, Vec3 } from "./original-kinematics";
 
 type Triple = readonly [number, number, number];
 type Basis = readonly [...Triple, ...Triple, ...Triple];
@@ -80,8 +80,31 @@ interface HostAttitudeInput {
 const native = ({ x, y, z }: Vec3): Triple => [x, -z, y];
 const ZERO: Triple = [0, 0, 0];
 
-/** Per-vehicle observation. Every call starts from TS state; no result is fed back. */
-export class NativeAttitudeShadow {
+/** Convert the native body basis into the Web body basis (right/up/forward). */
+export function nativeAttitudePose(state: NativeAttitudeState) {
+  const m = state.basis;
+  const [a, b, c, d, e, f, g, h, i] = [m[0], m[2], -m[1], m[6], m[8], -m[7], -m[3], -m[5], m[4]];
+  const determinant = a*(e*i-f*h) - b*(d*i-f*g) + c*(d*h-e*g);
+  if (Math.abs(determinant - 1) > 1e-4) return null;
+  const squares = [1 + a-e-i, 1 + e-a-i, 1 + i-a-e, 1 + a+e+i];
+  const largest = squares.indexOf(Math.max(...squares));
+  const quaternions: Quat[] = [
+    { x: squares[0], y: b+d, z: c+g, w: h-f },
+    { x: b+d, y: squares[1], z: f+h, w: c-g },
+    { x: c+g, y: f+h, z: squares[2], w: d-b },
+    { x: h-f, y: c-g, z: d-b, w: squares[3] },
+  ];
+  const { x, y, z, w } = quaternions[largest];
+  const norm = Math.hypot(x, y, z, w);
+  if (!Number.isFinite(norm) || norm === 0) return null;
+  const vector = ([x, y, z]: Triple): Vec3 => ({ x, y: z, z: -y });
+  return {
+    position: vector(state.position), velocity: vector(state.velocity), angularVelocity: vector(state.angularVelocity),
+    orientation: { x: x/norm, y: y/norm, z: z/norm, w: w/norm },
+  };
+}
+
+export class NativeAttitudeRuntime {
   private kernel: NativeStep | null = null;
   private load: "idle" | "loading" | "ready" | "failed" = "idle";
   private calls = 0;
@@ -91,6 +114,10 @@ export class NativeAttitudeShadow {
   private twoMsSteps = 0;
   private last: NativeAttitudeState | null = null;
   private wasGrounded: boolean | null = null;
+  private applied = 0;
+  private appliedAirborne = 0;
+
+  constructor(private readonly mode: "compute-only" | "writer") {}
 
   prepare() {
     if (this.load !== "idle") return;
@@ -105,15 +132,18 @@ export class NativeAttitudeShadow {
     this.calls = this.executed = this.rejected = this.groundedSteps = this.twoMsSteps = 0;
     this.last = null;
     this.wasGrounded = null;
+    this.applied = this.appliedAirborne = 0;
   }
 
   stats() {
     return {
-      mode: "compute-only" as const, load: this.load, calls: this.calls, executed: this.executed,
+      mode: this.mode, load: this.load, calls: this.calls, executed: this.executed,
       rejected: this.rejected, groundedSteps: this.groundedSteps, twoMsSteps: this.twoMsSteps,
-      last: this.last,
+      last: this.last, ...(this.writing ? { applied: this.applied, appliedAirborne: this.appliedAirborne } : {}),
     };
   }
+
+  get writing() { return this.mode === "writer"; }
 
   get ready() { return this.kernel !== null; }
 
@@ -145,6 +175,15 @@ export class NativeAttitudeShadow {
       this.groundedSteps += Number(input.grounded);
       this.twoMsSteps += Number(input.dt === 0.002);
       this.last = state;
+      if (this.writing) {
+        const pose = nativeAttitudePose(state);
+        if (pose) {
+          this.applied++;
+          this.appliedAirborne += Number(!input.grounded);
+          return pose;
+        }
+        this.rejected++;
+      }
     } catch {
       this.rejected++;
       this.kernel = null;

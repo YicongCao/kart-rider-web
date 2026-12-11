@@ -26,6 +26,9 @@ export const WHEEL_OFFSETS = [
 
 type GroundProbe = (x: number, z: number, height: number, ceiling: number) => number | null;
 
+/** Integrated world height and speed for a step that began airborne. */
+export interface FlightProjection { y: number; velocity: number }
+
 type SweepLanding = (projectedY: number) => GroundHit | null;
 
 class Spring {
@@ -110,11 +113,11 @@ export class KartSuspension {
     });
   }
 
-  step(x: number, y: number, z: number, yaw: number, speed: number, lateral: number, probe: GroundProbe, dt: number, sweepLanding?: SweepLanding) {
+  step(x: number, y: number, z: number, yaw: number, speed: number, lateral: number, probe: GroundProbe, dt: number, sweepLanding?: SweepLanding, flight?: FlightProjection) {
     const sin = Math.sin(yaw);
     const cos = Math.cos(yaw);
-    let projectedVelocity = this.verticalSpeed - GRAVITY * dt;
-    const projectedY = y + projectedVelocity * dt;
+    let projectedVelocity = flight?.velocity ?? this.verticalSpeed - GRAVITY * dt;
+    const projectedY = flight?.y ?? y + projectedVelocity * dt;
     const landing = this.grounded ? null : sweepLanding?.(projectedY);
     if (landing) {
       x = landing.x;
@@ -228,7 +231,7 @@ export class KartSuspension {
       const airPitch = Math.max(-0.48, Math.min(0.48, Math.atan2(this.verticalSpeed, Math.max(5, Math.abs(speed)))));
       this.pitch.step(airPitch + this.launchOffset, 12, 0.9, dt);
       this.roll.step(0, 7, 0.9, dt);
-      y += projectedVelocity * dt;
+      y = flight?.y ?? y + projectedVelocity * dt;
     }
     this.heave.step(0, 26, 0.65, dt);
     this.heave.value = Math.max(-0.16, Math.min(0.16, this.heave.value));

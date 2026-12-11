@@ -97,9 +97,14 @@ def validate_step(header, previous, row):
 
     edge = (row["was_grounded"], row["grounded"], row["landing"])
     core = ("position", "velocity", "basis", "quaternion", "angular_velocity", "wheels", "input_bits")
-    if header["source"] == "gf3044-live" and (None in edge or any(row[key] is None for key in core)):
+    exit_only = header.get("capture_boundary") == "integration-exit"
+    if exit_only:
+        if (header["source"] != "gf3044-live" or row.get("x86") or row["grounded"] is None or
+                any(row[key] is None for key in core[:-1])):
+            raise ValueError("integration-exit requires observed pose/contact and no x86 checkpoints")
+    elif header["source"] == "gf3044-live" and (None in edge or any(row[key] is None for key in core)):
         raise ValueError("same-build capture requires the complete vehicle observation")
-    if edge != (None, None, None):
+    if edge != (None, None, None) and not (exit_only and previous is None and edge[0] is edge[2] is None):
         if None in edge or row["landing"] != (row["grounded"] and not row["was_grounded"]):
             raise ValueError("landing must be the rising edge (!was_grounded && grounded)")
     if row["quaternion"] is not None:
@@ -108,7 +113,8 @@ def validate_step(header, previous, row):
         unit(row["support_normal"], "normalized support_normal")
     if row["wheels"] is not None:
         for wheel in row["wheels"]:
-            if wheel["contact"] != (wheel["support_height"] is not None) or wheel["compression"] < 0:
+            if ((not exit_only or wheel["support_height"] is not None) and
+                    wheel["contact"] != (wheel["support_height"] is not None)) or wheel["compression"] < 0:
                 raise ValueError("wheel hit requires support_height, and compression must be non-negative")
         if row["grounded"] != any(wheel["contact"] for wheel in row["wheels"]):
             raise ValueError("grounded must match the four-wheel probe result")
