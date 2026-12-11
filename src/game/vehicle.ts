@@ -644,6 +644,7 @@ export class KartVehicle {
   private airborneSeconds = 0;
   private driftFlight = false;
   private landingGrip = false;
+  private landingNeedsDriftInput = false;
   private driftReleasedInAir = false;
   private supportCompressions = WHEEL_OFFSETS.map(
     () => ORIGINAL_REST_COMPRESSION,
@@ -973,6 +974,7 @@ export class KartVehicle {
     this.airborneSeconds = 0;
     this.driftFlight = false;
     this.landingGrip = false;
+    this.landingNeedsDriftInput = false;
     this.driftReleasedInAir = false;
     this.supportDisplacement = 0;
     this.supportSpeed = 0;
@@ -1474,8 +1476,10 @@ export class KartVehicle {
     const surfaceSupported =
       wasmKernel?.supportsSurface(surfaceMode) ?? false;
     // A39040 re-evaluates automatic slip internally. Use the host grip mode
-    // until the landing has settled or the driver requests a new drift.
-    const useWasmKernel = wasmKernel !== null && grounded && surfaceSupported && !this.landingGrip;
+    // during touchdown and for broadside motion before the next drift input.
+    const suppressLandingSlip = this.landingGrip || (this.landingNeedsDriftInput &&
+      Math.abs(this.lateralVelocity) > Math.abs(this.forwardSpeed));
+    const useWasmKernel = wasmKernel !== null && grounded && surfaceSupported && !suppressLandingSlip;
     if (spec.gf3044WasmKernel === true && grounded && !wasmKernel) {
       recordLateralUnavailable();
     } else if (wasmKernel && grounded && !surfaceSupported) {
@@ -1531,7 +1535,7 @@ export class KartVehicle {
         releasedActiveDrift || this.driftState.inputActive || previousSlip;
       // With the WASM kernel the slip re-evaluation, the low-speed clear and
       // the mini-boost arming run inside the kernel / after its outputs land.
-      if (this.landingGrip) {
+      if (suppressLandingSlip) {
         this.driftState.slipDetected = false;
       } else if (!useWasmKernel) {
         updateOriginalDriftSlip(
@@ -2311,6 +2315,7 @@ export class KartVehicle {
       this.armGf3044MiniBoost(releasedManualDrift);
       this.completeDrift();
       this.landingGrip = true;
+      this.landingNeedsDriftInput = true;
     } else if (this.landingGrip) {
       const { forward, lateral } = this.horizontalTravel();
       if (driftHeld || this.planarSpeedValue <= ORIGINAL_LOW_SPEED ||
@@ -2318,6 +2323,7 @@ export class KartVehicle {
         this.landingGrip = false;
       }
     }
+    if (driftHeld) this.landingNeedsDriftInput = false;
     this.driftFlight = false;
     this.airborneSeconds = 0;
     this.driftReleasedInAir = false;

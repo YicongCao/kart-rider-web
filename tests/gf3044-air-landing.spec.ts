@@ -1,12 +1,13 @@
 import { expect, test } from "playwright/test";
 import { bodyAxes, quatFromYawRoll } from "../src/game/original-kinematics";
-import { FIXED_STEP_SECONDS, KartVehicle } from "../src/game/vehicle";
+import { FIXED_STEP_SECONDS, KartVehicle, type VehicleOptions } from "../src/game/vehicle";
 
-function approachDrop() {
+function approachDrop(wallContactAt?: VehicleOptions["wallContactAt"]) {
   const kart = new KartVehicle({
     position: { y: 20 },
     speed: 42,
     groundHeightAt: (_x, z) => z < 5 ? 20 : 0,
+    wallContactAt,
   });
   kart.restorePhysicsSnapshot({
     ...kart.physicsSnapshot,
@@ -46,5 +47,34 @@ test("holding drift through touchdown preserves deliberate drift input", () => {
     kart.step(FIXED_STEP_SECONDS, { throttle: 1, drift: true });
   }
   expect(kart.state.suspension!.grounded).toBe(true);
+  expect(kart.step(FIXED_STEP_SECONDS, { throttle: 1, steer: 1, drift: true }).drifting).toBe(true);
+});
+
+test("a broadside wall rebound after a drift landing needs a new drift input", () => {
+  let wall = false;
+  const kart = approachDrop((_x, _y, _z, yaw) => {
+    if (!wall) return null;
+    wall = false;
+    const side = 0.45;
+    const back = Math.sqrt(1 - side * side);
+    return {
+      normalX: side * Math.cos(yaw) - back * Math.sin(yaw),
+      normalZ: -side * Math.sin(yaw) - back * Math.cos(yaw),
+      depth: 0.1,
+    };
+  });
+  while ((!kart.state.suspension!.grounded || kart.state.cameraTravel) && kart.state.time < 3) {
+    kart.step(FIXED_STEP_SECONDS, { throttle: 1 });
+  }
+  expect(kart.state.suspension!.grounded).toBe(true);
+  expect(kart.state.cameraTravel).toBeUndefined();
+  wall = true;
+  const impact = kart.step(FIXED_STEP_SECONDS, { throttle: 1 });
+  expect(impact.collisionCount).toBe(1);
+  expect(Math.abs(impact.lateralSpeed)).toBeGreaterThan(1.2 * Math.abs(impact.speed));
+  expect(Math.hypot(impact.lateralSpeed, impact.speed)).toBeGreaterThan(15);
+  for (let step = 0; step < 80; step++) {
+    expect(kart.step(FIXED_STEP_SECONDS, { throttle: 1 }).drifting).toBe(false);
+  }
   expect(kart.step(FIXED_STEP_SECONDS, { throttle: 1, steer: 1, drift: true }).drifting).toBe(true);
 });
