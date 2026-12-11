@@ -339,6 +339,36 @@ test.describe("Finish coasting, parked sway, headlamps, and start boost controls
     }
   });
 
+  test("Shift and throttle light the parked exhaust without consuming the start boost", async () => {
+    const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+    try {
+      await page.goto(vite.resolvedUrls!.local[0]);
+      await selectKartInRoom(page, "cotton6");
+      await page.keyboard.press("F5");
+      await waitForPhase(page, "countdown");
+      const readGrid = () => page.evaluate(() => {
+        const { game, kartView } = (window as any).__kartDebug;
+        return {
+          phase: game.phase,
+          speed: game.vehicle.state.planarSpeed,
+          boosts: game.vehicle.state.boostCount,
+          ports: kartView.exhaust.flames.filter((flame: any) => flame.root.visible)
+            .map((flame: any) => flame.port.name),
+        };
+      });
+      const parked = { phase: "countdown", speed: 0, boosts: 0, ports: [] };
+      await page.keyboard.down("ArrowUp");
+      expect(await readGrid()).toEqual(parked);
+      await page.keyboard.down("Shift");
+      await expect.poll(readGrid).toEqual({ ...parked, ports: ["mod1c", "mod1d"] });
+      await page.keyboard.up("Shift");
+      await expect.poll(readGrid).toEqual(parked);
+      await page.keyboard.up("ArrowUp");
+    } finally {
+      await page.close();
+    }
+  });
+
   test("headlamps glow warm-white on throttle for lamp-equipped karts and stay absent on non-lamp karts", async ({}, testInfo) => {
     test.setTimeout(120_000);
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });

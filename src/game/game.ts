@@ -448,7 +448,13 @@ export class Game {
     } else if (this.phase === "paused") {
       this.audio.update(rawDelta, 0, false, false, false);
     } else if (this.phase === "countdown" && this.vehicle) {
-      this.audio.update(rawDelta, 0, false, false, false);
+      this.audio.update(
+        rawDelta,
+        0,
+        this.input.snapshot().throttle,
+        false,
+        false,
+      );
       // Keep beats in real time on slower GPUs, while still presenting each number after a stall.
       if (!document.hidden) this.updateGrid(Math.min(1, elapsed));
     }
@@ -825,6 +831,7 @@ export class Game {
       directionJumpAt: this.world.directionJumpAt,
       useWasmDirectionJump: GF3044_WASM_TRACK_MECHANICS_QUERY,
       wallContactAt: collision.queryWall.bind(collision),
+      wallCountersteerTrial: gf3044Query.get("gf3044WallCountersteer") === "1",
       groundHeightAt: (x, z, _progress, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
       surfaceAt,
     });
@@ -870,8 +877,14 @@ export class Game {
 
   private updateGrid(delta: number) {
     if (!this.vehicle) return;
-    const { steer, throttle } = this.input.snapshot();
-    this.kartView.updateGrid(this.vehicle.state, delta, steer, throttle);
+    const { steer, throttle, drift } = this.input.snapshot();
+    this.kartView.updateGrid(
+      this.vehicle.state,
+      delta,
+      steer,
+      throttle,
+      drift && throttle,
+    );
     this.gridElapsed += delta;
     const remaining = GRID_INTRO_SECONDS + 3 - this.gridElapsed;
     this.updateGridCamera(this.vehicle.state, Math.min(1, this.gridElapsed / GRID_INTRO_SECONDS));
@@ -977,7 +990,6 @@ export class Game {
     if (state.boostCount > this.previousBoostCount) {
       if (state.lastBoostKind === "start") {
         this.audio.sfx("boostStart");
-        this.hud.notice("完美起步", 1300);
       } else {
         this.audio.sfx(state.lastBoostKind === "drift" ? "boostDrift" : "booster");
       }

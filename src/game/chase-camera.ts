@@ -231,6 +231,15 @@ export class ChaseCamera {
           const worldSpeed = Number.isFinite(state.worldSpeed)
             ? state.worldSpeed
             : Math.hypot(state.speed, state.lateralSpeed);
+          const velocity = state.velocity;
+          const targetVelocity = velocity &&
+            Number.isFinite(velocity.x) && Number.isFinite(velocity.y) && Number.isFinite(velocity.z)
+            ? { x: velocity.x, y: -velocity.z, z: velocity.y }
+            : {
+                x: basis.forward.x * worldSpeed,
+                y: basis.forward.y * worldSpeed,
+                z: basis.forward.z * worldSpeed,
+              };
           const reset = snap || this.wasmCameraReset;
           const timeNowMs = Math.max(
             0,
@@ -245,11 +254,7 @@ export class ChaseCamera {
                 z: state.y,
               },
               targetBasis,
-              targetVelocity: {
-                x: basis.forward.x * worldSpeed,
-                y: basis.forward.y * worldSpeed,
-                z: basis.forward.z * worldSpeed,
-              },
+              targetVelocity,
               // target+0x218 is a 3-component kart/camera scale, not a
               // vertical speed. P3563 proxy snapshots hold (1,1,1); the GF3044
               // same-frame value still needs P3-A evidence.

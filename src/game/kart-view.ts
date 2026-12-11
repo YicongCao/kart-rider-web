@@ -710,7 +710,13 @@ export class KartView {
   }
 
   /** Allow pre-start or post-finish parked steering pose, handle, front wheels, and headlamps without moving the kart root. */
-  updateGrid(state: VehicleState, dt: number, steer = 0, throttle = false) {
+  updateGrid(
+    state: VehicleState,
+    dt: number,
+    steer = 0,
+    throttle = false,
+    prestartIgnition = false,
+  ) {
     if (!this.loaded) {
       return;
     }
@@ -726,7 +732,7 @@ export class KartView {
     this.updateSteeringParts(state, steer, dt, false);
     this.updateTransform(state, dt, false);
     this.setHeadlamps(throttle);
-    this.updateExhaust(state, dt);
+    this.updateExhaust(state, dt, prestartIgnition);
   }
 
   setHeadlamps(lit: boolean) {
@@ -781,9 +787,14 @@ export class KartView {
     this.kartAnimator.update(transform, dt, snap || restoreIdle);
   }
 
-  updateExhaust(state: VehicleState, dt: number) {
+  updateExhaust(state: VehicleState, dt: number, prestartIgnition = false) {
     if (this.root.visible) {
-      this.exhaust?.update(state, dt, this.kartAnimator?.state ?? "idle");
+      this.exhaust?.update(
+        state,
+        dt,
+        this.kartAnimator?.state ?? "idle",
+        prestartIgnition,
+      );
     }
   }
 

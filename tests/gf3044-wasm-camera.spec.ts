@@ -22,6 +22,7 @@ import type { ViteDevServer } from "vite";
 import {
   CAMERA_ABI_VERSION,
   CAMERA_STATE_SIZE,
+  OFFSETS,
 } from "../experiments/gf3044-camera/layout.mjs";
 import {
   ChaseCamera,
@@ -368,6 +369,56 @@ test("the WASM camera follows yaw/speed without NaN and widens FOV on boost", as
   expect(pose.nativeFov).toBeLessThanOrEqual(110);
   expect(pose.fov).toBeGreaterThan(gf3044PresentationFov(90));
   expect(pose.fov).toBeLessThanOrEqual(gf3044PresentationFov(110));
+});
+
+test("the WASM camera receives the native +0xC0 world velocity vector", () => {
+  const memory = new DataView(new ArrayBuffer(0x4000));
+  let observed: { x: number; y: number; z: number } | null = null;
+  const module: Gf3044WasmCameraModule = {
+    memory,
+    abiVersion: () => CAMERA_ABI_VERSION,
+    stateSize: () => CAMERA_STATE_SIZE,
+    run: (base: number) => {
+      observed = {
+        x: memory.getFloat32(base + OFFSETS.target_velocity, true),
+        y: memory.getFloat32(base + OFFSETS.target_velocity + 4, true),
+        z: memory.getFloat32(base + OFFSETS.target_velocity + 8, true),
+      };
+      memory.setFloat32(base + OFFSETS.out_position, 0, true);
+      memory.setFloat32(base + OFFSETS.out_position + 4, 0, true);
+      memory.setFloat32(base + OFFSETS.out_position + 8, 0, true);
+      for (let index = 0; index < 9; index++) {
+        memory.setFloat32(
+          base + OFFSETS.out_rotation + index * 4,
+          index % 4 === 0 ? 1 : 0,
+          true,
+        );
+      }
+      memory.setFloat32(base + OFFSETS.out_fov, 75, true);
+      memory.setUint32(base + OFFSETS.status, 0, true);
+      memory.setFloat32(base + OFFSETS.out_elapsed_ms, 0, true);
+      return 0;
+    },
+  };
+  setSharedGf3044Camera(module);
+
+  const base = new KartVehicle({ speed: 30 }).state;
+  const state: VehicleState = {
+    ...base,
+    yaw: 0.7,
+    speed: 30,
+    lateralSpeed: 5,
+    velocity: { x: 12, y: -3, z: 4 },
+  };
+  const camera = new ChaseCamera();
+  camera.setWasmCamera(true);
+  camera.step(1 / 60, state, { grade: 0, forwardX: 0, forwardZ: 1 }, null, true);
+
+  expect(observed).not.toBeNull();
+  // Native frame is X right, Y back, Z up; Web is Y-up.
+  expect(observed!.x).toBeCloseTo(12, 6);
+  expect(observed!.y).toBeCloseTo(-4, 6);
+  expect(observed!.z).toBeCloseTo(-3, 6);
 });
 
 test("the WASM camera frames the horizon and kart on an 844x390 landscape", async () => {

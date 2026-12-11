@@ -347,6 +347,8 @@ export class KartExhaust {
   private readonly wave: BoosterEffect | null;
   private ignition = -1;
   private nitroStart: number | null = null;
+  private prestartActive = false;
+  private prestartTime = 0;
 
   constructor(
     ports: Object3D[],
@@ -425,26 +427,43 @@ export class KartExhaust {
     return this.emitters.length;
   }
 
-  update(state: VehicleState, dt: number, transform: KartTransformState | boolean = "idle") {
+  update(
+    state: VehicleState,
+    dt: number,
+    transform: KartTransformState | boolean = "idle",
+    prestartIgnition = false,
+  ) {
     const transformState: KartTransformState =
       typeof transform === "string" ? transform : transform ? "boost" : "idle";
     const lit = state.boostKind !== "none";
+    const prestart = prestartIgnition && !lit;
+    const flameLit = lit || prestart;
     const nitroOnly = Boolean(this.options.nitroOnlyTransform);
     const nitroActive = state.boostKind === "nitro";
-    const restart = lit && state.boostCount !== this.ignition;
-    if (restart) {
+    const restart =
+      (lit && state.boostCount !== this.ignition) ||
+      (prestart && !this.prestartActive);
+    if (lit && restart) {
       this.ignition = state.boostCount;
       this.nitroStart = null;
       this.resetSmoke();
     }
+    if (prestart) {
+      if (!this.prestartActive) this.prestartTime = 0;
+      this.prestartTime += Math.max(0, dt);
+    } else {
+      this.prestartTime = 0;
+    }
+    this.prestartActive = prestart;
+    const flameTime = prestart ? this.prestartTime : state.boostElapsed;
 
     const useNitroRigs = nitroOnly && nitroActive && this.lightJets.length > 0;
-    const flamesAllowed = lit && !useNitroRigs;
+    const flamesAllowed = flameLit && !useNitroRigs;
     for (const flame of this.flames) {
       const visible =
         flamesAllowed && isPortVisible(flame.port, this.options.visibilityRoot);
       flame.root.visible = visible;
-      if (visible) flame.sample(state.boostElapsed, restart);
+      if (visible) flame.sample(flameTime, restart);
     }
 
     const allowNitroTransformPorts =
@@ -560,6 +579,8 @@ export class KartExhaust {
     }
     this.ignition = -1;
     this.nitroStart = null;
+    this.prestartActive = false;
+    this.prestartTime = 0;
     this.resetSmoke();
   }
 

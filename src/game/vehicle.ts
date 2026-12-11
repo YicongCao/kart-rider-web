@@ -143,6 +143,11 @@ export interface VehicleState {
   planarSpeed: number;
   /** World-space velocity magnitude in m/s, including vertical motion. */
   worldSpeed: number;
+  /**
+   * World-space velocity in m/s. Present on live vehicle snapshots so the
+   * camera can consume the native +0xC0 vector; optional for fixtures.
+   */
+  velocity?: { x: number; y: number; z: number };
   /** Physical chassis roll around its local forward axis, in radians. */
   roll: number;
   /** Body-local yaw rate in rad/s. */
@@ -543,6 +548,7 @@ export interface VehicleOptions {
   directionJumpAt?: DirectionJumpProbe | null;
   directionJumpScaleFlag?: boolean;
   useWasmDirectionJump?: boolean;
+  wallCountersteerTrial?: boolean;
   /** Deepest overlapping track wall, sampled at the kart's footprint centre. */
   wallContactAt?: ((
     x: number, y: number, z: number, yaw: number, halfWidth: number, halfLength: number,
@@ -634,6 +640,7 @@ export class KartVehicle {
   private lastDirectionJump: DirectionJumpEvent | null = null;
   private readonly suspension: KartSuspension | null;
   private readonly wallContactAt: NonNullable<VehicleOptions["wallContactAt"]> | null;
+  private readonly wallCountersteerTrial: boolean;
   private halfWidthSampler: RoadHalfWidthSampler | null;
   private followRouteHeightValue: boolean;
   private routeSample: RouteSample | null;
@@ -699,6 +706,7 @@ export class KartVehicle {
     this.useWasmDirectionJump = options.useWasmDirectionJump === true;
     this.suspension = this.probeGround ? new KartSuspension() : null;
     this.wallContactAt = options.wallContactAt ?? null;
+    this.wallCountersteerTrial = options.wallCountersteerTrial === true;
     this.halfWidthSampler =
       typeof options.roadHalfWidth === "function"
         ? options.roadHalfWidth
@@ -792,6 +800,11 @@ export class KartVehicle {
       lateralSpeed: this.lateralVelocity,
       planarSpeed: this.planarSpeedValue,
       worldSpeed: Math.hypot(this.planarSpeedValue, this.verticalSpeed),
+      velocity: {
+        x: this.velocityX,
+        y: this.verticalSpeed,
+        z: this.velocityZ,
+      },
       roll: rollFromOrientation(this.orientation),
       yawRate: this.yawRate,
       rollRate: this.angularVelocity.z,
@@ -2195,22 +2208,21 @@ export class KartVehicle {
         this.driftState.entryWasForward = false;
       }
     }
-    // A resting contact removes only the inward speed. A real impact rebounds;
-    // the component along the face is preserved in either case.
-    const restitution = closingSpeed > 1 ? this.configuration.wallRestitution : 0;
+    const reboundScale = this.wallCountersteerTrial ? clamp(-normalForward, 0, 1) : 1;
+    const restitution = closingSpeed > 1 ? this.configuration.wallRestitution * reboundScale : 0;
     const impulse = closingSpeed * (1 + restitution);
     this.velocityX += impulse * normalX;
     this.velocityZ += impulse * normalZ;
     this.syncBodyVelocity();
 
     if (normalForward < 0) {
-      // With the nose pinned the tires have little steering authority. Allow
-      // steering to pick a side head-on; an oblique nose hit turns along the face.
       const pinningNose = normalForward < -0.45 && this.planarSpeedValue < 3;
-      if (steer !== 0 && pinningNose) {
+      if (steer !== 0 && (pinningNose || this.wallCountersteerTrial)) {
         const direction = Math.sign(steer);
-        const turnRate = Math.abs(steer) * (1.8 - 0.7 * normalForward);
-        this.yawRate = direction * Math.max(this.yawRate * direction, turnRate);
+        const turnRate = Math.abs(steer) *
+          (pinningNose ? 1.8 - 0.7 * normalForward : 1.35 - 0.55 * normalForward);
+        const retainedTurn = this.wallCountersteerTrial ? Math.abs(this.yawRate) * 0.5 : this.yawRate * direction;
+        this.yawRate = direction * Math.max(retainedTurn, turnRate);
         this.angularVelocity.y = this.yawRate;
         return;
       }
@@ -2218,7 +2230,9 @@ export class KartVehicle {
         ? steer
         : Math.sign(normalRight);
       const yawImpulse = Math.min(1, closingSpeed) * -normalForward;
-      this.yawRate += turn * yawImpulse * 0.45;
+      this.yawRate = this.wallCountersteerTrial
+        ? this.yawRate * 0.72 + turn * yawImpulse * 0.18
+        : this.yawRate + turn * yawImpulse * 0.45;
       this.angularVelocity.y = this.yawRate;
     }
   }
