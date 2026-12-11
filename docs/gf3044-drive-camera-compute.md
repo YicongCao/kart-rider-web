@@ -46,3 +46,44 @@ node experiments/gf3044-drive-camera/verify.mjs "$out/vectors.json" "$out/verify
 ```
 
 省略 `--air7` 可只跑合成对照。完整 `0xA6A400` 的模式选择、场景段和原生实录输出仍需续采、配对及独立验收。CAM-D05 保持开放。
+
+## P3-A run10 实录诊断
+
+基线 `c737fa8710ec3c40a6abd39407787197195a5cc4`。独立安装每一帧的 `camBefore`，以第一个栈参作为 `now_ms`，后三个栈参的目标缓冲分别用实录的三个十六进制字段比较。每帧从原生前态起算，误差不向后传。窗口是 seq 4559–4784，落地 seq 4608，覆盖起跳前 1.031 s 至落地后 5.500 s。比较出的 **2,850/2,938 字**、**200/226 整帧**逐位一致。
+
+| 输出字段 | 一致字数 / 226 | 最大 ULP |
+|---|---:|---:|
+| position x、y、z（各自） | 226 | 0 |
+| basis[0] | 220 | 8,192 |
+| basis[1] | 219 | 2 |
+| basis[2] | 221 | 2 |
+| basis[3] | 220 | 2 |
+| basis[4] | 214 | 994 |
+| basis[5] | 203 | 127 |
+| basis[6] | 204 | 96 |
+| basis[7] | 221 | 1 |
+| basis[8] | 224 | 1 |
+| FOV | 226 | 0 |
+
+`trace` `+0x78/+0x7C/+0x80`、滤后速度 `+0x98` 和基础 FOV `+0xB8` 各 226 字一致。首个朝向差异在 seq 4559，滤后四元数 `this+0xA0` 为 `bc6d321e`，原生为 `bc6d321d`。第一个输出差异是同帧的 `basis[5]`，WASM `3dd179c9`、原生 `3dd179c8`。basis 最大绝对差为 `1.78814e-7`，较大的 ULP 距离出现在近零分量。以原生出口速度和四元数隔离 basis 计算，**2,034/2,034 字**一致。这把差异范围缩到送入滤波器的目标四元数及其滤波。直接比较滤波器入口四元数前，无法归因到矩阵转换的舍入或滤波本身。
+
+| ABI 输入 | 实录与诊断输入 |
+|---|---|
+| time、mode、持久前态 | `trace` `camBefore` 与前三个时间字、入口栈参。226 帧均为 initialized `1`、mode `0`。 |
+| `+0x100` / `+0x10C` | `inferred` 以 `tgt.pos` 代已解析锚点，`tgt.basis` 经 Three.js 行主序矩阵转换为 WXYZ，代已解析四元数。run10 的位置误差为零。 |
+| `+0x11C` | `inferred` 使用相同对象最近一次 `A3E2B0` 出口的 `integLast.vel`。run10 相隔 0–2 ms，首字与相机 `tgt.speed` 226/226 一致。run11 在 seq 5054 开始复位，`tgt.speed=0`，积分出口仍是 31 ms 以前的非零向量。此帧滤后速度差 `6.246 m/s`，位置最大分量差 `0.252 m`，证明复位附近需要直接采相机调用时的完整 `target+0xC0..+0xC8`。 |
+| `+0x128` / `+0xBC..+0xC4` | `trace` run10 和 run11 的原始 `target+0x388` 三分量为 `(1,1,1)`，`camAfter` 三效果均为 `0`。回放将出口效果代入计算入口，属于 `inferred`。 |
+| `+0xFC` / `+0xF8` | `inferred` 以 `view.f888=400` 代 `[ebp-0x3C]`，按普通模式传 `flags=0`。run10 两个已记录 FOV 谓词均返回 0，`tgt.bdb0=0`。快速路径、`67E070` 和全局高度锁存尚无同帧直接读数。 |
+
+P3-A 下一份 trace 需要在 `0xA6AE8D` 同步记录 `[ebp-0xD4]` 三字、`[ebp-0xC8]` 四字、`[ebp-0x3C]` 一字、所选模式及相机 `+0xBC/+0xC0/+0xC4`，并在 `0xA6A484` 对已解析 target 记录 `+0xC0..+0xC8` 三字。记录 `0xA6AF47` 的快速路径选择、`67E070` 返回与 `0x119493C` 读写。非中性场景覆盖需要 `0xA6A9B9`、`0xA6AA1F`、`0xA6AA2D` 三处返回对象的实际读取内容及命中 `A6BD30` 的调用前后态。
+
+使用原始 JSONL 与已检入 WASM 复跑。逐帧输出含每个字的原始值、ULP、绝对差及各自的第一次分叉。
+
+```sh
+trace=/Volumes/SNDK/private-tmp/gf3044-drive-cam-trace-20261212-0345
+out=/Volumes/SNDK/private-tmp/gf3044-drive-landing-audit-20261212
+node experiments/gf3044-drive-camera/audit-trace.mjs \
+  "$trace/run10_primary_continuous/cam.jsonl" "$out/run10-oracle.json" 4559 4784 4608
+node experiments/gf3044-drive-camera/audit-trace.mjs \
+  "$trace/run11_fieldcomplete/jump_clip.jsonl" "$out/run11-oracle.json" 4997 5210 5042
+```
