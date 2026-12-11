@@ -303,6 +303,10 @@ CORE-A05/A06、PHYS-B04/B05、COL-C01/C06、CAM-D05 继续开放。仍为 UNVERI
 
 `c737fa87` 上复用现有 WASM，从实录前态和目标候选输入得到 200/226 个整帧逐位相同，位置和 FOV 各 226/226。首差在滤后四元数，隔离 basis 2,034/2,034 字相同。浏览器 `village / cotton6R` F5 开旗仍复现落地横滚至 `−22.881°`。CAM-D05 保持开放。[ABI 字段与续采](docs/gf3044-drive-camera-compute.md#p3-a-run10-实录诊断) · [浏览器数据](docs/gf3044-drive-camera-writer.md#p3-a-run10-落地复查)
 
+### 2026-12-12 · CAM-D05 目标四元数离线复核
+
+`c976522b` 上用固定镜像取得目标 WXYZ，再用 x86 oracle 与现有 WASM 对实录回放。run10 逐帧及连续模式均为 226/226 整帧逐位一致。run11 的四元数为 214/214，速度首差出现在车辆复位时的 seq 5054。场景对象实况与 Web 落地仍待验，CAM-D05 保持开放。[离线证据与缺口](docs/gf3044-drive-camera-compute.md#run10-目标四元数离线复核)
+
 ### 2026-12-12 · air7 writer desert 正式 2 圈独立验收
 
 `main@39f60ea9` 的独立生产 dist 由测试部重建，`desert / cotton6` 正式 2 圈第 2 场通过：圈 1 `136.861 s`、圈 2 `270.323 s`，5 次碰撞、0 次复位，显示成绩并自动回房。末坡空中 `1.1499 s`，writer `applied=147,163`、`appliedAirborne=4,266`、`rejected=0`；独立 dist 入口 `cb245b8c…` / `fc814d08…`。第 1 场 600 s 超时、0/2 圈、13 次复位，首复位 `s=2897.96`；复位前支撑与输入未采，单列失败样本、未归因。桥层仅 `village_I04` 上层与 `village_I01` 桥下各自局部 0 碰撞，不能合并为同一桥上下贯通；原生 `A6CC20/A6A400` 相机对齐仍 UNVERIFIED。测试部原 agy 配额耗尽，改用测试部 `gpt-6.1-terra` 完成，报告已注明换模。报告 `/Volumes/SNDK/private-tmp/qa-main39-air7/REPORT.md`。
