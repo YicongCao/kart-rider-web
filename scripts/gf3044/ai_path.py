@@ -99,22 +99,14 @@ def _gate_planes(road, reverse):
         yield a, tuple(x if orient > 0 else -x for x in n), u, v
 
 
-def gate_laps(path, road, *, reverse=False):
-    """Witness directed crossings of a supplied authored start gate in Web space.
-
-    `road` is a track_meta.json road record (gates index positions). Caller must
-    resolve the correct record/direction from the official course, not pick the
-    nearest plane on a different part of the track. Only adjacent crossings in
-    source order are returned; their positions need NOT coincide across lanes.
-    No interpolation beyond an observed sample segment; no artificial closing
-    edge. Gate count alone does not validate shortcuts/teleports or road banks.
-    """
-    if not path.laps or not road.get('frames'):
+def gate_crossings(points, road, *, reverse=False):
+    """Find forward crossings of finite authored gate triangles in a recorded path."""
+    if not points or not road.get('frames'):
         return []
     hits = []
     for a, normal, u, v in _gate_planes(road, reverse):
-        prev = _dot(_sub(path.points[0], a), normal)
-        for i, (p, q) in enumerate(zip(path.points, path.points[1:])):
+        prev = _dot(_sub(points[0], a), normal)
+        for i, (p, q) in enumerate(zip(points, points[1:])):
             cur = _dot(_sub(q, a), normal)
             if prev <= 0 < cur:
                 t = -prev / (cur - prev)
@@ -128,6 +120,22 @@ def gate_laps(path, road, *, reverse=False):
     for hit in sorted(hits):
         if not crossings or hit[0] - crossings[-1][0] > 1e-6:
             crossings.append(hit)
+    return crossings
+
+
+def gate_laps(path, road, *, reverse=False):
+    """Witness directed crossings of a supplied authored start gate in Web space.
+
+    `road` is a track_meta.json road record (gates index positions). Caller must
+    resolve the correct record/direction from the official course, not pick the
+    nearest plane on a different part of the track. Only adjacent crossings in
+    source order are returned; their positions need NOT coincide across lanes.
+    No interpolation beyond an observed sample segment; no artificial closing
+    edge. Gate count alone does not validate shortcuts/teleports or road banks.
+    """
+    if not path.laps:
+        return []
+    crossings = gate_crossings(path.points, road, reverse=reverse)
     # The recording may begin already past the start line, in which case the
     # leading partial lap has no bounded start and must not be invented.
     if len(crossings) not in (path.laps, path.laps + 1):
