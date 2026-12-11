@@ -69,6 +69,7 @@ import { GRID_SIGNALS, Hud, type RaceResult } from "../ui/hud";
 import type { HudEra } from "../ui/hud-era";
 
 const gf3044DebugQuery = readGf3044DebugQuery();
+const GF3044_NATIVE_ATTITUDE_QUERY = gf3044DebugQuery.get("gf3044WasmAttitude") === "1";
 const {
   gf3044WasmKernel: GF3044_WASM_KERNEL_QUERY,
   gf3044WasmDrivetrain: GF3044_WASM_DRIVETRAIN_QUERY,
@@ -862,6 +863,7 @@ export class Game {
       useWasmDirectionJump: GF3044_WASM_TRACK_MECHANICS_QUERY,
       wallContactAt: collision.queryWall.bind(collision),
       wallCountersteerTrial: GF3044_WALL_COUNTERSTEER_QUERY,
+      nativeAttitudeShadow: GF3044_NATIVE_ATTITUDE_QUERY,
       groundHeightAt: (x, z, _progress, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
       surfaceAt,
     });
@@ -1659,6 +1661,7 @@ export class Game {
       setSpeedChannel: (channelId: string) => this.setSpeedChannel(channelId),
       speedChannels: () => [...SPEED_CHANNEL_IDS],
       gf3044WasmStats: () => getGf3044WasmStats(),
+      gf3044NativeAttitudeStats: () => this.vehicle?.gf3044NativeAttitudeStats() ?? null,
       gf3044CoreShadowStats: () =>
         this.vehicle?.gf3044CoreShadowStats() ?? null,
       cameraTrace: () => this.cameraTrace.map((frame) => ({

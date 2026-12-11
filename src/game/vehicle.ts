@@ -1,3 +1,4 @@
+import { NativeAttitudeShadow } from "./gf3044-native-attitude";
 /**
  * Deterministic fixed-step kart simulator.
  *
@@ -598,6 +599,7 @@ export interface VehicleOptions {
   directionJumpScaleFlag?: boolean;
   useWasmDirectionJump?: boolean;
   wallCountersteerTrial?: boolean;
+  nativeAttitudeShadow?: boolean;
   /** Deepest overlapping track wall, sampled at the kart's footprint centre. */
   wallContactAt?: ((
     x: number, y: number, z: number, yaw: number, halfWidth: number, halfLength: number,
@@ -656,6 +658,7 @@ export class KartVehicle {
   private gf3044GaugeKernel: Gf3044DriftGaugeKernel | null = null;
   private gf3044CoreShadow: Gf3044CoreShadow | null = null;
   private gf3044CoreShadowStep = 0;
+  private readonly nativeAttitudeShadow: NativeAttitudeShadow | null;
   private reverseReadySeconds = 0;
   private driftExitSteering: DriftExitSteering | null;
   private driftGaugeElapsed: number;
@@ -710,6 +713,7 @@ export class KartVehicle {
 
   constructor(options: VehicleOptions = {}) {
     this.configuration = { ...DEFAULT_TUNING, ...(options.tuning ?? {}) };
+    this.nativeAttitudeShadow = options.nativeAttitudeShadow ? new NativeAttitudeShadow() : null;
     this.x = finiteOr(options.position?.x, 0);
     this.y = finiteOr(options.position?.y, 0);
     this.z = finiteOr(options.position?.z, 0);
@@ -787,6 +791,10 @@ export class KartVehicle {
   }
 
   /** Development-only shadow diagnostics; never used by physics. */
+  gf3044NativeAttitudeStats() {
+    return this.nativeAttitudeShadow?.stats() ?? null;
+  }
+
   gf3044CoreShadowStats(): Gf3044CoreShadowStats | null {
     return this.gf3044CoreShadow?.stats() ?? null;
   }
@@ -824,6 +832,7 @@ export class KartVehicle {
     this.driftState = createOriginalDriftState();
     this.gf3044Kernel?.reset();
     this.gf3044CoreShadow?.reset();
+    this.nativeAttitudeShadow?.reset();
     this.gf3044CoreShadowStep = 0;
     this.gf3044ObservedExpiredWindow = -Infinity;
     this.driftPhaseValue = "none";
@@ -941,6 +950,7 @@ export class KartVehicle {
   resetPose(x: number, y: number, z: number, yaw: number, speed = 0): void {
     this.finishDrift();
     this.gf3044CoreShadow?.reset();
+    this.nativeAttitudeShadow?.reset();
     this.gf3044CoreShadowStep = 0;
     this.gf3044ObservedExpiredWindow = -Infinity;
     this.miniBoostWindowUntil = -Infinity;
@@ -1103,6 +1113,7 @@ export class KartVehicle {
 
   /** Start the enabled WASM installs in parallel during race preparation. */
   prepareGf3044Wasm(): void {
+    this.nativeAttitudeShadow?.prepare();
     if (this.configuration.gf3044WasmKernel === true) {
       this.ensureGf3044KernelInstall();
     }
@@ -1912,6 +1923,9 @@ export class KartVehicle {
       grounded,
       1,
     );
+    const attitudeVelocity = this.nativeAttitudeShadow?.ready
+      ? { x: this.velocityX, y: this.verticalSpeed, z: this.velocityZ }
+      : null;
     this.velocityX +=
       (linearForce.x + drag.force.x) / spec.mass * partialStep;
     // On tracks the ride height follows the selected deck and carries the
@@ -1966,6 +1980,26 @@ export class KartVehicle {
       const targetRate = clamp(catchSlip / 0.18, -4.7, 4.7);
       const authority = catchAmount * frontContact * contactGrip;
       torque.y += clamp((targetRate - this.yawRate) / 0.085, -70, 70) * authority / inverseInertia;
+    }
+    if (attitudeVelocity) {
+      this.nativeAttitudeShadow?.step({
+        position: { x: this.x, y: this.y + this.supportDisplacement, z: this.z },
+        axes,
+        velocity: attitudeVelocity,
+        angularVelocity: this.angularVelocity,
+        force: {
+          x: linearForce.x + drag.force.x,
+          y: linearForce.y + drag.force.y,
+          z: linearForce.z + drag.force.z,
+        },
+        torque,
+        mass: spec.mass,
+        inverseInertia,
+        dt: partialStep,
+        groundNormal: normal,
+        grounded,
+        contactMask: this.supportProbesValue.reduce((mask, wheel) => mask | (Number(wheel.active) << wheel.index), 0),
+      });
     }
     this.angularVelocity = integrateAngularVelocity(
       this.angularVelocity,

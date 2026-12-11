@@ -62,3 +62,26 @@
 ## 验证边界
 
 回放直接执行以上 GF3044 x86 边界，场景边使用捕获命中、受保护标量用捕获解码值，浮点 `sqrt` 和相机 effect/target/predicate 边界复用既有 Unicorn shim。运行 `0xA34B40` 全帧、`A3C050`、碰撞后补探、跨对象指针、跨帧落地抓地与活动相机 writer 仍待证。`gf3044-live` 标签须附可追溯快照，不等同于完成游戏整段回放。复现命令和分阶段验收见 [原生移植工作流](gf3044-native-port-workflow.md)。
+
+## 姿态 WASM 窄纵切
+
+`?gf3044WasmAttitude=1` 在普通 F5 起跑时延迟下载独立 `.wasm`，加载就绪后对真实车辆的各子步执行 `0xA3BF10 → 0xA3E2B0`。两段数学由 [C 转写](../wasm-src/gf3044_native_attitude.c) 实现，保留 f32 舍入顺序、`+944` 的两次矩阵乘法、basis 与临时 wxyz 互转、surface-2 速度分支和四次限倾回退。Node 用阶段掩码 `1`（速度）、`2`（姿态）和 `3`（顺次）分别与 Unicorn 比较。连续执行时不插入碰撞、补探或道具处理。
+
+[独立 ABI v1](../wasm-src/gf3044_native_attitude_abi.h) 是 208 B 的同步暂存槽，和上面的共享 core ABI v2 草案独立。导出 `gf3044NativeAttitudeVersion/Size/Offset/Step`。输入使用原生 Z-up，basis 行优先、列为 `[right, back, up]`，角速度为 `+CC/+D0/+D4`。阶段成功写回位置、basis、速度、角速度，并消费原生 surface pending 位。无效输入或非有限结果拒绝发布。接地和轮接触位预留用于后续支撑链。
+
+浏览器以 **compute-only** 模式运行。宿主从 Web 坐标按 `(x,-z,y)` 转到原生世界；以 `[right,-forward,up]` 组列。TS 提供接触、`rideHeight + supportDisplacement`、已有轮胎/悬架/重力/阻尼与 Web 纠偏力矩，`+944` 暂用 Web 对角惯量，原生 surface/车型特殊模式在浏览器中置普通值。WASM 输出仅从 `kartGame.gf3044NativeAttitudeStats()` 读取。正常驾驶、落地、碰撞和相机仍由既有 TS 路径控制。断包、损坏模块或 ABI 不匹配由 TS 继续开车。浏览器 800 步同输入检查中，影子开关两侧的 TS 逐步快照一致。
+
+```sh
+# CLANG 指向带 wasm-ld 的 clang，本次使用 WASI SDK 27。
+CLANG=/path/to/wasi-sdk/bin/clang node wasm-src/build-native-attitude.mjs
+exp=experiments/gf3044-native-attitude
+python "$exp/wasm_vectors.py" "$EVIDENCE/synthetic-vectors.json"
+node "$exp/compare-wasm.mjs" "$EVIDENCE/synthetic-vectors.json" "$EVIDENCE/synthetic-compare.json"
+# 同版 trace 到位后，使用 schema v1 中的 motion/attitude checkpoint。
+python "$exp/wasm_vectors.py" "$EVIDENCE/native-vectors.json" --trace "$EVIDENCE/native.jsonl"
+node "$exp/compare-wasm.mjs" "$EVIDENCE/native-vectors.json" "$EVIDENCE/native-compare.json"
+```
+
+合成样本 1,210 个向量，18 字暂存结果共 21,780/21,780 逐位一致，其中速度单阶段的 4,848 字为原样保留的 position/basis。相对 GF3044 live trace 的报告单独输出原始 basis 的逐步绝对误差及 ULP、首个分歧步和 ±200 ms 落地窗口。`A37420/A38550`、实际 native surface/车型字段、`A3C050` 模式 2/3、积分间碰撞和动态接触、同版相机输出仍待独立核对。
+
+同版 `diagnostic_fixed.jsonl` 的 2,034 条 `A39040` 入口快照可用 `wasm_vectors.py --lateral-diagnostic` 当姿态求值输入。WASM 与 Unicorn 共 36,612 个输出字逐位相同。所有采样均接地，日志没有 `A3E2B0` 出口，也没有起跳或落地观测，不能用于比较实车输出或判定收敛。

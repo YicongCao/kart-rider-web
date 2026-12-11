@@ -108,7 +108,9 @@ D3D/音频/文件 IO/时间源 → 宿主 import 或 stub，不进入核心内�
 - [x] **PHYS-B02** 纵向 `0xA387C0` C/WASM，291 状态 2037/2037 + 全量 732 状态 7100/7100
 - [x] **PHYS-B03** 横向力函数覆盖路面模式 0、1、2。在给定原生记录的 226 组输入上通过 6,328 项逐位比较。比赛中的路面选择与误差验收见 PHYS-B09。
 - [ ] **PHYS-B04** `flag6B9`、`+0x614`、`+0x80c/+0x818`、`+0x640`、`rec_*` 状态映射
+  - [x] 普通姿态数值切片的 `+90/+9C/+C0/+CC`、`+5FC/+608`、`+944` 和解码质量接入单独 ABI，按 GF3044 x86 oracle 对照。
 - [ ] **PHYS-B05** 四轮支撑/悬架/接地与坡面投影完整化。[姿态 P1](docs/gf3044-native-attitude-oracle.md) 已定位 `A37420/A38550/A3BF10/A3E2B0`，同版场景与落地 trace 待验。
+  - [x] `A3BF10` 与 `A3E2B0` 转写 WASM，可选 `gf3044WasmAttitude=1` 由浏览器正常 F5 执行，TS 持有车辆与相机所有权。 [窄纵切证据](docs/gf3044-native-attitude-oracle.md#姿态-wasm-窄纵切)
 - [ ] **PHYS-B06** 漂移触发/linger/miniboost 状态机完整化
   - [x] 可选 WASM 路径接入 A39040 的真实 `+0xadc` latch 与 `+0xad0` 剩余窗口；TS 按 `0xA36180` 倒计时、按 `0xA2E860` 在下一次油门按下消费。仅漂移、提前/超时补油、松漂中 N₂O 四组 WASM/TS 离散结果一致；连漂 WASM 3 次、TS 回退 0 次（已知旧缺口，off 路径未改）。P3563 角 11 快照的 `+0xb1c` 活跃期作为 trace 旁证。 [静态证据与场景表](docs/gf3044-drift-wasm-mini-window.md)
   - [ ] 同版 GF3044 漂移实车 trace、`+0xe00` 语义、`+0xa1c` 刹车消费和自动滑移换面小喷事件仍缺证据；默认关闭。

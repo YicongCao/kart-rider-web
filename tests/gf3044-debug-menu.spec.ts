@@ -118,15 +118,13 @@ async function f5Drive(page: Page) {
       frameClock: api.frameClock(),
       wasm: api.gf3044WasmStats(),
       shadow: api.gf3044CoreShadowStats(),
+      attitude: api.gf3044NativeAttitudeStats(),
       instantiates: (window as any).__testWasmInstantiates,
     };
   });
 }
 
-test("default F5 issues zero WASM requests and executes no WASM kernels", async ({ browser }, testInfo) => {
-  test.setTimeout(90_000);
-  const page = await browser.newPage();
-  const evidence = observe(page);
+async function countWasmInstantiations(page: Page) {
   await page.addInitScript(() => {
     Object.assign(window, { __testWasmInstantiates: 0 });
     function countCalls<T extends (...args: any[]) => unknown>(method: T): T {
@@ -140,11 +138,18 @@ test("default F5 issues zero WASM requests and executes no WASM kernels", async 
     WebAssembly.instantiate = countCalls(WebAssembly.instantiate);
     WebAssembly.instantiateStreaming = countCalls(WebAssembly.instantiateStreaming);
   });
+}
+
+test("default F5 issues zero WASM requests and executes no WASM kernels", async ({ browser }, testInfo) => {
+  test.setTimeout(90_000);
+  const page = await browser.newPage();
+  const evidence = observe(page);
+  await countWasmInstantiations(page);
   try {
     await page.goto(base);
     const runtime = await f5Drive(page);
     expect(runtime).toMatchObject({
-      instantiates: 0, camera: "chase-ts", frameClock: { enabled: false, active: false }, shadow: null,
+      instantiates: 0, camera: "chase-ts", frameClock: { enabled: false, active: false }, shadow: null, attitude: null,
       wasm: { lateral: { executedByMode: [0, 0, 0] }, drivetrain: { executed: 0 }, gauge: { executed: 0 } },
     });
     expect(evidence).toEqual({ requests: [], errors: [] });
@@ -152,6 +157,86 @@ test("default F5 issues zero WASM requests and executes no WASM kernels", async 
   } finally {
     await page.close();
   }
+});
+
+for (const brokenWasm of [false, true]) {
+  test(`native attitude F5 ${brokenWasm ? "keeps driving when the module is invalid" : "executes the compute-only WASM"}`, async ({ browser }, testInfo) => {
+    test.setTimeout(90_000);
+    const page = await browser.newPage();
+    const evidence = observe(page);
+    await countWasmInstantiations(page);
+    if (brokenWasm) {
+      await page.route(/gf3044-native-attitude[^/]*\.wasm(?:\?.*)?$/, (route) => {
+        if (route.request().resourceType() !== "fetch") return route.continue();
+        return route.fulfill({ status: 200, contentType: "application/wasm", body: "invalid module" });
+      });
+    }
+    try {
+      await page.goto(`${base}?gf3044WasmAttitude=1`);
+      expect(evidence.requests).toEqual([]);
+      await f5Drive(page);
+      await page.waitForFunction((broken) => {
+        const stats = (window as any).kartGame.gf3044NativeAttitudeStats();
+        return broken ? stats?.load === "failed" : stats?.executed >= 100;
+      }, brokenWasm);
+      const runtime = await page.evaluate(() => {
+        const api = (window as any).kartGame;
+        return {
+          attitude: api.gf3044NativeAttitudeStats(), camera: api.snapshot().cameraOwner,
+          phase: api.snapshot().phase, speedKmh: api.snapshot().speedKmh,
+          instantiates: (window as any).__testWasmInstantiates,
+        };
+      });
+      expect(runtime).toMatchObject({ phase: "racing", camera: "chase-ts", instantiates: 1 });
+      expect(runtime.attitude).toMatchObject({ mode: "compute-only", load: brokenWasm ? "failed" : "ready" });
+      if (brokenWasm) {
+        expect(runtime.attitude).toMatchObject({ calls: 0, executed: 0, rejected: 0, last: null });
+      } else {
+        const { executed, twoMsSteps, groundedSteps, last } = runtime.attitude;
+        expect(runtime.attitude).toMatchObject({ calls: executed, rejected: 0 });
+        expect(groundedSteps).toBeGreaterThan(0);
+        expect(twoMsSteps).toBeGreaterThanOrEqual(100);
+        expect(last.basis).toHaveLength(9);
+        expect([...last.position, ...last.velocity, ...last.angularVelocity, ...last.basis].every(Number.isFinite)).toBe(true);
+        await page.screenshot({ path: testInfo.outputPath("attitude-f5.png") });
+      }
+      expect(evidence.requests).toHaveLength(1);
+      expect(evidence.requests[0]).toMatch(/gf3044-native-attitude.*\.wasm$/);
+      expect(evidence.errors).toEqual([]);
+      writeFileSync(testInfo.outputPath("attitude-f5.json"), JSON.stringify({ ...evidence, runtime }, null, 2));
+    } finally {
+      await page.close();
+    }
+  });
+}
+
+test("native attitude observations leave the TS trajectory exactly unchanged", async ({ page }) => {
+  await page.goto(base);
+  const vehicles = await page.evaluateHandle(async () => {
+    const vehicleModule = "/src/game/vehicle.ts";
+    const { KartVehicle } = await import(vehicleModule);
+    const start = { speed: 24, groundHeightAt: () => 0 };
+    const baseline = new KartVehicle(start);
+    const shadow = new KartVehicle({ ...start, nativeAttitudeShadow: true });
+    shadow.prepareGf3044Wasm();
+    return { baseline, shadow };
+  });
+  await page.waitForFunction(({ shadow }) => shadow.gf3044NativeAttitudeStats()?.load === "ready", vehicles);
+  const result = await vehicles.evaluate(({ baseline, shadow }) => {
+    let exact = 0;
+    for (let step = 0; step < 800; ++step) {
+      const input = { throttle: 1, steer: step < 500 ? 1 : -1, drift: step >= 150 && step < 450 };
+      baseline.stepSubstep(0.002, input);
+      shadow.stepSubstep(0.002, input);
+      if (JSON.stringify(baseline.physicsSnapshot) === JSON.stringify(shadow.physicsSnapshot)) exact++;
+    }
+    const stats = shadow.gf3044NativeAttitudeStats();
+    shadow.resetPose(0, 0, 0, 0);
+    return { exact, stats, afterReset: shadow.gf3044NativeAttitudeStats() };
+  });
+  expect(result.exact).toBe(800);
+  expect(result.stats).toMatchObject({ calls: 800, executed: 800, rejected: 0, twoMsSteps: 800 });
+  expect(result.afterReset).toMatchObject({ calls: 0, executed: 0, last: null });
 });
 
 test("landscape dialog is keyboard accessible and shows overrides and dependencies", async ({ browser }, testInfo) => {
