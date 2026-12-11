@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "gf3044-native-attitude-trace/v1 JSONL record",
+  "oneOf": [{"$ref": "#/$defs/header"}, {"$ref": "#/$defs/step"}],
+  "$defs": {
+    "f32": {"type": "number", "minimum": -3.4028234663852886e+38, "maximum": 3.4028234663852886e+38},
+    "u32": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+    "vec3": {"type": "array", "items": {"$ref": "#/$defs/f32"}, "minItems": 3, "maxItems": 3},
+    "quat": {"type": "array", "items": {"$ref": "#/$defs/f32"}, "minItems": 4, "maxItems": 4},
+    "basis": {"type": "array", "items": {"$ref": "#/$defs/f32"}, "minItems": 9, "maxItems": 9},
+    "header": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "header"},
+        "schema": {"const": "gf3044-native-attitude-trace/v1"},
+        "source": {"enum": ["gf3044-live", "p3563-proxy", "synthetic"]},
+        "provenance": {"type": "string", "minLength": 1},
+        "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "cadence": {"enum": ["fixed-2ms", "native-ms", "proxy-sparse"]}
+      },
+      "required": ["kind", "schema", "source", "provenance", "source_sha256", "cadence"],
+      "additionalProperties": false
+    },
+    "wheel": {
+      "type": "object",
+      "properties": {
+        "contact": {"type": "boolean"},
+        "compression": {"$ref": "#/$defs/f32"},
+        "support_height": {"anyOf": [{"$ref": "#/$defs/f32"}, {"type": "null"}]}
+      },
+      "required": ["contact", "compression", "support_height"],
+      "additionalProperties": false
+    },
+    "camera": {
+      "type": "object",
+      "properties": {
+        "updated": {"type": "boolean"},
+        "writer_va": {"$ref": "#/$defs/u32"},
+        "position": {"$ref": "#/$defs/vec3"},
+        "quaternion": {"$ref": "#/$defs/quat"},
+        "fov": {"$ref": "#/$defs/f32"},
+        "basis": {"$ref": "#/$defs/basis"}
+      },
+      "required": ["updated", "writer_va", "position", "quaternion", "fov"],
+      "additionalProperties": false
+    },
+    "pose": {
+      "type": "object",
+      "properties": {
+        "position": {"$ref": "#/$defs/vec3"},
+        "basis": {"$ref": "#/$defs/basis"},
+        "velocity": {"$ref": "#/$defs/vec3"},
+        "angular_velocity": {"$ref": "#/$defs/vec3"}
+      },
+      "required": ["position", "basis", "velocity", "angular_velocity"],
+      "additionalProperties": false
+    },
+    "hit": {"anyOf": [{"type": "object", "properties": {"kind": {"enum": [1, 2]}, "point": {"$ref": "#/$defs/vec3"}, "normal": {"$ref": "#/$defs/vec3"}}, "required": ["kind", "point", "normal"], "additionalProperties": false}, {"type": "null"}]},
+    "probe": {
+      "type": "object",
+      "properties": {
+        "position": {"$ref": "#/$defs/vec3"},
+        "basis": {"$ref": "#/$defs/basis"},
+        "prior_grounded": {"type": "boolean"},
+        "prior_compression": {"type": "array", "items": {"$ref": "#/$defs/f32"}, "minItems": 4, "maxItems": 4},
+        "half_extents": {"type": "array", "items": {"$ref": "#/$defs/f32"}, "minItems": 2, "maxItems": 2},
+        "wheel_signs": {"type": "array", "items": {"type": "array", "items": {"enum": [-1, 1]}, "minItems": 2, "maxItems": 2}, "minItems": 4, "maxItems": 4},
+        "rest_height": {"$ref": "#/$defs/f32"},
+        "scale": {"$ref": "#/$defs/vec3"},
+        "model_scale": {"$ref": "#/$defs/vec3"},
+        "probe_scale": {"$ref": "#/$defs/f32"},
+        "alternate_scene": {"type": "boolean"},
+        "special_mode": {"type": "boolean"},
+        "hits": {"type": "array", "items": {"$ref": "#/$defs/hit"}, "minItems": 4, "maxItems": 4},
+        "expected_delta": {"type": "array", "items": {"$ref": "#/$defs/f32"}, "minItems": 4, "maxItems": 4},
+        "expected_normal": {"$ref": "#/$defs/vec3"}
+      },
+      "required": ["position", "basis", "prior_grounded", "prior_compression", "half_extents", "wheel_signs", "rest_height", "scale", "model_scale", "probe_scale", "alternate_scene", "special_mode", "hits", "expected_delta", "expected_normal"],
+      "additionalProperties": false
+    },
+    "loads": {
+      "type": "object",
+      "properties": {
+        "spring": {"$ref": "#/$defs/f32"},
+        "bump_damping": {"$ref": "#/$defs/f32"},
+        "rebound_damping": {"$ref": "#/$defs/f32"},
+        "gravity": {"$ref": "#/$defs/vec3"},
+        "mass": {"$ref": "#/$defs/f32"},
+        "force": {"$ref": "#/$defs/vec3"},
+        "torque": {"$ref": "#/$defs/vec3"},
+        "expected_force": {"$ref": "#/$defs/vec3"},
+        "expected_torque": {"$ref": "#/$defs/vec3"}
+      },
+      "required": ["spring", "bump_damping", "rebound_damping", "gravity", "mass", "force", "torque", "expected_force", "expected_torque"],
+      "additionalProperties": false
+    },
+    "motion": {
+      "type": "object",
+      "properties": {
+        "velocity": {"$ref": "#/$defs/vec3"},
+        "angular_velocity": {"$ref": "#/$defs/vec3"},
+        "force": {"$ref": "#/$defs/vec3"},
+        "torque": {"$ref": "#/$defs/vec3"},
+        "extra_force": {"$ref": "#/$defs/vec3"},
+        "mass": {"$ref": "#/$defs/f32"},
+        "inertia": {"$ref": "#/$defs/basis"},
+        "expected_velocity": {"$ref": "#/$defs/vec3"},
+        "expected_angular_velocity": {"$ref": "#/$defs/vec3"}
+      },
+      "required": ["velocity", "angular_velocity", "force", "torque", "extra_force", "mass", "inertia", "expected_velocity", "expected_angular_velocity"],
+      "additionalProperties": false
+    },
+    "attitude": {
+      "type": "object",
+      "properties": {
+        "state": {"$ref": "#/$defs/pose"},
+        "vehicle_mode": {"$ref": "#/$defs/u32"},
+        "surface_mode": {"$ref": "#/$defs/u32"},
+        "jump_flag": {"type": "boolean"},
+        "pending_surface": {"type": "boolean"},
+        "surface_timer": {"$ref": "#/$defs/f32"},
+        "probe_normal": {"$ref": "#/$defs/vec3"},
+        "cached_right": {"$ref": "#/$defs/vec3"},
+        "model_scale": {"$ref": "#/$defs/vec3"}
+      },
+      "required": ["state", "vehicle_mode", "surface_mode", "jump_flag", "pending_surface", "surface_timer", "probe_normal", "cached_right", "model_scale"],
+      "additionalProperties": false
+    },
+    "cameraState": {
+      "type": "object",
+      "properties": {
+        "initialized": {"type": "boolean"},
+        "elapsed_ms": {"$ref": "#/$defs/u32"},
+        "filtered_speed": {"$ref": "#/$defs/f32"},
+        "orientation_wxyz": {"$ref": "#/$defs/quat"},
+        "position": {"$ref": "#/$defs/vec3"},
+        "fov": {"$ref": "#/$defs/f32"},
+        "lead_timer": {"$ref": "#/$defs/f32"}
+      },
+      "required": ["initialized", "elapsed_ms", "filtered_speed", "orientation_wxyz", "position", "fov", "lead_timer"],
+      "additionalProperties": false
+    },
+    "cameraInput": {
+      "type": "object",
+      "properties": {
+        "now_ms": {"$ref": "#/$defs/u32"},
+        "dt_scalar": {"$ref": "#/$defs/f32"},
+        "target_position": {"$ref": "#/$defs/vec3"},
+        "target_basis": {"$ref": "#/$defs/basis"},
+        "target_velocity": {"$ref": "#/$defs/vec3"},
+        "target_scale": {"$ref": "#/$defs/f32"},
+        "wide_fov": {"type": "array", "items": {"type": "boolean"}, "minItems": 3, "maxItems": 3},
+        "before": {"anyOf": [{"$ref": "#/$defs/cameraState"}, {"type": "null"}]}
+      },
+      "required": ["now_ms", "dt_scalar", "target_position", "target_basis", "target_velocity", "target_scale", "wide_fov", "before"],
+      "additionalProperties": false
+    },
+    "checkpoints": {
+      "type": "object",
+      "properties": {
+        "probe": {"$ref": "#/$defs/probe"},
+        "loads": {"$ref": "#/$defs/loads"},
+        "motion": {"$ref": "#/$defs/motion"},
+        "attitude": {"$ref": "#/$defs/attitude"},
+        "camera": {"$ref": "#/$defs/cameraInput"}
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1,
+      "dependentRequired": {"loads": ["probe"]}
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "step"},
+        "step": {"$ref": "#/$defs/u32"},
+        "sim_ms": {"$ref": "#/$defs/u32"},
+        "frame": {"$ref": "#/$defs/u32"},
+        "dt": {"enum": [0.001, 0.002, 0.0010000000474974513, 0.0020000000949949026]},
+        "position": {"anyOf": [{"$ref": "#/$defs/vec3"}, {"type": "null"}]},
+        "velocity": {"anyOf": [{"$ref": "#/$defs/vec3"}, {"type": "null"}]},
+        "basis": {"anyOf": [{"$ref": "#/$defs/basis"}, {"type": "null"}]},
+        "quaternion": {"anyOf": [{"$ref": "#/$defs/quat"}, {"type": "null"}]},
+        "angular_velocity": {"anyOf": [{"$ref": "#/$defs/vec3"}, {"type": "null"}]},
+        "wheels": {"anyOf": [{"type": "array", "items": {"$ref": "#/$defs/wheel"}, "minItems": 4, "maxItems": 4}, {"type": "null"}]},
+        "support_normal": {"anyOf": [{"$ref": "#/$defs/vec3"}, {"type": "null"}]},
+        "grounded": {"anyOf": [{"type": "boolean"}, {"type": "null"}]},
+        "was_grounded": {"anyOf": [{"type": "boolean"}, {"type": "null"}]},
+        "landing": {"anyOf": [{"type": "boolean"}, {"type": "null"}]},
+        "input_bits": {"anyOf": [{"$ref": "#/$defs/u32"}, {"type": "null"}]},
+        "camera": {"anyOf": [{"$ref": "#/$defs/camera"}, {"type": "null"}]},
+        "x86": {"$ref": "#/$defs/checkpoints"}
+      },
+      "required": ["kind", "step", "sim_ms", "frame", "dt", "position", "velocity", "basis", "quaternion", "angular_velocity", "wheels", "support_normal", "grounded", "was_grounded", "landing", "input_bits", "camera"],
+      "additionalProperties": false
+    }
+  }
+}
