@@ -43,3 +43,41 @@ P3-A run10 已提供同帧的相机前态和实际虚槽调用。跨模式的控
 实录证据目录为 `/Volumes/SNDK/private-tmp/gf3044-drive-landing-audit-20261212/`，含 `landing-comparison.csv`、`run10-oracle.json`、`run11-oracle.json`，以及 `runs/audit-default/` 和 `runs/audit-drive/` 的原始浏览器遥测和截图。
 
 `npx tsc --noEmit`、`npm run build`、`git diff --check` 通过，Drive、Chase、帧时钟横屏及落地回归 22/22。普通 F5 拦截 Drive WASM 并返回预期的 404 时，`cameraOwner=drive-ts-fallback`，`load=failed`，应用 0 帧，回退画面保持有限。坏模块、无效输出和双旗 Chase 优先级由同一批 Playwright 验证。
+
+## Desert C 锚点与朝向离线定位
+
+基线 `7784027a0ec41806a47839c3263f5db034988f6d`。使用 P3-A 的 [普通 Drive 路径](gf3044-drive-camera-compute.md#run10-目标四元数离线复核)，并回放[测试部落地基线](playtests/gf3044-landing-camera-baseline.md)中的 `desert-C-supp-1` 和 `village-C-supp-1`。两份原生实录均为 village。沙漠 C 与它们的比较按各自落地时刻排列，场景、驾驶输入和车身轨迹各不相同。
+
+### 目标、锚点与速度
+
+| 字段 | 证据与 Web 装配 |
+|---|---|
+| `[ebp-0xD4]` → ABI `+0x100` | `asm` `0xA6A469` 从已选 target `+0x90` 复制目标位置。run10 的 226 帧、run11 的 214 帧中，场景查询前的锚点均与 `tgt.pos` 逐字相同。用原生出口四元数、滤后速度和前态高度反解输出位置，反解与 `tgt.pos` 每轴最大差 `0.029 mm`。用 `tgt.pos` 正算时，440/440 帧位置三字一致。 |
+| 目标位置的采样时间 | 在相机目标与最近积分速度首字相同的窗口（run10 226 帧、run11 181 帧），三个位置分量均满足 `tgt.pos = f32(integLast.pos + f32(integLast.vel × integLast.dt))`，1,221/1,221 字一致。这是积分记录点与相机读取点之间的一子步位移。Web 写当前 `state.x/y/z`，映射为 `(x,−z,y)`。有悬架时 `state.y` 与 `physicsSnapshot.position.y` 的差取决于 `supportDisplacement`。测试部记录有前者和相机输出，待补后者的调用边界采样及原生 target 上游写点，才能验证这两种高度语义。 |
+| `[ebp-0xC8]` → ABI `+0x10C` | `asm` `0xA6A49D` 从 target `+0x9C` 读 basis，经过目标分支后由 `0xA6A974` 调 `EB8D00` 转 WXYZ。两段样本的输入 basis 未被目标分支修改。Web 用当前 `physicsSnapshot.orientation` 写 `(w,x,−z,y)`。run10 中原生 target 对最近积分 basis 的 yaw、pitch、roll 最大差为 `0.122° / 0.329° / 0.040°`。 |
+| 调用时速度 → ABI `+0x11C` | `asm` `0xA6A484` 读 target `+0xC0..+0xC8`，Drive 计算段使用模长。Web 的 `state.velocity` 和 `physicsSnapshot.velocity` 来自相同的三个速度字段。run10 以最近积分速度补三字后，226/226 帧的 13 字及持久四元数逐位一致。run11 seq 5054–5086 的积分速度是旧值，调用时实录仅有 X 字 `0`。由 `camBefore/After+0x98` 反解，这 33 帧的模长与 `0 m/s` 一致。以零向量作回放输入后，x86 与 WASM 逐帧及连续模式均与 run11 的 214/214 帧四元数和 13 输出字一致，max ULP 为 0。现场三分量仍待采。 |
+
+上述 440 帧的位置结果在已观测的普通、零效果分支成立，支持锚点是调用时的 target 位置。Desert C 首帧以同一 WASM 前态把锚点抬高 1 m，眼点升高 `0.160 m`，basis 九字逐位相同。把锚点全部归零也得到相同的 basis。速度取零或翻倍时，首帧 yaw 较基线最多变 `0.085°`、roll 最多变 `0.042°`。这两组试验只替换单帧输入，用于归因。
+
+### Desert C 首差
+
+将 QA 相机帧与同一时间的最后一个车辆子步配对。以采样首帧的已发布位置和相机四元数反解 WASM 初态，再用逐帧记录的 Web 状态运行现有模块。Desert 配对 605 帧，village 配对 572 帧，其中各有 117 帧落在落地后 0–2 s。该窗口 desert 的 yaw/pitch/roll 最大绝对误差 `0.000487° / 0.000518° / 0.000498°`，village 的三角最大误差 `0.000582°`，两组每轴位置误差均小于 `1 mm`。QA 位置和速度保留到三位小数，回放误差以实际采样精度报告。
+
+| 落地时刻 | 目标 yaw 相对平面行进方向 | 相机 yaw 相对平面行进方向 | 目标 pitch / roll | 相机 pitch / roll |
+|---|---:|---:|---:|---:|
+| 原生 run10 seq 4608 | +7.217° | +5.487° | −22.142° / +1.702° | −29.670° / −1.216° |
+| 原生 run11 seq 5042，随后失稳复位 | +99.055° | +80.720° | +6.126° / +29.810° | −15.719° / −20.030° |
+| Web village C `+0.0 ms` | −6.588° | −8.589° | −20.581° / −2.581° | −30.632° / +2.216° |
+| Web desert C `+8.6 ms` | +46.988° | +45.639° | −13.254° / +6.699° | −29.800° / −5.956° |
+
+目标 roll 按车辆右轴的上分量计算，相机 roll 按水平视图的 `atan2(right.y, up.y)` 计算。表内速度方向用车辆平面速度，run11 只列复位之前仍有新鲜积分速度的落地帧。
+
+Desert C 在落地前 `1441.3 ms` 的采样中，目标 yaw 对行进方向已超过 `5°`，相机当时为 `+0.900°`。在 `−608.0 ms`，目标已为 `+45.008°`，相机为 `+33.563°`。首个落地帧的目标绝对 yaw 是 `−39.829°`，行进方向 `−86.817°`，进帧的滤后 yaw 已是 `−43.266°`。这解释了首帧偏航来自此前积累的车身目标朝向。只在首帧改喂平面速度朝向，yaw 仍相对行进方向偏 `+43.522°`。原生 run11 也观测到相机跟随大幅偏离行进方向的车身目标。本次证据不足以把 desert 的差异归到一个固定坐标变换，或把 Chase 的速度朝向替换为 Drive 目标。
+
+### P3-A 补采与验证范围
+
+- GF3044 同版在 desert 使用同车型、速度档和可记录的键序采坡前、起飞、落地 0–2 s 和复位。记录已选 target 指针及写入 `+0x90/+0x9C` 的上游位姿对象、`0xA6A484` 返回的 `+0xC0..+0xC8` 三个原始字、`A3E2B0` 步号及实际车体和接地状态。Web 同步记录相机调用现场的 `state`、`physicsSnapshot.position/orientation/velocity` 与 `supportDisplacement`。
+- 在 `0xA6AE8D` 采场景解析后的 `[ebp-0xD4]`、`[ebp-0xC8]`、`[ebp-0x3C]` 和三效果，同时保留前态、`now`、控制器切换、`target+0x1CC`、`67E070` 返回和命中时的 `0x119493C` 读写。这样可比较目标源、模式和滤波前态，再决定哪一处适合改写。
+- 本次提交为离线取证。Desert C `+991.9～1191.9 ms`、village C `+1349.9～1549.9 ms` 是测试部原有采样首窗。当前分支验证了 F5 默认零 WASM、坏模块和 NaN 回退、独立注入 Drive 探地拒绝后的整帧 Chase 及双旗优先级。本轮未重跑两图的完整飞坡，CAM-D05 保持开放。
+
+逐帧 CSV、两图 QA 回放、run10/run11 逐字验证、F5 保护用例、截图和复跑命令位于 `/Volumes/SNDK/private-tmp/gf3044-drive-anchor-audit-5hinEz/`。
