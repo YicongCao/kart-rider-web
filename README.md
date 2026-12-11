@@ -81,6 +81,7 @@ Touch controls are shown on narrow screens.
 `public/assets/tracks.json` 只列入可在当前计时赛中使用的闭环。独立终点、夺旗、Boss 模式以及尚不能从原始数据验证闭环的地图仅保留资产，不出现在选图菜单，也不生成虚假的 `route.json`。逐图状态、未入选原因和 86 个无中文名的包见[导出清单](docs/track-export/manifest.json)。
 
 - 静态审计：`node scripts/audit-tracks.mjs`。
+- [自动驾驶完赛巡检](docs/playtests/course-finish-audit.md)从练习房逐图发车，检查完赛并记录卡点。
 - 导出命令、路线依据与贴图来源见[素材溯源](docs/asset-provenance.md#gf3044-赛道)。
 
 ## Asset Notice
