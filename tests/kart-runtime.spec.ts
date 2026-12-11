@@ -1268,7 +1268,8 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
           for (let i = 0; i < 200; i++) drive({ throttle: 1, steer: 1, drift: true });
           for (let i = 0; i < 1000 && vehicle.state.drifting; i++) drive({ throttle: 1, steer: -1 });
           drive({});
-          const trailVertices = kartView.trailGeometry.drawRange.count;
+          const skidSegments = game.world.skidMarks.inspect().segments;
+          const legacyTrailVertices = kartView.trailGeometry.drawRange.count;
           let drift, nitro;
           if (id === "cotton19") {
             drift = recordBoost("drift");
@@ -1311,7 +1312,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
             fourPort = readExhaust();
             if (id === "cotton4") capture("four-port");
           }
-          return { images, rig: kartView.rigInfo, initial, drift, nitro, ports, flames, smokePerPort, trailVertices,
+          return { images, rig: kartView.rigInfo, initial, drift, nitro, ports, flames, smokePerPort, skidSegments, legacyTrailVertices,
             srMini, srNitro, srEnd, fourPort,
             smokeColor,
             uniqueSmokePool: new Set(smokeSprites).size === sceneSprites.length && sceneSprites.every((s: any) => smokeSprites.includes(s)),
@@ -1346,7 +1347,8 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
         expect(result.smokePerPort).toEqual(result.ports.map(() => 1));
         expect(result.smokeColor).toBe(0xffffff);
         expect(result.shadowVisible).toBe(true);
-        expect(result.trailVertices).toBeGreaterThan(0);
+        expect(result.skidSegments).toBeGreaterThan(0);
+        expect(result.legacyTrailVertices).toBe(0);
         if (id === "cotton19") {
           expect(result.nitro).toBeDefined();
           expect(result.drift).toBeDefined();
