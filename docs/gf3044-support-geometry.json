@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "rule": {
+    "source": "GF3044 0xA2E533-0xA2E59A",
+    "bounds": "ReKart.rootBounds",
+    "axis": "local X = right, local Y = forward",
+    "halfWidth": "min(f32((max.x-min.x)*0.5), 0.9800000190734863)",
+    "halfLength": "f32((max.y-min.y)*0.5)"
+  },
+  "source": {
+    "catalog": "/Volumes/INTEL/Projects/kart-rider-remake/kart-rider-web-b05/public/assets/karts/index.json",
+    "packs": {
+      "DataPack2_00000.rho5": {
+        "sha256": "42d5b9db43404a7a865338bd73b7939e94ecc146dba4164799d43636e43b84a8",
+        "size": 10570752
+      },
+      "DataPack2_00001.rho5": {
+        "sha256": "d73446dddacec95a200af1b5a4166c828137a5689adcc05c129d99e47f847386",
+        "size": 10612736
+      },
+      "DataPack2_00002.rho5": {
+        "sha256": "b0f9ecff54ffe9f27cad794b7503134c259ba3a089b77ea0b2e52006598937e2",
+        "size": 10566656
+      },
+      "DataPack2_00003.rho5": {
+        "sha256": "b20feedf3815e529470775f2d9a4156428ff1ec240102038f3b12f144b5481ec",
+        "size": 10579968
+      },
+      "DataPack2_00004.rho5": {
+        "sha256": "d9a6e8bea87e98048f8647a9ebe07e78b8f5420e3af094308da3c8a0ffe4c6a6",
+        "size": 10572800
+      },
+      "DataPack2_00005.rho5": {
+        "sha256": "884b3cbcea57d8d0372ae913cfd8e094df498b23f47595cd30f909840d77c9c0",
+        "size": 10582016
+      },
+      "DataPack2_00006.rho5": {
+        "sha256": "c8768055c9333b76e2c88eba4e9cd9eccfe5154475ec3f0891207cd4a52eab30",
+        "size": 10562560
+      },
+      "DataPack2_00007.rho5": {
+        "sha256": "021b3fab0d30b4b290177fc2f0778ccec408d8b7f1021eb32a0231e10d4ea71b",
+        "size": 10601472
+      },
+      "DataPack2_00008.rho5": {
+        "sha256": "2104a26ad4940f2fce29f567b24b7501919880e97442f988e7c07e0bbdc3f5af",
+        "size": 10566656
+      },
+      "DataPack2_00009.rho5": {
+        "sha256": "89b9cb078429dbc2d47818d1ed6dc2caaf6329bd5036e9ecda4504e976432571",
+        "size": 10628096
+      },
+      "DataPack2_00010.rho5": {
+        "sha256": "1bdfda56eba2a2d8c58eae7bd8a199ea33c1c96d610516a74dec27d3ee76bcdf",
+        "size": 10584064
+      },
+      "DataPack2_00011.rho5": {
+        "sha256": "36ecc437059faf713a20a5123c300e4d23cc86bcaeb5904a38ac004979a05390",
+        "size": 10578944
+      },
+      "DataPack2_00012.rho5": {
+        "sha256": "288826c1918864b18da0b4c093420949f900e0a0b9b0eefcf7103af50e14c84f",
+        "size": 10583040
+      },
+      "DataPack2_00013.rho5": {
+        "sha256": "d0466db5129a15b43cac092c5b7acde38105234026c9231b5786a5ee184db75a",
+        "size": 10618880
+      },
+      "DataPack2_00014.rho5": {
+        "sha256": "c6b5b5d206a0cc3b179b98ceefab23bccc74e05e2f8ff4957449137ac345490b",
+        "size": 10616832
+      },
+      "DataPack2_00015.rho5": {
+        "sha256": "c4ee7afa1e4bec0ca76f16d5ba1224f8c63df9f0fe5c59c2f4d7e0057fe139cc",
+        "size": 10561536
+      },
+      "DataPack2_00016.rho5": {
+        "sha256": "092cffa5e5bd37ce4d48c19a597998157063929963b504c31408ad3ddd5cb787",
+        "size": 10568704
+      },
+      "DataPack2_00017.rho5": {
+        "sha256": "a97930a77ae6b4405b310d030ded5c2107762b43a354c892eb49e03f0d08c385",
+        "size": 10576896
+      },
+      "DataPack2_00018.rho5": {
+        "sha256": "8b37980a4d709f89bbd5607eae386b30986d5e4446039516b46af4bac8fa755b",
+        "size": 10620928
+      },
+      "DataPack2_00019.rho5": {
+        "sha256": "178787948662cebed22ae5f9520751cfd667ce20791d4ac81e6804bac4812428",
+        "size": 10658816
+      },
+      "DataPack2_00020.rho5": {
+        "sha256": "facda34cbf5e058b8221b20f753b7ed9de9af448a98b92e313e3d0e0e53b5041",
+        "size": 11038720
+      },
+      "DataPack2_00021.rho5": {
+        "sha256": "3f857396caa4a97df9e467efcc367002cd59f8e6908283399f545b7ff46fb1d3",
+        "size": 4054016
+      }
+    },
+    "reference": {
+      "dir": "/Volumes/SNDK/private-tmp/gf3044-original-data/KartRider_GF_3044/Data",
+      "glob": "kart_*.rho5",
+      "packs": {
+        "kart_00000.rho5": {
+          "sha256": "35736c4cf38c9c5d6900fe0a528d5f3675e0739adaaac2f952c61fe256049044",
+          "size": 184741888
+        },
+        "kart_00001.rho5": {
+          "sha256": "726b5247aa332f21ff659a7b21d151123d6e4b7adfa49696c934c4a80b09e625",
+          "size": 10708992
+        }
+      }
+    }
+  },
+  "stats": {
+    "catalog": 1545,
+    "selectable": 1424,
+    "selectableExtracted": 1424,
+    "extracted": 1456,
+    "assetsOnlyExtracted": 32,
+    "missingModel": 89,
+    "parseErrors": 0,
+    "invalidBounds": 0,
+    "widthClamped": 282,
+    "selectableGf3044ByteIdentical": 1299,
+    "selectableP3563Only": 125,
+    "selectableModelHashDiffers": 0,
+    "runtimeEntries": 1299,
+    "selectableFallback": 125,
+    "missingModelWithReference": 84
+  },
+  "targets": {
+    "cotton1": {
+      "displayName": "\u68c9\u82b1\u7cd6 C1",
+      "status": "exported",
+      "modelSource": "direct",
+      "modelPack": "DataPack2_00007.rho5",
+      "modelPath": "kart_/cotton1/model.1s",
+      "modelSha256": "e8348c8fdd3f92982e3242b0d89fe63e3e4f11c8bfc45d16cc04639dacfa5d8b",
+      "minX": "-0.8075599670410156",
+      "minY": "-0.90889573097229",
+      "minZ": "0.00045736136962659657",
+      "maxX": "0.8075600266456604",
+      "maxY": "0.7999263405799866",
+      "maxZ": "0.8128437399864197",
+      "rawHalfWidth": "0.8075599670410156",
+      "halfWidth": "0.8075599670410156",
+      "halfLength": "0.8544110059738159",
+      "widthClamped": "no",
+      "sourceEvidence": "gf3044-byte-identical",
+      "referenceModelSource": "direct",
+      "referenceModelPack": "kart_00000.rho5",
+      "referenceModelPath": "kart_/cotton1/model.1s",
+      "referenceModelSha256": "e8348c8fdd3f92982e3242b0d89fe63e3e4f11c8bfc45d16cc04639dacfa5d8b",
+      "referenceMatch": "byte-identical"
+    },
+    "cotton6": {
+      "displayName": "\u68c9\u82b1\u7cd6SR",
+      "status": "exported",
+      "modelSource": "direct",
+      "modelPack": "DataPack2_00007.rho5",
+      "modelPath": "kart_/cotton6/model.1s",
+      "modelSha256": "94ed5a8856b20be4aaf7508a26cf1ae3be4b7ca6dd19a1f73d841343a8d9b63e",
+      "minX": "-0.8389550447463989",
+      "minY": "-1.2145220041275024",
+      "minZ": "0.0011477144435048103",
+      "maxX": "0.8389550447463989",
+      "maxY": "1.1202284097671509",
+      "maxZ": "1.0175925493240356",
+      "rawHalfWidth": "0.8389550447463989",
+      "halfWidth": "0.8389550447463989",
+      "halfLength": "1.1673752069473267",
+      "widthClamped": "no",
+      "sourceEvidence": "gf3044-byte-identical",
+      "referenceModelSource": "direct",
+      "referenceModelPack": "kart_00000.rho5",
+      "referenceModelPath": "kart_/cotton6/model.1s",
+      "referenceModelSha256": "94ed5a8856b20be4aaf7508a26cf1ae3be4b7ca6dd19a1f73d841343a8d9b63e",
+      "referenceMatch": "byte-identical"
+    },
+    "panda2": {
+      "displayName": "\u718a\u732b\u8f66 PRO",
+      "status": "exported",
+      "modelSource": "direct",
+      "modelPack": "DataPack2_00012.rho5",
+      "modelPath": "kart_/panda2/model.1s",
+      "modelSha256": "5b27e712273d0e459c7cf2bd11486bb2d72eaee96c2f0ff0748f0845bad327d3",
+      "minX": "-0.7774195075035095",
+      "minY": "-1.1222796440124512",
+      "minZ": "-0.0011050701141357422",
+      "maxX": "0.7774195075035095",
+      "maxY": "0.8332416415214539",
+      "maxZ": "0.9464914202690125",
+      "rawHalfWidth": "0.7774195075035095",
+      "halfWidth": "0.7774195075035095",
+      "halfLength": "0.9777606725692749",
+      "widthClamped": "no",
+      "sourceEvidence": "gf3044-byte-identical",
+      "referenceModelSource": "direct",
+      "referenceModelPack": "kart_00000.rho5",
+      "referenceModelPath": "kart_/panda2/model.1s",
+      "referenceModelSha256": "5b27e712273d0e459c7cf2bd11486bb2d72eaee96c2f0ff0748f0845bad327d3",
+      "referenceMatch": "byte-identical"
+    },
+    "shefferV1": {
+      "displayName": "\u5200\u950b V1",
+      "status": "exported",
+      "modelSource": "direct",
+      "modelPack": "DataPack2_00002.rho5",
+      "modelPath": "kart_/shefferV1/model.1s",
+      "modelSha256": "ca265ab5dbad4626eebe2c7d6998269ea3ac5155f79e10c7d2b87bbe2a355348",
+      "minX": "-0.7625786066055298",
+      "minY": "-1.251391053199768",
+      "minZ": "-0.001299157738685608",
+      "maxX": "0.7625786066055298",
+      "maxY": "0.8809256553649902",
+      "maxZ": "0.7918424606323242",
+      "rawHalfWidth": "0.7625786066055298",
+      "halfWidth": "0.7625786066055298",
+      "halfLength": "1.0661582946777344",
+      "widthClamped": "no",
+      "sourceEvidence": "gf3044-byte-identical",
+      "referenceModelSource": "direct",
+      "referenceModelPack": "kart_00000.rho5",
+      "referenceModelPath": "kart_/shefferV1/model.1s",
+      "referenceModelSha256": "ca265ab5dbad4626eebe2c7d6998269ea3ac5155f79e10c7d2b87bbe2a355348",
+      "referenceMatch": "byte-identical"
+    }
+  }
+}

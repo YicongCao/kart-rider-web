@@ -1,0 +1,2861 @@
+{
+ "dumpSha256": "7aa1c9d9ba6ae63c77944b0eb7be68635825d3fe61b7e0aebfecd6c6fb6e895f",
+ "results": [
+  {
+   "name": "target-cotton1",
+   "halfWidth": 0.8075599670410156,
+   "halfLength": 0.8544110059738159,
+   "expectedHalfWidth": 0.8075599670410156,
+   "expectedHalfLength": 0.8544110059738159
+  },
+  {
+   "name": "target-cotton6",
+   "halfWidth": 0.8389550447463989,
+   "halfLength": 1.1673752069473267,
+   "expectedHalfWidth": 0.8389550447463989,
+   "expectedHalfLength": 1.1673752069473267
+  },
+  {
+   "name": "target-panda2",
+   "halfWidth": 0.7774195075035095,
+   "halfLength": 0.9777606725692749,
+   "expectedHalfWidth": 0.7774195075035095,
+   "expectedHalfLength": 0.9777606725692749
+  },
+  {
+   "name": "target-shefferV1",
+   "halfWidth": 0.7625786066055298,
+   "halfLength": 1.0661582946777344,
+   "expectedHalfWidth": 0.7625786066055298,
+   "expectedHalfLength": 1.0661582946777344
+  },
+  {
+   "name": "random-000",
+   "halfWidth": 0.9610490798950195,
+   "halfLength": 0.9824015498161316,
+   "expectedHalfWidth": 0.9610490798950195,
+   "expectedHalfLength": 0.9824015498161316
+  },
+  {
+   "name": "random-001",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.394118070602417,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.394118070602417
+  },
+  {
+   "name": "random-002",
+   "halfWidth": 0.7897659540176392,
+   "halfLength": 0.8929849863052368,
+   "expectedHalfWidth": 0.7897659540176392,
+   "expectedHalfLength": 0.8929849863052368
+  },
+  {
+   "name": "random-003",
+   "halfWidth": 0.7124066352844238,
+   "halfLength": 1.25136137008667,
+   "expectedHalfWidth": 0.7124066352844238,
+   "expectedHalfLength": 1.25136137008667
+  },
+  {
+   "name": "random-004",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9371503591537476,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9371503591537476
+  },
+  {
+   "name": "random-005",
+   "halfWidth": 0.322928786277771,
+   "halfLength": 1.1824264526367188,
+   "expectedHalfWidth": 0.322928786277771,
+   "expectedHalfLength": 1.1824264526367188
+  },
+  {
+   "name": "random-006",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.2308220863342285,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.2308220863342285
+  },
+  {
+   "name": "random-007",
+   "halfWidth": 0.8101617097854614,
+   "halfLength": 1.3070805072784424,
+   "expectedHalfWidth": 0.8101617097854614,
+   "expectedHalfLength": 1.3070805072784424
+  },
+  {
+   "name": "random-008",
+   "halfWidth": 0.7047543525695801,
+   "halfLength": 1.4163799285888672,
+   "expectedHalfWidth": 0.7047543525695801,
+   "expectedHalfLength": 1.4163799285888672
+  },
+  {
+   "name": "random-009",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9479533433914185,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9479533433914185
+  },
+  {
+   "name": "random-010",
+   "halfWidth": 0.7655525207519531,
+   "halfLength": 1.0484117269515991,
+   "expectedHalfWidth": 0.7655525207519531,
+   "expectedHalfLength": 1.0484117269515991
+  },
+  {
+   "name": "random-011",
+   "halfWidth": 0.6861537098884583,
+   "halfLength": 0.8483175039291382,
+   "expectedHalfWidth": 0.6861537098884583,
+   "expectedHalfLength": 0.8483175039291382
+  },
+  {
+   "name": "random-012",
+   "halfWidth": 0.5130195617675781,
+   "halfLength": 0.652927041053772,
+   "expectedHalfWidth": 0.5130195617675781,
+   "expectedHalfLength": 0.652927041053772
+  },
+  {
+   "name": "random-013",
+   "halfWidth": 0.29211071133613586,
+   "halfLength": 0.48985669016838074,
+   "expectedHalfWidth": 0.29211071133613586,
+   "expectedHalfLength": 0.48985669016838074
+  },
+  {
+   "name": "random-014",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.0526597499847412,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.0526597499847412
+  },
+  {
+   "name": "random-015",
+   "halfWidth": 0.5767383575439453,
+   "halfLength": 1.0556225776672363,
+   "expectedHalfWidth": 0.5767383575439453,
+   "expectedHalfLength": 1.0556225776672363
+  },
+  {
+   "name": "random-016",
+   "halfWidth": 0.7038900852203369,
+   "halfLength": 0.8104506731033325,
+   "expectedHalfWidth": 0.7038900852203369,
+   "expectedHalfLength": 0.8104506731033325
+  },
+  {
+   "name": "random-017",
+   "halfWidth": 0.5879207849502563,
+   "halfLength": 0.8674606084823608,
+   "expectedHalfWidth": 0.5879207849502563,
+   "expectedHalfLength": 0.8674606084823608
+  },
+  {
+   "name": "random-018",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.5048395395278931,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.5048395395278931
+  },
+  {
+   "name": "random-019",
+   "halfWidth": 0.4275240898132324,
+   "halfLength": 0.8267722129821777,
+   "expectedHalfWidth": 0.4275240898132324,
+   "expectedHalfLength": 0.8267722129821777
+  },
+  {
+   "name": "random-020",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.1121885776519775,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.1121885776519775
+  },
+  {
+   "name": "random-021",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8428772687911987,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8428772687911987
+  },
+  {
+   "name": "random-022",
+   "halfWidth": 0.8929463028907776,
+   "halfLength": 1.2070205211639404,
+   "expectedHalfWidth": 0.8929463028907776,
+   "expectedHalfLength": 1.2070205211639404
+  },
+  {
+   "name": "random-023",
+   "halfWidth": 0.6301789283752441,
+   "halfLength": 0.6859263777732849,
+   "expectedHalfWidth": 0.6301789283752441,
+   "expectedHalfLength": 0.6859263777732849
+  },
+  {
+   "name": "random-024",
+   "halfWidth": 0.6439335942268372,
+   "halfLength": 0.9406822919845581,
+   "expectedHalfWidth": 0.6439335942268372,
+   "expectedHalfLength": 0.9406822919845581
+  },
+  {
+   "name": "random-025",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.0535978078842163,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.0535978078842163
+  },
+  {
+   "name": "random-026",
+   "halfWidth": 0.9664499759674072,
+   "halfLength": 0.6552609205245972,
+   "expectedHalfWidth": 0.9664499759674072,
+   "expectedHalfLength": 0.6552609205245972
+  },
+  {
+   "name": "random-027",
+   "halfWidth": 0.45851609110832214,
+   "halfLength": 1.410335898399353,
+   "expectedHalfWidth": 0.45851609110832214,
+   "expectedHalfLength": 1.410335898399353
+  },
+  {
+   "name": "random-028",
+   "halfWidth": 0.9317521452903748,
+   "halfLength": 0.936469316482544,
+   "expectedHalfWidth": 0.9317521452903748,
+   "expectedHalfLength": 0.936469316482544
+  },
+  {
+   "name": "random-029",
+   "halfWidth": 0.8783487677574158,
+   "halfLength": 0.8516925573348999,
+   "expectedHalfWidth": 0.8783487677574158,
+   "expectedHalfLength": 0.8516925573348999
+  },
+  {
+   "name": "random-030",
+   "halfWidth": 0.6455855369567871,
+   "halfLength": 0.8072764873504639,
+   "expectedHalfWidth": 0.6455855369567871,
+   "expectedHalfLength": 0.8072764873504639
+  },
+  {
+   "name": "random-031",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.650287389755249,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.650287389755249
+  },
+  {
+   "name": "random-032",
+   "halfWidth": 0.8625901341438293,
+   "halfLength": 0.6937142014503479,
+   "expectedHalfWidth": 0.8625901341438293,
+   "expectedHalfLength": 0.6937142014503479
+  },
+  {
+   "name": "random-033",
+   "halfWidth": 0.5684607625007629,
+   "halfLength": 1.2974778413772583,
+   "expectedHalfWidth": 0.5684607625007629,
+   "expectedHalfLength": 1.2974778413772583
+  },
+  {
+   "name": "random-034",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.6845614910125732,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.6845614910125732
+  },
+  {
+   "name": "random-035",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.2096871137619019,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.2096871137619019
+  },
+  {
+   "name": "random-036",
+   "halfWidth": 0.42273491621017456,
+   "halfLength": 0.39085477590560913,
+   "expectedHalfWidth": 0.42273491621017456,
+   "expectedHalfLength": 0.39085477590560913
+  },
+  {
+   "name": "random-037",
+   "halfWidth": 0.47779643535614014,
+   "halfLength": 1.0233523845672607,
+   "expectedHalfWidth": 0.47779643535614014,
+   "expectedHalfLength": 1.0233523845672607
+  },
+  {
+   "name": "random-038",
+   "halfWidth": 0.8352235555648804,
+   "halfLength": 0.7200970649719238,
+   "expectedHalfWidth": 0.8352235555648804,
+   "expectedHalfLength": 0.7200970649719238
+  },
+  {
+   "name": "random-039",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9031039476394653,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9031039476394653
+  },
+  {
+   "name": "random-040",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.326216697692871,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.326216697692871
+  },
+  {
+   "name": "random-041",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.98866206407547,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.98866206407547
+  },
+  {
+   "name": "random-042",
+   "halfWidth": 0.9463266134262085,
+   "halfLength": 1.0806453227996826,
+   "expectedHalfWidth": 0.9463266134262085,
+   "expectedHalfLength": 1.0806453227996826
+  },
+  {
+   "name": "random-043",
+   "halfWidth": 0.6831545233726501,
+   "halfLength": 1.055873155593872,
+   "expectedHalfWidth": 0.6831545233726501,
+   "expectedHalfLength": 1.055873155593872
+  },
+  {
+   "name": "random-044",
+   "halfWidth": 0.8538743853569031,
+   "halfLength": 1.0145978927612305,
+   "expectedHalfWidth": 0.8538743853569031,
+   "expectedHalfLength": 1.0145978927612305
+  },
+  {
+   "name": "random-045",
+   "halfWidth": 0.9611271619796753,
+   "halfLength": 1.3003275394439697,
+   "expectedHalfWidth": 0.9611271619796753,
+   "expectedHalfLength": 1.3003275394439697
+  },
+  {
+   "name": "random-046",
+   "halfWidth": 0.3822455108165741,
+   "halfLength": 0.9584399461746216,
+   "expectedHalfWidth": 0.3822455108165741,
+   "expectedHalfLength": 0.9584399461746216
+  },
+  {
+   "name": "random-047",
+   "halfWidth": 0.5634455680847168,
+   "halfLength": 0.9120845794677734,
+   "expectedHalfWidth": 0.5634455680847168,
+   "expectedHalfLength": 0.9120845794677734
+  },
+  {
+   "name": "random-048",
+   "halfWidth": 0.8150690793991089,
+   "halfLength": 1.5787960290908813,
+   "expectedHalfWidth": 0.8150690793991089,
+   "expectedHalfLength": 1.5787960290908813
+  },
+  {
+   "name": "random-049",
+   "halfWidth": 0.7056490182876587,
+   "halfLength": 1.2112716436386108,
+   "expectedHalfWidth": 0.7056490182876587,
+   "expectedHalfLength": 1.2112716436386108
+  },
+  {
+   "name": "random-050",
+   "halfWidth": 0.6006531715393066,
+   "halfLength": 1.106698989868164,
+   "expectedHalfWidth": 0.6006531715393066,
+   "expectedHalfLength": 1.106698989868164
+  },
+  {
+   "name": "random-051",
+   "halfWidth": 0.977383017539978,
+   "halfLength": 0.7723128795623779,
+   "expectedHalfWidth": 0.977383017539978,
+   "expectedHalfLength": 0.7723128795623779
+  },
+  {
+   "name": "random-052",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.0911203622817993,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.0911203622817993
+  },
+  {
+   "name": "random-053",
+   "halfWidth": 0.9044124484062195,
+   "halfLength": 0.4853810966014862,
+   "expectedHalfWidth": 0.9044124484062195,
+   "expectedHalfLength": 0.4853810966014862
+  },
+  {
+   "name": "random-054",
+   "halfWidth": 0.44724977016448975,
+   "halfLength": 1.2987515926361084,
+   "expectedHalfWidth": 0.44724977016448975,
+   "expectedHalfLength": 1.2987515926361084
+  },
+  {
+   "name": "random-055",
+   "halfWidth": 0.5420682430267334,
+   "halfLength": 0.858811616897583,
+   "expectedHalfWidth": 0.5420682430267334,
+   "expectedHalfLength": 0.858811616897583
+  },
+  {
+   "name": "random-056",
+   "halfWidth": 0.8239085078239441,
+   "halfLength": 0.9891265034675598,
+   "expectedHalfWidth": 0.8239085078239441,
+   "expectedHalfLength": 0.9891265034675598
+  },
+  {
+   "name": "random-057",
+   "halfWidth": 0.9307007789611816,
+   "halfLength": 1.0892831087112427,
+   "expectedHalfWidth": 0.9307007789611816,
+   "expectedHalfLength": 1.0892831087112427
+  },
+  {
+   "name": "random-058",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.2734456062316895,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.2734456062316895
+  },
+  {
+   "name": "random-059",
+   "halfWidth": 0.9487413167953491,
+   "halfLength": 1.2526967525482178,
+   "expectedHalfWidth": 0.9487413167953491,
+   "expectedHalfLength": 1.2526967525482178
+  },
+  {
+   "name": "random-060",
+   "halfWidth": 0.4752531349658966,
+   "halfLength": 0.849306583404541,
+   "expectedHalfWidth": 0.4752531349658966,
+   "expectedHalfLength": 0.849306583404541
+  },
+  {
+   "name": "random-061",
+   "halfWidth": 0.8792295455932617,
+   "halfLength": 0.4714964032173157,
+   "expectedHalfWidth": 0.8792295455932617,
+   "expectedHalfLength": 0.4714964032173157
+  },
+  {
+   "name": "random-062",
+   "halfWidth": 0.7536934018135071,
+   "halfLength": 0.6975140571594238,
+   "expectedHalfWidth": 0.7536934018135071,
+   "expectedHalfLength": 0.6975140571594238
+  },
+  {
+   "name": "random-063",
+   "halfWidth": 0.5474372506141663,
+   "halfLength": 0.9054552316665649,
+   "expectedHalfWidth": 0.5474372506141663,
+   "expectedHalfLength": 0.9054552316665649
+  },
+  {
+   "name": "random-064",
+   "halfWidth": 0.770953893661499,
+   "halfLength": 0.4821285605430603,
+   "expectedHalfWidth": 0.770953893661499,
+   "expectedHalfLength": 0.4821285605430603
+  },
+  {
+   "name": "random-065",
+   "halfWidth": 0.7330690622329712,
+   "halfLength": 1.4766900539398193,
+   "expectedHalfWidth": 0.7330690622329712,
+   "expectedHalfLength": 1.4766900539398193
+  },
+  {
+   "name": "random-066",
+   "halfWidth": 0.37842288613319397,
+   "halfLength": 1.2267420291900635,
+   "expectedHalfWidth": 0.37842288613319397,
+   "expectedHalfLength": 1.2267420291900635
+  },
+  {
+   "name": "random-067",
+   "halfWidth": 0.8622057437896729,
+   "halfLength": 0.7273129224777222,
+   "expectedHalfWidth": 0.8622057437896729,
+   "expectedHalfLength": 0.7273129224777222
+  },
+  {
+   "name": "random-068",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.1681712865829468,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.1681712865829468
+  },
+  {
+   "name": "random-069",
+   "halfWidth": 0.5086127519607544,
+   "halfLength": 1.0776869058609009,
+   "expectedHalfWidth": 0.5086127519607544,
+   "expectedHalfLength": 1.0776869058609009
+  },
+  {
+   "name": "random-070",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.949687659740448,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.949687659740448
+  },
+  {
+   "name": "random-071",
+   "halfWidth": 0.8354337215423584,
+   "halfLength": 1.0709607601165771,
+   "expectedHalfWidth": 0.8354337215423584,
+   "expectedHalfLength": 1.0709607601165771
+  },
+  {
+   "name": "random-072",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.958976149559021,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.958976149559021
+  },
+  {
+   "name": "random-073",
+   "halfWidth": 0.24845293164253235,
+   "halfLength": 1.0663750171661377,
+   "expectedHalfWidth": 0.24845293164253235,
+   "expectedHalfLength": 1.0663750171661377
+  },
+  {
+   "name": "random-074",
+   "halfWidth": 0.5551797151565552,
+   "halfLength": 1.0743629932403564,
+   "expectedHalfWidth": 0.5551797151565552,
+   "expectedHalfLength": 1.0743629932403564
+  },
+  {
+   "name": "random-075",
+   "halfWidth": 0.8597518801689148,
+   "halfLength": 0.9896072745323181,
+   "expectedHalfWidth": 0.8597518801689148,
+   "expectedHalfLength": 0.9896072745323181
+  },
+  {
+   "name": "random-076",
+   "halfWidth": 0.5729068517684937,
+   "halfLength": 0.6936383843421936,
+   "expectedHalfWidth": 0.5729068517684937,
+   "expectedHalfLength": 0.6936383843421936
+  },
+  {
+   "name": "random-077",
+   "halfWidth": 0.2997545301914215,
+   "halfLength": 1.1712114810943604,
+   "expectedHalfWidth": 0.2997545301914215,
+   "expectedHalfLength": 1.1712114810943604
+  },
+  {
+   "name": "random-078",
+   "halfWidth": 0.8235412836074829,
+   "halfLength": 0.7611612677574158,
+   "expectedHalfWidth": 0.8235412836074829,
+   "expectedHalfLength": 0.7611612677574158
+  },
+  {
+   "name": "random-079",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.6924911737442017,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.6924911737442017
+  },
+  {
+   "name": "random-080",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.6241950988769531,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.6241950988769531
+  },
+  {
+   "name": "random-081",
+   "halfWidth": 0.7121802568435669,
+   "halfLength": 1.0365639925003052,
+   "expectedHalfWidth": 0.7121802568435669,
+   "expectedHalfLength": 1.0365639925003052
+  },
+  {
+   "name": "random-082",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9082589149475098,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9082589149475098
+  },
+  {
+   "name": "random-083",
+   "halfWidth": 0.4604775309562683,
+   "halfLength": 1.3257386684417725,
+   "expectedHalfWidth": 0.4604775309562683,
+   "expectedHalfLength": 1.3257386684417725
+  },
+  {
+   "name": "random-084",
+   "halfWidth": 0.7205682992935181,
+   "halfLength": 1.192049264907837,
+   "expectedHalfWidth": 0.7205682992935181,
+   "expectedHalfLength": 1.192049264907837
+  },
+  {
+   "name": "random-085",
+   "halfWidth": 0.6003242135047913,
+   "halfLength": 1.103114366531372,
+   "expectedHalfWidth": 0.6003242135047913,
+   "expectedHalfLength": 1.103114366531372
+  },
+  {
+   "name": "random-086",
+   "halfWidth": 0.780383288860321,
+   "halfLength": 0.4056950807571411,
+   "expectedHalfWidth": 0.780383288860321,
+   "expectedHalfLength": 0.4056950807571411
+  },
+  {
+   "name": "random-087",
+   "halfWidth": 0.641266405582428,
+   "halfLength": 0.4664568603038788,
+   "expectedHalfWidth": 0.641266405582428,
+   "expectedHalfLength": 0.4664568603038788
+  },
+  {
+   "name": "random-088",
+   "halfWidth": 0.8951829075813293,
+   "halfLength": 1.5119545459747314,
+   "expectedHalfWidth": 0.8951829075813293,
+   "expectedHalfLength": 1.5119545459747314
+  },
+  {
+   "name": "random-089",
+   "halfWidth": 0.6714729070663452,
+   "halfLength": 0.8044670224189758,
+   "expectedHalfWidth": 0.6714729070663452,
+   "expectedHalfLength": 0.8044670224189758
+  },
+  {
+   "name": "random-090",
+   "halfWidth": 0.6824074983596802,
+   "halfLength": 0.7428625822067261,
+   "expectedHalfWidth": 0.6824074983596802,
+   "expectedHalfLength": 0.7428625822067261
+  },
+  {
+   "name": "random-091",
+   "halfWidth": 0.6479214429855347,
+   "halfLength": 0.964463472366333,
+   "expectedHalfWidth": 0.6479214429855347,
+   "expectedHalfLength": 0.964463472366333
+  },
+  {
+   "name": "random-092",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.43026942014694214,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.43026942014694214
+  },
+  {
+   "name": "random-093",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8097216486930847,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8097216486930847
+  },
+  {
+   "name": "random-094",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9799858927726746,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9799858927726746
+  },
+  {
+   "name": "random-095",
+   "halfWidth": 0.38310539722442627,
+   "halfLength": 0.777308464050293,
+   "expectedHalfWidth": 0.38310539722442627,
+   "expectedHalfLength": 0.777308464050293
+  },
+  {
+   "name": "random-096",
+   "halfWidth": 0.4366120398044586,
+   "halfLength": 1.4733176231384277,
+   "expectedHalfWidth": 0.4366120398044586,
+   "expectedHalfLength": 1.4733176231384277
+  },
+  {
+   "name": "random-097",
+   "halfWidth": 0.5200710892677307,
+   "halfLength": 1.3420112133026123,
+   "expectedHalfWidth": 0.5200710892677307,
+   "expectedHalfLength": 1.3420112133026123
+  },
+  {
+   "name": "random-098",
+   "halfWidth": 0.8940809965133667,
+   "halfLength": 1.2369905710220337,
+   "expectedHalfWidth": 0.8940809965133667,
+   "expectedHalfLength": 1.2369905710220337
+  },
+  {
+   "name": "random-099",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.2876715660095215,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.2876715660095215
+  },
+  {
+   "name": "random-100",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.6104768514633179,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.6104768514633179
+  },
+  {
+   "name": "random-101",
+   "halfWidth": 0.624667763710022,
+   "halfLength": 1.4234914779663086,
+   "expectedHalfWidth": 0.624667763710022,
+   "expectedHalfLength": 1.4234914779663086
+  },
+  {
+   "name": "random-102",
+   "halfWidth": 0.7642122507095337,
+   "halfLength": 0.9231334924697876,
+   "expectedHalfWidth": 0.7642122507095337,
+   "expectedHalfLength": 0.9231334924697876
+  },
+  {
+   "name": "random-103",
+   "halfWidth": 0.5009480118751526,
+   "halfLength": 0.6302831172943115,
+   "expectedHalfWidth": 0.5009480118751526,
+   "expectedHalfLength": 0.6302831172943115
+  },
+  {
+   "name": "random-104",
+   "halfWidth": 0.7573097944259644,
+   "halfLength": 1.480757713317871,
+   "expectedHalfWidth": 0.7573097944259644,
+   "expectedHalfLength": 1.480757713317871
+  },
+  {
+   "name": "random-105",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9720063209533691,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9720063209533691
+  },
+  {
+   "name": "random-106",
+   "halfWidth": 0.5302878022193909,
+   "halfLength": 0.8790708780288696,
+   "expectedHalfWidth": 0.5302878022193909,
+   "expectedHalfLength": 0.8790708780288696
+  },
+  {
+   "name": "random-107",
+   "halfWidth": 0.9163515567779541,
+   "halfLength": 1.0123834609985352,
+   "expectedHalfWidth": 0.9163515567779541,
+   "expectedHalfLength": 1.0123834609985352
+  },
+  {
+   "name": "random-108",
+   "halfWidth": 0.9235455989837646,
+   "halfLength": 0.7849509716033936,
+   "expectedHalfWidth": 0.9235455989837646,
+   "expectedHalfLength": 0.7849509716033936
+  },
+  {
+   "name": "random-109",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8945158123970032,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8945158123970032
+  },
+  {
+   "name": "random-110",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8167792558670044,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8167792558670044
+  },
+  {
+   "name": "random-111",
+   "halfWidth": 0.5270142555236816,
+   "halfLength": 0.9122880697250366,
+   "expectedHalfWidth": 0.5270142555236816,
+   "expectedHalfLength": 0.9122880697250366
+  },
+  {
+   "name": "random-112",
+   "halfWidth": 0.9301267862319946,
+   "halfLength": 1.3245221376419067,
+   "expectedHalfWidth": 0.9301267862319946,
+   "expectedHalfLength": 1.3245221376419067
+  },
+  {
+   "name": "random-113",
+   "halfWidth": 0.4794362187385559,
+   "halfLength": 0.6718802452087402,
+   "expectedHalfWidth": 0.4794362187385559,
+   "expectedHalfLength": 0.6718802452087402
+  },
+  {
+   "name": "random-114",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.0501203536987305,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.0501203536987305
+  },
+  {
+   "name": "random-115",
+   "halfWidth": 0.8133562207221985,
+   "halfLength": 0.8907871246337891,
+   "expectedHalfWidth": 0.8133562207221985,
+   "expectedHalfLength": 0.8907871246337891
+  },
+  {
+   "name": "random-116",
+   "halfWidth": 0.7429249882698059,
+   "halfLength": 1.1356201171875,
+   "expectedHalfWidth": 0.7429249882698059,
+   "expectedHalfLength": 1.1356201171875
+  },
+  {
+   "name": "random-117",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.0802850723266602,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.0802850723266602
+  },
+  {
+   "name": "random-118",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.1314456462860107,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.1314456462860107
+  },
+  {
+   "name": "random-119",
+   "halfWidth": 0.7869330644607544,
+   "halfLength": 0.756829023361206,
+   "expectedHalfWidth": 0.7869330644607544,
+   "expectedHalfLength": 0.756829023361206
+  },
+  {
+   "name": "random-120",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.4775118827819824,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.4775118827819824
+  },
+  {
+   "name": "random-121",
+   "halfWidth": 0.9539793729782104,
+   "halfLength": 1.390104055404663,
+   "expectedHalfWidth": 0.9539793729782104,
+   "expectedHalfLength": 1.390104055404663
+  },
+  {
+   "name": "random-122",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9734804630279541,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9734804630279541
+  },
+  {
+   "name": "random-123",
+   "halfWidth": 0.5837754011154175,
+   "halfLength": 1.4176528453826904,
+   "expectedHalfWidth": 0.5837754011154175,
+   "expectedHalfLength": 1.4176528453826904
+  },
+  {
+   "name": "random-124",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.1824064254760742,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.1824064254760742
+  },
+  {
+   "name": "random-125",
+   "halfWidth": 0.7684208154678345,
+   "halfLength": 0.6626806855201721,
+   "expectedHalfWidth": 0.7684208154678345,
+   "expectedHalfLength": 0.6626806855201721
+  },
+  {
+   "name": "random-126",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.6785811185836792,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.6785811185836792
+  },
+  {
+   "name": "random-127",
+   "halfWidth": 0.7748889923095703,
+   "halfLength": 0.9852845668792725,
+   "expectedHalfWidth": 0.7748889923095703,
+   "expectedHalfLength": 0.9852845668792725
+  },
+  {
+   "name": "random-128",
+   "halfWidth": 0.5528173446655273,
+   "halfLength": 1.0761339664459229,
+   "expectedHalfWidth": 0.5528173446655273,
+   "expectedHalfLength": 1.0761339664459229
+  },
+  {
+   "name": "random-129",
+   "halfWidth": 0.38743776082992554,
+   "halfLength": 1.4979051351547241,
+   "expectedHalfWidth": 0.38743776082992554,
+   "expectedHalfLength": 1.4979051351547241
+  },
+  {
+   "name": "random-130",
+   "halfWidth": 0.9358479976654053,
+   "halfLength": 0.8921275734901428,
+   "expectedHalfWidth": 0.9358479976654053,
+   "expectedHalfLength": 0.8921275734901428
+  },
+  {
+   "name": "random-131",
+   "halfWidth": 0.9726729393005371,
+   "halfLength": 0.9719530940055847,
+   "expectedHalfWidth": 0.9726729393005371,
+   "expectedHalfLength": 0.9719530940055847
+  },
+  {
+   "name": "random-132",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.816124439239502,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.816124439239502
+  },
+  {
+   "name": "random-133",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.4435664415359497,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.4435664415359497
+  },
+  {
+   "name": "random-134",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.366873025894165,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.366873025894165
+  },
+  {
+   "name": "random-135",
+   "halfWidth": 0.7566667795181274,
+   "halfLength": 1.3739335536956787,
+   "expectedHalfWidth": 0.7566667795181274,
+   "expectedHalfLength": 1.3739335536956787
+  },
+  {
+   "name": "random-136",
+   "halfWidth": 0.9770782589912415,
+   "halfLength": 0.8406777381896973,
+   "expectedHalfWidth": 0.9770782589912415,
+   "expectedHalfLength": 0.8406777381896973
+  },
+  {
+   "name": "random-137",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.3444501161575317,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.3444501161575317
+  },
+  {
+   "name": "random-138",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9159530401229858,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9159530401229858
+  },
+  {
+   "name": "random-139",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.3777701258659363,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.3777701258659363
+  },
+  {
+   "name": "random-140",
+   "halfWidth": 0.7683081030845642,
+   "halfLength": 0.9493201971054077,
+   "expectedHalfWidth": 0.7683081030845642,
+   "expectedHalfLength": 0.9493201971054077
+  },
+  {
+   "name": "random-141",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.4207347631454468,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.4207347631454468
+  },
+  {
+   "name": "random-142",
+   "halfWidth": 0.8006265163421631,
+   "halfLength": 1.02274751663208,
+   "expectedHalfWidth": 0.8006265163421631,
+   "expectedHalfLength": 1.02274751663208
+  },
+  {
+   "name": "random-143",
+   "halfWidth": 0.7510296106338501,
+   "halfLength": 0.9361756443977356,
+   "expectedHalfWidth": 0.7510296106338501,
+   "expectedHalfLength": 0.9361756443977356
+  },
+  {
+   "name": "random-144",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.6638292074203491,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.6638292074203491
+  },
+  {
+   "name": "random-145",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.7254310250282288,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.7254310250282288
+  },
+  {
+   "name": "random-146",
+   "halfWidth": 0.946839451789856,
+   "halfLength": 0.7796226739883423,
+   "expectedHalfWidth": 0.946839451789856,
+   "expectedHalfLength": 0.7796226739883423
+  },
+  {
+   "name": "random-147",
+   "halfWidth": 0.7242831587791443,
+   "halfLength": 1.2450635433197021,
+   "expectedHalfWidth": 0.7242831587791443,
+   "expectedHalfLength": 1.2450635433197021
+  },
+  {
+   "name": "random-148",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.6050879955291748,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.6050879955291748
+  },
+  {
+   "name": "random-149",
+   "halfWidth": 0.8175152540206909,
+   "halfLength": 1.2101173400878906,
+   "expectedHalfWidth": 0.8175152540206909,
+   "expectedHalfLength": 1.2101173400878906
+  },
+  {
+   "name": "random-150",
+   "halfWidth": 0.979498028755188,
+   "halfLength": 0.39771777391433716,
+   "expectedHalfWidth": 0.979498028755188,
+   "expectedHalfLength": 0.39771777391433716
+  },
+  {
+   "name": "random-151",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.118647813796997,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.118647813796997
+  },
+  {
+   "name": "random-152",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8195320963859558,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8195320963859558
+  },
+  {
+   "name": "random-153",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.1223469972610474,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.1223469972610474
+  },
+  {
+   "name": "random-154",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.1115593910217285,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.1115593910217285
+  },
+  {
+   "name": "random-155",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.7954105734825134,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.7954105734825134
+  },
+  {
+   "name": "random-156",
+   "halfWidth": 0.4655611515045166,
+   "halfLength": 0.9036880135536194,
+   "expectedHalfWidth": 0.4655611515045166,
+   "expectedHalfLength": 0.9036880135536194
+  },
+  {
+   "name": "random-157",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.4403414726257324,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.4403414726257324
+  },
+  {
+   "name": "random-158",
+   "halfWidth": 0.9625164270401001,
+   "halfLength": 1.0951987504959106,
+   "expectedHalfWidth": 0.9625164270401001,
+   "expectedHalfLength": 1.0951987504959106
+  },
+  {
+   "name": "random-159",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8040568828582764,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8040568828582764
+  },
+  {
+   "name": "random-160",
+   "halfWidth": 0.9229341745376587,
+   "halfLength": 0.4927632212638855,
+   "expectedHalfWidth": 0.9229341745376587,
+   "expectedHalfLength": 0.4927632212638855
+  },
+  {
+   "name": "random-161",
+   "halfWidth": 0.7993782758712769,
+   "halfLength": 0.7791978120803833,
+   "expectedHalfWidth": 0.7993782758712769,
+   "expectedHalfLength": 0.7791978120803833
+  },
+  {
+   "name": "random-162",
+   "halfWidth": 0.604361891746521,
+   "halfLength": 0.45893746614456177,
+   "expectedHalfWidth": 0.604361891746521,
+   "expectedHalfLength": 0.45893746614456177
+  },
+  {
+   "name": "random-163",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.0127149820327759,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.0127149820327759
+  },
+  {
+   "name": "random-164",
+   "halfWidth": 0.8602821826934814,
+   "halfLength": 1.0558451414108276,
+   "expectedHalfWidth": 0.8602821826934814,
+   "expectedHalfLength": 1.0558451414108276
+  },
+  {
+   "name": "random-165",
+   "halfWidth": 0.9491100311279297,
+   "halfLength": 1.2853286266326904,
+   "expectedHalfWidth": 0.9491100311279297,
+   "expectedHalfLength": 1.2853286266326904
+  },
+  {
+   "name": "random-166",
+   "halfWidth": 0.6203098297119141,
+   "halfLength": 1.0918196439743042,
+   "expectedHalfWidth": 0.6203098297119141,
+   "expectedHalfLength": 1.0918196439743042
+  },
+  {
+   "name": "random-167",
+   "halfWidth": 0.7623019218444824,
+   "halfLength": 0.9681093692779541,
+   "expectedHalfWidth": 0.7623019218444824,
+   "expectedHalfLength": 0.9681093692779541
+  },
+  {
+   "name": "random-168",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.7484468817710876,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.7484468817710876
+  },
+  {
+   "name": "random-169",
+   "halfWidth": 0.3791571855545044,
+   "halfLength": 0.8518247604370117,
+   "expectedHalfWidth": 0.3791571855545044,
+   "expectedHalfLength": 0.8518247604370117
+  },
+  {
+   "name": "random-170",
+   "halfWidth": 0.5724722743034363,
+   "halfLength": 1.3786489963531494,
+   "expectedHalfWidth": 0.5724722743034363,
+   "expectedHalfLength": 1.3786489963531494
+  },
+  {
+   "name": "random-171",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.7660110592842102,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.7660110592842102
+  },
+  {
+   "name": "random-172",
+   "halfWidth": 0.7935101985931396,
+   "halfLength": 0.8422622084617615,
+   "expectedHalfWidth": 0.7935101985931396,
+   "expectedHalfLength": 0.8422622084617615
+  },
+  {
+   "name": "random-173",
+   "halfWidth": 0.9677494168281555,
+   "halfLength": 0.942111611366272,
+   "expectedHalfWidth": 0.9677494168281555,
+   "expectedHalfLength": 0.942111611366272
+  },
+  {
+   "name": "random-174",
+   "halfWidth": 0.6664791107177734,
+   "halfLength": 0.7986299991607666,
+   "expectedHalfWidth": 0.6664791107177734,
+   "expectedHalfLength": 0.7986299991607666
+  },
+  {
+   "name": "random-175",
+   "halfWidth": 0.7142821550369263,
+   "halfLength": 1.3246445655822754,
+   "expectedHalfWidth": 0.7142821550369263,
+   "expectedHalfLength": 1.3246445655822754
+  },
+  {
+   "name": "random-176",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9617805480957031,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9617805480957031
+  },
+  {
+   "name": "random-177",
+   "halfWidth": 0.9619038701057434,
+   "halfLength": 1.4324208498001099,
+   "expectedHalfWidth": 0.9619038701057434,
+   "expectedHalfLength": 1.4324208498001099
+  },
+  {
+   "name": "random-178",
+   "halfWidth": 0.5649715662002563,
+   "halfLength": 0.7452114820480347,
+   "expectedHalfWidth": 0.5649715662002563,
+   "expectedHalfLength": 0.7452114820480347
+  },
+  {
+   "name": "random-179",
+   "halfWidth": 0.8655529022216797,
+   "halfLength": 1.1042163372039795,
+   "expectedHalfWidth": 0.8655529022216797,
+   "expectedHalfLength": 1.1042163372039795
+  },
+  {
+   "name": "random-180",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.7872724533081055,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.7872724533081055
+  },
+  {
+   "name": "random-181",
+   "halfWidth": 0.5411752462387085,
+   "halfLength": 1.0337581634521484,
+   "expectedHalfWidth": 0.5411752462387085,
+   "expectedHalfLength": 1.0337581634521484
+  },
+  {
+   "name": "random-182",
+   "halfWidth": 0.8682397603988647,
+   "halfLength": 0.5924376845359802,
+   "expectedHalfWidth": 0.8682397603988647,
+   "expectedHalfLength": 0.5924376845359802
+  },
+  {
+   "name": "random-183",
+   "halfWidth": 0.6156893968582153,
+   "halfLength": 1.4352772235870361,
+   "expectedHalfWidth": 0.6156893968582153,
+   "expectedHalfLength": 1.4352772235870361
+  },
+  {
+   "name": "random-184",
+   "halfWidth": 0.6360979676246643,
+   "halfLength": 0.3462021052837372,
+   "expectedHalfWidth": 0.6360979676246643,
+   "expectedHalfLength": 0.3462021052837372
+  },
+  {
+   "name": "random-185",
+   "halfWidth": 0.9567541480064392,
+   "halfLength": 0.7841290831565857,
+   "expectedHalfWidth": 0.9567541480064392,
+   "expectedHalfLength": 0.7841290831565857
+  },
+  {
+   "name": "random-186",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.118852138519287,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.118852138519287
+  },
+  {
+   "name": "random-187",
+   "halfWidth": 0.7938302755355835,
+   "halfLength": 1.0454590320587158,
+   "expectedHalfWidth": 0.7938302755355835,
+   "expectedHalfLength": 1.0454590320587158
+  },
+  {
+   "name": "random-188",
+   "halfWidth": 0.8802515864372253,
+   "halfLength": 1.3618714809417725,
+   "expectedHalfWidth": 0.8802515864372253,
+   "expectedHalfLength": 1.3618714809417725
+  },
+  {
+   "name": "random-189",
+   "halfWidth": 0.8983310461044312,
+   "halfLength": 0.6694449186325073,
+   "expectedHalfWidth": 0.8983310461044312,
+   "expectedHalfLength": 0.6694449186325073
+  },
+  {
+   "name": "random-190",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.2723491191864014,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.2723491191864014
+  },
+  {
+   "name": "random-191",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.1293572187423706,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.1293572187423706
+  },
+  {
+   "name": "random-192",
+   "halfWidth": 0.8480517268180847,
+   "halfLength": 0.7414138317108154,
+   "expectedHalfWidth": 0.8480517268180847,
+   "expectedHalfLength": 0.7414138317108154
+  },
+  {
+   "name": "random-193",
+   "halfWidth": 0.358406126499176,
+   "halfLength": 0.7961410284042358,
+   "expectedHalfWidth": 0.358406126499176,
+   "expectedHalfLength": 0.7961410284042358
+  },
+  {
+   "name": "random-194",
+   "halfWidth": 0.83909010887146,
+   "halfLength": 1.3876605033874512,
+   "expectedHalfWidth": 0.83909010887146,
+   "expectedHalfLength": 1.3876605033874512
+  },
+  {
+   "name": "random-195",
+   "halfWidth": 0.7487822771072388,
+   "halfLength": 0.9568682909011841,
+   "expectedHalfWidth": 0.7487822771072388,
+   "expectedHalfLength": 0.9568682909011841
+  },
+  {
+   "name": "random-196",
+   "halfWidth": 0.9600456953048706,
+   "halfLength": 0.8703833818435669,
+   "expectedHalfWidth": 0.9600456953048706,
+   "expectedHalfLength": 0.8703833818435669
+  },
+  {
+   "name": "random-197",
+   "halfWidth": 0.785412609577179,
+   "halfLength": 0.4776049852371216,
+   "expectedHalfWidth": 0.785412609577179,
+   "expectedHalfLength": 0.4776049852371216
+  },
+  {
+   "name": "random-198",
+   "halfWidth": 0.8803560733795166,
+   "halfLength": 0.7562336921691895,
+   "expectedHalfWidth": 0.8803560733795166,
+   "expectedHalfLength": 0.7562336921691895
+  },
+  {
+   "name": "random-199",
+   "halfWidth": 0.7283999919891357,
+   "halfLength": 1.166240930557251,
+   "expectedHalfWidth": 0.7283999919891357,
+   "expectedHalfLength": 1.166240930557251
+  },
+  {
+   "name": "random-200",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.7274774312973022,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.7274774312973022
+  },
+  {
+   "name": "random-201",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9528259038925171,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9528259038925171
+  },
+  {
+   "name": "random-202",
+   "halfWidth": 0.8358495235443115,
+   "halfLength": 1.1462639570236206,
+   "expectedHalfWidth": 0.8358495235443115,
+   "expectedHalfLength": 1.1462639570236206
+  },
+  {
+   "name": "random-203",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.7352068424224854,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.7352068424224854
+  },
+  {
+   "name": "random-204",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8546994924545288,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8546994924545288
+  },
+  {
+   "name": "random-205",
+   "halfWidth": 0.8757345676422119,
+   "halfLength": 0.9698569774627686,
+   "expectedHalfWidth": 0.8757345676422119,
+   "expectedHalfLength": 0.9698569774627686
+  },
+  {
+   "name": "random-206",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.1829655170440674,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.1829655170440674
+  },
+  {
+   "name": "random-207",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.180288314819336,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.180288314819336
+  },
+  {
+   "name": "random-208",
+   "halfWidth": 0.49772167205810547,
+   "halfLength": 1.5070672035217285,
+   "expectedHalfWidth": 0.49772167205810547,
+   "expectedHalfLength": 1.5070672035217285
+  },
+  {
+   "name": "random-209",
+   "halfWidth": 0.6984457969665527,
+   "halfLength": 0.9802970886230469,
+   "expectedHalfWidth": 0.6984457969665527,
+   "expectedHalfLength": 0.9802970886230469
+  },
+  {
+   "name": "random-210",
+   "halfWidth": 0.8304464221000671,
+   "halfLength": 1.0870877504348755,
+   "expectedHalfWidth": 0.8304464221000671,
+   "expectedHalfLength": 1.0870877504348755
+  },
+  {
+   "name": "random-211",
+   "halfWidth": 0.9414739012718201,
+   "halfLength": 0.927177906036377,
+   "expectedHalfWidth": 0.9414739012718201,
+   "expectedHalfLength": 0.927177906036377
+  },
+  {
+   "name": "random-212",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9053446054458618,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9053446054458618
+  },
+  {
+   "name": "random-213",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.37340646982192993,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.37340646982192993
+  },
+  {
+   "name": "random-214",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9332634806632996,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9332634806632996
+  },
+  {
+   "name": "random-215",
+   "halfWidth": 0.36540383100509644,
+   "halfLength": 0.5906951427459717,
+   "expectedHalfWidth": 0.36540383100509644,
+   "expectedHalfLength": 0.5906951427459717
+  },
+  {
+   "name": "random-216",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.1357923746109009,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.1357923746109009
+  },
+  {
+   "name": "random-217",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.84112548828125,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.84112548828125
+  },
+  {
+   "name": "random-218",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.6911816000938416,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.6911816000938416
+  },
+  {
+   "name": "random-219",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.936531662940979,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.936531662940979
+  },
+  {
+   "name": "random-220",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.3768658638000488,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.3768658638000488
+  },
+  {
+   "name": "random-221",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.375920295715332,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.375920295715332
+  },
+  {
+   "name": "random-222",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8115514516830444,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8115514516830444
+  },
+  {
+   "name": "random-223",
+   "halfWidth": 0.7934972047805786,
+   "halfLength": 0.5696753859519958,
+   "expectedHalfWidth": 0.7934972047805786,
+   "expectedHalfLength": 0.5696753859519958
+  },
+  {
+   "name": "random-224",
+   "halfWidth": 0.8199678063392639,
+   "halfLength": 0.81935715675354,
+   "expectedHalfWidth": 0.8199678063392639,
+   "expectedHalfLength": 0.81935715675354
+  },
+  {
+   "name": "random-225",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.5867855548858643,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.5867855548858643
+  },
+  {
+   "name": "random-226",
+   "halfWidth": 0.3046840727329254,
+   "halfLength": 0.9655500650405884,
+   "expectedHalfWidth": 0.3046840727329254,
+   "expectedHalfLength": 0.9655500650405884
+  },
+  {
+   "name": "random-227",
+   "halfWidth": 0.3260490894317627,
+   "halfLength": 0.7011542916297913,
+   "expectedHalfWidth": 0.3260490894317627,
+   "expectedHalfLength": 0.7011542916297913
+  },
+  {
+   "name": "random-228",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.2231192588806152,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.2231192588806152
+  },
+  {
+   "name": "random-229",
+   "halfWidth": 0.7414656281471252,
+   "halfLength": 1.0825556516647339,
+   "expectedHalfWidth": 0.7414656281471252,
+   "expectedHalfLength": 1.0825556516647339
+  },
+  {
+   "name": "random-230",
+   "halfWidth": 0.7400962114334106,
+   "halfLength": 1.2511558532714844,
+   "expectedHalfWidth": 0.7400962114334106,
+   "expectedHalfLength": 1.2511558532714844
+  },
+  {
+   "name": "random-231",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.0235595703125,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.0235595703125
+  },
+  {
+   "name": "random-232",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9703395366668701,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9703395366668701
+  },
+  {
+   "name": "random-233",
+   "halfWidth": 0.6910651922225952,
+   "halfLength": 1.4565337896347046,
+   "expectedHalfWidth": 0.6910651922225952,
+   "expectedHalfLength": 1.4565337896347046
+  },
+  {
+   "name": "random-234",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8728384375572205,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8728384375572205
+  },
+  {
+   "name": "random-235",
+   "halfWidth": 0.6997096538543701,
+   "halfLength": 0.8353235721588135,
+   "expectedHalfWidth": 0.6997096538543701,
+   "expectedHalfLength": 0.8353235721588135
+  },
+  {
+   "name": "random-236",
+   "halfWidth": 0.8289273977279663,
+   "halfLength": 1.5382611751556396,
+   "expectedHalfWidth": 0.8289273977279663,
+   "expectedHalfLength": 1.5382611751556396
+  },
+  {
+   "name": "random-237",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.169173240661621,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.169173240661621
+  },
+  {
+   "name": "random-238",
+   "halfWidth": 0.5812351107597351,
+   "halfLength": 1.1583200693130493,
+   "expectedHalfWidth": 0.5812351107597351,
+   "expectedHalfLength": 1.1583200693130493
+  },
+  {
+   "name": "random-239",
+   "halfWidth": 0.3396761417388916,
+   "halfLength": 1.336714267730713,
+   "expectedHalfWidth": 0.3396761417388916,
+   "expectedHalfLength": 1.336714267730713
+  },
+  {
+   "name": "random-240",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8346788883209229,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8346788883209229
+  },
+  {
+   "name": "random-241",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.7836331129074097,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.7836331129074097
+  },
+  {
+   "name": "random-242",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.168531894683838,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.168531894683838
+  },
+  {
+   "name": "random-243",
+   "halfWidth": 0.8421882390975952,
+   "halfLength": 1.530280590057373,
+   "expectedHalfWidth": 0.8421882390975952,
+   "expectedHalfLength": 1.530280590057373
+  },
+  {
+   "name": "random-244",
+   "halfWidth": 0.8977048397064209,
+   "halfLength": 0.7444133758544922,
+   "expectedHalfWidth": 0.8977048397064209,
+   "expectedHalfLength": 0.7444133758544922
+  },
+  {
+   "name": "random-245",
+   "halfWidth": 0.4358958601951599,
+   "halfLength": 1.3383922576904297,
+   "expectedHalfWidth": 0.4358958601951599,
+   "expectedHalfLength": 1.3383922576904297
+  },
+  {
+   "name": "random-246",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.7333951592445374,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.7333951592445374
+  },
+  {
+   "name": "random-247",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.7560679912567139,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.7560679912567139
+  },
+  {
+   "name": "random-248",
+   "halfWidth": 0.7616750001907349,
+   "halfLength": 0.3626163601875305,
+   "expectedHalfWidth": 0.7616750001907349,
+   "expectedHalfLength": 0.3626163601875305
+  },
+  {
+   "name": "random-249",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.107473373413086,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.107473373413086
+  },
+  {
+   "name": "random-250",
+   "halfWidth": 0.6074457168579102,
+   "halfLength": 1.094966173171997,
+   "expectedHalfWidth": 0.6074457168579102,
+   "expectedHalfLength": 1.094966173171997
+  },
+  {
+   "name": "random-251",
+   "halfWidth": 0.6360801458358765,
+   "halfLength": 0.377952516078949,
+   "expectedHalfWidth": 0.6360801458358765,
+   "expectedHalfLength": 0.377952516078949
+  },
+  {
+   "name": "random-252",
+   "halfWidth": 0.26173287630081177,
+   "halfLength": 1.2475420236587524,
+   "expectedHalfWidth": 0.26173287630081177,
+   "expectedHalfLength": 1.2475420236587524
+  },
+  {
+   "name": "random-253",
+   "halfWidth": 0.27364450693130493,
+   "halfLength": 0.6434247493743896,
+   "expectedHalfWidth": 0.27364450693130493,
+   "expectedHalfLength": 0.6434247493743896
+  },
+  {
+   "name": "random-254",
+   "halfWidth": 0.6258136630058289,
+   "halfLength": 0.6438710689544678,
+   "expectedHalfWidth": 0.6258136630058289,
+   "expectedHalfLength": 0.6438710689544678
+  },
+  {
+   "name": "random-255",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.2169711589813232,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.2169711589813232
+  },
+  {
+   "name": "random-256",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.0230841636657715,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.0230841636657715
+  },
+  {
+   "name": "random-257",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.2103462219238281,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.2103462219238281
+  },
+  {
+   "name": "random-258",
+   "halfWidth": 0.9722687602043152,
+   "halfLength": 1.0085338354110718,
+   "expectedHalfWidth": 0.9722687602043152,
+   "expectedHalfLength": 1.0085338354110718
+  },
+  {
+   "name": "random-259",
+   "halfWidth": 0.897152841091156,
+   "halfLength": 1.2812912464141846,
+   "expectedHalfWidth": 0.897152841091156,
+   "expectedHalfLength": 1.2812912464141846
+  },
+  {
+   "name": "random-260",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.7504251003265381,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.7504251003265381
+  },
+  {
+   "name": "random-261",
+   "halfWidth": 0.8452130556106567,
+   "halfLength": 0.998903751373291,
+   "expectedHalfWidth": 0.8452130556106567,
+   "expectedHalfLength": 0.998903751373291
+  },
+  {
+   "name": "random-262",
+   "halfWidth": 0.3463989198207855,
+   "halfLength": 0.8046383261680603,
+   "expectedHalfWidth": 0.3463989198207855,
+   "expectedHalfLength": 0.8046383261680603
+  },
+  {
+   "name": "random-263",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.2813838720321655,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.2813838720321655
+  },
+  {
+   "name": "random-264",
+   "halfWidth": 0.5411341190338135,
+   "halfLength": 1.376207709312439,
+   "expectedHalfWidth": 0.5411341190338135,
+   "expectedHalfLength": 1.376207709312439
+  },
+  {
+   "name": "random-265",
+   "halfWidth": 0.5207688808441162,
+   "halfLength": 1.02932870388031,
+   "expectedHalfWidth": 0.5207688808441162,
+   "expectedHalfLength": 1.02932870388031
+  },
+  {
+   "name": "random-266",
+   "halfWidth": 0.5464804172515869,
+   "halfLength": 1.1049039363861084,
+   "expectedHalfWidth": 0.5464804172515869,
+   "expectedHalfLength": 1.1049039363861084
+  },
+  {
+   "name": "random-267",
+   "halfWidth": 0.9785749912261963,
+   "halfLength": 0.670707643032074,
+   "expectedHalfWidth": 0.9785749912261963,
+   "expectedHalfLength": 0.670707643032074
+  },
+  {
+   "name": "random-268",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.739010214805603,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.739010214805603
+  },
+  {
+   "name": "random-269",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9311878681182861,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9311878681182861
+  },
+  {
+   "name": "random-270",
+   "halfWidth": 0.9490624666213989,
+   "halfLength": 0.9733502864837646,
+   "expectedHalfWidth": 0.9490624666213989,
+   "expectedHalfLength": 0.9733502864837646
+  },
+  {
+   "name": "random-271",
+   "halfWidth": 0.8583322763442993,
+   "halfLength": 0.6886160373687744,
+   "expectedHalfWidth": 0.8583322763442993,
+   "expectedHalfLength": 0.6886160373687744
+  },
+  {
+   "name": "random-272",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.0869219303131104,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.0869219303131104
+  },
+  {
+   "name": "random-273",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.5328567624092102,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.5328567624092102
+  },
+  {
+   "name": "random-274",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.3700134754180908,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.3700134754180908
+  },
+  {
+   "name": "random-275",
+   "halfWidth": 0.8055014610290527,
+   "halfLength": 0.31179893016815186,
+   "expectedHalfWidth": 0.8055014610290527,
+   "expectedHalfLength": 0.31179893016815186
+  },
+  {
+   "name": "random-276",
+   "halfWidth": 0.47898027300834656,
+   "halfLength": 1.4040626287460327,
+   "expectedHalfWidth": 0.47898027300834656,
+   "expectedHalfLength": 1.4040626287460327
+  },
+  {
+   "name": "random-277",
+   "halfWidth": 0.891814112663269,
+   "halfLength": 1.325975775718689,
+   "expectedHalfWidth": 0.891814112663269,
+   "expectedHalfLength": 1.325975775718689
+  },
+  {
+   "name": "random-278",
+   "halfWidth": 0.49724775552749634,
+   "halfLength": 1.3288687467575073,
+   "expectedHalfWidth": 0.49724775552749634,
+   "expectedHalfLength": 1.3288687467575073
+  },
+  {
+   "name": "random-279",
+   "halfWidth": 0.6439116597175598,
+   "halfLength": 0.7095615267753601,
+   "expectedHalfWidth": 0.6439116597175598,
+   "expectedHalfLength": 0.7095615267753601
+  },
+  {
+   "name": "random-280",
+   "halfWidth": 0.816196858882904,
+   "halfLength": 1.2209534645080566,
+   "expectedHalfWidth": 0.816196858882904,
+   "expectedHalfLength": 1.2209534645080566
+  },
+  {
+   "name": "random-281",
+   "halfWidth": 0.5382092595100403,
+   "halfLength": 0.9448410272598267,
+   "expectedHalfWidth": 0.5382092595100403,
+   "expectedHalfLength": 0.9448410272598267
+  },
+  {
+   "name": "random-282",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.3678481578826904,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.3678481578826904
+  },
+  {
+   "name": "random-283",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9819702506065369,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9819702506065369
+  },
+  {
+   "name": "random-284",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.5381161570549011,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.5381161570549011
+  },
+  {
+   "name": "random-285",
+   "halfWidth": 0.47375649213790894,
+   "halfLength": 1.6479580402374268,
+   "expectedHalfWidth": 0.47375649213790894,
+   "expectedHalfLength": 1.6479580402374268
+  },
+  {
+   "name": "random-286",
+   "halfWidth": 0.5783175230026245,
+   "halfLength": 0.5303621292114258,
+   "expectedHalfWidth": 0.5783175230026245,
+   "expectedHalfLength": 0.5303621292114258
+  },
+  {
+   "name": "random-287",
+   "halfWidth": 0.9479453563690186,
+   "halfLength": 0.6865204572677612,
+   "expectedHalfWidth": 0.9479453563690186,
+   "expectedHalfLength": 0.6865204572677612
+  },
+  {
+   "name": "random-288",
+   "halfWidth": 0.9608359932899475,
+   "halfLength": 1.047238826751709,
+   "expectedHalfWidth": 0.9608359932899475,
+   "expectedHalfLength": 1.047238826751709
+  },
+  {
+   "name": "random-289",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.3032174110412598,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.3032174110412598
+  },
+  {
+   "name": "random-290",
+   "halfWidth": 0.6687127947807312,
+   "halfLength": 0.5885739326477051,
+   "expectedHalfWidth": 0.6687127947807312,
+   "expectedHalfLength": 0.5885739326477051
+  },
+  {
+   "name": "random-291",
+   "halfWidth": 0.4809303283691406,
+   "halfLength": 0.9829235076904297,
+   "expectedHalfWidth": 0.4809303283691406,
+   "expectedHalfLength": 0.9829235076904297
+  },
+  {
+   "name": "random-292",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.472782850265503,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.472782850265503
+  },
+  {
+   "name": "random-293",
+   "halfWidth": 0.3287506699562073,
+   "halfLength": 0.7830119132995605,
+   "expectedHalfWidth": 0.3287506699562073,
+   "expectedHalfLength": 0.7830119132995605
+  },
+  {
+   "name": "random-294",
+   "halfWidth": 0.918157696723938,
+   "halfLength": 1.3529917001724243,
+   "expectedHalfWidth": 0.918157696723938,
+   "expectedHalfLength": 1.3529917001724243
+  },
+  {
+   "name": "random-295",
+   "halfWidth": 0.7088606357574463,
+   "halfLength": 0.8561266660690308,
+   "expectedHalfWidth": 0.7088606357574463,
+   "expectedHalfLength": 0.8561266660690308
+  },
+  {
+   "name": "random-296",
+   "halfWidth": 0.8132496476173401,
+   "halfLength": 1.2119994163513184,
+   "expectedHalfWidth": 0.8132496476173401,
+   "expectedHalfLength": 1.2119994163513184
+  },
+  {
+   "name": "random-297",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.3423576354980469,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.3423576354980469
+  },
+  {
+   "name": "random-298",
+   "halfWidth": 0.9211388826370239,
+   "halfLength": 1.0977349281311035,
+   "expectedHalfWidth": 0.9211388826370239,
+   "expectedHalfLength": 1.0977349281311035
+  },
+  {
+   "name": "random-299",
+   "halfWidth": 0.8551603555679321,
+   "halfLength": 0.9781258702278137,
+   "expectedHalfWidth": 0.8551603555679321,
+   "expectedHalfLength": 0.9781258702278137
+  },
+  {
+   "name": "random-300",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.7572738528251648,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.7572738528251648
+  },
+  {
+   "name": "random-301",
+   "halfWidth": 0.5014152526855469,
+   "halfLength": 1.335465908050537,
+   "expectedHalfWidth": 0.5014152526855469,
+   "expectedHalfLength": 1.335465908050537
+  },
+  {
+   "name": "random-302",
+   "halfWidth": 0.7818093299865723,
+   "halfLength": 1.080356240272522,
+   "expectedHalfWidth": 0.7818093299865723,
+   "expectedHalfLength": 1.080356240272522
+  },
+  {
+   "name": "random-303",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.4597196578979492,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.4597196578979492
+  },
+  {
+   "name": "random-304",
+   "halfWidth": 0.6126460433006287,
+   "halfLength": 1.45758056640625,
+   "expectedHalfWidth": 0.6126460433006287,
+   "expectedHalfLength": 1.45758056640625
+  },
+  {
+   "name": "random-305",
+   "halfWidth": 0.7615119218826294,
+   "halfLength": 1.5740690231323242,
+   "expectedHalfWidth": 0.7615119218826294,
+   "expectedHalfLength": 1.5740690231323242
+  },
+  {
+   "name": "random-306",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.3418121337890625,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.3418121337890625
+  },
+  {
+   "name": "random-307",
+   "halfWidth": 0.9148635268211365,
+   "halfLength": 0.46241065859794617,
+   "expectedHalfWidth": 0.9148635268211365,
+   "expectedHalfLength": 0.46241065859794617
+  },
+  {
+   "name": "random-308",
+   "halfWidth": 0.7249608039855957,
+   "halfLength": 0.8257156610488892,
+   "expectedHalfWidth": 0.7249608039855957,
+   "expectedHalfLength": 0.8257156610488892
+  },
+  {
+   "name": "random-309",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.6722187995910645,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.6722187995910645
+  },
+  {
+   "name": "random-310",
+   "halfWidth": 0.7239953279495239,
+   "halfLength": 0.6600252389907837,
+   "expectedHalfWidth": 0.7239953279495239,
+   "expectedHalfLength": 0.6600252389907837
+  },
+  {
+   "name": "random-311",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.3931212425231934,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.3931212425231934
+  },
+  {
+   "name": "random-312",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.47695016860961914,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.47695016860961914
+  },
+  {
+   "name": "random-313",
+   "halfWidth": 0.34970617294311523,
+   "halfLength": 1.180188536643982,
+   "expectedHalfWidth": 0.34970617294311523,
+   "expectedHalfLength": 1.180188536643982
+  },
+  {
+   "name": "random-314",
+   "halfWidth": 0.5508292317390442,
+   "halfLength": 1.034103274345398,
+   "expectedHalfWidth": 0.5508292317390442,
+   "expectedHalfLength": 1.034103274345398
+  },
+  {
+   "name": "random-315",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.129404902458191,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.129404902458191
+  },
+  {
+   "name": "random-316",
+   "halfWidth": 0.33517974615097046,
+   "halfLength": 0.6074348092079163,
+   "expectedHalfWidth": 0.33517974615097046,
+   "expectedHalfLength": 0.6074348092079163
+  },
+  {
+   "name": "random-317",
+   "halfWidth": 0.7480053901672363,
+   "halfLength": 1.327597975730896,
+   "expectedHalfWidth": 0.7480053901672363,
+   "expectedHalfLength": 1.327597975730896
+  },
+  {
+   "name": "random-318",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.478808879852295,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.478808879852295
+  },
+  {
+   "name": "random-319",
+   "halfWidth": 0.970440149307251,
+   "halfLength": 0.970246434211731,
+   "expectedHalfWidth": 0.970440149307251,
+   "expectedHalfLength": 0.970246434211731
+  },
+  {
+   "name": "clamp-000",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.3877367973327637,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.3877367973327637
+  },
+  {
+   "name": "clamp-001",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.0670921802520752,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.0670921802520752
+  },
+  {
+   "name": "clamp-002",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.072634220123291,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.072634220123291
+  },
+  {
+   "name": "clamp-003",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.408177137374878,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.408177137374878
+  },
+  {
+   "name": "clamp-004",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8561439514160156,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8561439514160156
+  },
+  {
+   "name": "clamp-005",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.7912869453430176,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.7912869453430176
+  },
+  {
+   "name": "clamp-006",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.017822027206421,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.017822027206421
+  },
+  {
+   "name": "clamp-007",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.6727707982063293,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.6727707982063293
+  },
+  {
+   "name": "clamp-008",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.7879819273948669,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.7879819273948669
+  },
+  {
+   "name": "clamp-009",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9411413669586182,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9411413669586182
+  },
+  {
+   "name": "clamp-010",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.2165796756744385,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.2165796756744385
+  },
+  {
+   "name": "clamp-011",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.2899997234344482,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.2899997234344482
+  },
+  {
+   "name": "clamp-012",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.6628658771514893,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.6628658771514893
+  },
+  {
+   "name": "clamp-013",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8253973722457886,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8253973722457886
+  },
+  {
+   "name": "clamp-014",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8705538511276245,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8705538511276245
+  },
+  {
+   "name": "clamp-015",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.3152823448181152,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.3152823448181152
+  },
+  {
+   "name": "clamp-016",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.6482089161872864,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.6482089161872864
+  },
+  {
+   "name": "clamp-017",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8507715463638306,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8507715463638306
+  },
+  {
+   "name": "clamp-018",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9584360122680664,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9584360122680664
+  },
+  {
+   "name": "clamp-019",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.7402536869049072,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.7402536869049072
+  },
+  {
+   "name": "clamp-020",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9120292663574219,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9120292663574219
+  },
+  {
+   "name": "clamp-021",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.7433081865310669,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.7433081865310669
+  },
+  {
+   "name": "clamp-022",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.1101564168930054,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.1101564168930054
+  },
+  {
+   "name": "clamp-023",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.3308422565460205,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.3308422565460205
+  },
+  {
+   "name": "clamp-024",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9676268100738525,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9676268100738525
+  },
+  {
+   "name": "clamp-025",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.988196611404419,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.988196611404419
+  },
+  {
+   "name": "clamp-026",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9808107614517212,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9808107614517212
+  },
+  {
+   "name": "clamp-027",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.260301947593689,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.260301947593689
+  },
+  {
+   "name": "clamp-028",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9975857734680176,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9975857734680176
+  },
+  {
+   "name": "clamp-029",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.2026958465576172,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.2026958465576172
+  },
+  {
+   "name": "clamp-030",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8005950450897217,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8005950450897217
+  },
+  {
+   "name": "clamp-031",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9050545692443848,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9050545692443848
+  },
+  {
+   "name": "clamp-032",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.108030915260315,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.108030915260315
+  },
+  {
+   "name": "clamp-033",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8138329386711121,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8138329386711121
+  },
+  {
+   "name": "clamp-034",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.2917771339416504,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.2917771339416504
+  },
+  {
+   "name": "clamp-035",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8053708076477051,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8053708076477051
+  },
+  {
+   "name": "clamp-036",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.7585894465446472,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.7585894465446472
+  },
+  {
+   "name": "clamp-037",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8600881695747375,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8600881695747375
+  },
+  {
+   "name": "clamp-038",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8723644614219666,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8723644614219666
+  },
+  {
+   "name": "clamp-039",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.1229008436203003,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.1229008436203003
+  },
+  {
+   "name": "clamp-040",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9400135278701782,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9400135278701782
+  },
+  {
+   "name": "clamp-041",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.0019162893295288,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.0019162893295288
+  },
+  {
+   "name": "clamp-042",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9501852989196777,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9501852989196777
+  },
+  {
+   "name": "clamp-043",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.0266797542572021,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.0266797542572021
+  },
+  {
+   "name": "clamp-044",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.175943374633789,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.175943374633789
+  },
+  {
+   "name": "clamp-045",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9324150085449219,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9324150085449219
+  },
+  {
+   "name": "clamp-046",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.0157396793365479,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.0157396793365479
+  },
+  {
+   "name": "clamp-047",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.2903650999069214,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.2903650999069214
+  },
+  {
+   "name": "clamp-048",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9750932455062866,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9750932455062866
+  },
+  {
+   "name": "clamp-049",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.1558111906051636,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.1558111906051636
+  },
+  {
+   "name": "clamp-050",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.2384352684020996,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.2384352684020996
+  },
+  {
+   "name": "clamp-051",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.3766483068466187,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.3766483068466187
+  },
+  {
+   "name": "clamp-052",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.6133384704589844,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.6133384704589844
+  },
+  {
+   "name": "clamp-053",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.2617862224578857,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.2617862224578857
+  },
+  {
+   "name": "clamp-054",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.635767936706543,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.635767936706543
+  },
+  {
+   "name": "clamp-055",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.912211537361145,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.912211537361145
+  },
+  {
+   "name": "clamp-056",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.2193419933319092,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.2193419933319092
+  },
+  {
+   "name": "clamp-057",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.809587836265564,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.809587836265564
+  },
+  {
+   "name": "clamp-058",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.180986762046814,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.180986762046814
+  },
+  {
+   "name": "clamp-059",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9600810408592224,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9600810408592224
+  },
+  {
+   "name": "clamp-060",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9862502813339233,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9862502813339233
+  },
+  {
+   "name": "clamp-061",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9222416877746582,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9222416877746582
+  },
+  {
+   "name": "clamp-062",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.8671103715896606,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.8671103715896606
+  },
+  {
+   "name": "clamp-063",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.6816549897193909,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.6816549897193909
+  },
+  {
+   "name": "clamp-064",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.089493751525879,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.089493751525879
+  },
+  {
+   "name": "clamp-065",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.4263875484466553,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.4263875484466553
+  },
+  {
+   "name": "clamp-066",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9924916625022888,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9924916625022888
+  },
+  {
+   "name": "clamp-067",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.7900301218032837,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.7900301218032837
+  },
+  {
+   "name": "clamp-068",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.7084168195724487,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.7084168195724487
+  },
+  {
+   "name": "clamp-069",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.832190990447998,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.832190990447998
+  },
+  {
+   "name": "clamp-070",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9590105414390564,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9590105414390564
+  },
+  {
+   "name": "clamp-071",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9702800512313843,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9702800512313843
+  },
+  {
+   "name": "clamp-072",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.0073848962783813,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.0073848962783813
+  },
+  {
+   "name": "clamp-073",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.089045524597168,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.089045524597168
+  },
+  {
+   "name": "clamp-074",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.041473627090454,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.041473627090454
+  },
+  {
+   "name": "clamp-075",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.5949157476425171,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.5949157476425171
+  },
+  {
+   "name": "clamp-076",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 0.9270397424697876,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 0.9270397424697876
+  },
+  {
+   "name": "clamp-077",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.4069987535476685,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.4069987535476685
+  },
+  {
+   "name": "clamp-078",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.3255133628845215,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.3255133628845215
+  },
+  {
+   "name": "clamp-079",
+   "halfWidth": 0.9800000190734863,
+   "halfLength": 1.1431143283843994,
+   "expectedHalfWidth": 0.9800000190734863,
+   "expectedHalfLength": 1.1431143283843994
+  },
+  {
+   "name": "threshold-0",
+   "halfWidth": 0.4894999861717224,
+   "halfLength": 1.0,
+   "expectedHalfWidth": 0.4894999861717224,
+   "expectedHalfLength": 1.0
+  },
+  {
+   "name": "threshold-1",
+   "halfWidth": 0.49000000953674316,
+   "halfLength": 1.0,
+   "expectedHalfWidth": 0.49000000953674316,
+   "expectedHalfLength": 1.0
+  },
+  {
+   "name": "threshold-2",
+   "halfWidth": 0.49050000309944153,
+   "halfLength": 1.0,
+   "expectedHalfWidth": 0.49050000309944153,
+   "expectedHalfLength": 1.0
+  },
+  {
+   "name": "threshold-3",
+   "halfWidth": 0.4899999499320984,
+   "halfLength": 1.0,
+   "expectedHalfWidth": 0.4899999499320984,
+   "expectedHalfLength": 1.0
+  }
+ ]
+}

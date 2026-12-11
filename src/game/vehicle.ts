@@ -216,6 +216,21 @@ export interface PhysicsSnapshot {
   roll: number;
 }
 
+/** Last four support-ray samples, exposed for deterministic runtime inspection. */
+export interface SupportProbeSample {
+  readonly index: number;
+  readonly side: -1 | 1;
+  readonly end: -1 | 1;
+  readonly active: boolean;
+  readonly compression: number;
+  /** Body-local right offset before rotation, in metres. */
+  readonly right: number;
+  /** Body-local forward offset before rotation, in metres. */
+  readonly forward: number;
+  /** World-space support-ray origin. */
+  readonly position: Vec3;
+}
+
 export interface VehicleTuning {
   mass: number;
   forwardAccel: number;
@@ -620,6 +635,7 @@ export class KartVehicle {
   private supportCompressions = WHEEL_OFFSETS.map(
     () => ORIGINAL_REST_COMPRESSION,
   );
+  private supportProbesValue: SupportProbeSample[] = [];
   private driftPhaseValue: DriftPhase;
   private driftState = createOriginalDriftState();
   private gf3044Kernel: Gf3044VehicleKernel | null = null;
@@ -942,7 +958,13 @@ export class KartVehicle {
     this.supportCompressions = WHEEL_OFFSETS.map(
       () => ORIGINAL_REST_COMPRESSION,
     );
+    this.supportProbesValue = [];
     this.suspension?.reset(this.probeGround?.(this.x, this.z, this.y, this.y + 0.08) ?? null);
+  }
+
+  /** Most recent four support-ray origins. Empty before the first physics step. */
+  supportProbes(): readonly SupportProbeSample[] {
+    return this.supportProbesValue;
   }
 
   setRoadHalfWidth(
@@ -2122,6 +2144,7 @@ export class KartVehicle {
     directionJumpAt: DirectionJumpProbe | null,
   ) {
     const samples: WheelSupportSample[] = [];
+    const probes: SupportProbeSample[] = [];
     let jump: { contact: DirectionJumpContact; wheel: number } | null = null;
     let firstWheel = true;
     const normalProjection = dotVec3(axes.up, normal);
@@ -2165,6 +2188,16 @@ export class KartVehicle {
           ),
         )
         : 0;
+      probes.push({
+        index: samples.length,
+        side,
+        end,
+        active,
+        compression,
+        right,
+        forward,
+        position: { x: wheelX, y: wheelY, z: wheelZ },
+      });
       samples.push({ active, compression, normal });
     }
     const support = computeOriginalSupportForces(
@@ -2175,6 +2208,7 @@ export class KartVehicle {
       dimensions,
     );
     this.supportCompressions = samples.map(sample => sample.compression);
+    this.supportProbesValue = probes;
     return { support, jump };
   }
 
