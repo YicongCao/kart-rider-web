@@ -14,7 +14,7 @@ import path, { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { expect, test } from "playwright/test";
-import { createServer } from "vite";
+import { startIsolatedViteServer } from "./support/isolated-vite";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -30,11 +30,9 @@ function chromeExecutable() {
 }
 
 test("failed lazy kernel install retries on the next substep", async () => {
-  const vite = await createServer({
+  const vite = await startIsolatedViteServer("gf3044-kernel-install-retry", {
     logLevel: "silent",
-    server: { host: "127.0.0.1", port: 41854, strictPort: true },
   });
-  await vite.listen();
   const browser = await chromium.launch({
     executablePath: chromeExecutable(),
   });

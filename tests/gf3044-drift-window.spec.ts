@@ -244,6 +244,26 @@ test("A39040 re-latches from current forward speed and does not re-arm a live wi
   expect(lowSpeed!.drift.entryWasForward).toBe(false);
 });
 
+test("A39040 clears a live window on the auto-slip surface switch", () => {
+  const tuningValue = tuning();
+  const cleared = new Gf3044VehicleKernel(instantiate()).step(
+    kernelInput(tuningValue, {
+      surfaceMode: 2,
+      forwardVelocity: 20,
+      lateralVelocity: 40,
+      worldSpeed: Math.hypot(20, 40),
+      miniBoostWindowSeconds: 0.3,
+      drift: createOriginalDriftState({
+        inputActive: false,
+        slipDetected: true,
+        entryWasForward: true,
+      }),
+    }),
+  );
+  expect(cleared).not.toBeNull();
+  expect(cleared!.miniBoostWindowSeconds).toBe(0);
+});
+
 interface ScenarioResult {
   boostKind: string;
   miniBoostCount: number;

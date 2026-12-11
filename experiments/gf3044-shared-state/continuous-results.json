@@ -1,0 +1,164 @@
+{
+  "generatedAt": "2026-12-10T11:56:02.133Z",
+  "sharedWasm": {
+    "bytes": 8792,
+    "imports": 0,
+    "memoryPages": 3,
+    "stateBytes": 588,
+    "slots": {
+      "A": 131072,
+      "B": 131660
+    }
+  },
+  "profiles": {
+    "A": {
+      "id": "cotton6-s7",
+      "surfaceMode": 0
+    },
+    "B": {
+      "id": "retro-l3",
+      "surfaceMode": 2
+    }
+  },
+  "continuousA": {
+    "steps": 400,
+    "firstDriftEventShared": 99,
+    "firstDriftEventReference": 99,
+    "gaugeBranchesShared": {
+      "0": 99,
+      "1": 99,
+      "2": 150,
+      "3": 52
+    },
+    "gaugeBranchesReference": {
+      "0": 99,
+      "1": 99,
+      "2": 150,
+      "3": 52
+    },
+    "compare": {
+      "label": "A-shared-vs-independent",
+      "steps": 400,
+      "compared": 11600,
+      "exact": 11600,
+      "mismatches": []
+    },
+    "final": {
+      "step": 399,
+      "front_force": -136.87815856933594,
+      "rear_force": -191.54725646972656,
+      "lateral_force": -328.4254150390625,
+      "yaw_torque": 27.334548950195312,
+      "roll_torque": 3.2842540740966797,
+      "corner_draw": -59.1165771484375,
+      "drift_intensity": 0,
+      "drift_event": 1,
+      "drift_input": 0,
+      "slip_state": 0,
+      "surface_mode": 0,
+      "linger": 0,
+      "trigger": 0,
+      "trigger_timer": 0,
+      "drift_cnt": 0,
+      "miniboost_latch": 0,
+      "miniboost_window": 0,
+      "drivetrain_branch": 1,
+      "drivetrain_status": 0,
+      "lateral_status": 0,
+      "acc_x": -301923.03125,
+      "acc_y": -51267.3671875,
+      "acc_z": 860000,
+      "timer_a00": 0,
+      "gauge": 26.777942657470703,
+      "gauge_elapsed": 0.6019993424415588,
+      "gauge_charge": 0.006434297654777765,
+      "gauge_branch": 3,
+      "gauge_status": 0,
+      "v_forward": 42.19970703125,
+      "v_lateral": 1.9615375995635986
+    }
+  },
+  "continuousB": {
+    "steps": 200,
+    "compare": {
+      "label": "B-shared-vs-independent",
+      "steps": 200,
+      "compared": 5800,
+      "exact": 5800,
+      "mismatches": []
+    },
+    "final": {
+      "step": 199,
+      "front_force": -58.188392639160156,
+      "rear_force": -30.6210880279541,
+      "lateral_force": -88.80947875976562,
+      "yaw_torque": -13.783652305603027,
+      "roll_torque": 0.8880947828292847,
+      "corner_draw": -17.76189613342285,
+      "drift_intensity": 0,
+      "drift_event": 0,
+      "drift_input": 0,
+      "slip_state": 0,
+      "surface_mode": 2,
+      "linger": 0,
+      "trigger": 0,
+      "trigger_timer": 0,
+      "drift_cnt": 0,
+      "miniboost_latch": 0,
+      "miniboost_window": 0,
+      "drivetrain_branch": 1,
+      "drivetrain_status": 0,
+      "lateral_status": 0,
+      "acc_x": -21474.744140625,
+      "acc_y": -82294.9453125,
+      "acc_z": 360000,
+      "timer_a00": 0,
+      "gauge": 0,
+      "gauge_elapsed": 0,
+      "gauge_charge": 0,
+      "gauge_branch": 0,
+      "gauge_status": 1,
+      "v_forward": 25.200050354003906,
+      "v_lateral": 1.5705052614212036
+    }
+  },
+  "boundaryBytes": {
+    "sharedPerStep": {
+      "hostWrites": 48,
+      "hostReads": 116,
+      "total": 164
+    },
+    "sharedRunA": {
+      "steps": 400,
+      "hostBytes": 65600,
+      "hostBytesPerStep": 164,
+      "cInternalBytes": 329600,
+      "cInternalBytesPerStep": 824
+    },
+    "independentRunA": {
+      "steps": 400,
+      "hostBytes": 851200,
+      "hostBytesPerStep": 2128
+    }
+  },
+  "isolation": {
+    "slotAUnchangedByBSteps": true,
+    "slotBUnchangedByResetA": true,
+    "resetAZeroFields": [],
+    "resetBZeroFields": [],
+    "resetInterleavedA": {
+      "label": "A-reset-interleaved-vs-first",
+      "steps": 400,
+      "compared": 11600,
+      "exact": 11600,
+      "mismatches": []
+    },
+    "resetInterleavedB": {
+      "label": "B-reset-interleaved-vs-first",
+      "steps": 200,
+      "compared": 5800,
+      "exact": 5800,
+      "mismatches": []
+    }
+  }
+}

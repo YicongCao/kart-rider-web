@@ -23,7 +23,11 @@
  */
 #include "gf3044_drivetrain_abi.h"
 
+#ifndef GF3044_SHARED_BUILD
 __attribute__((export_name("gf3044DrivetrainStateSize")))
+#else
+static
+#endif
 int gf3044_drivetrain_state_size(void) {
   return (int)sizeof(gf3044_drivetrain_state);
 }
@@ -124,7 +128,7 @@ static int gf_traction_chain(gf3044_drivetrain_state *s) {
     }
     scalar = scalar * v; /* 0xA38AFA..0xA38B04 */
   }
-  if (s->st_a7c != 0) { /* 0xA38B09..0xA38B1C */
+  if ((int)s->st_a7c != 0) { /* 0xA38B09..0xA38B1C */
     mul = s->g_720; /* 0xA38B1E..0xA38B2C */
   }
   /* 0xA38B2F..0xA38B94: F += tangent * mul * throttle * scalar
@@ -134,7 +138,7 @@ static int gf_traction_chain(gf3044_drivetrain_state *s) {
   s->acc_z += ((tangent.z * mul) * s->throttle) * scalar;
   /* 0xA38B99..0xA38C99: reverse recovery while v_forward < 0 */
   if (s->v_forward < 0.0f) {
-    if (s->a74 == 0 && s->st_a7c == 0) { /* 0xA38BAC..0xA38BCD */
+    if ((int)s->a74 == 0 && (int)s->st_a7c == 0) { /* 0xA38BAC..0xA38BCD */
       float cap = gf_minf(5.0f, s->speed_world); /* 0xA38C2A..0xA38C62 */
       s->acc_x += (s->a50_x * cap) * s->mass;
       s->acc_y += (s->a50_y * cap) * s->mass;
@@ -223,7 +227,11 @@ static int gf_brake_chain(gf3044_drivetrain_state *s) {
   }
 }
 
+#ifndef GF3044_SHARED_BUILD
 __attribute__((export_name("gf3044A387C0Drivetrain")))
+#else
+static
+#endif
 int gf3044_a387c0_drivetrain(gf3044_drivetrain_state *s) {
   s->status = GF3044_DRIVETRAIN_OK;
   if (s->b_1c != 0) { /* 0xA387C9..0xA387DA */
