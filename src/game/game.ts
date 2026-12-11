@@ -1,19 +1,5 @@
 import { MathUtils, Matrix4, Vector3 } from "three";
 
-/**
- * Frame-clock switch (off by default): `?gf3044WasmFrameClock=1` routes the
- * racing frame through the GF3044 0xA34B40 timing kernel (500 ms backlog
- * clamp, <=2 ms substeps, exact trailing remainder) and input-edge replay.
- */
-const GF3044_WASM_FRAME_CLOCK_QUERY =
-  typeof window !== "undefined" &&
-  new URLSearchParams(window.location.search).get("gf3044WasmFrameClock") ===
-    "1";
-/** Camera experiment switch: `?gf3044WasmCamera=1` is off by default. */
-const GF3044_WASM_CAMERA_QUERY =
-  typeof window !== "undefined" &&
-  new URLSearchParams(window.location.search).get("gf3044WasmCamera") === "1";
-
 import type {
   CharacterCatalog,
   KartInput,
@@ -33,7 +19,7 @@ import {
 import { loadCharacterModel } from "./character-model";
 import { ChaseCamera, type RouteGradeSample } from "./chase-camera";
 import { InputController, type GameAction } from "./input";
-import { resolveGf3044WasmCollisionFlag, resolveGf3044WasmFlags } from "./gf3044-wasm-flags";
+import { readGf3044DebugQuery, resolveGf3044DebugRuntime } from "./gf3044-debug-settings";
 import { resetGf3044CoreShadowRuntimeStats } from "./gf3044-core-shadow";
 import {
   getGf3044WasmStats,
@@ -82,22 +68,19 @@ import { Menu } from "../ui/menu";
 import { GRID_SIGNALS, Hud, type RaceResult } from "../ui/hud";
 import type { HudEra } from "../ui/hud-era";
 
-/**
- * Unified WASM entry: `?gf3044Wasm=1` enables lateral + drivetrain + gauge,
- * `=0` is the kill switch and wins over every per-subsystem flag. The
- * physics-only and legacy per-kernel A/B flags remain supported.
- */
-const gf3044Query = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "");
-const GF3044_WASM_FLAGS = resolveGf3044WasmFlags(gf3044Query);
-const GF3044_WASM_KERNEL_QUERY = GF3044_WASM_FLAGS.lateralKernel;
-const GF3044_WASM_DRIVETRAIN_QUERY = GF3044_WASM_FLAGS.drivetrain;
-const GF3044_WASM_GAUGE_QUERY = GF3044_WASM_FLAGS.gauge;
-const GF3044_WASM_TRACK_MECHANICS_QUERY =
-  gf3044Query.get("gf3044WasmTrackMechanics") === "1" &&
-  gf3044Query.get("gf3044WasmPhysics") !== "0" &&
-  !(GF3044_WASM_FLAGS.source === "gf3044Wasm" && !GF3044_WASM_FLAGS.physics);
-const GF3044_WASM_COLLISION_QUERY = resolveGf3044WasmCollisionFlag(gf3044Query);
-const GF3044_CORE_SHADOW_QUERY = GF3044_WASM_FLAGS.shadow;
+const gf3044DebugQuery = readGf3044DebugQuery();
+const {
+  gf3044WasmKernel: GF3044_WASM_KERNEL_QUERY,
+  gf3044WasmDrivetrain: GF3044_WASM_DRIVETRAIN_QUERY,
+  gf3044WasmGauge: GF3044_WASM_GAUGE_QUERY,
+  gf3044WasmFrameClock: GF3044_WASM_FRAME_CLOCK_QUERY,
+  gf3044WasmCamera: GF3044_WASM_CAMERA_QUERY,
+  gf3044WasmTrackMechanics: GF3044_WASM_TRACK_MECHANICS_QUERY,
+  gf3044WasmCollision: GF3044_WASM_COLLISION_QUERY,
+  gf3044CoreShadow: GF3044_CORE_SHADOW_QUERY,
+  gf3044DirectionJump: GF3044_DIRECTION_JUMP_QUERY,
+  gf3044WallCountersteer: GF3044_WALL_COUNTERSTEER_QUERY,
+} = resolveGf3044DebugRuntime(gf3044DebugQuery);
 
 const GRID_INTRO_SECONDS = 3.6;
 const START_SIGNAL_SECONDS = 1.3;
@@ -309,7 +292,7 @@ export class Game {
     this.canvas = canvas;
     this.menuRoot = menuRoot;
     this.gameUiRoot = gameUiRoot;
-    this.world = new RaceWorld(canvas);
+    this.world = new RaceWorld(canvas, GF3044_DIRECTION_JUMP_QUERY);
     this.kartView = new KartView(this.world.scene);
     if (GF3044_WASM_CAMERA_QUERY) {
       this.chaseCamera.setWasmCamera(true);
@@ -397,7 +380,7 @@ export class Game {
       onStart: (trackId, channel, hudEra) => this.startFromRoom(trackId, channel, hudEra),
       onToggleMute: () => this.toggleMute(),
       onFullscreen: () => void this.toggleFullscreen(),
-    });
+    }, gf3044DebugQuery);
   }
 
   getSelectedCharacterId() {
@@ -878,7 +861,7 @@ export class Game {
       directionJumpAt: this.world.directionJumpAt,
       useWasmDirectionJump: GF3044_WASM_TRACK_MECHANICS_QUERY,
       wallContactAt: collision.queryWall.bind(collision),
-      wallCountersteerTrial: gf3044Query.get("gf3044WallCountersteer") === "1",
+      wallCountersteerTrial: GF3044_WALL_COUNTERSTEER_QUERY,
       groundHeightAt: (x, z, _progress, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
       surfaceAt,
     });

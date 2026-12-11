@@ -144,7 +144,7 @@ export class RaceWorld {
   });
   private boostScreen = new FullScreenQuad(this.boostBlur);
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, private readonly useDirectionJump: boolean) {
     this.renderer = new WebGLRenderer({
       canvas,
       antialias: true,
@@ -204,7 +204,7 @@ export class RaceWorld {
     const routeData = (await routeResponse.json()) as RouteData;
     this.route = new Route(routeData, track.start);
     this.collision = new TrackCollision(trackGltf, track.id);
-    if (new URLSearchParams(window.location.search).get("gf3044DirectionJump") === "1") {
+    if (this.useDirectionJump) {
       const { directionJumpProbe } = await import("./gf3044-direction-jump-surfaces");
       this.directionJumpAt = directionJumpProbe(trackGltf, track.id);
     }

@@ -52,7 +52,7 @@ export interface Gf3044WasmFlagDefaults {
   gauge?: boolean;
 }
 
-function parseFlag(value: string | null): boolean | null {
+export function parseGf3044Flag(value: string | null): boolean | null {
   if (value === null) return null;
   switch (value.trim().toLowerCase()) {
     case "1":
@@ -69,9 +69,9 @@ function parseFlag(value: string | null): boolean | null {
 }
 
 export function resolveGf3044WasmCollisionFlag(params: URLSearchParams): boolean {
-  return parseFlag(params.get("gf3044Wasm")) !== false &&
-    parseFlag(params.get("gf3044WasmPhysics")) !== false &&
-    parseFlag(params.get("gf3044WasmCollision")) === true;
+  return parseGf3044Flag(params.get("gf3044Wasm")) !== false &&
+    parseGf3044Flag(params.get("gf3044WasmPhysics")) !== false &&
+    parseGf3044Flag(params.get("gf3044WasmCollision")) === true;
 }
 
 /**
@@ -89,13 +89,13 @@ export function resolveGf3044WasmFlags(
   const physicsDefault =
     defaults.physics ?? GF3044_WASM_PHYSICS_DEFAULT;
   const gaugeDefault = defaults.gauge ?? GF3044_WASM_GAUGE_DEFAULT;
-  const all = parseFlag(params.get("gf3044Wasm"));
-  const physicsFlag = parseFlag(params.get("gf3044WasmPhysics"));
-  const gaugeFlag = parseFlag(params.get("gf3044WasmGauge"));
-  const legacyKernel = parseFlag(params.get("gf3044WasmKernel")) === true;
+  const all = parseGf3044Flag(params.get("gf3044Wasm"));
+  const physicsFlag = parseGf3044Flag(params.get("gf3044WasmPhysics"));
+  const gaugeFlag = parseGf3044Flag(params.get("gf3044WasmGauge"));
+  const legacyKernel = parseGf3044Flag(params.get("gf3044WasmKernel")) === true;
   const legacyDrivetrain =
-    parseFlag(params.get("gf3044WasmDrivetrain")) === true;
-  const shadow = parseFlag(params.get("gf3044CoreShadow")) === true;
+    parseGf3044Flag(params.get("gf3044WasmDrivetrain")) === true;
+  const shadow = parseGf3044Flag(params.get("gf3044CoreShadow")) === true;
 
   if (all !== null) {
     return {

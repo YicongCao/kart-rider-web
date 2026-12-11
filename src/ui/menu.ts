@@ -4,6 +4,7 @@ import type { CharacterModel } from "../game/character-model";
 import { isSelectableKart } from "../game/kart-catalog";
 import { DEFAULT_SPEED_CHANNEL_ID, raceRecordKey, type SpeedChannelId } from "../game/kart-tuning";
 import type { CharacterCatalogEntry, KartCatalogEntry, TrackInfo, TrackRecord } from "../types";
+import { createGf3044DebugDialog } from "./gf3044-debug-dialog";
 import { EquipmentPreview } from "./equipment-preview";
 import { GfComboboxController, renderGfCombobox, type GfComboboxOption } from "./gf-combobox";
 import { HUD_ERA_STORAGE_KEY, isHudEra, type HudEra } from "./hud-era";
@@ -185,6 +186,7 @@ export class Menu {
   private muted = false;
   private view: HTMLElement | null = null;
   private picker: Picker | null = null;
+  private wasmDebugDialog: HTMLDialogElement | null = null;
   private preview: EquipmentPreview | null = null;
   private comboboxes: GfComboboxController | null = null;
   private readonly inventoryPortraits = new InventoryPortraits();
@@ -195,6 +197,7 @@ export class Menu {
     karts: KartCatalogEntry[],
     private records: Record<string, TrackRecord>,
     private actions: MenuActions,
+    private gf3044DebugQuery: URLSearchParams,
   ) {
     this.karts = karts.filter(isSelectableKart);
     const trackId = readSetting(TRACK_STORAGE_KEY);
@@ -243,6 +246,7 @@ export class Menu {
     this.comboboxes?.close(false);
     this.root.classList.add("is-hidden");
     this.closePicker(false);
+    this.wasmDebugDialog?.close();
     this.preview?.hide();
   }
 
@@ -322,7 +326,7 @@ export class Menu {
   };
 
   confirm() {
-    if (!this.isInteractive()) return;
+    if (!this.isInteractive() || this.wasmDebugDialog?.open) return;
     const picker = this.picker;
     if (picker) {
       const apply = picker.dialog.querySelector<HTMLButtonElement>("[data-menu-action=apply]");
@@ -393,6 +397,7 @@ export class Menu {
             value: this.channel,
             options: SPEED_CHANNEL_OPTIONS,
           })}
+          <button type="button" class="gf-tool-btn" data-menu-action="wasm-debug" aria-haspopup="dialog">WASM 调试</button>
           <button type="button" class="gf-tool-btn" data-menu-action="mute"></button>
           <button type="button" class="gf-tool-btn" data-menu-action="fullscreen"></button>
         </div>
@@ -461,6 +466,20 @@ export class Menu {
         <button type="button" data-menu-action="tracks" aria-label="选择赛道，当前 ${escape(track.name)}"></button>
       </div>
     </div>`;
+  }
+
+  private openWasmDebugDialog() {
+    if (this.wasmDebugDialog || this.picker) return;
+    this.comboboxes?.close(false);
+    const dialog = createGf3044DebugDialog(this.gf3044DebugQuery);
+    this.wasmDebugDialog = dialog;
+    this.root.append(dialog);
+    dialog.addEventListener("close", () => {
+      this.wasmDebugDialog = null;
+      dialog.remove();
+      if (this.isInteractive()) this.focusAction("wasm-debug");
+    }, { once: true });
+    dialog.showModal();
   }
 
   private createDialog(kind: Picker["kind"]) {
@@ -731,7 +750,7 @@ export class Menu {
 
   private onClick = (event: MouseEvent) => {
     const button = (event.target as Element).closest<HTMLButtonElement>("button");
-    if (!button || !this.isInteractive()) return;
+    if (!button || !this.isInteractive() || this.wasmDebugDialog?.open) return;
     const picker = this.picker;
     if (picker && !picker.dialog.contains(button)) return;
     if (picker?.kind === "tracks") {
@@ -803,6 +822,7 @@ export class Menu {
     else if (action === "karts") this.openEquipment(button);
     else if (action === "cancel") this.closePicker();
     else if (action === "apply" || action === "start") this.confirm();
+    else if (action === "wasm-debug") this.openWasmDebugDialog();
     else if (action === "mute") this.setMuted(this.actions.onToggleMute());
     else if (action === "fullscreen") this.actions.onFullscreen();
     else if (picker && (action === "previous-page" || action === "next-page" || action === "more-karts")) {
@@ -845,6 +865,10 @@ export class Menu {
 
   private onKeyDown = (event: KeyboardEvent) => {
     if (!this.isInteractive() || event.defaultPrevented || event.isComposing) return;
+    if (this.wasmDebugDialog?.open) {
+      if (event.key === "F5") event.preventDefault();
+      return;
+    }
     if (this.comboboxes?.handleKeyDown(event)) return;
     if (event.key === "F5" &&
       !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
