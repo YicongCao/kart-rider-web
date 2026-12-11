@@ -279,6 +279,12 @@ Web 已呈现跨圈胎痕、仪表、车灯和提示音。[共享核心第二段
 
 CORE-A05/A06、PHYS-B04/B05 和 COL-C01/C06 继续开放。仍缺已配对的 `A3BF10` 前后快照、原生轮触点/面选择、桥层与碰撞恢复的同版和独立 QA。CAM-D05 继续开放。695 帧来源是 `A6A400`，`A6CC20` 重建有首帧位置差；实际相机输入、前态与分派仍待取证。相机选项独立，未切换所有权。
 
+### 2026-12-11 · air7 writer 空中漂移锁存复查
+
+`fix/gf3044-air7-writer-drift` 实现提交 `9eac6185af691ce73291fe639c267e74b9bdc625`，从独立 QA 判定 FAIL 的 `5d52216e` 切出。按 `0xA3B99C–0xA3B9BC` 和 air7 trace 同步无支撑飞行中的手漂、侧滑、触发锁存清零，保留原生 linger。三方固定 2 ms 同种子对照中，无 Shift active 为默认 101、仅力核 102、旧 writer 599、候选 writer 45 步。普通 F5 与原生空中姿态复查见 [air7 报告](docs/gf3044-air7-attitude-writer.md#独立-qa-失败的落地漂移复查) 和 `/Volumes/SNDK/private-tmp/gf3044-writer-drift-diagnostic-wt/evidence/REPORT.md`。
+
+候选待独立 QA。CORE-A05/A06、PHYS-B04/B05、COL-C01/C06、CAM-D05 的验收状态沿用上一节。`desert` 完整圈、桥下与上层选面、`A6A400/A6CC20` 相机分派待复验。
+
 | 日期 | 项目 | 证据 | Commit/分支 | 状态 |
 |---|---|---|---|---|
 | 2026-12-10 | PHYS-B01 横向力核 | 166 状态 / 3320 项 f32 bit-exact | `49437a35` | 完成 |
