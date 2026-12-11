@@ -57,7 +57,9 @@ export function directionJumpProbe(gltf: GLTF, trackId: string): DirectionJumpPr
   const weights = new Vector3();
   return (x, groundY, z, ceiling) => {
     let hit: DirectionJumpContact | null = null;
-    let top = groundY - 1e-4;
+    // Authored jump plates can be embedded a few millimetres into the road
+    // surface returned by the collision query.
+    let top = groundY - 1e-2;
     for (const face of faces) {
       if (x < face.minX || x > face.maxX || z < face.minZ || z > face.maxZ) continue;
       const { triangle, normal } = face;
