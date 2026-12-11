@@ -53,3 +53,27 @@ test("world_I03 jump-zone plate triggers after the supporting road ends", async 
   }
   expect(kart.directionJumpExecution.tsAssignments).toBe(1);
 });
+
+test("world_I03 transparent bridge keeps the live approach on the jump plate", async () => {
+  const { collision } = await loadTrack("world_I03");
+  const scene = await loadScene("world_I03");
+  const probe = directionJumpProbe(scene, "world_I03");
+  expect(probe).not.toBeNull();
+  // The authored "transparency" mesh bridges the road edge to the plate.
+  for (const z of [-268.6, -269.0, -269.3, -269.7]) {
+    expect(collision.groundHeight(580, 32.2, z), `${z}`).toBeCloseTo(32.001, 3);
+  }
+  const kart = new KartVehicle({
+    position: { x: 580, y: 32.001, z: -261 },
+    yaw: Math.PI,
+    speed: 37,
+    groundHeightAt: (x, z, _progress, height, ceiling) =>
+      collision.groundHeight(x, height, z, ceiling),
+    directionJumpAt: probe,
+  });
+  for (let step = 0; step < 3000; step++) {
+    kart.step(0.002, { throttle: 1 });
+    if (kart.directionJumpExecution.tsAssignments > 0) break;
+  }
+  expect(kart.directionJumpExecution.tsAssignments).toBe(1);
+});
