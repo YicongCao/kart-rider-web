@@ -126,6 +126,8 @@ export interface Gf3044KernelLateralResult {
 
 export interface Gf3044KernelStepResult {
   lateral: Gf3044KernelLateralResult;
+  /** Native +0x5fc accumulator after this isolated kernel step. */
+  acc: { x: number; y: number; z: number };
   drift: Pick<
     OriginalDriftState,
     | "inputActive"
@@ -135,8 +137,12 @@ export interface Gf3044KernelStepResult {
     | "lingerTimer"
     | "entryWasForward"
   >;
+  /** Native +0xadc after A39040's low-speed clear / window-arm rewrite. */
+  miniBoostLatch: number;
   /** Native +0xad0 after A39040 arm/clear, in seconds. */
   miniBoostWindowSeconds: number;
+  /** Native +0xa9c after A39040's trigger-expiry / low-speed writes. */
+  driftEvent: number;
 }
 
 /** Kernel-owned history fields without a TS equivalent. */
@@ -186,6 +192,14 @@ export class Gf3044VehicleKernel {
       surfaceMode <= 2 &&
       gf3044RowComplete(surfaceMode, GF3044_SURFACE_RECORDS.b63c)
     );
+  }
+
+  /**
+   * Drift event carried by the native kernel history before this substep.
+   * The shadow needs this exact input to replay the same A39040 state.
+   */
+  nativeDriftEvent(): number {
+    return this.history.driftEvent;
   }
 
   /**
@@ -351,6 +365,11 @@ export class Gf3044VehicleKernel {
         cornerDrawForwardForce: -out.corner_draw,
         nextPreviousSteerAngleRad: out.steer_prev,
       },
+      acc: {
+        x: out.acc5fc_x,
+        y: out.acc5fc_y,
+        z: out.acc5fc_z,
+      },
       drift: {
         inputActive: out.drift_input !== 0,
         slipDetected: out.slip_state !== 0,
@@ -361,7 +380,9 @@ export class Gf3044VehicleKernel {
            and rewrites it from v_forward when the 0.5 s window is armed. */
         entryWasForward: out.miniboost_latch !== 0,
       },
+      miniBoostLatch: out.miniboost_latch,
       miniBoostWindowSeconds: out.miniboost_window,
+      driftEvent: out.drift_event,
     };
   }
 }

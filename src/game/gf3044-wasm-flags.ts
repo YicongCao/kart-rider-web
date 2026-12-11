@@ -37,6 +37,11 @@ export interface Gf3044WasmRuntimeFlags {
   readonly drivetrain: boolean;
   /** A35D60 drift-gauge kernel. */
   readonly gauge: boolean;
+  /**
+   * Development-only shadow run of the single-instance shared core.
+   * It never applies forces or changes the default path.
+   */
+  readonly shadow: boolean;
   readonly source: Gf3044WasmFlagSource;
   /** True when a unified kill switch disabled otherwise-enabled kernels. */
   readonly killedByUnifiedSwitch: boolean;
@@ -90,6 +95,7 @@ export function resolveGf3044WasmFlags(
   const legacyKernel = parseFlag(params.get("gf3044WasmKernel")) === true;
   const legacyDrivetrain =
     parseFlag(params.get("gf3044WasmDrivetrain")) === true;
+  const shadow = parseFlag(params.get("gf3044CoreShadow")) === true;
 
   if (all !== null) {
     return {
@@ -97,6 +103,7 @@ export function resolveGf3044WasmFlags(
       lateralKernel: all,
       drivetrain: all,
       gauge: all,
+      shadow,
       source: "gf3044Wasm",
       killedByUnifiedSwitch:
         !all &&
@@ -142,6 +149,7 @@ export function resolveGf3044WasmFlags(
     lateralKernel,
     drivetrain,
     gauge,
+    shadow,
     source,
     killedByUnifiedSwitch:
       physicsFlag === false && (anyLegacy || physicsDefault),

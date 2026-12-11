@@ -1,0 +1,8 @@
+core,comparison,total,exact,mismatches
+0xA39040,shared-vs-independent,23504,23504,0
+0xA39040,shared-vs-native,6328,6328,0
+0xA387C0,shared-vs-independent,16878,16878,0
+0xA387C0,shared-vs-archive,2037,2037,0
+0xA387C0,branch,291,291,0
+0xA35D60,shared-vs-independent,16328,16328,0
+0xA35D60,shared-vs-native,942,942,0
