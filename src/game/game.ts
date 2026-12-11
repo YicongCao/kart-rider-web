@@ -33,7 +33,7 @@ import {
 import { loadCharacterModel } from "./character-model";
 import { ChaseCamera, type RouteGradeSample } from "./chase-camera";
 import { InputController, type GameAction } from "./input";
-import { resolveGf3044WasmFlags } from "./gf3044-wasm-flags";
+import { resolveGf3044WasmCollisionFlag, resolveGf3044WasmFlags } from "./gf3044-wasm-flags";
 import {
   getGf3044WasmStats,
   resetGf3044WasmStats,
@@ -95,6 +95,7 @@ const GF3044_WASM_TRACK_MECHANICS_QUERY =
   gf3044Query.get("gf3044WasmTrackMechanics") === "1" &&
   gf3044Query.get("gf3044WasmPhysics") !== "0" &&
   !(GF3044_WASM_FLAGS.source === "gf3044Wasm" && !GF3044_WASM_FLAGS.physics);
+const GF3044_WASM_COLLISION_QUERY = resolveGf3044WasmCollisionFlag(gf3044Query);
 
 const GRID_INTRO_SECONDS = 3.6;
 const START_SIGNAL_SECONDS = 1.3;
@@ -811,7 +812,8 @@ export class Game {
       tuning:
         GF3044_WASM_KERNEL_QUERY ||
         GF3044_WASM_DRIVETRAIN_QUERY ||
-        GF3044_WASM_GAUGE_QUERY
+        GF3044_WASM_GAUGE_QUERY ||
+        GF3044_WASM_COLLISION_QUERY
           ? {
               ...this.currentTuning.tuning,
               ...(GF3044_WASM_KERNEL_QUERY
@@ -822,6 +824,9 @@ export class Game {
                 : {}),
               ...(GF3044_WASM_GAUGE_QUERY
                 ? { gf3044WasmGauge: true }
+                : {}),
+              ...(GF3044_WASM_COLLISION_QUERY
+                ? { gf3044WasmCollision: true }
                 : {}),
             }
           : this.currentTuning.tuning,

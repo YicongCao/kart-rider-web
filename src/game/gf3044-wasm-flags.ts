@@ -63,6 +63,12 @@ function parseFlag(value: string | null): boolean | null {
   }
 }
 
+export function resolveGf3044WasmCollisionFlag(params: URLSearchParams): boolean {
+  return parseFlag(params.get("gf3044Wasm")) !== false &&
+    parseFlag(params.get("gf3044WasmPhysics")) !== false &&
+    parseFlag(params.get("gf3044WasmCollision")) === true;
+}
+
 /**
  * Resolve the runtime flags from a query string or URLSearchParams.
  * Invalid values are ignored (fall back to the default / legacy flags).

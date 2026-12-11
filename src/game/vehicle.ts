@@ -64,6 +64,10 @@ import {
   type Gf3044DrivetrainResult,
 } from "./gf3044-wasm-drivetrain";
 import {
+  getSharedGf3044Collision,
+  stepGf3044StaticWall,
+} from "./gf3044-wasm-collision";
+import {
   Gf3044DriftGaugeKernel,
   getSharedGf3044Gauge,
 } from "./gf3044-wasm-gauge";
@@ -99,6 +103,7 @@ const GF3044_BRAKE_ALIGNMENT = Math.fround(0.8);
 let gf3044LateralInstallAttemptAt = -Infinity;
 let gf3044DrivetrainInstallAttemptAt = -Infinity;
 let gf3044GaugeInstallAttemptAt = -Infinity;
+let gf3044CollisionInstallAttemptAt = -Infinity;
 const GF3044_WASM_INSTALL_RETRY_MS = 2000;
 
 export type DriftPhase = "none" | "trigger" | "active" | "decay";
@@ -251,6 +256,7 @@ export interface VehicleTuning {
    * is bit-for-bit identical to the previous releases.
    */
   gf3044WasmDrivetrain?: boolean;
+  gf3044WasmCollision?: boolean;
   /**
    * Runtime experiment switch (default off): replace only the drift-gauge
    * fill with the GF3044 `0xA35D60` WASM kernel. Traction/lateral forces,
@@ -1028,6 +1034,9 @@ export class KartVehicle {
     if (this.configuration.gf3044WasmGauge === true) {
       this.ensureGf3044GaugeInstall();
     }
+    if (this.configuration.gf3044WasmCollision === true) {
+      this.ensureGf3044CollisionInstall();
+    }
   }
 
   private ensureGf3044KernelInstall(): void {
@@ -1066,6 +1075,16 @@ export class KartVehicle {
     gf3044GaugeInstallAttemptAt = now;
     void import("./gf3044-wasm-gauge-browser")
       .then((loader) => loader.installSharedGf3044Gauge())
+      .catch(() => {});
+  }
+
+  private ensureGf3044CollisionInstall(): void {
+    if (getSharedGf3044Collision()) return;
+    const now = performance.now();
+    if (now - gf3044CollisionInstallAttemptAt <= GF3044_WASM_INSTALL_RETRY_MS) return;
+    gf3044CollisionInstallAttemptAt = now;
+    void import("./gf3044-wasm-browser")
+      .then((loader) => loader.installSharedGf3044Collision())
       .catch(() => {});
   }
 
@@ -2097,7 +2116,7 @@ export class KartVehicle {
           this.x + offsetX, this.y, this.z + offsetZ, this.yawValue, vehicleHalfWidth, vehicleHalfLength,
         );
         if (!contact || !(contact.depth > 0)) break;
-        this.resolveWallContact(contact, steer, recordStats);
+        this.resolveWallContact(contact, steer, recordStats, stepSeconds);
       }
     }
 
@@ -2182,6 +2201,7 @@ export class KartVehicle {
     { normalX, normalZ, depth }: TrackWallContact,
     steer: number,
     recordStats = true,
+    meshStepSeconds?: number,
   ): void {
     this.x += normalX * depth;
     this.z += normalZ * depth;
@@ -2208,20 +2228,43 @@ export class KartVehicle {
         this.driftState.entryWasForward = false;
       }
     }
-    const reboundScale = this.wallCountersteerTrial ? clamp(-normalForward, 0, 1) : 1;
-    const restitution = closingSpeed > 1 ? this.configuration.wallRestitution * reboundScale : 0;
-    const impulse = closingSpeed * (1 + restitution);
-    this.velocityX += impulse * normalX;
-    this.velocityZ += impulse * normalZ;
+    let response = null;
+    if (meshStepSeconds !== undefined && this.configuration.gf3044WasmCollision === true) {
+      const module = getSharedGf3044Collision();
+      if (module) {
+        const axes = bodyAxes(this.orientation);
+        response = stepGf3044StaticWall(module, {
+          velocity: { x: this.velocityX, y: this.verticalSpeed, z: this.velocityZ },
+          normal: { x: normalX, y: 0, z: normalZ },
+          up: axes.up,
+          right: axes.right,
+          forward: axes.forward,
+          dt: meshStepSeconds,
+        });
+      } else {
+        this.ensureGf3044CollisionInstall();
+      }
+    }
+    const countersteerTrial = this.wallCountersteerTrial && !response?.collision;
+    if (response?.collision) {
+      this.velocityX = response.velocity.x;
+      this.velocityZ = response.velocity.z;
+    } else {
+      const reboundScale = countersteerTrial ? clamp(-normalForward, 0, 1) : 1;
+      const restitution = closingSpeed > 1 ? this.configuration.wallRestitution * reboundScale : 0;
+      const impulse = closingSpeed * (1 + restitution);
+      this.velocityX += impulse * normalX;
+      this.velocityZ += impulse * normalZ;
+    }
     this.syncBodyVelocity();
 
     if (normalForward < 0) {
       const pinningNose = normalForward < -0.45 && this.planarSpeedValue < 3;
-      if (steer !== 0 && (pinningNose || this.wallCountersteerTrial)) {
+      if (steer !== 0 && (pinningNose || countersteerTrial)) {
         const direction = Math.sign(steer);
         const turnRate = Math.abs(steer) *
           (pinningNose ? 1.8 - 0.7 * normalForward : 1.35 - 0.55 * normalForward);
-        const retainedTurn = this.wallCountersteerTrial ? Math.abs(this.yawRate) * 0.5 : this.yawRate * direction;
+        const retainedTurn = countersteerTrial ? Math.abs(this.yawRate) * 0.5 : this.yawRate * direction;
         this.yawRate = direction * Math.max(retainedTurn, turnRate);
         this.angularVelocity.y = this.yawRate;
         return;
@@ -2230,7 +2273,7 @@ export class KartVehicle {
         ? steer
         : Math.sign(normalRight);
       const yawImpulse = Math.min(1, closingSpeed) * -normalForward;
-      this.yawRate = this.wallCountersteerTrial
+      this.yawRate = countersteerTrial
         ? this.yawRate * 0.72 + turn * yawImpulse * 0.18
         : this.yawRate + turn * yawImpulse * 0.45;
       this.angularVelocity.y = this.yawRate;
