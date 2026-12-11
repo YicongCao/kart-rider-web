@@ -273,6 +273,12 @@ Web 已呈现跨圈胎痕、仪表、车灯和提示音。[共享核心第二段
 
 生产构建普通 F5 开旗执行 249 个真实车辆 2 ms 子步，拒绝 0、输出有限，默认请求/实例化/执行均为 0。800 步同输入检查中默认与观察路径逐步 TS 快照一致。完整证据在 `/Volumes/SNDK/private-tmp/gf3044-native-attitude-wasm-evidence/REPORT.md`。目前为 compute-only。PHYS-B04 的剩余状态映射、PHYS-B05 的 `A37420/A38550` 和原生接触、碰撞间隔、特殊模式、CAM-D05 的实际相机 writer 与双坡落地 trace 仍待验。
 
+### 2026-12-11 · air7 同版对照与姿态写回试验
+
+`feat/gf3044-air7-attitude-writer` 实现提交 `72dc62d1f504b6f8d2d5c27ed85b38f153c7e0e1`。11,040 个 `A3E2B0` 出口转换通过，其中 361 个原生 1 ms 尾步。`A3BF10 → A3E2B0` 和单段 `A3E2B0` 合计 397,404 字的 WASM/Unicorn 对照逐位一致。组合回放在主飞行与首触地 277/277 步对实录逐位一致，全程 10,924/11,039，首差在子步 4240。原生 `A3BA12` 的空中 `−30ω` 分量接入无轮命中的普通飞行。`gf3044WasmAttitudeWriter=1` 普通 F5 写回位置、姿态、线速和角速，选面、墙、跳板、扫掠及落地恢复继续使用宿主路径；P2 compute-only 保留。默认 F5 零 WASM，基线对照 1,600/1,600 步一致。`village / cotton6` 默认及显式全开完成飞坡、生产构建双圈、成绩和回房。复跑及限制见 [air7 报告](docs/gf3044-air7-attitude-writer.md)，逐子步证据在 `/Volumes/SNDK/private-tmp/gf3044-air7-attitude-evidence/`。
+
+CORE-A05/A06、PHYS-B04/B05 和 COL-C01/C06 继续开放。仍缺已配对的 `A3BF10` 前后快照、原生轮触点/面选择、桥层与碰撞恢复的同版和独立 QA。CAM-D05 继续开放。695 帧来源是 `A6A400`，`A6CC20` 重建有首帧位置差；实际相机输入、前态与分派仍待取证。相机选项独立，未切换所有权。
+
 | 日期 | 项目 | 证据 | Commit/分支 | 状态 |
 |---|---|---|---|---|
 | 2026-12-10 | PHYS-B01 横向力核 | 166 状态 / 3320 项 f32 bit-exact | `49437a35` | 完成 |
