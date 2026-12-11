@@ -7,7 +7,7 @@
  *   3. wat2wasm from the wabt npm package
  *
  * Input:  wasm-src/gf3044_core_shared.c, which includes the three existing
- *         kernel bodies against the canonical layout.
+ *         kernel bodies and the attitude reference against the shared layout.
  * Output: experiments/gf3044-shared-state/gf3044-core-shared.wasm
  *         (one memory, three pages; no imports).
  *

@@ -2,7 +2,7 @@
  * Browser loader for the shared shadow core.
  *
  * Kept separate from the shipped three adapters. The module is fetched only
- * when `?gf3044CoreShadow=1` is present; a failed fetch is retried on the next
+ * when either shared-core shadow switch is present; a failed fetch is retried on the next
  * eligible call in the same way as the other GF3044 lazy loaders.
  */
 import coreWasmUrl from "../../experiments/gf3044-shared-state/gf3044-core-shared.wasm?url";

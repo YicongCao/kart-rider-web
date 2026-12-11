@@ -30,11 +30,14 @@ import { GF3044_SURFACE_RECORDS } from "./gf3044-surface-records";
 
 import { Gf3044CoreIo, gf3044Export, type Gf3044CoreEvent } from "./gf3044-core-io";
 
+import { bindGf3044AttitudeExports, type Gf3044AttitudeExports } from "./gf3044-attitude-shadow";
+
 const GRIP_FOLD = 9.8;
 const f32 = Math.fround;
 
 export interface Gf3044CoreShadowModule {
   memory: DataView;
+  attitude?: Gf3044AttitudeExports | null;
   io: Gf3044CoreIo;
   stateSize: () => number;
   stateOffset: () => number;
@@ -62,6 +65,7 @@ export function bindGf3044CoreShadow(exports: WebAssembly.Exports): Gf3044CoreSh
   const fn = (name: string) => gf3044Export(exports, `gf3044Core${name}`);
   return {
     memory,
+    attitude: bindGf3044AttitudeExports(exports),
     io: new Gf3044CoreIo(memory, exports),
     stateSize: fn("StateSize"),
     stateOffset: fn("StateOffset"),

@@ -11,6 +11,8 @@
  * which is the same convention.
  */
 
+import { ATTITUDE_IDLE, ATTITUDE_JUMP } from "../../experiments/gf3044-shared-state/layout.mjs";
+import { Gf3044AttitudeShadow } from "./gf3044-attitude-shadow";
 import type { TrackCollision, TrackWallContact } from "./track-collision";
 import { KartSuspension, WHEEL_OFFSETS } from "./suspension";
 import {
@@ -299,6 +301,8 @@ export interface VehicleTuning {
    * or mutates the active vehicle state.
    */
   gf3044CoreShadow?: boolean;
+  /** Compare the attitude step after the TS update for diagnostics. */
+  gf3044CoreAttitudeShadow?: boolean;
   /** Chassis half extents used for support, independent of the wall proxy. */
   supportDimensions?: SupportDimensions;
   driftEscapeForce: number;
@@ -642,6 +646,9 @@ export class KartVehicle {
   private gf3044GaugeKernel: Gf3044DriftGaugeKernel | null = null;
   private gf3044CoreShadow: Gf3044CoreShadow | null = null;
   private gf3044CoreShadowStep = 0;
+  private gf3044AttitudeShadow: Gf3044AttitudeShadow | null = null;
+  private gf3044AttitudeUnavailable = 0;
+  private gf3044AttitudeBindError: string | null = null;
   private reverseReadySeconds = 0;
   private driftExitSteering: DriftExitSteering | null;
   private driftGaugeElapsed: number;
@@ -777,6 +784,25 @@ export class KartVehicle {
     return this.gf3044CoreShadow?.stats() ?? null;
   }
 
+  gf3044CoreAttitudeStats() {
+    return this.configuration.gf3044CoreAttitudeShadow === true ? {
+      unavailableSteps: this.gf3044AttitudeUnavailable,
+      bindError: this.gf3044AttitudeBindError,
+      comparison: this.gf3044AttitudeShadow?.stats() ?? null,
+    } : null;
+  }
+
+  gf3044CoreAttitudeTrace() {
+    return this.gf3044AttitudeShadow?.trace() ?? [];
+  }
+
+  private resetGf3044AttitudeShadow(): void {
+    this.gf3044AttitudeShadow?.reset();
+    this.gf3044AttitudeShadow = null;
+    this.gf3044AttitudeUnavailable = 0;
+    this.gf3044AttitudeBindError = null;
+  }
+
   get physicsSnapshot(): PhysicsSnapshot {
     return {
       position: { x: this.x, y: this.y + this.supportDisplacement, z: this.z },
@@ -810,6 +836,7 @@ export class KartVehicle {
     this.driftState = createOriginalDriftState();
     this.gf3044Kernel?.reset();
     this.gf3044CoreShadow?.reset();
+    this.resetGf3044AttitudeShadow();
     this.gf3044CoreShadowStep = 0;
     this.gf3044ObservedExpiredWindow = -Infinity;
     this.driftPhaseValue = "none";
@@ -923,6 +950,7 @@ export class KartVehicle {
   resetPose(x: number, y: number, z: number, yaw: number, speed = 0): void {
     this.finishDrift();
     this.gf3044CoreShadow?.reset();
+    this.resetGf3044AttitudeShadow();
     this.gf3044CoreShadowStep = 0;
     this.gf3044ObservedExpiredWindow = -Infinity;
     this.miniBoostWindowUntil = -Infinity;
@@ -1092,7 +1120,7 @@ export class KartVehicle {
     if (this.configuration.gf3044WasmCollision === true) {
       this.ensureGf3044CollisionInstall();
     }
-    if (this.configuration.gf3044CoreShadow === true) {
+    if (this.configuration.gf3044CoreShadow === true || this.configuration.gf3044CoreAttitudeShadow === true) {
       this.ensureGf3044CoreShadowInstall();
     }
   }
@@ -1179,6 +1207,29 @@ export class KartVehicle {
       Math.min(deltaSeconds, FIXED_STEP_SECONDS),
     );
     return this.state;
+  }
+
+  private gf3044AttitudeForSubstep(): Gf3044AttitudeShadow | null {
+    if (this.configuration.gf3044CoreAttitudeShadow !== true) return null;
+    if (this.gf3044AttitudeShadow) return this.gf3044AttitudeShadow;
+    const shared = getSharedGf3044CoreShadow();
+    if (!shared) {
+      this.gf3044AttitudeUnavailable++;
+      this.ensureGf3044CoreShadowInstall();
+    } else if (!shared.attitude) {
+      this.gf3044AttitudeUnavailable++;
+      this.gf3044AttitudeBindError = "GF3044 attitude ABI unavailable";
+    } else if (!this.gf3044AttitudeBindError) {
+      try {
+        this.gf3044AttitudeShadow = Gf3044AttitudeShadow.create(shared.attitude, shared.memory, shared.stateOffset(), 0);
+      } catch (error) {
+        this.gf3044AttitudeBindError = String(error);
+        this.gf3044AttitudeUnavailable++;
+      }
+    } else {
+      this.gf3044AttitudeUnavailable++;
+    }
+    return this.gf3044AttitudeShadow;
   }
 
   private ensureGf3044CoreShadowInstall(): void {
@@ -1344,6 +1395,7 @@ export class KartVehicle {
     const rearContact = this.suspension?.rearContact ?? 1;
     const tireContact = (frontContact + rearContact) / 2;
     const shadow = this.gf3044CoreShadowForSubstep();
+    const attitude = this.gf3044AttitudeForSubstep();
     const collisionCountBefore = this.collisionCount;
     let hostWindowConsumed = false;
     let hostWindowClearedLowSpeed = false;
@@ -1837,6 +1889,18 @@ export class KartVehicle {
         this.directionJumpCounters.tsCooldownSteps++;
       }
     }
+    const attitudeBefore = attitude && {
+      px: this.x, py: this.y + this.supportDisplacement, pz: this.z,
+      qx: this.orientation.x, qy: this.orientation.y, qz: this.orientation.z, qw: this.orientation.w,
+      wx: this.angularVelocity.x, wy: this.angularVelocity.y, wz: this.angularVelocity.z,
+      vx: this.velocityX, vy: this.supportSpeed, vz: this.velocityZ,
+      displacement: this.supportDisplacement,
+      previous_contact_mask: this.supportProbesValue.reduce(
+        (mask, probe) => mask | (Number(probe.active) << probe.index), 0,
+      ),
+      previous_compression0: this.supportCompressions[0], previous_compression1: this.supportCompressions[1],
+      previous_compression2: this.supportCompressions[2], previous_compression3: this.supportCompressions[3],
+    };
     const { support, jump } = this.computeSupport(
       axes, normal, partialStep,
       grounded && this.directionJumpCooldown === 0 ? this.directionJumpAt : null,
@@ -1905,10 +1969,13 @@ export class KartVehicle {
         drag.torque.z,
     };
     const inverseInertia = inverseInertiaDiagonal(spec.mass);
+    let attitudeTorqueY = attitude ? 0.5 * frontForce - 0.5 * rearForce : 0;
     if (catchAmount > 0 && inverseInertia > 0) {
       const targetRate = clamp(catchSlip / 0.18, -4.7, 4.7);
       const authority = catchAmount * frontContact * contactGrip;
-      torque.y += clamp((targetRate - this.yawRate) / 0.085, -70, 70) * authority / inverseInertia;
+      const catchTorque = clamp((targetRate - this.yawRate) / 0.085, -70, 70) * authority / inverseInertia;
+      torque.y += catchTorque;
+      if (attitude) attitudeTorqueY += catchTorque;
     }
     this.angularVelocity = integrateAngularVelocity(
       this.angularVelocity,
@@ -1916,6 +1983,7 @@ export class KartVehicle {
       inverseInertia,
       partialStep,
     );
+    let attitudeJump: { x: number; y: number; z: number } | null = null;
     if (jump && this.suspension) {
       const before = { x: this.velocityX, y: this.verticalSpeed, z: this.velocityZ };
       const { nativeVelocity } = jump.contact;
@@ -1930,6 +1998,7 @@ export class KartVehicle {
       this.supportSpeed = 0;
       this.supportDisplacement = 0;
       this.suspension.launch(assigned.y, Math.hypot(assigned.x, assigned.z));
+      if (attitude) attitudeJump = assigned;
       this.directionJumpCooldown = cooldown;
       this.lastDirectionJump = {
         count: (this.lastDirectionJump?.count ?? 0) + 1,
@@ -1995,7 +2064,8 @@ export class KartVehicle {
     }
 
     speed = this.planarSpeedValue;
-    if (grounded && speed < 0.15 && throttle === 0 && brake === 0) {
+    const stopped = grounded && speed < 0.15 && throttle === 0 && brake === 0;
+    if (stopped) {
       this.velocityX = 0;
       this.velocityZ = 0;
       this.forwardSpeed = 0;
@@ -2034,6 +2104,11 @@ export class KartVehicle {
       this.gf3044CoreShadowStep += 1;
     }
 
+    // Record the host corrections across wall response and the suspension sweep.
+    const beforeContacts = attitude && {
+      x: this.x, z: this.z, yawRate: this.angularVelocity.y,
+      vx: this.velocityX, vz: this.velocityZ,
+    };
     this.updateRoute(
       steerTarget,
       previousX,
@@ -2058,6 +2133,30 @@ export class KartVehicle {
       this.supportSpeed = 0;
     }
     this.syncBodyVelocity();
+    if (attitude && attitudeBefore && beforeContacts) {
+      const height = this.suspension?.surfaceHeight ?? null;
+      attitude.step(this.elapsedSeconds + (finishCoast ? 0 : partialStep), {
+        throttle, brake, steer: steerTarget, drift: driftHeld, boost: boostHeld,
+      }, {
+        ...attitudeBefore,
+        dt: partialStep, mass: spec.mass, inverse_inertia: inverseInertia, damping: spec.airFriction,
+        fx: linearForce.x + drag.force.x, fy: linearForce.y + drag.force.y, fz: linearForce.z + drag.force.z,
+        tx: support.torque.x, ty: attitudeTorqueY, tz: -lateral.rollTorque * contactGrip + support.torque.z,
+        flags: (attitudeJump ? ATTITUDE_JUMP : 0) | (stopped ? ATTITUDE_IDLE : 0),
+        jump_vx: attitudeJump?.x ?? 0, jump_vy: attitudeJump?.y ?? 0, jump_vz: attitudeJump?.z ?? 0,
+        was_grounded: Number(grounded), grounded: Number(this.suspension?.grounded ?? true),
+        contact_mask: this.supportProbesValue.reduce((mask, probe) => mask | (Number(probe.active) << probe.index), 0),
+        compression0: this.supportCompressions[0], compression1: this.supportCompressions[1],
+        compression2: this.supportCompressions[2], compression3: this.supportCompressions[3],
+        support_valid: Number(height !== null), support_height: height ?? 0,
+        suspension_y: this.y, support_vertical_speed: this.suspension?.verticalSpeed ?? 0,
+        nx: normal.x, ny: normal.y, nz: normal.z, rest_compression: ORIGINAL_REST_COMPRESSION,
+        correction_x: this.x - beforeContacts.x, correction_z: this.z - beforeContacts.z,
+        wall_yaw_delta: this.angularVelocity.y - beforeContacts.yawRate,
+        velocity_correction_x: this.velocityX - beforeContacts.vx,
+        velocity_correction_z: this.velocityZ - beforeContacts.vz,
+      }, this.physicsSnapshot);
+    }
 
     if (this.boostRemainingValue > 0) {
       this.boostRemainingValue = Math.max(

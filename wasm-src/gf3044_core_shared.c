@@ -1,6 +1,7 @@
 /* Shared WASM shadow core. Compile the existing kernel bodies against one
    canonical state layout. Each stage receives the same vehicle pointer. */
 #include "gf3044_core_shared_abi.h"
+#include "gf3044_core_shared_attitude.h"
 #include "gf3044_abi.h"
 #include "gf3044_drivetrain_abi.h"
 
@@ -132,8 +133,16 @@ typedef struct {
   core_event entries[3];
 } core_events;
 
-_Static_assert(EVENT_BASE + STATE_SLOTS * sizeof(core_events) <= SCENE_COUNT_ADDR,
-               "events must not overlap scene metadata");
+_Static_assert(EVENT_BASE + STATE_SLOTS * sizeof(core_events) <= ATTITUDE_BASE,
+               "events must not overlap attitude slots");
+_Static_assert(ATTITUDE_BASE + STATE_SLOTS * sizeof(core_attitude) <= SCENE_COUNT_ADDR,
+               "attitude slots must not overlap scene metadata");
+
+static core_attitude *attitude_at(int slot) {
+  return (core_attitude *)(unsigned long)(ATTITUDE_BASE + slot * sizeof(core_attitude));
+}
+
+#include "gf3044_core_shared_attitude.c"
 
 static core_events *events_at(int slot) {
   return (core_events *)(unsigned long)(EVENT_BASE + slot * sizeof(core_events));
@@ -144,6 +153,7 @@ EXPORT("gf3044CoreResetAt") int gf3044_core_reset_at(int ptr) {
   if (slot < 0) return -2;
   core_zero(core_state(ptr), STATE_BYTES);
   core_zero(events_at(slot), sizeof(core_events));
+  core_zero(attitude_at(slot), sizeof(core_attitude));
   core_zero((void *)(unsigned long)TRACE_ADDR, TRACE_FLOATS * sizeof(float));
   return 0;
 }

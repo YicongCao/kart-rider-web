@@ -33,7 +33,11 @@ import {
 import { loadCharacterModel } from "./character-model";
 import { ChaseCamera, type RouteGradeSample } from "./chase-camera";
 import { InputController, type GameAction } from "./input";
-import { resolveGf3044WasmCollisionFlag, resolveGf3044WasmFlags } from "./gf3044-wasm-flags";
+import {
+  resolveGf3044AttitudeFlags,
+  resolveGf3044WasmCollisionFlag,
+  resolveGf3044WasmFlags,
+} from "./gf3044-wasm-flags";
 import { resetGf3044CoreShadowRuntimeStats } from "./gf3044-core-shadow";
 import {
   getGf3044WasmStats,
@@ -98,6 +102,7 @@ const GF3044_WASM_TRACK_MECHANICS_QUERY =
   !(GF3044_WASM_FLAGS.source === "gf3044Wasm" && !GF3044_WASM_FLAGS.physics);
 const GF3044_WASM_COLLISION_QUERY = resolveGf3044WasmCollisionFlag(gf3044Query);
 const GF3044_CORE_SHADOW_QUERY = GF3044_WASM_FLAGS.shadow;
+const GF3044_ATTITUDE_FLAGS = resolveGf3044AttitudeFlags(gf3044Query);
 
 const GRID_INTRO_SECONDS = 3.6;
 const START_SIGNAL_SECONDS = 1.3;
@@ -852,7 +857,8 @@ export class Game {
         GF3044_WASM_DRIVETRAIN_QUERY ||
         GF3044_WASM_GAUGE_QUERY ||
         GF3044_WASM_COLLISION_QUERY ||
-        GF3044_CORE_SHADOW_QUERY
+        GF3044_CORE_SHADOW_QUERY ||
+        GF3044_ATTITUDE_FLAGS.shadow
           ? {
               ...this.currentTuning.tuning,
               ...(GF3044_WASM_KERNEL_QUERY
@@ -869,6 +875,9 @@ export class Game {
                 : {}),
               ...(GF3044_CORE_SHADOW_QUERY
                 ? { gf3044CoreShadow: true }
+                : {}),
+              ...(GF3044_ATTITUDE_FLAGS.shadow
+                ? { gf3044CoreAttitudeShadow: true }
                 : {}),
             }
           : this.currentTuning.tuning,
@@ -1678,6 +1687,13 @@ export class Game {
       gf3044WasmStats: () => getGf3044WasmStats(),
       gf3044CoreShadowStats: () =>
         this.vehicle?.gf3044CoreShadowStats() ?? null,
+      gf3044CoreAttitudeStats: () => ({
+        shadowEnabled: GF3044_ATTITUDE_FLAGS.shadow,
+        takeover: GF3044_ATTITUDE_FLAGS.requested ? "reserved" : "off",
+        writer: "ts",
+        runtime: this.vehicle?.gf3044CoreAttitudeStats() ?? null,
+      }),
+      gf3044CoreAttitudeTrace: () => this.vehicle?.gf3044CoreAttitudeTrace() ?? [],
       cameraTrace: () => this.cameraTrace.map((frame) => ({
         ...frame,
         position: [...frame.position] as [number, number, number],

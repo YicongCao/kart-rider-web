@@ -31,3 +31,11 @@ export declare function writeFields(
   state: Record<string, number>,
   names: readonly string[],
 ): number;
+export const ATTITUDE_VERSION: number;
+export const ATTITUDE_BASE: number;
+export const ATTITUDE_FIELDS: string[];
+export const ATTITUDE_OFFSETS: Record<string, number>;
+export const ATTITUDE_SIZE: number;
+export const ATTITUDE_F32_START: number;
+export const ATTITUDE_JUMP: number;
+export const ATTITUDE_IDLE: number;

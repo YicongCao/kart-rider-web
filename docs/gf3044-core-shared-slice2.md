@@ -43,3 +43,5 @@ TMPDIR=/Volumes/SNDK/private-tmp npx playwright test tests/gf3044-core-slice2.sp
 [`gf3044-core-slice2.spec.ts`](../tests/gf3044-core-slice2.spec.ts) 包含回放、场景、事件、指针保护及默认和单实例 F5 测试。[`gf3044-core-shadow.spec.ts`](../tests/gf3044-core-shadow.spec.ts) 覆盖独立核对照、窗口消费和 F5 暂停重开。JSON、截图和命令见 `/Volumes/SNDK/private-tmp/gf3044-core-slice2-evidence`。
 
 后续验收包括正式场景接管、碰撞与落地逐帧、比赛事件扩展、同版原生整车 trace、完整比赛回放和独立检出验证。
+
+姿态影子的分区、版本和开关见[共享核心姿态影子](gf3044-core-attitude-shadow.md)。

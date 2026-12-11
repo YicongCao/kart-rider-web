@@ -160,3 +160,26 @@ export function writeFields(view, base, state, names) {
   }
   return bytes;
 }
+
+// Attitude extension v1. The canonical vehicle pointer still uses the 588 B stride.
+export const ATTITUDE_VERSION = 1;
+export const ATTITUDE_BASE = 0x21200;
+export const ATTITUDE_FIELDS = [
+  "valid", "was_grounded", "grounded", "contact_mask", "previous_contact_mask",
+  "support_valid", "landing", "flags",
+  "px", "py", "pz", "qx", "qy", "qz", "qw", "wx", "wy", "wz",
+  "compression0", "compression1", "compression2", "compression3",
+  "previous_compression0", "previous_compression1", "previous_compression2", "previous_compression3",
+  "support_height", "support_vertical_speed", "suspension_y", "displacement",
+  "vx", "vy", "vz", "dt", "mass", "inverse_inertia", "damping",
+  "fx", "fy", "fz", "tx", "ty", "tz", "jump_vx", "jump_vy", "jump_vz",
+  "correction_x", "correction_z", "wall_yaw_delta", "velocity_correction_x", "velocity_correction_z",
+  "nx", "ny", "nz", "rest_compression",
+];
+export const ATTITUDE_OFFSETS = Object.fromEntries(
+  ATTITUDE_FIELDS.map((name, i) => [name, i * 4]),
+);
+export const ATTITUDE_SIZE = ATTITUDE_FIELDS.length * 4;
+export const ATTITUDE_F32_START = ATTITUDE_OFFSETS.px;
+export const ATTITUDE_JUMP = 1;
+export const ATTITUDE_IDLE = 2;

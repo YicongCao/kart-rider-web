@@ -68,6 +68,13 @@ function parseFlag(value: string | null): boolean | null {
   }
 }
 
+export function resolveGf3044AttitudeFlags(params: URLSearchParams) {
+  return {
+    shadow: parseFlag(params.get("gf3044CoreAttitudeShadow")) === true,
+    requested: parseFlag(params.get("gf3044WasmAttitude")) === true,
+  };
+}
+
 export function resolveGf3044WasmCollisionFlag(params: URLSearchParams): boolean {
   return parseFlag(params.get("gf3044Wasm")) !== false &&
     parseFlag(params.get("gf3044WasmPhysics")) !== false &&
