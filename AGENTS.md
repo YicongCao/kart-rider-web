@@ -272,7 +272,8 @@ WASM 化，但命名、单位和状态块要朝统一 core 收敛。
 `nvidia-yes` 是用户专用实验机；用户已授权 Agent 代为确认 UAC（2026-12-10）。
 遇到 UAC/consent 窗口不要停下来等用户，直接点「是/Yes」并继续。
 
-- 桌面操作默认用 **CUA**；`windows-mcp`、`windows-use` 已 deprecated，不要新用。
+- 桌面操作默认用 **CUA**；`windows-mcp`、`windows-use` 已于 2026-12-11 从 nvidia-yes 卸载。
+  命令入口走 `ssh iDiot@192.168.50.174`，桌面操作用 `cua-driver` over SSH。
 - 启动前检查 `consent.exe` 和前台窗口；UAC 未清掉前不要向游戏发送输入。
 - GF3044 的 `KartRider.exe`/`Launcher.exe` 清单是 `asInvoker`；UAC 来自 Launcher
   内部对游戏 `runas`。Launcher 已提供本地登录服务时，优先直接启动
