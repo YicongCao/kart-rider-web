@@ -31,6 +31,10 @@ target 的四场景静态对照，实机相机 trace 与撞墙场景未到；`CA
   `docs/gf3044-camera-framing.md`。
 - 缺模块、ABI 不符、运行时异常、状态非 OK 或输出非有限值时，单帧回退到
   原 TS 相机，并标记 `wasmCameraPath="ts-fallback"`。
+- 默认计时赛的 writer 已在 `feat/gf3044-camera-ownership` 做帧级回放：
+  倒计时开场与完赛仍走 TS，追车走 WASM；撞墙不改 writer，复位一帧 hold
+  后回到 WASM。`wasmCameraPath` 只表示追车路径，实际 writer 读
+  `cameraOwner`。矩阵见 `docs/gf3044-camera-ownership.md`。
 - P3-A 最新的 `feat/gf3044-p3-telemetry`（复核时远端 `2fd68f84`）仍没有
   `camera_vtable.json` 或 `camera_{straight,drift-entry,drift-release,downhill}.jsonl`；
   因此本文不声称 GF3044/P3563 运行时相机已验收。
@@ -516,8 +520,8 @@ experiments/gf3044-p3-telemetry/capture/
   证明该字段非 1，车体屏高和距离会再次变化。
 - `this+0x10` effect dt 由宿主传 0，lead timer 不会像完整游戏那样由
   `0xA66EB0` 推进。
-- 撞墙、传送、回放/暂停边界只有代码路径和 TS 回退覆盖，没有原生相机
-  trace 对照。
+- 撞墙/复位/暂停边界已有 Web 帧级 writer 回放；仍没有 GF3044 原生相机
+  trace 对照，完赛相机也没有原生函数证据。
 - 相机模块是单实例共享状态；同一页面不要并行驱动多个 `ChaseCamera`。
 
 ## 10. 复现命令

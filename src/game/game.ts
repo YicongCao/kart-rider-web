@@ -104,12 +104,40 @@ const START_SIGNAL_SECONDS = 1.3;
 const FINISH_CALLOUT_END = 1.2;
 const FINISH_STATS_AT = 2.8;
 const FINISH_ROOM_AT = 8.15;
+const CAMERA_TRACE_LIMIT = 480;
 
 interface FinishPlayback {
   elapsed: number;
   stage: "callout" | "camera" | "stats";
   result: RaceResult;
   parked: boolean;
+}
+
+/**
+ * Actual writer of the rendered camera for the current debug frame. This is
+ * deliberately separate from `wasmCameraPath`: the chaser path can still be
+ * `wasm` while the finish camera is owned by the legacy TS orbit.
+ */
+type CameraOwner =
+  | "none"
+  | "countdown-grid-ts"
+  | "chase-ts"
+  | "chase-ts-fallback"
+  | "chase-wasm"
+  | "reset-hold"
+  | "finish-ts"
+  | "frozen";
+
+interface CameraTraceFrame {
+  serial: number;
+  phase: RacePhase;
+  owner: CameraOwner;
+  chasePath: "ts" | "ts-fallback" | "wasm";
+  time: number;
+  collisionCount: number;
+  position: [number, number, number];
+  quaternion: [number, number, number, number];
+  fov: number;
 }
 
 interface RaceSelection {
@@ -190,6 +218,7 @@ interface DebugSnapshot {
   wasmCameraVersion: string;
   wasmCameraPath: "ts" | "ts-fallback" | "wasm";
   wasmCameraActive: boolean;
+  cameraOwner: CameraOwner;
 }
 
 function normalizeAngle(value: number) {
@@ -258,6 +287,9 @@ export class Game {
   private pendingStartBoostAt = Number.POSITIVE_INFINITY;
   private countdownBeat = 0;
   private chaseCamera = new ChaseCamera();
+  private cameraOwner: CameraOwner = "none";
+  private cameraTraceSerial = 0;
+  private cameraTrace: CameraTraceFrame[] = [];
   private cameraTarget = new Vector3();
   private cameraRight = new Vector3();
   private cameraUp = new Vector3();
@@ -773,6 +805,9 @@ export class Game {
     this.startBoostGoAt = Number.NEGATIVE_INFINITY;
     this.frameClockActive = false;
     this.resetRacingClock(true, true);
+    this.markCameraOwner("none");
+    this.cameraTrace = [];
+    this.cameraTraceSerial = 0;
     if (GF3044_WASM_FRAME_CLOCK_QUERY) this.ensureFrameClock();
     resetGf3044CoreShadowRuntimeStats();
     this.world.skidMarks?.clear();
@@ -1100,6 +1135,8 @@ export class Game {
       portraitFov,
       MathUtils.lerp(0.85, 0.73, descent),
       0.66 * arc * MathUtils.smoothstep(aspect, 0.6, 1.4),
+      state.y,
+      "countdown-grid-ts",
     );
   }
 
@@ -1132,6 +1169,33 @@ export class Game {
     skidMarks.tick(delta, emissionWanted, treads);
   }
 
+  private markCameraOwner(owner: CameraOwner) {
+    this.cameraOwner = owner;
+  }
+
+  private recordCameraWrite(owner: CameraOwner) {
+    this.cameraOwner = owner;
+    const camera = this.world.camera;
+    const state = this.vehicle?.state;
+    const position = camera.position;
+    const quaternion = camera.quaternion;
+    this.cameraTraceSerial += 1;
+    this.cameraTrace.push({
+      serial: this.cameraTraceSerial,
+      phase: this.phase,
+      owner,
+      chasePath: this.chaseCamera.wasmCameraPath,
+      time: state?.time ?? 0,
+      collisionCount: state?.collisionCount ?? 0,
+      position: [position.x, position.y, position.z],
+      quaternion: [quaternion.x, quaternion.y, quaternion.z, quaternion.w],
+      fov: camera.fov,
+    });
+    if (this.cameraTrace.length > CAMERA_TRACE_LIMIT) {
+      this.cameraTrace.shift();
+    }
+  }
+
   private updateChaseCamera(delta: number, state: VehicleState, snap = false) {
     const pose = this.chaseCamera.step(
       delta,
@@ -1140,6 +1204,11 @@ export class Game {
       this.world.collision ? (x, y, z) => this.world.collision!.groundHeight(x, y, z) : null,
       snap,
     );
+    const owner: CameraOwner = this.chaseCamera.wasmCameraPath === "wasm"
+      ? "chase-wasm"
+      : this.chaseCamera.wasmCameraPath === "ts-fallback"
+        ? "chase-ts-fallback"
+        : "chase-ts";
     const camera = this.world.camera;
     if (pose.orientation) {
       this.cameraTarget.set(pose.targetX, pose.targetY, pose.targetZ);
@@ -1169,6 +1238,7 @@ export class Game {
         camera.fov = pose.fov;
         camera.updateProjectionMatrix();
       }
+      this.recordCameraWrite(owner);
       return;
     }
     camera.position.set(pose.positionX, pose.positionY, pose.positionZ);
@@ -1181,12 +1251,13 @@ export class Game {
       camera.fov = pose.fov;
       camera.updateProjectionMatrix();
     }
+    this.recordCameraWrite(owner);
   }
 
   private placeCamera(
     state: VehicleState, orbitYaw: number, distance: number, height: number,
     lookYaw: number, lookAhead: number, fov: number, lookHeight: number, leftOffset = 0,
-    anchorY = state.y,
+    anchorY = state.y, owner: CameraOwner = "countdown-grid-ts",
   ) {
     const [forwardX, forwardY, forwardZ] = this.routeForward;
     const grade = state.suspension?.grounded === false ? 0 :
@@ -1213,6 +1284,7 @@ export class Game {
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
+    this.recordCameraWrite(owner);
   }
 
   private finishRace(timeMs: number) {
@@ -1262,6 +1334,7 @@ export class Game {
     this.hud.showFinish();
     this.finishPlayback = { result, elapsed: 0, stage: "callout", parked };
     if (!this.reducedMotion.matches) this.updateFinishCamera(this.vehicle.state, 0);
+    else this.markCameraOwner("frozen");
   }
 
   private computeFinishCoastSteer(state: VehicleState): number {
@@ -1349,7 +1422,8 @@ export class Game {
       Math.tan(MathUtils.degToRad(45 / 2)) * Math.max(1, 0.76 / this.world.camera.aspect),
     ));
     this.placeCamera(state, state.yaw + MathUtils.lerp(1.9, 3.55, arc),
-      MathUtils.lerp(6.8, 7.5, arc), MathUtils.lerp(2.5, 1.85, arc), state.yaw, 0.18, fov, 0.77);
+      MathUtils.lerp(6.8, 7.5, arc), MathUtils.lerp(2.5, 1.85, arc), state.yaw, 0.18, fov, 0.77,
+      0, state.y, "finish-ts");
   }
 
   private pause() {
@@ -1360,6 +1434,7 @@ export class Game {
     this.resetRacingClock(false, true);
     this.kartView.setHeadlamps(false);
     this.hud.showPause();
+    this.markCameraOwner("frozen");
   }
 
   suspendForOrientation() {
@@ -1367,6 +1442,7 @@ export class Game {
     this.orientationSuspended = true;
     this.input.setBlocked(true);
     this.resetRacingClock(false, true);
+    this.markCameraOwner("frozen");
   }
 
   resumeFromOrientation() {
@@ -1403,6 +1479,7 @@ export class Game {
     this.finishPlayback = null;
     this.releasePendingEquipment();
     this.phase = "menu";
+    this.markCameraOwner("none");
     this.clearLoadError();
     this.endLaunch();
     this.input.releaseAll();
@@ -1453,6 +1530,7 @@ export class Game {
     this.offCourseSeconds = 0;
     this.routeGrade = route.sampleGrade(sample);
     this.chaseCamera.reset(yaw, height, this.routeGrade.grade);
+    this.markCameraOwner("reset-hold");
     if (Math.abs(sample.s - this.previousProgress) > route.length * 0.5) this.lapArmed = false;
     this.previousProgress = sample.s;
     this.routeHint = sample.index;
@@ -1573,6 +1651,7 @@ export class Game {
           wasmCameraVersion: this.chaseCamera.wasmCameraVersion,
           wasmCameraPath: this.chaseCamera.wasmCameraPath,
           wasmCameraActive: this.chaseCamera.wasmCameraActive,
+          cameraOwner: this.cameraOwner,
         };
       },
       frameClock: () => ({
@@ -1599,6 +1678,11 @@ export class Game {
       gf3044WasmStats: () => getGf3044WasmStats(),
       gf3044CoreShadowStats: () =>
         this.vehicle?.gf3044CoreShadowStats() ?? null,
+      cameraTrace: () => this.cameraTrace.map((frame) => ({
+        ...frame,
+        position: [...frame.position] as [number, number, number],
+        quaternion: [...frame.quaternion] as [number, number, number, number],
+      })),
       quit: () => this.quitToMenu(),
       tracks: () => this.tracks.map((track) => track.id),
       karts: () => this.karts.map((kart) => kart.id),

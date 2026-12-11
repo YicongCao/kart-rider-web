@@ -290,6 +290,7 @@ Web 已呈现跨圈胎痕、仪表、车灯和提示音。[共享核心第二段
 | 2026-12-11 | TRK-C11 作者路线与离线游标 | 四图复建 ToRoad 课程、候选进出门与 offset 0/1 采样。侏罗纪 8 条 KAP 共 16 对有限门交点；Nemo 传送、村庄双材质 ID 与接缝保留待证。[证据](docs/gf3044-player-rail-route.md) | `feat/gf3044-player-rail-route`，基线 `c981f1af` | 已把玩家原生断点与字段发 P3-A，实车调用与写回待验 |
 | 2026-12-11 | CORE-A05/A06/A07/A08 共享核心第二段 | 单实例四阶段直接读写 588 B 同址车辆槽，66,017 项归档对照逐位一致。城镇高速的四个三角形回读 64 项逐位一致。F5 实测小喷事件，碰撞与落地通过合成用例。两次 721 × 2 ms 回放的状态哈希一致。[布局与复跑](docs/gf3044-core-shared-slice2.md) | `integration/gf3044-core-shared-slice2` | 默认关闭。完整指针图、场景选面、比赛事件和整局回放待验。 |
 | 2026-12-11 | main 收口：透明 helper、默认 TS 松漂小喷、共享核心第二段 | 合入 `9b8dc284`（`transparency` 材质按贴图 alpha 裁剪，全量 364/365，唯一失败为并行导航竞态，干净树 5/5）、`33b81be8`（清 `inputActive` 前保留手动漂移状态，独立 F5 三变体 mini 1/2/3、零碰撞零错误；610 ms 边界仅 WASM 老路径）、`efb4b278`（默认关闭共享核心影子纵切，1600 步对位 exact、66,017/66,017、回放确定性）。合并后 `tsc`、生产构建、定向 29/29、GF3044/漂移/物理/材质 226/226 与合并产物漂移 F5 三变体通过；`03dc0281` 重新生成独立力核/仪表 WASM 产物。 | merge `6ecf074f`；最终 main `03dc0281` | A05–A08 未勾选；完整内核接管、真实碰撞/落地、赛道选面、同版实机 trace 与 M6/M7 仍未验 |
+| 2026-12-11 | 相机所有权审计 | 用帧级回放拆出 `countdown-grid-ts → chase-wasm → reset-hold → finish-ts`；撞墙 collisionCount `0→1` 时 writer 不变，缺包全程 `chase-ts-fallback`；新增 `cameraOwner`/`cameraTrace()`，相机公式与默认 off 未改。 | `feat/gf3044-camera-ownership` | 倒计时开场/完赛仍缺同版 trace；CAM-D05/D06 不勾选 |
 
 ## 8. 风险与对策
 
