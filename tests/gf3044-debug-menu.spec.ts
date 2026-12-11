@@ -3,7 +3,7 @@ import { expect, test, type Page } from "playwright/test";
 import type { ViteDevServer } from "vite";
 import {
   GF3044_DEBUG_FLAGS, GF3044_DEBUG_STORAGE_KEY, getGf3044DebugMode, getGf3044DebugParams,
-  gf3044DebugUrl, resolveGf3044DebugQuery, resolveGf3044DebugRuntime, type Gf3044DebugFlag,
+  gf3044DebugUrl, resolveGf3044DebugQuery, resolveGf3044DebugRuntime, type Gf3044DebugFlag, type Gf3044DebugMode,
 } from "../src/game/gf3044-debug-settings";
 import { startIsolatedViteServer } from "./support/isolated-vite";
 
@@ -72,6 +72,10 @@ test.afterAll(async () => {
 const open = (page: Page) => page.getByRole("button", { name: "WASM 调试", exact: true });
 const dialog = (page: Page) => page.getByRole("dialog", { name: "WASM 调试", exact: true });
 const field = (page: Page, key: Gf3044DebugFlag) => dialog(page).locator(`[data-debug-flag="${key}"]`);
+const radio = (page: Page, key: Gf3044DebugFlag, mode: Gf3044DebugMode) =>
+  field(page, key).locator(`input[type="radio"][value="${mode}"]`);
+const segment = (page: Page, key: Gf3044DebugFlag, mode: Gf3044DebugMode) =>
+  field(page, key).locator(`input[value="${mode}"] + label`);
 const status = (page: Page, key: Gf3044DebugFlag) => dialog(page).locator(`[data-debug-effective="${key}"]`);
 const warnings = (page: Page) => dialog(page).locator("[data-debug-warnings]");
 
@@ -158,34 +162,58 @@ test("landscape dialog is keyboard accessible and shows overrides and dependenci
     await open(page).focus();
     await page.keyboard.press("Enter");
     await expect(dialog(page)).toBeVisible();
-    await expect(field(page, "gf3044Wasm")).toBeFocused();
+    await expect(dialog(page).getByRole("radiogroup")).toHaveCount(12);
+    await expect(dialog(page).getByRole("radio")).toHaveCount(36);
+    await expect(dialog(page).locator("select")).toHaveCount(0);
+    for (const { key, label } of GF3044_DEBUG_FLAGS) {
+      const group = dialog(page).getByRole("radiogroup", { name: label, exact: true });
+      await expect(group.getByRole("radio", { name: "默认", exact: true })).toBeChecked();
+      await expect(group.getByRole("radio", { name: "开启", exact: true })).not.toBeChecked();
+      await expect(group.getByRole("radio", { name: "关闭", exact: true })).not.toBeChecked();
+      await expect(radio(page, key, "")).toBeChecked();
+    }
+    await expect(radio(page, "gf3044Wasm", "")).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(field(page, "gf3044WasmPhysics")).toBeFocused();
+    await expect(radio(page, "gf3044WasmPhysics", "")).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(radio(page, "gf3044WasmPhysics", "1")).toBeFocused();
+    await expect(radio(page, "gf3044WasmPhysics", "1")).toBeChecked();
+    await expect(segment(page, "gf3044WasmPhysics", "1")).toHaveCSS("outline-style", "solid");
+    await expect(status(page, "gf3044WasmPhysics")).toHaveText("开启");
+    await page.keyboard.press("ArrowLeft");
+    await expect(radio(page, "gf3044WasmPhysics", "")).toBeChecked();
+    await expect(status(page, "gf3044WasmPhysics")).toHaveText("关闭");
     await page.keyboard.press("F5");
     await expect(dialog(page)).toBeVisible();
     expect(await page.evaluate(() => (window as any).kartGame.snapshot().phase)).toBe("menu");
-    await expect(dialog(page).locator("select")).toHaveCount(12);
     await expect(dialog(page).getByText("实际生效", { exact: true })).toHaveCount(2);
+    const body = dialog(page).locator(".gf3044-debug-body");
+    expect(await body.evaluate((element) => element.scrollHeight)).toBe(
+      await body.evaluate((element) => element.clientHeight),
+    );
+    await page.screenshot({ path: testInfo.outputPath("wasm-debug-844x390.png") });
 
-    await field(page, "gf3044WasmTrackMechanics").selectOption("1");
+    await segment(page, "gf3044WasmTrackMechanics", "1").click();
     await expect(warnings(page)).toContainText("赛道机制未生效，方向跳板未开启。");
-    await field(page, "gf3044DirectionJump").selectOption("1");
+    await segment(page, "gf3044DirectionJump", "1").tap();
+    await expect(radio(page, "gf3044DirectionJump", "1")).toBeChecked();
+    await expect(status(page, "gf3044DirectionJump")).toHaveText("开启");
     await expect(status(page, "gf3044WasmTrackMechanics")).toHaveText("开启");
     await expect(warnings(page)).toBeHidden();
-    await field(page, "gf3044WasmCollision").selectOption("1");
-    await field(page, "gf3044WasmPhysics").selectOption("0");
-    await field(page, "gf3044WasmKernel").selectOption("1");
+    await segment(page, "gf3044WasmCollision", "1").click();
+    await segment(page, "gf3044WasmPhysics", "0").click();
+    await segment(page, "gf3044WasmKernel", "1").click();
     await expect(warnings(page)).toContainText("物理对已覆盖横向力 A39040。");
     await expect(warnings(page)).toContainText("碰撞未生效，物理对已关闭。");
     await expect(warnings(page)).toContainText("赛道机制未生效，物理对已关闭。");
-    await field(page, "gf3044WasmPhysics").selectOption("1");
-    await field(page, "gf3044Wasm").selectOption("0");
-    await field(page, "gf3044WasmGauge").selectOption("1");
-    await field(page, "gf3044CoreShadow").selectOption("1");
+    await segment(page, "gf3044WasmPhysics", "1").click();
+    await segment(page, "gf3044Wasm", "0").click();
+    await segment(page, "gf3044WasmGauge", "1").click();
+    await segment(page, "gf3044CoreShadow", "1").click();
     await expect(warnings(page)).toContainText("三核总开关关闭已覆盖物理对、集气、横向力 A39040。");
     await expect(warnings(page)).toContainText("碰撞未生效，三核总开关已关闭。");
     await expect(warnings(page)).toContainText("赛道机制未生效，三核总开关已关闭。");
-    await expect(field(page, "gf3044WasmGauge")).toHaveValue("1");
+    await expect(radio(page, "gf3044WasmGauge", "1")).toBeChecked();
     await expect(status(page, "gf3044WasmGauge")).toHaveText("关闭");
     await expect(status(page, "gf3044CoreShadow")).toHaveText("仅诊断");
     const layout = await dialog(page).evaluate((frame) => {
@@ -201,7 +229,17 @@ test("landscape dialog is keyboard accessible and shows overrides and dependenci
     expect(layout.bottom).toBeLessThanOrEqual(layout.innerHeight);
     expect(layout.footerBottom).toBeLessThanOrEqual(layout.bottom);
     expect(layout.bodyScrollWidth).toBe(layout.bodyWidth);
-    await page.screenshot({ path: testInfo.outputPath("wasm-debug-844x390.png") });
+    await page.screenshot({ path: testInfo.outputPath("wasm-debug-warnings-844x390.png") });
+    await page.setViewportSize({ width: 600, height: 390 });
+    const narrowLayout = await body.evaluate((element) => {
+      const [core, track] = Array.from(element.querySelectorAll("table"), (table) => table.getBoundingClientRect());
+      return {
+        stacked: core.x === track.x && core.bottom < track.top,
+        scrollsVertically: element.scrollHeight > element.clientHeight,
+        overflowsHorizontally: element.scrollWidth > element.clientWidth,
+      };
+    });
+    expect(narrowLayout).toEqual({ stacked: true, scrollsVertically: true, overflowsHorizontally: false });
     await page.keyboard.press("Escape");
     await expect(dialog(page)).toBeHidden();
     await expect(open(page)).toBeFocused();
@@ -225,7 +263,8 @@ test("camera and frame clock share, apply, reload, execute and reset together", 
     await waitForRoomPreview(page);
     await open(page).click();
     for (const key of ["gf3044WasmCamera", "gf3044WasmFrameClock", "gf3044WasmKernel"] as const) {
-      await field(page, key).selectOption("1");
+      await segment(page, key, "1").click();
+      await expect(radio(page, key, "1")).toBeChecked();
       await expect(status(page, key)).toHaveText("开启");
     }
     await expect(warnings(page)).toBeHidden();
@@ -248,8 +287,8 @@ test("camera and frame clock share, apply, reload, execute and reset together", 
     await page.reload();
     await waitForRoomPreview(page);
     await open(page).click();
-    await expect(field(page, "gf3044WasmCamera")).toHaveValue("1");
-    await expect(field(page, "gf3044WasmFrameClock")).toHaveValue("1");
+    await expect(radio(page, "gf3044WasmCamera", "1")).toBeChecked();
+    await expect(radio(page, "gf3044WasmFrameClock", "1")).toBeChecked();
     await expect(warnings(page)).toBeHidden();
     await page.keyboard.press("Escape");
     const runtime = await f5Drive(page);
@@ -266,13 +305,13 @@ test("camera and frame clock share, apply, reload, execute and reset together", 
     await page.goto(resetHref);
     await waitForRoomPreview(page);
     await open(page).click();
-    await expect(field(page, "gf3044WasmCamera")).toHaveValue("1");
+    await expect(radio(page, "gf3044WasmCamera", "1")).toBeChecked();
     await page.goto(`${base}?tag=keep&gf3044WasmCamera=0#room`);
     await waitForRoomPreview(page);
     await open(page).click();
-    await expect(field(page, "gf3044WasmCamera")).toHaveValue("0");
-    await expect(field(page, "gf3044WasmFrameClock")).toHaveValue("");
-    await expect(field(page, "gf3044WasmKernel")).toHaveValue("");
+    await expect(radio(page, "gf3044WasmCamera", "0")).toBeChecked();
+    await expect(radio(page, "gf3044WasmFrameClock", "")).toBeChecked();
+    await expect(radio(page, "gf3044WasmKernel", "")).toBeChecked();
     await Promise.all([
       page.waitForURL(resetHref),
       dialog(page).getByRole("button", { name: "恢复默认" }).click(),
@@ -280,7 +319,7 @@ test("camera and frame clock share, apply, reload, execute and reset together", 
     expect(await page.evaluate((key) => localStorage.getItem(key), GF3044_DEBUG_STORAGE_KEY)).toBeNull();
     await waitForRoomPreview(page);
     await open(page).click();
-    for (const { key } of GF3044_DEBUG_FLAGS) await expect(field(page, key)).toHaveValue("");
+    for (const { key } of GF3044_DEBUG_FLAGS) await expect(radio(page, key, "")).toBeChecked();
     expect(evidence.errors).toEqual([]);
     writeFileSync(testInfo.outputPath("debug-enabled-f5.json"), JSON.stringify({ copied, stored, enabled, runtime }, null, 2));
   } finally {

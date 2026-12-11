@@ -8,18 +8,23 @@ import {
 } from "../game/gf3044-debug-settings";
 import { parseGf3044Flag } from "../game/gf3044-wasm-flags";
 
-const rows = GF3044_DEBUG_FLAGS.map(({ key, label }, index) => `<tr>
-  <th scope="row"><label for="debug-${key}">${label}</label></th>
-  <td><select id="debug-${key}" data-debug-flag="${key}" aria-describedby="debug-${key}-effective"${index === 0 ? " autofocus" : ""}>
-    <option value="invalid" disabled hidden>无效值</option>
-    <option value="">默认</option><option value="1">开启</option><option value="0">关闭</option>
-  </select></td>
+const modes = [["", "默认"], ["1", "开启"], ["0", "关闭"]] as const;
+
+const rows = GF3044_DEBUG_FLAGS.map(({ key, label }) => `<tr>
+  <th scope="row" id="debug-${key}-label">${label}</th>
+  <td><div class="gf3044-debug-modes" role="radiogroup" aria-labelledby="debug-${key}-label"
+    aria-describedby="debug-${key}-effective" data-debug-flag="${key}">
+    ${modes.map(([value, text]) => {
+      const id = `debug-${key}-${value || "default"}`;
+      return `<input type="radio" name="${key}" id="${id}" value="${value}"><label for="${id}">${text}</label>`;
+    }).join("")}
+  </div></td>
   <td><span id="debug-${key}-effective" data-debug-effective="${key}"></span></td>
 </tr>`);
 
 function flagTable(body: string[], label: string) {
   return `<table aria-label="${label}">
-    <thead><tr><th scope="col">开关</th><th scope="col">设定</th><th scope="col" data-effective-heading>实际生效</th></tr></thead>
+    <thead><tr><th scope="col" colspan="2">${label}</th><th scope="col" data-effective-heading>实际生效</th></tr></thead>
     <tbody>${body.join("")}</tbody>
   </table>`;
 }
@@ -37,8 +42,8 @@ export function createGf3044DebugDialog(current: URLSearchParams): HTMLDialogEle
   <div class="gf3044-debug-body">
     <div aria-live="polite"><ul data-debug-warnings hidden></ul></div>
     <div class="gf3044-debug-flags">
-      ${flagTable(rows.slice(0, 6), "核心与相机")}
-      ${flagTable(rows.slice(6), "帧时钟、赛道与诊断")}
+      ${flagTable(rows.slice(0, 7), "核心与物理")}
+      ${flagTable(rows.slice(7), "赛道与诊断")}
     </div>
   </div>
   <footer>
@@ -56,7 +61,7 @@ export function createGf3044DebugDialog(current: URLSearchParams): HTMLDialogEle
   const manualCopy = dialog.querySelector<HTMLInputElement>("[data-debug-copy-value]")!;
   const fields = GF3044_DEBUG_FLAGS.map((flag) => ({
     flag,
-    select: dialog.querySelector<HTMLSelectElement>(`[data-debug-flag="${flag.key}"]`)!,
+    radios: Array.from(dialog.querySelectorAll<HTMLInputElement>(`input[name="${flag.key}"]`)),
     output: dialog.querySelector<HTMLElement>(`[data-debug-effective="${flag.key}"]`)!,
   }));
 
@@ -72,10 +77,10 @@ export function createGf3044DebugDialog(current: URLSearchParams): HTMLDialogEle
     const pair = parseGf3044Flag(draft.get("gf3044WasmPhysics"));
     const overriddenByTotal: string[] = [];
     const overriddenByPair: string[] = [];
-    for (const { flag, select, output } of fields) {
+    for (const { flag, radios, output } of fields) {
       const { key, label } = flag;
       const mode = getGf3044DebugMode(draft, flag);
-      select.value = mode;
+      for (const radio of radios) radio.checked = radio.value === mode;
       const on = effective[key];
       output.dataset.on = String(on);
       output.textContent = on ? key === "gf3044CoreShadow" ? "仅诊断" : "开启" : "关闭";
@@ -129,10 +134,10 @@ export function createGf3044DebugDialog(current: URLSearchParams): HTMLDialogEle
   }
 
   dialog.addEventListener("change", (event) => {
-    const field = fields.find(({ select }) => select === event.target);
-    if (!field) return;
-    const { flag: { key }, select } = field;
-    if (select.value) draft.set(key, select.value);
+    const radio = event.target;
+    if (!(radio instanceof HTMLInputElement) || radio.type !== "radio" || !radio.checked) return;
+    const { name: key, value } = radio;
+    if (value) draft.set(key, value);
     else draft.delete(key);
     manualCopy.hidden = true;
     showStatus("");
@@ -154,5 +159,7 @@ export function createGf3044DebugDialog(current: URLSearchParams): HTMLDialogEle
     }
   });
   render();
+  const firstGroup = fields[0].radios;
+  (firstGroup.find((radio) => radio.checked) ?? firstGroup[0]).autofocus = true;
   return dialog;
 }
