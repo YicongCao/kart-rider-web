@@ -78,7 +78,7 @@ function validateRanges(rows: SourceRange[], count: number, masked: boolean, loc
     if (!Number.isSafeInteger(first) || !Number.isSafeInteger(row.count) || first < end ||
         first % 3 !== 0 || row.count <= 0 || row.count % 3 !== 0 || first + row.count > count ||
         !["ground", "wall", "reset"].includes(kind) ||
-        (overlay !== undefined && (typeof overlay !== "boolean" || kind !== "ground" || !masked))) {
+        (overlay !== undefined && (typeof overlay !== "boolean" || kind !== "ground"))) {
       throw new Error(`Invalid collision range ${location}/${first}`);
     }
     end = first + row.count;
@@ -224,7 +224,8 @@ export class TrackCollision {
               }
             }
           } else {
-            this.addFace(new Triangle(a, b, c), kind ?? (fromRoadMesh ? "auto" : "ground"));
+            this.addFace(new Triangle(a, b, c), kind ?? (fromRoadMesh ? "auto" : "ground"), 0,
+              Boolean(source?.overlay));
           }
         }
         if (range && i + 3 >= range[0] + range[1]) rangeIndex++;
