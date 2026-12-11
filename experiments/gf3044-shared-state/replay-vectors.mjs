@@ -27,15 +27,25 @@ import {
   writeState as writeDrive,
   withVectors,
 } from "../gf3044-drivetrain/layout.mjs";
-import { FIELDS as CORE_FIELDS, STATE_SIZE as CORE_SIZE } from "./layout.mjs";
+import { FIELDS as CORE_FIELDS, STATE_SIZE as CORE_SIZE, readCore, writeCore } from "./layout.mjs";
 import { generateStates } from "../gf3044-drivetrain/native-oracle/gen-states.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, "..", "..");
+const outputDir = process.env.GF3044_EVIDENCE_DIR ?? here;
 
-const LATERAL_STAGING = 0x21000;
-const DRIVE_STAGING = 0x22000;
-const GAUGE_STAGING = 0x23000;
+// Standalone ABI member names that map to the same canonical field.
+const lateralAliases = {
+  status: "lateral_status",
+  acc5fc_x: "acc_x", acc5fc_y: "acc_y", acc5fc_z: "acc_z",
+  e00_phase: "phase_e00", gauge_state_e00: "phase_e00",
+  per_drift_cap_6bc: "field_6bc", drift_cap_b44: "field_b44",
+};
+const driveAliases = {
+  branch: "drivetrain_branch", status: "drivetrain_status",
+  st_a7c: "slip_state", a74: "drift_input", st_e00: "phase_e00",
+  g_6bc: "field_6bc", g_b44: "field_b44",
+};
 
 const lateralNativeFields = [
   "steer", "steer_prev", "linger", "trigger", "trigger_timer", "drift_cnt",
@@ -46,12 +56,6 @@ const lateralNativeFields = [
   "surface_mode", "acc5fc_x", "acc5fc_y", "acc5fc_z",
 ];
 
-const INT_CORE = new Set([
-  "st_1c0", "st_580", "st_1a8", "st_938", "b_614", "b_6b8", "b_5a4",
-  "b_1c", "e70", "x64_mode", "drivetrain_branch", "drivetrain_status",
-  "phase_e00", "drift_cnt_limit", "lateral_status", "drift_event_fired",
-  "gauge_branch", "gauge_status",
-]);
 const INT_DRIVE = new Set([
   "st_1c0", "st_580", "st_1a8", "st_938", "st_e00", "st_a7c",
   "b_614", "b_6b8", "b_5a4", "b_1c", "a74", "e70", "x64_mode",
@@ -98,6 +102,24 @@ const sharedBytes = readFileSync(join(here, "gf3044-core-shared.wasm"));
 const sharedModule = new WebAssembly.Module(sharedBytes);
 const { instance: shared } = await WebAssembly.instantiate(sharedBytes);
 const sharedMem = new DataView(shared.exports.memory.buffer);
+
+const slot = shared.exports.gf3044CoreStateOffset();
+
+function runSharedStage(entry, state, fields, aliases, phaseField) {
+  const input = Object.fromEntries(fields.map((field) => [aliases[field] ?? field, state[field]]));
+  if (phaseField) input.phase_e00 = Number((state[phaseField] ?? 0) !== 0);
+  writeCore(sharedMem, input, slot);
+  const status = shared.exports[entry](slot);
+  const canonical = readCore(sharedMem, slot);
+  const output = Object.fromEntries(fields.map((field) => [field, canonical[aliases[field] ?? field]]));
+  if (phaseField) {
+    // The phase values in the standalone ABI are read-only. The shared ABI
+    // stores the native integer flag and each stage tests it only for zero.
+    output.e00_phase = state.e00_phase ?? 0;
+    output.gauge_state_e00 = state.gauge_state_e00 ?? 0;
+  }
+  return { output, status };
+}
 
 if (shared.exports.gf3044CoreStateSize() !== CORE_SIZE) {
   throw new Error(`core size ${shared.exports.gf3044CoreStateSize()} != ${CORE_SIZE}`);
@@ -150,11 +172,10 @@ const csv = [["core", "comparison", "total", "exact", "mismatches"].join(",")];
       throw new Error(`lateral native row ${i} missing/error`);
     }
     writeLateral(independentMem, state);
-    writeLateral(sharedMem, state, LATERAL_STAGING);
+    const sharedOut = runSharedStage("gf3044CoreLateralAt", readLateral(independentMem),
+      LATERAL_FIELDS, lateralAliases, "e00_phase").output;
     independent.exports.gf3044A39040Surface0(0);
-    shared.exports.gf3044A39040Surface0(LATERAL_STAGING);
     const independentOut = readLateral(independentMem);
-    const sharedOut = readLateral(sharedMem, LATERAL_STAGING);
 
     const before = sumStats(fullStats).mismatches;
     compareFields("shared-vs-independent", sharedOut, independentOut,
@@ -232,11 +253,10 @@ const csv = [["core", "comparison", "total", "exact", "mismatches"].join(",")];
     const state = withVectors({ ...states[i] });
     const archived = csvRows[i];
     writeDrive(independentMem, state);
-    writeDrive(sharedMem, state, DRIVE_STAGING);
+    const sharedOut = runSharedStage("gf3044CoreDrivetrainAt", readDrive(independentMem),
+      DRIVE_FIELDS, driveAliases).output;
     independent.exports.gf3044A387C0Drivetrain(0);
-    shared.exports.gf3044A387C0Drivetrain(DRIVE_STAGING);
     const independentOut = readDrive(independentMem);
-    const sharedOut = readDrive(sharedMem, DRIVE_STAGING);
 
     compareFields("shared-vs-independent", sharedOut, independentOut,
       DRIVE_FIELDS, INT_DRIVE, fullStats);
@@ -295,11 +315,10 @@ const csv = [["core", "comparison", "total", "exact", "mismatches"].join(",")];
       throw new Error(`gauge native row ${i} missing/error`);
     }
     writeLateral(independentMem, state);
-    writeLateral(sharedMem, state, GAUGE_STAGING);
+    const { output: sharedOut, status: sharedStatus } = runSharedStage("gf3044CoreGaugeAt",
+      readLateral(independentMem), LATERAL_FIELDS, lateralAliases, "gauge_state_e00");
     const independentStatus = independent.exports.gf3044A35D60Gauge(0);
-    const sharedStatus = shared.exports.gf3044A35D60Gauge(GAUGE_STAGING);
     const independentOut = readLateral(independentMem);
-    const sharedOut = readLateral(sharedMem, GAUGE_STAGING);
 
     compareFields("shared-vs-independent", sharedOut, independentOut,
       LATERAL_FIELDS, INT_LATERAL, fullStats);
@@ -362,8 +381,8 @@ results.total = {
   mismatches: all.reduce((n, x) => n + x.mismatches, 0),
 };
 
-writeFileSync(join(here, "vector-results.json"), JSON.stringify(results, null, 2));
-writeFileSync(join(here, "vector-results.csv"), csv.join("\n") + "\n");
+writeFileSync(join(outputDir, "vector-results.json"), JSON.stringify(results, null, 2));
+writeFileSync(join(outputDir, "vector-results.csv"), csv.join("\n") + "\n");
 
 console.log(JSON.stringify({
   shared: results.sharedWasm,

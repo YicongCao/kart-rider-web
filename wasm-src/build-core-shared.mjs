@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /*
- * Build the single-instance GF3044 three-kernel module without Emscripten:
+ * Build the single-instance GF3044 shared core without Emscripten:
  *
  *   1. clang --target=wasm32-unknown-unknown -O3 -nostdlib -S  (WAT text)
  *   2. normalize the clang pseudo-assembly into standard WAT
  *   3. wat2wasm from the wabt npm package
  *
- * Input:  wasm-src/gf3044_core_shared.c, which includes the three already
- *         validated kernel sources unchanged.
+ * Input:  wasm-src/gf3044_core_shared.c, which includes the three existing
+ *         kernel bodies against the canonical layout.
  * Output: experiments/gf3044-shared-state/gf3044-core-shared.wasm
  *         (one memory, three pages; no imports).
  *

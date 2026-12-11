@@ -29,22 +29,26 @@
  */
 #include "gf3044_abi.h"
 
+#ifndef GF3044_SHARED_BUILD
 __attribute__((export_name("gf3044GaugeStateSize")))
+#else
+static
+#endif
 int gf3044_gauge_state_size(void) {
   return (int)sizeof(gf3044_state);
 }
 
-static int gf3044_gauge_gate(gf3044_state *s) {
+static int gf3044_gauge_gate(const gf3044_state *s, float forward, float drift_event) {
   if (!(s->gauge_mode_1cc != 0.0f || s->gauge_flag_188 != 0.0f)) return 1;
   if (s->gauge_state_e00 != 0.0f) return 1;
-  if (s->drift_event == 0.0f) return 1;
+  if (drift_event == 0.0f) return 1;
   /* comiss vForward, 0 / jb: below zero *or unordered* returns. */
-  if (!(s->v_forward >= 0.0f)) return 1;
+  if (!(forward >= 0.0f)) return 1;
   return 0;
 }
 
-__attribute__((export_name("gf3044A35D60Gauge")))
-int gf3044_a35d60_gauge(gf3044_state *s) {
+static int gf3044_gauge_step(gf3044_state *s, float forward, float lateral,
+                            float drift_event) {
   float elapsed;
   float temp;
   float charge;
@@ -52,7 +56,7 @@ int gf3044_a35d60_gauge(gf3044_state *s) {
   s->gauge_charge = 0.0f;
   s->gauge_branch = 0;
   s->gauge_status = 1;
-  if (gf3044_gauge_gate(s) != 0) return 1;
+  if (gf3044_gauge_gate(s, forward, drift_event) != 0) return 1;
   s->gauge_status = 0;
 
   /* 0x14eb7ff: ucomiss maxg, 1.0; the VM takes the normal body when the
@@ -68,7 +72,7 @@ int gf3044_a35d60_gauge(gf3044_state *s) {
   s->gauge_elapsed = elapsed;
 
   /* 0x14ebbb5 / 0x14ebd05: (vLat * dt) * vLat, f32 in that order. */
-  temp = (s->v_lateral * s->dt) * s->v_lateral;
+  temp = (lateral * s->dt) * lateral;
   /* 0x14ebdc6..0x14ebdde: the caller's mode byte doubles the term. */
   if (s->gauge_mode_1cc != 0.0f) temp = temp * 2.0f;
 
@@ -91,6 +95,13 @@ int gf3044_a35d60_gauge(gf3044_state *s) {
   s->gauge = s->gauge + charge;
   return 0;
 }
+
+#ifndef GF3044_SHARED_BUILD
+__attribute__((export_name("gf3044A35D60Gauge")))
+int gf3044_a35d60_gauge(gf3044_state *s) {
+  return gf3044_gauge_step(s, s->v_forward, s->v_lateral, s->drift_event);
+}
+#endif
 
 /* Keep a data section so the module exports linear memory for the ABI. */
 static unsigned char gf3044_gauge_scratch[4096] __attribute__((used));

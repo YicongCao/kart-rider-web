@@ -120,22 +120,7 @@ try {
     readWasm("experiments/gf3044-shared-state/gf3044-core-shared.wasm"),
   );
   const se = shared.instance.exports;
-  shadowModule.setSharedGf3044CoreShadow({
-    memory: new DataView(se.memory.buffer),
-    stateSize: () => se.gf3044CoreStateSize(),
-    stateOffset: () => se.gf3044CoreStateOffset(),
-    storageBytes: () => se.gf3044CoreStorageBytes(),
-    copyBytesPerStep: () => se.gf3044CoreCopyBytesPerStep(),
-    traceOffset: () => se.gf3044CoreTraceOffset(),
-    resetAt: (ptr) => se.gf3044CoreResetAt(ptr),
-    stepAt: (ptr) => se.gf3044CoreStepAt(ptr),
-    stepAtWithGaugeVel: (ptr, vf, vl) =>
-      se.gf3044CoreStepAtWithGaugeVel(ptr, vf, vl),
-    stepAtWithGaugeInputs: (ptr, vf, vl, event) =>
-      se.gf3044CoreStepAtWithGaugeInputs(ptr, vf, vl, event),
-    stepAtWithGaugeInputsNoDrive: (ptr, vf, vl, event) =>
-      se.gf3044CoreStepAtWithGaugeInputsNoDrive(ptr, vf, vl, event),
-  });
+  shadowModule.setSharedGf3044CoreShadow(shadowModule.bindGf3044CoreShadow(se));
 
   const lateral = await WebAssembly.instantiate(
     readWasm("experiments/gf3044-core/gf3044-core.wasm"),

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type Page } from "playwright";
 import { expect, test } from "playwright/test";
@@ -11,6 +11,7 @@ import {
   type VehicleTuning,
 } from "../src/game/vehicle";
 import {
+  bindGf3044CoreShadow,
   classifyGf3044CoreShadowF32,
   resetGf3044CoreShadowRuntimeStats,
   setSharedGf3044CoreShadow,
@@ -57,44 +58,7 @@ function tuning(overrides: Partial<VehicleTuning> = {}): VehicleTuning {
 
 async function installShadow(): Promise<Gf3044CoreShadowModule> {
   const { instance } = await WebAssembly.instantiate(readFileSync(sharedWasm));
-  const ex = instance.exports as Record<string, unknown>;
-  const memory = ex.memory as WebAssembly.Memory;
-  const fn = (name: string) => ex[name] as (...args: number[]) => number;
-  const module: Gf3044CoreShadowModule = {
-    memory: new DataView(memory.buffer),
-    stateSize: () => fn("gf3044CoreStateSize")(),
-    stateOffset: () => fn("gf3044CoreStateOffset")(),
-    storageBytes: () => fn("gf3044CoreStorageBytes")(),
-    copyBytesPerStep: () => fn("gf3044CoreCopyBytesPerStep")(),
-    traceOffset: () => fn("gf3044CoreTraceOffset")(),
-    resetAt: (ptr) => fn("gf3044CoreResetAt")(ptr),
-    stepAt: (ptr) => fn("gf3044CoreStepAt")(ptr),
-    stepAtWithGaugeVel:
-      typeof ex.gf3044CoreStepAtWithGaugeVel === "function"
-        ? ((ptr, vf, vl) =>
-            fn("gf3044CoreStepAtWithGaugeVel")(ptr, vf, vl))
-        : null,
-    stepAtWithGaugeInputs:
-      typeof ex.gf3044CoreStepAtWithGaugeInputs === "function"
-        ? ((ptr, vf, vl, driftEvent) =>
-            fn("gf3044CoreStepAtWithGaugeInputs")(
-              ptr,
-              vf,
-              vl,
-              driftEvent,
-            ))
-        : null,
-    stepAtWithGaugeInputsNoDrive:
-      typeof ex.gf3044CoreStepAtWithGaugeInputsNoDrive === "function"
-        ? ((ptr, vf, vl, driftEvent) =>
-            fn("gf3044CoreStepAtWithGaugeInputsNoDrive")(
-              ptr,
-              vf,
-              vl,
-              driftEvent,
-            ))
-        : null,
-  };
+  const module = bindGf3044CoreShadow(instance.exports);
   setSharedGf3044CoreShadow(module);
   return module;
 }
@@ -192,7 +156,7 @@ test("shadow is off by default and never changes the active vehicle state", asyn
   expect(stats!.coverage.oldLateralTs).toBe(800);
   expect(stats!.boundaryBytes.hostWrites).toBeGreaterThan(0);
   expect(stats!.boundaryBytes.hostReads).toBeGreaterThan(0);
-  expect(stats!.boundaryBytes.cInternal).toBeGreaterThan(0);
+  expect(stats!.boundaryBytes.cInternal).toBe(0);
 });
 
 test("shadow compares the same straight-step inputs against the legacy kernels", async () => {
@@ -259,9 +223,9 @@ test("drift entry/release is bit-exact through exit and re-entry", async () => {
     stats.boundaryBytes.hostWrites + stats.boundaryBytes.hostReads,
   );
   expect(stats.boundaryBytes.hostWrites).toBe(48 * 4);
-  expect(stats.boundaryBytes.hostReads).toBe(27 * 4 + 16 * 4);
-  expect(stats.boundaryBytes.hostTotal).toBe(364);
-  expect(stats.boundaryBytes.cInternal).toBe(824);
+  expect(stats.boundaryBytes.hostReads).toBe(27 * 4 + 35 * 4);
+  expect(stats.boundaryBytes.hostTotal).toBe(440);
+  expect(stats.boundaryBytes.cInternal).toBe(0);
 });
 
 test("f32 comparison keeps signed zero separate from numeric mismatch", () => {
@@ -373,7 +337,7 @@ test("reset clears shadow history and a missing module is a no-op", async () => 
   expect(missing.gf3044CoreShadowStats()).toBeNull();
 });
 
-test("practice room keyboard input drives the shadow one-for-one per substep", async () => {
+test("practice room keyboard input drives the shadow one-for-one per substep", async ({}, testInfo) => {
   test.setTimeout(180_000);
   const vite = await startIsolatedViteServer("core-shadow-practice");
   const browser = await chromium.launch({
@@ -385,6 +349,12 @@ test("practice room keyboard input drives the shadow one-for-one per substep", a
     });
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(String(error)));
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    page.on("response", (response) => {
+      if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
+    });
     await page.goto(
       `${vite.resolvedUrls!.local[0]}?gf3044Wasm=1&gf3044CoreShadow=1`,
       { waitUntil: "domcontentloaded" },
@@ -456,6 +426,7 @@ test("practice room keyboard input drives the shadow one-for-one per substep", a
         await page.keyboard.up("ArrowRight");
       }
       const drift = await read();
+      await page.screenshot({ path: testInfo.outputPath("shared-f5-drift.png") });
       await page.waitForFunction(
         () => (window as any).kartGame.snapshot().driftPhase === "none",
         null,
@@ -502,7 +473,7 @@ test("practice room keyboard input drives the shadow one-for-one per substep", a
           delta: Math.abs(shadowSteps - substeps),
         },
       };
-      console.log("GF3044_CORE_SHADOW_BROWSER", JSON.stringify(result));
+      writeFileSync(testInfo.outputPath("shared-f5.json"), JSON.stringify(result, null, 2));
 
       expect(errors).toEqual([]);
       expect(straightStart.phase).toBe("racing");
@@ -515,11 +486,20 @@ test("practice room keyboard input drives the shadow one-for-one per substep", a
       expect(straightEnd.stats.comparison.accumulator.mismatched).toBe(0);
       expect(straightEnd.stats.boundaryBytes).toEqual({
         hostWrites: 192,
-        hostReads: 172,
-        hostTotal: 364,
-        cInternal: 824,
+        hostReads: 248,
+        hostTotal: 440,
+        cInternal: 0,
       });
 
+      expect(drift.stats.shared.completeSteps).toBeGreaterThan(0);
+      expect(drift.stats.shared.continuityMismatches).toBe(0);
+      expect(drift.stats.shared.calls).toEqual({
+        drivetrain: drift.stats.steps,
+        lateral: drift.stats.steps,
+        window: drift.stats.steps,
+        gauge: drift.stats.steps,
+      });
+      expect(drift.stats.shared.gaugeApplied).toBeGreaterThan(0);
       expect(drift.stats.coverage.oldLateralWasm).toBe(drift.stats.steps);
       expect(drift.stats.coverage.oldDrivetrainFallback).toBeGreaterThan(0);
       expect(drift.stats.coverage.oldGaugeWasm).toBeGreaterThan(0);
@@ -554,7 +534,7 @@ test("practice room keyboard input drives the shadow one-for-one per substep", a
         afterRestart.stats.steps * 11,
       );
       expect(afterRestart.stats.comparison.drivetrain.compared).toBe(
-        afterRestart.stats.steps * 4,
+        afterRestart.stats.coverage.oldDrivetrainWasm * 4,
       );
       expect(afterRestart.stats.comparison.nativeState.compared).toBe(
         afterRestart.stats.steps * 3,
@@ -574,7 +554,7 @@ test("practice room keyboard input drives the shadow one-for-one per substep", a
   }
 });
 
-test("practice room throttle press consumes the A39040-armed window", async () => {
+test("practice room throttle press consumes the A39040-armed window", async ({}, testInfo) => {
   test.setTimeout(180_000);
   const vite = await startIsolatedViteServer("core-shadow-consume");
   const browser = await chromium.launch({
@@ -586,6 +566,12 @@ test("practice room throttle press consumes the A39040-armed window", async () =
     });
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(String(error)));
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    page.on("response", (response) => {
+      if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
+    });
     await page.goto(
       `${vite.resolvedUrls!.local[0]}?gf3044Wasm=1&gf3044CoreShadow=1`,
       { waitUntil: "domcontentloaded" },
@@ -639,14 +625,15 @@ test("practice room throttle press consumes the A39040-armed window", async () =
         stats: (window as any).kartGame.gf3044CoreShadowStats(),
       };
     });
-    console.log("GF3044_CORE_SHADOW_CONSUME", JSON.stringify({
-      observed,
-      errors,
-    }));
+    writeFileSync(testInfo.outputPath("shared-f5-boost.json"), JSON.stringify({ observed, errors }, null, 2));
+    await page.screenshot({ path: testInfo.outputPath("shared-f5-boost.png") });
 
     expect(errors).toEqual([]);
     expect(observed.miniBoostCount).toBeGreaterThanOrEqual(1);
     expect(observed.boostKind).toBe("drift");
+    expect(observed.stats.events.counts.boost).toBeGreaterThanOrEqual(1);
+    expect(observed.stats.events.last?.kind).toBe("boost");
+    expect(observed.stats.shared.continuityMismatches).toBe(0);
     expect(observed.stats.transitions.host.windowConsumed).toBeGreaterThanOrEqual(1);
     expect(observed.stats.transitions.shadow).toEqual(
       observed.stats.transitions.reference,

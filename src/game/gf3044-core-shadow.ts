@@ -1,5 +1,5 @@
 /**
- * Shadow-only driver for the single-instance GF3044 three-kernel module.
+ * Shadow driver for the single-instance GF3044 shared module.
  *
  * The shadow never applies forces or writes vehicle state back to TypeScript.
  * It receives the same pre-force snapshot as the active path, runs
@@ -16,7 +16,6 @@ import {
   OFFSETS,
   STATE_SIZE,
   TRACE_SIZE,
-  readCore,
   readFields,
   readTrace,
   writeCore,
@@ -29,11 +28,14 @@ import type {
 import { GF3044_P3563_FLAG_6E5 } from "./gf3044-p3563-state";
 import { GF3044_SURFACE_RECORDS } from "./gf3044-surface-records";
 
+import { Gf3044CoreIo, gf3044Export, type Gf3044CoreEvent } from "./gf3044-core-io";
+
 const GRIP_FOLD = 9.8;
 const f32 = Math.fround;
 
 export interface Gf3044CoreShadowModule {
   memory: DataView;
+  io: Gf3044CoreIo;
   stateSize: () => number;
   stateOffset: () => number;
   storageBytes: () => number;
@@ -42,7 +44,7 @@ export interface Gf3044CoreShadowModule {
   resetAt: (ptr: number) => number;
   stepAt: (ptr: number) => number;
   stepAtWithGaugeVel: ((ptr: number, vForward: number, vLateral: number) => number) | null;
-  /** Shadow debug entry: overrides only the gauge stage's copied inputs. */
+  /** Shadow debug entry: overrides only the gauge stage's effective scalar inputs. */
   stepAtWithGaugeInputs:
     | ((ptr: number, vForward: number, vLateral: number, driftEvent: number) => number)
     | null;
@@ -50,6 +52,28 @@ export interface Gf3044CoreShadowModule {
   stepAtWithGaugeInputsNoDrive:
     | ((ptr: number, vForward: number, vLateral: number, driftEvent: number) => number)
     | null;
+}
+
+export function bindGf3044CoreShadow(exports: WebAssembly.Exports): Gf3044CoreShadowModule {
+  if (!(exports.memory instanceof WebAssembly.Memory)) {
+    throw new Error("GF3044 shadow module has no memory export");
+  }
+  const memory = new DataView(exports.memory.buffer);
+  const fn = (name: string) => gf3044Export(exports, `gf3044Core${name}`);
+  return {
+    memory,
+    io: new Gf3044CoreIo(memory, exports),
+    stateSize: fn("StateSize"),
+    stateOffset: fn("StateOffset"),
+    storageBytes: fn("StorageBytes"),
+    copyBytesPerStep: fn("CopyBytesPerStep"),
+    traceOffset: fn("TraceOffset"),
+    resetAt: fn("ResetAt"),
+    stepAt: fn("StepAt"),
+    stepAtWithGaugeVel: fn("StepAtWithGaugeVel"),
+    stepAtWithGaugeInputs: fn("StepAtWithGaugeInputs"),
+    stepAtWithGaugeInputsNoDrive: fn("StepAtWithGaugeInputsNoDrive"),
+  };
 }
 
 let sharedModule: Gf3044CoreShadowModule | null = null;
@@ -139,6 +163,13 @@ export interface Gf3044CoreShadowStats {
     hostTotal: number;
     cInternal: number;
   };
+  shared: {
+    calls: { drivetrain: number; lateral: number; window: number; gauge: number };
+    gaugeApplied: number;
+    completeSteps: number;
+    continuityMismatches: number;
+  };
+  events: { counts: Record<Gf3044CoreEvent["kind"], number>; last: Gf3044CoreEvent | null };
   coverage: {
     oldLateralWasm: number;
     oldLateralTs: number;
@@ -244,6 +275,7 @@ export interface Gf3044CoreShadowStepInput {
   forwardDir: Gf3044CoreShadowVec3;
   velocity: Gf3044CoreShadowVec3;
   grounded: boolean;
+  drivetrainEligible?: boolean;
   accelerationMultiplier: number;
   boostMultiplier: number;
   /** Folded g_6bc input (drive force * accel multiplier). */
@@ -501,13 +533,25 @@ export class Gf3044CoreShadow {
   private lastTrace: Record<string, number> | null = null;
   private lastWrites = 0;
   private lastReads = 0;
+  private shared = {
+    calls: { drivetrain: 0, lateral: 0, window: 0, gauge: 0 },
+    gaugeApplied: 0,
+    completeSteps: 0,
+    continuityMismatches: 0,
+  };
+  private events: Gf3044CoreShadowStats["events"] = {
+    counts: { collision: 0, landing: 0, boost: 0 },
+    last: null,
+  };
 
   constructor(private readonly module: Gf3044CoreShadowModule) {
     this.base = module.stateOffset();
     if (
       module.stateSize() !== STATE_SIZE ||
-      this.base < 0 ||
-      module.traceOffset() < 0
+      this.base < 0 || this.base % 4 !== 0 ||
+      this.base + STATE_SIZE > module.memory.byteLength ||
+      module.traceOffset() < 0 || module.traceOffset() % 4 !== 0 ||
+      module.traceOffset() + TRACE_SIZE > module.memory.byteLength
     ) {
       throw new Error("GF3044 shared core ABI/layout mismatch");
     }
@@ -515,7 +559,14 @@ export class Gf3044CoreShadow {
   }
 
   reset(): void {
-    this.module.resetAt(this.base);
+    if (this.module.resetAt(this.base) !== 0) throw new Error("GF3044 shared state reset rejected");
+    this.shared = {
+      calls: { drivetrain: 0, lateral: 0, window: 0, gauge: 0 },
+      gaugeApplied: 0,
+      completeSteps: 0,
+      continuityMismatches: 0,
+    };
+    this.events = { counts: { collision: 0, landing: 0, boost: 0 }, last: null };
     this.initialized = false;
     this.stepCount = 0;
     this.resetCount += 1;
@@ -574,6 +625,8 @@ export class Gf3044CoreShadow {
         hostTotal: boundaryWrites + boundaryReads,
         cInternal: this.module.copyBytesPerStep(),
       },
+      shared: { ...this.shared, calls: { ...this.shared.calls } },
+      events: { counts: { ...this.events.counts }, last: this.events.last && { ...this.events.last } },
       coverage: { ...this.coverage },
       comparison: {
         lateral: copyCounter(this.comparison.lateral),
@@ -614,7 +667,8 @@ export class Gf3044CoreShadow {
       throw new Error("GF3044 shadow canonical dt was not written");
     }
     const gaugeEvent = input.reference.gauge ? 1 : 0;
-    const driveGated = input.reference.drivetrain.path !== "wasm";
+    const runDrive = input.drivetrainEligible ?? (input.reference.drivetrain.path === "wasm");
+    const driveGated = !runDrive;
     const noDriveStep = driveGated
       ? this.module.stepAtWithGaugeInputsNoDrive
       : null;
@@ -644,10 +698,8 @@ export class Gf3044CoreShadow {
     const fields = readFields(memory, this.base, READ_FIELDS);
     this.lastReads = fields.bytes + TRACE_SIZE;
     this.lastTrace = trace;
-    const core = {
-      ...readCore(memory, this.base),
-      ...fields.values,
-    };
+    const core = fields.values;
+    this.recordSharedStages(trace, core);
     this.stepCount += 1;
     if (status !== 0 && core.lateral_status !== 0) {
       this.statusFallback += 1;
@@ -686,6 +738,42 @@ export class Gf3044CoreShadow {
     this.compareAccumulator(input, core, trace);
     this.compareNativeState(input, nativeOutput);
     return { status, core, trace };
+  }
+
+  observeEvents(step: number, collision: boolean, grounded: boolean, boost: boolean): void {
+    const signals = Number(collision) | (Number(grounded) << 1) | (Number(boost) << 2);
+    for (const event of this.module.io.readStepEvents(this.base, step, signals)) {
+      this.events.counts[event.kind] += 1;
+      this.events.last = event;
+    }
+  }
+
+  private recordSharedStages(trace: Record<string, number>, core: Record<string, number>): void {
+    const stages = {
+      drivetrain: trace.drive_ptr,
+      lateral: trace.lateral_ptr,
+      window: trace.window_ptr,
+      gauge: trace.gauge_ptr,
+    };
+    for (const kernel of Object.keys(stages) as (keyof typeof stages)[]) {
+      if (stages[kernel] !== 0) this.shared.calls[kernel] += 1;
+    }
+    if (trace.gauge_status === 0) this.shared.gaugeApplied += 1;
+    if (Object.values(stages).every((ptr) => ptr === this.base)) this.shared.completeSteps += 1;
+    const driveLinked = !stages.drivetrain ||
+      (Object.is(trace.drive_acc_x, trace.lateral_in_acc_x) &&
+       Object.is(trace.drive_acc_y, trace.lateral_in_acc_y) &&
+       Object.is(trace.drive_acc_z, trace.lateral_in_acc_z));
+    const windowLinked = !stages.window ||
+      (Object.is(trace.window_out_latch, core.miniboost_latch) &&
+       Object.is(trace.window_out_seconds, core.miniboost_window));
+    const gaugeLinked = Object.is(trace.lateral_drift_event, trace.gauge_in_drift_event) &&
+      Object.is(trace.gauge_in_drift_event, trace.gauge_out_drift_event) &&
+      Object.is(trace.gauge_out_drift_event, core.drift_event);
+    if (!driveLinked || !windowLinked || !gaugeLinked ||
+        Object.values(stages).some((ptr) => ptr !== 0 && ptr !== this.base)) {
+      this.shared.continuityMismatches += 1;
+    }
   }
 
   private syncState(input: Gf3044CoreShadowStepInput): Record<string, number> {

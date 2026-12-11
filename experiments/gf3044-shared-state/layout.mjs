@@ -64,6 +64,12 @@ export const TRACE_FIELDS = [
   "lateral_front_force", "lateral_rear_force", "lateral_roll_torque",
   "lateral_corner_draw", "lateral_drift_event", "lateral_status",
   "gauge_elapsed", "gauge", "gauge_status",
+  "drive_ptr", "drive_in_acc_x", "drive_in_acc_y", "drive_in_acc_z",
+  "lateral_ptr", "lateral_in_acc_x", "lateral_in_acc_y", "lateral_in_acc_z",
+  "window_ptr", "window_in_latch", "window_in_seconds",
+  "window_out_latch", "window_out_seconds",
+  "gauge_ptr", "gauge_in_drift_event", "gauge_effective_drift_event",
+  "gauge_in_value", "gauge_in_elapsed", "gauge_out_drift_event",
 ];
 export const TRACE_OFFSETS = Object.fromEntries(
   TRACE_FIELDS.map((name, i) => [name, 4 * i]),

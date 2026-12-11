@@ -6,7 +6,7 @@ import { basename, join } from "node:path";
 import { createServer, type UserConfig, type ViteDevServer } from "vite";
 
 const attempts = 4;
-const reservedPorts = new Set([5173, 4178]);
+const reservedPorts = new Set([4178, 5173, 5188, 54382]);
 
 function reserveLoopbackPort() {
   return new Promise<number>((resolve, reject) => {

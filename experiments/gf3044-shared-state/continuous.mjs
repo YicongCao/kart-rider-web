@@ -42,6 +42,7 @@ import {
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, "..", "..");
+const outputDir = process.env.GF3044_EVIDENCE_DIR ?? here;
 const f = Math.fround;
 
 class CountingView {
@@ -651,7 +652,7 @@ const results = {
   },
 };
 
-writeFileSync(join(here, "continuous-results.json"), JSON.stringify(results, null, 2));
+writeFileSync(join(outputDir, "continuous-results.json"), JSON.stringify(results, null, 2));
 
 function writeStepCsv(name, rows) {
   const columns = [
@@ -668,7 +669,7 @@ function writeStepCsv(name, rows) {
       return row[column];
     }).join(","));
   }
-  writeFileSync(join(here, name), lines.join("\n") + "\n");
+  writeFileSync(join(outputDir, name), lines.join("\n") + "\n");
 }
 
 writeStepCsv("continuous-a.csv", sharedA.rows);

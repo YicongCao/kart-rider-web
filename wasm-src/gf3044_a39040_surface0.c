@@ -17,7 +17,11 @@
 
 static double gf3044_expd(double x);
 
+#ifndef GF3044_SHARED_BUILD
 __attribute__((export_name("gf3044StateSize")))
+#else
+static
+#endif
 int gf3044_state_size(void) { return (int)sizeof(gf3044_state); }
 
 /* 0x603520: returns a if a <= b, else b (comiss/jbe in asm) */
@@ -36,7 +40,11 @@ static float gf_raw_steer(const gf3044_state *s) {
  *   b = (vForward / +0x6f0) * getter(+0xb38)
  *   steer *= expf(-fabsf(b))          // 0xA43810 -> CRT exp(double)
  */
+#ifndef GF3044_SHARED_BUILD
 __attribute__((export_name("gf3044SteerAttenuate")))
+#else
+static
+#endif
 float gf3044_steer_attenuate(float forward, float constraint, float factor) {
   float v = forward / constraint;
   v = v * factor;
@@ -50,7 +58,11 @@ float gf3044_steer_attenuate(float forward, float constraint, float factor) {
  * 0xA3905F..0xA392DB: steer composition, attenuation, history clamp.
  * (The accelerator read 0x67DDD0 is lifted to s->throttle.)
  */
+#ifndef GF3044_SHARED_BUILD
 __attribute__((export_name("gf3044SteerUpdate")))
+#else
+static
+#endif
 void gf3044_steer_update(gf3044_state *s) {
   float steer = gf_raw_steer(s); /* 0xA3911C..0xA39167 */
   steer = steer * gf3044_steer_attenuate(
@@ -77,6 +89,27 @@ static void gf_drift_counter_update(gf3044_state *s) {
   }
 }
 
+static void gf3044_drift_window(gf3044_state *s, float was_active_or_slip) {
+#ifdef GF3044_SHARED_BUILD
+  gf3044_core_window_trace(s, 0);
+#endif
+  /* 0xA3AB67..0xA3AC32 mini-boost window latch: reached by every path
+     (the low-speed branch has already cleared +0xadc). Exact arm timing on
+     the manual-release substep still needs the native frame sequencing. */
+  if (s->miniboost_latch != 0.0f && was_active_or_slip != 0.0f &&
+      s->drift_input == 0.0f && s->slip_state == 0.0f) {
+    if (s->miniboost_window == 0.0f) {
+      s->miniboost_latch = 0.0f;
+      s->miniboost_window = 0.5f; /* 0x822470(+0xad0, 0.5) */
+      s->miniboost_latch = (s->v_forward > 0.0f) ? 1.0f : 0.0f;
+    }
+  }
+
+#ifdef GF3044_SHARED_BUILD
+  gf3044_core_window_trace(s, 1);
+#endif
+}
+
 /*
  * 0xA39040 surface kernel. Mirrors the asm branch order:
  *   speed <= 5   -> low-speed tire branch, clears drift flags
@@ -84,7 +117,11 @@ static void gf_drift_counter_update(gf3044_state *s) {
  *   drift/linger -> slip formulas x driftSlipFactor
  *   grip         -> slip formulas without the factor
  */
+#ifndef GF3044_SHARED_BUILD
 __attribute__((export_name("gf3044A39040Surface0")))
+#else
+static
+#endif
 int gf3044_a39040_surface0(gf3044_state *s) {
   float dt = s->dt;
   float speed, travel_sign, yaw_term, lat_term;
@@ -361,17 +398,7 @@ int gf3044_a39040_surface0(gf3044_state *s) {
     s->corner_draw = 0.0f;
   }
 
-  /* 0xA3AB67..0xA3AC32 mini-boost window latch: reached by every path
-     (the low-speed branch has already cleared +0xadc). Exact arm timing on
-     the manual-release substep still needs the native frame sequencing. */
-  if (s->miniboost_latch != 0.0f && was_active_or_slip != 0.0f &&
-      s->drift_input == 0.0f && s->slip_state == 0.0f) {
-    if (s->miniboost_window == 0.0f) {
-      s->miniboost_latch = 0.0f;
-      s->miniboost_window = 0.5f; /* 0x822470(+0xad0, 0.5) */
-      s->miniboost_latch = (s->v_forward > 0.0f) ? 1.0f : 0.0f;
-    }
-  }
+  gf3044_drift_window(s, was_active_or_slip);
 
   s->front_force = front;
   s->rear_force = rear;

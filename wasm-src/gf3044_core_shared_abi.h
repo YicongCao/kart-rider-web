@@ -1,5 +1,5 @@
 /*
- * gf3044_core_shared_abi.h — canonical state shared by the three validated
+ * gf3044_core_shared_abi.h — canonical state shared by the
  * GF3044 kernels:
  *
  *   0xA387C0  longitudinal drivetrain
@@ -26,8 +26,7 @@
  *   asm       direct instruction/decompile evidence in the GF3044 dump
  *   inferred  semantic role inferred from readers/writers, not state-traced
  *
- * Nothing in this header is a claim that the production TS object is already
- * this canonical object. The experiment module is the vertical slice.
+ * This is the WASM shadow state. The host continues to own TS vehicle state.
  */
 #ifndef GF3044_CORE_SHARED_ABI_H
 #define GF3044_CORE_SHARED_ABI_H
@@ -73,18 +72,18 @@ typedef struct gf3044_core_state {
   float corner_draw_factor;  /* +0x740 */
   float steer_constraint;    /* +0x6f0 */
   float steer_factor;        /* +0xb38 */
-  float rec_div0, rec_div1, rec_div2;
-  float rec_blend_mul0, rec_blend_mul1, rec_blend_mul2;
-  float rec_autoslip_gate0, rec_autoslip_gate1, rec_autoslip_gate2;
-  float rec_drift_div0, rec_drift_div1, rec_drift_div2;
-  float rec_front_add0, rec_front_add1, rec_front_add2;
-  float rec_rear_add0, rec_rear_add1, rec_rear_add2;
-  float rec_drift_mul0, rec_drift_mul1, rec_drift_mul2;
-  float rec_linger_front_add0, rec_linger_front_add1, rec_linger_front_add2;
-  float rec_linger_rear_add0, rec_linger_rear_add1, rec_linger_rear_add2;
-  float rec_linger_drift_mul0, rec_linger_drift_mul1, rec_linger_drift_mul2;
-  float rec_drift_steer_scale0, rec_drift_steer_scale1, rec_drift_steer_scale2;
-  float rec_linger_steer_scale0, rec_linger_steer_scale1, rec_linger_steer_scale2;
+  float rec_div[3];
+  float rec_blend_mul[3];
+  float rec_autoslip_gate[3];
+  float rec_drift_div[3];
+  float rec_front_add[3];
+  float rec_rear_add[3];
+  float rec_drift_mul[3];
+  float rec_linger_front_add[3];
+  float rec_linger_rear_add[3];
+  float rec_linger_drift_mul[3];
+  float rec_drift_steer_scale[3];
+  float rec_linger_steer_scale[3];
 
   /* ---- A387C0-only geometry, tuning, phase gates and state ---- */
   float v_144;               /* m/s, +0x144 launch compare */
