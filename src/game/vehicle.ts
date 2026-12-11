@@ -86,6 +86,7 @@ import {
   type Gf3044CoreShadowStepInput,
 } from "./gf3044-core-shadow";
 import {
+  recordDrivetrainSkipped,
   recordDrivetrainUnavailable,
   recordGaugeUnavailable,
   recordLateralRequest,
@@ -1771,9 +1772,12 @@ export class KartVehicle {
       force: null,
       reverseReadySeconds: null,
     };
-    const drivetrainEligible = gf3044RoadForces && grounded && !finishCoast &&
-      !this.driftExitSteering;
-    if (useWasmDrivetrain && drivetrainEligible) {
+    const drivetrainSkip = !grounded ? "airborne" : finishCoast ? "finishCoast" :
+      this.driftExitSteering ? "driftExitSteering" : null;
+    const drivetrainEligible = gf3044RoadForces && drivetrainSkip === null;
+    if (useWasmDrivetrain && drivetrainSkip) {
+      recordDrivetrainSkipped(drivetrainSkip);
+    } else if (useWasmDrivetrain) {
       const drivetrain = this.gf3044DrivetrainForSubstep();
       if (drivetrain) {
         const driveN = boostActive

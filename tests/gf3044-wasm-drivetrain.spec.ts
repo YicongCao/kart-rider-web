@@ -52,11 +52,13 @@ import {
   type Gf3044DrivetrainModule,
   type Gf3044DrivetrainStepInput,
 } from "../src/game/gf3044-wasm-drivetrain";
+import { getGf3044WasmStats, resetGf3044WasmStats } from "../src/game/gf3044-wasm-stats";
 import { resolveKartTuning } from "../src/game/kart-tuning";
 import {
   FIXED_STEP_SECONDS,
   KartVehicle,
   type VehicleInput,
+  type VehicleOptions,
   type VehicleTuning,
 } from "../src/game/vehicle";
 import type { KartMeta } from "../src/types";
@@ -171,6 +173,7 @@ function driveInput(
 }
 
 test.beforeEach(() => {
+  resetGf3044WasmStats();
   setSharedGf3044Drivetrain(null);
 });
 
@@ -259,6 +262,16 @@ test("adapter falls back for unsupported phases and runs drive/brake/reverse cha
       `${label} must fall back`,
     ).toBeNull();
   }
+  expect(getGf3044WasmStats().drivetrain).toMatchObject({
+    requested: 4, executed: 0, unsupported: 4,
+    unsupportedByGate: { airborne: 1, driftInputActive: 1, slipDetected: 1, boostActive: 1, lowSpeedBrake: 0 },
+  });
+  expect(stepGf3044Drivetrain(module, driveInput({
+    driftInputActive: true, slipDetected: true, boostActive: true,
+  }))).toBeNull();
+  expect(getGf3044WasmStats().drivetrain.unsupportedByGate).toEqual({
+    airborne: 1, driftInputActive: 2, slipDetected: 1, boostActive: 1, lowSpeedBrake: 0,
+  });
 
   /* Straight drive: tangent = cross(right, normal) = +Z, force z = g_6bc
      (driveForceN * accelMult), timer consumed by the accel chain. */
@@ -304,6 +317,7 @@ test("adapter falls back for unsupported phases and runs drive/brake/reverse cha
     velocity: { x: 0, y: 0, z: 0.4 },
     worldSpeed: 0.4,
   }))).toBeNull();
+  expect(getGf3044WasmStats().drivetrain.unsupportedByGate.lowSpeedBrake).toBe(1);
 
   /* Brake above the native 0.5 m/s gate opposes forward travel along the
      tangent. */
@@ -317,6 +331,56 @@ test("adapter falls back for unsupported phases and runs drive/brake/reverse cha
   });
   expect(braking).not.toBeNull();
   expect(braking!.force.z).toBeLessThan(0);
+});
+
+test("vehicle steps report straight drive, held drift, release, wall rebound and airborne gates", () => {
+  setSharedGf3044Drivetrain(instantiate());
+  const counters = () => getGf3044WasmStats().drivetrain;
+  const config = tuning({ gf3044WasmDrivetrain: true, assistDriftExit: true });
+  const vehicle = (options: VehicleOptions = {}) =>
+    new KartVehicle({ speed: 42, groundHeightAt: () => 0, ...options, tuning: config });
+  const throttle = { throttle: 1 };
+  const kart = vehicle();
+  kart.stepSubstep(FIXED_STEP_SECONDS, throttle);
+  expect(counters()).toMatchObject({ requested: 1, executed: 1, unsupported: 0 });
+
+  resetGf3044WasmStats();
+  const off = new KartVehicle({ speed: 42, groundHeightAt: () => 0, tuning: { ...config, gf3044WasmDrivetrain: false } });
+  off.restorePhysicsSnapshot(kart.physicsSnapshot);
+  const held = { ...throttle, drift: true, steer: 1 };
+  for (let i = 0; i < 225; i++) {
+    kart.stepSubstep(FIXED_STEP_SECONDS, held);
+    off.stepSubstep(FIXED_STEP_SECONDS, held);
+  }
+  expect(kart.state.driftPhase).toBe("active");
+  expect(kart.physicsSnapshot).toEqual(off.physicsSnapshot);
+  expect(counters()).toMatchObject({
+    requested: 225, executed: 0, unsupported: 225, unsupportedByGate: { driftInputActive: 225 },
+  });
+  kart.stepSubstep(FIXED_STEP_SECONDS, throttle);
+  expect(counters()).toMatchObject({ requested: 225, skippedByGate: { driftExitSteering: 1 } });
+
+  let wall = true;
+  const rebound = vehicle({
+    wallContactAt: () => {
+      if (!wall) return null;
+      wall = false;
+      return { normalX: 0, normalZ: -1, depth: 0.1 };
+    },
+  });
+  expect(rebound.stepSubstep(FIXED_STEP_SECONDS, throttle).collisionCount).toBe(1);
+  resetGf3044WasmStats();
+  rebound.stepSubstep(FIXED_STEP_SECONDS, throttle);
+  expect(counters()).toMatchObject({ requested: 1, executed: 1, unsupported: 0 });
+
+  const air = vehicle({ position: { y: 20 }, groundHeightAt: (_x, z) => z < 5 ? 20 : 0 });
+  while (air.state.suspension?.grounded && air.state.time < 0.5) {
+    air.stepSubstep(FIXED_STEP_SECONDS, throttle);
+  }
+  expect(air.state.suspension?.grounded).toBe(false);
+  resetGf3044WasmStats();
+  air.stepSubstep(FIXED_STEP_SECONDS, throttle);
+  expect(counters()).toMatchObject({ requested: 0, executed: 0, skippedByGate: { airborne: 1 } });
 });
 
 test("brake projection uses native c0=velocity / a44=bodyUp without amplification", () => {
