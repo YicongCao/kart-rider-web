@@ -2,6 +2,7 @@ import { Box3, Mesh, Triangle, Vector3 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import roadRanges from "./road-mesh-ranges.json" with { type: "json" };
 import sourceRanges from "./collision-mesh-ranges.json" with { type: "json" };
+import type { Gf3044SceneRayRuntime, RayVector, SceneRayCandidate } from "./gf3044-scene-ray";
 
 export interface TrackWallContact {
   normalX: number;
@@ -317,6 +318,29 @@ export class TrackCollision {
       }
     }
     return overlay ?? height;
+  }
+
+  groundHeightWithSceneRay(observer: Gf3044SceneRayRuntime, x: number, y: number, z: number, ceiling: number) {
+    const height = this.groundHeight(x, y, z, ceiling);
+    const top = Math.min(y + 4, ceiling);
+    const bottom = y - 4;
+    observer.observe([x, -z, top], [0, 0, Math.min(0, bottom - top)], () => {
+      const cell = this.columns.get(cellAt(x))?.get(cellAt(z));
+      if (!cell || top <= bottom) return [];
+      const native = (p: Vector3): RayVector => [p.x, -p.z, p.y];
+      const zero: RayVector = [0, 0, 0];
+      const candidates: SceneRayCandidate[] = [];
+      for (const [index, face] of cell.ground.entries()) {
+        if (this.resetAt(cell, face, x, z)) continue;
+        const { a, b, c } = face.triangle;
+        candidates.push({
+          group: 1, a: native(a), b: native(b), c: native(c), normal: native(face.normal),
+          material: index + 1, surface: zero, motion: zero,
+        });
+      }
+      return candidates;
+    }, height);
+    return height;
   }
 
   /** First drivable triangle crossed from its top side during one physics step. */
