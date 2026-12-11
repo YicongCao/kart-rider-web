@@ -29,5 +29,13 @@
   "ice_I03": [
     {"issue":"COL-012","node":514,"texture":"ice_p_F","road":true,"kind":"wall","xz":[162.4,-333.45,172.48,-258.45]},
     {"issue":"COL-013","node":518,"texture":"ice_p_F_1","road":true,"kind":"wall","xz":[524.07,-680.5,574.2,-674.53]}
+  ],
+  "jurassic_R03": [
+    {"issue":"COL-015","node":5372,"texture":"ds_br_00","road":true,"alphaMode":"MASK","repeatUv":true,"kind":"ground","xz":[259.0,-812.01,294.0,-760.66],"minY":38.43},
+    {"issue":"COL-016","node":5867,"texture":"ds_street_bg1","road":true,"alphaMode":"OPAQUE","kind":"ground","xz":[280.19,-765.14,290.53,-759.13],"minY":44.90},
+    {"issue":"COL-017","node":1776,"texture":"ds_street_bg2","road":true,"alphaMode":"OPAQUE","kind":"ground","xz":[376.82,-470.97,387.18,-445.03],"minY":49.99},
+    {"issue":"COL-017","node":1809,"texture":"ds_street_bg2","road":true,"alphaMode":"OPAQUE","kind":"ground","xz":[348.82,-304.97,359.18,-279.03],"minY":49.99},
+    {"issue":"COL-017","node":4104,"texture":"ds_street_bg2","road":true,"alphaMode":"OPAQUE","kind":"ground","xz":[422.03,-410.18,447.97,-399.82],"minY":49.99},
+    {"issue":"COL-017","node":4109,"texture":"ds_street_bg2","road":true,"alphaMode":"OPAQUE","kind":"ground","xz":[450.82,-304.97,461.18,-279.03],"minY":49.99}
   ]
 }

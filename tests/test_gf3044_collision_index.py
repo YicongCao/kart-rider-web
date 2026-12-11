@@ -30,7 +30,7 @@ class RuntimeCollisionIndexTest(unittest.TestCase):
         self.assertEqual(exported, set(expected))
         self.assertEqual(set(index), {track for track, counts in expected.items() if any(counts)})
         self.assertEqual(sum(not any(c) for c in expected.values()), 37)
-        self.assertEqual(sum(g == w == 0 and r > 0 for g, w, r in expected.values()), 126)
+        self.assertEqual(sum(g == w == 0 and r > 0 for g, w, r in expected.values()), 125)
         used = defaultdict(set)
         for track in sorted(exported):
             with self.subTest(track=track):
@@ -129,6 +129,9 @@ class RuntimeCollisionIndexTest(unittest.TestCase):
 
     def test_every_clipped_polygon_stays_inside_one_face_and_opaque_bilinear_cells(self):
         index = json.loads((ROOT / 'src/game/collision-mesh-ranges.json').read_bytes())
+        manual = json.loads((ROOT / 'scripts/gf3044/collision-exceptions.json').read_bytes())
+        repeating = {(track, row['node']) for track, rows in manual.items()
+                     for row in rows if row.get('repeatUv')}
         polygons = Counter()
         for track, meshes in index.items():
             folder = ROOT / 'public/assets/tracks' / track
@@ -176,10 +179,16 @@ class RuntimeCollisionIndexTest(unittest.TestCase):
                                 texels.append((wa*ta + wb*tb + wc*tc)*size - Fraction(1, 2))
                             bounds.append((floor(min(texels)), ceil(max(texels))))
                         (x0, x1), (y0, y1) = bounds
-                        self.assertTrue(0 <= x0 <= x1 < w and 0 <= y0 <= y1 < h)
-                        self.assertGreaterEqual(alpha[y0:y1+1, x0:x1+1].min(), mat['alphaCutoff'] * 255)
+                        if (track, row['node']) in repeating:
+                            self.assertEqual(set(tex), {'source'})
+                            tile = alpha[np.ix_(np.arange(y0, y1+1) % h, np.arange(x0, x1+1) % w)]
+                        else:
+                            self.assertTrue(0 <= x0 <= x1 < w and 0 <= y0 <= y1 < h)
+                            tile = alpha[y0:y1+1, x0:x1+1]
+                        self.assertGreaterEqual(tile.min(), mat['alphaCutoff'] * 255)
                         polygons[track, row['node']] += 1
-        self.assertEqual(polygons, {('moonhill_I02', 656): 744, ('wkc_R01', 1850): 124, ('village_I04', 148): 32})
+        self.assertEqual(polygons, {('moonhill_I02', 656): 744, ('wkc_R01', 1850): 124,
+                                    ('village_I04', 148): 32, ('jurassic_R03', 5372): 94})
 
     def test_overlay_flag_is_absent_from_legacy_index_and_scoped_to_castle_ramp(self):
         index = json.loads((ROOT / 'src/game/collision-mesh-ranges.json').read_bytes())

@@ -88,6 +88,41 @@ test("011 the canal bridge supports the car from its entrance to the far road", 
   expect(kart.state.collisionCount).toBe(0);
 });
 
+test("the Jurassic bridge climbs from the lower approach onto the upper deck", async () => {
+  const { collision } = await loadTrack("jurassic_R03");
+  const noRamp = (await loadTrackUncached("jurassic_R03", undefined, withoutNode("jurassic_R03", 5372))).collision;
+  const noConnector = (await loadTrackUncached("jurassic_R03", undefined, withoutNode("jurassic_R03", 5867))).collision;
+  const noStreet = (await loadTrackUncached("jurassic_R03", undefined, withoutNode("jurassic_R03", 1776))).collision;
+  expect(collision.groundHeight(281.6079, 43.31, -772.3103)).toBeCloseTo(44.3045, 3);
+  expect(noRamp.groundHeight(281.6079, 43.31, -772.3103)).toBeNull();
+  expect(collision.groundHeight(285.6353, 44.43, -761.0584)).toBeCloseTo(44.9924, 3);
+  expect(noConnector.groundHeight(285.6353, 44.43, -761.0584)).toBeNull();
+  expect(collision.groundHeight(281.6079, 38.5, -772.3103, 39.15)).toBeCloseTo(38.5, 5);
+  expect(collision.groundHeight(380, 50, -457.4, 50.65)).toBeCloseTo(50.05, 4);
+  expect(noStreet.groundHeight(380, 50, -457.4, 50.65)).toBeNull();
+  expect(collision.sweepGround(380, 49, -457.4, 380, 39, -457.4)).toBeNull();
+  for (const [x, z] of [[434, -405], [351, -292], [458, -292]]) {
+    expect(collision.groundHeight(x, 50, z, 50.65)).toBeCloseTo(50.05, 4);
+  }
+  expect(collision.groundHeight(562.01, 38.5, -234.56, 39.15)).toBeNull();
+  expect(collision.groundHeight(562.01, 50, -234.56)).toBeCloseTo(50, 5);
+
+  const kart = new KartVehicle({
+    position: { x: 267.5, y: 38.8, z: -805 },
+    yaw: .54,
+    speed: 24,
+    groundHeightAt: (x, z, _s, y, ceiling) => collision.groundHeight(x, y, z, ceiling),
+    sweepGround: collision.sweepGround.bind(collision),
+  });
+  for (let step = 0; step < 2400 && kart.state.z < -748; step++) {
+    kart.step(.002, { throttle: 1 });
+  }
+  expect(kart.state.z).toBeGreaterThanOrEqual(-748);
+  expect(kart.state.y).toBeGreaterThan(44.9);
+  expect(kart.state.suspension?.grounded).toBe(true);
+  expect(kart.state.collisionCount).toBe(0);
+});
+
 test("014 the finger canal bridge supports the route across its arch", async () => {
   const { route, collision } = await loadTrack("village_I02");
   const control = (await loadTrackUncached("village_I02", undefined, withoutNode("village_I02", 55))).collision;
@@ -389,5 +424,5 @@ test("all published supplements construct against their actual scene meshes", as
       for (const row of rows) polygons += row.clips?.length ?? 0;
     }
   }
-  expect(polygons).toBe(900);
+  expect(polygons).toBe(994);
 });
