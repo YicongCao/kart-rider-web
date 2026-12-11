@@ -267,6 +267,12 @@ Web 已呈现跨圈胎痕、仪表、车灯和提示音。[共享核心第二段
 
 地基完成，接管未完成。CORE-A05 侧槽和单 writer 仍是草案，CORE-A06/COL-C01/C06 的真实选面、碰撞和跨层桥面复验仍待验。PHYS-B04/B05 待同版车辆字段、四轮命中、力与力矩前后快照，CAM-D05 待实际相机 writer、目标 basis 与落地帧同步。同版 trace 到齐后，在 `village` 和 `desert` 逐子步核对首触地与抓地恢复。
 
+### 2026-12-11 · 原生姿态 WASM 窄纵切
+
+`feat/gf3044-native-attitude-wasm` 在实现提交 `05a5b2c21329efe3902c39d02478fef7bcef2910` 将 `0xA3BF10` 与 `0xA3E2B0` 编译成可选 WASM。Node 对同版 Unicorn，1,210 组、21,780 个 ABI 输出字逐位一致（含 4,848 个速度阶段原样保留字）。另用 2,034 条同版 `A39040` 接地快照给姿态 oracle 喂入实车数值，36,612 个输出字与 x86 一致。留档 `diagnostic_fixed.jsonl` 的入口与真实积分输出未配对。
+
+生产构建普通 F5 开旗执行 249 个真实车辆 2 ms 子步，拒绝 0、输出有限，默认请求/实例化/执行均为 0。800 步同输入检查中默认与观察路径逐步 TS 快照一致。完整证据在 `/Volumes/SNDK/private-tmp/gf3044-native-attitude-wasm-evidence/REPORT.md`。目前为 compute-only。PHYS-B04 的剩余状态映射、PHYS-B05 的 `A37420/A38550` 和原生接触、碰撞间隔、特殊模式、CAM-D05 的实际相机 writer 与双坡落地 trace 仍待验。
+
 | 日期 | 项目 | 证据 | Commit/分支 | 状态 |
 |---|---|---|---|---|
 | 2026-12-10 | PHYS-B01 横向力核 | 166 状态 / 3320 项 f32 bit-exact | `49437a35` | 完成 |
