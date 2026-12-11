@@ -266,6 +266,8 @@ Web 已呈现跨圈胎痕、仪表、车灯和提示音。统一内核的共享�
 | 2026-12-10 | PHYS-B03 路面分支 | 226 组输入、6,328 项原生逐位比较 | `3c3410b8` | 函数对照通过 |
 | 2026-12-10 | CORE-A04 P3563 实机 | kernel `0xB53F80` 签名匹配、Frida 可 attach | `feat/gf3044-p3-telemetry` | 完成 |
 | 2026-12-10 | PHYS-B07 集气 | 157 组输入的集气增量与原生逐位相同，整车 A/B 的 20,010 项动力学比较相等 | `50183616` | 单步已验，满槽与入账帧待实机 |
+| 2026-12-11 | PHYS-B06/B07 主线复测 | `dd5ebacd` 的 `cotton6 / cn-s7` 练习房 F5 三连漂，横向 WASM 小喷 3 次、默认及显式关闭各 0 次；角 11 两组仍撞外墙。[记录](docs/gf3044-drift-wasm-mini-window.md#7-2026-12-11-主线复测) | `integration/gf3044-drift-physics-pass` | 回归与证据，PHYS-B06 仍开放 |
+| 2026-12-11 | PHYS-B06 默认 TS 手动松漂 | TS 在释放前捕获有效的手动漂移状态。为修复默认入口遗漏小喷，有意改变 `decbed26` 保留的关闭路径行为。默认、显式关闭和横向 WASM 的 F5 三连漂各小喷 3 次、零碰撞。[记录](docs/gf3044-drift-wasm-mini-window.md#8-默认-ts-路径的手动松漂修复) | `integration/gf3044-drift-physics-pass` | 默认路径修复，同版原生时序仍待验 |
 | 2026-12-10 | COL-C02 碰撞 | 地址/语义已定位，WASM 实现中 | `feat/gf3044-wasm-collision-mechanics` | 进行中 |
 | 2026-12-11 | COL-C02 静态墙 | 复用 `f7a560dd` 原生 oracle 与内核；普通 F5 中 WASM 回写水平速度，TS 保留网格查询与位置推离；独立开关、二进制缺包回退 | `feat/gf3044-static-wall-wasm`（基线 `39d73350`） | 可独立试玩，全组合待验 |
 | 2026-12-10 | CAM-D02/D03/D04 相机静态核 | GF3044 vftable `0x1030C18`、update `0xA6CC20`；ABI v3；Unicorn 750 帧 pos/target/FOV/roll `0`、rotation `5.96e-8`、pitch `1.39e-6°`、yaw `4.99e-6°`；默认 off golden 逐位；菜单+F5 实测 `ts`/`wasm` 路径；844×390 横屏构图。实机相机 trace 与撞墙未到。 | `32553382` | CAM-D02..D04 完成；D05 部分；D06 未开始 |
