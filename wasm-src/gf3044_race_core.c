@@ -120,7 +120,14 @@ typedef struct {
   gf3044_race_state race;
   gf3044_race_input_state input;
   gf3044_race_drift_state drift;
+  float attitude_roll;
+  float attitude_pitch;
+  float camera_roll;
+  float support_surface;
+  float road_climb_speed;
+  float crest_separation;
   float frame_accumulator;
+  unsigned int support_surface_valid;
   unsigned int event_head;
   unsigned int event_count;
   unsigned int mechanic_triangles;
@@ -531,6 +538,23 @@ static void core_route_query(gf3044_race_session *s, float x, float y, float z,
       best_index = index;
     }
   }
+  /* A teleport/test placement or a flight longer than the local hint window
+     must reacquire the route instead of pinning progress to the window edge. */
+  int local_edge = best_index == core_route_wrap(h - 48, count) ||
+    best_index == core_route_wrap(h + 48, count);
+  if (local_edge || best_distance > 400.0f) {
+    best_distance = 1.0e30f;
+    for (int index = 0; index < count; ++index) {
+      float dx = x - points[index].p[0];
+      float dy = y - points[index].p[1];
+      float dz = z - points[index].p[2];
+      float distance = dx * dx + dy * dy * 0.25f + dz * dz;
+      if (distance < best_distance) {
+        best_distance = distance;
+        best_index = index;
+      }
+    }
+  }
 
   int best_segment = best_index;
   float best_segment_distance = 1.0e30f;
@@ -627,9 +651,9 @@ static void core_quat_from_euler(float yaw, float pitch, float roll, float *q) {
   float cy = core_cos(yaw * 0.5f), sy = core_sin(yaw * 0.5f);
   float cp = core_cos(pitch * 0.5f), sp = core_sin(pitch * 0.5f);
   float cr = core_cos(roll * 0.5f), sr = core_sin(roll * 0.5f);
-  /* Yaw * pitch * roll, matching the TS body basis. */
-  q[0] = sy * cp * cr + cy * sp * sr;
-  q[1] = cy * sp * cr - sy * cp * sr;
+  /* Yaw * pitch * roll about the TS body Y/X/Z axes. */
+  q[0] = cy * sp * cr + sy * cp * sr;
+  q[1] = sy * cp * cr - cy * sp * sr;
   q[2] = cy * cp * sr - sy * sp * cr;
   q[3] = cy * cp * cr + sy * sp * sr;
 }
@@ -648,6 +672,7 @@ static void core_camera_reset(gf3044_race_session *s) {
   gf3044_race_camera *c = &s->camera;
   core_zero(c, sizeof(*c));
   c->fov = s->cfg.camera_fov > 0.0f ? s->cfg.camera_fov : 62.0f;
+  s->camera_roll = 0.0f;
 }
 
 static void core_race_identity(gf3044_race_session *s) {
@@ -664,6 +689,20 @@ static void core_input_identity(gf3044_race_session *s) {
   core_zero(&s->drift, sizeof(s->drift));
   s->input.mini_boost_window_until = -1.0f;
   s->input.start_boost_window_until = -1.0f;
+}
+
+static void core_seed_support_history(gf3044_race_session *s, float x, float y, float z) {
+  s->support_surface = y;
+  s->road_climb_speed = 0.0f;
+  s->crest_separation = 0.0f;
+  s->support_surface_valid = 0u;
+  if (s->track_triangles == 0u) return;
+  core_ground_hit hit;
+  core_ground_query(s, x, z, y, y + 2.0f, y - 30.0f, &hit);
+  if (!hit.hit || core_abs(hit.y - y) >= 3.0f) return;
+  s->support_surface = hit.y;
+  s->support_surface_valid = 1u;
+  s->road_climb_speed = hit.slope_x * s->vehicle.vx + hit.slope_z * s->vehicle.vz;
 }
 
 /* Snap the kart to a route point and clear momentum. Used at race start,
@@ -706,6 +745,8 @@ static void core_place_on_route(gf3044_race_session *s, int index, float lateral
     s->direction_jump_cooldown = 0.0f;
     v->drift_pose = 0;
     s->input.steer_angle = 0.0f;
+    s->attitude_roll = 0.0f;
+    s->attitude_pitch = 0.0f;
   }
   s->race.route_hint = index;
   s->race.respawn_x = v->x;
@@ -713,6 +754,7 @@ static void core_place_on_route(gf3044_race_session *s, int index, float lateral
   s->race.respawn_z = v->z;
   s->race.respawn_yaw = v->yaw;
   s->race.off_course = 0.0f;
+  core_seed_support_history(s, v->x, v->y, v->z);
 }
 
 static void core_begin_boost(gf3044_race_session *s, int kind, float duration) {
@@ -745,7 +787,22 @@ static void core_update_camera(gf3044_race_session *s, float dt, int snap) {
   gf3044_race_vehicle *v = &s->vehicle;
   gf3044_race_camera *c = &s->camera;
   float speed = core_max(0.0f, v->planar_speed);
-  float ahead = v->yaw + core_clamp(v->lateral_speed * 0.025f, -0.30f, 0.30f);
+  float forward = core_max(0.0f, v->forward_speed);
+  float slip = speed > 0.25f
+    ? core_atan2(v->lateral_speed, core_max(0.1f, forward))
+    : 0.0f;
+  float motion_blend = core_clamp((speed - 1.0f) / 5.0f, 0.0f, 1.0f);
+  float reverse_fade = 1.0f -
+    core_clamp((core_abs(slip) - 1.9f) / 0.6f, 0.0f, 1.0f);
+  float slip_blend = motion_blend * reverse_fade;
+  float effective_slip = core_clamp(slip, -1.75f, 1.75f);
+  float drift_pose = v->drift_pose != 0;
+  float nose_lead = drift_pose
+    ? core_clamp(-effective_slip, -1.4f, 1.4f) * 0.12f * slip_blend
+    : 0.0f;
+  float ahead = speed > 0.25f
+    ? v->yaw + effective_slip * slip_blend + nose_lead
+    : v->yaw;
   float distance = (s->cfg.camera_distance > 0.0f ? s->cfg.camera_distance : 5.4f)
     + speed * 0.022f + (v->boost_remaining > 0.0f ? 0.55f : 0.0f);
   float height = (s->cfg.camera_height > 0.0f ? s->cfg.camera_height : 2.15f)
@@ -758,16 +815,46 @@ static void core_update_camera(gf3044_race_session *s, float dt, int snap) {
   if (!c->initialized || snap) {
     c->x = px; c->y = py; c->z = pz;
     c->yaw = ahead;
+    s->camera_roll = 0.0f;
   } else {
     float a = 1.0f - core_exp_neg(-dt / 0.09f);
-    float ya = 1.0f - core_exp_neg(-dt / 0.14f);
+    float yaw_rate = drift_pose ? 5.5f : 7.0f;
+    float ya = 1.0f - core_exp_neg(-dt * yaw_rate);
     c->x += (px - c->x) * a;
     c->y += (py - c->y) * a;
     c->z += (pz - c->z) * a;
     c->yaw += core_wrap(ahead - c->yaw, CORE_PI) * ya;
   }
+  float roll_target = drift_pose
+    ? core_clamp(0.058f * effective_slip * slip_blend * reverse_fade,
+      -5.6f * CORE_DEG_TO_RAD, 5.6f * CORE_DEG_TO_RAD)
+    : 0.0f;
+  float roll_blend = snap ? 1.0f : 1.0f - core_exp_neg(-dt * 9.0f);
+  s->camera_roll += (roll_target - s->camera_roll) * roll_blend;
   c->target_x = tx; c->target_y = ty; c->target_z = tz;
-  c->up_x = 0.0f; c->up_y = 1.0f; c->up_z = 0.0f;
+  float fx = tx - c->x, fy = ty - c->y, fz = tz - c->z;
+  float flen = core_sqrt(fx * fx + fy * fy + fz * fz);
+  if (flen > 1.0e-6f) { fx /= flen; fy /= flen; fz /= flen; }
+  else { fx = 0.0f; fy = 0.0f; fz = -1.0f; }
+  /* Project world-up off the view forward, then derive the camera right in
+     the same right-handed basis Three's lookAt uses. Using forward x right
+     (not right x forward) keeps a level chase camera upright. */
+  float ux0 = -fx * fy;
+  float uy0 = 1.0f - fy * fy;
+  float uz0 = -fz * fy;
+  float ulen = core_sqrt(ux0 * ux0 + uy0 * uy0 + uz0 * uz0);
+  if (ulen > 1.0e-6f) { ux0 /= ulen; uy0 /= ulen; uz0 /= ulen; }
+  else { ux0 = 1.0f; uy0 = 0.0f; uz0 = 0.0f; }
+  float rx = fy * uz0 - fz * uy0;
+  float ry = fz * ux0 - fx * uz0;
+  float rz = fx * uy0 - fy * ux0;
+  float rlen = core_sqrt(rx * rx + ry * ry + rz * rz);
+  if (rlen > 1.0e-6f) { rx /= rlen; ry /= rlen; rz /= rlen; }
+  else { rx = 1.0f; ry = 0.0f; rz = 0.0f; }
+  float cr = core_cos(s->camera_roll), sr = core_sin(s->camera_roll);
+  c->up_x = ux0 * cr + rx * sr;
+  c->up_y = uy0 * cr + ry * sr;
+  c->up_z = uz0 * cr + rz * sr;
   c->distance = distance;
   c->fov = (s->cfg.camera_fov > 0.0f ? s->cfg.camera_fov : 62.0f)
     + 5.0f * core_clamp(speed / 50.0f, 0.0f, 1.0f)
@@ -865,7 +952,8 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
   float wheel_x[4];
   float wheel_z[4];
   int wheel_count = 0;
-  float support_sum = 0.0f;
+  int front_count = 0, rear_count = 0;
+  float front_sum = 0.0f, rear_sum = 0.0f;
   float slope_x = 0.0f, slope_z = 0.0f;
   core_ground_hit center;
   center.hit = 0;
@@ -876,6 +964,8 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
     wheel_x[i] = v->x;
     wheel_z[i] = v->z;
   }
+  int center_hit = 0;
+  float center_y = v->y;
   if (s->track_triangles > 0u) {
     const float offsets[4][2] = {
       {CORE_FRONT_HALF_TRACK, CORE_FRONT_AXLE},
@@ -895,20 +985,41 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
       wheel_x[i] = wx;
       wheel_z[i] = wz;
       if (hit.hit) {
-        support_sum += hit.y;
         wheel_count += 1;
+        if (i < 2) { front_sum += hit.y; front_count += 1; }
+        else { rear_sum += hit.y; rear_count += 1; }
       }
     }
     core_ground_query(s, v->x, v->z, v->y,
                       v->grounded ? v->y + CORE_STEP_UP : v->y + 0.18f,
                       v->y - 40.0f, &center);
     if (center.hit) {
+      center_hit = 1;
+      center_y = center.y;
       slope_x = center.slope_x;
       slope_z = center.slope_z;
       v->support_height = center.y;
     }
   }
-  float support_y = wheel_count > 0 ? support_sum / (float)wheel_count : v->y;
+  /* The contact plane, not the mean of four wheels, is the ride height. At a
+     crest the rear axle still sits on the upper deck while the front has
+     crossed the lip; averaging keeps the kart glued past the takeoff point. */
+  float support_y = v->y;
+  if (wheel_count > 0) {
+    float front = front_count > 0 ? front_sum / (float)front_count : -1.0e30f;
+    float rear = rear_count > 0 ? rear_sum / (float)rear_count : -1.0e30f;
+    if (front_count > 0 && rear_count > 0) {
+      float slope = (front - rear) / (CORE_FRONT_AXLE - CORE_REAR_AXLE);
+      support_y = front - slope * CORE_FRONT_AXLE;
+    } else if (front_count > 0) {
+      support_y = front;
+    } else {
+      support_y = rear;
+    }
+    if (center_hit) {
+      support_y = core_clamp(support_y, center_y - 0.09f, center_y + 0.09f);
+    }
+  }
 
   /* ---- ground state and vertical motion ----------------------------- */
   int was_grounded = v->grounded;
@@ -918,22 +1029,33 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
       v->vertical_speed = slope_x * v->vx + slope_z * v->vz;
       v->grounded = 1;
     } else if (wheel_count > 0 && v->planar_speed > 7.0f) {
-      /* Crest: the deck fell away faster than the wheels can follow. */
       v->grounded = 0;
-      v->vertical_speed = core_max(0.0f, slope_x * v->vx + slope_z * v->vz);
     } else if (wheel_count == 0) {
+      /* Keep the last supported vertical velocity; the post-move crest
+         check decides whether a smooth lintel becomes a launch. */
       v->grounded = 0;
-      v->vertical_speed = 0.0f;
     }
   } else {
     v->vertical_speed -= (cfg->gravity > 0.0f ? cfg->gravity : 58.8f) * dt;
     v->y += v->vertical_speed * dt;
-    if (wheel_count > 0 && v->y <= support_y + 0.10f && v->vertical_speed <= 4.0f) {
+    /* Evaluate contact at the end-of-substep XZ position. Sampling the old
+       position re-grounds a kart on the lip it has already left. Contact
+       only counts on the way down. */
+    core_ground_hit projected;
+    core_ground_query(s, v->x + v->vx * dt, v->z + v->vz * dt,
+                      v->y, v->y + 0.18f, v->y - 40.0f, &projected);
+    if (projected.hit && v->y <= projected.y + 0.005f &&
+        v->vertical_speed <= 0.0f) {
       float impact = core_max(0.0f, -v->vertical_speed);
-      v->y = support_y;
+      v->y = projected.y;
       v->grounded = 1;
-      v->vertical_speed = slope_x * v->vx + slope_z * v->vz;
-      if (impact > 2.0f) core_event_push(s, 2u, impact, support_y);
+      v->support_height = projected.y;
+      v->vertical_speed = projected.slope_x * v->vx + projected.slope_z * v->vz;
+      s->support_surface = projected.y;
+      s->support_surface_valid = 1u;
+      s->road_climb_speed = v->vertical_speed;
+      s->crest_separation = 0.0f;
+      if (impact > 2.0f) core_event_push(s, 2u, impact, projected.y);
     }
   }
   if (v->grounded && wheel_count == 0) v->grounded = 0;
@@ -1113,6 +1235,12 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
     yaw_acc = core_clamp(yaw_acc, -55.0f, 55.0f);
     v->yaw_rate += yaw_acc * dt;
     v->yaw_rate *= core_exp_neg(-dt * 1.1f);
+    if (v->drift_pose && !v->drifting) {
+      /* Inferred Web landing damping for the released drift pose. The TS
+         vehicle uses LANDING_YAW_DAMPING=5 as a torque; this scalar model
+         applies the equivalent rate decay while retaining the pose. */
+      v->yaw_rate *= core_exp_neg(-dt * 3.5f);
+    }
     v->yaw_rate = core_clamp(v->yaw_rate, -5.0f, 5.0f);
     fwd += a_fwd * dt;
     lat += a_lat * dt;
@@ -1120,7 +1248,21 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
     lat *= core_exp_neg(-dt * grip);
     if (core_abs(fwd) < 0.05f && throttle < 0.01f && !brake_down) fwd = 0.0f;
   } else {
-    v->yaw_rate *= core_exp_neg(-dt * 0.35f);
+    /* Inferred Web flight response ported from the TS vehicle scheme: when
+       the drift has been released, a bounded yaw spring aligns the residual
+       drift angle to horizontal travel. The extra damping is an inferred
+       stabilizer, not a native GF3044 constant; yaw remains a free state. */
+    if (!drift && v->drift_pose) {
+      float speed = v->planar_speed;
+      float flight_slip = speed > 5.0f && v->forward_speed > 0.0f
+        ? core_clamp(v->lateral_speed / speed, -0.5f, 0.5f)
+        : 0.0f;
+      float flight_yaw = 5.0f;
+      v->yaw_rate += (flight_yaw * flight_yaw * flight_slip -
+        2.0f * flight_yaw * v->yaw_rate) * dt;
+    }
+    v->yaw_rate *= core_exp_neg(-dt * 1.25f);
+    v->yaw_rate = core_clamp(v->yaw_rate, -5.0f, 5.0f);
     fwd *= core_exp_neg(-dt * 0.02f);
     lat *= core_exp_neg(-dt * 0.15f);
   }
@@ -1162,21 +1304,81 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
     core_ground_hit center;
     core_ground_query(s, v->x, v->z, v->y, v->y + CORE_STEP_UP, v->y - 1.0f, &center);
     if (center.hit) {
-      v->y = center.y;
-      v->support_height = center.y;
-      v->vertical_speed = center.slope_x * v->vx + center.slope_z * v->vz;
-      slope_x = center.slope_x;
-      slope_z = center.slope_z;
+      float gravity = cfg->gravity > 0.0f ? cfg->gravity : 58.8f;
+      float surface = center.y;
+      float road_step = s->support_surface_valid ? surface - s->support_surface : 0.0f;
+      float road_speed = road_step / dt;
+      float road_alpha = 1.0f - core_exp_neg(-dt / 0.04f);
+      if (!s->support_surface_valid) {
+        s->road_climb_speed = road_speed;
+      } else {
+        s->road_climb_speed += (road_speed - s->road_climb_speed) * road_alpha;
+      }
+      /* Ported from the TS Web crest separator (inferred, no native trace):
+         compare the filtered road climb against free fall. A smooth constant
+         descent keeps the separation near zero; a crest where the deck falls
+         away accumulates it and launches with the incoming vertical
+         velocity. */
+      float crest_velocity = s->road_climb_speed - gravity * dt;
+      s->crest_separation += crest_velocity * dt - road_step;
+      if (s->crest_separation < -0.2f) s->crest_separation = -0.2f;
+      int over_crest = s->support_surface_valid && s->crest_separation > 0.0f;
+      int crest_takeoff = over_crest && s->crest_separation > 0.08f &&
+        (crest_velocity >= 2.5f ||
+         (v->planar_speed >= 20.0f && crest_velocity - road_speed >= 2.5f));
+      if (crest_takeoff) {
+        v->grounded = 0;
+        v->vertical_speed = crest_velocity;
+        v->y = surface;
+        v->y += crest_velocity * dt;
+        s->support_surface_valid = 0u;
+        s->crest_separation = 0.0f;
+      } else {
+        v->y = surface;
+        v->support_height = surface;
+        v->vertical_speed = center.slope_x * v->vx + center.slope_z * v->vz;
+        slope_x = center.slope_x;
+        slope_z = center.slope_z;
+        s->support_surface = surface;
+        s->support_surface_valid = 1u;
+        if (s->crest_separation < 0.0f) s->crest_separation = 0.0f;
+      }
+    } else {
+      v->grounded = 0;
+      s->support_surface_valid = 0u;
     }
   }
 
   core_refresh_speeds(s);
   v->gauge = core_clamp(v->gauge, 0.0f, cfg->drift_max_gauge > 0.0f ? cfg->drift_max_gauge : 4300.0f);
   v->gauge01 = v->gauge / (cfg->drift_max_gauge > 0.0f ? cfg->drift_max_gauge : 4300.0f);
-  v->roll = core_clamp(-v->lateral_speed * 0.012f - v->yaw_rate * 0.02f, -0.22f, 0.22f);
-  v->pitch = v->grounded
-    ? core_clamp(-core_atan2(slope_x * sy + slope_z * cy, 1.0f), -0.5f, 0.5f)
-    : core_clamp(-core_atan2(v->vertical_speed, core_max(5.0f, v->planar_speed)), -0.5f, 0.5f);
+  if (v->grounded != was_grounded) {
+    /* Preserve the attitude at the support boundary, then converge. */
+    s->attitude_roll = v->roll;
+    s->attitude_pitch = v->pitch;
+  }
+  float roll_target, pitch_target, attitude_rate;
+  if (v->grounded) {
+    roll_target = core_clamp(-v->lateral_speed * 0.012f - v->yaw_rate * 0.02f, -0.22f, 0.22f);
+    pitch_target = core_clamp(-core_atan2(slope_x * sy + slope_z * cy, 1.0f), -0.5f, 0.5f);
+    attitude_rate = 12.0f;
+  } else {
+    /* Keep the drift bank through flight, then let it return to upright.
+       The bank is driven by lateral travel, not by the residual yaw rate, so
+       a spinning takeoff cannot flip the body. */
+    roll_target = v->drift_pose
+      ? core_clamp(-v->lateral_speed * 0.009f, -0.11f, 0.11f)
+      : 0.0f;
+    pitch_target = core_clamp(
+      -core_atan2(v->vertical_speed, core_max(5.0f, v->planar_speed)),
+      -0.5f, 0.5f);
+    attitude_rate = 7.0f;
+  }
+  float attitude_blend = 1.0f - core_exp_neg(-dt * attitude_rate);
+  s->attitude_roll += (roll_target - s->attitude_roll) * attitude_blend;
+  s->attitude_pitch += (pitch_target - s->attitude_pitch) * attitude_blend;
+  v->roll = core_clamp(s->attitude_roll, -0.22f, 0.22f);
+  v->pitch = core_clamp(s->attitude_pitch, -0.5f, 0.5f);
   core_quat_from_euler(v->yaw, v->pitch, v->roll, &v->quat_x);
   v->angvel_x = v->roll * 0.0f;
   v->angvel_y = v->yaw_rate;
@@ -1486,6 +1688,8 @@ int gf3044_race_set_pose(float x, float y, float z, float yaw) {
   s->direction_jump_cooldown = 0.0f;
   v->drift_pose = 0;
   s->input.steer_angle = 0.0f;
+  s->attitude_roll = 0.0f;
+  s->attitude_pitch = 0.0f;
   s->race.off_course = 0.0f;
   if (s->track_triangles > 0u) {
     core_ground_hit hit;
@@ -1495,6 +1699,7 @@ int gf3044_race_set_pose(float x, float y, float z, float yaw) {
       v->support_height = hit.y;
     }
   }
+  core_seed_support_history(s, v->x, v->y, v->z);
   if (s->route_points >= 2u) {
     core_route_sample route;
     core_route_query(s, v->x, v->y, v->z, s->race.route_hint, &route);
@@ -1578,6 +1783,7 @@ int gf3044_race_set_pose_with_speed(float x, float y, float z, float yaw, float 
   s->vehicle.vx = core_sin(s->vehicle.yaw) * speed;
   s->vehicle.vz = core_cos(s->vehicle.yaw) * speed;
   core_refresh_speeds(s);
+  core_seed_support_history(s, s->vehicle.x, s->vehicle.y, s->vehicle.z);
   return 0;
 }
 EXPORT("gf3044RacePrimeThrottleHeld") int gf3044_race_prime_throttle_held(int held) {

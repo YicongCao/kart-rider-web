@@ -302,6 +302,7 @@ export class Game {
   private driveCamera = GF3044_WASM_DRIVE_CAMERA_QUERY ? new DriveCameraWriter() : null;
   private sceneRay: Gf3044SceneRayRuntime | null = null;
   private raceCore: Gf3044RaceCoreRuntime | null = null;
+  private raceCoreWasActive = false;
   private cameraOwner: CameraOwner = "none";
   private cameraTraceSerial = 0;
   private cameraTrace: CameraTraceFrame[] = [];
@@ -975,6 +976,7 @@ export class Game {
     this.driveCamera?.prepare();
     this.finishPlayback = null;
     this.lapRule = practiceLapRule(track.id);
+    this.raceCoreWasActive = false;
     this.attachRaceCore();
     this.lapStartTime = 0;
     this.currentLap = 0;
@@ -1344,8 +1346,9 @@ export class Game {
 
   private updateChaseCamera(delta: number, state: VehicleState, snap = false) {
     if (this.vehicle?.raceCoreActive && this.raceCore && this.phase === "racing") {
-      const pose = this.raceCore.readCamera();
-      if (pose.initialized) {
+      const frame = this.vehicle.raceCoreDebugFrame();
+      const pose = frame?.camera;
+      if (pose?.initialized) {
         const camera = this.world.camera;
         camera.position.set(pose.x, pose.y, pose.z);
         camera.up.set(pose.upX, pose.upY, pose.upZ);
@@ -1354,9 +1357,14 @@ export class Game {
           camera.fov = pose.fov;
           camera.updateProjectionMatrix();
         }
+        this.raceCoreWasActive = true;
         this.recordCameraWrite("race-core-wasm");
         return;
       }
+    }
+    if (this.raceCoreWasActive) {
+      this.raceCoreWasActive = false;
+      this.chaseCamera.reset(state.yaw, state.y, this.routeGrade.grade);
     }
     const collision = this.world.collision;
     const probeFloor = collision ? (x: number, y: number, z: number) => collision.groundHeight(x, y, z) : null;
@@ -1858,14 +1866,16 @@ export class Game {
         this.vehicle?.raceCoreActive ? this.raceCore?.stats() ?? null : null,
       gf3044RaceCoreMechanics: () =>
         this.vehicle?.raceCoreActive ? this.raceCore?.mechanicState() ?? null : null,
-      gf3044RaceCoreSnapshot: () =>
-        this.vehicle?.raceCoreActive
-          ? {
-              vehicle: this.raceCore?.readState() ?? null,
-              race: this.raceCore?.readRace() ?? null,
-              camera: this.raceCore?.readCamera() ?? null,
-            }
-          : null,
+      gf3044RaceCoreSnapshot: () => {
+        if (!this.vehicle?.raceCoreActive) return null;
+        const frame = this.vehicle.raceCoreDebugFrame();
+        return frame ? {
+          vehicle: frame.state,
+          race: frame.race,
+          camera: frame.camera,
+        } : null;
+      },
+      gf3044RaceCoreFault: () => this.vehicle?.raceCoreFaultReason ?? null,
       cameraTrace: () => this.cameraTrace.map((frame) => ({
         ...frame,
         position: [...frame.position] as [number, number, number],

@@ -163,6 +163,26 @@ export interface Gf3044RaceCameraState {
   distance: number;
 }
 
+export interface Gf3044RaceFrame {
+  state: Gf3044RaceState;
+  race: Gf3044RaceRaceState;
+  camera: Gf3044RaceCameraState;
+}
+
+export type Gf3044RaceOutputFault =
+  | "state-version"
+  | "state-step"
+  | "state-time"
+  | "state-finite"
+  | "state-quaternion"
+  | "state-speed"
+  | "race-finite"
+  | "camera-uninitialized"
+  | "camera-owner"
+  | "camera-finite"
+  | "camera-fov"
+  | "camera-basis";
+
 export interface Gf3044RaceRaceState {
   lap: number;
   lapsTarget: number;
@@ -274,6 +294,7 @@ const CONFIG = {
 } as const;
 
 export const GF3044_RACE_CORE_ABI_VERSION = 1;
+export const GF3044_RACE_CAMERA_OWNER = 1;
 export const GF3044_RACE_EVENT_TYPE = {
   collision: 1,
   landing: 2,
@@ -301,6 +322,79 @@ export const GF3044_RACE_MECHANIC_STATUS = {
   movingUnsupported: 0x20,
   bchargeMappingUnverified: 0x40,
 } as const;
+
+function finite(values: readonly number[]) {
+  return values.every(Number.isFinite);
+}
+
+/**
+ * Host-side commit gate for the single-owner race core.
+ *
+ * Faults must be rejected before the host copies vehicle or camera state into
+ * Three.js. This deliberately checks the complete public output, not only the
+ * camera initialization bit: a single bad owner or non-finite field is enough
+ * to make the TypeScript kernel the writer for the current frame.
+ */
+export function validateGf3044RaceFrame(
+  frame: Gf3044RaceFrame,
+  options: { camera?: boolean } = {},
+): Gf3044RaceOutputFault | null {
+  const { state, race } = frame;
+  if (state.version !== GF3044_RACE_CORE_ABI_VERSION) return "state-version";
+  if (!Number.isSafeInteger(state.step) || state.step < 0) return "state-step";
+  if (!Number.isFinite(state.time) || state.time < 0) return "state-time";
+  if (!finite([
+    state.x, state.y, state.z,
+    state.vx, state.vy, state.vz,
+    state.forwardSpeed, state.lateralSpeed, state.planarSpeed, state.worldSpeed,
+    state.yaw, state.yawRate, state.roll, state.pitch,
+    state.quatX, state.quatY, state.quatZ, state.quatW,
+    state.angvelX, state.angvelY, state.angvelZ,
+    state.gauge, state.gauge01,
+    state.supportHeight, state.verticalSpeed, state.frontContact, state.rearContact,
+    state.driftTime, state.driftSteer, state.boostRemaining, state.impactSpeed,
+    state.steer, state.throttle, state.brake, state.boostElapsed,
+    ...state.wheelTravel,
+  ])) return "state-finite";
+  const quaternionLength = Math.hypot(
+    state.quatX, state.quatY, state.quatZ, state.quatW,
+  );
+  if (!(quaternionLength > 0.5 && quaternionLength < 1.5)) {
+    return "state-quaternion";
+  }
+  if (state.planarSpeed < 0 || state.worldSpeed < 0) return "state-speed";
+  if (!finite([
+    race.progress, race.lapProgress, race.lateralOffset,
+    race.bestLap, race.lastLap, race.lapStart, race.finishTime,
+    ...race.forward, ...race.up, ...race.right,
+    race.routeX, race.routeY, race.routeZ, race.routeWidth,
+    race.respawnX, race.respawnY, race.respawnZ, race.respawnYaw, race.offCourse,
+  ])) return "race-finite";
+  if (options.camera === false) return null;
+  const { camera } = frame;
+  if (!camera.initialized) return "camera-uninitialized";
+  if (camera.owner !== GF3044_RACE_CAMERA_OWNER) return "camera-owner";
+  if (!finite([
+    camera.x, camera.y, camera.z,
+    camera.targetX, camera.targetY, camera.targetZ,
+    camera.upX, camera.upY, camera.upZ,
+    camera.fov, camera.yaw, camera.distance,
+  ])) return "camera-finite";
+  if (!(camera.fov > 1 && camera.fov < 179)) return "camera-fov";
+  const forwardX = camera.targetX - camera.x;
+  const forwardY = camera.targetY - camera.y;
+  const forwardZ = camera.targetZ - camera.z;
+  const forwardLength = Math.hypot(forwardX, forwardY, forwardZ);
+  const upLength = Math.hypot(camera.upX, camera.upY, camera.upZ);
+  const crossX = forwardY * camera.upZ - forwardZ * camera.upY;
+  const crossY = forwardZ * camera.upX - forwardX * camera.upZ;
+  const crossZ = forwardX * camera.upY - forwardY * camera.upX;
+  if (!(forwardLength > 0.01) || !(upLength > 0.5 && upLength < 2) ||
+      !(Math.hypot(crossX, crossY, crossZ) > 0.001)) {
+    return "camera-basis";
+  }
+  return null;
+}
 
 export class Gf3044RaceCoreRuntime {
   private view: DataView;
@@ -619,6 +713,14 @@ export class Gf3044RaceCoreRuntime {
       owner: i(C.owner),
       yaw: f(C.yaw),
       distance: f(C.distance),
+    };
+  }
+
+  readFrame(): Gf3044RaceFrame {
+    return {
+      state: this.readState(),
+      race: this.readRace(),
+      camera: this.readCamera(),
     };
   }
 
