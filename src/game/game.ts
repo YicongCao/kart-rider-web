@@ -71,6 +71,11 @@ import { Menu } from "../ui/menu";
 import { GRID_SIGNALS, Hud, type RaceResult } from "../ui/hud";
 import type { HudEra } from "../ui/hud-era";
 import { Gf3044VehicleStep } from "./gf3044-vehicle-step";
+import {
+  GF3044_RACE_EVENT_TYPE,
+  getSharedGf3044RaceCore,
+  type Gf3044RaceCoreRuntime,
+} from "./gf3044-race-core";
 
 const gf3044DebugQuery = readGf3044DebugQuery();
 const GF3044_VEHICLE_STEP_QUERY = typeof window !== "undefined" &&
@@ -84,6 +89,10 @@ const GF3044_NATIVE_SUPPORT_QUERY = gf3044DebugQuery.get("gf3044WasmSupport") ==
   parseGf3044Flag(gf3044DebugQuery.get("gf3044Wasm")) !== false &&
   parseGf3044Flag(gf3044DebugQuery.get("gf3044WasmPhysics")) !== false;
 const GF3044_NATIVE_ATTITUDE_QUERY = gf3044DebugQuery.get("gf3044WasmAttitude") === "1";
+const GF3044_WASM_RACE_CORE_QUERY =
+  parseGf3044Flag(gf3044DebugQuery.get("gf3044WasmRaceCore")) === true &&
+  parseGf3044Flag(gf3044DebugQuery.get("gf3044Wasm")) !== false &&
+  parseGf3044Flag(gf3044DebugQuery.get("gf3044WasmPhysics")) !== false;
 const {
   gf3044WasmKernel: GF3044_WASM_KERNEL_QUERY,
   gf3044WasmDrivetrain: GF3044_WASM_DRIVETRAIN_QUERY,
@@ -126,6 +135,7 @@ type CameraOwner =
   | "chase-wasm"
   | "drive-wasm"
   | "drive-ts-fallback"
+  | "race-core-wasm"
   | "reset-hold"
   | "finish-ts"
   | "frozen";
@@ -291,6 +301,7 @@ export class Game {
   private chaseCamera = new ChaseCamera();
   private driveCamera = GF3044_WASM_DRIVE_CAMERA_QUERY ? new DriveCameraWriter() : null;
   private sceneRay: Gf3044SceneRayRuntime | null = null;
+  private raceCore: Gf3044RaceCoreRuntime | null = null;
   private cameraOwner: CameraOwner = "none";
   private cameraTraceSerial = 0;
   private cameraTrace: CameraTraceFrame[] = [];
@@ -448,6 +459,7 @@ export class Game {
       );
       if (pressAt !== undefined) this.pendingStartBoostAt = Math.min(pressAt, this.pendingStartBoostAt);
       const frameClock = GF3044_WASM_FRAME_CLOCK_QUERY && this.frameClockActive
+        && !this.vehicle.raceCoreActive
         ? this.frameClock
         : null;
       let stepAt = frameClock ? frameStart : now - rawDelta * 1000;
@@ -558,6 +570,51 @@ export class Game {
       .catch(() => {
         this.frameClockLoadFailed = true;
       });
+  }
+
+  private async prepareRaceCore(): Promise<void> {
+    if (this.raceCore) return;
+    try {
+      const loader = await import("./gf3044-race-core-browser");
+      await loader.installSharedGf3044RaceCore();
+      this.raceCore = getSharedGf3044RaceCore();
+    } catch {
+      this.raceCore = null;
+    }
+  }
+
+  /**
+   * Upload the current track, route and tuning, then attach the single-owner
+   * core to the vehicle. Any failure leaves the TypeScript kernel in charge.
+   */
+  private attachRaceCore(): void {
+    if (!GF3044_WASM_RACE_CORE_QUERY || !this.raceCore || !this.vehicle) return;
+    const { route, collision } = this.world;
+    if (!route || !collision) {
+      this.raceCore = null;
+      return;
+    }
+    try {
+      const core = this.raceCore;
+      if (!core) return;
+      if (!this.currentTuning) return;
+      core.reset();
+      core.configure(this.currentTuning.tuning, this.lapRule.laps);
+      core.loadTrack(collision.coreGeometry());
+      core.loadRoute({
+        points: route.points,
+        length: route.length,
+        halfWidth: route.halfWidth,
+      });
+      const start = route.points[0];
+      const yaw = Math.atan2(start.f[0], start.f[2]);
+      const height = collision.groundHeight(start.p[0], start.p[1], start.p[2]) ?? start.p[1];
+      core.setPose(start.p[0], height, start.p[2], yaw);
+      this.vehicle.attachRaceCore(core);
+    } catch (error) {
+      console.warn("GF3044 竞赛内核启用失败，回退 TS", error);
+      this.raceCore = null;
+    }
   }
 
   /**
@@ -681,6 +738,9 @@ export class Game {
       this.currentTrack = track;
       this.currentKart = kart;
       await this.hud.prepareEra(hudEra);
+      if (GF3044_WASM_RACE_CORE_QUERY) {
+        await this.prepareRaceCore();
+      }
       if (GF3044_WASM_TRACK_MECHANICS_QUERY && this.world.directionJumpAt) {
         await import("./gf3044-wasm-browser")
           .then((loader) => loader.installSharedGf3044TrackMechanics())
@@ -909,6 +969,7 @@ export class Game {
     this.driveCamera?.prepare();
     this.finishPlayback = null;
     this.lapRule = practiceLapRule(track.id);
+    this.attachRaceCore();
     this.lapStartTime = 0;
     this.currentLap = 0;
     this.bestLap = Number.POSITIVE_INFINITY;
@@ -972,7 +1033,8 @@ export class Game {
     }
     this.phase = "racing";
     this.frameClockActive =
-      GF3044_WASM_FRAME_CLOCK_QUERY && this.frameClock !== null;
+      GF3044_WASM_FRAME_CLOCK_QUERY && this.frameClock !== null &&
+      !this.vehicle.raceCoreActive;
     this.frameClock?.reset();
     this.hud.setMapEnabled(true);
     this.hud.setLap(1, this.lapRule.laps);
@@ -1007,20 +1069,23 @@ export class Game {
       this.chaseCamera.reset(warp.yaw, state.y, this.routeGrade.grade);
       this.driveCamera?.reset();
       this.kartView.resetTrail();
+      if (this.vehicle.raceCoreActive) this.raceCore?.setRouteHint(this.routeHint);
     }
     this.lastRacePosition = [state.x, state.y, state.z];
     const sample = route.query(state.x, state.z, this.routeHint, state.y);
     this.routeHint = sample.index;
-    const delay = courseRecoveryDelay(route, sample, state);
-    this.offCourseSeconds = Number.isFinite(delay) ? this.offCourseSeconds + delta : 0;
-    if (state.suspension?.grounded && delay === Infinity &&
-        Math.hypot(state.x - sample.x, state.z - sample.z) <= route.halfWidth + 2 &&
-        Math.abs(state.y - sample.y) < 5) {
-      this.lastGroundedRouteIndex = sample.index;
-    }
-    if (this.offCourseSeconds > delay) {
-      this.resetVehicle(true);
-      return;
+    if (!this.vehicle.raceCoreActive) {
+      const delay = courseRecoveryDelay(route, sample, state);
+      this.offCourseSeconds = Number.isFinite(delay) ? this.offCourseSeconds + delta : 0;
+      if (state.suspension?.grounded && delay === Infinity &&
+          Math.hypot(state.x - sample.x, state.z - sample.z) <= route.halfWidth + 2 &&
+          Math.abs(state.y - sample.y) < 5) {
+        this.lastGroundedRouteIndex = sample.index;
+      }
+      if (this.offCourseSeconds > delay) {
+        this.resetVehicle(true);
+        return;
+      }
     }
     this.routeForward = sample.forward;
     this.routeGrade = route.sampleGrade(sample);
@@ -1051,9 +1116,13 @@ export class Game {
 
     this.updateMinimap(state);
 
+    const coreRace = this.vehicle.raceCoreActive ? this.raceCore?.readRace() : null;
+    if (coreRace) this.routeForward = [...coreRace.forward] as Vec3;
     const forwardDot =
       Math.sin(state.yaw) * this.routeForward[0] + Math.cos(state.yaw) * this.routeForward[2];
-    const isWrong = forwardDot < -0.35 && Math.abs(state.speed) > 3;
+    const isWrong = coreRace
+      ? coreRace.wrongWay
+      : forwardDot < -0.35 && Math.abs(state.speed) > 3;
     if (isWrong !== this.wrongWay) {
       this.wrongWay = isWrong;
       this.hud.setWrongWay(isWrong);
@@ -1082,6 +1151,12 @@ export class Game {
       this.hud.setRaceCounts(state.collisionCount, state.nitroCount);
       this.hud.flashImpact();
       this.audio.sfx(state.impactSpeed >= 10 ? "crash" : "collide");
+    }
+
+    if (coreRace) {
+      this.consumeRaceCoreEvents();
+      this.syncCoreRace(state, timeMs, coreRace);
+      return;
     }
 
     const progressDelta = sample.s - this.previousProgress;
@@ -1125,6 +1200,45 @@ export class Game {
         this.audio.sfx("finalLap");
       }
     }
+  }
+
+  private consumeRaceCoreEvents() {
+    if (!this.vehicle?.raceCoreActive || !this.raceCore) return;
+    for (const event of this.raceCore.drainEvents()) {
+      if (event.type === GF3044_RACE_EVENT_TYPE.reset) {
+        this.audio.sfx("reset");
+        this.hud.flashReset();
+      }
+    }
+  }
+
+  private syncCoreRace(
+    state: VehicleState,
+    timeMs: number,
+    race: ReturnType<Gf3044RaceCoreRuntime["readRace"]>,
+  ) {
+    if (race.lap > this.currentLap) {
+      const lapTime = race.lastLap;
+      this.currentLap = race.lap;
+      this.bestLap = Math.min(this.bestLap, lapTime);
+      this.hud.setBestLap(this.bestLap * 1000);
+      this.lapStartTime = state.time - lapTime;
+      if (this.currentLap >= this.lapRule.laps || race.finished) {
+        this.finishRace(timeMs);
+        return;
+      }
+      this.hud.setLap(this.currentLap + 1, this.lapRule.laps);
+      this.hud.noticeLap(
+        this.currentLap,
+        lapTime * 1000,
+        lapTime <= this.bestLap,
+      );
+      if (this.currentLap === this.lapRule.laps - 1) {
+        this.hud.showFinalLap();
+        this.audio.sfx("finalLap");
+      }
+    }
+    if (race.finished) this.finishRace(timeMs);
   }
 
   private updateMinimap(state: VehicleState) {
@@ -1223,6 +1337,21 @@ export class Game {
   }
 
   private updateChaseCamera(delta: number, state: VehicleState, snap = false) {
+    if (this.vehicle?.raceCoreActive && this.raceCore && this.phase === "racing") {
+      const pose = this.raceCore.readCamera();
+      if (pose.initialized) {
+        const camera = this.world.camera;
+        camera.position.set(pose.x, pose.y, pose.z);
+        camera.up.set(pose.upX, pose.upY, pose.upZ);
+        camera.lookAt(pose.targetX, pose.targetY, pose.targetZ);
+        if (Math.abs(camera.fov - pose.fov) > 0.001) {
+          camera.fov = pose.fov;
+          camera.updateProjectionMatrix();
+        }
+        this.recordCameraWrite("race-core-wasm");
+        return;
+      }
+    }
     const collision = this.world.collision;
     const probeFloor = collision ? (x: number, y: number, z: number) => collision.groundHeight(x, y, z) : null;
     // Keep the fallback current while Drive owns the view. With both flags
@@ -1719,6 +1848,16 @@ export class Game {
       gf3044DriveCameraStats: () => this.driveCamera?.stats() ?? null,
       gf3044CoreShadowStats: () =>
         this.vehicle?.gf3044CoreShadowStats() ?? null,
+      gf3044RaceCoreStats: () =>
+        this.vehicle?.raceCoreActive ? this.raceCore?.stats() ?? null : null,
+      gf3044RaceCoreSnapshot: () =>
+        this.vehicle?.raceCoreActive
+          ? {
+              vehicle: this.raceCore?.readState() ?? null,
+              race: this.raceCore?.readRace() ?? null,
+              camera: this.raceCore?.readCamera() ?? null,
+            }
+          : null,
       cameraTrace: () => this.cameraTrace.map((frame) => ({
         ...frame,
         position: [...frame.position] as [number, number, number],

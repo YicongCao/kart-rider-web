@@ -137,10 +137,24 @@ export interface GroundHit {
   slopeZ: number;
 }
 
+export interface CoreTrackGeometry {
+  /** Nine world-space floats per triangle. */
+  vertices: Float32Array;
+  /** Three floats per triangle. */
+  normals: Float32Array;
+  /** 0 ground, 1 wall, 2 reset, 3 overlay ground. */
+  kinds: Int32Array;
+  /** Native surface id, or -1 when the source has no evidence. */
+  surfaces: Int32Array;
+  count: number;
+}
+
 export class TrackCollision {
   private readonly columns = new Map<number, Map<number, Cell>>();
   private readonly localTriangle = new Triangle();
   private readonly localBox = new Box3();
+  private readonly coreFaces: Face[] = [];
+  private readonly coreResetFaces: Triangle[] = [];
   private queryId = 0;
   private hasOverlay = false;
 
@@ -236,6 +250,7 @@ export class TrackCollision {
     // Resolve after traversal so exclusions work in either mesh order. Only
     // existing drivable cells need the mask (some reset planes span an entire map).
     for (const tri of resetFaces) {
+      this.coreResetFaces.push(tri);
       if (Math.abs(tri.getNormal(new Vector3()).y) < FLOOR_NORMAL_Y) continue;
       const { a, b, c } = tri;
       const maxX = cellAt(Math.max(a.x, b.x, c.x));
@@ -251,6 +266,42 @@ export class TrackCollision {
     }
   }
 
+  /**
+   * Static collision geometry for the WASM race core. The core owns its own
+   * spatial grid, so this is only the triangle soup and its classification.
+   */
+  coreGeometry(): CoreTrackGeometry {
+    const count = this.coreFaces.length + this.coreResetFaces.length;
+    const vertices = new Float32Array(count * 9);
+    const normals = new Float32Array(count * 3);
+    const kinds = new Int32Array(count);
+    const surfaces = new Int32Array(count);
+    let index = 0;
+    const write = (triangle: Triangle, normal: Vector3, kind: number) => {
+      const points = [triangle.a, triangle.b, triangle.c] as const;
+      for (let i = 0; i < 3; i++) {
+        vertices[index * 9 + i * 3] = points[i].x;
+        vertices[index * 9 + i * 3 + 1] = points[i].y;
+        vertices[index * 9 + i * 3 + 2] = points[i].z;
+      }
+      normals[index * 3] = normal.x;
+      normals[index * 3 + 1] = normal.y;
+      normals[index * 3 + 2] = normal.z;
+      kinds[index] = kind;
+      surfaces[index] = -1;
+      index += 1;
+    };
+    for (const face of this.coreFaces) {
+      const kind = face.overlay ? 3 :
+        Math.abs(face.normal.y) >= FLOOR_NORMAL_Y ? 0 : 1;
+      write(face.triangle, face.normal, kind);
+    }
+    for (const triangle of this.coreResetFaces) {
+      write(triangle, triangle.getNormal(new Vector3()), 2);
+    }
+    return { vertices, normals, kinds, surfaces, count };
+  }
+
   private addFace(triangle: Triangle, kind: "auto" | "wall" | "ground", xzTolerance = 1e-7, overlay = false) {
     const { a, b, c } = triangle;
     const normal = triangle.getNormal(new Vector3());
@@ -262,6 +313,7 @@ export class TrackCollision {
       minY: Math.min(a.y, b.y, c.y),
       maxY: Math.max(a.y, b.y, c.y),
     };
+    this.coreFaces.push(face);
     if (overlay) this.hasOverlay = true;
     const group = isGround ? "ground" : "walls";
     const minX = cellAt(Math.min(a.x, b.x, c.x));

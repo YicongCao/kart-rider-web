@@ -105,6 +105,7 @@ import {
   type DirectionJumpProbe,
 } from "./gf3044-direction-jump";
 import { getSharedGf3044TrackMechanics } from "./gf3044-wasm-track-mechanics";
+import type { Gf3044RaceCoreRuntime } from "./gf3044-race-core";
 
 export const FIXED_STEP_SECONDS = 0.002;
 // A momentary loss of a ground probe at a seam is not a jump.
@@ -707,6 +708,7 @@ export class KartVehicle {
   private readonly directionJumpAt: DirectionJumpProbe | null;
   private readonly directionJumpScaleFlag: boolean;
   private readonly useWasmDirectionJump: boolean;
+  private raceCoreRuntime: Gf3044RaceCoreRuntime | null = null;
   private readonly directionJumpCounters: DirectionJumpExecution = {
     wasmAssignments: 0, tsAssignments: 0, wasmCooldownSteps: 0, tsCooldownSteps: 0,
   };
@@ -822,7 +824,92 @@ export class KartVehicle {
     return this.accumulatorSeconds;
   }
 
+  /**
+   * Hand the simulation to the single-owner WASM race core. Once attached,
+   * every `step`/`stepSubstep` call is served by the core and the TypeScript
+   * kernel is no longer a writer. The caller must have uploaded the track and
+   * route first.
+   */
+  attachRaceCore(core: Gf3044RaceCoreRuntime): void {
+    this.raceCoreRuntime = core;
+  }
+
+  get raceCore(): Gf3044RaceCoreRuntime | null {
+    return this.raceCoreRuntime;
+  }
+
+  get raceCoreActive(): boolean {
+    return this.raceCoreRuntime !== null;
+  }
+
+  private raceCoreState(): VehicleState {
+    const s = this.raceCoreRuntime!.readState();
+    const race = this.raceCoreRuntime!.readRace();
+    const boostKind: BoostKind = s.boostKind === 1 ? "start" :
+      s.boostKind === 2 ? "drift" : s.boostKind === 3 ? "nitro" : "none";
+    const driftPhase: DriftPhase = s.driftPhase === 1 ? "trigger" :
+      s.driftPhase === 2 ? "active" : "none";
+    return {
+      x: s.x,
+      y: s.y,
+      z: s.z,
+      suspension: {
+        grounded: s.grounded,
+        frontContact: s.frontContact,
+        rearContact: s.rearContact,
+        verticalSpeed: s.verticalSpeed,
+        surfaceHeight: s.supportHeight,
+        pitch: s.pitch,
+        roll: s.roll,
+        heave: 0,
+        travel: [...s.wheelTravel],
+      },
+      yaw: s.yaw,
+      speed: s.forwardSpeed,
+      lateralSpeed: s.lateralSpeed,
+      planarSpeed: s.planarSpeed,
+      worldSpeed: s.worldSpeed,
+      velocity: { x: s.vx, y: s.vy, z: s.vz },
+      roll: s.roll,
+      yawRate: s.yawRate,
+      rollRate: 0,
+      gauge: s.gauge01,
+      n2oCharges: s.n2o,
+      boosting: s.boostRemaining > 0,
+      boostKind,
+      lastBoostKind: boostKind,
+      drifting: s.drifting,
+      driftPhase,
+      driftPose: s.driftPose,
+      boostCount: s.boostCount,
+      miniBoostCount: s.miniBoostCount,
+      nitroCount: s.nitroCount,
+      collisionCount: s.collisionCount,
+      impactSpeed: s.impactSpeed,
+      progress: race.progress,
+      lapProgress: race.lapProgress,
+      lap: race.lap,
+      lateralOffset: race.lateralOffset,
+      boostRemaining: s.boostRemaining,
+      boostElapsed: s.boostElapsed,
+      time: s.time,
+    };
+  }
+
   get physicsSnapshot(): PhysicsSnapshot {
+    if (this.raceCoreRuntime) {
+      const s = this.raceCoreRuntime.readState();
+      return {
+        position: { x: s.x, y: s.y, z: s.z },
+        velocity: { x: s.vx, y: s.vy, z: s.vz },
+        angularVelocity: { x: s.angvelX, y: s.angvelY, z: s.angvelZ },
+        orientation: { x: s.quatX, y: s.quatY, z: s.quatZ, w: s.quatW },
+        forwardSpeed: s.forwardSpeed,
+        lateralSpeed: s.lateralSpeed,
+        yawRate: s.yawRate,
+        roll: s.roll,
+      };
+    }
     return {
       position: { x: this.x, y: this.y + this.supportDisplacement, z: this.z },
       velocity: { x: this.velocityX, y: this.verticalSpeed, z: this.velocityZ },
@@ -876,6 +963,7 @@ export class KartVehicle {
   }
 
   get state(): VehicleState {
+    if (this.raceCoreRuntime) return this.raceCoreState();
     const gaugeTotal = this.committedGauge + this.pendingGauge;
     const suspension = this.suspension;
     const cameraTravel = this.driftFlight || this.landingGrip
@@ -937,6 +1025,10 @@ export class KartVehicle {
   }
 
   setStartAt(seconds: number | null, useInputTime = false): void {
+    if (this.raceCoreRuntime) {
+      this.raceCoreRuntime.primeThrottleHeld(false);
+      return;
+    }
     this.startAtSecondsValue =
       typeof seconds === "number" && Number.isFinite(seconds) ? seconds : null;
     this.startBoostConsumed = false;
@@ -945,6 +1037,10 @@ export class KartVehicle {
   }
 
   primeThrottleHeld(held: boolean): void {
+    if (this.raceCoreRuntime) {
+      this.raceCoreRuntime.primeThrottleHeld(held);
+      return;
+    }
     this.previousThrottleDown = held;
   }
 
@@ -953,10 +1049,18 @@ export class KartVehicle {
    * The next racing substep consumes it, even if the tap has ended.
    */
   primeStartBoost(): void {
+    if (this.raceCoreRuntime) {
+      this.raceCoreRuntime.primeStartBoost();
+      return;
+    }
     this.startBoostPrimed = true;
   }
 
   cancelStartBoostRequest(): void {
+    if (this.raceCoreRuntime) {
+      this.raceCoreRuntime.cancelStartBoost();
+      return;
+    }
     this.startBoostPrimed = false;
   }
 
@@ -972,6 +1076,10 @@ export class KartVehicle {
 
   /** Respawn on the course without resetting race timing or collected gauge. */
   resetPose(x: number, y: number, z: number, yaw: number, speed = 0): void {
+    if (this.raceCoreRuntime) {
+      this.raceCoreRuntime.setPose(x, y, z, yaw, speed);
+      return;
+    }
     this.finishDrift();
     this.gf3044CoreShadow?.reset();
     this.nativeAttitude?.reset();
@@ -1045,6 +1153,10 @@ export class KartVehicle {
    * preserving momentum so the kart can coast to a natural stop on the track.
    */
   beginFinishCoast(): void {
+    if (this.raceCoreRuntime) {
+      this.raceCoreRuntime.beginFinishCoast();
+      return;
+    }
     this.endBoost();
     this.miniBoostWindowUntil = -Infinity;
     this.driftExitSteering = null;
@@ -1067,6 +1179,22 @@ export class KartVehicle {
     stopSpeed = FINISH_STOP_SPEED,
   ): { state: VehicleState; parked: boolean } {
     const threshold = Math.max(0, finiteOr(stopSpeed, FINISH_STOP_SPEED));
+    if (this.raceCoreRuntime) {
+      const current = this.state;
+      if ((current.suspension?.grounded ?? true) && current.planarSpeed <= threshold) {
+        this.raceCoreRuntime.park();
+        return { state: this.state, parked: true };
+      }
+      if (!Number.isFinite(deltaSeconds) || deltaSeconds <= 0) {
+        return { state: current, parked: false };
+      }
+      this.raceCoreRuntime.stepFrame(deltaSeconds, { steer });
+      const next = this.state;
+      const parked =
+        (next.suspension?.grounded ?? true) && next.planarSpeed <= threshold;
+      if (parked) this.raceCoreRuntime.park();
+      return { state: this.state, parked };
+    }
     if ((this.suspension?.grounded ?? true) && this.planarSpeedValue <= threshold) {
       this.park();
       return { state: this.state, parked: true };
@@ -1120,6 +1248,10 @@ export class KartVehicle {
    */
   step(deltaSeconds: number, input: VehicleInput = {}): VehicleState {
     if (!Number.isFinite(deltaSeconds) || deltaSeconds <= 0) {
+      return this.state;
+    }
+    if (this.raceCoreRuntime) {
+      this.raceCoreRuntime.stepFrame(deltaSeconds, input);
       return this.state;
     }
 
@@ -1212,6 +1344,7 @@ export class KartVehicle {
    * or portrait gate could run once on the first resumed frame.
    */
   resetFrameAccumulator(): void {
+    this.raceCoreRuntime?.resetFrameAccumulator();
     this.accumulatorSeconds = 0;
   }
 
@@ -1225,6 +1358,10 @@ export class KartVehicle {
    */
   stepSubstep(deltaSeconds: number, input: VehicleInput = {}): VehicleState {
     if (!Number.isFinite(deltaSeconds) || deltaSeconds <= 0) {
+      return this.state;
+    }
+    if (this.raceCoreRuntime) {
+      this.raceCoreRuntime.stepSubstep(input);
       return this.state;
     }
     if (deltaSeconds > FIXED_STEP_SECONDS + 1e-9) {
