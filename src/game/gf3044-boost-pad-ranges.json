@@ -7,6 +7,8 @@
       "sourceSha256": "9c0b36d40cf036df9e690c70f8db313d73ddf8cd7ae4f21ddb9db41bb19bc7b5",
       "gltfSha256": "53fe11fe952b7063bd90c7a02d9256a38d4f179fd80f905b03a21fc5ed338267",
       "bufferSha256": "92b66f8a9fce3f9f1d40bd24bf5558f7ed034c6d06f398ab8c6284de0b01c367",
+      "rangeCount": 1,
+      "triangleCount": 2,
       "ranges": [
         {
           "mesh": 182,
@@ -23,6 +25,8 @@
       "sourceSha256": "2443a1fb7a162d11c8223ecbc217d4940b7a2d83b07edca3cffb1f43aa70a562",
       "gltfSha256": "1cffd1a7e4db0368fbfff55487a1c8a606966acad8fe1b5a4203c611ae3e1ce3",
       "bufferSha256": "8003d607dee963ae2b4ae78704a2683ea93c33ee454a70a6ba6f103d6e9dbcfa",
+      "rangeCount": 11,
+      "triangleCount": 156,
       "ranges": [
         {
           "mesh": 150,
@@ -129,6 +133,8 @@
       "sourceSha256": "07f82311570413942e7f129ae3ac8896a8abefdab7b5c2adb9e4881864bfffec",
       "gltfSha256": "5946e69867743bb8e022e1ac6b18866d62629cfdf9999b62b0cd5cddb31ea15a",
       "bufferSha256": "01a9b55e5a841a8bfadd9ad1cdd88890f183ec90644b4c73118fcfa6f551e808",
+      "rangeCount": 9,
+      "triangleCount": 56,
       "ranges": [
         {
           "mesh": 60,
@@ -217,6 +223,8 @@
       "sourceSha256": "ac77a1a6b2f7ddc913231e9f85d053d08435580d1ca445eea9cc5177715e8dc9",
       "gltfSha256": "b5aa3916592274d1a6d203c76129b55033dc928d90fce9141ffc61010da11e63",
       "bufferSha256": "0e6190c93ae97a5583234c257031a41183d234574252e1f8fb46ef3fbd93438c",
+      "rangeCount": 6,
+      "triangleCount": 44,
       "ranges": [
         {
           "mesh": 131,
@@ -278,6 +286,8 @@
       "sourceSha256": "af69e382a4b595161e74eed4562c3f635fedf5761c5665a4517bebb0524160ca",
       "gltfSha256": "55ae3d737b6905fb69effab72a9f91b8259bc6113c48255c9e5f19d2537c4cfa",
       "bufferSha256": "286d5eb60ad33d795e31a584eae39b15271724ac61e5e11644e04c27ee58ccd7",
+      "rangeCount": 3,
+      "triangleCount": 35,
       "ranges": [
         {
           "mesh": 105,

@@ -25,12 +25,15 @@ interface BoostRange {
   first: number;
   count: number;
   surface: string;
+  texture: string;
 }
 
 interface BoostTrack {
   sourceSha256: string;
   gltfSha256: string;
   bufferSha256: string;
+  rangeCount: number;
+  triangleCount: number;
   ranges: BoostRange[];
 }
 
@@ -52,6 +55,8 @@ interface ExtractedRange {
   count: number;
   kind: number;
   surface: string;
+  /** Published source-node name; only bcharge ranges carry one today. */
+  texture?: string;
   params: [number, number, number];
 }
 
@@ -67,9 +72,34 @@ function parseDirectionJumpSurface(trackId: string, surface: string): [number, n
 
 function authoredRanges(trackId: string, includeDirectionJump: boolean): ExtractedRange[] {
   const ranges: ExtractedRange[] = [];
-  for (const row of boostPads.tracks[trackId]?.ranges ?? []) {
-    if (row.surface.trim().toLowerCase() !== "bcharge") {
-      throw new Error(`Unsupported boost surface ${trackId}: ${row.surface}`);
+  const boostTrack = boostPads.tracks[trackId];
+  if (boostTrack !== undefined && !Array.isArray(boostTrack.ranges)) {
+    throw new Error(`Invalid boost range group ${trackId}`);
+  }
+  if (boostTrack !== undefined &&
+      (!Number.isSafeInteger(boostTrack.rangeCount) || boostTrack.rangeCount <= 0 ||
+       !Number.isSafeInteger(boostTrack.triangleCount) || boostTrack.triangleCount <= 0)) {
+    throw new Error(`Unconfirmed boost range group ${trackId}`);
+  }
+  if (boostTrack !== undefined && boostTrack.ranges.length !== boostTrack.rangeCount) {
+    throw new Error(
+      `Incomplete boost range group ${trackId}: ` +
+      `${boostTrack.ranges.length}/${boostTrack.rangeCount} ranges`,
+    );
+  }
+  let boostTriangles = 0;
+  for (const row of boostTrack?.ranges ?? []) {
+    if (!Number.isSafeInteger(row.mesh) || row.mesh < 0 ||
+        !Number.isSafeInteger(row.first) || !Number.isSafeInteger(row.count) ||
+        row.first < 0 || row.first % 3 !== 0 || row.count <= 0 || row.count % 3 !== 0) {
+      throw new Error(`Invalid boost range ${trackId}/${row.mesh}/${row.first}/${row.count}`);
+    }
+    if (typeof row.surface !== "string" ||
+        row.surface.trim().toLowerCase() !== "bcharge") {
+      throw new Error(`Unsupported boost surface ${trackId}: ${String(row.surface)}`);
+    }
+    if (typeof row.texture !== "string" || !row.texture.trim()) {
+      throw new Error(`Unconfirmed boost source ${trackId}/${row.mesh}/${row.first}`);
     }
     ranges.push({
       mesh: row.mesh,
@@ -77,11 +107,32 @@ function authoredRanges(trackId: string, includeDirectionJump: boolean): Extract
       count: row.count,
       kind: GF3044_MECHANIC_KIND_BOOST_PAD,
       surface: row.surface,
+      texture: row.texture.trim(),
       params: [0, 0, 0],
     });
+    boostTriangles += row.count / 3;
+  }
+  if (boostTrack !== undefined && boostTriangles !== boostTrack.triangleCount) {
+    throw new Error(
+      `Incomplete boost range group ${trackId}: ` +
+      `${boostTriangles}/${boostTrack.triangleCount} triangles`,
+    );
   }
   if (includeDirectionJump) {
-    for (const [mesh, first, count, surface] of directionJumps[trackId] ?? []) {
+    const rows = directionJumps[trackId];
+    if (rows !== undefined && !Array.isArray(rows)) {
+      throw new Error(`Invalid direction-jump range group ${trackId}`);
+    }
+    for (const row of rows ?? []) {
+      if (!Array.isArray(row) || row.length !== 4) {
+        throw new Error(`Invalid direction-jump range ${trackId}`);
+      }
+      const [mesh, first, count, surface] = row;
+      if (!Number.isSafeInteger(mesh) || mesh < 0 ||
+          !Number.isSafeInteger(first) || !Number.isSafeInteger(count) ||
+          typeof surface !== "string") {
+        throw new Error(`Invalid direction-jump range ${trackId}/${String(mesh)}/${String(first)}/${String(count)}`);
+      }
       ranges.push({
         mesh,
         first,
@@ -93,6 +144,23 @@ function authoredRanges(trackId: string, includeDirectionJump: boolean): Extract
     }
   }
   return ranges;
+}
+
+function publishedNodeNames(gltf: GLTF, mesh: Mesh): Set<string> {
+  const names = new Set<string>();
+  const add = (value: unknown) => {
+    if (typeof value !== "string") return;
+    const name = value.trim();
+    if (name) names.add(name);
+  };
+  add(mesh.name);
+  for (let parent = mesh.parent; parent; parent = parent.parent) add(parent.name);
+  const association = gltf.parser.associations.get(mesh) as { nodes?: number } | undefined;
+  const node = association?.nodes === undefined
+    ? undefined
+    : gltf.parser.json.nodes?.[association.nodes];
+  add(node?.name);
+  return names;
 }
 
 function validateRange(trackId: string, range: ExtractedRange, indexCount: number) {
@@ -134,12 +202,27 @@ export function extractTrackMechanics(
     if (rows) rows.push(range);
     else byMesh.set(range.mesh, [range]);
   }
+  for (const [meshId, rows] of byMesh) {
+    const boostRows = rows
+      .filter((range) => range.kind === GF3044_MECHANIC_KIND_BOOST_PAD)
+      .sort((a, b) => a.first - b.first);
+    for (let index = 1; index < boostRows.length; index++) {
+      const previous = boostRows[index - 1];
+      const current = boostRows[index];
+      if (current.first < previous.first + previous.count) {
+        throw new Error(
+          `Overlapping mechanic ranges ${trackId}/${meshId}/${previous.first}/${previous.count}/${current.first}/${current.count}`,
+        );
+      }
+    }
+  }
 
   const vertices: number[] = [];
   const normals: number[] = [];
   const kinds: number[] = [];
   const params: number[] = [];
   const seen = new Map<string, number>();
+  const produced = new Map<ExtractedRange, number>();
   const foundMeshes = new Set<number>();
   let skipped = 0;
 
@@ -152,14 +235,25 @@ export function extractTrackMechanics(
     if (!rows) return;
     foundMeshes.add(meshId);
     const positions = mesh.geometry.getAttribute("position");
+    if (!positions) throw new Error(`Mechanic mesh has no positions ${trackId}/${meshId}`);
     const indices = mesh.geometry.index;
     const indexCount = indices?.count ?? positions.count;
+    const sourceNames = rows.some((range) =>
+      range.kind === GF3044_MECHANIC_KIND_BOOST_PAD)
+      ? publishedNodeNames(gltf, mesh)
+      : null;
     const vertex = (index: number) => new Vector3()
       .fromBufferAttribute(positions, index)
       .applyMatrix4(mesh.matrixWorld);
 
     for (const range of rows) {
       validateRange(trackId, range, indexCount);
+      if (range.texture && !sourceNames?.has(range.texture)) {
+        throw new Error(
+          `Mechanic source mismatch ${trackId}/${meshId}/${range.first}: ` +
+          `expected ${range.texture}, published ${Array.from(sourceNames ?? []).join("|") || "<unnamed>"}`,
+        );
+      }
       for (let first = range.first; first < range.first + range.count; first += 3) {
         const key = `${meshId}:${first}`;
         const existing = seen.get(key);
@@ -172,7 +266,10 @@ export function extractTrackMechanics(
         const aIndex = indices ? indices.getX(first) : first;
         const bIndex = indices ? indices.getX(first + 1) : first + 1;
         const cIndex = indices ? indices.getX(first + 2) : first + 2;
-        if (aIndex >= positions.count || bIndex >= positions.count || cIndex >= positions.count) {
+        if (!Number.isSafeInteger(aIndex) || !Number.isSafeInteger(bIndex) ||
+            !Number.isSafeInteger(cIndex) ||
+            aIndex < 0 || bIndex < 0 || cIndex < 0 ||
+            aIndex >= positions.count || bIndex >= positions.count || cIndex >= positions.count) {
           throw new Error(`Mechanic index outside mesh ${trackId}/${meshId}/${first}`);
         }
         const a = vertex(aIndex);
@@ -193,6 +290,7 @@ export function extractTrackMechanics(
         normals.push(normal.x, normal.y, normal.z);
         kinds.push(range.kind);
         params.push(...range.params);
+        produced.set(range, (produced.get(range) ?? 0) + 1);
       }
     }
   });
@@ -200,6 +298,17 @@ export function extractTrackMechanics(
   for (const meshId of byMesh.keys()) {
     if (!foundMeshes.has(meshId)) {
       throw new Error(`Mechanic mesh missing ${trackId}/${meshId}`);
+    }
+  }
+  for (const range of ranges) {
+    if (range.kind !== GF3044_MECHANIC_KIND_BOOST_PAD) continue;
+    const expected = range.count / 3;
+    const actual = produced.get(range) ?? 0;
+    if (actual !== expected) {
+      throw new Error(
+        `Incomplete mechanic range ${trackId}/${range.mesh}/${range.first}: ` +
+        `${actual}/${expected} triangles`,
+      );
     }
   }
 

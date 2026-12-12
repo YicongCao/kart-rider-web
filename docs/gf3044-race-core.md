@@ -150,8 +150,13 @@ Web 表现层暂把 `kind=4` 映射到现有 drift boost 特效；原生 `booste
 | `0x20` | 移动机关 unsupported |
 | `0x40` | `bcharge` 到原生 `BS`/`0x952040` 的玩家映射未取证 |
 
-源面缺失、mesh 不存在、索引越界、非 `bcharge` 的加速带 surface 或非法参数都会抛错；
-`Game.attachRaceCore()` 捕获后清空内核并继续已有 TypeScript 路径，不保留半套状态机。
+源面缺失、mesh 不存在、索引越界、非 `bcharge` 的加速带 surface 或非法参数都会抛错。
+加速带还要求每个导出范围的 `texture` 与发布 mesh 自身或父节点的名字一致，并要求
+该范围实际产出的有效三角形数恰好等于 `count / 3`；节点身份不符、索引全退化、范围
+重叠或只产出部分面时，整个机关组拒绝安装，而不是上传剩余范围。方向跳板清单目前只
+记录 mesh、first、count、surface，没有发布节点名字段，因此只做 mesh/范围整组校验；
+其节点身份严格校验仍为 UNVERIFIED。`Game.attachRaceCore()` 捕获任一抽取错误后清空
+内核并继续已有 TypeScript 路径，不保留半套状态机。
 
 导出与核对：
 
@@ -161,8 +166,9 @@ python3 scripts/gf3044/export_boost_pads.py --data <GF3044-unpacked-Data> --chec
 ```
 
 `src/game/gf3044-boost-pad-ranges.json` 为每图记录 `track.1s`、`track.gltf` 和
-`track.bin` 的 SHA-256，以及 mesh、firstIndex、indexCount、surface、node、texture、
-propertyId，便于独立复核。
+`track.bin` 的 SHA-256、组级 `rangeCount`/`triangleCount`，以及每段的 mesh、
+firstIndex、indexCount、surface、node、texture、propertyId，便于独立复核。运行时
+先核对清单行数和总三角形数，删段或改短 `count` 会整组回退，不能靠剩余范围启用。
 
 ## 验证
 
@@ -185,6 +191,11 @@ propertyId，便于独立复核。
 - 生产入口在 `village_R14` F5 上传非零加速带三角形，状态位 `0x1` 置位；
 - 把 `village_R14` 的加速带范围改到不存在的 mesh 后，F5 仍能行驶，竞赛内核统计和
   机关状态均为 `null`，确认回退 TypeScript 且不保留半套 WAsm 会话；
+- 把 `village_R14` 首个加速带范围改到存在但来源不符的 mesh 106、把第二个范围改到
+  越界位置，或清空 mesh 105 的 69 个源索引时，抽取均整组抛错；F5 统计和机关状态为
+  `null`，不会上传剩余 12 面或错绑面。正常数据仍绑定 35 面（23 + 12）；
+- 把 mesh 105 的 `count` 从 69 改短到 66 时，清单组级总数校验得到 34/35 并整组
+  回退，避免以 34 面自洽启用；
 - 无参数 F5 与统一 kill switch 下的 WASM 请求和实例化均为零。
 
 复跑：

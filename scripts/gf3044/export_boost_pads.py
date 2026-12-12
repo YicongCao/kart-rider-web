@@ -65,6 +65,8 @@ def main():
                 "sourceSha256": evidence["sourceSha256"],
                 "gltfSha256": evidence["gltfSha256"],
                 "bufferSha256": evidence["bufferSha256"],
+                "rangeCount": len(rows),
+                "triangleCount": sum(row["count"] for row in rows) // 3,
                 "ranges": rows,
             }
 

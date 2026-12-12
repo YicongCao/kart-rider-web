@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { Scene } from "three";
+import { Mesh, Scene } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { ViteDevServer } from "vite";
 import {
@@ -367,6 +367,23 @@ test("mechanic extraction rejects a published range whose mesh is absent", () =>
     .toThrow("Mechanic mesh missing village_R14/");
 });
 
+test("mechanic extraction rejects a lost boost range instead of uploading the remainder", async () => {
+  const gltf = await loadTrackGltfUncached("village_R14");
+  expect(extractTrackMechanics(gltf, "village_R14").count).toBe(35);
+  let boostMesh: Mesh | undefined;
+  gltf.scene.traverse((object) => {
+    if (object instanceof Mesh &&
+        gltf.parser.associations.get(object)?.meshes === 105) {
+      boostMesh = object;
+    }
+  });
+  const indices = boostMesh?.geometry.getIndex();
+  expect(indices).not.toBeNull();
+  for (let index = 0; index < indices!.count; index++) indices!.setX(index, 0);
+  expect(() => extractTrackMechanics(gltf, "village_R14"))
+    .toThrow("Incomplete mechanic range village_R14/105/0: 0/23 triangles");
+});
+
 for (const trackId of ["beach_I03", "beach_R01", "beach_R02", "beach_R03", "village_R14"]) {
   test(`real ${trackId} bcharge ranges bind to published scene meshes`, async () => {
     const gltf = await loadTrackGltfUncached(trackId);
@@ -541,6 +558,7 @@ test.afterAll(async () => {
 async function launch(page: Page, query: string, trackId?: string) {
   const wasm: string[] = [];
   const errors: string[] = [];
+  const warnings: string[] = [];
   page.on("request", (request) => {
     if (request.url().includes("gf3044-race-core") && request.url().endsWith(".wasm")) {
       wasm.push(request.url());
@@ -549,6 +567,7 @@ async function launch(page: Page, query: string, trackId?: string) {
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
+    if (message.type() === "warning") warnings.push(message.text());
   });
   await page.addInitScript((counter) => {
     const target = window as any;
@@ -572,7 +591,7 @@ async function launch(page: Page, query: string, trackId?: string) {
   await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "racing", null, {
     timeout: 30_000,
   });
-  return { wasm, errors };
+  return { wasm, errors, warnings };
 }
 
 test("browser F5 installs the race core and moves the vehicle through WASM", async ({ page }) => {
@@ -643,14 +662,19 @@ test("browser F5 falls back to TS when a mechanic range targets a missing mesh",
   test.setTimeout(90_000);
   const payload = structuredClone(boostPadData) as any;
   payload.tracks.village_R14.ranges = [
-    { mesh: 999_999, first: 0, count: 3, surface: "bcharge" },
+    {
+      mesh: 999_999, first: 0, count: 3, surface: "bcharge",
+      texture: "cement_00_Tinner_bcharge",
+    },
   ];
+  payload.tracks.village_R14.rangeCount = 1;
+  payload.tracks.village_R14.triangleCount = 1;
   await page.route(/gf3044-boost-pad-ranges\.json/, (route) => route.fulfill({
     status: 200,
     contentType: "application/javascript",
     body: `export default ${JSON.stringify(payload)};`,
   }));
-  const { wasm, errors } = await launch(page, racing, "village_R14");
+  const { wasm, errors, warnings } = await launch(page, racing, "village_R14");
   await page.keyboard.down("KeyW");
   await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 1);
   const result = await page.evaluate(() => ({
@@ -659,6 +683,89 @@ test("browser F5 falls back to TS when a mechanic range targets a missing mesh",
     speed: (window as any).kartGame.snapshot().speedKmh,
   }));
   expect(errors).toEqual([]);
+  expect(warnings.join("\n")).toContain("Mechanic mesh missing village_R14/999999");
+  expect(wasm).toHaveLength(1);
+  expect(result.stats).toBeNull();
+  expect(result.mechanics).toBeNull();
+  expect(result.speed).toBeGreaterThan(1);
+});
+
+test("browser F5 falls back to TS when a boost range targets another published mesh", async ({ page }) => {
+  test.setTimeout(90_000);
+  const payload = structuredClone(boostPadData) as any;
+  const boostRange = payload.tracks.village_R14.ranges
+    .find((range: { mesh: number }) => range.mesh === 105);
+  boostRange.mesh = 106;
+  await page.route(/gf3044-boost-pad-ranges\.json/, (route) => route.fulfill({
+    status: 200,
+    contentType: "application/javascript",
+    body: `export default ${JSON.stringify(payload)};`,
+  }));
+  const { wasm, errors, warnings } = await launch(page, racing, "village_R14");
+  await page.keyboard.down("KeyW");
+  await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 1);
+  const result = await page.evaluate(() => ({
+    stats: (window as any).kartGame.gf3044RaceCoreStats(),
+    mechanics: (window as any).kartGame.gf3044RaceCoreMechanics(),
+    speed: (window as any).kartGame.snapshot().speedKmh,
+  }));
+  expect(errors).toEqual([]);
+  expect(warnings.join("\n")).toContain("Mechanic source mismatch village_R14/106/0");
+  expect(wasm).toHaveLength(1);
+  expect(result.stats).toBeNull();
+  expect(result.mechanics).toBeNull();
+  expect(result.speed).toBeGreaterThan(1);
+});
+
+test("browser F5 falls back to TS when part of a boost range group is out of bounds", async ({ page }) => {
+  test.setTimeout(90_000);
+  const payload = structuredClone(boostPadData) as any;
+  payload.tracks.village_R14.ranges
+    .find((range: { mesh: number; first: number }) => range.mesh === 112 && range.first === 12)
+    .first = 30;
+  await page.route(/gf3044-boost-pad-ranges\.json/, (route) => route.fulfill({
+    status: 200,
+    contentType: "application/javascript",
+    body: `export default ${JSON.stringify(payload)};`,
+  }));
+  const { wasm, errors, warnings } = await launch(page, racing, "village_R14");
+  await page.keyboard.down("KeyW");
+  await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 1);
+  const result = await page.evaluate(() => ({
+    stats: (window as any).kartGame.gf3044RaceCoreStats(),
+    mechanics: (window as any).kartGame.gf3044RaceCoreMechanics(),
+    speed: (window as any).kartGame.snapshot().speedKmh,
+  }));
+  expect(errors).toEqual([]);
+  expect(warnings.join("\n")).toContain("Invalid mechanic range village_R14/112/30/24");
+  expect(wasm).toHaveLength(1);
+  expect(result.stats).toBeNull();
+  expect(result.mechanics).toBeNull();
+  expect(result.speed).toBeGreaterThan(1);
+});
+
+test("browser F5 falls back to TS when an authored boost range is shortened", async ({ page }) => {
+  test.setTimeout(90_000);
+  const payload = structuredClone(boostPadData) as any;
+  payload.tracks.village_R14.ranges
+    .find((range: { mesh: number }) => range.mesh === 105)
+    .count = 66;
+  await page.route(/gf3044-boost-pad-ranges\.json/, (route) => route.fulfill({
+    status: 200,
+    contentType: "application/javascript",
+    body: `export default ${JSON.stringify(payload)};`,
+  }));
+  const { wasm, errors, warnings } = await launch(page, racing, "village_R14");
+  await page.keyboard.down("KeyW");
+  await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 1);
+  const result = await page.evaluate(() => ({
+    stats: (window as any).kartGame.gf3044RaceCoreStats(),
+    mechanics: (window as any).kartGame.gf3044RaceCoreMechanics(),
+    speed: (window as any).kartGame.snapshot().speedKmh,
+  }));
+  expect(errors).toEqual([]);
+  expect(warnings.join("\n"))
+    .toContain("Incomplete boost range group village_R14: 34/35 triangles");
   expect(wasm).toHaveLength(1);
   expect(result.stats).toBeNull();
   expect(result.mechanics).toBeNull();
