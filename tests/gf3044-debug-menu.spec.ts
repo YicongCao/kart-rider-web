@@ -135,6 +135,10 @@ async function f5Drive(page: Page) {
       wasm: api.gf3044WasmStats(),
       shadow: api.gf3044CoreShadowStats(),
       attitude: api.gf3044NativeAttitudeStats(),
+      vehicleStep: api.gf3044VehicleStepStats(),
+      sceneRay: api.gf3044SceneRayStats(),
+      support: api.gf3044NativeSupportStats(),
+      raceCore: api.gf3044RaceCoreStats(),
       instantiates: (window as any).__testWasmInstantiates,
     };
   });
@@ -166,6 +170,7 @@ test("default F5 issues zero WASM requests and executes no WASM kernels", async 
     const runtime = await f5Drive(page);
     expect(runtime).toMatchObject({
       instantiates: 0, camera: "chase-ts", frameClock: { enabled: false, active: false }, shadow: null, attitude: null,
+      raceCore: null, vehicleStep: null, sceneRay: null, support: null,
       wasm: { lateral: { executedByMode: [0, 0, 0] }, drivetrain: { executed: 0 }, gauge: { executed: 0 } },
     });
     expect(evidence).toEqual({ requests: [], errors: [] });
@@ -364,6 +369,102 @@ test("landscape dialog is keyboard accessible and shows overrides and dependenci
   } finally {
     await page.close();
   }
+});
+
+test("race core and observers keep tristates, gates and overrides through sharing and reset", async ({ page }, testInfo) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 844, height: 390 });
+  const evidence = observe(page);
+  const gated = ["gf3044WasmRaceCore", "gf3044WasmVehicleStep", "gf3044WasmSceneRay", "gf3044WasmSupport"] as const;
+  const keys = [...gated, "gf3044WasmAttitude"] as const;
+  const labels = ["竞赛内核", "车辆子步观察", "场景射线观察", "四轮支撑观察", "姿态计算观察"];
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (value: string) => Object.assign(window, { __copiedDebug: value }) },
+    });
+  });
+  const original = `${base}?tag=keep#room`;
+  await page.goto(original);
+  await waitForRoomPreview(page);
+  await open(page).click();
+  for (const [index, key] of keys.entries()) {
+    await expect(dialog(page).getByRole("radiogroup", { name: labels[index], exact: true })).toBeVisible();
+    await expect(radio(page, key, "")).toBeChecked();
+    await expect(status(page, key)).toHaveText("关闭");
+    for (const mode of ["1", "0", "", "1"] as const) {
+      await segment(page, key, mode).click();
+      await expect(radio(page, key, mode)).toBeChecked();
+      await expect(status(page, key)).toHaveText(mode === "1" ? "开启" : "关闭");
+    }
+  }
+  for (const [key, reason] of [["gf3044Wasm", "总开关"], ["gf3044WasmPhysics", "物理对"]] as const) {
+    await segment(page, key, "0").click();
+    for (const gatedKey of gated) {
+      await expect(status(page, gatedKey)).toHaveText(`${reason}已关闭`);
+      await expect(radio(page, gatedKey, "1")).toBeChecked();
+    }
+    await expect(status(page, "gf3044WasmAttitude")).toHaveText("开启");
+    await segment(page, key, "").click();
+  }
+  await segment(page, "gf3044WasmAttitudeWriter", "1").click();
+  await segment(page, "gf3044WasmDriveCamera", "1").click();
+  await expect(warnings(page)).toContainText("竞赛内核接管后将覆盖姿态写回");
+  await expect(warnings(page)).toContainText("接管Drive 相机");
+  await expect(warnings(page)).toContainText("姿态写回优先于姿态计算观察");
+  await page.screenshot({ path: testInfo.outputPath("race-core-overrides.png") });
+  await segment(page, "gf3044WasmDriveCamera", "").click();
+  await segment(page, "gf3044WasmAttitudeWriter", "").click();
+  await dialog(page).getByRole("button", { name: "复制调试链接" }).click();
+  await expect(dialog(page).getByRole("status")).toHaveText("已复制调试链接。");
+  const copied = await page.evaluate(() => (window as any).__copiedDebug as string);
+  const selected = Object.fromEntries(keys.map((key) => [key, "1"]));
+  expect(Object.fromEntries(new URL(copied).searchParams)).toEqual({ tag: "keep", ...selected });
+  await Promise.all([page.waitForURL(copied), dialog(page).getByRole("button", { name: "应用并刷新" }).click()]);
+  for (const href of [copied, original]) {
+    if (href === original) await page.goto(original);
+    await waitForRoomPreview(page);
+    await open(page).click();
+    for (const key of keys) await expect(radio(page, key, "1")).toBeChecked();
+    const stored = await page.evaluate((key) => localStorage.getItem(key), GF3044_DEBUG_STORAGE_KEY);
+    expect(Object.fromEntries(new URLSearchParams(stored ?? ""))).toEqual(selected);
+  }
+  await page.goto(copied);
+  await waitForRoomPreview(page);
+  await open(page).click();
+  await segment(page, "gf3044WasmRaceCore", "0").click();
+  await expect(dialog(page).locator("[data-effective-heading]").first()).toHaveText("应用后生效");
+  await segment(page, "gf3044WasmRaceCore", "1").click();
+  await expect(dialog(page).locator("[data-effective-heading]").first()).toHaveText("实际生效");
+  await Promise.all([page.waitForURL(original), dialog(page).getByRole("button", { name: "恢复默认" }).click()]);
+  await waitForRoomPreview(page);
+  await open(page).click();
+  for (const key of keys) await expect(radio(page, key, "")).toBeChecked();
+  expect(await page.evaluate((key) => localStorage.getItem(key), GF3044_DEBUG_STORAGE_KEY)).toBeNull();
+  expect(evidence.errors).toEqual([]);
+});
+
+test("vehicle step alone runs on F5 from saved room settings", async ({ page }, testInfo) => {
+  test.setTimeout(90_000);
+  const evidence = observe(page);
+  await page.goto(base);
+  await waitForRoomPreview(page);
+  await open(page).click();
+  await segment(page, "gf3044WasmVehicleStep", "1").click();
+  await Promise.all([page.waitForURL(`${base}?gf3044WasmVehicleStep=1`),
+    dialog(page).getByRole("button", { name: "应用并刷新" }).click()]);
+  await waitForRoomPreview(page);
+  await page.goto(base);
+  await waitForRoomPreview(page);
+  const runtime = await f5Drive(page);
+  writeFileSync(testInfo.outputPath("vehicle-step-f5.json"), JSON.stringify({ ...evidence, runtime }, null, 2));
+  await page.screenshot({ path: testInfo.outputPath("vehicle-step-f5.png") });
+  expect(runtime.vehicleStep).toMatchObject({ status: "ready", rejected: 0 });
+  expect(runtime.vehicleStep.frames).toBeGreaterThan(0);
+  expect(evidence.requests).toEqual(["/experiments/gf3044-vehicle-step/gf3044-vehicle-step.wasm"]);
+  expect(runtime).toMatchObject({ raceCore: null, sceneRay: null, support: null, attitude: null, shadow: null,
+    camera: "chase-ts", frameClock: { enabled: false, active: false },
+    wasm: { lateral: { executedByMode: [0, 0, 0] }, drivetrain: { executed: 0 }, gauge: { executed: 0 } } });
+  expect(evidence.errors).toEqual([]);
 });
 
 test("the two writer controls keep selections visible through overrides, sharing and reset", async ({ page }, testInfo) => {

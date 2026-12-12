@@ -79,7 +79,7 @@ import {
 
 const gf3044DebugQuery = readGf3044DebugQuery();
 const GF3044_VEHICLE_STEP_QUERY = typeof window !== "undefined" &&
-  new URLSearchParams(window.location.search).get("gf3044WasmVehicleStep") === "1" &&
+  gf3044DebugQuery.get("gf3044WasmVehicleStep") === "1" &&
   parseGf3044Flag(gf3044DebugQuery.get("gf3044Wasm")) !== false &&
   parseGf3044Flag(gf3044DebugQuery.get("gf3044WasmPhysics")) !== false;
 const GF3044_SCENE_RAY_QUERY = gf3044DebugQuery.get("gf3044WasmSceneRay") === "1" &&

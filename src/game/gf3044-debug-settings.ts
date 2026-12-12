@@ -4,22 +4,36 @@ export const GF3044_DEBUG_STORAGE_KEY = "kart-rider-remake.gf3044-debug.v1";
 // Marks a share link containing only defaults so the recipient's settings cannot override it.
 const DEFAULT_LINK_MARKER = "gf3044Debug";
 
-export const GF3044_DEBUG_FLAGS = [
+const coreFlags = [
   { key: "gf3044Wasm", label: "三核总开关", syntax: "boolean" },
   { key: "gf3044WasmPhysics", label: "物理对", syntax: "boolean" },
+  { key: "gf3044WasmRaceCore", label: "竞赛内核", syntax: "boolean" },
   { key: "gf3044WasmGauge", label: "集气", syntax: "boolean" },
   { key: "gf3044WasmKernel", label: "横向力 A39040", syntax: "boolean" },
   { key: "gf3044WasmDrivetrain", label: "纵向驱动 A387C0", syntax: "boolean" },
+  { key: "gf3044WasmSupport", label: "四轮支撑观察", syntax: "binary" },
+  { key: "gf3044WasmAttitude", label: "姿态计算观察", syntax: "binary" },
   { key: "gf3044WasmAttitudeWriter", label: "姿态写回", syntax: "binary" },
   { key: "gf3044WasmCollision", label: "碰撞", syntax: "boolean" },
+] as const;
+
+const diagnosticFlags = [
   { key: "gf3044WasmCamera", label: "相机", syntax: "binary" },
   { key: "gf3044WasmDriveCamera", label: "Drive 相机", syntax: "binary" },
   { key: "gf3044WasmFrameClock", label: "帧时钟", syntax: "binary" },
   { key: "gf3044DirectionJump", label: "方向跳板", syntax: "binary" },
   { key: "gf3044WasmTrackMechanics", label: "赛道机制", syntax: "binary" },
+  { key: "gf3044WasmVehicleStep", label: "车辆子步观察", syntax: "binary" },
+  { key: "gf3044WasmSceneRay", label: "场景射线观察", syntax: "binary" },
   { key: "gf3044CoreShadow", label: "共享核心影子", syntax: "boolean" },
   { key: "gf3044WallCountersteer", label: "贴墙反打", syntax: "binary" },
 ] as const;
+
+export const GF3044_DEBUG_GROUPS = [
+  { label: "核心与物理", flags: coreFlags },
+  { label: "赛道与诊断", flags: diagnosticFlags },
+] as const;
+export const GF3044_DEBUG_FLAGS = GF3044_DEBUG_GROUPS.flatMap(({ flags }) => [...flags]);
 
 export type Gf3044DebugFlag = typeof GF3044_DEBUG_FLAGS[number]["key"];
 export type Gf3044DebugMode = "" | "1" | "0";
@@ -82,6 +96,8 @@ export function getGf3044DebugMode(
 
 export function resolveGf3044DebugRuntime(query: URLSearchParams): Record<Gf3044DebugFlag, boolean> {
   const core = resolveGf3044WasmFlags(query);
+  const physicsAllowed = parseGf3044Flag(query.get("gf3044Wasm")) !== false &&
+    parseGf3044Flag(query.get("gf3044WasmPhysics")) !== false;
   const chaseCamera = query.get("gf3044WasmCamera") === "1";
   const directionJump = query.get("gf3044DirectionJump") === "1";
   const trackMechanics = query.get("gf3044WasmTrackMechanics") === "1" &&
@@ -93,9 +109,12 @@ export function resolveGf3044DebugRuntime(query: URLSearchParams): Record<Gf3044
     gf3044WasmGauge: core.gauge,
     gf3044WasmKernel: core.lateralKernel,
     gf3044WasmDrivetrain: core.drivetrain,
-    gf3044WasmAttitudeWriter: query.get("gf3044WasmAttitudeWriter") === "1" &&
-      parseGf3044Flag(query.get("gf3044Wasm")) !== false &&
-      parseGf3044Flag(query.get("gf3044WasmPhysics")) !== false,
+    gf3044WasmRaceCore: physicsAllowed && parseGf3044Flag(query.get("gf3044WasmRaceCore")) === true,
+    gf3044WasmVehicleStep: physicsAllowed && query.get("gf3044WasmVehicleStep") === "1",
+    gf3044WasmSceneRay: physicsAllowed && query.get("gf3044WasmSceneRay") === "1",
+    gf3044WasmSupport: physicsAllowed && query.get("gf3044WasmSupport") === "1",
+    gf3044WasmAttitude: query.get("gf3044WasmAttitude") === "1",
+    gf3044WasmAttitudeWriter: physicsAllowed && query.get("gf3044WasmAttitudeWriter") === "1",
     gf3044WasmCamera: chaseCamera,
     gf3044WasmDriveCamera: query.get("gf3044WasmDriveCamera") === "1" && !chaseCamera,
     gf3044WasmFrameClock: query.get("gf3044WasmFrameClock") === "1",
