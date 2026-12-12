@@ -87,32 +87,23 @@ export function createGf3044DebugDialog(current: URLSearchParams): HTMLDialogEle
       if (mode === "invalid") messages.push(`${label}的 URL 值无效。`);
       if (draft.getAll(key).length > 1) messages.push(`${label}有重复参数，首个值生效。`);
       if (mode !== "" && mode !== "invalid" && (mode === "1") !== on) {
-        if (key === "gf3044WasmAttitudeWriter") {
-          const blockers = [unified === false && "总开关", pair === false && "物理对"].filter(Boolean);
-          effectiveLabel = `${blockers.join("、")}已关闭`;
+        if (unified === false) {
+          effectiveLabel = "总开关已关闭";
+          overriddenByTotal.push(label);
         } else if (key === "gf3044WasmDriveCamera") {
           effectiveLabel = "Chase 已覆盖";
-        } else if (unified !== null && (key === "gf3044WasmPhysics" || key === "gf3044WasmGauge" ||
-          key === "gf3044WasmKernel" || key === "gf3044WasmDrivetrain")) {
-          overriddenByTotal.push(label);
-        } else if (pair !== null && (key === "gf3044WasmKernel" || key === "gf3044WasmDrivetrain")) {
+        } else if (pair === false && (key === "gf3044WasmKernel" || key === "gf3044WasmDrivetrain")) {
           overriddenByPair.push(label);
         }
       }
       if (output.textContent !== effectiveLabel) output.textContent = effectiveLabel;
     }
     if (overriddenByTotal.length) {
-      messages.push(`三核总开关${unified ? "开启" : "关闭"}已覆盖${overriddenByTotal.join("、")}。`);
+      messages.push(`WASM 总开关关闭已覆盖${overriddenByTotal.join("、")}。`);
     }
     if (overriddenByPair.length) messages.push(`物理对已覆盖${overriddenByPair.join("、")}。`);
-    if (draft.get("gf3044WasmTrackMechanics") === "1" && !effective.gf3044WasmTrackMechanics) {
-      const blockedBy = [!effective.gf3044DirectionJump && "方向跳板未开启",
-        unified === false && "三核总开关已关闭", draft.get("gf3044WasmPhysics") === "0" && "物理对已关闭"].filter(Boolean);
-      messages.push(`赛道机制未生效，${blockedBy.join("、")}。`);
-    }
-    if (parseGf3044Flag(draft.get("gf3044WasmCollision")) === true && !effective.gf3044WasmCollision) {
-      const blockedBy = [unified === false && "三核总开关已关闭", pair === false && "物理对已关闭"].filter(Boolean);
-      messages.push(`碰撞未生效，${blockedBy.join("、")}。`);
+    if (unified !== false && draft.get("gf3044WasmTrackMechanics") === "1" && !effective.gf3044DirectionJump) {
+      messages.push("赛道机制未生效，方向跳板未开启。");
     }
     warnings.replaceChildren(...messages.map((message) => {
       const item = document.createElement("li");

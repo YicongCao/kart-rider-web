@@ -1,11 +1,11 @@
-import { parseGf3044Flag, resolveGf3044WasmCollisionFlag, resolveGf3044WasmFlags } from "./gf3044-wasm-flags";
+import { GF3044_WASM_DEFAULTS as defaults, parseGf3044Flag, resolveGf3044WasmCollisionFlag, resolveGf3044WasmFlags } from "./gf3044-wasm-flags";
 
 export const GF3044_DEBUG_STORAGE_KEY = "kart-rider-remake.gf3044-debug.v1";
 // Marks a share link containing only defaults so the recipient's settings cannot override it.
 const DEFAULT_LINK_MARKER = "gf3044Debug";
 
 export const GF3044_DEBUG_FLAGS = [
-  { key: "gf3044Wasm", label: "三核总开关", syntax: "boolean" },
+  { key: "gf3044Wasm", label: "WASM 总开关", syntax: "boolean" },
   { key: "gf3044WasmPhysics", label: "物理对", syntax: "boolean" },
   { key: "gf3044WasmGauge", label: "集气", syntax: "boolean" },
   { key: "gf3044WasmKernel", label: "横向力 A39040", syntax: "boolean" },
@@ -82,27 +82,27 @@ export function getGf3044DebugMode(
 
 export function resolveGf3044DebugRuntime(query: URLSearchParams): Record<Gf3044DebugFlag, boolean> {
   const core = resolveGf3044WasmFlags(query);
-  const chaseCamera = query.get("gf3044WasmCamera") === "1";
-  const directionJump = query.get("gf3044DirectionJump") === "1";
-  const trackMechanics = query.get("gf3044WasmTrackMechanics") === "1" &&
-    directionJump && query.get("gf3044WasmPhysics") !== "0" &&
-    !(core.source === "gf3044Wasm" && !core.physics);
+  const enabled = parseGf3044Flag(query.get("gf3044Wasm")) ?? defaults.enabled;
+  const binary = (key: Gf3044DebugFlag, fallback: boolean) => {
+    const value = query.get(key);
+    return enabled && (value === "1" || (value !== "0" && fallback));
+  };
+  const chaseCamera = binary("gf3044WasmCamera", defaults.chaseCamera);
+  const directionJump = binary("gf3044DirectionJump", defaults.directionJump);
   return {
-    gf3044Wasm: parseGf3044Flag(query.get("gf3044Wasm")) === true,
+    gf3044Wasm: enabled,
     gf3044WasmPhysics: core.physics,
     gf3044WasmGauge: core.gauge,
     gf3044WasmKernel: core.lateralKernel,
     gf3044WasmDrivetrain: core.drivetrain,
-    gf3044WasmAttitudeWriter: query.get("gf3044WasmAttitudeWriter") === "1" &&
-      parseGf3044Flag(query.get("gf3044Wasm")) !== false &&
-      parseGf3044Flag(query.get("gf3044WasmPhysics")) !== false,
+    gf3044WasmAttitudeWriter: binary("gf3044WasmAttitudeWriter", defaults.attitudeWriter),
     gf3044WasmCamera: chaseCamera,
-    gf3044WasmDriveCamera: query.get("gf3044WasmDriveCamera") === "1" && !chaseCamera,
-    gf3044WasmFrameClock: query.get("gf3044WasmFrameClock") === "1",
+    gf3044WasmDriveCamera: binary("gf3044WasmDriveCamera", defaults.driveCamera) && !chaseCamera,
+    gf3044WasmFrameClock: binary("gf3044WasmFrameClock", defaults.frameClock),
     gf3044WasmCollision: resolveGf3044WasmCollisionFlag(query),
     gf3044DirectionJump: directionJump,
-    gf3044WasmTrackMechanics: trackMechanics,
+    gf3044WasmTrackMechanics: directionJump && binary("gf3044WasmTrackMechanics", defaults.trackMechanics),
     gf3044CoreShadow: core.shadow,
-    gf3044WallCountersteer: query.get("gf3044WallCountersteer") === "1",
+    gf3044WallCountersteer: binary("gf3044WallCountersteer", defaults.wallCountersteer),
   };
 }

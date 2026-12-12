@@ -83,7 +83,8 @@ const GF3044_SCENE_RAY_QUERY = gf3044DebugQuery.get("gf3044WasmSceneRay") === "1
 const GF3044_NATIVE_SUPPORT_QUERY = gf3044DebugQuery.get("gf3044WasmSupport") === "1" &&
   parseGf3044Flag(gf3044DebugQuery.get("gf3044Wasm")) !== false &&
   parseGf3044Flag(gf3044DebugQuery.get("gf3044WasmPhysics")) !== false;
-const GF3044_NATIVE_ATTITUDE_QUERY = gf3044DebugQuery.get("gf3044WasmAttitude") === "1";
+const GF3044_NATIVE_ATTITUDE_QUERY = gf3044DebugQuery.get("gf3044WasmAttitude") === "1" &&
+  parseGf3044Flag(gf3044DebugQuery.get("gf3044Wasm")) !== false;
 const {
   gf3044WasmKernel: GF3044_WASM_KERNEL_QUERY,
   gf3044WasmDrivetrain: GF3044_WASM_DRIVETRAIN_QUERY,

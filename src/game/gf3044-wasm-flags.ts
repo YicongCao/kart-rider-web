@@ -1,25 +1,20 @@
-/**
- * Runtime entry for the GF3044 WASM subsystems.
- *
- * `?gf3044Wasm=1` enables the lateral force kernel, the longitudinal
- * drivetrain and the drift gauge together; `?gf3044Wasm=0` is the kill
- * switch and wins over every legacy flag. The per-subsystem controls remain
- * available for A/B runs:
- *   - `?gf3044WasmPhysics=1|0`  A39040 + A387C0 (physics pair)
- *   - `?gf3044WasmGauge=1|0`    A35D60 drift gauge
- *   - `?gf3044WasmKernel=1`     legacy A39040-only isolation
- *   - `?gf3044WasmDrivetrain=1` legacy A387C0-only isolation
- *
- * Defaults stay off until the PHYS-B09 gate has real same-version evidence
- * for straight, corner-11 and surface 1/2, including a real contact-mode
- * source for the track surface sampler. The no-parameter path reads these
- * constants directly; explicit per-subsystem flags still isolate one kernel.
- */
+export const GF3044_WASM_DEFAULTS = {
+  enabled: true,
+  physics: true,
+  gauge: true,
+  attitudeWriter: true,
+  collision: true,
+  frameClock: true,
+  chaseCamera: true,
+  directionJump: true,
+  trackMechanics: true,
+  driveCamera: false,
+  wallCountersteer: false,
+  shadow: false,
+} as const;
 
-/** Gate decision for the unified physics pair. */
-export const GF3044_WASM_PHYSICS_DEFAULT = false;
-/** Gate decision for the drift-gauge kernel. */
-export const GF3044_WASM_GAUGE_DEFAULT = false;
+export const GF3044_WASM_PHYSICS_DEFAULT = GF3044_WASM_DEFAULTS.physics;
+export const GF3044_WASM_GAUGE_DEFAULT = GF3044_WASM_DEFAULTS.gauge;
 
 export type Gf3044WasmFlagSource =
   | "default"
@@ -69,9 +64,8 @@ export function parseGf3044Flag(value: string | null): boolean | null {
 }
 
 export function resolveGf3044WasmCollisionFlag(params: URLSearchParams): boolean {
-  return parseGf3044Flag(params.get("gf3044Wasm")) !== false &&
-    parseGf3044Flag(params.get("gf3044WasmPhysics")) !== false &&
-    parseGf3044Flag(params.get("gf3044WasmCollision")) === true;
+  return (parseGf3044Flag(params.get("gf3044Wasm")) ?? GF3044_WASM_DEFAULTS.enabled) &&
+    (parseGf3044Flag(params.get("gf3044WasmCollision")) ?? GF3044_WASM_DEFAULTS.collision);
 }
 
 /**
@@ -92,66 +86,26 @@ export function resolveGf3044WasmFlags(
   const all = parseGf3044Flag(params.get("gf3044Wasm"));
   const physicsFlag = parseGf3044Flag(params.get("gf3044WasmPhysics"));
   const gaugeFlag = parseGf3044Flag(params.get("gf3044WasmGauge"));
-  const legacyKernel = parseGf3044Flag(params.get("gf3044WasmKernel")) === true;
-  const legacyDrivetrain =
-    parseGf3044Flag(params.get("gf3044WasmDrivetrain")) === true;
-  const shadow = parseGf3044Flag(params.get("gf3044CoreShadow")) === true;
-
-  if (all !== null) {
-    return {
-      physics: all,
-      lateralKernel: all,
-      drivetrain: all,
-      gauge: all,
-      shadow,
-      source: "gf3044Wasm",
-      killedByUnifiedSwitch:
-        !all &&
-        (legacyKernel ||
-          legacyDrivetrain ||
-          gaugeFlag === true ||
-          physicsDefault ||
-          gaugeDefault),
-    };
-  }
-
-  const anyLegacy = legacyKernel || legacyDrivetrain;
-  const lateralKernel =
-    physicsFlag !== null
-      ? physicsFlag
-      : anyLegacy
-        ? legacyKernel
-        : physicsDefault;
-  const drivetrain =
-    physicsFlag !== null
-      ? physicsFlag
-      : anyLegacy
-        ? legacyDrivetrain
-        : physicsDefault;
-  const gauge =
-    gaugeFlag !== null ? gaugeFlag : gaugeDefault;
-  const physics =
-    physicsFlag !== null
-      ? physicsFlag
-      : anyLegacy
-        ? false
-        : physicsDefault;
-  const source: Gf3044WasmFlagSource =
-    physicsFlag !== null
-      ? "gf3044WasmPhysics"
-      : gaugeFlag !== null
-        ? "gf3044WasmGauge"
-        : anyLegacy
-          ? "legacy"
-          : "default";
+  const legacyKernel = parseGf3044Flag(params.get("gf3044WasmKernel"));
+  const legacyDrivetrain = parseGf3044Flag(params.get("gf3044WasmDrivetrain"));
+  const enabled = all ?? GF3044_WASM_DEFAULTS.enabled;
+  const isolate = physicsFlag === null && all === null && (legacyKernel === true || legacyDrivetrain === true);
+  const pair = enabled && (physicsFlag ?? all ?? physicsDefault);
+  const lateralKernel = isolate ? enabled && legacyKernel === true : pair && legacyKernel !== false;
+  const drivetrain = isolate ? enabled && legacyDrivetrain === true : pair && legacyDrivetrain !== false;
+  const source: Gf3044WasmFlagSource = all !== null ? "gf3044Wasm"
+    : physicsFlag !== null ? "gf3044WasmPhysics"
+    : gaugeFlag !== null ? "gf3044WasmGauge"
+    : legacyKernel !== null || legacyDrivetrain !== null ? "legacy" : "default";
   return {
-    physics,
+    physics: lateralKernel && drivetrain,
     lateralKernel,
     drivetrain,
-    gauge,
-    shadow,
+    gauge: enabled && (gaugeFlag ?? all ?? gaugeDefault),
+    shadow: enabled && (parseGf3044Flag(params.get("gf3044CoreShadow")) ?? GF3044_WASM_DEFAULTS.shadow),
     source,
-    killedByUnifiedSwitch:
-      physicsFlag === false && (anyLegacy || physicsDefault),
+    killedByUnifiedSwitch: (!enabled && (physicsDefault || gaugeDefault || physicsFlag === true || gaugeFlag === true ||
+      legacyKernel === true || legacyDrivetrain === true)) ||
+      (physicsFlag === false && (physicsDefault || legacyKernel === true || legacyDrivetrain === true)),
   };
 }
