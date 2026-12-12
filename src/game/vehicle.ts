@@ -105,7 +105,12 @@ import {
   type DirectionJumpProbe,
 } from "./gf3044-direction-jump";
 import { getSharedGf3044TrackMechanics } from "./gf3044-wasm-track-mechanics";
-import type { Gf3044RaceCoreRuntime } from "./gf3044-race-core";
+import {
+  validateGf3044RaceFrame,
+  type Gf3044RaceCoreRuntime,
+  type Gf3044RaceFrame,
+  type Gf3044RaceOutputFault,
+} from "./gf3044-race-core";
 
 export const FIXED_STEP_SECONDS = 0.002;
 // A momentary loss of a ground probe at a seam is not a jump.
@@ -709,6 +714,8 @@ export class KartVehicle {
   private readonly directionJumpScaleFlag: boolean;
   private readonly useWasmDirectionJump: boolean;
   private raceCoreRuntime: Gf3044RaceCoreRuntime | null = null;
+  private raceCoreLastGoodFrame: Gf3044RaceFrame | null = null;
+  private raceCoreFault: Gf3044RaceOutputFault | string | null = null;
   private readonly directionJumpCounters: DirectionJumpExecution = {
     wasmAssignments: 0, tsAssignments: 0, wasmCooldownSteps: 0, tsCooldownSteps: 0,
   };
@@ -832,6 +839,19 @@ export class KartVehicle {
    */
   attachRaceCore(core: Gf3044RaceCoreRuntime): void {
     this.raceCoreRuntime = core;
+    this.raceCoreLastGoodFrame = null;
+    this.raceCoreFault = null;
+    try {
+      const frame = core.readFrame();
+      const fault = validateGf3044RaceFrame(frame, { camera: false });
+      if (fault) {
+        this.detachRaceCoreForFault(fault);
+        return;
+      }
+      this.raceCoreLastGoodFrame = frame;
+    } catch {
+      this.detachRaceCoreForFault("read-exception");
+    }
   }
 
   get raceCore(): Gf3044RaceCoreRuntime | null {
@@ -842,9 +862,133 @@ export class KartVehicle {
     return this.raceCoreRuntime !== null;
   }
 
-  private raceCoreState(): VehicleState {
-    const s = this.raceCoreRuntime!.readState();
-    const race = this.raceCoreRuntime!.readRace();
+  get raceCoreFaultReason(): Gf3044RaceOutputFault | string | null {
+    return this.raceCoreFault;
+  }
+
+  /** Complete validated frame for debug/readback; invalid output detaches. */
+  raceCoreDebugFrame(): Gf3044RaceFrame | null {
+    return this.readRaceCoreFrame(true)?.frame ?? null;
+  }
+
+  /**
+   * Stop the WASM writer and resume TS from the last committed finite frame.
+   * The invalid frame is never copied into the TS vehicle/drift state.
+   */
+  detachRaceCoreForFault(reason: Gf3044RaceOutputFault | string): void {
+    if (!this.raceCoreRuntime && this.raceCoreFault === reason) return;
+    const lastGood = this.raceCoreLastGoodFrame;
+    this.raceCoreRuntime = null;
+    this.raceCoreFault = reason;
+    console.warn(`GF3044 race core output rejected (${reason}); TS fallback active`);
+    if (lastGood) this.adoptRaceCoreFrame(lastGood);
+  }
+
+  private rememberRaceCoreFrame(frame: Gf3044RaceFrame) {
+    this.raceCoreLastGoodFrame = frame;
+  }
+
+  /**
+   * Read and validate one complete host frame. State/race validation is always
+   * active; camera validation is requested at the render/step boundary.
+   * `camera-uninitialized` is recoverable and lets the chase camera use TS
+   * for that frame, while any invalid owner/non-finite output detaches WASM.
+   */
+  private readRaceCoreFrame(
+    includeCamera: boolean,
+  ): { frame: Gf3044RaceFrame; fault: Gf3044RaceOutputFault | null } | null {
+    const runtime = this.raceCoreRuntime;
+    if (!runtime) return null;
+    let frame: Gf3044RaceFrame;
+    try {
+      frame = runtime.readFrame();
+    } catch {
+      this.detachRaceCoreForFault("read-exception");
+      return null;
+    }
+    const fault = validateGf3044RaceFrame(frame, { camera: includeCamera });
+    if (fault && fault !== "camera-uninitialized") {
+      this.detachRaceCoreForFault(fault);
+      return null;
+    }
+    this.rememberRaceCoreFrame(frame);
+    return { frame, fault };
+  }
+
+  private adoptRaceCoreFrame(frame: Gf3044RaceFrame): void {
+    const { state: s, race } = frame;
+    this.finishDrift();
+    this.gf3044Kernel?.reset();
+    this.gf3044CoreShadow?.reset();
+    this.nativeAttitude?.reset();
+    this.gf3044CoreShadowStep = 0;
+    this.gf3044ObservedExpiredWindow = -Infinity;
+    this.miniBoostWindowUntil = -Infinity;
+    this.x = s.x;
+    this.y = s.y;
+    this.z = s.z;
+    this.yawValue = wrapAngle(s.yaw);
+    const quaternionLength = Math.hypot(s.quatX, s.quatY, s.quatZ, s.quatW);
+    this.orientation = quaternionLength > 0 ? {
+      x: s.quatX / quaternionLength,
+      y: s.quatY / quaternionLength,
+      z: s.quatZ / quaternionLength,
+      w: s.quatW / quaternionLength,
+    } : quatFromYaw(this.yawValue);
+    this.angularVelocity = { x: s.angvelX, y: s.angvelY, z: s.angvelZ };
+    this.velocityX = s.vx;
+    this.velocityZ = s.vz;
+    this.forwardSpeed = s.forwardSpeed;
+    this.lateralVelocity = s.lateralSpeed;
+    this.planarSpeedValue = s.planarSpeed;
+    this.yawRate = s.yawRate;
+    this.elapsedSeconds = s.time;
+    this.previousSteerAngle = s.steer;
+    this.previousThrottleDown = s.throttle > 0.5;
+    this.previousDriftHeld = s.drifting;
+    this.previousBoostDown = false;
+    this.accumulatorSeconds = 0;
+    this.reverseReadySeconds = 0;
+    this.directionJumpCooldown = 0;
+    this.lastDirectionJump = null;
+    this.resetSuspension();
+    this.supportSpeed = s.verticalSpeed;
+    this.supportDisplacement = 0;
+    this.driftPhaseValue = "none";
+    this.driftState = createOriginalDriftState();
+    this.driftExitSteering = null;
+    this.driftGaugeElapsed = 0;
+    this.driftStartSeconds = -Infinity;
+    this.driftFlight = !s.grounded && s.driftPose;
+    this.airborneSeconds = this.driftFlight ? MIN_DRIFT_FLIGHT_SECONDS : 0;
+    this.landingGrip = s.grounded && s.driftPose;
+    this.landingNeedsDriftInput = this.landingGrip;
+    this.driftReleasedInAir = false;
+    this.nativeAirDriftCleared = false;
+    this.committedGauge = clamp(s.gauge01, 0, 1) * this.configuration.driftMaxGauge;
+    this.pendingGauge = 0;
+    this.n2oChargesValue = Math.max(0, Math.floor(s.n2o));
+    this.updateGaugeInventory();
+    this.boostRemainingValue = Math.max(0, s.boostRemaining);
+    this.boostKind = s.boostKind === 1 ? "start" :
+      s.boostKind === 2 ? "drift" : s.boostKind === 3 ? "nitro" : "none";
+    this.lastBoostKind = this.boostKind;
+    this.boostStartedAt = this.elapsedSeconds - Math.max(0, s.boostElapsed);
+    this.boostActivations = s.boostCount;
+    this.miniBoostCount = s.miniBoostCount;
+    this.nitroCount = s.nitroCount;
+    this.collisionCount = s.collisionCount;
+    this.impactSpeed = s.impactSpeed;
+    this.routeProgress = race.progress;
+    this.lapProgressValue = race.lapProgress;
+    this.lapValue = race.lap;
+    this.lateralOffsetValue = race.lateralOffset;
+    this.routeSample = null;
+    this.previousRouteProgress = race.progress;
+  }
+
+  private raceCoreState(frame: Gf3044RaceFrame): VehicleState {
+    const { state: s, race } = frame;
     const boostKind: BoostKind = s.boostKind === 1 ? "start" :
       s.boostKind === 2 ? "drift" : s.boostKind === 3 ? "nitro" : "none";
     const driftPhase: DriftPhase = s.driftPhase === 1 ? "trigger" :
@@ -897,8 +1041,9 @@ export class KartVehicle {
   }
 
   get physicsSnapshot(): PhysicsSnapshot {
-    if (this.raceCoreRuntime) {
-      const s = this.raceCoreRuntime.readState();
+    const evaluated = this.readRaceCoreFrame(false);
+    if (evaluated) {
+      const s = evaluated.frame.state;
       return {
         position: { x: s.x, y: s.y, z: s.z },
         velocity: { x: s.vx, y: s.vy, z: s.vz },
@@ -963,7 +1108,8 @@ export class KartVehicle {
   }
 
   get state(): VehicleState {
-    if (this.raceCoreRuntime) return this.raceCoreState();
+    const evaluated = this.readRaceCoreFrame(false);
+    if (evaluated) return this.raceCoreState(evaluated.frame);
     const gaugeTotal = this.committedGauge + this.pendingGauge;
     const suspension = this.suspension;
     const cameraTravel = this.driftFlight || this.landingGrip
@@ -1180,7 +1326,11 @@ export class KartVehicle {
   ): { state: VehicleState; parked: boolean } {
     const threshold = Math.max(0, finiteOr(stopSpeed, FINISH_STOP_SPEED));
     if (this.raceCoreRuntime) {
-      const current = this.state;
+      const currentFrame = this.readRaceCoreFrame(false);
+      if (!currentFrame) {
+        return this.stepFinishCoast(deltaSeconds, steer, stopSpeed);
+      }
+      const current = this.raceCoreState(currentFrame.frame);
       if ((current.suspension?.grounded ?? true) && current.planarSpeed <= threshold) {
         this.raceCoreRuntime.park();
         return { state: this.state, parked: true };
@@ -1188,12 +1338,21 @@ export class KartVehicle {
       if (!Number.isFinite(deltaSeconds) || deltaSeconds <= 0) {
         return { state: current, parked: false };
       }
-      this.raceCoreRuntime.stepFrame(deltaSeconds, { steer });
-      const next = this.state;
+      try {
+        this.raceCoreRuntime.stepFrame(deltaSeconds, { steer });
+      } catch {
+        this.detachRaceCoreForFault("step-exception");
+        return this.stepFinishCoast(deltaSeconds, steer, stopSpeed);
+      }
+      const nextFrame = this.readRaceCoreFrame(true);
+      if (!nextFrame) {
+        return this.stepFinishCoast(deltaSeconds, steer, stopSpeed);
+      }
+      const next = this.raceCoreState(nextFrame.frame);
       const parked =
         (next.suspension?.grounded ?? true) && next.planarSpeed <= threshold;
       if (parked) this.raceCoreRuntime.park();
-      return { state: this.state, parked };
+      return { state: next, parked };
     }
     if ((this.suspension?.grounded ?? true) && this.planarSpeedValue <= threshold) {
       this.park();
@@ -1251,8 +1410,15 @@ export class KartVehicle {
       return this.state;
     }
     if (this.raceCoreRuntime) {
-      this.raceCoreRuntime.stepFrame(deltaSeconds, input);
-      return this.state;
+      try {
+        this.raceCoreRuntime.stepFrame(deltaSeconds, input);
+      } catch {
+        this.detachRaceCoreForFault("step-exception");
+      }
+      if (this.raceCoreRuntime) {
+        const evaluated = this.readRaceCoreFrame(true);
+        if (evaluated) return this.raceCoreState(evaluated.frame);
+      }
     }
 
     // Prevent a background-tab gap from creating an unbounded catch-up loop.
@@ -1361,8 +1527,15 @@ export class KartVehicle {
       return this.state;
     }
     if (this.raceCoreRuntime) {
-      this.raceCoreRuntime.stepSubstep(input);
-      return this.state;
+      try {
+        this.raceCoreRuntime.stepSubstep(input);
+      } catch {
+        this.detachRaceCoreForFault("substep-exception");
+      }
+      if (this.raceCoreRuntime) {
+        const evaluated = this.readRaceCoreFrame(true);
+        if (evaluated) return this.raceCoreState(evaluated.frame);
+      }
     }
     if (deltaSeconds > FIXED_STEP_SECONDS + 1e-9) {
       throw new RangeError(

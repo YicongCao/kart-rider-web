@@ -17,7 +17,7 @@
 | 路线进度、圈门、逆行、冲线 | WASM | TS 只把圈/冲线状态同步到 HUD、纪录和回房流程 |
 | 完赛滑行与停车 | WASM | `BeginFinishCoast`/`Park`；成绩与回房编排仍在 TS |
 | Three.js、HUD、音频、菜单、设置、存档 | TS | 只读消费状态和事件 |
-| WASM 装载、校验、回退 | TS | 加载失败或运行异常不附加内核，车辆继续走原 TS 路径 |
+| WASM 装载、每帧输出校验、回退 | TS | 加载失败、坏 ABI、非法 owner 或非有限输出都不提交 WASM 状态 |
 
 该拆分满足“每个子步只有一个物理 writer”。`KartVehicle.state`、
 `physicsSnapshot`、`step`、`stepSubstep`、`resetPose`、起步喷和完赛滑行在附加
@@ -40,10 +40,33 @@
 ```js
 kartGame.gf3044RaceCoreStats()
 kartGame.gf3044RaceCoreSnapshot()
+kartGame.gf3044RaceCoreFault()
 ```
 
 完成一次比赛准备后，`stats` 包含帧数、子步数、赛道三角形、路线点、事件数和哈希。
 `snapshot` 返回车辆、相机和比赛状态。
+
+## 宿主输出提交门
+
+`StepFrame`/`StepSubstep` 返回后，宿主先读取并校验完整输出，再允许 `Game` 更新
+车辆模型、状态或 Three.js 相机。校验范围：
+
+- 车辆 ABI 版本、整数子步、非负时间、位置/速度/力状态/车轮行程等全部有限；
+  四元数长度必须接近单位值；
+- 比赛进度、圈时、路线基和复位状态全部有限；
+- 相机已初始化、`owner == 1`，位置、目标、up、yaw、distance 和 FOV 全部有限；
+  FOV 必须在合法范围，前向与 up 不得退化或共线。
+
+任一 owner 非法或任一字段非有限时，`KartVehicle` 当帧丢弃该输出，停止 WASM
+writer，并用最近一次已提交的有限 frame 恢复 TS 车辆/漂移锁存，再以当前输入重放
+这一帧的 TS step。`GF3044RaceCoreStats()` 和 `GF3044RaceCoreSnapshot()` 立即变为
+`null`，相机 trace/debug owner 在同帧变为 TS，不再写入 WASM 位置或相机，也不会把
+NaN/Infinity 复制进车辆状态。运行时导出抛错同样按 `step-exception` 回退。
+
+相机仅 `initialized == 0` 时保留已通过车辆状态校验的 WASM 物理，但该帧相机由 TS
+writer 负责；owner 非法或非有限输出则必须整帧回退，不能只替换相机。模块加载失败、
+坏 ABI、错误尺寸和统一 kill switch 的既有回退不变。坏输出解除后，下一次比赛准备
+可以重新附加共享内核；`gf3044RaceCoreFault()` 返回最后一次拒绝原因，再启用时清零。
 
 ## ABI v1
 
@@ -210,6 +233,10 @@ WASM 内部建立 4 m 空间哈希。地面查询按参考高度、抬升上限�
   制动后 0–2 s 相机 yaw 误差 <5°、roll <1°，且落地后不按 Shift 不会重新进入漂移；
 - 坏 WASM 响应下车辆仍由 TS 推进；village/desert 真实 F5 入口都保持
   `race-core-wasm` 相机 writer。
+- 正式 F5 故障注入覆盖 camera owner=0、相机位置 NaN、车辆四元数 Infinity/NaN、
+  相机 basis 退化、FOV 非法和运行时 step 抛错；断言注入后的首条 camera trace 即 TS
+  owner、stats/snapshot 为空、后续所有位置/四元数/FOV 有限、车辆与漂移状态可正常
+  退出，并在下一场比赛重新启用 WASM；
 - 暂停余量清理、完赛滑行和停车；
 - 生产入口 F5 真实加载一次 WASM、车辆移动、相机 writer 为 `race-core-wasm`；
 - 无参数 F5 与统一 kill switch 下的 WASM 请求和实例化均为零。
@@ -222,6 +249,24 @@ npx tsc --noEmit
 npx playwright test tests/gf3044-race-core.spec.ts --workers=1 --reporter=line
 npm run build
 ```
+
+2026-12-12 输出门复验（生产 `dist` + 系统 Chrome，Web trace，无原生 GF3044 对照）：
+
+- 生产 F5 在速度 >90 km/h、A+左 Shift 漂移中注入 owner=0、相机位置 NaN、车辆四元数
+  Infinity/NaN、运行时 step 抛错，5/5 组首条 camera trace 即为 `chase-ts`，之后
+  128–129 帧全部保持 TS；相机位置/四元数/FOV、车辆与比赛状态、内部漂移状态的
+  非有限计数均为 0，stats/snapshot 同帧为空，松键前已回退；下一次 F5 重新启用
+  `race-core-wasm`。
+- village/desert 候选飞坡保持 337/337、607/607 步 `driftPose`，真实腾空
+  0.674/1.214 s，落地后 0.448 s 清除，零无意图重入、零复位、零 respawn；落地
+  0–2 s 行进方向相机 yaw 绝对峰值 0.869°/1.026°，2 s 时 -0.022°/-0.040°。
+- 同管线 `main@1242feaa` 对照：desert 腾空 1.020 s、最低 body up.y -0.97592、
+  落地 0–2 s 相机 yaw 绝对峰值 179.205°、roll 0.000°，落地 pitch 58.171°；
+  baseline village 在该键流及 6 组降/反舵、提前松漂、75 m/s 变体下均未起跳，
+  因此 village 落地改善量仍为 UNVERIFIED，不宣称前后逐帧一致。
+- 证据：外层 `work/playtests/gf3044-race-core-output-gate/`（`fault-summary.json`、
+  `after/before-{village,desert}-raw.json`、`ab-metrics.md`、截图与日志）。无原生
+  同版起飞/落地/相机 trace，阻尼与收敛率仍为 `inferred`。
 
 ## 边界
 

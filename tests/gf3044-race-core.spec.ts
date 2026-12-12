@@ -5,7 +5,10 @@ import { expect, test } from "playwright/test";
 import type { ViteDevServer } from "vite";
 import {
   bindGf3044RaceCore,
+  validateGf3044RaceFrame,
   type Gf3044RaceCoreRuntime,
+  type Gf3044RaceFrame,
+  type Gf3044RaceOutputFault,
   type Gf3044RaceRoute,
   type Gf3044RaceTuning,
 } from "../src/game/gf3044-race-core";
@@ -391,6 +394,41 @@ test("WASM core owns substeps, camera, route progress and deterministic state", 
   expect(second.hashes).toEqual(first.hashes);
 });
 
+test("host commit gate rejects invalid owner, camera pose, basis and vehicle quaternions", async () => {
+  const race = await core();
+  race.configure(tuning, 1);
+  race.loadTrack(plane());
+  race.loadRoute(circleRoute());
+  race.setPose(0, 0, 60, Math.PI / 2, 20);
+  for (let step = 0; step < 8; step++) race.stepSubstep({ throttle: 1 });
+  const frame = race.readFrame();
+  expect(validateGf3044RaceFrame(frame)).toBeNull();
+  const mutate = (change: (copy: Gf3044RaceFrame) => void) => {
+    const copy = structuredClone(frame) as Gf3044RaceFrame;
+    change(copy);
+    return validateGf3044RaceFrame(copy);
+  };
+  const expected: Array<[Gf3044RaceOutputFault, (copy: Gf3044RaceFrame) => void]> = [
+    ["state-version", (copy) => { copy.state.version = 0; }],
+    ["state-step", (copy) => { copy.state.step = -1; }],
+    ["state-finite", (copy) => { copy.state.quatX = Infinity; }],
+    ["state-finite", (copy) => { copy.state.quatZ = NaN; }],
+    ["state-quaternion", (copy) => {
+      copy.state.quatX = 0;
+      copy.state.quatY = 0;
+      copy.state.quatZ = 0;
+      copy.state.quatW = 0;
+    }],
+    ["camera-owner", (copy) => { copy.camera.owner = 0; }],
+    ["camera-finite", (copy) => { copy.camera.x = NaN; }],
+    ["camera-finite", (copy) => { copy.camera.targetX = Infinity; }],
+    ["camera-basis", (copy) => { copy.camera.upX = 0; copy.camera.upY = 0; copy.camera.upZ = 0; }],
+    ["camera-fov", (copy) => { copy.camera.fov = 200; }],
+    ["camera-uninitialized", (copy) => { copy.camera.initialized = false; }],
+  ];
+  for (const [fault, change] of expected) expect(mutate(change)).toBe(fault);
+});
+
 test("WASM core performs wall response and records collision events", async () => {
   const race = await core();
   race.configure(tuning, 1);
@@ -735,6 +773,219 @@ async function launch(page: Page, query: string) {
   });
   return { wasm, errors };
 }
+
+type RaceCoreFaultKind =
+  | "owner"
+  | "camera-position-nan"
+  | "quat-infinity"
+  | "quat-nan"
+  | "camera-basis-zero"
+  | "camera-fov-invalid"
+  | "step-throw";
+
+const faultExpectedReason: Record<RaceCoreFaultKind, string> = {
+  owner: "camera-owner",
+  "camera-position-nan": "camera-finite",
+  "quat-infinity": "state-finite",
+  "quat-nan": "state-finite",
+  "camera-basis-zero": "camera-basis",
+  "camera-fov-invalid": "camera-fov",
+  "step-throw": "step-exception",
+};
+
+async function installRaceCoreFaultProbe(page: Page) {
+  await page.addInitScript(() => {
+    const probe = (window as any).__raceCoreFaultProbe = {
+      pending: null as string | null,
+      injections: [] as Array<{ fault: string; at: number; serial: number }>,
+    };
+    const instantiate = WebAssembly.instantiate.bind(WebAssembly);
+    WebAssembly.instantiate = async (...args: Parameters<typeof WebAssembly.instantiate>) => {
+      const result = await instantiate(...args);
+      const real = result.instance?.exports ?? (result as WebAssembly.Instance).exports;
+      if (!real?.gf3044RaceAbiVersion) return result;
+      const exports = { ...real };
+      exports.gf3044RaceStepFrame = (...stepArgs: number[]) => {
+        const fault = probe.pending as string | null;
+        if (fault === "step-throw") {
+          probe.pending = null;
+          probe.injections.push({
+            fault,
+            at: performance.now(),
+            serial: (window as any).kartGame?.cameraTrace?.().at(-1)?.serial ?? -1,
+          });
+          throw new Error("runtime race-core module failure");
+        }
+        const count = real.gf3044RaceStepFrame(...stepArgs);
+        if (fault) {
+          const view = new DataView(real.memory.buffer);
+          const stateOffset = real.gf3044RaceStateOffset();
+          const cameraOffset = real.gf3044RaceCameraOffset();
+          if (fault === "owner") view.setInt32(cameraOffset + 44, 0, true);
+          if (fault === "camera-position-nan") {
+            view.setFloat32(cameraOffset, NaN, true);
+          }
+          if (fault === "quat-infinity") {
+            view.setFloat32(stateOffset + 68, Infinity, true);
+          }
+          if (fault === "quat-nan") {
+            view.setFloat32(stateOffset + 72, NaN, true);
+          }
+          if (fault === "camera-basis-zero") {
+            view.setFloat32(cameraOffset + 24, 0, true);
+            view.setFloat32(cameraOffset + 28, 0, true);
+            view.setFloat32(cameraOffset + 32, 0, true);
+          }
+          if (fault === "camera-fov-invalid") {
+            view.setFloat32(cameraOffset + 36, 200, true);
+          }
+          probe.pending = null;
+          probe.injections.push({
+            fault,
+            at: performance.now(),
+            serial: (window as any).kartGame?.cameraTrace?.().at(-1)?.serial ?? -1,
+          });
+        }
+        return count;
+      };
+      return { module: result.module, instance: { exports } };
+    };
+  });
+}
+
+async function injectRaceCoreFaultDuringDrift(
+  page: Page,
+  fault: RaceCoreFaultKind,
+) {
+  await page.keyboard.down("KeyW");
+  await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 90, null, {
+    timeout: 15_000,
+  });
+  await page.keyboard.down("KeyA");
+  await page.keyboard.down("ShiftLeft");
+  await page.waitForFunction(() =>
+    (window as any).kartGame.gf3044RaceCoreSnapshot()?.vehicle.drifting === true,
+  null, { timeout: 5_000 });
+  await page.evaluate((kind) => {
+    (window as any).__raceCoreFaultProbe.pending = kind;
+  }, fault);
+  await page.waitForFunction(() =>
+    (window as any).__raceCoreFaultProbe.injections.length > 0,
+  null, { timeout: 5_000 });
+  const injectionSerial = await page.evaluate(() =>
+    (window as any).__raceCoreFaultProbe.injections.at(-1).serial as number);
+  await page.waitForFunction((serial) =>
+    (window as any).kartGame.cameraTrace().at(-1)?.serial > serial,
+  injectionSerial, { timeout: 5_000 });
+  await page.waitForTimeout(250);
+  const result = await page.evaluate((serial) => {
+    const game = (window as any).kartGame;
+    return {
+      fault: game.gf3044RaceCoreFault(),
+      stats: game.gf3044RaceCoreStats(),
+      core: game.gf3044RaceCoreSnapshot(),
+      snapshot: game.snapshot(),
+      internalVehicle: (window as any).__kartDebug?.game?.vehicle?.state ?? null,
+      rows: game.cameraTrace().filter((row: any) => row.serial > serial),
+      injections: (window as any).__raceCoreFaultProbe.injections,
+    };
+  }, injectionSerial);
+  return { ...result, beforeSerial: injectionSerial };
+}
+
+function expectFiniteCameraRows(rows: any[]) {
+  expect(rows.length).toBeGreaterThan(0);
+  for (const row of rows) {
+    expect(row.position.every(Number.isFinite)).toBe(true);
+    expect(row.quaternion.every(Number.isFinite)).toBe(true);
+    expect(Number.isFinite(row.fov)).toBe(true);
+  }
+}
+
+const faultCases: RaceCoreFaultKind[] = [
+  "owner",
+  "camera-position-nan",
+  "quat-infinity",
+  "quat-nan",
+  "camera-basis-zero",
+  "camera-fov-invalid",
+];
+
+for (const fault of faultCases) {
+  test(`F5 commits a finite TS frame when the race core emits ${fault}`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await installRaceCoreFaultProbe(page);
+    const { errors } = await launch(page, racing);
+    const result = await injectRaceCoreFaultDuringDrift(page, fault);
+    const first = result.rows[0];
+    expect(result.fault).toBe(faultExpectedReason[fault]);
+    expect(first.owner).not.toBe("race-core-wasm");
+    expect(["chase-ts", "chase-ts-fallback"]).toContain(first.owner);
+    expect(result.rows.every((row: any) => row.owner !== "race-core-wasm")).toBe(true);
+    expectFiniteCameraRows(result.rows);
+    expect(result.stats).toBeNull();
+    expect(result.core).toBeNull();
+    expect(result.snapshot.cameraOwner).not.toBe("race-core-wasm");
+    for (const issue of [result.snapshot.x, result.snapshot.y, result.snapshot.z,
+      result.snapshot.yaw, result.snapshot.lateralSpeed, result.snapshot.lapProgress]) {
+      expect(Number.isFinite(issue)).toBe(true);
+    }
+    expect(["none", "trigger", "active", "decay"]).toContain(result.snapshot.driftPhase);
+    expect(result.internalVehicle).not.toBeNull();
+    expect(typeof result.internalVehicle.driftPose).toBe("boolean");
+    expect(typeof result.internalVehicle.drifting).toBe("boolean");
+    expect(errors).toEqual([]);
+
+    await page.keyboard.up("ShiftLeft");
+    await page.keyboard.up("KeyA");
+    await page.keyboard.up("KeyW");
+    await page.waitForFunction(() => (window as any).kartGame.snapshot().drifting === false, null, {
+      timeout: 5_000,
+    });
+  });
+}
+
+test("a runtime bad race-core step falls back immediately and a later race re-enables WASM", async ({ page }) => {
+  test.setTimeout(120_000);
+  await installRaceCoreFaultProbe(page);
+  const { errors } = await launch(page, racing);
+  const first = await injectRaceCoreFaultDuringDrift(page, "step-throw");
+  expect(first.fault).toBe("step-exception");
+  expect(first.rows[0].owner).not.toBe("race-core-wasm");
+  expectFiniteCameraRows(first.rows);
+  expect(first.stats).toBeNull();
+  expect(first.core).toBeNull();
+  await page.keyboard.up("ShiftLeft");
+  await page.keyboard.up("KeyA");
+  await page.keyboard.up("KeyW");
+
+  await page.evaluate(() => (window as any).kartGame.quit());
+  await page.waitForFunction(() =>
+    (window as any).kartGame.snapshot().phase === "menu");
+  await page.keyboard.press("F5");
+  await page.waitForFunction(() =>
+    (window as any).kartGame.snapshot().phase === "racing", null,
+  { timeout: 30_000 });
+  await page.keyboard.down("KeyW");
+  await page.waitForFunction(() => {
+    const game = (window as any).kartGame;
+    return game.gf3044RaceCoreStats()?.substeps > 20 &&
+      game.cameraTrace().at(-1)?.owner === "race-core-wasm";
+  }, null, { timeout: 30_000 });
+  const recovered = await page.evaluate(() => {
+    const game = (window as any).kartGame;
+    return {
+      fault: game.gf3044RaceCoreFault(),
+      stats: game.gf3044RaceCoreStats(),
+      camera: game.cameraTrace().at(-1),
+    };
+  });
+  expect(recovered.fault).toBeNull();
+  expect(recovered.stats?.substeps).toBeGreaterThan(20);
+  expect(recovered.camera?.owner).toBe("race-core-wasm");
+  expect(errors).toEqual([]);
+  await page.keyboard.up("KeyW");
+});
 
 test("browser F5 installs the race core and moves the vehicle through WASM", async ({ page }) => {
   test.setTimeout(90_000);

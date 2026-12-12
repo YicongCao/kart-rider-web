@@ -303,6 +303,39 @@ writer；坏 WASM 响应仍回退 TS，默认入口与 kill switch 保持零请�
 trace，空中阻尼 1.25/3.5 与姿态收敛率均为 `inferred`；RACE-E01/E02/E03、
 PHYS-B09、CAM-D05/D06 与 M6 继续不勾选。
 
+### 2026-12-12 · 竞赛内核宿主提交门与运行时故障回退
+
+测试部对 `6092d181` 的专项指出：`StepFrame` 后宿主只检查相机 `initialized`，
+注入 camera owner=0 后首帧仍记 `race-core-wasm`；注入相机位置 NaN 后连续
+109/109 帧保留非有限位姿。根因在宿主提交边界，不在正常飞坡物理；基线同样存在。
+
+`KartVehicle` 现在在每次 WASM step 后校验 ABI/子步/时间、完整车辆与比赛状态有限、
+四元数单位长度，以及相机 initialized/owner=1/位置/target/up/FOV/basis。owner 非法、
+任一字段非有限或运行时导出抛错时，当帧停止 WASM writer，以最近有效 frame 恢复 TS
+车辆和漂移锁存，并用当前输入重放该帧 TS step；stats/snapshot 立即为空，camera
+trace 同帧切换到 TS。`Game` 在相机写入前再次校验作为防御层。`initialized=0` 只让
+该帧相机走 TS，坏 owner/非有限输出则整帧回退。`gf3044RaceCoreFault()` 暴露最后
+拒绝原因，下一次比赛准备可重新附加 WASM。
+
+正式 `tests/gf3044-race-core.spec.ts` 增至 23 项，新增纯提交门向量与生产 F5 故障
+注入：owner=0、相机位置 NaN、车辆四元数 Infinity/NaN、相机 basis 退化、FOV 非法、
+运行时 step 抛错。每类断言注入后的首条 trace 即 TS、无 NaN/Infinity 传播、stats 与
+snapshot 同帧为空、松键前已自动回退、漂移锁存可退出；运行时抛错用例在下一次 F5
+重新启用 `race-core-wasm`。正常 village/desert 飞坡、0.448 s `driftPose` 清除、
+零重入/零复位、落地 2 s 相机收敛、坏模块/坏 ABI 与默认零请求回归保持。WASM 未改，
+重建哈希不变：28,310 bytes，SHA-256
+`1cb03f169244c738b250f8835985bfa9049dd5d15c638d0e238e437703b15270`。
+
+生产 `dist` F5 故障注入 5/5 组通过：owner=0、相机位置 NaN、车辆四元数
+Infinity/NaN、运行时 step 抛错均在首条 camera trace 切到 `chase-ts`，随后
+128–129 帧全部为 TS，有限性/漂移锁存/stats/snapshot 检查为零异常，下一场 F5 重新
+启用 WASM。两图复验：village 337/337、desert 607/607 步保持 `driftPose`，落地
+0.448 s 清除，零重入/零复位/零 respawn；落地 0–2 s 行进方向相机 yaw 峰值
+0.869°/1.026°，2 s 时 -0.022°/-0.040°。baseline desert 为 510/510、最低 body
+up.y -0.97592、落地相机 yaw 峰值 179.205°；baseline village 旧核在 6 组键流变体下
+均未起跳，落地对照仍 UNVERIFIED。证据见外层
+`work/playtests/gf3044-race-core-output-gate/`；无原生同版 trace，不宣称逐帧一致。
+
 ### 2026-12-12 · 失地与阻力离线对照
 
 [A3B990、A3BA12 与 A3BBA0](docs/gf3044-air-force-chain.md) 在显式外供地面上游快照、解码值和字符串的条件下，同版 Unicorn 68/68 组、1496/1496 字一致，max ULP 0，ABI 拒绝 100/100。同源 WASM 重建一致。宿主接线、实车配对和整步仍待验证，保留原有里程碑状态。
