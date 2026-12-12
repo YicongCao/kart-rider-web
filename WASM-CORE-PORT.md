@@ -323,8 +323,29 @@ TRK-C09/C10 保持开放，不勾选。
 12 面），`beach_R01` 156、`beach_R02` 56、`beach_R03` 44、`beach_I03` 2 面，
 skipped 均为 0。`tests/gf3044-race-core.spec.ts` 新增错误 mesh、全退化索引、
 多范围组越界和清单改短 `count` 回归；正常 `village_R14` 加速带 A/B 与
-`world_I03` 方向跳板 A/B 保持 0 碰撞、0 复位。方向跳板清单没有发布节点名字段，
-节点身份严格校验仍为 UNVERIFIED；其 mesh/范围越界仍会整组回退。
+`world_I03` 方向跳板 A/B 保持 0 碰撞、0 复位。
+
+### 2026-12-12 · 方向跳板组级完整性与来源校验
+
+独立验收又对 `dc8449d3` 判 FAIL：保持 `world_I03` 清单不变、只把 mesh 141 的前
+6 个源索引清零后，内核仍以剩余 4 面挂载；把首段 `count` 从 6 改到 3 或删除首段，
+也分别以 5 面或 4 面启用。根因是上一轮完整性校验只覆盖加速带，DJ 退化面仅计入
+`skipped`，清单也没有组级总量和发布节点身份。
+
+方向跳板清单升级为格式版本 2：33 图 136 段、920 个源三角形；每图记录源
+`track.1s`/`track.gltf`/`track.bin` SHA-256、`rangeCount`、`triangleCount`，每段
+记录 `mesh`/`first`/`count`/`surface`/`node`/`texture`/`property`/`gltfNode`。
+导出器遇到空纹理、非整数源节点或多个发布节点会失败；`--check` 可逐字节核对清单。
+运行时要求组级行数和总三角形数一致、`gltfNode` 等于 Three.js 关联节点、节点名
+命中 texture，并在朝向过滤前要求每段非退化源三角形数等于 `count / 3`。任一源段
+为空、变短、缺失、越界、重叠或来源不符，整组机关拒绝安装并回退 TS，不再上传
+剩余面。
+
+`tests/gf3044-race-core.spec.ts` 新增 `world_I03` 真实网格首段 6 索引清零、清单
+首段 `count=3`、删段、错 `gltfNode` 四类回归；前两类覆盖抽取器整组抛错与生产 F5
+`stats/mechanics=null`、`chase-ts` 可驾驶。正常 `world_I03` 仍上传 6 面并置位
+状态 `0x2`，`DJ0/128/110` A/B 保持单次触发、0.3 秒冷却、0 碰撞、0 复位；
+`village_R14` 35 面 A/B 与两个 kill switch、坏 WASM 回退保持通过。
 
 ### 2026-12-12 · 失地与阻力离线对照
 

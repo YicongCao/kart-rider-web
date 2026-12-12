@@ -3,8 +3,27 @@ import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import ranges from "./gf3044-direction-jump-ranges.json" with { type: "json" };
 import type { DirectionJumpContact, DirectionJumpProbe } from "./gf3044-direction-jump";
 
-type SourceRange = [mesh: number, first: number, count: number, surface: string];
-const authored = ranges as unknown as Record<string, SourceRange[]>;
+interface SourceRange {
+  mesh: number;
+  first: number;
+  count: number;
+  surface: string;
+  node: number;
+  texture: string;
+  property: number | null;
+}
+
+interface SourceTrack {
+  rangeCount: number;
+  triangleCount: number;
+  ranges: SourceRange[];
+}
+
+interface SourceFile {
+  tracks: Record<string, SourceTrack>;
+}
+
+const authored = (ranges as unknown as SourceFile).tracks;
 
 interface Face {
   contact: DirectionJumpContact;
@@ -18,7 +37,7 @@ interface Face {
 
 export function directionJumpProbe(gltf: GLTF, trackId: string): DirectionJumpProbe | null {
   const rows = Object.hasOwn(authored, trackId) ? authored[trackId] : undefined;
-  if (!rows?.length) return null;
+  if (!rows?.ranges.length) return null;
 
   const faces: Face[] = [];
   gltf.scene.updateMatrixWorld(true);
@@ -27,21 +46,23 @@ export function directionJumpProbe(gltf: GLTF, trackId: string): DirectionJumpPr
     const meshId = gltf.parser.associations.get(mesh)?.meshes;
     const positions = mesh.geometry.getAttribute("position");
     const indices = mesh.geometry.index;
-    for (const [id, first, count, surface] of rows) {
-      if (id !== meshId) continue;
-      if (!indices || first + count > indices.count) throw new Error(`Invalid DJ range ${trackId}/${id}/${first}`);
-      const [x, y, z] = surface.slice(2).split("/").map(value => Math.fround(Number(value)));
+    for (const row of rows.ranges) {
+      if (row.mesh !== meshId) continue;
+      if (!indices || row.first + row.count > indices.count) {
+        throw new Error(`Invalid DJ range ${trackId}/${row.mesh}/${row.first}`);
+      }
+      const [x, y, z] = row.surface.slice(2).split("/").map(value => Math.fround(Number(value)));
       const nativeVelocity = { x, y, z };
       const vertex = (index: number) => new Vector3()
         .fromBufferAttribute(positions, indices.getX(index))
         .applyMatrix4(mesh.matrixWorld);
-      for (let index = first; index < first + count; index += 3) {
+      for (let index = row.first; index < row.first + row.count; index += 3) {
         const triangle = new Triangle(vertex(index), vertex(index + 1), vertex(index + 2));
         const normal = triangle.getNormal(new Vector3());
         if (Math.abs(normal.y) < 1e-8) continue;
         const { a, b, c } = triangle;
         faces.push({
-          contact: { mesh: id, first: index, surface, nativeVelocity },
+          contact: { mesh: row.mesh, first: index, surface: row.surface, nativeVelocity },
           triangle,
           normal,
           minX: Math.min(a.x, b.x, c.x),

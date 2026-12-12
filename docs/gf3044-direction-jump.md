@@ -29,12 +29,23 @@ GF3044 的 `0xA2DA4A` 初始化 `+0x630` 为零。Web 车辆入口提供显式
 
 `scripts/gf3044/export_direction_jumps.py` 从有效纹理属性的 `<road surface>`
 取值，通过 `collision_evidence.export` 将源点与发布的 glTF POSITION、索引逐段核对。
-生成的 `src/game/gf3044-direction-jump-ranges.json` 记录 33 图的 136 段静态源面。
-另有 1 段移动对象属性暂待运动路径取证。记录格式为
-`[mesh, firstIndex, indexCount, surface]`，其中偏移与数量均按索引计。原静态场景
-生成基线为 `412b29d4`。nemo `track.1s` 的 SHA-256 为
+生成的 `src/game/gf3044-direction-jump-ranges.json`（格式版本 2）记录 33 图的
+136 段静态源面，共 920 个源三角形；另有 1 段移动对象属性暂待运动路径取证。
+每图保存 `track.1s`、`track.gltf`、`track.bin` 的 SHA-256、组级
+`rangeCount`/`triangleCount` 和 `ranges`。每段记录 `mesh`、`first`（索引偏移）、
+`count`（索引数量）、`surface`、源节点 `node`、发布节点 `gltfNode`、`texture`
+及 `property`。`gltfNode` 用于区分 `transparency` 等同名发布节点，运行时不只按
+纹理名猜来源。原静态场景生成基线为 `412b29d4`。nemo `track.1s` 的 SHA-256 为
 `f6c5369db4a40f29516c52d13bcb241cbd89e4e83095863234ab81d6600949d1`，
 发布 `track.bin` 为 `f40c4c7937178271b288160f3d88e2c42f2929f8f669d0f6463522584f25d8c4`。
+
+导出器要求每个源段都有非空纹理名、源节点和唯一的发布节点；否则直接失败，不写
+猜测值。清单修改后可用 `--check` 与仓库内文件逐字节比较：
+
+```sh
+python3 scripts/gf3044/export_direction_jumps.py \
+  --data <GF3044-unpacked-Data> --assets public/assets --check
+```
 
 Web 复用当前支撑探针。按固定四轮顺序，在首个有效轮的 XZ 上，将源 DJ 三角形与
 已选地面及该轮探测上限比较。三角面覆盖并处于该轮可接触区间时才触发。随后覆盖
@@ -80,6 +91,9 @@ npx playwright test tests/gf3044-direction-jump.spec.ts --reporter=line
 参数，`MechanicCommit` 上传到内核；检测、世界速度写回、接地清除和接地期 0.3 秒
 冷却都在 WASM 内完成，TS 不再调用旧的 `gf3044DirectionJumpAssign`。两条路径都以
 `?gf3044DirectionJump=1` 为前提，但竞赛内核不需要 `gf3044WasmTrackMechanics`。
+上传前会核对清单组级行数和总三角形数、每段范围与发布节点身份，并按非退化源三角形
+逐一计数；任一段为空、变短、缺失、越界、重叠或来源不符都让整组拒绝安装，不能以
+剩余面启用。
 `world_I03` 的 `DJ0/128/110` 定点测试和 ABI 细节见
 [`docs/gf3044-race-core.md`](gf3044-race-core.md#静态赛道机关)。
 

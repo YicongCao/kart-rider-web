@@ -44,10 +44,35 @@ interface BoostFile {
   tracks: Record<string, BoostTrack>;
 }
 
-type DirectionRange = [mesh: number, first: number, count: number, surface: string];
+interface DirectionRange {
+  mesh: number;
+  first: number;
+  count: number;
+  surface: string;
+  node: number;
+  texture: string;
+  property: number | null;
+  gltfNode: number;
+}
+
+interface DirectionTrack {
+  sourceSha256: string;
+  gltfSha256: string;
+  bufferSha256: string;
+  rangeCount: number;
+  triangleCount: number;
+  ranges: DirectionRange[];
+}
+
+interface DirectionFile {
+  version: number;
+  source: string;
+  generatedBy: string;
+  tracks: Record<string, DirectionTrack>;
+}
 
 const boostPads = boostPadData as BoostFile;
-const directionJumps = directionJumpData as unknown as Record<string, DirectionRange[]>;
+const directionJumps = directionJumpData as unknown as DirectionFile;
 
 interface ExtractedRange {
   mesh: number;
@@ -57,6 +82,8 @@ interface ExtractedRange {
   surface: string;
   /** Published source-node name; only bcharge ranges carry one today. */
   texture?: string;
+  /** Published glTF node index for direction-jump source identity. */
+  gltfNode?: number;
   params: [number, number, number];
 }
 
@@ -119,28 +146,65 @@ function authoredRanges(trackId: string, includeDirectionJump: boolean): Extract
     );
   }
   if (includeDirectionJump) {
-    const rows = directionJumps[trackId];
-    if (rows !== undefined && !Array.isArray(rows)) {
+    const directionTrack = directionJumps.tracks[trackId];
+    if (directionTrack !== undefined && !Array.isArray(directionTrack.ranges)) {
       throw new Error(`Invalid direction-jump range group ${trackId}`);
     }
-    for (const row of rows ?? []) {
-      if (!Array.isArray(row) || row.length !== 4) {
-        throw new Error(`Invalid direction-jump range ${trackId}`);
+    if (directionTrack !== undefined &&
+        (!Number.isSafeInteger(directionTrack.rangeCount) || directionTrack.rangeCount <= 0 ||
+         !Number.isSafeInteger(directionTrack.triangleCount) || directionTrack.triangleCount <= 0)) {
+      throw new Error(`Unconfirmed direction-jump range group ${trackId}`);
+    }
+    if (directionTrack !== undefined &&
+        directionTrack.ranges.length !== directionTrack.rangeCount) {
+      throw new Error(
+        `Incomplete direction-jump range group ${trackId}: ` +
+        `${directionTrack.ranges.length}/${directionTrack.rangeCount} ranges`,
+      );
+    }
+    let directionTriangles = 0;
+    for (const row of directionTrack?.ranges ?? []) {
+      if (row === null || typeof row !== "object" ||
+          !Number.isSafeInteger(row.mesh) || row.mesh < 0 ||
+          !Number.isSafeInteger(row.first) || !Number.isSafeInteger(row.count) ||
+          row.first < 0 || row.first % 3 !== 0 || row.count <= 0 || row.count % 3 !== 0 ||
+          typeof row.surface !== "string") {
+        throw new Error(
+          `Invalid direction-jump range ${trackId}/` +
+          `${String(row?.mesh)}/${String(row?.first)}/${String(row?.count)}`,
+        );
       }
-      const [mesh, first, count, surface] = row;
-      if (!Number.isSafeInteger(mesh) || mesh < 0 ||
-          !Number.isSafeInteger(first) || !Number.isSafeInteger(count) ||
-          typeof surface !== "string") {
-        throw new Error(`Invalid direction-jump range ${trackId}/${String(mesh)}/${String(first)}/${String(count)}`);
+      if (typeof row.texture !== "string" || !row.texture.trim()) {
+        throw new Error(
+          `Unconfirmed direction-jump source ${trackId}/${row.mesh}/${row.first}`,
+        );
+      }
+      if (!Number.isSafeInteger(row.node) || row.node < 0 ||
+          (row.property !== null &&
+           (!Number.isSafeInteger(row.property) || row.property < 0)) ||
+          !Number.isSafeInteger(row.gltfNode) || row.gltfNode < 0) {
+        throw new Error(
+          `Unconfirmed direction-jump source node ${trackId}/${row.mesh}/${row.first}`,
+        );
       }
       ranges.push({
-        mesh,
-        first,
-        count,
+        mesh: row.mesh,
+        first: row.first,
+        count: row.count,
         kind: GF3044_MECHANIC_KIND_DIRECTION_JUMP,
-        surface,
-        params: parseDirectionJumpSurface(trackId, surface),
+        surface: row.surface,
+        texture: row.texture.trim(),
+        gltfNode: row.gltfNode,
+        params: parseDirectionJumpSurface(trackId, row.surface),
       });
+      directionTriangles += row.count / 3;
+    }
+    if (directionTrack !== undefined &&
+        directionTriangles !== directionTrack.triangleCount) {
+      throw new Error(
+        `Incomplete direction-jump range group ${trackId}: ` +
+        `${directionTriangles}/${directionTrack.triangleCount} triangles`,
+      );
     }
   }
   return ranges;
@@ -196,6 +260,8 @@ export function extractTrackMechanics(
     };
   }
 
+  gltf.scene.updateMatrixWorld(true);
+
   const byMesh = new Map<number, ExtractedRange[]>();
   for (const range of ranges) {
     const rows = byMesh.get(range.mesh);
@@ -203,12 +269,10 @@ export function extractTrackMechanics(
     else byMesh.set(range.mesh, [range]);
   }
   for (const [meshId, rows] of byMesh) {
-    const boostRows = rows
-      .filter((range) => range.kind === GF3044_MECHANIC_KIND_BOOST_PAD)
-      .sort((a, b) => a.first - b.first);
-    for (let index = 1; index < boostRows.length; index++) {
-      const previous = boostRows[index - 1];
-      const current = boostRows[index];
+    const sortedRows = [...rows].sort((a, b) => a.first - b.first);
+    for (let index = 1; index < sortedRows.length; index++) {
+      const previous = sortedRows[index - 1];
+      const current = sortedRows[index];
       if (current.first < previous.first + previous.count) {
         throw new Error(
           `Overlapping mechanic ranges ${trackId}/${meshId}/${previous.first}/${previous.count}/${current.first}/${current.count}`,
@@ -223,13 +287,15 @@ export function extractTrackMechanics(
   const params: number[] = [];
   const seen = new Map<string, number>();
   const produced = new Map<ExtractedRange, number>();
+  const sourceProduced = new Map<ExtractedRange, number>();
   const foundMeshes = new Set<number>();
   let skipped = 0;
 
-  gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((mesh) => {
     if (!(mesh instanceof Mesh)) return;
-    const meshId = gltf.parser.associations.get(mesh)?.meshes;
+    const association = gltf.parser.associations.get(mesh) as
+      { meshes?: number; nodes?: number } | undefined;
+    const meshId = association?.meshes;
     if (meshId === undefined) return;
     const rows = byMesh.get(meshId);
     if (!rows) return;
@@ -238,8 +304,7 @@ export function extractTrackMechanics(
     if (!positions) throw new Error(`Mechanic mesh has no positions ${trackId}/${meshId}`);
     const indices = mesh.geometry.index;
     const indexCount = indices?.count ?? positions.count;
-    const sourceNames = rows.some((range) =>
-      range.kind === GF3044_MECHANIC_KIND_BOOST_PAD)
+    const sourceNames = rows.some((range) => range.texture !== undefined)
       ? publishedNodeNames(gltf, mesh)
       : null;
     const vertex = (index: number) => new Vector3()
@@ -248,7 +313,15 @@ export function extractTrackMechanics(
 
     for (const range of rows) {
       validateRange(trackId, range, indexCount);
-      if (range.texture && !sourceNames?.has(range.texture)) {
+      if (range.kind === GF3044_MECHANIC_KIND_DIRECTION_JUMP && range.texture) {
+        if (association?.nodes !== range.gltfNode ||
+            !sourceNames?.has(range.texture)) {
+          throw new Error(
+            `Unconfirmed direction-jump source node ${trackId}/${meshId}/${range.first}: ` +
+            `expected node ${range.gltfNode} ${range.texture}`,
+          );
+        }
+      } else if (range.texture && !sourceNames?.has(range.texture)) {
         throw new Error(
           `Mechanic source mismatch ${trackId}/${meshId}/${range.first}: ` +
           `expected ${range.texture}, published ${Array.from(sourceNames ?? []).join("|") || "<unnamed>"}`,
@@ -278,8 +351,12 @@ export function extractTrackMechanics(
         const triangle = new Triangle(a, b, c);
         const normal = triangle.getNormal(new Vector3());
         if (!Number.isFinite(normal.x) || !Number.isFinite(normal.y) ||
-            !Number.isFinite(normal.z) || normal.lengthSq() < 1e-12 ||
-            (range.kind === GF3044_MECHANIC_KIND_BOOST_PAD && Math.abs(normal.y) < 0.65) ||
+            !Number.isFinite(normal.z) || normal.lengthSq() < 1e-12) {
+          skipped += 1;
+          continue;
+        }
+        sourceProduced.set(range, (sourceProduced.get(range) ?? 0) + 1);
+        if ((range.kind === GF3044_MECHANIC_KIND_BOOST_PAD && Math.abs(normal.y) < 0.65) ||
             (range.kind === GF3044_MECHANIC_KIND_DIRECTION_JUMP && Math.abs(normal.y) < 1e-6)) {
           skipped += 1;
           continue;
@@ -301,13 +378,16 @@ export function extractTrackMechanics(
     }
   }
   for (const range of ranges) {
-    if (range.kind !== GF3044_MECHANIC_KIND_BOOST_PAD) continue;
     const expected = range.count / 3;
-    const actual = produced.get(range) ?? 0;
+    const boost = range.kind === GF3044_MECHANIC_KIND_BOOST_PAD;
+    const actual = (boost ? produced : sourceProduced).get(range) ?? 0;
     if (actual !== expected) {
       throw new Error(
-        `Incomplete mechanic range ${trackId}/${range.mesh}/${range.first}: ` +
-        `${actual}/${expected} triangles`,
+        boost
+          ? `Incomplete mechanic range ${trackId}/${range.mesh}/${range.first}: ` +
+            `${actual}/${expected} triangles`
+          : `Incomplete direction-jump range ${trackId}/${range.mesh}/${range.first}: ` +
+            `${actual}/${expected} non-degenerate triangles`,
       );
     }
   }

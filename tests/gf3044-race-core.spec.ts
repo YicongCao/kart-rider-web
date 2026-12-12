@@ -14,6 +14,7 @@ import {
 import type { CoreTrackGeometry } from "../src/game/track-collision";
 import { extractTrackMechanics } from "../src/game/gf3044-track-mechanics-geometry";
 import boostPadData from "../src/game/gf3044-boost-pad-ranges.json" with { type: "json" };
+import directionJumpData from "../src/game/gf3044-direction-jump-ranges.json" with { type: "json" };
 import type { RoutePoint, Vec3 } from "../src/types";
 import { startIsolatedViteServer } from "./support/isolated-vite";
 import { loadTrackGltfUncached, loadTrackUncached } from "./support/drift-course";
@@ -384,6 +385,25 @@ test("mechanic extraction rejects a lost boost range instead of uploading the re
     .toThrow("Incomplete mechanic range village_R14/105/0: 0/23 triangles");
 });
 
+test("mechanic extraction rejects a degenerate direction-jump range instead of uploading the remainder", async () => {
+  const gltf = await loadTrackGltfUncached("world_I03");
+  const geometry = extractTrackMechanics(gltf, "world_I03", { directionJump: true });
+  expect(geometry.count).toBe(6);
+  expect(geometry.skipped).toBe(0);
+  let jumpMesh: Mesh | undefined;
+  gltf.scene.traverse((object) => {
+    if (object instanceof Mesh &&
+        gltf.parser.associations.get(object)?.meshes === 141) {
+      jumpMesh = object;
+    }
+  });
+  const indices = jumpMesh?.geometry.getIndex();
+  expect(indices).not.toBeNull();
+  for (let index = 0; index < 6; index++) indices!.setX(index, 0);
+  expect(() => extractTrackMechanics(gltf, "world_I03", { directionJump: true }))
+    .toThrow("Incomplete direction-jump range world_I03/141/0: 0/2 non-degenerate triangles");
+});
+
 for (const trackId of ["beach_I03", "beach_R01", "beach_R02", "beach_R03", "village_R14"]) {
   test(`real ${trackId} bcharge ranges bind to published scene meshes`, async () => {
     const gltf = await loadTrackGltfUncached(trackId);
@@ -497,7 +517,7 @@ test("real world_I03 direction jump assigns WASM velocity and leaves the ground"
     true,
     [0, 128, 110],
   );
-  expect(geometry.count).toBeGreaterThan(0);
+  expect(geometry.count).toBe(6);
 
   async function run(useMechanics: boolean) {
     const race = await core();
@@ -656,6 +676,167 @@ test("browser F5 uploads authored village_R14 boost pads into the race core", as
   expect(result.mechanics.status & 0x1).toBe(0x1);
   expect(result.stats.mechanicTriangles).toBe(result.mechanics.triangles);
   expect(result.state.collisionCount).toBe(0);
+});
+
+const directionJumpRacing = "?gf3044WasmRaceCore=1&gf3044DirectionJump=1";
+
+async function launchWorldDirectionJump(page: Page, trackId = "world_I03") {
+  const { wasm, errors, warnings } = await launch(page, directionJumpRacing, trackId);
+  await page.waitForFunction(() => {
+    const stats = (window as any).kartGame.gf3044RaceCoreStats();
+    const mechanics = (window as any).kartGame.gf3044RaceCoreMechanics();
+    return stats && mechanics && mechanics.triangles > 0;
+  }, null, { timeout: 30_000 });
+  await page.keyboard.down("KeyW");
+  await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 1);
+  const result = await page.evaluate(() => {
+    const debug = (window as any).kartGame;
+    return {
+      track: debug.snapshot().track,
+      mechanics: debug.gf3044RaceCoreMechanics(),
+      stats: debug.gf3044RaceCoreStats(),
+      camera: debug.cameraTrace().at(-1),
+      speed: debug.snapshot().speedKmh,
+    };
+  });
+  return { wasm, errors, warnings, result };
+}
+
+test("browser F5 uploads all six authored world_I03 direction-jump triangles", async ({ page }) => {
+  test.setTimeout(90_000);
+  const { wasm, errors, result } = await launchWorldDirectionJump(page);
+  expect(errors).toEqual([]);
+  expect(wasm).toHaveLength(1);
+  expect(result.track).toBe("world_I03");
+  expect(result.mechanics.triangles).toBe(6);
+  expect(result.mechanics.status & 0x2).toBe(0x2);
+  expect(result.stats.mechanicTriangles).toBe(6);
+  expect(result.camera.owner).toBe("race-core-wasm");
+  expect(result.speed).toBeGreaterThan(1);
+});
+
+test("browser F5 falls back to TS when world_I03 direction-jump indices are degenerate", async ({ page }) => {
+  test.setTimeout(90_000);
+  const gltfPath = join(process.cwd(), "public/assets/tracks/world_I03/track.gltf");
+  const document = JSON.parse(readFileSync(gltfPath, "utf8"));
+  const accessor = document.accessors[document.meshes[141].primitives[0].indices];
+  const view = document.bufferViews[accessor.bufferView];
+  const bytesPerIndex: Record<number, number> = { 5121: 1, 5123: 2, 5125: 4 };
+  const byteLength = bytesPerIndex[accessor.componentType] ?? 0;
+  const offset = (view.byteOffset ?? 0) + (accessor.byteOffset ?? 0);
+  expect(byteLength).toBeGreaterThan(0);
+  let injections = 0;
+  await page.route("**/world_I03/track.bin", async (route) => {
+    const response = await route.fetch();
+    const body = await response.body();
+    expect(offset).toBeGreaterThan(0);
+    expect(offset + 6 * byteLength).toBeLessThanOrEqual(body.length);
+    body.fill(0, offset, offset + 6 * byteLength);
+    injections += 1;
+    await route.fulfill({ response, body });
+  });
+  const { wasm, errors, warnings } = await launch(page, directionJumpRacing, "world_I03");
+  await page.keyboard.down("KeyW");
+  await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 1);
+  const result = await page.evaluate(() => ({
+    stats: (window as any).kartGame.gf3044RaceCoreStats(),
+    mechanics: (window as any).kartGame.gf3044RaceCoreMechanics(),
+    camera: (window as any).kartGame.cameraTrace().at(-1),
+    speed: (window as any).kartGame.snapshot().speedKmh,
+  }));
+  expect(injections).toBe(1);
+  expect(errors).toEqual([]);
+  expect(warnings.join("\n"))
+    .toContain("Incomplete direction-jump range world_I03/141/0: 0/2 non-degenerate triangles");
+  expect(wasm).toHaveLength(1);
+  expect(result.stats).toBeNull();
+  expect(result.mechanics).toBeNull();
+  expect(result.camera.owner).toBe("chase-ts");
+  expect(result.speed).toBeGreaterThan(1);
+});
+
+test("browser F5 falls back to TS when an authored direction-jump range is shortened", async ({ page }) => {
+  test.setTimeout(90_000);
+  const payload = structuredClone(directionJumpData) as any;
+  payload.tracks.world_I03.ranges[0].count = 3;
+  await page.route(/gf3044-direction-jump-ranges\.json/, (route) => route.fulfill({
+    status: 200,
+    contentType: "application/javascript",
+    body: `export default ${JSON.stringify(payload)};`,
+  }));
+  const { wasm, errors, warnings } = await launch(page, directionJumpRacing, "world_I03");
+  await page.keyboard.down("KeyW");
+  await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 1);
+  const result = await page.evaluate(() => ({
+    stats: (window as any).kartGame.gf3044RaceCoreStats(),
+    mechanics: (window as any).kartGame.gf3044RaceCoreMechanics(),
+    camera: (window as any).kartGame.cameraTrace().at(-1),
+    speed: (window as any).kartGame.snapshot().speedKmh,
+  }));
+  expect(errors).toEqual([]);
+  expect(warnings.join("\n"))
+    .toContain("Incomplete direction-jump range group world_I03: 5/6 triangles");
+  expect(wasm).toHaveLength(1);
+  expect(result.stats).toBeNull();
+  expect(result.mechanics).toBeNull();
+  expect(result.camera.owner).toBe("chase-ts");
+  expect(result.speed).toBeGreaterThan(1);
+});
+
+test("browser F5 falls back to TS when an authored direction-jump range is missing", async ({ page }) => {
+  test.setTimeout(90_000);
+  const payload = structuredClone(directionJumpData) as any;
+  payload.tracks.world_I03.ranges.splice(0, 1);
+  await page.route(/gf3044-direction-jump-ranges\.json/, (route) => route.fulfill({
+    status: 200,
+    contentType: "application/javascript",
+    body: `export default ${JSON.stringify(payload)};`,
+  }));
+  const { wasm, errors, warnings } = await launch(page, directionJumpRacing, "world_I03");
+  await page.keyboard.down("KeyW");
+  await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 1);
+  const result = await page.evaluate(() => ({
+    stats: (window as any).kartGame.gf3044RaceCoreStats(),
+    mechanics: (window as any).kartGame.gf3044RaceCoreMechanics(),
+    camera: (window as any).kartGame.cameraTrace().at(-1),
+    speed: (window as any).kartGame.snapshot().speedKmh,
+  }));
+  expect(errors).toEqual([]);
+  expect(warnings.join("\n"))
+    .toContain("Incomplete direction-jump range group world_I03: 2/3 ranges");
+  expect(wasm).toHaveLength(1);
+  expect(result.stats).toBeNull();
+  expect(result.mechanics).toBeNull();
+  expect(result.camera.owner).toBe("chase-ts");
+  expect(result.speed).toBeGreaterThan(1);
+});
+
+test("browser F5 falls back to TS when a direction-jump source node is unconfirmed", async ({ page }) => {
+  test.setTimeout(90_000);
+  const payload = structuredClone(directionJumpData) as any;
+  payload.tracks.world_I03.ranges[0].gltfNode = 143;
+  await page.route(/gf3044-direction-jump-ranges\.json/, (route) => route.fulfill({
+    status: 200,
+    contentType: "application/javascript",
+    body: `export default ${JSON.stringify(payload)};`,
+  }));
+  const { wasm, errors, warnings } = await launch(page, directionJumpRacing, "world_I03");
+  await page.keyboard.down("KeyW");
+  await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 1);
+  const result = await page.evaluate(() => ({
+    stats: (window as any).kartGame.gf3044RaceCoreStats(),
+    mechanics: (window as any).kartGame.gf3044RaceCoreMechanics(),
+    camera: (window as any).kartGame.cameraTrace().at(-1),
+    speed: (window as any).kartGame.snapshot().speedKmh,
+  }));
+  expect(errors).toEqual([]);
+  expect(warnings.join("\n"))
+    .toContain("Unconfirmed direction-jump source node world_I03/141/0");
+  expect(wasm).toHaveLength(1);
+  expect(result.stats).toBeNull();
+  expect(result.mechanics).toBeNull();
+  expect(result.camera.owner).toBe("chase-ts");
+  expect(result.speed).toBeGreaterThan(1);
 });
 
 test("browser F5 falls back to TS when a mechanic range targets a missing mesh", async ({ page }) => {

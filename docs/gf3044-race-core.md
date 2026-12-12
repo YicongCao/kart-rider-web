@@ -153,10 +153,16 @@ Web 表现层暂把 `kind=4` 映射到现有 drift boost 特效；原生 `booste
 源面缺失、mesh 不存在、索引越界、非 `bcharge` 的加速带 surface 或非法参数都会抛错。
 加速带还要求每个导出范围的 `texture` 与发布 mesh 自身或父节点的名字一致，并要求
 该范围实际产出的有效三角形数恰好等于 `count / 3`；节点身份不符、索引全退化、范围
-重叠或只产出部分面时，整个机关组拒绝安装，而不是上传剩余范围。方向跳板清单目前只
-记录 mesh、first、count、surface，没有发布节点名字段，因此只做 mesh/范围整组校验；
-其节点身份严格校验仍为 UNVERIFIED。`Game.attachRaceCore()` 捕获任一抽取错误后清空
-内核并继续已有 TypeScript 路径，不保留半套状态机。
+重叠或只产出部分面时，整个机关组拒绝安装，而不是上传剩余范围。
+
+方向跳板清单格式版本 2 为每图记录 `rangeCount`/`triangleCount` 和来源哈希，每段
+记录 mesh、first、count、surface、源节点、发布节点 `gltfNode`、texture 和属性 ID。
+运行时校验组级行数与三角形总数、`gltfNode` 必须等于 Three.js 关联节点且其名字命中
+texture，并在朝向过滤前要求每段非退化源三角形数等于 `count / 3`。任一源段为空、
+变短、缺失、越界、重叠、索引退化或来源节点不符，整组方向跳板拒绝安装；清单改短
+`count` 会得到组级 `5/6 triangles`，删段会得到 `2/3 ranges`，均不以剩余面挂载。
+`Game.attachRaceCore()` 捕获任一抽取错误后清空内核并继续已有 TypeScript 路径，
+不保留半套状态机。
 
 导出与核对：
 
@@ -169,6 +175,8 @@ python3 scripts/gf3044/export_boost_pads.py --data <GF3044-unpacked-Data> --chec
 `track.bin` 的 SHA-256、组级 `rangeCount`/`triangleCount`，以及每段的 mesh、
 firstIndex、indexCount、surface、node、texture、propertyId，便于独立复核。运行时
 先核对清单行数和总三角形数，删段或改短 `count` 会整组回退，不能靠剩余范围启用。
+`src/game/gf3044-direction-jump-ranges.json` 使用同样的组级记录方式，并额外用
+`gltfNode` 固定发布节点身份。
 
 ## 验证
 
@@ -185,7 +193,10 @@ firstIndex、indexCount、surface、node、texture、propertyId，便于独立�
   （44.54 vs 32.29 m/s），两侧碰撞数均为 0；
 - `world_I03` 真实 `DJ0/128/110` 面：上传机关后 WASM 写入 110 m/s 垂直速度、
   清接地、冷却 0.3 秒、事件 15；继续 0.6 秒仍腾空且只触发一次，冷却保持
-  0.3 秒，无复位和碰撞；合成用例验证落地后冷却扣到 0；
+  0.3 秒，无复位和碰撞；正常组恰为 6 面；合成用例验证落地后冷却扣到 0；
+- `world_I03` 把 mesh 141 首段 6 个源索引清零、把清单首段 `count` 从 6 改到 3、
+  删除首段但保留 `rangeCount=3`、或改错 `gltfNode` 时，抽取整组抛错；生产入口 F5
+  的竞赛内核统计与机关状态均为 `null`，相机为 `chase-ts`，车辆仍可驾驶；
 - 非法机关 kind 在提交时被拒绝，不会留下已提交计数；
 - 生产入口 F5 真实加载一次 WASM、车辆移动、相机 writer 为 `race-core-wasm`；
 - 生产入口在 `village_R14` F5 上传非零加速带三角形，状态位 `0x1` 置位；
