@@ -261,6 +261,10 @@ Web 已呈现跨圈胎痕、仪表、车灯和提示音。[共享核心第二段
 
 每完成一项，在这里追加一行；`[x]` 必须有可复现证据或独立验收。
 
+### 2026-12-12 · Phase 0 内核台账
+
+在 `e0996e02` 核对普通 F5 入口、现有写权、共享 ABI 与离线证据，见[逐模块台账与 Phase 1 提案](docs/gf3044-kernel-port-program.md)。先验时间边界，再验接触与分阶段交接。整步、默认切换和独立整车 QA 仍为 UNVERIFIED，本次无产品变更。
+
 ### 2026-12-11 · 原生姿态 P1
 
 `feat/gf3044-native-attitude-oracle` 的 [静态定位、trace schema、Unicorn 和 ABI v2 草案](docs/gf3044-native-attitude-oracle.md) 在 `1449b70c681fc8c8e1775c9005964feb18837358`。6 个合成物理子步核对 203 个 f32 字和 25 个离散项，750 个归档合成相机更新核对 9,750 个 f32 字，均逐位或逐值一致。P3563 的 157 帧为代理，分歧另记。普通 F5 的 WASM 请求、实例化与执行均为 0。命令见 [原生移植工作流](docs/gf3044-native-port-workflow.md)，完整证据在 `/Volumes/SNDK/private-tmp/gf3044-native-attitude-oracle-vSHIsQ/REPORT.md`。
