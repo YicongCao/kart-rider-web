@@ -811,6 +811,10 @@ export class KartVehicle {
     return this.gf3044CoreShadow?.stats() ?? null;
   }
 
+  get stepRemainderSeconds(): number {
+    return this.accumulatorSeconds;
+  }
+
   get physicsSnapshot(): PhysicsSnapshot {
     return {
       position: { x: this.x, y: this.y + this.supportDisplacement, z: this.z },

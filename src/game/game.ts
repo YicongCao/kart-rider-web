@@ -70,8 +70,13 @@ import { skidMarkEmissionWanted, type SkidMarkInspect } from "./skid-marks";
 import { Menu } from "../ui/menu";
 import { GRID_SIGNALS, Hud, type RaceResult } from "../ui/hud";
 import type { HudEra } from "../ui/hud-era";
+import { Gf3044VehicleStep } from "./gf3044-vehicle-step";
 
 const gf3044DebugQuery = readGf3044DebugQuery();
+const GF3044_VEHICLE_STEP_QUERY = typeof window !== "undefined" &&
+  new URLSearchParams(window.location.search).get("gf3044WasmVehicleStep") === "1" &&
+  parseGf3044Flag(gf3044DebugQuery.get("gf3044Wasm")) !== false &&
+  parseGf3044Flag(gf3044DebugQuery.get("gf3044WasmPhysics")) !== false;
 const GF3044_SCENE_RAY_QUERY = gf3044DebugQuery.get("gf3044WasmSceneRay") === "1" &&
   parseGf3044Flag(gf3044DebugQuery.get("gf3044Wasm")) !== false &&
   parseGf3044Flag(gf3044DebugQuery.get("gf3044WasmPhysics")) !== false;
@@ -296,6 +301,7 @@ export class Game {
   private cameraBasis = new Matrix4();
   private finishPlayback: FinishPlayback | null = null;
   private frameClock: Gf3044FrameClock | null = null;
+  private vehicleStep: Gf3044VehicleStep | null = null;
   private frameClockActive = false;
   private frameClockInstallAttemptAt = Number.NEGATIVE_INFINITY;
   private frameClockLoadFailed = false;
@@ -445,6 +451,10 @@ export class Game {
         ? this.frameClock
         : null;
       let stepAt = frameClock ? frameStart : now - rawDelta * 1000;
+      const observation = this.vehicleStep && {
+        previousMs: previousFrame, nowMs: now, startMs: stepAt, clock: !!frameClock,
+        segments: 0, seconds: 0, before: vehicle.stepRemainderSeconds,
+      };
       const drive = (seconds: number, keys: KartInput, exact: boolean) => {
         if (stepAt + 1e-6 >= this.pendingStartBoostAt) {
           vehicle.primeStartBoost();
@@ -459,6 +469,10 @@ export class Game {
         };
         if (exact) vehicle.stepSubstep(seconds, input);
         else vehicle.step(seconds, input);
+        if (observation) {
+          observation.segments++;
+          observation.seconds += seconds;
+        }
         stepAt += seconds * 1000;
       };
       if (frameClock) {
@@ -476,6 +490,7 @@ export class Game {
           drive(seconds, keys, false);
         });
       }
+      if (observation) this.vehicleStep?.observe({ ...observation, after: vehicle.stepRemainderSeconds });
       this.updateRace(vehicle.state, rawDelta);
     } else if (this.phase === "finished") {
       if (!document.hidden) this.updateFinish(elapsed, rawDelta);
@@ -801,6 +816,7 @@ export class Game {
       return;
     }
     resetGf3044WasmStats();
+    if (GF3044_VEHICLE_STEP_QUERY) this.vehicleStep = new Gf3044VehicleStep();
     this.startBoostGoAt = Number.NEGATIVE_INFINITY;
     this.frameClockActive = false;
     this.resetRacingClock(true, true);
@@ -1696,6 +1712,7 @@ export class Game {
       setSpeedChannel: (channelId: string) => this.setSpeedChannel(channelId),
       speedChannels: () => [...SPEED_CHANNEL_IDS],
       gf3044WasmStats: () => getGf3044WasmStats(),
+      gf3044VehicleStepStats: () => this.vehicleStep?.stats() ?? null,
       gf3044NativeAttitudeStats: () => this.vehicle?.gf3044NativeAttitudeStats() ?? null,
       gf3044NativeSupportStats: () => this.vehicle?.gf3044NativeSupportStats() ?? null,
       gf3044SceneRayStats: () => this.sceneRay?.stats() ?? null,
