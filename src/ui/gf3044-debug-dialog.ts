@@ -1,5 +1,6 @@
 import {
   GF3044_DEBUG_FLAGS,
+  GF3044_DEBUG_GROUPS,
   GF3044_DEBUG_STORAGE_KEY,
   getGf3044DebugMode,
   getGf3044DebugParams,
@@ -10,7 +11,8 @@ import { parseGf3044Flag } from "../game/gf3044-wasm-flags";
 
 const modes = [["", "默认"], ["1", "开启"], ["0", "关闭"]] as const;
 
-const rows = GF3044_DEBUG_FLAGS.map(({ key, label }) => `<tr>
+function flagRow({ key, label }: typeof GF3044_DEBUG_FLAGS[number]) {
+  return `<tr>
   <th scope="row" id="debug-${key}-label">${label}</th>
   <td><div class="gf3044-debug-modes" role="radiogroup" aria-labelledby="debug-${key}-label"
     aria-describedby="debug-${key}-effective" data-debug-flag="${key}">
@@ -20,7 +22,8 @@ const rows = GF3044_DEBUG_FLAGS.map(({ key, label }) => `<tr>
     }).join("")}
   </div></td>
   <td><span id="debug-${key}-effective" data-debug-effective="${key}" aria-live="polite"></span></td>
-</tr>`);
+</tr>`;
+}
 
 function flagTable(body: string[], label: string) {
   return `<table aria-label="${label}">
@@ -42,8 +45,7 @@ export function createGf3044DebugDialog(current: URLSearchParams): HTMLDialogEle
   <div class="gf3044-debug-body">
     <div aria-live="polite"><ul data-debug-warnings hidden></ul></div>
     <div class="gf3044-debug-flags">
-      ${flagTable(rows.slice(0, 7), "核心与物理")}
-      ${flagTable(rows.slice(7), "赛道与诊断")}
+      ${GF3044_DEBUG_GROUPS.map(({ flags, label }) => flagTable(flags.map(flagRow), label)).join("")}
     </div>
   </div>
   <footer>
@@ -87,7 +89,8 @@ export function createGf3044DebugDialog(current: URLSearchParams): HTMLDialogEle
       if (mode === "invalid") messages.push(`${label}的 URL 值无效。`);
       if (draft.getAll(key).length > 1) messages.push(`${label}有重复参数，首个值生效。`);
       if (mode !== "" && mode !== "invalid" && (mode === "1") !== on) {
-        if (key === "gf3044WasmAttitudeWriter") {
+        if (key === "gf3044WasmAttitudeWriter" || key === "gf3044WasmRaceCore" ||
+          key === "gf3044WasmVehicleStep" || key === "gf3044WasmSceneRay" || key === "gf3044WasmSupport") {
           const blockers = [unified === false && "总开关", pair === false && "物理对"].filter(Boolean);
           effectiveLabel = `${blockers.join("、")}已关闭`;
         } else if (key === "gf3044WasmDriveCamera") {
@@ -114,14 +117,29 @@ export function createGf3044DebugDialog(current: URLSearchParams): HTMLDialogEle
       const blockedBy = [unified === false && "三核总开关已关闭", pair === false && "物理对已关闭"].filter(Boolean);
       messages.push(`碰撞未生效，${blockedBy.join("、")}。`);
     }
+    if (effective.gf3044WasmRaceCore) {
+      const writers = GF3044_DEBUG_FLAGS.filter(({ key }) => effective[key] && [
+        "gf3044WasmKernel", "gf3044WasmDrivetrain", "gf3044WasmGauge", "gf3044WasmCollision",
+        "gf3044WasmAttitudeWriter", "gf3044WasmFrameClock", "gf3044DirectionJump",
+        "gf3044WasmTrackMechanics", "gf3044WallCountersteer",
+      ].includes(key)).map(({ label }) => label);
+      if (writers.length) messages.push(`竞赛内核接管后将覆盖${writers.join("、")}。`);
+      if (effective.gf3044WasmCamera || effective.gf3044WasmDriveCamera) {
+        messages.push(`竞赛内核相机就绪后将在比赛中接管${effective.gf3044WasmCamera ? "Chase" : "Drive"} 相机。`);
+      }
+    }
+    if (effective.gf3044WasmAttitude && effective.gf3044WasmAttitudeWriter) {
+      messages.push("姿态写回优先于姿态计算观察。");
+    }
     warnings.replaceChildren(...messages.map((message) => {
       const item = document.createElement("li");
       item.textContent = message;
       return item;
     }));
     warnings.hidden = messages.length === 0;
+    const applied = getGf3044DebugParams(draft).toString() === initial;
     for (const heading of dialog.querySelectorAll("[data-effective-heading]")) {
-      heading.textContent = draft.toString() === initial ? "实际生效" : "应用后生效";
+      heading.textContent = applied ? "实际生效" : "应用后生效";
     }
   }
 
