@@ -20,7 +20,7 @@
 | [纵向力与驱动](gf3044-drift-wasm-longitudinal.md) · [相位](gf3044-a387c0-native-phase.md) | A387C0、A7B3C0，asm | 已实现 · opt-in writer，受适配门限制 | 接地、档位、相位与增益 | UNVERIFIED · 复核角 11 的 225 次回退与有滑移的调用 |
 | [横向力](gf3044-drift-wasm-ab.md) · [字段](gf3044-drift-wasm-state-map.md) | A39040，asm | 已实现 · opt-in writer，局部力核 | 纵向出口、车体系投影 | UNVERIFIED · 同步真实输入与纵横向交接字 |
 | [路面模式](../WASM-CORE-PORT.md) · [入口](../tests/gf3044-wasm-core.spec.ts) | A39040 内 surface 1/2，asm | 已实现 · opt-in writer，力核分支 | 原生 surface、命中面 | UNVERIFIED · 真实 surface 1/2 轨迹和选面来源 |
-| [失地与阻力](gf3044-air7-attitude-writer.md) | A3B990、A3BA12、A3BBA0，asm | 未实现 · 完整链，已有空中角阻尼分量 | 无接触分支、角速度 | UNVERIFIED · 配对失地与接地汇合后的净力 |
+| [失地与阻力](gf3044-air-force-chain.md) | A3B990、A3BA12、A3BBA0，asm | 仅计算 · 离线 Unicorn 68/68，1496/1496 字一致 | 无接触分支、角速度、外供地面快照与解码值 | UNVERIFIED · 配对失地与接地汇合后的净力 |
 | [姿态观察](gf3044-native-attitude-oracle.md) | A3BF10、A3E2B0，asm | 仅计算 · compute-only，独立快照 | +B2C、+944、三轴角速、碰撞后速度 | UNVERIFIED · 采集同版 A3BF10 前后与积分入口 |
 | [air7 姿态写回](gf3044-air7-attitude-writer.md) | A3BF10 → A3E2B0，trace | 已实现 · opt-in writer，位置、姿态、线速、角速 | 宿主选面、墙、落地恢复 | UNVERIFIED · 查实录第 4240 步首差与碰撞间隔 |
 | [静态墙](../experiments/gf3044-collision/README.md) · [入口](../tests/gf3044-wasm-collision.spec.ts) | A3C250，asm | 已实现 · opt-in writer，速度响应 | 真实墙接触、相对速度 | UNVERIFIED · 贴墙与桥下逐触点轨迹，隔离相邻墙 |
