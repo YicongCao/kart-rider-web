@@ -176,6 +176,7 @@ D3D/音频/文件 IO/时间源 → 宿主 import 或 stub，不进入核心内�
 - [ ] **VAL-G03** 全赛道单圈完赛矩阵（至少每图一款车，逐步扩到多车）
 - [ ] **VAL-G04** 无限坠落/穿模/漏门专项回归
 - [ ] **VAL-G05** 默认 on + kill switch + 独立验收
+  - [开发服务器 WASM 请求全部中断时的驾驶、追车相机与竞赛内核回退](tests/gf3044-camera-ownership.spec.ts)（[生产构建的内联范围](docs/gf3044-debug-menu.md)）。
 - [ ] **VAL-G06** 独立测试部按精确 SHA 验收
 
 ## 4. 特殊赛道专项

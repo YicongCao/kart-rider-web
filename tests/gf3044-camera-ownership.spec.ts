@@ -192,6 +192,31 @@ test("missing camera WASM remains on ts fallback through the same boundaries", a
   }
 });
 
+test("driving and chase camera fall back to TS when all WASM fetches fail", async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  const blocked = new Set<string>();
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.route(/\.wasm(?:\?|$)/, (route) => {
+    const request = route.request();
+    if (request.resourceType() !== "fetch") return route.continue();
+    blocked.add(new URL(request.url()).pathname.split("/").pop()!);
+    return route.abort();
+  });
+
+  await startRace(page, "?gf3044Wasm=1&gf3044WasmPhysics=1&gf3044WasmCamera=1&gf3044WasmRaceCore=1");
+  await page.keyboard.down("KeyW");
+  await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 5);
+  const result = await page.evaluate(() => {
+    const { kartGame } = window as any;
+    return { owner: kartGame.cameraTrace().at(-1)?.owner, stats: kartGame.gf3044RaceCoreStats() };
+  });
+  expect([...blocked]).toEqual(expect.arrayContaining(["gf3044-camera.wasm", "gf3044-race-core.wasm"]));
+  expect(["chase-ts", "chase-ts-fallback"]).toContain(result.owner);
+  expect(result.stats).toBeNull();
+  expect(errors).toEqual([]);
+});
+
 test("wall contact keeps the chase writer and reset only introduces a hold frame", async ({ browser }) => {
   test.setTimeout(180_000);
   const page = await browser.newPage({
