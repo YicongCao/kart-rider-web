@@ -26,3 +26,46 @@
 `src/game/vehicle.ts` 的 `gf3044MiniBoostWindowRemaining()` 从绝对截止时刻 `miniBoostWindowUntil` 减 `elapsedSeconds`，子步末仅在非完赛滑行时推进时钟。这个 double 差值无法恢复 AD0 每步 f32 舍入的历史。`beginBoost()` 让 start、nitro、drift 共用 double `boostRemainingValue` 与 `boostKind`，子步末扣 `partialStep`，`endBoost()` 同时清类型和剩余时间。
 
 例如原生允许 AC4 已为零、相位仍为 2 并再次请求退出，也允许其他相位下继续扣正 AC4。宿主清零后丢失前者，切换 nitro 后共享余量无法表达后者。可选横向核的 `history.timerAc4` 也没有建立与宿主 `drift` 的一一对应。E44 缺少独立宿主来源。由此暂停产品接线，保留 PHYS-B06 未完成。未验证同版实车时序、分派器副作用与其他效果的全部写入路径。
+
+## 离线 oracle 与 ABI
+
+`wasm-src/gf3044_a36180_timer.c` 只由实验脚本编译到临时目录。导出 `gf3044_a36180(dt, e44, ad0, ac4, phase)`，前四个参数为有限非负 f32 秒数，允许负零。相位为 i32，取值 0–255。非法输入返回空指针，成功返回静态 16 字节块的地址。偏移 0、4、8 依次为 E44、AD0、AC4 的 f32 输出，偏移 12 是 u32 退出请求（0 或 1）。下一次成功调用会覆盖结果。
+
+在仓库根目录运行，`CLANG` 指向带 wasm-ld 的编译器。本次使用 WASI SDK 27、Python 3、Unicorn 2.1.4 和 Node.js 26.13.1。脚本核对上文镜像 SHA-256，出现差异时输出首个失败向量并以非零状态退出。
+
+```sh
+CLANG=/path/to/wasi-sdk/bin/clang python3 experiments/gf3044-mini-timer/oracle.py /path/to/gf3044_dump.bin
+```
+
+单独运行 `node experiments/gf3044-mini-timer/run.mjs /path/to/timer.wasm` 时，标准输入为 JSON 二维数组，每行 `[dtBits,e44Bits,ad0Bits,ac4Bits,phase]`。标准输出每行 `[e44Bits,ad0Bits,ac4Bits,requestExit]` 或 `null`。浮点数以小端 u32 位模式传递，所有向量共用一个 WASM 实例。
+
+### 同版 x86 对照（Unicorn，2026-12-12）
+
+从 `0xA36180` 跑到 `ret 4`，使用合成车辆组件和固定密钥表夹具，MXCSR 为 `0x1F80`。逐次检查返回地址、栈位置及输出组件校验和，进入 `0x51FE50` 修复路径即失败。仅在 `0xA2EE40` 截获退出请求，核对 `ECX=this`、返回地址 `0xA362CD` 和两个零参数，模拟 `ret 8`。没有执行分派器或通知逻辑。
+
+| 输入组 | 逐位一致向量 | 一致输出字 | 最大 ULP | 原生退出请求 |
+| --- | ---: | ---: | ---: | ---: |
+| 边界 | 1,625/1,625 | 6,500/6,500 | 0 | 237 |
+| 随机，种子 `0xA36180` | 4,096/4,096 | 16,384/16,384 | 0 | 537 |
+| 连续 2 ms | 400/400 | 1,600/1,600 | 0 | 151 |
+| 合计 | 6,121/6,121 | 24,484/24,484 | 0 | 925 |
+
+逐位比较包含 18,363 个 f32 和 6,121 个 u32 标志。最大 ULP 只统计浮点输出，正负零在 ULP 排序中重合，逐位比较仍区分符号。边界覆盖 dt 为正负零、最小正次正规、1 ms、2 ms 及其相邻值、0.5 秒和最大有限值，交叉覆盖 AD0/AC4 到零前后及相位 0、1、2、3、255。随机组交替采样常用区间和非负有限 f32 位模式。连续组从 `(0.01, 0.25, 0.5)` 秒开始，用每步原生三项输出生成下一步输入，固定相位 2，因此到零后会重复请求退出。
+
+另有 22/22 个非法输入被 WASM 拒绝，覆盖四个时间参数各自的负数、负次正规、NaN、正负无穷，以及相位 −1 和 256。这是实验 ABI 的输入限制，未对非法输入执行原生比较。
+
+## 默认入口与未验证项
+
+在 `f0142402` 基线加本实验的工作树中，`npx tsc --noEmit`、`npm run build` 通过，构建有已知的大分块警告。Playwright 默认浏览器 1194 缺失，启动时未进入页面。改用现有 Chromium headless shell 1255，构建预览无参数进入普通练习房，唯一一次 F5 在 `village/cotton1` 进入 `racing`，按上键至 19.26 km/h。未见 WASM 请求或实例化，横向、传动和集气执行计数均为零，未记录页面、控制台或 HTTP 错误。外层证据位于 `work/playtests/gf3044-mini-timer-oracle/`，包括 `timer.asm`、`oracle.json`、`tsc.log`、`build.log`、启动失败记录 `f5.json` 和实测 `f5-smoke.json`。
+
+本实验不接入产品、URL 或默认构建。未做开旗、坏 ABI 回退、400 子步 TS 物理快照 A/B、全量 Playwright、整圈完赛或同版实车配对。离线连续组仅验证计时输出与调用请求。相位变化、其他组件写入、退出生效和完整漂移状态机仍待独立验证。
+
+## 三源拆分建议（inferred）
+
+| 来源 | 建议保存的状态 | 待取证 |
+| --- | --- | --- |
+| start | 独立起步激活标志和剩余时间 | 对应原生偏移、精度和扣时点 |
+| nitro | 独立氮气激活标志和剩余时间 | 对应原生偏移、续接和覆盖规则 |
+| drift | 分开保存 AD0 补油窗口和 AC4 余量，逐步按 f32 更新 | 授予、消费、退出与其他来源的执行顺序 |
+
+单独保留 E44 旧值、`+0x1A8` 相位字节和本步退出请求。相位由分派结果更新，不能从 AC4 是否为零反推。先用同版 trace 确认三源仲裁及副作用，再考虑把 `boostKind` 和 `boostRemainingValue` 改为派生展示值。
