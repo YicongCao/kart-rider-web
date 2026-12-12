@@ -53,6 +53,7 @@ export function createGf3044DebugDialog(current: URLSearchParams): HTMLDialogEle
     <input aria-label="调试链接" data-debug-copy-value readonly hidden>
     <div class="gf3044-debug-actions">
       <button type="button" data-debug-action="reset">恢复默认</button>
+      <button type="button" data-debug-action="enable-all">全部开启</button>
       <button type="button" data-debug-action="copy">复制调试链接</button>
       <button type="button" class="gf-tool-btn" data-debug-action="apply">应用并刷新</button>
     </div>
@@ -169,6 +170,12 @@ export function createGf3044DebugDialog(current: URLSearchParams): HTMLDialogEle
   });
   dialog.querySelector("[data-debug-action=apply]")!.addEventListener("click", () => apply(draft));
   dialog.querySelector("[data-debug-action=reset]")!.addEventListener("click", () => apply(new URLSearchParams()));
+  dialog.querySelector("[data-debug-action=enable-all]")!.addEventListener("click", () => {
+    for (const { key } of GF3044_DEBUG_FLAGS) draft.set(key, "1");
+    manualCopy.hidden = true;
+    render();
+    apply(draft);
+  });
   dialog.querySelector("[data-debug-action=copy]")!.addEventListener("click", async () => {
     const { href } = gf3044DebugUrl(window.location.href, draft, true);
     try {

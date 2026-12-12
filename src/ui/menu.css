@@ -806,9 +806,15 @@
   .gf3044-debug-modes label { min-height: 26px; }
 }
 @media (min-width: 620px) and (max-height: 460px) {
-  .gf3044-debug-dialog > header { min-height: 34px; }
-  .gf3044-debug-dialog footer { padding-block: 4px; }
+  .gf3044-debug-dialog { max-height: calc(100dvh - 8px); }
+  .gf3044-debug-dialog > header { min-height: 32px; }
+  .gf3044-debug-dialog footer { padding-block: 3px; }
+  .gf3044-debug-dialog [data-debug-warnings]:not([hidden]) {
+    display: flex; flex-wrap: wrap; column-gap: 24px;
+    margin-bottom: 3px; padding-block: 1px; line-height: 14px;
+  }
   .gf3044-debug-body { padding-block: 3px; }
   .gf3044-debug-flags :is(th, td) { padding: 0 5px; }
+  .gf3044-debug-modes { border: 0; box-shadow: 0 0 0 1px #8195a8; }
   .gf3044-debug-modes label { min-height: 24px; }
 }

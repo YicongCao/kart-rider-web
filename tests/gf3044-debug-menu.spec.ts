@@ -371,6 +371,73 @@ test("landscape dialog is keyboard accessible and shows overrides and dependenci
   }
 });
 
+for (const width of [844, 600]) {
+  test(`enable all applies every flag and resets in landscape at ${width}x390`, async ({ browser }, testInfo) => {
+    test.setTimeout(90_000);
+    const page = await browser.newPage({ viewport: { width, height: 390 }, isMobile: true, hasTouch: true });
+    const evidence = observe(page);
+    const enableAll = dialog(page).getByRole("button", { name: "全部开启", exact: true });
+    const reset = dialog(page).getByRole("button", { name: "恢复默认", exact: true });
+    const saved = () => page.evaluate(key => localStorage.getItem(key), GF3044_DEBUG_STORAGE_KEY);
+    const expected = GF3044_DEBUG_FLAGS.map(({ key }) => [key, "1"]);
+    try {
+      await page.goto(`${base}?foo=bar&gf3044Wasm=0#room`);
+      await waitForRoomPreview(page);
+      await open(page).tap();
+      await segment(page, "gf3044WasmPhysics", "0").tap();
+      await expect(enableAll).toBeInViewport({ ratio: 1 });
+      if (width === 600) {
+        await reset.focus();
+        await page.keyboard.press("Tab");
+        await expect(enableAll).toBeFocused();
+        await expect(enableAll).toHaveCSS("outline-style", "solid");
+      }
+      await Promise.all([page.waitForEvent("load"), width === 600 ? page.keyboard.press("Enter") : enableAll.tap()]);
+      const url = new URL(page.url());
+      expect(url.searchParams.get("foo")).toBe("bar");
+      expect(url.hash).toBe("#room");
+      expect([...getGf3044DebugParams(url.searchParams)]).toEqual(expected);
+      expect([...new URLSearchParams(await saved() ?? "")]).toEqual(expected);
+
+      await waitForRoomPreview(page);
+      await page.reload();
+      await waitForRoomPreview(page);
+      await open(page).tap();
+      for (const { key } of GF3044_DEBUG_FLAGS) await expect(radio(page, key, "1")).toBeChecked();
+      await expect(status(page, "gf3044WasmDriveCamera")).toHaveText("Chase 已覆盖");
+      await expect(warnings(page)).toContainText("竞赛内核接管后将覆盖集气、横向力 A39040、纵向驱动 A387C0");
+      await expect(enableAll).toBeInViewport({ ratio: 1 });
+      await page.screenshot({ path: testInfo.outputPath(`enable-all-${width}x390.png`) });
+      const layout = await dialog(page).locator(".gf3044-debug-body").evaluate(element => {
+        const [core, track] = element.querySelectorAll("table");
+        return {
+          stacked: core.getBoundingClientRect().bottom < track.getBoundingClientRect().top,
+          scrolls: element.scrollHeight > element.clientHeight,
+          overflow: element.scrollWidth - element.clientWidth,
+        };
+      });
+      expect(layout).toEqual({ stacked: width === 600, scrolls: width === 600, overflow: 0 });
+
+      if (width === 600) {
+        await page.goto(`${base}?foo=bar#room`);
+        await waitForRoomPreview(page);
+        await open(page).tap();
+        for (const { key } of GF3044_DEBUG_FLAGS) await expect(radio(page, key, "1")).toBeChecked();
+      }
+      await Promise.all([page.waitForEvent("load"), reset.tap()]);
+      await waitForRoomPreview(page);
+      expect(page.url()).toBe(`${base}?foo=bar#room`);
+      expect(await saved()).toBeNull();
+      await open(page).tap();
+      for (const { key } of GF3044_DEBUG_FLAGS) await expect(radio(page, key, "")).toBeChecked();
+      await expect(warnings(page)).toBeHidden();
+      expect(evidence.errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  });
+}
+
 test("race core and observers keep tristates, gates and overrides through sharing and reset", async ({ page }, testInfo) => {
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 844, height: 390 });
