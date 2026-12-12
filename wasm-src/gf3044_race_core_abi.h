@@ -28,9 +28,12 @@
 #define GF3044_RACE_GRID_BUCKETS 32768u
 #define GF3044_RACE_GRID_ENTRY_BASE 0x00620000u
 #define GF3044_RACE_GRID_ENTRIES 262144u
-#define GF3044_RACE_ROUTE_BASE 0x00800000u
+#define GF3044_RACE_ROUTE_BASE 0x00900000u
 #define GF3044_RACE_ROUTE_CAPACITY 8192u
 #define GF3044_RACE_ROUTE_STRIDE 32u
+#define GF3044_RACE_MECHANIC_BASE 0x00A00000u
+#define GF3044_RACE_MECHANIC_CAPACITY 2048u
+#define GF3044_RACE_MECHANIC_STRIDE 64u
 #define GF3044_RACE_EVENT_CAPACITY 128u
 #define GF3044_RACE_EVENT_STRIDE 16u
 
@@ -53,6 +56,31 @@ typedef struct {
   float s;
   float half_width;
 } gf3044_race_route_point;
+
+/* One authored static mechanic trigger. kind is one of:
+   1 = booster surface (`road.surface=bcharge`),
+   2 = direction-jump surface (`road.surface=DJx/y/z`).
+   The optional 0x100 bit on kind carries the native 1.2x direction-jump scale.
+   For direction jumps param holds the native surface triple (x, y, z); the
+   core applies the native-to-Web world mapping. Booster params are zero. */
+#define GF3044_RACE_MECHANIC_KIND_BOOST_PAD 1
+#define GF3044_RACE_MECHANIC_KIND_DIRECTION_JUMP 2
+#define GF3044_RACE_MECHANIC_KIND_SCALE_FLAG 0x100
+typedef struct {
+  float vertices[3][3];
+  float normal[3];
+  int kind;
+  float param[3];
+} gf3044_race_mechanic;
+
+/* Capability/status bits returned by gf3044RaceMechanicStatus. */
+#define GF3044_RACE_MECH_STATUS_BOOST_PAD_LOADED 0x1u
+#define GF3044_RACE_MECH_STATUS_DIRECTION_JUMP_LOADED 0x2u
+#define GF3044_RACE_MECH_STATUS_BOOST_PAD_PLAYER_CHAIN_UNVERIFIED 0x4u
+#define GF3044_RACE_MECH_STATUS_DIRECTION_JUMP_VERTICAL_UNVERIFIED 0x8u
+#define GF3044_RACE_MECH_STATUS_RAIL_UNSUPPORTED 0x10u
+#define GF3044_RACE_MECH_STATUS_MOVING_UNSUPPORTED 0x20u
+#define GF3044_RACE_MECH_STATUS_BCHARGE_MAPPING_UNVERIFIED 0x40u
 
 typedef struct {
   unsigned int version;
@@ -189,7 +217,8 @@ typedef struct {
 /* Event record. type values:
    1 collision, 2 landing, 3 boost start, 4 boost drift, 5 boost nitro,
    6 lap, 7 wrong-way enter, 8 wrong-way exit, 9 finish, 10 reset,
-   11 drift start, 12 drift end, 13 gauge full. */
+   11 drift start, 12 drift end, 13 gauge full,
+   14 boost pad, 15 direction jump. */
 typedef struct {
   unsigned int type;
   unsigned int step;

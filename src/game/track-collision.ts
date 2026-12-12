@@ -3,6 +3,10 @@ import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import roadRanges from "./road-mesh-ranges.json" with { type: "json" };
 import sourceRanges from "./collision-mesh-ranges.json" with { type: "json" };
 import type { Gf3044SceneRayRuntime, RayVector, SceneRayCandidate } from "./gf3044-scene-ray";
+import {
+  extractTrackMechanics,
+  type CoreMechanicGeometry,
+} from "./gf3044-track-mechanics-geometry";
 
 export interface TrackWallContact {
   normalX: number;
@@ -150,6 +154,7 @@ export interface CoreTrackGeometry {
 }
 
 export class TrackCollision {
+  private readonly gltf: GLTF;
   private readonly columns = new Map<number, Map<number, Cell>>();
   private readonly localTriangle = new Triangle();
   private readonly localBox = new Box3();
@@ -160,6 +165,7 @@ export class TrackCollision {
 
   constructor(gltf: GLTF, trackId: string,
     supplement = Object.hasOwn(authored, trackId) ? authored[trackId] : undefined) {
+    this.gltf = gltf;
     const rangesByMesh = Object.hasOwn(tracks, trackId) ? tracks[trackId] : undefined;
     const additions = rangesByMesh ? undefined : supplement ?? embeddedRanges(gltf, trackId);
     // A reset-only or scenery-only sidecar cannot supply the course road deck.
@@ -300,6 +306,18 @@ export class TrackCollision {
       write(triangle, triangle.getNormal(new Vector3()), 2);
     }
     return { vertices, normals, kinds, surfaces, count };
+  }
+
+  /**
+   * Static authored mechanic triggers for the WASM race core. The WASM owns
+   * detection and state; this method only turns published source ranges into
+   * world-space geometry. A malformed range throws so the caller can keep the
+   * TypeScript kernel.
+   */
+  mechanicGeometry(trackId: string, includeDirectionJump = false): CoreMechanicGeometry {
+    return extractTrackMechanics(this.gltf, trackId, {
+      directionJump: includeDirectionJump,
+    });
   }
 
   private addFace(triangle: Triangle, kind: "auto" | "wall" | "ground", xzTolerance = 1e-7, overlay = false) {

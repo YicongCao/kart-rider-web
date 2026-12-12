@@ -123,6 +123,10 @@ typedef struct {
   float frame_accumulator;
   unsigned int event_head;
   unsigned int event_count;
+  unsigned int mechanic_triangles;
+  unsigned int mechanic_boost_count;
+  unsigned int mechanic_jump_count;
+  float direction_jump_cooldown;
   unsigned int reserved[5];
   gf3044_race_event events[GF3044_RACE_EVENT_CAPACITY];
 } gf3044_race_session;
@@ -132,6 +136,7 @@ _Static_assert(sizeof(gf3044_race_camera) == 64, "camera ABI");
 _Static_assert(sizeof(gf3044_race_state) == 152, "race ABI");
 _Static_assert(sizeof(gf3044_race_triangle) == 64, "triangle ABI");
 _Static_assert(sizeof(gf3044_race_route_point) == 32, "route ABI");
+_Static_assert(sizeof(gf3044_race_mechanic) == 64, "mechanic ABI");
 _Static_assert(sizeof(gf3044_race_event) == 16, "event ABI");
 
 static gf3044_race_session *core_session(void) {
@@ -144,6 +149,10 @@ static gf3044_race_triangle *core_track(void) {
 
 static gf3044_race_route_point *core_route(void) {
   return (gf3044_race_route_point *)(unsigned long)GF3044_RACE_ROUTE_BASE;
+}
+
+static gf3044_race_mechanic *core_mechanics(void) {
+  return (gf3044_race_mechanic *)(unsigned long)GF3044_RACE_MECHANIC_BASE;
 }
 
 static int *core_grid_head(void) {
@@ -404,6 +413,78 @@ static void core_wall_query(gf3044_race_session *s, float x, float y, float z,
   }
 }
 
+/* --------------------------------------------------------------- mechanics */
+
+/* The native booster trigger-radius candidate at 0x102acc4 is 0.65 m. The
+   same vertical band is reused for the authored direction-jump plate, which
+   the TypeScript probe also allows to sit a few millimetres inside the road. */
+#define CORE_MECHANIC_CONTACT_HEIGHT 0.65f
+
+static int core_mechanic_kind(const gf3044_race_mechanic *m) {
+  return m->kind & 0xff;
+}
+
+static int core_mechanic_hit(const gf3044_race_mechanic *m, float x, float z,
+                             float ground_y) {
+  float nx = m->normal[0];
+  float ny = m->normal[1];
+  float nz = m->normal[2];
+  if (!core_is_finite(ny) || core_abs(ny) < 1.0e-6f) return 0;
+  float u, v, w;
+  if (!core_barycentric_xz(m->vertices[0], m->vertices[1], m->vertices[2],
+                           x, z, &u, &v, &w)) {
+    return 0;
+  }
+  const float *a = m->vertices[0];
+  float y = a[1] - (nx * (x - a[0]) + nz * (z - a[2])) / ny;
+  if (!core_is_finite(y)) return 0;
+  return core_abs(y - ground_y) <= CORE_MECHANIC_CONTACT_HEIGHT;
+}
+
+static int core_mechanic_find(gf3044_race_session *s, int kind,
+                              float x, float z, float ground_y,
+                              unsigned int *out_index) {
+  gf3044_race_mechanic *items = core_mechanics();
+  for (unsigned int i = 0; i < s->mechanic_triangles; ++i) {
+    if (core_mechanic_kind(&items[i]) != kind) continue;
+    if (core_mechanic_hit(&items[i], x, z, ground_y)) {
+      *out_index = i;
+      return 1;
+    }
+  }
+  return 0;
+}
+
+static int core_mechanic_status(const gf3044_race_session *s) {
+  int status = GF3044_RACE_MECH_STATUS_RAIL_UNSUPPORTED |
+               GF3044_RACE_MECH_STATUS_MOVING_UNSUPPORTED;
+  int boost = 0;
+  int jump = 0;
+  gf3044_race_mechanic *items = core_mechanics();
+  for (unsigned int i = 0; i < s->mechanic_triangles; ++i) {
+    int kind = core_mechanic_kind(&items[i]);
+    if (kind == GF3044_RACE_MECHANIC_KIND_BOOST_PAD) boost = 1;
+    else if (kind == GF3044_RACE_MECHANIC_KIND_DIRECTION_JUMP) jump = 1;
+  }
+  if (boost) {
+    status |= GF3044_RACE_MECH_STATUS_BOOST_PAD_LOADED |
+              GF3044_RACE_MECH_STATUS_BOOST_PAD_PLAYER_CHAIN_UNVERIFIED |
+              GF3044_RACE_MECH_STATUS_BCHARGE_MAPPING_UNVERIFIED;
+  }
+  if (jump) {
+    status |= GF3044_RACE_MECH_STATUS_DIRECTION_JUMP_LOADED |
+              GF3044_RACE_MECH_STATUS_DIRECTION_JUMP_VERTICAL_UNVERIFIED;
+  }
+  return status;
+}
+
+static void core_mechanic_commit_state(gf3044_race_session *s, unsigned int count) {
+  s->mechanic_triangles = count;
+  s->mechanic_boost_count = 0u;
+  s->mechanic_jump_count = 0u;
+  s->direction_jump_cooldown = 0.0f;
+}
+
 /* ------------------------------------------------------------------ route */
 
 typedef struct {
@@ -618,6 +699,7 @@ static void core_place_on_route(gf3044_race_session *s, int index, float lateral
     s->drift.active = 0;
     s->drift.time = 0.0f;
     s->drift.pose_time = 0.0f;
+    s->direction_jump_cooldown = 0.0f;
     v->drift_pose = 0;
     s->input.steer_angle = 0.0f;
   }
@@ -643,6 +725,9 @@ static void core_begin_boost(gf3044_race_session *s, int kind, float duration) {
   } else if (kind == 3) {
     v->nitro_count += 1;
     core_event_push(s, 5u, duration, (float)v->n2o);
+  } else if (kind == 4) {
+    s->mechanic_boost_count += 1u;
+    core_event_push(s, 14u, duration, 1.5f);
   }
 }
 
@@ -739,6 +824,10 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
   v->step = (int)s->substeps;
   v->time += dt;
 
+  if (v->grounded && s->direction_jump_cooldown > 0.0f) {
+    s->direction_jump_cooldown = core_max(0.0f, s->direction_jump_cooldown - dt);
+  }
+
   throttle = core_clamp(throttle, 0.0f, 1.0f);
   brake = core_clamp(brake, 0.0f, 1.0f);
   steer = core_clamp(steer, -1.0f, 1.0f);
@@ -769,9 +858,20 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
   /* ---- four-wheel support ------------------------------------------- */
   float wheel_ground[4];
   int wheel_hit[4];
+  float wheel_x[4];
+  float wheel_z[4];
   int wheel_count = 0;
   float support_sum = 0.0f;
   float slope_x = 0.0f, slope_z = 0.0f;
+  core_ground_hit center;
+  center.hit = 0;
+  center.y = v->y;
+  for (int i = 0; i < 4; ++i) {
+    wheel_ground[i] = v->y;
+    wheel_hit[i] = 0;
+    wheel_x[i] = v->x;
+    wheel_z[i] = v->z;
+  }
   if (s->track_triangles > 0u) {
     const float offsets[4][2] = {
       {CORE_FRONT_HALF_TRACK, CORE_FRONT_AXLE},
@@ -788,12 +888,13 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
       core_ground_query(s, wx, wz, v->y, ceiling, v->y - 40.0f, &hit);
       wheel_hit[i] = hit.hit;
       wheel_ground[i] = hit.hit ? hit.y : v->y;
+      wheel_x[i] = wx;
+      wheel_z[i] = wz;
       if (hit.hit) {
         support_sum += hit.y;
         wheel_count += 1;
       }
     }
-    core_ground_hit center;
     core_ground_query(s, v->x, v->z, v->y,
                       v->grounded ? v->y + CORE_STEP_UP : v->y + 0.18f,
                       v->y - 40.0f, &center);
@@ -832,6 +933,54 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
     }
   }
   if (v->grounded && wheel_count == 0) v->grounded = 0;
+
+  /* The mechanic state machine is owned here, not in the host. A booster
+     surface starts the statically confirmed 1.5x/1500 ms native 0x952040
+     state; a direction-jump surface overwrites world velocity and clears
+     ground for the following vertical integration. */
+  if (s->mechanic_triangles > 0u && v->grounded) {
+    unsigned int index = 0;
+    int mechanic_jump = 0;
+    float center_ground = center.hit ? center.y : v->y;
+    if (s->direction_jump_cooldown <= 0.0f) {
+      int hit = core_mechanic_find(s, GF3044_RACE_MECHANIC_KIND_DIRECTION_JUMP,
+                                   v->x, v->z, center_ground, &index);
+      for (int i = 0; !hit && i < 4; ++i) {
+        if (!wheel_hit[i]) continue;
+        hit = core_mechanic_find(s, GF3044_RACE_MECHANIC_KIND_DIRECTION_JUMP,
+                                 wheel_x[i], wheel_z[i], wheel_ground[i], &index);
+      }
+      if (hit) {
+        gf3044_race_mechanic *m = &core_mechanics()[index];
+        float scale = (m->kind & GF3044_RACE_MECHANIC_KIND_SCALE_FLAG) ? 1.2f : 1.0f;
+        float vx = m->param[0] * scale;
+        float vy = m->param[2] * scale;
+        float vz = -m->param[1] * scale;
+        if (core_is_finite(vx) && core_is_finite(vy) && core_is_finite(vz)) {
+          v->vx = vx;
+          v->vy = vy;
+          v->vz = vz;
+          v->vertical_speed = vy;
+          v->grounded = 0;
+          s->direction_jump_cooldown = 0.3f;
+          s->mechanic_jump_count += 1u;
+          core_event_push(s, 15u, vy, m->param[0]);
+          core_refresh_speeds(s);
+          mechanic_jump = 1;
+        }
+      }
+    }
+    if (!mechanic_jump && v->boost_kind != 3 && v->boost_kind != 4) {
+      int hit = core_mechanic_find(s, GF3044_RACE_MECHANIC_KIND_BOOST_PAD,
+                                   v->x, v->z, center_ground, &index);
+      for (int i = 0; !hit && i < 4; ++i) {
+        if (!wheel_hit[i]) continue;
+        hit = core_mechanic_find(s, GF3044_RACE_MECHANIC_KIND_BOOST_PAD,
+                                 wheel_x[i], wheel_z[i], wheel_ground[i], &index);
+      }
+      if (hit) core_begin_boost(s, 4, 1.5f);
+    }
+  }
 
   int grounded = v->grounded;
   v->front_contact = (wheel_hit[0] && wheel_hit[1]) ? 1.0f :
@@ -1205,6 +1354,56 @@ EXPORT("gf3044RaceRouteOffset") int gf3044_race_route_offset(void) {
 EXPORT("gf3044RaceRouteCapacity") int gf3044_race_route_capacity(void) {
   return (int)GF3044_RACE_ROUTE_CAPACITY;
 }
+EXPORT("gf3044RaceMechanicOffset") int gf3044_race_mechanic_offset(void) {
+  return (int)GF3044_RACE_MECHANIC_BASE;
+}
+EXPORT("gf3044RaceMechanicCapacity") int gf3044_race_mechanic_capacity(void) {
+  return (int)GF3044_RACE_MECHANIC_CAPACITY;
+}
+EXPORT("gf3044RaceMechanicCommit") int gf3044_race_mechanic_commit(unsigned int count) {
+  gf3044_race_session *s = core_session();
+  if (!s->initialized) core_reset_session();
+  if (count > GF3044_RACE_MECHANIC_CAPACITY) return -2;
+  gf3044_race_mechanic *items = core_mechanics();
+  for (unsigned int i = 0; i < count; ++i) {
+    gf3044_race_mechanic *m = &items[i];
+    int kind = core_mechanic_kind(m);
+    if (kind != GF3044_RACE_MECHANIC_KIND_BOOST_PAD &&
+        kind != GF3044_RACE_MECHANIC_KIND_DIRECTION_JUMP) {
+      return -3;
+    }
+    for (int v = 0; v < 3; ++v) {
+      for (int axis = 0; axis < 3; ++axis) {
+        if (!core_is_finite(m->vertices[v][axis])) return -4;
+      }
+    }
+    for (int axis = 0; axis < 3; ++axis) {
+      if (!core_is_finite(m->normal[axis]) || !core_is_finite(m->param[axis])) {
+        return -4;
+      }
+    }
+    if (core_abs(m->normal[1]) < 1.0e-6f) return -5;
+  }
+  core_mechanic_commit_state(s, count);
+  return (int)count;
+}
+EXPORT("gf3044RaceMechanicCount") int gf3044_race_mechanic_count(void) {
+  return (int)core_session()->mechanic_triangles;
+}
+EXPORT("gf3044RaceMechanicStatus") int gf3044_race_mechanic_status_export(void) {
+  return core_mechanic_status(core_session());
+}
+EXPORT("gf3044RaceMechanicBoostCount") int gf3044_race_mechanic_boost_count(void) {
+  return (int)core_session()->mechanic_boost_count;
+}
+EXPORT("gf3044RaceMechanicDirectionJumpCount")
+int gf3044_race_mechanic_direction_jump_count(void) {
+  return (int)core_session()->mechanic_jump_count;
+}
+EXPORT("gf3044RaceMechanicDirectionJumpCooldown")
+float gf3044_race_mechanic_direction_jump_cooldown(void) {
+  return core_session()->direction_jump_cooldown;
+}
 EXPORT("gf3044RaceEventOffset") int gf3044_race_event_offset(void) {
   gf3044_race_session *s = core_session();
   return (int)(GF3044_RACE_SESSION_BASE +
@@ -1280,6 +1479,7 @@ int gf3044_race_set_pose(float x, float y, float z, float yaw) {
   s->drift.time = 0.0f;
   s->drift.steer = 0.0f;
   s->drift.pose_time = 0.0f;
+  s->direction_jump_cooldown = 0.0f;
   v->drift_pose = 0;
   s->input.steer_angle = 0.0f;
   s->race.off_course = 0.0f;
@@ -1334,6 +1534,7 @@ EXPORT("gf3044RaceBeginFinishCoast") int gf3044_race_begin_finish_coast(void) {
   s->input.brake_down = 0;
   s->input.drift_was_down = 0;
   s->input.boost_down = 0;
+  s->direction_jump_cooldown = 0.0f;
   return 0;
 }
 EXPORT("gf3044RacePark") int gf3044_race_park(void) {
@@ -1356,6 +1557,7 @@ EXPORT("gf3044RacePark") int gf3044_race_park(void) {
   v->drift_pose = 0;
   v->boost_elapsed = 0.0f;
   s->drift.pose_time = 0.0f;
+  s->direction_jump_cooldown = 0.0f;
   return 0;
 }
 EXPORT("gf3044RaceResetFrameAccumulator") int gf3044_race_reset_frame_accumulator(void) {

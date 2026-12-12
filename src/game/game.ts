@@ -601,6 +601,12 @@ export class Game {
       core.reset();
       core.configure(this.currentTuning.tuning, this.lapRule.laps);
       core.loadTrack(collision.coreGeometry());
+      const trackId = this.world.track?.id ?? this.currentTrack?.id;
+      if (trackId) {
+        core.loadMechanics(
+          collision.mechanicGeometry(trackId, GF3044_DIRECTION_JUMP_QUERY),
+        );
+      }
       core.loadRoute({
         points: route.points,
         length: route.length,
@@ -1850,6 +1856,8 @@ export class Game {
         this.vehicle?.gf3044CoreShadowStats() ?? null,
       gf3044RaceCoreStats: () =>
         this.vehicle?.raceCoreActive ? this.raceCore?.stats() ?? null : null,
+      gf3044RaceCoreMechanics: () =>
+        this.vehicle?.raceCoreActive ? this.raceCore?.mechanicState() ?? null : null,
       gf3044RaceCoreSnapshot: () =>
         this.vehicle?.raceCoreActive
           ? {

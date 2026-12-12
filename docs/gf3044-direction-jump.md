@@ -73,6 +73,16 @@ node wasm-src/build-track-mechanics.mjs
 npx playwright test tests/gf3044-direction-jump.spec.ts --reporter=line
 ```
 
+## 单写者竞赛内核接线
+
+单写者竞赛内核 `?gf3044WasmRaceCore=1&gf3044DirectionJump=1` 另有独立接线：
+`TrackCollision.mechanicGeometry()` 把 DJ 源面转换成世界空间三角形和三个原生 f32
+参数，`MechanicCommit` 上传到内核；检测、世界速度写回、接地清除和接地期 0.3 秒
+冷却都在 WASM 内完成，TS 不再调用旧的 `gf3044DirectionJumpAssign`。两条路径都以
+`?gf3044DirectionJump=1` 为前提，但竞赛内核不需要 `gf3044WasmTrackMechanics`。
+`world_I03` 的 `DJ0/128/110` 定点测试和 ABI 细节见
+[`docs/gf3044-race-core.md`](gf3044-race-core.md#静态赛道机关)。
+
 ## 现服后继候选
 
 产品构建来自 `9e127bba592199d8023133db21eb55c4af52155d`，树

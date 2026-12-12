@@ -846,7 +846,8 @@ export class KartVehicle {
     const s = this.raceCoreRuntime!.readState();
     const race = this.raceCoreRuntime!.readRace();
     const boostKind: BoostKind = s.boostKind === 1 ? "start" :
-      s.boostKind === 2 ? "drift" : s.boostKind === 3 ? "nitro" : "none";
+      s.boostKind === 2 || s.boostKind === 4 ? "drift" :
+      s.boostKind === 3 ? "nitro" : "none";
     const driftPhase: DriftPhase = s.driftPhase === 1 ? "trigger" :
       s.driftPhase === 2 ? "active" : "none";
     return {

@@ -1,0 +1,312 @@
+{
+  "version": 1,
+  "source": "GF3044 track.1s road.surface=bcharge",
+  "generatedBy": "scripts/gf3044/export_boost_pads.py",
+  "tracks": {
+    "beach_I03": {
+      "sourceSha256": "9c0b36d40cf036df9e690c70f8db313d73ddf8cd7ae4f21ddb9db41bb19bc7b5",
+      "gltfSha256": "53fe11fe952b7063bd90c7a02d9256a38d4f179fd80f905b03a21fc5ed338267",
+      "bufferSha256": "92b66f8a9fce3f9f1d40bd24bf5558f7ed034c6d06f398ab8c6284de0b01c367",
+      "ranges": [
+        {
+          "mesh": 182,
+          "first": 0,
+          "count": 6,
+          "surface": "bcharge",
+          "node": 3894,
+          "texture": "bc_cross_00",
+          "property": 2727
+        }
+      ]
+    },
+    "beach_R01": {
+      "sourceSha256": "2443a1fb7a162d11c8223ecbc217d4940b7a2d83b07edca3cffb1f43aa70a562",
+      "gltfSha256": "1cffd1a7e4db0368fbfff55487a1c8a606966acad8fe1b5a4203c611ae3e1ce3",
+      "bufferSha256": "8003d607dee963ae2b4ae78704a2683ea93c33ee454a70a6ba6f103d6e9dbcfa",
+      "ranges": [
+        {
+          "mesh": 150,
+          "first": 0,
+          "count": 108,
+          "surface": "bcharge",
+          "node": 6763,
+          "texture": "bc_Troad01_ch_ss",
+          "property": 2604
+        },
+        {
+          "mesh": 150,
+          "first": 108,
+          "count": 72,
+          "surface": "bcharge",
+          "node": 7548,
+          "texture": "bc_Troad01_ch_ss",
+          "property": 2604
+        },
+        {
+          "mesh": 151,
+          "first": 0,
+          "count": 36,
+          "surface": "bcharge",
+          "node": 6765,
+          "texture": "bc_Troad01",
+          "property": 2607
+        },
+        {
+          "mesh": 151,
+          "first": 36,
+          "count": 54,
+          "surface": "bcharge",
+          "node": 7552,
+          "texture": "bc_Troad01",
+          "property": 2607
+        },
+        {
+          "mesh": 152,
+          "first": 0,
+          "count": 18,
+          "surface": "bcharge",
+          "node": 6767,
+          "texture": "bc_cen_line_red",
+          "property": 2610
+        },
+        {
+          "mesh": 152,
+          "first": 18,
+          "count": 42,
+          "surface": "bcharge",
+          "node": 7556,
+          "texture": "bc_cen_line_red",
+          "property": 2610
+        },
+        {
+          "mesh": 153,
+          "first": 0,
+          "count": 12,
+          "surface": "bcharge",
+          "node": 6769,
+          "texture": "bc_Troad04_ch2_ss",
+          "property": 2613
+        },
+        {
+          "mesh": 154,
+          "first": 0,
+          "count": 48,
+          "surface": "bcharge",
+          "node": 6771,
+          "texture": "bc_Troad04",
+          "property": 2616
+        },
+        {
+          "mesh": 169,
+          "first": 18,
+          "count": 18,
+          "surface": "bcharge",
+          "node": 7742,
+          "texture": "bc_Troad05",
+          "property": 2927
+        },
+        {
+          "mesh": 176,
+          "first": 0,
+          "count": 36,
+          "surface": "bcharge",
+          "node": 7554,
+          "texture": "bc_Troad01_n_ss",
+          "property": 2883
+        },
+        {
+          "mesh": 178,
+          "first": 204,
+          "count": 24,
+          "surface": "bcharge",
+          "node": 7721,
+          "texture": "transparency",
+          "property": 2916
+        }
+      ]
+    },
+    "beach_R02": {
+      "sourceSha256": "07f82311570413942e7f129ae3ac8896a8abefdab7b5c2adb9e4881864bfffec",
+      "gltfSha256": "5946e69867743bb8e022e1ac6b18866d62629cfdf9999b62b0cd5cddb31ea15a",
+      "bufferSha256": "01a9b55e5a841a8bfadd9ad1cdd88890f183ec90644b4c73118fcfa6f551e808",
+      "ranges": [
+        {
+          "mesh": 60,
+          "first": 0,
+          "count": 18,
+          "surface": "bcharge",
+          "node": 2374,
+          "texture": "bc_Tternalroad01_cj",
+          "property": 914
+        },
+        {
+          "mesh": 97,
+          "first": 0,
+          "count": 18,
+          "surface": "bcharge",
+          "node": 2656,
+          "texture": "bc_Troad01_ch_ss",
+          "property": 1110
+        },
+        {
+          "mesh": 97,
+          "first": 18,
+          "count": 6,
+          "surface": "bcharge",
+          "node": 2676,
+          "texture": "bc_Troad01_ch_ss",
+          "property": 1110
+        },
+        {
+          "mesh": 97,
+          "first": 24,
+          "count": 6,
+          "surface": "bcharge",
+          "node": 2692,
+          "texture": "bc_Troad01_ch_ss",
+          "property": 1110
+        },
+        {
+          "mesh": 98,
+          "first": 0,
+          "count": 42,
+          "surface": "bcharge",
+          "node": 2658,
+          "texture": "bc_Troad01",
+          "property": 1113
+        },
+        {
+          "mesh": 102,
+          "first": 0,
+          "count": 36,
+          "surface": "bcharge",
+          "node": 2674,
+          "texture": "bc_Troad01_j",
+          "property": 1128
+        },
+        {
+          "mesh": 103,
+          "first": 0,
+          "count": 18,
+          "surface": "bcharge",
+          "node": 2678,
+          "texture": "bc_Troad02_j",
+          "property": 1132
+        },
+        {
+          "mesh": 105,
+          "first": 0,
+          "count": 12,
+          "surface": "bcharge",
+          "node": 2694,
+          "texture": "bc_Troad01_n_ss",
+          "property": 1145
+        },
+        {
+          "mesh": 107,
+          "first": 0,
+          "count": 12,
+          "surface": "bcharge",
+          "node": 2698,
+          "texture": "bc_Troad03_j",
+          "property": 1151
+        }
+      ]
+    },
+    "beach_R03": {
+      "sourceSha256": "ac77a1a6b2f7ddc913231e9f85d053d08435580d1ca445eea9cc5177715e8dc9",
+      "gltfSha256": "b5aa3916592274d1a6d203c76129b55033dc928d90fce9141ffc61010da11e63",
+      "bufferSha256": "0e6190c93ae97a5583234c257031a41183d234574252e1f8fb46ef3fbd93438c",
+      "ranges": [
+        {
+          "mesh": 131,
+          "first": 0,
+          "count": 18,
+          "surface": "bcharge",
+          "node": 2066,
+          "texture": "bc_Troad01",
+          "property": 1252
+        },
+        {
+          "mesh": 131,
+          "first": 18,
+          "count": 42,
+          "surface": "bcharge",
+          "node": 2070,
+          "texture": "bc_Troad01",
+          "property": 1252
+        },
+        {
+          "mesh": 131,
+          "first": 60,
+          "count": 36,
+          "surface": "bcharge",
+          "node": 2293,
+          "texture": "bc_Troad01",
+          "property": 1252
+        },
+        {
+          "mesh": 132,
+          "first": 0,
+          "count": 12,
+          "surface": "bcharge",
+          "node": 2068,
+          "texture": "bc_Troad01_ch_ss",
+          "property": 1255
+        },
+        {
+          "mesh": 132,
+          "first": 12,
+          "count": 12,
+          "surface": "bcharge",
+          "node": 2072,
+          "texture": "bc_Troad01_ch_ss",
+          "property": 1255
+        },
+        {
+          "mesh": 132,
+          "first": 24,
+          "count": 12,
+          "surface": "bcharge",
+          "node": 2295,
+          "texture": "bc_Troad01_ch_ss",
+          "property": 1255
+        }
+      ]
+    },
+    "village_R14": {
+      "sourceSha256": "af69e382a4b595161e74eed4562c3f635fedf5761c5665a4517bebb0524160ca",
+      "gltfSha256": "55ae3d737b6905fb69effab72a9f91b8259bc6113c48255c9e5f19d2537c4cfa",
+      "bufferSha256": "286d5eb60ad33d795e31a584eae39b15271724ac61e5e11644e04c27ee58ccd7",
+      "ranges": [
+        {
+          "mesh": 105,
+          "first": 0,
+          "count": 69,
+          "surface": "bcharge",
+          "node": 2419,
+          "texture": "cement_00_Tinner_bcharge",
+          "property": 925
+        },
+        {
+          "mesh": 112,
+          "first": 0,
+          "count": 12,
+          "surface": "bcharge",
+          "node": 2457,
+          "texture": "cement_03_bcharge",
+          "property": 952
+        },
+        {
+          "mesh": 112,
+          "first": 12,
+          "count": 24,
+          "surface": "bcharge",
+          "node": 3406,
+          "texture": "cement_03_bcharge",
+          "property": 952
+        }
+      ]
+    }
+  }
+}

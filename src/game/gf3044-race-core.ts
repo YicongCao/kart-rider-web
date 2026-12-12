@@ -9,6 +9,7 @@
  */
 import type { RoutePoint } from "../types";
 import type { CoreTrackGeometry } from "./track-collision";
+import type { CoreMechanicGeometry } from "./gf3044-track-mechanics-geometry";
 
 export interface Gf3044RaceCoreExports extends WebAssembly.Exports {
   memory: WebAssembly.Memory;
@@ -25,6 +26,14 @@ export interface Gf3044RaceCoreExports extends WebAssembly.Exports {
   gf3044RaceTrackCapacity(): number;
   gf3044RaceRouteOffset(): number;
   gf3044RaceRouteCapacity(): number;
+  gf3044RaceMechanicOffset(): number;
+  gf3044RaceMechanicCapacity(): number;
+  gf3044RaceMechanicCommit(count: number): number;
+  gf3044RaceMechanicCount(): number;
+  gf3044RaceMechanicStatus(): number;
+  gf3044RaceMechanicBoostCount(): number;
+  gf3044RaceMechanicDirectionJumpCount(): number;
+  gf3044RaceMechanicDirectionJumpCooldown(): number;
   gf3044RaceEventOffset(): number;
   gf3044RaceEventCount(): number;
   gf3044RaceEventHead(): number;
@@ -193,6 +202,14 @@ export interface Gf3044RaceEvent {
   param: number;
 }
 
+export interface Gf3044RaceMechanicState {
+  status: number;
+  triangles: number;
+  boostTriggers: number;
+  directionJumpTriggers: number;
+  directionJumpCooldown: number;
+}
+
 export interface Gf3044RaceCoreStats {
   abiVersion: number;
   frames: number;
@@ -204,6 +221,11 @@ export interface Gf3044RaceCoreStats {
   routePoints: number;
   trackLength: number;
   events: number;
+  mechanicTriangles: number;
+  mechanicStatus: number;
+  mechanicBoostTriggers: number;
+  mechanicDirectionJumpTriggers: number;
+  mechanicDirectionJumpCooldown: number;
 }
 
 const V = {
@@ -266,6 +288,18 @@ export const GF3044_RACE_EVENT_TYPE = {
   driftStart: 11,
   driftEnd: 12,
   gaugeFull: 13,
+  boostPad: 14,
+  directionJump: 15,
+} as const;
+
+export const GF3044_RACE_MECHANIC_STATUS = {
+  boostPadLoaded: 0x1,
+  directionJumpLoaded: 0x2,
+  boostPadPlayerChainUnverified: 0x4,
+  directionJumpVerticalUnverified: 0x8,
+  railUnsupported: 0x10,
+  movingUnsupported: 0x20,
+  bchargeMappingUnverified: 0x40,
 } as const;
 
 export class Gf3044RaceCoreRuntime {
@@ -276,9 +310,11 @@ export class Gf3044RaceCoreRuntime {
   private readonly configOffset: number;
   private readonly trackOffset: number;
   private readonly routeOffset: number;
+  private readonly mechanicOffset: number;
   private readonly eventOffset: number;
   private readonly trackCapacity: number;
   private readonly routeCapacity: number;
+  private readonly mechanicCapacity: number;
   private lastEventStep = -1;
   private frames = 0;
   private substeps = 0;
@@ -286,6 +322,7 @@ export class Gf3044RaceCoreRuntime {
   private trackTriangles = 0;
   private routePoints = 0;
   private trackLength = 0;
+  private mechanicTriangles = 0;
 
   constructor(private readonly core: Gf3044RaceCoreExports) {
     const abi = core.gf3044RaceAbiVersion();
@@ -297,6 +334,16 @@ export class Gf3044RaceCoreRuntime {
         core.gf3044RaceRaceSize() !== 152) {
       throw new Error("GF3044 竞赛内核状态布局不匹配");
     }
+    if (typeof core.gf3044RaceMechanicOffset !== "function" ||
+        typeof core.gf3044RaceMechanicCapacity !== "function" ||
+        typeof core.gf3044RaceMechanicCommit !== "function" ||
+        typeof core.gf3044RaceMechanicCount !== "function" ||
+        typeof core.gf3044RaceMechanicStatus !== "function" ||
+        typeof core.gf3044RaceMechanicBoostCount !== "function" ||
+        typeof core.gf3044RaceMechanicDirectionJumpCount !== "function" ||
+        typeof core.gf3044RaceMechanicDirectionJumpCooldown !== "function") {
+      throw new Error("GF3044 竞赛内核缺少赛道机制 ABI");
+    }
     this.view = new DataView(core.memory.buffer);
     this.stateOffset = core.gf3044RaceStateOffset();
     this.cameraOffset = core.gf3044RaceCameraOffset();
@@ -304,9 +351,11 @@ export class Gf3044RaceCoreRuntime {
     this.configOffset = core.gf3044RaceConfigOffset();
     this.trackOffset = core.gf3044RaceTrackOffset();
     this.routeOffset = core.gf3044RaceRouteOffset();
+    this.mechanicOffset = core.gf3044RaceMechanicOffset();
     this.eventOffset = core.gf3044RaceEventOffset();
     this.trackCapacity = core.gf3044RaceTrackCapacity();
     this.routeCapacity = core.gf3044RaceRouteCapacity();
+    this.mechanicCapacity = core.gf3044RaceMechanicCapacity();
     core.gf3044RaceReset();
   }
 
@@ -319,6 +368,7 @@ export class Gf3044RaceCoreRuntime {
     this.trackTriangles = 0;
     this.routePoints = 0;
     this.trackLength = 0;
+    this.mechanicTriangles = 0;
   }
 
   configure(tuning: Gf3044RaceTuning, laps: number) {
@@ -407,6 +457,40 @@ export class Gf3044RaceCoreRuntime {
     }
     this.routePoints = route.points.length;
     this.trackLength = route.length;
+  }
+
+  loadMechanics(geometry: CoreMechanicGeometry) {
+    if (geometry.count > this.mechanicCapacity) {
+      throw new Error(
+        `赛道机关三角形 ${geometry.count} 超出竞赛内核容量 ${this.mechanicCapacity}`,
+      );
+    }
+    if (geometry.vertices.length !== geometry.count * 9 ||
+        geometry.normals.length !== geometry.count * 3 ||
+        geometry.kinds.length !== geometry.count ||
+        geometry.params.length !== geometry.count * 3) {
+      throw new Error("赛道机关几何长度不匹配");
+    }
+    this.refreshView();
+    const v = this.view;
+    for (let i = 0; i < geometry.count; i++) {
+      const o = this.mechanicOffset + i * 64;
+      for (let k = 0; k < 9; k++) {
+        v.setFloat32(o + k * 4, geometry.vertices[i * 9 + k], true);
+      }
+      for (let k = 0; k < 3; k++) {
+        v.setFloat32(o + 36 + k * 4, geometry.normals[i * 3 + k], true);
+      }
+      v.setInt32(o + 48, geometry.kinds[i], true);
+      for (let k = 0; k < 3; k++) {
+        v.setFloat32(o + 52 + k * 4, geometry.params[i * 3 + k], true);
+      }
+    }
+    const committed = this.core.gf3044RaceMechanicCommit(geometry.count);
+    if (committed !== geometry.count) {
+      throw new Error(`赛道机关提交失败 ${committed}`);
+    }
+    this.mechanicTriangles = geometry.count;
   }
 
   setPose(x: number, y: number, z: number, yaw: number, speed = 0) {
@@ -603,7 +687,18 @@ export class Gf3044RaceCoreRuntime {
     return this.core.gf3044RaceHash() >>> 0;
   }
 
+  mechanicState(): Gf3044RaceMechanicState {
+    return {
+      status: this.core.gf3044RaceMechanicStatus() >>> 0,
+      triangles: this.core.gf3044RaceMechanicCount(),
+      boostTriggers: this.core.gf3044RaceMechanicBoostCount(),
+      directionJumpTriggers: this.core.gf3044RaceMechanicDirectionJumpCount(),
+      directionJumpCooldown: this.core.gf3044RaceMechanicDirectionJumpCooldown(),
+    };
+  }
+
   stats(): Gf3044RaceCoreStats {
+    const mechanics = this.mechanicState();
     return {
       abiVersion: GF3044_RACE_CORE_ABI_VERSION,
       frames: this.frames,
@@ -615,6 +710,11 @@ export class Gf3044RaceCoreRuntime {
       routePoints: this.routePoints,
       trackLength: this.trackLength,
       events: this.core.gf3044RaceEventCount(),
+      mechanicTriangles: this.mechanicTriangles,
+      mechanicStatus: mechanics.status,
+      mechanicBoostTriggers: mechanics.boostTriggers,
+      mechanicDirectionJumpTriggers: mechanics.directionJumpTriggers,
+      mechanicDirectionJumpCooldown: mechanics.directionJumpCooldown,
     };
   }
 

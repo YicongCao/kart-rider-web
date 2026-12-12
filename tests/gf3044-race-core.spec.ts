@@ -2,6 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "playwright";
 import { expect, test } from "playwright/test";
+import { Scene } from "three";
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { ViteDevServer } from "vite";
 import {
   bindGf3044RaceCore,
@@ -10,8 +12,11 @@ import {
   type Gf3044RaceTuning,
 } from "../src/game/gf3044-race-core";
 import type { CoreTrackGeometry } from "../src/game/track-collision";
+import { extractTrackMechanics } from "../src/game/gf3044-track-mechanics-geometry";
+import boostPadData from "../src/game/gf3044-boost-pad-ranges.json" with { type: "json" };
 import type { RoutePoint, Vec3 } from "../src/types";
 import { startIsolatedViteServer } from "./support/isolated-vite";
+import { loadTrackGltfUncached, loadTrackUncached } from "./support/drift-course";
 
 const racing = "?gf3044WasmRaceCore=1";
 const wasmPath = join(process.cwd(), "experiments/gf3044-race-core/gf3044-race-core.wasm");
@@ -118,6 +123,49 @@ function circleRoute(radius = 60, count = 64): Gf3044RaceRoute {
 async function core(): Promise<Gf3044RaceCoreRuntime> {
   const { instance } = await WebAssembly.instantiate(readFileSync(wasmPath));
   return bindGf3044RaceCore(instance.exports);
+}
+
+function triangleCentroid(vertices: Float32Array, index: number): [number, number, number] {
+  const offset = index * 9;
+  return [
+    (vertices[offset] + vertices[offset + 3] + vertices[offset + 6]) / 3,
+    (vertices[offset + 1] + vertices[offset + 4] + vertices[offset + 7]) / 3,
+    (vertices[offset + 2] + vertices[offset + 5] + vertices[offset + 8]) / 3,
+  ];
+}
+
+async function realMechanicPose(
+  trackId: string,
+  kind: number,
+  directionJump: boolean,
+  expectedParams?: [number, number, number],
+) {
+  const { route, collision } = await loadTrackUncached(trackId);
+  const geometry = collision.mechanicGeometry(trackId, directionJump);
+  const candidates: {
+    index: number;
+    x: number; y: number; z: number;
+    yaw: number; ground: number; lateral: number; hint: number;
+  }[] = [];
+  for (let index = 0; index < geometry.count; index++) {
+    if (geometry.kinds[index] !== kind) continue;
+    if (expectedParams && expectedParams.some((value, axis) =>
+      geometry.params[index * 3 + axis] !== value)) continue;
+    const [x, y, z] = triangleCentroid(geometry.vertices, index);
+    const sample = route.query(x, z, -1, y);
+    const ground = collision.groundHeight(x, y, z, y + 1);
+    if (ground === null) continue;
+    candidates.push({
+      index, x, y, z,
+      yaw: Math.atan2(sample.forward[0], sample.forward[2]),
+      ground,
+      lateral: Math.abs(sample.lateral),
+      hint: sample.index,
+    });
+  }
+  candidates.sort((a, b) => a.lateral - b.lateral);
+  if (!candidates.length) throw new Error(`${trackId} has no mechanic kind ${kind}`);
+  return { route, collision, geometry, pose: candidates[0] };
 }
 
 function wrapAngle(value: number) {
@@ -294,6 +342,189 @@ test("WASM core carries drift pose through flight and clears it after landing", 
   expect(race.readState().driftPose).toBe(false);
 });
 
+test("WASM core rejects malformed mechanic records before committing", async () => {
+  const race = await core();
+  race.configure(tuning, 1);
+  race.loadTrack(plane());
+  race.loadRoute(circleRoute());
+  expect(() => race.loadMechanics({
+    vertices: new Float32Array([-5, 0, -5, 5, 0, -5, 5, 0, 5]),
+    normals: new Float32Array([0, 1, 0]),
+    kinds: new Int32Array([99]),
+    params: new Float32Array([0, 0, 0]),
+    count: 1,
+    skipped: 0,
+  })).toThrow("赛道机关提交失败");
+  expect(race.mechanicState().triangles).toBe(0);
+});
+
+test("mechanic extraction rejects a published range whose mesh is absent", () => {
+  const gltf = {
+    scene: new Scene(),
+    parser: { associations: new Map() },
+  } as unknown as GLTF;
+  expect(() => extractTrackMechanics(gltf, "village_R14"))
+    .toThrow("Mechanic mesh missing village_R14/");
+});
+
+for (const trackId of ["beach_I03", "beach_R01", "beach_R02", "beach_R03", "village_R14"]) {
+  test(`real ${trackId} bcharge ranges bind to published scene meshes`, async () => {
+    const gltf = await loadTrackGltfUncached(trackId);
+    const geometry = extractTrackMechanics(gltf, trackId);
+    expect(geometry.count).toBeGreaterThan(0);
+    expect(geometry.skipped).toBe(0);
+    expect(Array.from(geometry.kinds).every((kind) => kind === 1)).toBe(true);
+    expect(Array.from(geometry.params).every((value) => value === 0)).toBe(true);
+  });
+}
+
+test("WASM direction-jump cooldown holds in flight and drains after landing", async () => {
+  const race = await core();
+  race.configure(tuning, 1);
+  race.loadTrack(plane(400));
+  race.loadRoute({
+    points: [
+      { p: [0, 0, 0], f: [0, 0, 1], u: [0, 1, 0], s: 0, curvature: 0 },
+      { p: [0, 0, 1000], f: [0, 0, 1], u: [0, 1, 0], s: 1000, curvature: 0 },
+    ],
+    length: 1000,
+    halfWidth: 100,
+  });
+  race.loadMechanics({
+    vertices: new Float32Array([-5, 0, -5, 5, 0, -5, 5, 0, 5]),
+    normals: new Float32Array([0, 1, 0]),
+    kinds: new Int32Array([2]),
+    params: new Float32Array([0, 80, 82]),
+    count: 1,
+    skipped: 0,
+  });
+  race.setPose(0, 0, 0, 0);
+  race.stepSubstep({ throttle: 1 });
+  expect(race.readState().grounded).toBe(false);
+  expect(race.readState().verticalSpeed).toBeCloseTo(82, 4);
+  expect(race.mechanicState().directionJumpCooldown).toBeCloseTo(0.3, 5);
+  for (let step = 0; step < 100; step++) race.stepSubstep({ throttle: 0 });
+  expect(race.readState().grounded).toBe(false);
+  expect(race.mechanicState().directionJumpCooldown).toBeCloseTo(0.3, 5);
+  let landed = false;
+  for (let step = 0; step < 2_000; step++) {
+    race.stepSubstep({ throttle: 0 });
+    if (race.readState().grounded) {
+      landed = true;
+      break;
+    }
+  }
+  expect(landed).toBe(true);
+  expect(race.mechanicState().directionJumpCooldown).toBeGreaterThan(0);
+  for (let step = 0; step < 160; step++) race.stepSubstep({ throttle: 0 });
+  expect(race.mechanicState().directionJumpCooldown).toBe(0);
+  expect(race.readState().collisionCount).toBe(0);
+  expect(race.readState().resetCount).toBe(0);
+});
+
+test("real village_R14 bcharge pad triggers WASM boost and a measured speed delta", async () => {
+  const { route, collision, geometry, pose } = await realMechanicPose(
+    "village_R14",
+    1,
+    false,
+  );
+  expect(geometry.count).toBeGreaterThan(0);
+
+  async function run(useMechanics: boolean) {
+    const race = await core();
+    race.configure(tuning, 1);
+    race.loadTrack(collision.coreGeometry());
+    race.loadRoute({
+      points: route.points,
+      length: route.length,
+      halfWidth: route.halfWidth,
+    });
+    if (useMechanics) race.loadMechanics(geometry);
+    race.setRouteHint(pose.hint);
+    race.setPose(pose.x, pose.ground, pose.z, pose.yaw);
+    race.primeThrottleHeld(true);
+    let activeState = null as ReturnType<Gf3044RaceCoreRuntime["readState"]> | null;
+    for (let step = 0; step < 1_000; step++) {
+      race.stepSubstep({ throttle: 1 });
+      if (step === 499) activeState = race.readState();
+    }
+    return {
+      state: race.readState(),
+      activeState,
+      stats: race.stats(),
+      events: race.drainEvents(),
+    };
+  }
+
+  const baseline = await run(false);
+  const boosted = await run(true);
+  expect(baseline.stats.mechanicTriangles).toBe(0);
+  expect(baseline.state.boostCount).toBe(0);
+  expect(boosted.stats.mechanicTriangles).toBe(geometry.count);
+  expect(boosted.stats.mechanicStatus & 0x1).toBe(0x1);
+  expect(boosted.stats.mechanicBoostTriggers).toBeGreaterThan(0);
+  expect(boosted.activeState?.boostKind).toBe(4);
+  expect(boosted.state.boostKind).toBe(0);
+  expect(boosted.state.boostRemaining).toBe(0);
+  expect(boosted.state.boostCount).toBe(1);
+  expect(boosted.state.forwardSpeed).toBeGreaterThan(baseline.state.forwardSpeed + 1);
+  expect(boosted.events.filter((event) => event.type === 14)).toHaveLength(1);
+  expect(baseline.state.collisionCount).toBe(0);
+  expect(boosted.state.collisionCount).toBe(0);
+});
+
+test("real world_I03 direction jump assigns WASM velocity and leaves the ground", async () => {
+  const { route, collision, geometry, pose } = await realMechanicPose(
+    "world_I03",
+    2,
+    true,
+    [0, 128, 110],
+  );
+  expect(geometry.count).toBeGreaterThan(0);
+
+  async function run(useMechanics: boolean) {
+    const race = await core();
+    race.configure(tuning, 1);
+    race.loadTrack(collision.coreGeometry());
+    race.loadRoute({
+      points: route.points,
+      length: route.length,
+      halfWidth: route.halfWidth,
+    });
+    if (useMechanics) race.loadMechanics(geometry);
+    race.setRouteHint(pose.hint);
+    race.setPose(pose.x, pose.ground, pose.z, pose.yaw);
+    race.stepSubstep({ throttle: 0 });
+    const state = race.readState();
+    if (useMechanics) {
+      for (let step = 0; step < 300; step++) race.stepSubstep({ throttle: 0 });
+    }
+    const exitState = race.readState();
+    return {
+      state,
+      exitState,
+      stats: race.stats(),
+      events: race.drainEvents(),
+    };
+  }
+
+  const baseline = await run(false);
+  const jumped = await run(true);
+  expect(baseline.state.grounded).toBe(true);
+  expect(Math.abs(baseline.state.verticalSpeed)).toBeLessThan(1);
+  expect(jumped.state.grounded).toBe(false);
+  expect(jumped.state.verticalSpeed).toBeGreaterThan(50);
+  expect(jumped.exitState.grounded).toBe(false);
+  expect(jumped.exitState.verticalSpeed).toBeLessThan(jumped.state.verticalSpeed);
+  expect(jumped.stats.mechanicDirectionJumpTriggers).toBe(1);
+  expect(jumped.stats.mechanicDirectionJumpCooldown).toBeCloseTo(0.3, 5);
+  expect(jumped.events.some((event) => event.type === 15)).toBe(true);
+  expect(jumped.exitState.collisionCount).toBe(0);
+  expect(jumped.exitState.resetCount).toBe(0);
+  expect(baseline.state.collisionCount).toBe(0);
+  expect(jumped.state.collisionCount).toBe(0);
+});
+
 let server: ViteDevServer;
 
 test.beforeAll(async () => {
@@ -307,7 +538,7 @@ test.afterAll(async () => {
   await server?.close();
 });
 
-async function launch(page: Page, query: string) {
+async function launch(page: Page, query: string, trackId?: string) {
   const wasm: string[] = [];
   const errors: string[] = [];
   page.on("request", (request) => {
@@ -330,6 +561,11 @@ async function launch(page: Page, query: string) {
       return result;
     };
   }, { count: 0 });
+  if (trackId) {
+    await page.addInitScript((id) => {
+      localStorage.setItem("kart-rider-remake.menu-track.v1", id);
+    }, trackId);
+  }
   await page.goto(server.resolvedUrls!.local[0] + query);
   await expect(page.getByRole("heading", { name: "练习计时赛" })).toBeFocused();
   await page.keyboard.press("F5");
@@ -375,6 +611,58 @@ test("browser F5 installs the race core and moves the vehicle through WASM", asy
   expect(result.snapshot.camera.initialized).toBe(true);
   expect(result.snapshot.camera.owner).toBe(1);
   expect(result.camera.owner).toBe("race-core-wasm");
+});
+
+test("browser F5 uploads authored village_R14 boost pads into the race core", async ({ page }) => {
+  test.setTimeout(90_000);
+  const { errors } = await launch(page, racing, "village_R14");
+  await page.waitForFunction(() => {
+    const mechanics = (window as any).kartGame.gf3044RaceCoreMechanics();
+    return mechanics && mechanics.triangles > 0;
+  }, null, { timeout: 30_000 });
+  await page.keyboard.down("KeyW");
+  await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 1);
+  const result = await page.evaluate(() => {
+    const debug = (window as any).kartGame;
+    return {
+      track: debug.snapshot().track,
+      mechanics: debug.gf3044RaceCoreMechanics(),
+      stats: debug.gf3044RaceCoreStats(),
+      state: debug.gf3044RaceCoreSnapshot().vehicle,
+    };
+  });
+  expect(errors).toEqual([]);
+  expect(result.track).toBe("village_R14");
+  expect(result.mechanics.triangles).toBeGreaterThan(0);
+  expect(result.mechanics.status & 0x1).toBe(0x1);
+  expect(result.stats.mechanicTriangles).toBe(result.mechanics.triangles);
+  expect(result.state.collisionCount).toBe(0);
+});
+
+test("browser F5 falls back to TS when a mechanic range targets a missing mesh", async ({ page }) => {
+  test.setTimeout(90_000);
+  const payload = structuredClone(boostPadData) as any;
+  payload.tracks.village_R14.ranges = [
+    { mesh: 999_999, first: 0, count: 3, surface: "bcharge" },
+  ];
+  await page.route(/gf3044-boost-pad-ranges\.json/, (route) => route.fulfill({
+    status: 200,
+    contentType: "application/javascript",
+    body: `export default ${JSON.stringify(payload)};`,
+  }));
+  const { wasm, errors } = await launch(page, racing, "village_R14");
+  await page.keyboard.down("KeyW");
+  await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 1);
+  const result = await page.evaluate(() => ({
+    stats: (window as any).kartGame.gf3044RaceCoreStats(),
+    mechanics: (window as any).kartGame.gf3044RaceCoreMechanics(),
+    speed: (window as any).kartGame.snapshot().speedKmh,
+  }));
+  expect(errors).toEqual([]);
+  expect(wasm).toHaveLength(1);
+  expect(result.stats).toBeNull();
+  expect(result.mechanics).toBeNull();
+  expect(result.speed).toBeGreaterThan(1);
 });
 
 test("default F5 performs no race-core request or instantiation", async ({ page }) => {
