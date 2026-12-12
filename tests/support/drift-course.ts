@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { MeshBasicMaterial } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import {
   analyzeCornerDrift,
   cornerContains,
@@ -397,6 +397,15 @@ export async function loadTrackUncached(
   const route = new Route(
     JSON.parse(readFileSync(routeFile, "utf8")) as RouteData,
   );
+  const collision = new TrackCollision(
+    await loadTrackGltfUncached(track, folder), track, supplement);
+  return { track, route, collision };
+}
+
+export async function loadTrackGltfUncached(
+  track: string,
+  folder = trackFolderUrl(track),
+): Promise<GLTF> {
   const scene = readFileSync(new URL("track.gltf", folder), "utf8");
   const binary = readFileSync(new URL("track.bin", folder));
   const loader = new GLTFLoader().register(parser => ({
@@ -409,8 +418,7 @@ export async function loadTrackUncached(
     loadMaterial: async index =>
       new MeshBasicMaterial({ name: parser.json.materials[index].name }),
   }));
-  const collision = new TrackCollision(await loader.parseAsync(scene, ""), track, supplement);
-  return { track, route, collision };
+  return loader.parseAsync(scene, "");
 }
 
 function wrapAngle(angle: number) {

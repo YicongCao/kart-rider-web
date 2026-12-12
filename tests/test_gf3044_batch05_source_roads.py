@@ -24,9 +24,11 @@ class Batch05RoadsTest(unittest.TestCase):
         self.assertFalse(any(in_range(first, ranges(111)) for first in (3, 6)))
         self.assertFalse(in_range(285, ranges(65)))
         dj = json.loads((ROOT / "src/game/gf3044-direction-jump-ranges.json").read_bytes())
-        self.assertEqual(dj["beach_I03"], [[23, first, count, "DJ20/0/20"]
-                                          for first, count in [(342, 42), (390, 48), (1143, 36)]])
-        for mesh, start, count, _ in dj["beach_I03"]:
+        rows = [(row["mesh"], row["first"], row["count"], row["surface"])
+                for row in dj["tracks"]["beach_I03"]["ranges"]]
+        self.assertEqual(rows, [[23, first, count, "DJ20/0/20"]
+                                for first, count in [(342, 42), (390, 48), (1143, 36)]])
+        for mesh, start, count, _ in rows:
             self.assertFalse(any(in_range(i, ranges(mesh)) for i in range(start, start + count, 3)))
 
     @unittest.skipUnless(os.environ.get("GF3044_UNPACKED"), "requires client track.1s files")

@@ -1,1 +1,1664 @@
-{"beach_I03":[[23,342,42,"DJ20/0/20"],[23,390,48,"DJ20/0/20"],[23,1143,36,"DJ20/0/20"]],"beach_R01":[[0,486,24,"DJ20/0/20"],[0,708,18,"DJ20/0/20"],[0,726,6,"DJ40/0/45"],[0,744,6,"DJ-30/0/20"],[0,750,12,"DJ20/0/20"],[0,780,6,"DJ20/0/20"]],"brodi_I01":[[40,24,6,"DJ0/40/90"]],"castle_I01":[[40,0,6,"DJ-30/0/30"]],"china_I04":[[2,6,6,"DJ0/-50/43"]],"china_I08":[[24,0,36,"DJ50/0/31"],[24,36,18,"DJ-28/0/40"],[24,54,6,"DJ-23/0/22"],[24,60,30,"DJ-50/0/31"],[24,90,36,"DJ-50/0/31"],[24,126,30,"DJ-50/0/31"],[24,156,30,"DJ0/-50/31"],[24,186,30,"DJ0/-50/31"],[24,216,30,"DJ0/-50/31"],[24,246,30,"DJ0/50/31"],[24,276,30,"DJ-5/-30/26"],[24,306,30,"DJ-7/-39/26"],[24,336,36,"DJ9/49/31"],[24,372,30,"DJ9/49/31"],[24,402,30,"DJ-29/34/31"],[24,432,6,"DJ-28/0/40"]],"desert_I01":[[25,114,60,"DJ20/0/20"]],"desert_I09":[[14,0,36,"DJ50/0/31"],[14,36,24,"DJ25/31/31"],[14,60,12,"DJ25/31/31"],[14,72,24,"DJ-15/-37/31"],[14,96,36,"DJ40/-5/31"],[14,132,30,"DJ36/18/31"],[14,162,36,"DJ-23/33/31"],[14,198,42,"DJ-40/0/31"],[14,240,18,"DJ26/-30/29"],[14,258,12,"DJ24/-32/31"],[14,270,18,"DJ20/-35/31"],[14,288,36,"DJ-40/0/31"],[14,324,48,"DJ-40/0/31"],[14,372,12,"DJ25/31/31"],[14,384,36,"DJ-40/0/31"],[14,420,6,"DJ-40/0/31"]],"factory_I08":[[96,0,24,"DJ0/-40/31"],[96,24,18,"DJ40/0/31"],[96,42,24,"DJ0/40/31"],[96,66,24,"DJ40/0/31"],[96,90,24,"DJ-40/0/31"],[96,114,54,"DJ-40/0/31"],[96,168,24,"DJ-17/36/31"],[96,192,24,"DJ-40/0/31"],[96,216,24,"DJ-40/0/31"],[96,240,24,"DJ40/0/31"],[96,264,36,"DJ40/0/31"],[96,300,30,"DJ40/0/31"],[96,330,24,"DJ-40/0/31"]],"fairy_I02":[[0,0,24,"DJ0/-50/43"]],"fairy_I05":[[35,0,6,"DJ-20/0/30"],[35,780,6,"DJ0/20/40"]],"forest_F01":[[33,0,12,"DJ-50/0/31"]],"jurassic_I02":[[54,0,6,"DJ20/60/50"],[54,6,6,"DJ20/-50/40"],[54,12,6,"DJ20/50/45"],[54,18,6,"DJ20/50/40"],[54,24,6,"DJ20/-50/40"],[54,30,6,"DJ20/60/50"],[55,0,6,"DJ40/0/40"]],"nemo_I01":[[60,36,48,"DJ80/0/32"],[60,84,6,"DJ0/-43/90"],[60,90,6,"DJ0/80/82"],[60,96,6,"DJ15/-43/90"],[60,102,6,"DJ-15/-43/90"]],"nemo_I02":[[55,90,12,"DJ-30/0/50"],[55,102,6,"DJ-30/0/80"]],"northeu_I05":[[22,6,6,"DJ-20/-50/40"],[22,12,6,"DJ-20/50/45"],[22,18,6,"DJ-20/50/40"]],"northeu_I06":[[39,0,18,"DJ40/60/50"],[39,18,48,"DJ00/70/50"]],"northeu_R02":[[3,120,6,"DJ0/-45/67"]],"nymph_I01":[[13,0,18,"DJ-120/-8/70"],[13,18,18,"DJ-130/9/70"]],"nymph_I02":[[21,12,18,"DJ-130/9/70"],[50,0,6,"DJ0/43/71"]],"pirate_I02":[[6,0,12,"DJ100/0/50"]],"pirate_R04":[[3,0,6,"DJ50/-50/80"],[3,6,6,"DJ0/-70/80"],[3,12,6,"DJ45/-45/80"]],"steam_I01":[[5,174,24,"DJ20/0/110"]],"steam_R01":[[45,0,6,"DJ0/30/30"],[45,6,6,"DJ-20/30/30"],[45,12,6,"DJ20/30/30"]],"steam_R02":[[53,0,6,"DJ0/65/50"]],"sword_F01":[[18,12,6,"DJ80/0/10"],[18,18,6,"DJ80/0/10"],[18,24,6,"DJ-80/0/10"],[18,30,6,"DJ-80/0/10"]],"village_I12":[[33,0,18,"DJ0/50/31"],[33,18,30,"DJ0/50/31"],[33,48,36,"DJ35/-35/31"],[33,84,36,"DJ50/0/31"],[33,120,36,"DJ50/0/31"],[33,156,18,"DJ50/0/31"],[33,174,30,"DJ-50/0/31"],[33,204,36,"DJ-50/0/31"],[33,240,36,"DJ-50/0/31"],[33,276,36,"DJ-50/0/31"],[33,312,36,"DJ0/-50/31"]],"world_C02":[[1,72,6,"DJ0/-65/50"]],"world_I03":[[141,0,6,"DJ0/128/110"],[141,6,6,"DJ6/128/110"],[141,12,6,"DJ-6/128/110"]],"world_I04":[[33,0,48,"DJ0/50/31"],[33,48,18,"DJ-50/0/31"],[33,66,12,"DJ-50/0/31"],[33,78,36,"DJ-50/0/31"],[33,114,24,"DJ50/0/31"],[33,138,36,"DJ50/0/31"],[33,174,24,"DJ50/0/31"],[33,198,18,"DJ0/-50/31"],[33,216,30,"DJ0/-50/31"],[33,246,30,"DJ0/-50/31"],[33,276,24,"DJ0/-50/31"],[33,300,36,"DJ0/50/31"],[33,336,36,"DJ50/0/31"],[33,372,6,"DJ0/128/110"],[33,378,6,"DJ6/128/110"],[33,384,6,"DJ-6/128/110"]],"world_I05":[[2,93,18,"DJ50/0/55"],[2,111,18,"DJ50/7/55"],[2,129,18,"DJ50/-7/55"],[2,147,6,"DJ13/0/50"]],"world_R02":[[1,72,6,"DJ0/-65/50"]],"world_R05":[[78,660,6,"DJ0/105/70"]]}
+{
+  "version": 2,
+  "source": "GF3044 track.1s road.surface=DJx/y/z",
+  "generatedBy": "scripts/gf3044/export_direction_jumps.py",
+  "tracks": {
+    "beach_I03": {
+      "sourceSha256": "9c0b36d40cf036df9e690c70f8db313d73ddf8cd7ae4f21ddb9db41bb19bc7b5",
+      "gltfSha256": "53fe11fe952b7063bd90c7a02d9256a38d4f179fd80f905b03a21fc5ed338267",
+      "bufferSha256": "92b66f8a9fce3f9f1d40bd24bf5558f7ed034c6d06f398ab8c6284de0b01c367",
+      "rangeCount": 3,
+      "triangleCount": 42,
+      "ranges": [
+        {
+          "mesh": 23,
+          "first": 342,
+          "count": 42,
+          "surface": "DJ20/0/20",
+          "node": 3631,
+          "texture": "transparency",
+          "property": 2599,
+          "gltfNode": 24
+        },
+        {
+          "mesh": 23,
+          "first": 390,
+          "count": 48,
+          "surface": "DJ20/0/20",
+          "node": 3637,
+          "texture": "transparency",
+          "property": 2599,
+          "gltfNode": 24
+        },
+        {
+          "mesh": 23,
+          "first": 1143,
+          "count": 36,
+          "surface": "DJ20/0/20",
+          "node": 4025,
+          "texture": "transparency",
+          "property": 2599,
+          "gltfNode": 24
+        }
+      ]
+    },
+    "beach_R01": {
+      "sourceSha256": "2443a1fb7a162d11c8223ecbc217d4940b7a2d83b07edca3cffb1f43aa70a562",
+      "gltfSha256": "1cffd1a7e4db0368fbfff55487a1c8a606966acad8fe1b5a4203c611ae3e1ce3",
+      "bufferSha256": "8003d607dee963ae2b4ae78704a2683ea93c33ee454a70a6ba6f103d6e9dbcfa",
+      "rangeCount": 6,
+      "triangleCount": 24,
+      "ranges": [
+        {
+          "mesh": 0,
+          "first": 486,
+          "count": 24,
+          "surface": "DJ20/0/20",
+          "node": 6146,
+          "texture": "transparency",
+          "property": 2322,
+          "gltfNode": 1
+        },
+        {
+          "mesh": 0,
+          "first": 708,
+          "count": 18,
+          "surface": "DJ20/0/20",
+          "node": 6782,
+          "texture": "transparency",
+          "property": 2322,
+          "gltfNode": 1
+        },
+        {
+          "mesh": 0,
+          "first": 726,
+          "count": 6,
+          "surface": "DJ40/0/45",
+          "node": 6785,
+          "texture": "transparency",
+          "property": 2625,
+          "gltfNode": 1
+        },
+        {
+          "mesh": 0,
+          "first": 744,
+          "count": 6,
+          "surface": "DJ-30/0/20",
+          "node": 6791,
+          "texture": "transparency",
+          "property": 2628,
+          "gltfNode": 1
+        },
+        {
+          "mesh": 0,
+          "first": 750,
+          "count": 12,
+          "surface": "DJ20/0/20",
+          "node": 6963,
+          "texture": "transparency",
+          "property": 2322,
+          "gltfNode": 1
+        },
+        {
+          "mesh": 0,
+          "first": 780,
+          "count": 6,
+          "surface": "DJ20/0/20",
+          "node": 7518,
+          "texture": "transparency",
+          "property": 2322,
+          "gltfNode": 1
+        }
+      ]
+    },
+    "brodi_I01": {
+      "sourceSha256": "6e77d7c9ffea509736748a15bc3347a7148daf2a589b8cca14717b4d75b2f50a",
+      "gltfSha256": "a9b7a013146d5f6b247f91e54b8e5b6dbdf41e32e5e465be6651a264bc366344",
+      "bufferSha256": "1452c2baa951d08429052a993138f94995e18b24714d99477f22e8bd7ea7dd08",
+      "rangeCount": 1,
+      "triangleCount": 2,
+      "ranges": [
+        {
+          "mesh": 40,
+          "first": 24,
+          "count": 6,
+          "surface": "DJ0/40/90",
+          "node": 979,
+          "texture": "transparency",
+          "property": 619,
+          "gltfNode": 41
+        }
+      ]
+    },
+    "castle_I01": {
+      "sourceSha256": "bd5e10cd75944b84d608d66a0c75905905d107886ce6d9340edb241739880fd5",
+      "gltfSha256": "31324c7711bb965b5d547e75d611480223f23a5604d29d4825f1df9f7aef5d55",
+      "bufferSha256": "13575095b1c3609dba0851f4f81a5693cf5dfe9026709c4dfbcfd1b5955d6852",
+      "rangeCount": 1,
+      "triangleCount": 2,
+      "ranges": [
+        {
+          "mesh": 40,
+          "first": 0,
+          "count": 6,
+          "surface": "DJ-30/0/30",
+          "node": 352,
+          "texture": "transparency",
+          "property": 228,
+          "gltfNode": 41
+        }
+      ]
+    },
+    "china_I04": {
+      "sourceSha256": "4f073e15939dea0fce7bbe758b15c5e7eb389608a1bc5f470d3d1baa66fcfbaf",
+      "gltfSha256": "515d03571eda13c343bfae5c9b4427cebb6faebbd079c354e050eab7c3ce9566",
+      "bufferSha256": "d0a242d01d25e710067995a59223d9f1582ed0a8ae7a37347375545f36b23f66",
+      "rangeCount": 1,
+      "triangleCount": 2,
+      "ranges": [
+        {
+          "mesh": 2,
+          "first": 6,
+          "count": 6,
+          "surface": "DJ0/-50/43",
+          "node": 1821,
+          "texture": "transparency",
+          "property": 913,
+          "gltfNode": 3
+        }
+      ]
+    },
+    "china_I08": {
+      "sourceSha256": "305c81cad6a77ce46501f8ea8c0dcdd1d52e6776e5515dcface94384fe74c140",
+      "gltfSha256": "9b5d30e5f3ade97aa1f0ed1ee168aea90bfe3c6e0073fe93340127932d74d604",
+      "bufferSha256": "1c645dd1d84c4f2483f2541785ef89674cab2a219ad2105e597f275b881d13b3",
+      "rangeCount": 16,
+      "triangleCount": 146,
+      "ranges": [
+        {
+          "mesh": 24,
+          "first": 0,
+          "count": 36,
+          "surface": "DJ50/0/31",
+          "node": 2194,
+          "texture": "transparency",
+          "property": 620,
+          "gltfNode": 25
+        },
+        {
+          "mesh": 24,
+          "first": 36,
+          "count": 18,
+          "surface": "DJ-28/0/40",
+          "node": 5352,
+          "texture": "transparency",
+          "property": 1513,
+          "gltfNode": 25
+        },
+        {
+          "mesh": 24,
+          "first": 54,
+          "count": 6,
+          "surface": "DJ-23/0/22",
+          "node": 5355,
+          "texture": "transparency",
+          "property": 1515,
+          "gltfNode": 25
+        },
+        {
+          "mesh": 24,
+          "first": 60,
+          "count": 30,
+          "surface": "DJ-50/0/31",
+          "node": 5362,
+          "texture": "transparency",
+          "property": 1519,
+          "gltfNode": 25
+        },
+        {
+          "mesh": 24,
+          "first": 90,
+          "count": 36,
+          "surface": "DJ-50/0/31",
+          "node": 5365,
+          "texture": "transparency",
+          "property": 1519,
+          "gltfNode": 25
+        },
+        {
+          "mesh": 24,
+          "first": 126,
+          "count": 30,
+          "surface": "DJ-50/0/31",
+          "node": 5368,
+          "texture": "transparency",
+          "property": 1519,
+          "gltfNode": 25
+        },
+        {
+          "mesh": 24,
+          "first": 156,
+          "count": 30,
+          "surface": "DJ0/-50/31",
+          "node": 5371,
+          "texture": "transparency",
+          "property": 1523,
+          "gltfNode": 25
+        },
+        {
+          "mesh": 24,
+          "first": 186,
+          "count": 30,
+          "surface": "DJ0/-50/31",
+          "node": 5374,
+          "texture": "transparency",
+          "property": 1523,
+          "gltfNode": 25
+        },
+        {
+          "mesh": 24,
+          "first": 216,
+          "count": 30,
+          "surface": "DJ0/-50/31",
+          "node": 5377,
+          "texture": "transparency",
+          "property": 1523,
+          "gltfNode": 25
+        },
+        {
+          "mesh": 24,
+          "first": 246,
+          "count": 30,
+          "surface": "DJ0/50/31",
+          "node": 5380,
+          "texture": "transparency",
+          "property": 1527,
+          "gltfNode": 25
+        },
+        {
+          "mesh": 24,
+          "first": 276,
+          "count": 30,
+          "surface": "DJ-5/-30/26",
+          "node": 5383,
+          "texture": "transparency",
+          "property": 1529,
+          "gltfNode": 25
+        },
+        {
+          "mesh": 24,
+          "first": 306,
+          "count": 30,
+          "surface": "DJ-7/-39/26",
+          "node": 5386,
+          "texture": "transparency",
+          "property": 1531,
+          "gltfNode": 25
+        },
+        {
+          "mesh": 24,
+          "first": 336,
+          "count": 36,
+          "surface": "DJ9/49/31",
+          "node": 5389,
+          "texture": "transparency",
+          "property": 1533,
+          "gltfNode": 25
+        },
+        {
+          "mesh": 24,
+          "first": 372,
+          "count": 30,
+          "surface": "DJ9/49/31",
+          "node": 5392,
+          "texture": "transparency",
+          "property": 1533,
+          "gltfNode": 25
+        },
+        {
+          "mesh": 24,
+          "first": 402,
+          "count": 30,
+          "surface": "DJ-29/34/31",
+          "node": 5395,
+          "texture": "transparency",
+          "property": 1536,
+          "gltfNode": 25
+        },
+        {
+          "mesh": 24,
+          "first": 432,
+          "count": 6,
+          "surface": "DJ-28/0/40",
+          "node": 5461,
+          "texture": "transparency",
+          "property": 1513,
+          "gltfNode": 25
+        }
+      ]
+    },
+    "desert_I01": {
+      "sourceSha256": "610e2331aa719fb58e5411a3c4982ef5060ab225d64c63a3c30bde444cf7df8e",
+      "gltfSha256": "cfe1ebdab76e85157fa294aa5ed3bc7406e8d11bdf63bdbf7f3407ea14c20254",
+      "bufferSha256": "d38958fd5eeeb7b57a18a56d7e21d77ef5b34e1e2fa5a7aebcf547c24632339e",
+      "rangeCount": 1,
+      "triangleCount": 20,
+      "ranges": [
+        {
+          "mesh": 25,
+          "first": 114,
+          "count": 60,
+          "surface": "DJ20/0/20",
+          "node": 437,
+          "texture": "transparency",
+          "property": 230,
+          "gltfNode": 26
+        }
+      ]
+    },
+    "desert_I09": {
+      "sourceSha256": "97e465703a18273d286a5055e5db2548df603d30be9b0dde7430f25ddb8158d5",
+      "gltfSha256": "1d71e1a5f146f72866e7b79a7cda6bf1e9862ee50892f0cec5326745ad776c48",
+      "bufferSha256": "b06906c83e111ce3ed6f8c55001cf7fda6f490e76ba36e65ea004ec439998739",
+      "rangeCount": 16,
+      "triangleCount": 142,
+      "ranges": [
+        {
+          "mesh": 14,
+          "first": 0,
+          "count": 36,
+          "surface": "DJ50/0/31",
+          "node": 1568,
+          "texture": "transparency",
+          "property": 397,
+          "gltfNode": 15
+        },
+        {
+          "mesh": 14,
+          "first": 36,
+          "count": 24,
+          "surface": "DJ25/31/31",
+          "node": 4327,
+          "texture": "transparency",
+          "property": 1005,
+          "gltfNode": 15
+        },
+        {
+          "mesh": 14,
+          "first": 60,
+          "count": 12,
+          "surface": "DJ25/31/31",
+          "node": 4330,
+          "texture": "transparency",
+          "property": 1007,
+          "gltfNode": 15
+        },
+        {
+          "mesh": 14,
+          "first": 72,
+          "count": 24,
+          "surface": "DJ-15/-37/31",
+          "node": 4333,
+          "texture": "transparency",
+          "property": 1009,
+          "gltfNode": 15
+        },
+        {
+          "mesh": 14,
+          "first": 96,
+          "count": 36,
+          "surface": "DJ40/-5/31",
+          "node": 4336,
+          "texture": "transparency",
+          "property": 1011,
+          "gltfNode": 15
+        },
+        {
+          "mesh": 14,
+          "first": 132,
+          "count": 30,
+          "surface": "DJ36/18/31",
+          "node": 4339,
+          "texture": "transparency",
+          "property": 1013,
+          "gltfNode": 15
+        },
+        {
+          "mesh": 14,
+          "first": 162,
+          "count": 36,
+          "surface": "DJ-23/33/31",
+          "node": 4342,
+          "texture": "transparency",
+          "property": 1015,
+          "gltfNode": 15
+        },
+        {
+          "mesh": 14,
+          "first": 198,
+          "count": 42,
+          "surface": "DJ-40/0/31",
+          "node": 4345,
+          "texture": "transparency",
+          "property": 1017,
+          "gltfNode": 15
+        },
+        {
+          "mesh": 14,
+          "first": 240,
+          "count": 18,
+          "surface": "DJ26/-30/29",
+          "node": 4348,
+          "texture": "transparency",
+          "property": 1019,
+          "gltfNode": 15
+        },
+        {
+          "mesh": 14,
+          "first": 258,
+          "count": 12,
+          "surface": "DJ24/-32/31",
+          "node": 4351,
+          "texture": "transparency",
+          "property": 1021,
+          "gltfNode": 15
+        },
+        {
+          "mesh": 14,
+          "first": 270,
+          "count": 18,
+          "surface": "DJ20/-35/31",
+          "node": 4354,
+          "texture": "transparency",
+          "property": 1023,
+          "gltfNode": 15
+        },
+        {
+          "mesh": 14,
+          "first": 288,
+          "count": 36,
+          "surface": "DJ-40/0/31",
+          "node": 4357,
+          "texture": "transparency",
+          "property": 1017,
+          "gltfNode": 15
+        },
+        {
+          "mesh": 14,
+          "first": 324,
+          "count": 48,
+          "surface": "DJ-40/0/31",
+          "node": 4360,
+          "texture": "transparency",
+          "property": 1017,
+          "gltfNode": 15
+        },
+        {
+          "mesh": 14,
+          "first": 372,
+          "count": 12,
+          "surface": "DJ25/31/31",
+          "node": 4363,
+          "texture": "transparency",
+          "property": 1005,
+          "gltfNode": 15
+        },
+        {
+          "mesh": 14,
+          "first": 384,
+          "count": 36,
+          "surface": "DJ-40/0/31",
+          "node": 4444,
+          "texture": "transparency",
+          "property": 1017,
+          "gltfNode": 15
+        },
+        {
+          "mesh": 14,
+          "first": 420,
+          "count": 6,
+          "surface": "DJ-40/0/31",
+          "node": 4453,
+          "texture": "transparency",
+          "property": 1017,
+          "gltfNode": 15
+        }
+      ]
+    },
+    "factory_I08": {
+      "sourceSha256": "4c207f749a73bdcb4ef16fd52b48d1645b029f888feff500a7ade39c9cb5d079",
+      "gltfSha256": "ea04304427ec2409a4b056a5f9654e51e12d9f9a99aff6bc4fdfd3844dc7a10b",
+      "bufferSha256": "a280b034eadc144ebc6566c49d78e5a03d7a0a898893712f8b15550b60d8a5a7",
+      "rangeCount": 13,
+      "triangleCount": 118,
+      "ranges": [
+        {
+          "mesh": 96,
+          "first": 0,
+          "count": 24,
+          "surface": "DJ0/-40/31",
+          "node": 4944,
+          "texture": "transparency",
+          "property": 1179,
+          "gltfNode": 97
+        },
+        {
+          "mesh": 96,
+          "first": 24,
+          "count": 18,
+          "surface": "DJ40/0/31",
+          "node": 4947,
+          "texture": "transparency",
+          "property": 1181,
+          "gltfNode": 97
+        },
+        {
+          "mesh": 96,
+          "first": 42,
+          "count": 24,
+          "surface": "DJ0/40/31",
+          "node": 4950,
+          "texture": "transparency",
+          "property": 1183,
+          "gltfNode": 97
+        },
+        {
+          "mesh": 96,
+          "first": 66,
+          "count": 24,
+          "surface": "DJ40/0/31",
+          "node": 4953,
+          "texture": "transparency",
+          "property": 1181,
+          "gltfNode": 97
+        },
+        {
+          "mesh": 96,
+          "first": 90,
+          "count": 24,
+          "surface": "DJ-40/0/31",
+          "node": 4956,
+          "texture": "transparency",
+          "property": 1186,
+          "gltfNode": 97
+        },
+        {
+          "mesh": 96,
+          "first": 114,
+          "count": 54,
+          "surface": "DJ-40/0/31",
+          "node": 4959,
+          "texture": "transparency",
+          "property": 1186,
+          "gltfNode": 97
+        },
+        {
+          "mesh": 96,
+          "first": 168,
+          "count": 24,
+          "surface": "DJ-17/36/31",
+          "node": 4962,
+          "texture": "transparency",
+          "property": 1189,
+          "gltfNode": 97
+        },
+        {
+          "mesh": 96,
+          "first": 192,
+          "count": 24,
+          "surface": "DJ-40/0/31",
+          "node": 4965,
+          "texture": "transparency",
+          "property": 1186,
+          "gltfNode": 97
+        },
+        {
+          "mesh": 96,
+          "first": 216,
+          "count": 24,
+          "surface": "DJ-40/0/31",
+          "node": 4968,
+          "texture": "transparency",
+          "property": 1186,
+          "gltfNode": 97
+        },
+        {
+          "mesh": 96,
+          "first": 240,
+          "count": 24,
+          "surface": "DJ40/0/31",
+          "node": 4971,
+          "texture": "transparency",
+          "property": 1181,
+          "gltfNode": 97
+        },
+        {
+          "mesh": 96,
+          "first": 264,
+          "count": 36,
+          "surface": "DJ40/0/31",
+          "node": 4974,
+          "texture": "transparency",
+          "property": 1181,
+          "gltfNode": 97
+        },
+        {
+          "mesh": 96,
+          "first": 300,
+          "count": 30,
+          "surface": "DJ40/0/31",
+          "node": 4977,
+          "texture": "transparency",
+          "property": 1181,
+          "gltfNode": 97
+        },
+        {
+          "mesh": 96,
+          "first": 330,
+          "count": 24,
+          "surface": "DJ-40/0/31",
+          "node": 4980,
+          "texture": "transparency",
+          "property": 1186,
+          "gltfNode": 97
+        }
+      ]
+    },
+    "fairy_I02": {
+      "sourceSha256": "05aabb233801ef134bf7389f61d725f37f64911132d9addb67a172121b1fd455",
+      "gltfSha256": "5717f85ccd2b9bc8a108d68fd8204763e05259526a0425ea3ffbfb05d13a2119",
+      "bufferSha256": "f3e7ff7afdd9f9c951358e6dab78ef7dc2b51a7ee440789840490941f9620e8f",
+      "rangeCount": 1,
+      "triangleCount": 8,
+      "ranges": [
+        {
+          "mesh": 0,
+          "first": 0,
+          "count": 24,
+          "surface": "DJ0/-50/43",
+          "node": 4,
+          "texture": "transparency",
+          "property": 1,
+          "gltfNode": 1
+        }
+      ]
+    },
+    "fairy_I05": {
+      "sourceSha256": "63fa7742c3e1579e43f772ee2b8ae9b7265b6c38f6211dec65e94e0321f9878d",
+      "gltfSha256": "9f036ddef2247659496269525385f717a3804cdd7eeca62eef4cee670545a8c3",
+      "bufferSha256": "4dbc52c06fb32bc412d5abe134b5842c6199a7ab79be94109c2794290609b90b",
+      "rangeCount": 2,
+      "triangleCount": 4,
+      "ranges": [
+        {
+          "mesh": 35,
+          "first": 0,
+          "count": 6,
+          "surface": "DJ-20/0/30",
+          "node": 884,
+          "texture": "transparency",
+          "property": 414,
+          "gltfNode": 36
+        },
+        {
+          "mesh": 35,
+          "first": 780,
+          "count": 6,
+          "surface": "DJ0/20/40",
+          "node": 1466,
+          "texture": "transparency",
+          "property": 675,
+          "gltfNode": 36
+        }
+      ]
+    },
+    "forest_F01": {
+      "sourceSha256": "cd368a56626ec513c74e740ed0a251623ff2eccae1f67e968a5aa4a5fe75f89d",
+      "gltfSha256": "08d5d43e2e5a9abc0da7eac96564da0a537f9fa94bd31c02ddccbe7c312639d4",
+      "bufferSha256": "e181aca9e7fc50e0ddfefe1ad65f8ae7510230334f335f1085172afb1cbca416",
+      "rangeCount": 1,
+      "triangleCount": 4,
+      "ranges": [
+        {
+          "mesh": 33,
+          "first": 0,
+          "count": 12,
+          "surface": "DJ-50/0/31",
+          "node": 1223,
+          "texture": "transparency",
+          "property": 413,
+          "gltfNode": 34
+        }
+      ]
+    },
+    "jurassic_I02": {
+      "sourceSha256": "c1d4d84064eee431a7bfad6106432ef90f748228792e46bea217bf8e4769e6ce",
+      "gltfSha256": "fba8475eeb1ae06a75417651f7dc1b9c6f5d021bdb2587dc41cc5c6db9fa6c8b",
+      "bufferSha256": "26de78ac743088f4b38888f36533909c9c8c7a265608192dc46c382b6b26e045",
+      "rangeCount": 7,
+      "triangleCount": 14,
+      "ranges": [
+        {
+          "mesh": 54,
+          "first": 0,
+          "count": 6,
+          "surface": "DJ20/60/50",
+          "node": 3680,
+          "texture": "transparency",
+          "property": 2757,
+          "gltfNode": 55
+        },
+        {
+          "mesh": 54,
+          "first": 6,
+          "count": 6,
+          "surface": "DJ20/-50/40",
+          "node": 3683,
+          "texture": "transparency",
+          "property": 2759,
+          "gltfNode": 55
+        },
+        {
+          "mesh": 54,
+          "first": 12,
+          "count": 6,
+          "surface": "DJ20/50/45",
+          "node": 3686,
+          "texture": "transparency",
+          "property": 2761,
+          "gltfNode": 55
+        },
+        {
+          "mesh": 54,
+          "first": 18,
+          "count": 6,
+          "surface": "DJ20/50/40",
+          "node": 3689,
+          "texture": "transparency",
+          "property": 2763,
+          "gltfNode": 55
+        },
+        {
+          "mesh": 54,
+          "first": 24,
+          "count": 6,
+          "surface": "DJ20/-50/40",
+          "node": 4278,
+          "texture": "transparency",
+          "property": 2759,
+          "gltfNode": 55
+        },
+        {
+          "mesh": 54,
+          "first": 30,
+          "count": 6,
+          "surface": "DJ20/60/50",
+          "node": 5110,
+          "texture": "transparency",
+          "property": 2757,
+          "gltfNode": 55
+        },
+        {
+          "mesh": 55,
+          "first": 0,
+          "count": 6,
+          "surface": "DJ40/0/40",
+          "node": 3692,
+          "texture": "transparency",
+          "property": 2765,
+          "gltfNode": 56
+        }
+      ]
+    },
+    "nemo_I01": {
+      "sourceSha256": "f6c5369db4a40f29516c52d13bcb241cbd89e4e83095863234ab81d6600949d1",
+      "gltfSha256": "7cef468f6e15800d118d57cdc7687d7207771b4ce984302508c5a2d9977dba29",
+      "bufferSha256": "f40c4c7937178271b288160f3d88e2c42f2929f8f669d0f6463522584f25d8c4",
+      "rangeCount": 5,
+      "triangleCount": 24,
+      "ranges": [
+        {
+          "mesh": 60,
+          "first": 36,
+          "count": 48,
+          "surface": "DJ80/0/32",
+          "node": 852,
+          "texture": "transparency",
+          "property": 519,
+          "gltfNode": 61
+        },
+        {
+          "mesh": 60,
+          "first": 84,
+          "count": 6,
+          "surface": "DJ0/-43/90",
+          "node": 2001,
+          "texture": "transparency",
+          "property": 1175,
+          "gltfNode": 61
+        },
+        {
+          "mesh": 60,
+          "first": 90,
+          "count": 6,
+          "surface": "DJ0/80/82",
+          "node": 2004,
+          "texture": "transparency",
+          "property": 1177,
+          "gltfNode": 61
+        },
+        {
+          "mesh": 60,
+          "first": 96,
+          "count": 6,
+          "surface": "DJ15/-43/90",
+          "node": 2046,
+          "texture": "transparency",
+          "property": 1184,
+          "gltfNode": 61
+        },
+        {
+          "mesh": 60,
+          "first": 102,
+          "count": 6,
+          "surface": "DJ-15/-43/90",
+          "node": 2049,
+          "texture": "transparency",
+          "property": 1186,
+          "gltfNode": 61
+        }
+      ]
+    },
+    "nemo_I02": {
+      "sourceSha256": "dee0315a20dab9a16285827ed20bbecece8e1120ac14dbdeee4156c84ac62f24",
+      "gltfSha256": "315ea5b60e6087b56713fe27d6f6c25e1d62117ee8534f293faadf51712156a6",
+      "bufferSha256": "0a8ee7b3a83f3b2e41ad7b53a6fce971f9a54cc7efd6811641e90bb101e29ebd",
+      "rangeCount": 2,
+      "triangleCount": 6,
+      "ranges": [
+        {
+          "mesh": 55,
+          "first": 90,
+          "count": 12,
+          "surface": "DJ-30/0/50",
+          "node": 1000,
+          "texture": "transparency",
+          "property": 503,
+          "gltfNode": 56
+        },
+        {
+          "mesh": 55,
+          "first": 102,
+          "count": 6,
+          "surface": "DJ-30/0/80",
+          "node": 1003,
+          "texture": "transparency",
+          "property": 505,
+          "gltfNode": 56
+        }
+      ]
+    },
+    "northeu_I05": {
+      "sourceSha256": "07706ea073d9eda5abacfc9d5cdb120bc2a8749fb3e065760b23a7eca0178591",
+      "gltfSha256": "c3e660aa8243f470708df7fddd04f0710a0f3be9456830b41d41818758ddbe12",
+      "bufferSha256": "c57c9c360286cc463c3086ea1e8f6fcf6d53a1aaee055a9f1bf9bdd5f5d084b5",
+      "rangeCount": 3,
+      "triangleCount": 6,
+      "ranges": [
+        {
+          "mesh": 22,
+          "first": 6,
+          "count": 6,
+          "surface": "DJ-20/-50/40",
+          "node": 401,
+          "texture": "transparency",
+          "property": 213,
+          "gltfNode": 23
+        },
+        {
+          "mesh": 22,
+          "first": 12,
+          "count": 6,
+          "surface": "DJ-20/50/45",
+          "node": 404,
+          "texture": "transparency",
+          "property": 215,
+          "gltfNode": 23
+        },
+        {
+          "mesh": 22,
+          "first": 18,
+          "count": 6,
+          "surface": "DJ-20/50/40",
+          "node": 420,
+          "texture": "transparency",
+          "property": 225,
+          "gltfNode": 23
+        }
+      ]
+    },
+    "northeu_I06": {
+      "sourceSha256": "a7aa7c7c86ce0cf7f04dd0900f00dcb8da7cac148254dad4543d89041feb144d",
+      "gltfSha256": "9feaec9e764f66a143069428bf932a878bfc7e36469f819ac968aa95aaed8f42",
+      "bufferSha256": "2105547643f6d966db0ef6f426b4726755df07553587c5958afb9fb35cf00201",
+      "rangeCount": 2,
+      "triangleCount": 22,
+      "ranges": [
+        {
+          "mesh": 39,
+          "first": 0,
+          "count": 18,
+          "surface": "DJ40/60/50",
+          "node": 748,
+          "texture": "transparency",
+          "property": 264,
+          "gltfNode": 40
+        },
+        {
+          "mesh": 39,
+          "first": 18,
+          "count": 48,
+          "surface": "DJ00/70/50",
+          "node": 819,
+          "texture": "transparency",
+          "property": 337,
+          "gltfNode": 40
+        }
+      ]
+    },
+    "northeu_R02": {
+      "sourceSha256": "8e7d0f9ec07ab923cb26f5310a286974445b2a7496c48337a25846b7eb41d6d0",
+      "gltfSha256": "12f1b6f6e97ebd4995cdcdddc0569293cb9d20073fb37a5b7baae37cdccf81bd",
+      "bufferSha256": "bd5650205ca86bf9df01dd442f36542c6d0f52824470bb5ce4d81fef3abf4dfd",
+      "rangeCount": 1,
+      "triangleCount": 2,
+      "ranges": [
+        {
+          "mesh": 3,
+          "first": 120,
+          "count": 6,
+          "surface": "DJ0/-45/67",
+          "node": 1375,
+          "texture": "transparency",
+          "property": 590,
+          "gltfNode": 4
+        }
+      ]
+    },
+    "nymph_I01": {
+      "sourceSha256": "3c857d6893f10c80174bc418a96b5c6fe9dd946713de5c740299b33355b6554d",
+      "gltfSha256": "1a2661b906c0436ec585ce1862a4bcf774d7374d5e0d2dbb8804edd0554078de",
+      "bufferSha256": "44aae9e712dc68c2b5573acec040d90c36bc4005e68d552f756c838acf895ace",
+      "rangeCount": 2,
+      "triangleCount": 12,
+      "ranges": [
+        {
+          "mesh": 13,
+          "first": 0,
+          "count": 18,
+          "surface": "DJ-120/-8/70",
+          "node": 469,
+          "texture": "transparency",
+          "property": 247,
+          "gltfNode": 14
+        },
+        {
+          "mesh": 13,
+          "first": 18,
+          "count": 18,
+          "surface": "DJ-130/9/70",
+          "node": 500,
+          "texture": "transparency",
+          "property": 271,
+          "gltfNode": 14
+        }
+      ]
+    },
+    "nymph_I02": {
+      "sourceSha256": "d2f6d96b2b197cb7ce9d3aa60823ac4e3fff5cd99e330b932e4de80d0b678a16",
+      "gltfSha256": "fe1cc8d2c3adbe62dea3f641c68c87256f2de01f4625e62e5903e49ba7498ab8",
+      "bufferSha256": "a3e0260b8e45bf22f2db16ba81ee8a1687eb198e54845190085a3c07de20d40a",
+      "rangeCount": 2,
+      "triangleCount": 8,
+      "ranges": [
+        {
+          "mesh": 21,
+          "first": 12,
+          "count": 18,
+          "surface": "DJ-130/9/70",
+          "node": 829,
+          "texture": "transparency",
+          "property": 452,
+          "gltfNode": 22
+        },
+        {
+          "mesh": 50,
+          "first": 0,
+          "count": 6,
+          "surface": "DJ0/43/71",
+          "node": 1176,
+          "texture": "transparency",
+          "property": 621,
+          "gltfNode": 51
+        }
+      ]
+    },
+    "pirate_I02": {
+      "sourceSha256": "d0ab1b0d06a1212886aea600693440c6aa2726aee2051980230f4e64c3b55506",
+      "gltfSha256": "78fa982c3b5da3c72b3fa4e27cc43e0d250413061f1ff2f75198a805dcfde957",
+      "bufferSha256": "e49131b452b6af509d44664f4ee57c5e6b414ab1c6d192d80c897bbdb3f8305b",
+      "rangeCount": 1,
+      "triangleCount": 4,
+      "ranges": [
+        {
+          "mesh": 6,
+          "first": 0,
+          "count": 12,
+          "surface": "DJ100/0/50",
+          "node": 50,
+          "texture": "rvs_transparency",
+          "property": 26,
+          "gltfNode": 7
+        }
+      ]
+    },
+    "pirate_R04": {
+      "sourceSha256": "197f859702cb26e2fdff867c0108113f953273fe5537c339d39fe8c5d0f8cfb9",
+      "gltfSha256": "f1f62d900e4905fb799fe6a8c13fb5137d4ad9e9bfccd700802e12962e32050d",
+      "bufferSha256": "770fd68c87e36f31fdb670e28c43464096887b8c7ad44ae2327188be3d7fa61e",
+      "rangeCount": 3,
+      "triangleCount": 6,
+      "ranges": [
+        {
+          "mesh": 3,
+          "first": 0,
+          "count": 6,
+          "surface": "DJ50/-50/80",
+          "node": 29,
+          "texture": "transparency",
+          "property": 21,
+          "gltfNode": 4
+        },
+        {
+          "mesh": 3,
+          "first": 6,
+          "count": 6,
+          "surface": "DJ0/-70/80",
+          "node": 145,
+          "texture": "transparency",
+          "property": 106,
+          "gltfNode": 4
+        },
+        {
+          "mesh": 3,
+          "first": 12,
+          "count": 6,
+          "surface": "DJ45/-45/80",
+          "node": 2120,
+          "texture": "transparency",
+          "property": 1309,
+          "gltfNode": 4
+        }
+      ]
+    },
+    "steam_I01": {
+      "sourceSha256": "ea801d521d0a32a778a1ab24444718d36862134d6a4af2f9e300fdd431173aa2",
+      "gltfSha256": "ebcc40cc30c64883624eace3e409b821437c18d9fd46e4c774037bf2d7f3424a",
+      "bufferSha256": "4d6310e6ad642b342b2c56784b2c704ba3c086597ee650c5c8d214b28232f505",
+      "rangeCount": 1,
+      "triangleCount": 8,
+      "ranges": [
+        {
+          "mesh": 5,
+          "first": 174,
+          "count": 24,
+          "surface": "DJ20/0/110",
+          "node": 2867,
+          "texture": "transparency",
+          "property": 1438,
+          "gltfNode": 6
+        }
+      ]
+    },
+    "steam_R01": {
+      "sourceSha256": "4c6279f06d44c1e72a681010a20e00f8f8b5a5e9668d9bffbd71885966134f9c",
+      "gltfSha256": "3657ab3e5251e1ddf6b5865ccd541176f1fc629a950eb6146e0c3a7654e6c727",
+      "bufferSha256": "7c5d8b9d09354f6989338dee572284acae0e067ae1e60cd74e2c26f1e1f1ffeb",
+      "rangeCount": 3,
+      "triangleCount": 6,
+      "ranges": [
+        {
+          "mesh": 45,
+          "first": 0,
+          "count": 6,
+          "surface": "DJ0/30/30",
+          "node": 2160,
+          "texture": "transparency",
+          "property": 1142,
+          "gltfNode": 46
+        },
+        {
+          "mesh": 45,
+          "first": 6,
+          "count": 6,
+          "surface": "DJ-20/30/30",
+          "node": 2163,
+          "texture": "transparency",
+          "property": 1144,
+          "gltfNode": 46
+        },
+        {
+          "mesh": 45,
+          "first": 12,
+          "count": 6,
+          "surface": "DJ20/30/30",
+          "node": 2166,
+          "texture": "transparency",
+          "property": 1146,
+          "gltfNode": 46
+        }
+      ]
+    },
+    "steam_R02": {
+      "sourceSha256": "9fe19afeb36b6f8d4287fb60d1b449cdf9dfa743a01af098fbe3ab726c2ceb6f",
+      "gltfSha256": "f63add6aaf8f01442cc8ff1d2439df6860e823df518c8180d6da2b9ec176c152",
+      "bufferSha256": "b1edd423ad6af91886b34b58c7044130f1adcd6a497cf6cd36765921e5119af0",
+      "rangeCount": 1,
+      "triangleCount": 2,
+      "ranges": [
+        {
+          "mesh": 53,
+          "first": 0,
+          "count": 6,
+          "surface": "DJ0/65/50",
+          "node": 933,
+          "texture": "transparency",
+          "property": 510,
+          "gltfNode": 54
+        }
+      ]
+    },
+    "sword_F01": {
+      "sourceSha256": "d84d21e752a7e96f867469e900f62c77b0a003a052667b1deaa9d911c6476f01",
+      "gltfSha256": "42fb4964124d492997315f07e8046ae0e943b621331eb613074cb8a1a251aee8",
+      "bufferSha256": "bb95edfda8ce0a37df4a941621243869d48a74aa635a6b7b2bca4e4f1f28f15a",
+      "rangeCount": 4,
+      "triangleCount": 8,
+      "ranges": [
+        {
+          "mesh": 18,
+          "first": 12,
+          "count": 6,
+          "surface": "DJ80/0/10",
+          "node": 1218,
+          "texture": "transparency",
+          "property": 820,
+          "gltfNode": 19
+        },
+        {
+          "mesh": 18,
+          "first": 18,
+          "count": 6,
+          "surface": "DJ80/0/10",
+          "node": 1225,
+          "texture": "transparency",
+          "property": 820,
+          "gltfNode": 19
+        },
+        {
+          "mesh": 18,
+          "first": 24,
+          "count": 6,
+          "surface": "DJ-80/0/10",
+          "node": 1272,
+          "texture": "transparency",
+          "property": 842,
+          "gltfNode": 19
+        },
+        {
+          "mesh": 18,
+          "first": 30,
+          "count": 6,
+          "surface": "DJ-80/0/10",
+          "node": 1281,
+          "texture": "transparency",
+          "property": 842,
+          "gltfNode": 19
+        }
+      ]
+    },
+    "village_I12": {
+      "sourceSha256": "bb09d0d8d295356b38297eaeed3b58c544e43dfc212896affece0acecff100e1",
+      "gltfSha256": "25c5b0c67426eb8479cb8792900faf2f0cd14ac4a3fb3dbbaa67ab07b6b368ad",
+      "bufferSha256": "4a5aab1457e2cdd041c770d7555014a1a2ffa9621989c763de9068a1e26a9e02",
+      "rangeCount": 11,
+      "triangleCount": 116,
+      "ranges": [
+        {
+          "mesh": 33,
+          "first": 0,
+          "count": 18,
+          "surface": "DJ0/50/31",
+          "node": 812,
+          "texture": "transparency",
+          "property": 263,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 18,
+          "count": 30,
+          "surface": "DJ0/50/31",
+          "node": 903,
+          "texture": "transparency",
+          "property": 263,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 48,
+          "count": 36,
+          "surface": "DJ35/-35/31",
+          "node": 964,
+          "texture": "transparency",
+          "property": 291,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 84,
+          "count": 36,
+          "surface": "DJ50/0/31",
+          "node": 1085,
+          "texture": "transparency",
+          "property": 310,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 120,
+          "count": 36,
+          "surface": "DJ50/0/31",
+          "node": 1176,
+          "texture": "transparency",
+          "property": 310,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 156,
+          "count": 18,
+          "surface": "DJ50/0/31",
+          "node": 1267,
+          "texture": "transparency",
+          "property": 310,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 174,
+          "count": 30,
+          "surface": "DJ-50/0/31",
+          "node": 1358,
+          "texture": "transparency",
+          "property": 356,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 204,
+          "count": 36,
+          "surface": "DJ-50/0/31",
+          "node": 1449,
+          "texture": "transparency",
+          "property": 356,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 240,
+          "count": 36,
+          "surface": "DJ-50/0/31",
+          "node": 1540,
+          "texture": "transparency",
+          "property": 356,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 276,
+          "count": 36,
+          "surface": "DJ-50/0/31",
+          "node": 1631,
+          "texture": "transparency",
+          "property": 356,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 312,
+          "count": 36,
+          "surface": "DJ0/-50/31",
+          "node": 1678,
+          "texture": "transparency",
+          "property": 410,
+          "gltfNode": 34
+        }
+      ]
+    },
+    "world_C02": {
+      "sourceSha256": "2d52683bfc8f546f32b8064e7bb4bc5840846f37263ae7fd7739fa624fd081a1",
+      "gltfSha256": "332f5d9b3af1c4b01fb63f4d9bbf5bf4a8c782498673112ada307924a8322134",
+      "bufferSha256": "8f960c14e08e27d55075980018ed10a3bc807c9ad4c94c7d2bd65a98579ce318",
+      "rangeCount": 1,
+      "triangleCount": 2,
+      "ranges": [
+        {
+          "mesh": 1,
+          "first": 72,
+          "count": 6,
+          "surface": "DJ0/-65/50",
+          "node": 2435,
+          "texture": "transparency",
+          "property": 1347,
+          "gltfNode": 2
+        }
+      ]
+    },
+    "world_I03": {
+      "sourceSha256": "f417460638561f02e2905d5c91aded08abbf12bfeb5d345617cd5f7737c70e1a",
+      "gltfSha256": "b81ebedd6c037d41bf466886781cf3f5f185fcbd0f45d76202a26e4158984cdc",
+      "bufferSha256": "9f3b525708ec5956f1847dc88611b44c0e7e0385de047d2c650e8263e5fa9d21",
+      "rangeCount": 3,
+      "triangleCount": 6,
+      "ranges": [
+        {
+          "mesh": 141,
+          "first": 0,
+          "count": 6,
+          "surface": "DJ0/128/110",
+          "node": 1834,
+          "texture": "transparency",
+          "property": 890,
+          "gltfNode": 142
+        },
+        {
+          "mesh": 141,
+          "first": 6,
+          "count": 6,
+          "surface": "DJ6/128/110",
+          "node": 1837,
+          "texture": "transparency",
+          "property": 892,
+          "gltfNode": 142
+        },
+        {
+          "mesh": 141,
+          "first": 12,
+          "count": 6,
+          "surface": "DJ-6/128/110",
+          "node": 1840,
+          "texture": "transparency",
+          "property": 894,
+          "gltfNode": 142
+        }
+      ]
+    },
+    "world_I04": {
+      "sourceSha256": "964c47f626a18fe88335196bb127c34ca322c8e61291450d478855ad4de0bddf",
+      "gltfSha256": "40a264eb02f814562bbe564ac5d529eedb153e7db161b131775c6270d26a0524",
+      "bufferSha256": "38926346f3cfd8c4fd727fce873ed9ea97eab14919ed5b49fe01bf77ad933c04",
+      "rangeCount": 16,
+      "triangleCount": 130,
+      "ranges": [
+        {
+          "mesh": 33,
+          "first": 0,
+          "count": 48,
+          "surface": "DJ0/50/31",
+          "node": 855,
+          "texture": "transparency",
+          "property": 474,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 48,
+          "count": 18,
+          "surface": "DJ-50/0/31",
+          "node": 946,
+          "texture": "transparency",
+          "property": 490,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 66,
+          "count": 12,
+          "surface": "DJ-50/0/31",
+          "node": 1037,
+          "texture": "transparency",
+          "property": 490,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 78,
+          "count": 36,
+          "surface": "DJ-50/0/31",
+          "node": 1084,
+          "texture": "transparency",
+          "property": 490,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 114,
+          "count": 24,
+          "surface": "DJ50/0/31",
+          "node": 1131,
+          "texture": "transparency",
+          "property": 522,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 138,
+          "count": 36,
+          "surface": "DJ50/0/31",
+          "node": 1222,
+          "texture": "transparency",
+          "property": 522,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 174,
+          "count": 24,
+          "surface": "DJ50/0/31",
+          "node": 1327,
+          "texture": "transparency",
+          "property": 522,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 198,
+          "count": 18,
+          "surface": "DJ0/-50/31",
+          "node": 1418,
+          "texture": "transparency",
+          "property": 572,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 216,
+          "count": 30,
+          "surface": "DJ0/-50/31",
+          "node": 1495,
+          "texture": "transparency",
+          "property": 572,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 246,
+          "count": 30,
+          "surface": "DJ0/-50/31",
+          "node": 1586,
+          "texture": "transparency",
+          "property": 572,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 276,
+          "count": 24,
+          "surface": "DJ0/-50/31",
+          "node": 1633,
+          "texture": "transparency",
+          "property": 572,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 300,
+          "count": 36,
+          "surface": "DJ0/50/31",
+          "node": 1724,
+          "texture": "transparency",
+          "property": 622,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 336,
+          "count": 36,
+          "surface": "DJ50/0/31",
+          "node": 2559,
+          "texture": "transparency",
+          "property": 522,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 372,
+          "count": 6,
+          "surface": "DJ0/128/110",
+          "node": 4987,
+          "texture": "transparency",
+          "property": 1526,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 378,
+          "count": 6,
+          "surface": "DJ6/128/110",
+          "node": 4990,
+          "texture": "transparency",
+          "property": 1528,
+          "gltfNode": 34
+        },
+        {
+          "mesh": 33,
+          "first": 384,
+          "count": 6,
+          "surface": "DJ-6/128/110",
+          "node": 4993,
+          "texture": "transparency",
+          "property": 1530,
+          "gltfNode": 34
+        }
+      ]
+    },
+    "world_I05": {
+      "sourceSha256": "3ae5073a1b7ea346ed771ed389076dd2f9354eaade78ced44972b2813f424432",
+      "gltfSha256": "e1a6e352dced94b4bb618d951ebfffc14e71e81760197bb4a1921db253ae6498",
+      "bufferSha256": "444652efb1da05322c36df0e2182a52419a0adbf663981f7cd284cb8e3cad287",
+      "rangeCount": 4,
+      "triangleCount": 20,
+      "ranges": [
+        {
+          "mesh": 2,
+          "first": 93,
+          "count": 18,
+          "surface": "DJ50/0/55",
+          "node": 269,
+          "texture": "transparency",
+          "property": 145,
+          "gltfNode": 3
+        },
+        {
+          "mesh": 2,
+          "first": 111,
+          "count": 18,
+          "surface": "DJ50/7/55",
+          "node": 273,
+          "texture": "transparency",
+          "property": 147,
+          "gltfNode": 3
+        },
+        {
+          "mesh": 2,
+          "first": 129,
+          "count": 18,
+          "surface": "DJ50/-7/55",
+          "node": 277,
+          "texture": "transparency",
+          "property": 149,
+          "gltfNode": 3
+        },
+        {
+          "mesh": 2,
+          "first": 147,
+          "count": 6,
+          "surface": "DJ13/0/50",
+          "node": 2469,
+          "texture": "transparency",
+          "property": 1131,
+          "gltfNode": 3
+        }
+      ]
+    },
+    "world_R02": {
+      "sourceSha256": "59b234f43e19ea5b2d9fd3b77b95dd55c94041e50077c67e3aa11a5bafa8a8d1",
+      "gltfSha256": "39bba4ed2007b5dc96bf93bb3dc787dc79c28192a5c5556ea3cda20deecbd348",
+      "bufferSha256": "1f50a6dc681976a1879907f033d6a730d2dc4c7b4e15cb4bb068318adf7c9da5",
+      "rangeCount": 1,
+      "triangleCount": 2,
+      "ranges": [
+        {
+          "mesh": 1,
+          "first": 72,
+          "count": 6,
+          "surface": "DJ0/-65/50",
+          "node": 4004,
+          "texture": "transparency",
+          "property": 1917,
+          "gltfNode": 2
+        }
+      ]
+    },
+    "world_R05": {
+      "sourceSha256": "80aa60f3c632108dbf755c48753d419f08a29b17ed02ff20b67107c9e5490501",
+      "gltfSha256": "3a755c8f52e92158de3b271e4df9f23b57df7b8d99566b21d0b93b9402b5f0f9",
+      "bufferSha256": "d5c34c3fc5861ad04716a78535477bff19ab678cce5ee59bb0a7872e8615d16a",
+      "rangeCount": 1,
+      "triangleCount": 2,
+      "ranges": [
+        {
+          "mesh": 78,
+          "first": 660,
+          "count": 6,
+          "surface": "DJ0/105/70",
+          "node": 3752,
+          "texture": "transparency",
+          "property": 1731,
+          "gltfNode": 79
+        }
+      ]
+    }
+  }
+}

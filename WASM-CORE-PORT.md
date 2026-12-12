@@ -273,9 +273,79 @@ Web 已呈现跨圈胎痕、仪表、车灯和提示音。[共享核心第二段
 `tests/gf3044-race-core.spec.ts` 覆盖 ABI 尺寸、确定性状态哈希、自然闭环圈门与冲线、
 墙面事件、暂停余量、完赛滑行/停车、空中漂移姿态延续与落地回收，以及生产 F5 的
 实际 WASM 车辆与相机 writer；统一 kill switch 下保持零请求。
-该纵切使用 Web 侧统一物理和相机，不是 GF3044 原生 bit-exact 复刻；跳板、加速带、
-rail、移动机关、原生 ToRoad 门和同版整场 trace 仍为 UNVERIFIED，RACE-E01/E02/E03、
-PHYS-B09、CAM-D05/D06 与 M6 均不勾选。
+该纵切使用 Web 侧统一物理和相机，不是 GF3044 原生 bit-exact 复刻；rail、移动机关、
+原生 ToRoad 门和同版整场 trace 仍为 UNVERIFIED，RACE-E01/E02/E03、PHYS-B09、
+CAM-D05/D06 与 M6 均不勾选。
+
+### 2026-12-12 · 单写者竞赛内核接入静态加速带与方向跳板
+
+`?gf3044WasmRaceCore=1` 现在从已发布赛道场景上传作者静态机关三角形，WASM 单写者
+负责中心/四轮检测、状态和速度写回。加速带来源为 GF3044 `track.1s` 的
+`road.surface=bcharge`，生成 5 图 30 段静态范围（`beach_I03`、`beach_R01`、
+`beach_R02`、`beach_R03`、`village_R14`）；移动 `bcharge` 范围排除。方向跳板复用
+已有 `road.surface=DJx/y/z` 范围，仅在 `?gf3044DirectionJump=1` 时上传。
+
+WASM 新增 2,048 × 64 B 机关区、`MechanicCommit`、状态/触发计数和 0.3 秒方向跳板冷却。
+加速带事件 `14` 使用 `kind=4`、`1.5x/1500 ms`；方向跳板事件 `15` 按
+`(X,Z,-Y)` 写世界速度。TS 只抽取世界空间三角形和参数，并消费状态做表现；触发、
+计时和速度写回不在 TS。缺 mesh/范围、非法 surface、越界索引或非法 kind 会抛错，
+`Game.attachRaceCore()` 回退已有 TS 路径。路线区从 `0x00800000` 移到 `0x00900000`，
+避开 `village_R14` 的 259,578 个空间网格 entry；机关区位于 `0x00A00000`。
+
+`tests/gf3044-race-core.spec.ts` 定点对照：`village_R14` 同一初始位姿，WASM 加速带
+触发后 1 秒 boost 剩约 0.5 秒、1.5 秒内到期回到 `kind=0` 且只触发一次，2 秒时
+前向速度 44.54 vs 对照 32.29 m/s，碰撞 0；`world_I03` 的 `DJ0/128/110` 写入
+110 m/s 垂直速度、清接地、冷却 0.3 秒，继续 0.6 秒仍腾空且只触发一次，碰撞 0、
+复位 0；生产 F5 在 `village_R14` 上传非零机关并置位状态 `0x1`，坏机关范围回退 TS。
+无参数和统一 kill switch 仍为零 WASM 请求/实例化。详细 ABI、状态位、导出命令与边界见
+[`docs/gf3044-race-core.md`](docs/gf3044-race-core.md#静态赛道机关)。
+
+加速带 `bcharge` 到原生玩家 `BS`/`0x952040` 的映射仍为 `inferred`（AI 状态机
+已证，玩家对等链未逐行定位）；方向跳板玩家状态 6、落地和同版实机 trace 未取证。
+TRK-C09/C10 保持开放，不勾选。
+
+### 2026-12-12 · 竞赛内核机关来源与整组完整性修复
+
+独立验收对 `b93a6307` 判 FAIL：把 `village_R14` 首个加速带范围从 mesh 105
+改绑到存在但来源不符的 mesh 106 后，内核仍上传错绑面；清零 mesh 105 的全部 69 个
+索引后，内核仍以剩余 mesh 112 的 12 面启用。根因是 TS 抽取只校验 mesh 存在和范围
+边界，退化面仅计入 skipped，未校验发布节点身份和每段完整产出。
+
+修复后，每个 `bcharge` 范围必须满足：
+
+- 导出记录的 `texture` 命中发布 mesh 自身或父节点名；
+- 每图清单的 `rangeCount`/`triangleCount` 必须与行数及总三角形数一致；
+- `count / 3` 个源三角形全部产出，任一退化/越界/重叠都会让整组抽取抛错；
+- 索引值必须是非负安全整数并落在 POSITION 范围内；
+- `Game.attachRaceCore()` 捕获后不安装内核，继续 TS 路径，不保留部分机关。
+
+正常数据仍为 5 图 30 段：`village_R14` 35 面（mesh 105 的 23 面 + mesh 112 的
+12 面），`beach_R01` 156、`beach_R02` 56、`beach_R03` 44、`beach_I03` 2 面，
+skipped 均为 0。`tests/gf3044-race-core.spec.ts` 新增错误 mesh、全退化索引、
+多范围组越界和清单改短 `count` 回归；正常 `village_R14` 加速带 A/B 与
+`world_I03` 方向跳板 A/B 保持 0 碰撞、0 复位。
+
+### 2026-12-12 · 方向跳板组级完整性与来源校验
+
+独立验收又对 `dc8449d3` 判 FAIL：保持 `world_I03` 清单不变、只把 mesh 141 的前
+6 个源索引清零后，内核仍以剩余 4 面挂载；把首段 `count` 从 6 改到 3 或删除首段，
+也分别以 5 面或 4 面启用。根因是上一轮完整性校验只覆盖加速带，DJ 退化面仅计入
+`skipped`，清单也没有组级总量和发布节点身份。
+
+方向跳板清单升级为格式版本 2：33 图 136 段、920 个源三角形；每图记录源
+`track.1s`/`track.gltf`/`track.bin` SHA-256、`rangeCount`、`triangleCount`，每段
+记录 `mesh`/`first`/`count`/`surface`/`node`/`texture`/`property`/`gltfNode`。
+导出器遇到空纹理、非整数源节点或多个发布节点会失败；`--check` 可逐字节核对清单。
+运行时要求组级行数和总三角形数一致、`gltfNode` 等于 Three.js 关联节点、节点名
+命中 texture，并在朝向过滤前要求每段非退化源三角形数等于 `count / 3`。任一源段
+为空、变短、缺失、越界、重叠或来源不符，整组机关拒绝安装并回退 TS，不再上传
+剩余面。
+
+`tests/gf3044-race-core.spec.ts` 新增 `world_I03` 真实网格首段 6 索引清零、清单
+首段 `count=3`、删段、错 `gltfNode` 四类回归；前两类覆盖抽取器整组抛错与生产 F5
+`stats/mechanics=null`、`chase-ts` 可驾驶。正常 `world_I03` 仍上传 6 面并置位
+状态 `0x2`，`DJ0/128/110` A/B 保持单次触发、0.3 秒冷却、0 碰撞、0 复位；
+`village_R14` 35 面 A/B 与两个 kill switch、坏 WASM 回退保持通过。
 
 ### 2026-12-12 · 单写者竞赛内核 village 假墙修复
 
