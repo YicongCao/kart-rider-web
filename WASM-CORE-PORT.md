@@ -277,6 +277,32 @@ Web 已呈现跨圈胎痕、仪表、车灯和提示音。[共享核心第二段
 rail、移动机关、原生 ToRoad 门和同版整场 trace 仍为 UNVERIFIED，RACE-E01/E02/E03、
 PHYS-B09、CAM-D05/D06 与 M6 均不勾选。
 
+### 2026-12-12 · 单写者竞赛内核飞坡与落地相机收敛
+
+`feat/gf3044-race-core-air-camera` 修复竞赛内核的坡顶支撑、腾空姿态和追车相机：
+四轮支撑改为接触平面并夹在中心面 ±0.09 m；腾空落地在子步末 XZ 查询、只接受下降
+接触；坡顶按滤波道路爬升与自由落体比较起跳。车身姿态改为平滑目标，保留
+`driftPose` 0.45 s；释放漂移后的空中 yaw spring 不锁 yaw。`setPose`/复位清空
+support history 与姿态；路线 hint 命中窗口边缘或距离超过 400 m 时全局重捕获。
+相机移植 slip/travel lead、漂移 yaw 响应 5.5/7.0、侧倾 0.058/±5.6°，并修正
+`up = forward × right` 的基向量方向（真实 F5 截图曾暴露上下颠倒）。
+
+固定 2 ms 键流、真实 `route.json`/`coreGeometry()` 的前后对照（`before` 为
+`main@1242feaa` 同管线重建，不是原生 trace）：village 末段双坡由 0 次真实腾空变为
+2 次，时长 0.764/0.366 s，落地 0–0.2 s 相机 yaw 误差 0.004°/0.005°、roll 0°。
+desert 漂移飞坡空中 body up.y 由 -0.976 变为 0.879，落地相机 yaw 误差由 -63.106°
+降到 -0.051°；制动后 0–2 s 最大 yaw 误差由 176.876° 降到 3.367°，roll 0.099°，
+复位由 1 次降到 0。village 与 desert 真实 F5 入口均保持 `race-core-wasm` 相机
+writer；坏 WASM 响应仍回退 TS，默认入口与 kill switch 保持零请求。
+
+`tests/gf3044-race-core.spec.ts` 15 项（含双坡、desert 漂移姿态/落地/2 s 相机、
+`setPose` 路线重捕获、高位甲板 support history、纯 yaw 四元数、双图 F5 入口、坏
+模块回退、默认零请求）。最终 WASM 28,310 bytes，SHA-256
+`1cb03f169244c738b250f8835985bfa9049dd5d15c638d0e238e437703b15270`。证据在
+`work/playtests/gf3044-race-core-air-camera/`。仍缺 GF3044 同版起飞/落地/相机
+trace，空中阻尼 1.25/3.5 与姿态收敛率均为 `inferred`；RACE-E01/E02/E03、
+PHYS-B09、CAM-D05/D06 与 M6 继续不勾选。
+
 ### 2026-12-12 · 失地与阻力离线对照
 
 [A3B990、A3BA12 与 A3BBA0](docs/gf3044-air-force-chain.md) 在显式外供地面上游快照、解码值和字符串的条件下，同版 Unicorn 68/68 组、1496/1496 字一致，max ULP 0，ABI 拒绝 100/100。同源 WASM 重建一致。宿主接线、实车配对和整步仍待验证，保留原有里程碑状态。
