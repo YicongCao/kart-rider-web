@@ -30,13 +30,17 @@ test("a released drift returns from a sustained drop in grip", () => {
   while (!kart.state.suspension!.grounded && kart.state.time < 3) {
     const state = kart.step(FIXED_STEP_SECONDS, { throttle: 1 });
     expect(state.drifting).toBe(false);
+    expect(state.driftPose).toBe(true);
     expect(state.cameraTravel).toBeDefined();
     expect(bodyAxes(kart.physicsSnapshot.orientation).up.y).toBeGreaterThan(0.65);
   }
   expect(kart.state.time - takeoff).toBeGreaterThan(0.5);
   expect(kart.state.suspension!.grounded).toBe(true);
+  expect(kart.state.driftPose).toBe(true);
   for (let step = 0; step < 200; step++) {
-    expect(kart.step(FIXED_STEP_SECONDS, { throttle: 1 }).drifting).toBe(false);
+    const state = kart.step(FIXED_STEP_SECONDS, { throttle: 1 });
+    expect(state.drifting).toBe(false);
+    if (step > 40) expect(state.driftPose).toBe(false);
   }
   expect(kart.step(FIXED_STEP_SECONDS, { throttle: 1, steer: -1, drift: true }).drifting).toBe(true);
 });
@@ -44,7 +48,9 @@ test("a released drift returns from a sustained drop in grip", () => {
 test("holding drift through touchdown preserves deliberate drift input", () => {
   const kart = approachDrop();
   while (!kart.state.suspension!.grounded && kart.state.time < 3) {
-    kart.step(FIXED_STEP_SECONDS, { throttle: 1, drift: true });
+    const state = kart.step(FIXED_STEP_SECONDS, { throttle: 1, drift: true });
+    expect(state.drifting).toBe(false);
+    expect(state.driftPose).toBe(true);
   }
   expect(kart.state.suspension!.grounded).toBe(true);
   expect(kart.step(FIXED_STEP_SECONDS, { throttle: 1, steer: 1, drift: true }).drifting).toBe(true);

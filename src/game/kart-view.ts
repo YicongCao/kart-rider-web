@@ -677,10 +677,10 @@ export class KartView {
     this.bodyBasis.makeBasis(this.bodyXAxis, this.roadNormal, this.bodyForward);
     this.root.quaternion.setFromRotationMatrix(this.bodyBasis);
 
-    const targetRoll =
-      suspension?.grounded === false
-        ? 0
-        : Math.max(-0.11, Math.min(0.11, -state.lateralSpeed * 0.009));
+    const driftPose = state.drifting || state.driftPose === true;
+    const targetRoll = suspension?.grounded === false
+      ? driftPose ? this.roll : 0
+      : Math.max(-0.11, Math.min(0.11, -state.lateralSpeed * 0.009));
     this.roll = snap ? targetRoll : this.roll + (targetRoll - this.roll) * (1 - Math.exp(-8 * dt));
     this.model.rotation.x = -(suspension?.pitch ?? 0);
     this.model.rotation.z = this.roll + (suspension?.roll ?? 0);
@@ -847,16 +847,17 @@ export class KartView {
 
   private updateRider(state: VehicleState, steer: number, dt: number, snap = false) {
     if (!this.mixer || !this.rider) return;
+    const driftPose = state.drifting || state.driftPose === true;
     let clip: string = RIDER_CLIPS.forward;
     const reversing =
-      !state.drifting &&
+      !driftPose &&
       state.speed < -0.5 &&
       Math.abs(state.speed) > Math.abs(state.lateralSpeed);
     if (reversing) {
       const keepLeft =
         steer === 0 && this.activeRiderAction?.getClip().name === RIDER_CLIPS.lookBackLeft;
       clip = steer < 0 || keepLeft ? RIDER_CLIPS.lookBackLeft : RIDER_CLIPS.lookBackRight;
-    } else if (!state.drifting && steer !== 0) {
+    } else if (!driftPose && steer !== 0) {
       clip = steer < 0 ? RIDER_CLIPS.steerLeft : RIDER_CLIPS.steerRight;
     }
     const next = this.riderActions.get(clip) ?? this.riderActions.get(RIDER_CLIPS.forward);

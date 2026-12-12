@@ -380,6 +380,46 @@ test("drift chase banks into the slide with bounded roll and pitch that settle a
   }
 });
 
+test("airborne drift pose keeps the chase bank after the physical drift clears", () => {
+  const flat = { grade: 0, forwardX: 0, forwardZ: 1 };
+  const base = new KartVehicle({ speed: 20 }).state;
+  const airborne: VehicleState = {
+    ...base,
+    y: base.y + 8,
+    suspension: base.suspension && {
+      ...base.suspension,
+      grounded: false,
+      frontContact: 0,
+      rearContact: 0,
+      verticalSpeed: 4,
+    },
+    drifting: false,
+    driftPhase: "none",
+    driftPose: true,
+    speed: 20,
+    lateralSpeed: 34,
+    cameraTravel: { forward: 20, lateral: 34 },
+  };
+
+  const run = (state: VehicleState) => {
+    const camera = new ChaseCamera();
+    camera.reset(state.yaw, state.y, 0);
+    let pose = camera.step(0, state, flat, null, true);
+    for (let frame = 0; frame < 60; frame++) {
+      pose = camera.step(1 / 60, state, flat);
+    }
+    return pose;
+  };
+
+  const drifting = run(airborne);
+  const released = run({ ...airborne, driftPose: false });
+
+  expect(Math.abs(drifting.roll) * 180 / Math.PI).toBeGreaterThan(3);
+  expect(Math.abs(released.roll) * 180 / Math.PI).toBeLessThan(0.05);
+  expect(Math.abs(drifting.roll)).toBeGreaterThan(Math.abs(released.roll));
+  expect(Math.abs(drifting.targetX - released.targetX)).toBeGreaterThan(0.05);
+});
+
 test("steep descents keep the horizon readable without changing flat-road framing", () => {
   const fast = new KartVehicle({ speed: 200 / 3.6 }).state;
   const flat = { grade: 0, forwardX: 0, forwardZ: 1 };

@@ -281,6 +281,7 @@ export class ChaseCamera {
     const lateral = state.cameraTravel?.lateral ?? state.lateralSpeed;
     const speed = Math.hypot(forward, lateral);
     const grounded = state.suspension?.grounded !== false;
+    const driftPose = state.drifting || state.driftPose === true;
     // Track actual travel direction from planar speed rather than forward speed
     // so 80°–100° hairpin drifts do not collapse speedBlend and whip the camera.
     const rawSlip = speed > 0.25 ? Math.atan2(lateral, forward) : 0;
@@ -289,7 +290,7 @@ export class ChaseCamera {
     const reverseFade = 1 - smoothstep(Math.abs(rawSlip), 1.9, 2.5);
     const slipBlend = motionBlend * reverseFade;
     const effectiveSlip = clamp(rawSlip, -1.75, 1.75);
-    const noseLead = state.drifting
+    const noseLead = driftPose
       ? clamp(-effectiveSlip, -1.4, 1.4) * 0.12 * slipBlend
       : 0;
     const travelYaw = state.yaw + effectiveSlip * slipBlend + noseLead;
@@ -297,12 +298,12 @@ export class ChaseCamera {
     if (snap) {
       this.yaw = normalizeAngle(travelYaw);
     } else {
-      const yawRate = state.drifting ? 5.5 : 7.0;
+      const yawRate = driftPose ? 5.5 : 7.0;
       const yawError = normalizeAngle(travelYaw - this.yaw);
       this.yaw = normalizeAngle(this.yaw + yawError * (1 - Math.exp(-yawRate * delta)));
     }
 
-    const targetLookShift = state.drifting
+    const targetLookShift = driftPose
       ? clamp(-effectiveSlip, -1.0, 1.0) * 0.4 * slipBlend
       : 0;
     this.lookShift = snap ? targetLookShift : damp(this.lookShift, targetLookShift, 5.5, delta);
@@ -311,14 +312,14 @@ export class ChaseCamera {
     // dip slightly during deep slip, both returning to neutral after release.
     // Grip driving keeps both at zero. Critically damped springs (zeta = 1)
     // guarantee no overshoot and bounded frame-to-frame motion.
-    const driftRollTarget = state.drifting
+    const driftRollTarget = driftPose
       ? clamp(
           ChaseCamera.DRIFT_ROLL_GAIN * effectiveSlip * slipBlend,
           -ChaseCamera.MAX_DRIFT_ROLL,
           ChaseCamera.MAX_DRIFT_ROLL,
         )
       : 0;
-    const driftPitchTarget = state.drifting
+    const driftPitchTarget = driftPose
       ? clamp(
           -ChaseCamera.DRIFT_PITCH_GAIN * Math.abs(effectiveSlip) * slipBlend,
           -ChaseCamera.MAX_DRIFT_PITCH,
@@ -477,7 +478,8 @@ function buildOriginalKartBasis(
   forward: Gf3044CameraVec3;
   up: Gf3044CameraVec3;
 } {
-  const recoveryTravel = state.drifting ? undefined : state.cameraTravel;
+  const driftPose = state.drifting || state.driftPose === true;
+  const recoveryTravel = driftPose ? undefined : state.cameraTravel;
   let yaw = state.yaw;
   if (recoveryTravel && recoveryTravel.forward > 0) {
     const speed = Math.hypot(recoveryTravel.forward, recoveryTravel.lateral);
@@ -517,7 +519,7 @@ function buildOriginalKartBasis(
   }
 
   const maxDriftBank = recoveryTravel ? Math.PI / 180 : 0.11;
-  const visualDriftBank = state.suspension?.grounded === false
+  const visualDriftBank = state.suspension?.grounded === false && !driftPose
     ? 0
     : clamp(-(state.cameraTravel?.lateral ?? state.lateralSpeed) * 0.009, -maxDriftBank, maxDriftBank);
   const roll = (state.suspension?.roll ?? 0) + visualDriftBank;

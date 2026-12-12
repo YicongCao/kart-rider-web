@@ -193,6 +193,13 @@ export interface VehicleState {
   lastBoostKind: BoostKind;
   drifting: boolean;
   driftPhase: DriftPhase;
+  /**
+   * Visual drift stance carried through unsupported flight and touchdown
+   * recovery. The physical drift latch is cleared in the air; renderers and
+   * the chase camera use this to keep the drift pose without changing
+   * physics, charge, or HUD state.
+   */
+  driftPose?: boolean;
   boostCount: number;
   miniBoostCount: number;
   nitroCount: number;
@@ -910,6 +917,7 @@ export class KartVehicle {
       lastBoostKind: this.lastBoostKind,
       drifting: this.driftPhaseValue !== "none",
       driftPhase: this.driftPhaseValue,
+      driftPose: this.driftFlight || this.landingGrip,
       boostCount: this.boostActivations,
       miniBoostCount: this.miniBoostCount,
       nitroCount: this.nitroCount,
