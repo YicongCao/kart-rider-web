@@ -11,6 +11,7 @@ import {
 } from "../src/game/gf3044-race-core";
 import type { CoreTrackGeometry } from "../src/game/track-collision";
 import type { RoutePoint, Vec3 } from "../src/types";
+import { loadTrack } from "./support/drift-course";
 import { startIsolatedViteServer } from "./support/isolated-vite";
 
 const racing = "?gf3044WasmRaceCore=1";
@@ -194,6 +195,32 @@ test("WASM core performs wall response and records collision events", async () =
   expect(state.collisionCount).toBeGreaterThan(0);
   expect(state.z).toBeLessThan(8);
   expect(events.some((event) => event.type === 1)).toBe(true);
+});
+
+test("village start straight ignores distant wall planes", async () => {
+  const { route, collision } = await loadTrack("village");
+  const race = await core();
+  race.configure(tuning, 2);
+  race.loadTrack(collision.coreGeometry());
+  race.loadRoute({
+    points: route.points,
+    length: route.length,
+    halfWidth: route.halfWidth,
+  });
+  const start = route.points[0];
+  const yaw = Math.atan2(start.f[0], start.f[2]);
+  const height =
+    collision.groundHeight(start.p[0], start.p[1], start.p[2]) ?? start.p[1];
+  race.setPose(start.p[0], height, start.p[2], yaw);
+
+  let progress = 0;
+  for (let step = 0; step < 6_000 && progress < 210; step++) {
+    race.stepSubstep({ throttle: 1 });
+    progress = race.readRace().progress;
+  }
+  const state = race.readState();
+  expect(progress).toBeGreaterThan(200);
+  expect(state.collisionCount).toBe(0);
 });
 
 test("WASM core advances lap and finish state on a closed route", async () => {

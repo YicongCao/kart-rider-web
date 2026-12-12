@@ -383,11 +383,15 @@ static void core_wall_query(gf3044_race_session *s, float x, float y, float z,
             if (d < best) { best = d; px = cx; pz = cz; }
           }
         }
-        float signed_dist = (x - px) * nx + (z - pz) * nz;
-        if (!inside && core_abs(signed_dist) >= radius) {
-          /* Outside the face and too far from its nearest edge. */
-          continue;
+        /* A hashed cell bucket may also contain a distant triangle whose
+           infinite face plane happens to pass near the kart. Keep it only
+           when the kart is actually within the radius of that triangle's
+           XZ boundary; the plane distance alone is not a proximity test. */
+        if (!inside) {
+          float ex = x - px, ez = z - pz;
+          if (ex * ex + ez * ez >= radius * radius) continue;
         }
+        float signed_dist = (x - px) * nx + (z - pz) * nz;
         float pen = radius - core_abs(signed_dist);
         if (pen <= 0.0f) continue;
         float sign = signed_dist >= 0.0f ? 1.0f : -1.0f;
