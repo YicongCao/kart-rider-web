@@ -10,6 +10,7 @@
 import type { RoutePoint } from "../types";
 import type { CoreTrackGeometry } from "./track-collision";
 import type { CoreMechanicGeometry } from "./gf3044-track-mechanics-geometry";
+import type { VehicleInput } from "./vehicle";
 
 export interface Gf3044RaceCoreExports extends WebAssembly.Exports {
   memory: WebAssembly.Memory;
@@ -35,6 +36,7 @@ export interface Gf3044RaceCoreExports extends WebAssembly.Exports {
   gf3044RaceMechanicDirectionJumpCount(): number;
   gf3044RaceMechanicDirectionJumpCooldown(): number;
   gf3044RaceEventOffset(): number;
+  gf3044RaceEventCapacity(): number;
   gf3044RaceEventCount(): number;
   gf3044RaceEventHead(): number;
   gf3044RaceReset(): number;
@@ -52,6 +54,12 @@ export interface Gf3044RaceCoreExports extends WebAssembly.Exports {
   gf3044RaceBeginFinishCoast(): number;
   gf3044RacePark(): number;
   gf3044RaceResetFrameAccumulator(): number;
+  gf3044RaceQueueInput(
+    atStep: number, throttle: number, brake: number, steer: number, drift: number, boost: number,
+  ): number;
+  gf3044RaceAdvanceReplay(elapsedMs: number): number;
+  gf3044RaceReplayOffset(): number;
+  gf3044RaceReplayStride(): number;
   gf3044RaceStepSubstep(
     throttle: number, brake: number, steer: number, drift: number, boost: number,
   ): number;
@@ -177,6 +185,7 @@ export type Gf3044RaceOutputFault =
   | "state-quaternion"
   | "state-speed"
   | "race-finite"
+  | "race-timing"
   | "camera-uninitialized"
   | "camera-owner"
   | "camera-finite"
@@ -294,6 +303,9 @@ const CONFIG = {
 } as const;
 
 export const GF3044_RACE_CORE_ABI_VERSION = 1;
+export const GF3044_RACE_REPLAY_STRIDE = 212 + 64 + 152;
+export const GF3044_RACE_MAX_FRAME_MS = 500;
+const EVENT_CAPACITY = 2048;
 export const GF3044_RACE_CAMERA_OWNER = 1;
 export const GF3044_RACE_EVENT_TYPE = {
   collision: 1,
@@ -370,6 +382,12 @@ export function validateGf3044RaceFrame(
     race.routeX, race.routeY, race.routeZ, race.routeWidth,
     race.respawnX, race.respawnY, race.respawnZ, race.respawnYaw, race.offCourse,
   ])) return "race-finite";
+  if (race.lapStart < 0 || race.lapStart > state.time ||
+      race.finishTime < 0 || race.finishTime > state.time ||
+      (race.lap > 0 && (race.bestLap <= 0 || race.bestLap > race.lastLap)) ||
+      (race.finished && (race.finishTime <= 0 || race.finishTime !== race.lapStart))) {
+    return "race-timing";
+  }
   if (options.camera === false) return null;
   const { camera } = frame;
   if (!camera.initialized) return "camera-uninitialized";
@@ -427,6 +445,13 @@ export class Gf3044RaceCoreRuntime {
         core.gf3044RaceCameraSize() !== 64 ||
         core.gf3044RaceRaceSize() !== 152) {
       throw new Error("GF3044 竞赛内核状态布局不匹配");
+    }
+    if (core.gf3044RaceEventCapacity?.() !== EVENT_CAPACITY ||
+        typeof core.gf3044RaceQueueInput !== "function" ||
+        typeof core.gf3044RaceAdvanceReplay !== "function" ||
+        core.gf3044RaceReplayOffset?.() !== 0x00120000 ||
+        core.gf3044RaceReplayStride?.() !== GF3044_RACE_REPLAY_STRIDE) {
+      throw new Error("GF3044 竞赛内核回放 ABI 不匹配");
     }
     if (typeof core.gf3044RaceMechanicOffset !== "function" ||
         typeof core.gf3044RaceMechanicCapacity !== "function" ||
@@ -620,26 +645,47 @@ export class Gf3044RaceCoreRuntime {
     this.core.gf3044RaceSetRouteHint(index);
   }
 
-  stepFrame(deltaSeconds: number, input: {
-    throttle?: number; brake?: number; steer?: number; drift?: boolean; boost?: boolean;
-  }) {
+  queueReplayInput(atStep: number, input: VehicleInput) {
+    if (!Number.isInteger(atStep) || atStep < 0 || atStep > 0x7fffffff) {
+      throw new RangeError("回放子步超出范围");
+    }
+    const result = this.core.gf3044RaceQueueInput(
+      atStep, input.throttle ?? 0, input.brake ?? 0, input.steer ?? 0,
+      input.drift ? 1 : 0, input.boost ? 1 : 0,
+    );
+    if (result === -1) throw new RangeError("回放输入子步已过期或顺序错误");
+    if (result === -2) throw new RangeError("回放输入包含非有限量");
+    if (result !== 0) throw new RangeError("回放输入队列已满");
+  }
+
+  advanceReplay(deltaSeconds: number): Uint8Array {
+    const steps = this.core.gf3044RaceAdvanceReplay(deltaSeconds * 1000);
+    this.recordFrame(steps);
+    return new Uint8Array(
+      this.core.memory.buffer, this.core.gf3044RaceReplayOffset(), steps * GF3044_RACE_REPLAY_STRIDE,
+    ).slice();
+  }
+
+  private recordFrame(steps: number) {
+    this.frames += 1;
+    this.substeps += steps;
+    this.lastSteps = steps;
+  }
+
+  stepFrame(deltaSeconds: number, input: VehicleInput) {
     const steps = this.core.gf3044RaceStepFrame(
-      Math.max(0, Math.min(100, deltaSeconds * 1000)),
+      deltaSeconds * 1000,
       input.throttle ?? 0,
       input.brake ?? 0,
       input.steer ?? 0,
       input.drift ? 1 : 0,
       input.boost ? 1 : 0,
     );
-    this.frames += 1;
-    this.substeps += steps;
-    this.lastSteps = steps;
+    this.recordFrame(steps);
     return steps;
   }
 
-  stepSubstep(input: {
-    throttle?: number; brake?: number; steer?: number; drift?: boolean; boost?: boolean;
-  }) {
+  stepSubstep(input: VehicleInput) {
     this.core.gf3044RaceStepSubstep(
       input.throttle ?? 0,
       input.brake ?? 0,
@@ -759,30 +805,27 @@ export class Gf3044RaceCoreRuntime {
     };
   }
 
-  /**
-   * New events since the previous call. The ring is capped at 128; callers
-   * drain once per rendered frame.
-   */
   drainEvents(): Gf3044RaceEvent[] {
     this.refreshView();
     const v = this.view;
     const count = this.core.gf3044RaceEventCount();
     const head = this.core.gf3044RaceEventHead();
     const events: Gf3044RaceEvent[] = [];
-    const total = Math.min(count, 128);
-    for (let i = 0; i < total; i++) {
-      const index = (head - total + i + 128) % 128;
+    const total = Math.min(count, EVENT_CAPACITY);
+    for (let back = 1; back <= total; back++) {
+      const index = (head - back + EVENT_CAPACITY) % EVENT_CAPACITY;
       const o = this.eventOffset + index * 16;
-      const event = {
+      const step = v.getUint32(o + 4, true);
+      if (step <= this.lastEventStep) break;
+      events.push({
         type: v.getUint32(o, true),
-        step: v.getUint32(o + 4, true),
+        step,
         value: v.getFloat32(o + 8, true),
         param: v.getFloat32(o + 12, true),
-      };
-      if (event.step > this.lastEventStep) events.push(event);
+      });
     }
-    if (events.length) this.lastEventStep = events[events.length - 1].step;
-    return events;
+    if (events.length) this.lastEventStep = events[0].step;
+    return events.reverse();
   }
 
   hash() {

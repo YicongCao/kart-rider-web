@@ -21,6 +21,7 @@
 /* Fixed memory map. The clang shadow stack lives below 0x10000. */
 #define GF3044_RACE_SESSION_BASE 0x00100000u
 #define GF3044_RACE_CONFIG_BASE 0x00110000u
+#define GF3044_RACE_REPLAY_BASE 0x00120000u
 #define GF3044_RACE_TRACK_BASE 0x00200000u
 #define GF3044_RACE_TRACK_CAPACITY 65536u
 #define GF3044_RACE_TRACK_STRIDE 64u
@@ -34,8 +35,10 @@
 #define GF3044_RACE_MECHANIC_BASE 0x00A00000u
 #define GF3044_RACE_MECHANIC_CAPACITY 2048u
 #define GF3044_RACE_MECHANIC_STRIDE 64u
-#define GF3044_RACE_EVENT_CAPACITY 128u
+#define GF3044_RACE_EVENT_CAPACITY 2048u
 #define GF3044_RACE_EVENT_STRIDE 16u
+#define GF3044_RACE_INPUT_CAPACITY 256u
+#define GF3044_RACE_FRAME_STEPS 250u
 
 /* A track triangle record: 9 f32 vertices, 3 f32 normal, then
    surface / object_type / stroke / reserved. object_type is

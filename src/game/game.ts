@@ -73,6 +73,7 @@ import type { HudEra } from "../ui/hud-era";
 import { Gf3044VehicleStep } from "./gf3044-vehicle-step";
 import {
   GF3044_RACE_EVENT_TYPE,
+  GF3044_RACE_MAX_FRAME_MS,
   getSharedGf3044RaceCore,
   type Gf3044RaceCoreRuntime,
 } from "./gf3044-race-core";
@@ -463,7 +464,8 @@ export class Game {
         && !this.vehicle.raceCoreActive
         ? this.frameClock
         : null;
-      let stepAt = frameClock ? frameStart : now - rawDelta * 1000;
+      const coreActive = vehicle.raceCoreActive;
+      let stepAt = frameClock || coreActive ? frameStart : now - rawDelta * 1000;
       const observation = this.vehicleStep && {
         previousMs: previousFrame, nowMs: now, startMs: stepAt, clock: !!frameClock,
         segments: 0, seconds: 0, before: vehicle.stepRemainderSeconds,
@@ -499,12 +501,17 @@ export class Game {
         );
         this.recordFrameClock(elapsedMs, backlogMs, replay);
       } else {
-        this.input.advanceFrame(stepAt, now, FIXED_STEP_SECONDS * 1000, (seconds, keys) => {
+        const end = coreActive ? Math.min(now, frameStart + GF3044_RACE_MAX_FRAME_MS) : now;
+        this.input.advanceFrame(stepAt, end, FIXED_STEP_SECONDS * 1000, (seconds, keys) => {
           drive(seconds, keys, false);
         });
+        if (end < now) {
+          this.input.advanceFrame(end, now, 0, () => {});
+          if (this.pendingStartBoostAt <= now) this.pendingStartBoostAt = Number.POSITIVE_INFINITY;
+        }
       }
       if (observation) this.vehicleStep?.observe({ ...observation, after: vehicle.stepRemainderSeconds });
-      this.updateRace(vehicle.state, rawDelta);
+      this.updateRace(vehicle.state, rawDelta, coreActive);
     } else if (this.phase === "finished") {
       if (!document.hidden) this.updateFinish(elapsed, rawDelta);
     } else if (this.phase === "paused") {
@@ -1060,7 +1067,7 @@ export class Game {
     this.audio.sfx("countGo");
   }
 
-  private updateRace(state: VehicleState, delta: number) {
+  private updateRace(state: VehicleState, delta: number, startedWithCore = this.vehicle?.raceCoreActive) {
     if (!this.currentTrack || !this.vehicle) {
       return;
     }
@@ -1119,7 +1126,9 @@ export class Game {
       this.countdownBeat = 0;
     }
 
-    const timeMs = state.time * 1000;
+    const committedRace = startedWithCore ? this.vehicle.lastCommittedRace : null;
+    const coreRace = this.vehicle.raceCoreActive ? committedRace : null;
+    const timeMs = committedRace?.finished ? Math.round(committedRace.finishTime * 1000) : state.time * 1000;
     this.hud.setTime(timeMs, this.phase === "racing");
     this.hud.setSpeed(state.worldSpeed * 3.6);
     this.hud.setGauge(state.gauge, state.n2oCharges);
@@ -1128,7 +1137,6 @@ export class Game {
 
     this.updateMinimap(state);
 
-    const coreRace = this.vehicle.raceCoreActive ? this.raceCore?.readRace() : null;
     if (coreRace) this.routeForward = [...coreRace.forward] as Vec3;
     const forwardDot =
       Math.sin(state.yaw) * this.routeForward[0] + Math.cos(state.yaw) * this.routeForward[2];
@@ -1165,10 +1173,10 @@ export class Game {
       this.audio.sfx(state.impactSpeed >= 10 ? "crash" : "collide");
     }
 
-    if (coreRace) {
-      this.consumeRaceCoreEvents();
-      this.syncCoreRace(state, timeMs, coreRace);
-      return;
+    if (committedRace) {
+      if (coreRace) this.consumeRaceCoreEvents();
+      this.syncCoreRace(timeMs, committedRace);
+      if (coreRace || this.phase !== "racing") return;
     }
 
     const progressDelta = sample.s - this.previousProgress;
@@ -1226,16 +1234,18 @@ export class Game {
   }
 
   private syncCoreRace(
-    state: VehicleState,
     timeMs: number,
-    race: ReturnType<Gf3044RaceCoreRuntime["readRace"]>,
+    race: NonNullable<KartVehicle["lastCommittedRace"]>,
   ) {
+    this.lapArmed = race.lapArmed;
+    this.previousProgress = race.progress;
+    this.lapStartTime = race.lapStart;
+    const bestLapMs = Math.round(race.bestLap * 1000);
+    if (race.lap > 0) this.bestLap = bestLapMs / 1000;
     if (race.lap > this.currentLap) {
-      const lapTime = race.lastLap;
+      const lapTimeMs = Math.round(race.lastLap * 1000);
       this.currentLap = race.lap;
-      this.bestLap = Math.min(this.bestLap, lapTime);
-      this.hud.setBestLap(this.bestLap * 1000);
-      this.lapStartTime = state.time - lapTime;
+      this.hud.setBestLap(bestLapMs);
       if (this.currentLap >= this.lapRule.laps || race.finished) {
         this.finishRace(timeMs);
         return;
@@ -1243,8 +1253,8 @@ export class Game {
       this.hud.setLap(this.currentLap + 1, this.lapRule.laps);
       this.hud.noticeLap(
         this.currentLap,
-        lapTime * 1000,
-        lapTime <= this.bestLap,
+        lapTimeMs,
+        lapTimeMs <= bestLapMs,
       );
       if (this.currentLap === this.lapRule.laps - 1) {
         this.hud.showFinalLap();
@@ -1474,6 +1484,11 @@ export class Game {
     if (this.phase !== "racing" || !this.currentTrack || !this.currentKart || !this.vehicle) {
       return;
     }
+    let bestLapMs = this.bestLap * 1000;
+    if (this.vehicle.lastCommittedRace) {
+      timeMs = Math.round(timeMs);
+      bestLapMs = Math.round(bestLapMs);
+    }
     this.phase = "finished";
     this.input.releaseAll();
     this.kartView.setHeadlamps(false);
@@ -1494,7 +1509,7 @@ export class Game {
     };
     this.records[key] = {
       bestTime,
-      bestLap: Math.min(previous?.bestLap ?? Infinity, this.bestLap * 1000),
+      bestLap: Math.min(previous?.bestLap ?? Infinity, bestLapMs),
       runs: (previous?.runs ?? 0) + 1,
       bestRun: isRecord
         ? { laps: this.lapRule.laps, kartId: this.currentKart.id, collisionCount, nitroCount }

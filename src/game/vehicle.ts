@@ -862,6 +862,10 @@ export class KartVehicle {
     return this.raceCoreRuntime !== null;
   }
 
+  get lastCommittedRace(): Readonly<Gf3044RaceFrame["race"]> | null {
+    return this.raceCoreLastGoodFrame?.race ?? null;
+  }
+
   get raceCoreFaultReason(): Gf3044RaceOutputFault | string | null {
     return this.raceCoreFault;
   }

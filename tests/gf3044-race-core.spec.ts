@@ -15,6 +15,7 @@ import {
   type Gf3044RaceTuning,
 } from "../src/game/gf3044-race-core";
 import type { CoreTrackGeometry } from "../src/game/track-collision";
+import { PRACTICE_RECORDS_KEY } from "../src/game/practice-records";
 import { extractTrackMechanics } from "../src/game/gf3044-track-mechanics-geometry";
 import boostPadData from "../src/game/gf3044-boost-pad-ranges.json" with { type: "json" };
 import directionJumpData from "../src/game/gf3044-direction-jump-ranges.json" with { type: "json" };
@@ -459,6 +460,9 @@ test("host commit gate rejects invalid owner, camera pose, basis and vehicle qua
   const expected: Array<[Gf3044RaceOutputFault, (copy: Gf3044RaceFrame) => void]> = [
     ["state-version", (copy) => { copy.state.version = 0; }],
     ["state-step", (copy) => { copy.state.step = -1; }],
+    ["race-timing", (copy) => { copy.race.lapStart = copy.state.time + 1; }],
+    ["race-timing", (copy) => { copy.race.finishTime = -1; }],
+    ["race-timing", (copy) => { copy.race.finished = true; }],
     ["state-finite", (copy) => { copy.state.quatX = Infinity; }],
     ["state-finite", (copy) => { copy.state.quatZ = NaN; }],
     ["state-quaternion", (copy) => {
@@ -552,7 +556,13 @@ test("WASM core advances lap and finish state on a closed route", async () => {
   expect(snapshot.finishCount).toBe(1);
   expect(snapshot.bestLap).toBeGreaterThan(1);
   expect(snapshot.lastLap).toBeGreaterThan(1);
-  expect(race.drainEvents().some((event) => event.type === 9)).toBe(true);
+  const crossingStep = race.readState().step;
+  race.stepFrame(0.5, { throttle: 1 });
+  expect(race.readRace().finishTime).toBe(Math.fround(crossingStep / 500));
+  expect(race.readRace().finishCount).toBe(1);
+  expect(race.drainEvents().filter(({ type }) => type === 6 || type === 9)
+    .map(({ type, step }) => [type, step])).toEqual([[6, crossingStep], [9, crossingStep]]);
+  expect(race.drainEvents()).toEqual([]);
 });
 
 test("WASM core drops paused time, owns finish coast and parks deterministically", async () => {
@@ -576,6 +586,24 @@ test("WASM core drops paused time, owns finish coast and parks deterministically
   expect(parked.lateralSpeed).toBe(0);
   expect(parked.yawRate).toBe(0);
   expect(parked.step).toBe(race.readState().step);
+});
+
+test("500 ms of reset events drain in order even across ring wrap", async () => {
+  const race = await core();
+  const reset = plane();
+  reset.kinds.fill(2);
+  race.configure(tuning, 1);
+  race.loadTrack(reset);
+  race.loadRoute(circleRoute());
+  race.setPose(0, 0, 60, Math.PI / 2);
+  for (let frame = 0; frame < 10; frame++) {
+    expect(race.stepFrame(0.5, {})).toBe(250);
+    const resets = race.drainEvents().filter(({ type }) => type === 10);
+    expect(resets.map(({ step }) => step)).toEqual(
+      Array.from({ length: 250 }, (_, index) => frame * 250 + index + 1),
+    );
+    expect(race.drainEvents()).toEqual([]);
+  }
 });
 
 test("WASM core carries drift pose through flight and clears it after landing", async () => {
@@ -1029,6 +1057,7 @@ test.beforeAll(async () => {
     logLevel: "silent",
     optimizeDeps: { noDiscovery: true, include: [] },
   });
+  console.log(`[gf3044-race-core] Vite listening at ${server.resolvedUrls!.local[0]}`);
 });
 
 test.afterAll(async () => {
@@ -1122,6 +1151,13 @@ async function installRaceCoreFaultProbe(page: Page) {
           const stateOffset = real.gf3044RaceStateOffset();
           const cameraOffset = real.gf3044RaceCameraOffset();
           if (fault === "owner") view.setInt32(cameraOffset + 44, 0, true);
+          if (fault === "bad-gate") {
+            const raceOffset = real.gf3044RaceRaceStateOffset();
+            view.setInt32(raceOffset + 8, 0, true);
+            view.setFloat32(raceOffset + 24, 0, true);
+            view.setFloat32(raceOffset + 36, 0, true);
+            view.setFloat32(raceOffset + 44, NaN, true);
+          }
           if (fault === "camera-position-nan") {
             view.setFloat32(cameraOffset, NaN, true);
           }
@@ -1323,6 +1359,194 @@ test("browser F5 installs the race core and moves the vehicle through WASM", asy
   expect(result.snapshot.camera.initialized).toBe(true);
   expect(result.snapshot.camera.owner).toBe(1);
   expect(result.camera.owner).toBe("race-core-wasm");
+});
+
+test("F5 preserves a tap inside a stalled frame and caps the whole frame once", async ({ page }) => {
+  const { errors } = await launch(page, racing, "village");
+  await page.evaluate(() => {
+    const { game } = (window as any).__kartDebug;
+    cancelAnimationFrame(game.animationFrame);
+    game.resetRacingClock(false, true);
+  });
+  await page.keyboard.press("ArrowUp");
+  const result = await page.evaluate(() => {
+    const { game } = (window as any).__kartDebug;
+    const core = game.vehicle.raceCore;
+    const [down, up] = game.input.changes;
+    const start = down.at - 151;
+    const before = core.readState().step;
+    const tick = (ms: number) => {
+      game.frame(start + ms);
+      cancelAnimationFrame(game.animationFrame);
+      const { step, throttle } = core.readState();
+      return { steps: step - before, throttle };
+    };
+    game.lastFrame = start;
+    const beforeTap = tick(152);
+    const tap = tick(154);
+    const released = tick(800);
+    const after = tick(802);
+    return {
+      beforeTap, tap, released, after, duration: up.at - down.at,
+      instances: (window as any).__raceCoreInstantiations.count,
+      active: game.vehicle.raceCoreActive,
+    };
+  });
+  console.log("F5_CLOCK", JSON.stringify(result));
+  expect(errors).toEqual([]);
+  expect(result).toMatchObject({
+    instances: 1, active: true,
+    beforeTap: { steps: 76, throttle: 0 },
+    tap: { steps: 77, throttle: 1 },
+    released: { steps: 327, throttle: 0 },
+    after: { steps: 328, throttle: 0 },
+  });
+});
+
+for (const fault of ["step-throw", "bad-gate"] as const) {
+  test(`F5 hands the committed village gate to TS at 96% after ${fault}`, async ({ page }) => {
+    await installRaceCoreFaultProbe(page);
+    const { errors } = await launch(page, racing, "village");
+    const result = await page.evaluate(({ fault, storageKey }) => {
+      const { game } = (window as any).__kartDebug;
+      const { vehicle, world: { route } } = game;
+      cancelAnimationFrame(game.animationFrame);
+      game.resetRacingClock(false, true);
+      const tick = (ms = 16) => {
+        game.frame(game.lastFrame + ms);
+        cancelAnimationFrame(game.animationFrame);
+        return {
+          lap: game.currentLap, armed: game.lapArmed, progress: game.previousProgress / route.length,
+          start: game.lapStartTime, best: game.bestLap, time: vehicle.state.time, phase: game.phase,
+        };
+      };
+      const visit = (fraction: number) => {
+        const index = route.points.findIndex((point: RoutePoint) => point.s >= route.length * fraction);
+        const point = route.points[index];
+        game.routeHint = index;
+        vehicle.raceCore?.setRouteHint(index);
+        vehicle.resetPose(...point.p, Math.atan2(point.f[0], point.f[2]));
+        return tick();
+      };
+      tick(250);
+      const approach = () => [0.25, 0.48, 0.7, 0.96].map(visit);
+      if (fault === "bad-gate") {
+        approach();
+        visit(0.02);
+      }
+      const checkpoints = approach();
+      const lastGood = vehicle.raceCore.readRace();
+      (window as any).__raceCoreFaultProbe.pending = fault;
+      const fallback = tick();
+      const crossing = visit(0.02);
+      const reverse = fault === "step-throw" ? [0.25, 0.02, 0.96, 0.02].map(visit) : [];
+      return {
+        checkpoints, fallback, crossing, reverse,
+        active: vehicle.raceCoreActive, reason: vehicle.raceCoreFaultReason,
+        armed: lastGood.lapArmed, progress: lastGood.progress / route.length,
+        start: lastGood.lapStart, best: lastGood.bestLap,
+        records: Object.values(JSON.parse(localStorage.getItem(storageKey) ?? "{}")),
+      };
+    }, { fault, storageKey: PRACTICE_RECORDS_KEY });
+    console.log("F5_GATE_HANDOFF", JSON.stringify({ fault, ...result }));
+    expect(errors).toEqual([]);
+    expect(result.active).toBe(false);
+    expect(result.reason).toBe(fault === "step-throw" ? "step-exception" : "race-finite");
+    expect(result.armed).toBe(true);
+    expect(result.progress).toBeCloseTo(0.96, 2);
+    expect(result.checkpoints.every((checkpoint) => checkpoint.armed)).toBe(true);
+    expect(result.checkpoints.at(-1)!.progress).toBe(result.progress);
+    expect(result.fallback).toMatchObject({ armed: true, start: result.start, phase: "racing" });
+    expect(result.fallback.progress).toBeCloseTo(result.progress, 5);
+    if (fault === "step-throw") {
+      expect(result.crossing).toMatchObject({ lap: 1, armed: false, phase: "racing" });
+      expect(result.reverse.map(({ armed }) => armed)).toEqual([true, true, false, false]);
+      expect(result.reverse.every(({ lap }) => lap === 1)).toBe(true);
+      expect(result.records).toEqual([]);
+    } else {
+      expect(result.start).toBeGreaterThan(0.25);
+      expect(result.fallback.best).toBeCloseTo(result.best, 6);
+      expect(result.crossing).toMatchObject({ lap: 2, armed: false, phase: "finished" });
+      const secondLap = result.crossing.time - result.start;
+      expect(secondLap).toBeLessThan(result.best);
+      expect(result.records).toEqual([expect.objectContaining({
+        runs: 1, bestLap: Math.round(secondLap * 1000),
+        bestTime: Math.round(result.crossing.time * 1000),
+      })]);
+    }
+  });
+}
+
+test("F5 saves the WASM crossing time even when the render frame continues", async ({ page }) => {
+  const { errors } = await launch(page, racing, "village");
+  const result = await page.evaluate((storageKey) => {
+    const { game } = (window as any).__kartDebug;
+    const core = game.vehicle.raceCore;
+    const frame = { ...game.vehicle.state, time: Math.fround(273.922) };
+    const crossing = {
+      ...core.readRace(), lap: game.lapRule.laps, finished: true, finishCount: 1,
+      lastLap: Math.fround(209.916), bestLap: Math.fround(64.002),
+      lapStart: Math.fround(273.918), finishTime: Math.fround(273.918),
+    };
+    const readFrame = core.readFrame;
+    const sample = readFrame.call(core);
+    core.readFrame = () => ({
+      ...sample, state: { ...sample.state, step: 136961, time: frame.time }, race: crossing,
+    });
+    try {
+      game.updateRace(frame, 0.016);
+    } finally {
+      core.readFrame = readFrame;
+    }
+    return {
+      snapshot: (window as any).kartGame.snapshot(),
+      records: Object.values(JSON.parse(localStorage.getItem(storageKey) ?? "{}")),
+    };
+  }, PRACTICE_RECORDS_KEY);
+  expect(errors).toEqual([]);
+  expect(result.snapshot).toMatchObject({ phase: "finished", time: 273.918 });
+  expect(result.records).toEqual([expect.objectContaining({ bestTime: 273918, bestLap: 64002 })]);
+});
+
+test("F5 records the first crossing substep on a controlled village route and returns to the room", async ({ page }) => {
+  test.setTimeout(60_000);
+  const { errors } = await launch(page, racing, "village");
+  const result = await page.evaluate((storageKey) => {
+    const { game } = (window as any).__kartDebug;
+    const { route } = game.world;
+    const core = game.vehicle.raceCore;
+    game.resetRacingClock(false, true);
+    const crossings: number[] = [];
+    for (let lap = 0; lap < game.lapRule.laps; lap++) {
+      for (const fraction of [0.3, 0.6, 0.85, 0.01]) {
+        const index = route.points.findIndex((point: RoutePoint) => point.s >= route.length * fraction);
+        const point = route.points[index];
+        core.setRouteHint(index);
+        core.setPose(...point.p, Math.atan2(point.f[0], point.f[2]));
+        if (fraction === 0.01) crossings.push((core.readState().step + 1) * 2);
+        cancelAnimationFrame(game.animationFrame);
+        game.frame(game.lastFrame + 50);
+      }
+    }
+    return {
+      crossings, finishCount: core.readRace().finishCount,
+      endMs: core.readState().step * 2,
+      resultMs: game.finishPlayback?.result.totalTime,
+      records: Object.values(JSON.parse(localStorage.getItem(storageKey) ?? "{}")),
+    };
+  }, PRACTICE_RECORDS_KEY);
+  console.log("F5_CROSSING", JSON.stringify(result));
+  const finish = result.crossings.at(-1)!;
+  const laps = result.crossings.map((ms, index) => ms - (result.crossings[index - 1] ?? 0));
+  expect(result.finishCount).toBe(1);
+  expect(result.endMs - finish).toBe(48);
+  expect(result.resultMs).toBe(finish);
+  expect(result.records).toEqual([expect.objectContaining({
+    runs: 1, bestTime: finish, bestLap: Math.min(...laps),
+  })]);
+  await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "menu");
+  await expect(page.locator('[data-screen="room"]')).toBeVisible();
+  expect(errors).toEqual([]);
 });
 
 test("browser F5 uploads authored village_R14 boost pads into the race core", async ({ page }) => {
@@ -1665,20 +1889,22 @@ test("F5 entry keeps the WASM race core on village and desert", async ({ page })
   expect(errors).toEqual([]);
 });
 
-test("default F5 performs no race-core request or instantiation", async ({ page }) => {
-  test.setTimeout(90_000);
-  const { wasm, errors } = await launch(page, "");
-  await page.keyboard.down("KeyW");
-  await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 1);
-  const { stats, instantiations } = await page.evaluate(() => ({
-    stats: (window as any).kartGame.gf3044RaceCoreStats(),
-    instantiations: (window as any).__raceCoreInstantiations.count,
-  }));
-  expect(errors).toEqual([]);
-  expect(stats).toBeNull();
-  expect(wasm).toEqual([]);
-  expect(instantiations).toBe(0);
-});
+for (const query of ["", "?gf3044WasmRaceCore=0", "?gf3044WasmRaceCore=1&gf3044WasmPhysics=0"]) {
+  test(`${query || "default"} F5 performs no race-core request or instantiation`, async ({ page }) => {
+    test.setTimeout(90_000);
+    const { wasm, errors } = await launch(page, query);
+    await page.keyboard.down("KeyW");
+    await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 1);
+    const { stats, instantiations } = await page.evaluate(() => ({
+      stats: (window as any).kartGame.gf3044RaceCoreStats(),
+      instantiations: (window as any).__raceCoreInstantiations.count,
+    }));
+    expect(errors).toEqual([]);
+    expect(stats).toBeNull();
+    expect(wasm).toEqual([]);
+    expect(instantiations).toBe(0);
+  });
+}
 
 test("a corrupt race-core module leaves the TypeScript kernel in charge", async ({ page }) => {
   test.setTimeout(90_000);
