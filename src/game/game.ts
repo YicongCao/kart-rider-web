@@ -21,7 +21,6 @@ import { ChaseCamera, type RouteGradeSample } from "./chase-camera";
 import { DriveCameraWriter } from "./gf3044-drive-camera";
 import { InputController, type GameAction } from "./input";
 import { readGf3044DebugQuery, resolveGf3044DebugRuntime } from "./gf3044-debug-settings";
-import { parseGf3044Flag } from "./gf3044-wasm-flags";
 import { Gf3044SceneRayRuntime } from "./gf3044-scene-ray";
 import { resetGf3044CoreShadowRuntimeStats } from "./gf3044-core-shadow";
 import {
@@ -78,22 +77,12 @@ import {
 } from "./gf3044-race-core";
 
 const gf3044DebugQuery = readGf3044DebugQuery();
-const GF3044_VEHICLE_STEP_QUERY = typeof window !== "undefined" &&
-  gf3044DebugQuery.get("gf3044WasmVehicleStep") === "1" &&
-  parseGf3044Flag(gf3044DebugQuery.get("gf3044Wasm")) !== false &&
-  parseGf3044Flag(gf3044DebugQuery.get("gf3044WasmPhysics")) !== false;
-const GF3044_SCENE_RAY_QUERY = gf3044DebugQuery.get("gf3044WasmSceneRay") === "1" &&
-  parseGf3044Flag(gf3044DebugQuery.get("gf3044Wasm")) !== false &&
-  parseGf3044Flag(gf3044DebugQuery.get("gf3044WasmPhysics")) !== false;
-const GF3044_NATIVE_SUPPORT_QUERY = gf3044DebugQuery.get("gf3044WasmSupport") === "1" &&
-  parseGf3044Flag(gf3044DebugQuery.get("gf3044Wasm")) !== false &&
-  parseGf3044Flag(gf3044DebugQuery.get("gf3044WasmPhysics")) !== false;
-const GF3044_NATIVE_ATTITUDE_QUERY = gf3044DebugQuery.get("gf3044WasmAttitude") === "1";
-const GF3044_WASM_RACE_CORE_QUERY =
-  parseGf3044Flag(gf3044DebugQuery.get("gf3044WasmRaceCore")) === true &&
-  parseGf3044Flag(gf3044DebugQuery.get("gf3044Wasm")) !== false &&
-  parseGf3044Flag(gf3044DebugQuery.get("gf3044WasmPhysics")) !== false;
 const {
+  gf3044WasmRaceCore: GF3044_WASM_RACE_CORE_QUERY,
+  gf3044WasmVehicleStep: GF3044_VEHICLE_STEP_QUERY,
+  gf3044WasmSceneRay: GF3044_SCENE_RAY_QUERY,
+  gf3044WasmSupport: GF3044_NATIVE_SUPPORT_QUERY,
+  gf3044WasmAttitude: GF3044_NATIVE_ATTITUDE_QUERY,
   gf3044WasmKernel: GF3044_WASM_KERNEL_QUERY,
   gf3044WasmDrivetrain: GF3044_WASM_DRIVETRAIN_QUERY,
   gf3044WasmGauge: GF3044_WASM_GAUGE_QUERY,
