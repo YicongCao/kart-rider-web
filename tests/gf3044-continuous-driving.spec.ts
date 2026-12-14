@@ -117,7 +117,7 @@ function compareReplay(
   console.log("CONTINUOUS_REPLAY", JSON.stringify({
     name, steps, sha256, rates, jitter: true, events: events.map(({ type, step }) => [type, step]),
   }));
-  return { events, speeds };
+  return { events, speeds, records, final: race.readFrame() };
 }
 
 test("the live WASM clock keeps every 2 ms boundary across fractional render frames", () => {
@@ -300,6 +300,62 @@ function captureCommands(keys: SpeedCapture["keys"]): Command[] {
       throttle: Number(held.has("up")), brake: Number(held.has("down")),
       steer: -steering.steer, drift: held.has("shift"), boost: held.has("ctrl"),
     }];
+  });
+}
+
+const shortDriftKeys: SpeedCapture["keys"] = [
+  [0.055782899959012866, "up", 1],
+  [4.83724619995337, "right", 1],
+  [4.975425099954009, "shift", 1],
+  [5.08795930002816, "shift", 0],
+  [5.2557579999556765, "right", 0],
+  [5.275078000035137, "left", 1],
+  [5.494360000011511, "left", 0],
+  [5.556058699963614, "up", 0],
+  [5.680426100036129, "up", 1],
+];
+
+for (const [key, down, edgeMs, endMs] of [["shift", 1, 4934, 5828], ["left", 0, 6688, 9800]] as const) {
+  test(`the ${key} edge at ${edgeMs} ms stays one tick apart in live input and autonomous replay`, async () => {
+    const source: SpeedCapture["keys"] = key === "shift" ? shortDriftKeys :
+      JSON.parse(readFileSync("tests/fixtures/gf3044-village-cotton6-later-turn.json", "utf8")).keys;
+    const setup = await prepare("village", "cotton6");
+    const steps = settleSteps + endMs / 2;
+    const keys = source.filter(([seconds]) => seconds * 1000 < endMs);
+    const edge = keys.findIndex(([, input, pressed]) => input === key && pressed === down);
+    expect(edge).toBeGreaterThan(0);
+    const pair = [edgeMs, edgeMs + 2].map(at => {
+      const inputs = keys.slice();
+      inputs[edge] = [at / 1000, key, down];
+      const commands = captureCommands(inputs);
+      const reference = compareReplay(`${key}@${at}`, setup, commands, steps);
+      for (const hz of [30, 144]) {
+        const { race } = session();
+        setup(race);
+        let elapsed = 0;
+        let held: VehicleInput = {};
+        let cursor = 0;
+        const events: Gf3044RaceEvent[] = [];
+        for (let frame = 1; elapsed < steps * 2; frame++) {
+          const end = Math.min(steps * 2, frame * 1000 / hz);
+          while (cursor < inputs.length) {
+            const change = settleSteps * 2 + inputs[cursor][0] * 1000;
+            if (change > end) break;
+            if (change > elapsed) race.stepFrame((change - elapsed) / 1000, held);
+            held = commands[cursor++][1];
+            elapsed = change;
+          }
+          if (end > elapsed) race.stepFrame((end - elapsed) / 1000, held);
+          elapsed = end;
+          events.push(...race.drainEvents());
+        }
+        expect(events).toEqual(reference.events);
+        expect(race.readFrame()).toEqual(reference.final);
+      }
+      return reference.records;
+    });
+    const firstByte = pair[0].findIndex((value, index) => value !== pair[1][index]);
+    expect(Math.floor(firstByte / stride) + 1).toBe(settleSteps + edgeMs / 2 + 1);
   });
 }
 

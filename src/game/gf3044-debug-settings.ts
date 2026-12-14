@@ -41,6 +41,7 @@ export type Gf3044DebugMode = "" | "1" | "0";
 export const GF3044_LEGACY_WRITERS: ReadonlySet<Gf3044DebugFlag> = new Set([
   "gf3044WasmAttitudeWriter", "gf3044WasmDriveCamera", "gf3044WallCountersteer",
 ]);
+export const GF3044_LEGACY_CONTROLS = import.meta.env?.DEV === true && import.meta.env.MODE === "legacy-controls";
 
 function hasGf3044Params(query: URLSearchParams) {
   return Array.from(query.keys()).some((key) => key.startsWith("gf3044"));
@@ -98,7 +99,10 @@ export function getGf3044DebugMode(
   return parsed === null ? "invalid" : parsed ? "1" : "0";
 }
 
-export function resolveGf3044DebugRuntime(query: URLSearchParams): Record<Gf3044DebugFlag, boolean> {
+export function resolveGf3044DebugRuntime(
+  query: URLSearchParams,
+  legacyControls = GF3044_LEGACY_CONTROLS,
+): Record<Gf3044DebugFlag, boolean> {
   const core = resolveGf3044WasmFlags(query);
   const raceCoreRequested = parseGf3044Flag(query.get("gf3044WasmRaceCore")) === true;
   const physicsAllowed = parseGf3044Flag(query.get("gf3044Wasm")) !== false &&
@@ -129,7 +133,7 @@ export function resolveGf3044DebugRuntime(query: URLSearchParams): Record<Gf3044
     gf3044CoreShadow: core.shadow,
     gf3044WallCountersteer: query.get("gf3044WallCountersteer") === "1",
   };
-  if (raceCoreRequested) {
+  if (!legacyControls || raceCoreRequested) {
     for (const key of GF3044_LEGACY_WRITERS) runtime[key] = false;
   }
   return runtime;

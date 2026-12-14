@@ -2,6 +2,7 @@ import {
   GF3044_DEBUG_FLAGS,
   GF3044_DEBUG_GROUPS,
   GF3044_DEBUG_STORAGE_KEY,
+  GF3044_LEGACY_CONTROLS,
   GF3044_LEGACY_WRITERS,
   getGf3044DebugMode,
   getGf3044DebugParams,
@@ -92,7 +93,9 @@ export function createGf3044DebugDialog(current: URLSearchParams): HTMLDialogEle
       let effectiveLabel = on ? key === "gf3044CoreShadow" ? "仅诊断" : "开启" : "关闭";
       if (mode === "invalid") messages.push(`${label}的 URL 值无效。`);
       if (draft.getAll(key).length > 1) messages.push(`${label}有重复参数，首个值生效。`);
-      if (mode !== "" && mode !== "invalid" && (mode === "1") !== on) {
+      if (!GF3044_LEGACY_CONTROLS && GF3044_LEGACY_WRITERS.has(key)) {
+        effectiveLabel = "已停用";
+      } else if (mode !== "" && mode !== "invalid" && (mode === "1") !== on) {
         if (raceCoreRequested && GF3044_LEGACY_WRITERS.has(key)) {
           effectiveLabel = "与内核互斥";
         } else if (key === "gf3044WasmAttitudeWriter" || key === "gf3044WasmRaceCore" ||
@@ -126,7 +129,7 @@ export function createGf3044DebugDialog(current: URLSearchParams): HTMLDialogEle
     if (effective.gf3044WasmRaceCore) {
       const writers = GF3044_DEBUG_FLAGS.filter(({ key }) => effective[key] && [
         "gf3044WasmKernel", "gf3044WasmDrivetrain", "gf3044WasmGauge", "gf3044WasmCollision",
-        "gf3044WasmFrameClock", "gf3044DirectionJump", "gf3044WasmTrackMechanics",
+        "gf3044WasmFrameClock", "gf3044WasmTrackMechanics",
       ].includes(key)).map(({ label }) => label);
       if (writers.length) messages.push(`竞赛内核接管后将覆盖${writers.join("、")}。`);
       if (effective.gf3044WasmCamera) {
