@@ -1115,7 +1115,8 @@ export class Game {
       this.countdownBeat = 0;
     }
 
-    const timeMs = state.time * 1000;
+    const coreRace = this.vehicle.raceCoreActive ? this.raceCore?.readRace() : null;
+    const timeMs = coreRace?.finished ? Math.round(coreRace.finishTime * 1000) : state.time * 1000;
     this.hud.setTime(timeMs, this.phase === "racing");
     this.hud.setSpeed(state.worldSpeed * 3.6);
     this.hud.setGauge(state.gauge, state.n2oCharges);
@@ -1124,7 +1125,6 @@ export class Game {
 
     this.updateMinimap(state);
 
-    const coreRace = this.vehicle.raceCoreActive ? this.raceCore?.readRace() : null;
     if (coreRace) this.routeForward = [...coreRace.forward] as Vec3;
     const forwardDot =
       Math.sin(state.yaw) * this.routeForward[0] + Math.cos(state.yaw) * this.routeForward[2];
@@ -1163,7 +1163,7 @@ export class Game {
 
     if (coreRace) {
       this.consumeRaceCoreEvents();
-      this.syncCoreRace(state, timeMs, coreRace);
+      this.syncCoreRace(timeMs, coreRace);
       return;
     }
 
@@ -1221,16 +1221,16 @@ export class Game {
   }
 
   private syncCoreRace(
-    state: VehicleState,
     timeMs: number,
     race: ReturnType<Gf3044RaceCoreRuntime["readRace"]>,
   ) {
     if (race.lap > this.currentLap) {
-      const lapTime = race.lastLap;
+      const lapTimeMs = Math.round(race.lastLap * 1000);
+      const bestLapMs = Math.round(race.bestLap * 1000);
       this.currentLap = race.lap;
-      this.bestLap = Math.min(this.bestLap, lapTime);
-      this.hud.setBestLap(this.bestLap * 1000);
-      this.lapStartTime = state.time - lapTime;
+      this.bestLap = bestLapMs / 1000;
+      this.hud.setBestLap(bestLapMs);
+      this.lapStartTime = race.lapStart;
       if (this.currentLap >= this.lapRule.laps || race.finished) {
         this.finishRace(timeMs);
         return;
@@ -1238,8 +1238,8 @@ export class Game {
       this.hud.setLap(this.currentLap + 1, this.lapRule.laps);
       this.hud.noticeLap(
         this.currentLap,
-        lapTime * 1000,
-        lapTime <= this.bestLap,
+        lapTimeMs,
+        lapTimeMs <= bestLapMs,
       );
       if (this.currentLap === this.lapRule.laps - 1) {
         this.hud.showFinalLap();

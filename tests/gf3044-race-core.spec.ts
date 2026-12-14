@@ -15,6 +15,7 @@ import {
   type Gf3044RaceTuning,
 } from "../src/game/gf3044-race-core";
 import type { CoreTrackGeometry } from "../src/game/track-collision";
+import { PRACTICE_RECORDS_KEY } from "../src/game/practice-records";
 import { extractTrackMechanics } from "../src/game/gf3044-track-mechanics-geometry";
 import boostPadData from "../src/game/gf3044-boost-pad-ranges.json" with { type: "json" };
 import directionJumpData from "../src/game/gf3044-direction-jump-ranges.json" with { type: "json" };
@@ -1323,6 +1324,34 @@ test("browser F5 installs the race core and moves the vehicle through WASM", asy
   expect(result.snapshot.camera.initialized).toBe(true);
   expect(result.snapshot.camera.owner).toBe(1);
   expect(result.camera.owner).toBe("race-core-wasm");
+});
+
+test("F5 saves the WASM crossing time even when the render frame continues", async ({ page }) => {
+  const { errors } = await launch(page, racing, "village");
+  const result = await page.evaluate((storageKey) => {
+    const { game } = (window as any).__kartDebug;
+    const core = game.vehicle.raceCore;
+    const frame = { ...game.vehicle.state, time: Math.fround(273.922) };
+    const crossing = {
+      ...core.readRace(), lap: game.lapRule.laps, finished: true, finishCount: 1,
+      lastLap: Math.fround(136.378), bestLap: Math.fround(136.378),
+      lapStart: Math.fround(273.918), finishTime: Math.fround(273.918),
+    };
+    const readRace = core.readRace;
+    core.readRace = () => crossing;
+    try {
+      game.updateRace(frame, 0.016);
+    } finally {
+      core.readRace = readRace;
+    }
+    return {
+      snapshot: (window as any).kartGame.snapshot(),
+      records: Object.values(JSON.parse(localStorage.getItem(storageKey) ?? "{}")),
+    };
+  }, PRACTICE_RECORDS_KEY);
+  expect(errors).toEqual([]);
+  expect(result.snapshot).toMatchObject({ phase: "finished", time: 273.918 });
+  expect(result.records).toEqual([expect.objectContaining({ bestTime: 273918, bestLap: 136378 })]);
 });
 
 test("browser F5 uploads authored village_R14 boost pads into the race core", async ({ page }) => {
