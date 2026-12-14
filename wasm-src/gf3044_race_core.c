@@ -18,6 +18,8 @@
 #define CORE_PI 3.14159265358979323846f
 #define CORE_TAU 6.28318530717958647692f
 #define CORE_DEG_TO_RAD 0.017453292519943295f
+#define CORE_STEP_MS 2.0
+#define CORE_CLOCK_EPSILON_MS 1e-9
 
 static float core_abs(float v) { return v < 0.0f ? -v : v; }
 static float core_min(float a, float b) { return a < b ? a : b; }
@@ -107,6 +109,21 @@ typedef struct {
 } gf3044_race_drift_state;
 
 typedef struct {
+  unsigned int at_step;
+  float throttle;
+  float brake;
+  float steer;
+  int drift;
+  int boost;
+} gf3044_race_command;
+
+typedef struct {
+  gf3044_race_vehicle vehicle;
+  gf3044_race_camera camera;
+  gf3044_race_state race;
+} gf3044_race_sample;
+
+typedef struct {
   unsigned int magic;
   unsigned int initialized;
   unsigned int substeps;
@@ -126,7 +143,7 @@ typedef struct {
   float support_surface;
   float road_climb_speed;
   float crest_separation;
-  float frame_accumulator;
+  unsigned int input_head;
   unsigned int support_surface_valid;
   unsigned int event_head;
   unsigned int event_count;
@@ -136,8 +153,16 @@ typedef struct {
   float direction_jump_cooldown;
   unsigned int reserved[5];
   gf3044_race_event events[GF3044_RACE_EVENT_CAPACITY];
+  double frame_accumulator;
+  unsigned int input_count;
+  gf3044_race_command held;
+  gf3044_race_command commands[GF3044_RACE_INPUT_CAPACITY];
+  gf3044_race_sample samples[GF3044_RACE_FRAME_STEPS];
 } gf3044_race_session;
 
+_Static_assert(sizeof(gf3044_race_session) <= GF3044_RACE_CONFIG_BASE - GF3044_RACE_SESSION_BASE,
+               "session overlaps config");
+_Static_assert(sizeof(gf3044_race_sample) == 428, "replay sample ABI");
 _Static_assert(sizeof(gf3044_race_vehicle) == 212, "vehicle ABI");
 _Static_assert(sizeof(gf3044_race_camera) == 64, "camera ABI");
 _Static_assert(sizeof(gf3044_race_state) == 152, "race ABI");
@@ -910,10 +935,10 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
                                float steer, int drift, int boost) {
   gf3044_race_vehicle *v = &s->vehicle;
   gf3044_race_config *cfg = &s->cfg;
-  float dt = 0.002f;
+  float dt = (float)(CORE_STEP_MS / 1000.0);
   s->substeps += 1u;
   v->step = (int)s->substeps;
-  v->time += dt;
+  v->time = (float)(s->substeps * CORE_STEP_MS / 1000.0);
 
   if (v->grounded && s->direction_jump_cooldown > 0.0f) {
     s->direction_jump_cooldown = core_max(0.0f, s->direction_jump_cooldown - dt);
@@ -1772,7 +1797,7 @@ EXPORT("gf3044RacePark") int gf3044_race_park(void) {
 EXPORT("gf3044RaceResetFrameAccumulator") int gf3044_race_reset_frame_accumulator(void) {
   gf3044_race_session *s = core_session();
   if (!s->initialized) core_reset_session();
-  s->frame_accumulator = 0.0f;
+  s->frame_accumulator = 0.0;
   return 0;
 }
 EXPORT("gf3044RaceSetPoseWithSpeed")
@@ -1799,28 +1824,92 @@ EXPORT("gf3044RaceSetRouteHint") int gf3044_race_set_route_hint(int index) {
   }
   return s->race.route_hint;
 }
+EXPORT("gf3044RaceQueueInput")
+int gf3044_race_queue_input(unsigned int at_step, float throttle, float brake, float steer,
+                            int drift, int boost) {
+  gf3044_race_session *s = core_session();
+  if (!s->initialized) core_reset_session();
+  if (at_step < s->substeps || at_step > 0x7fffffffu) return -1;
+  if (!core_is_finite(throttle) || !core_is_finite(brake) || !core_is_finite(steer)) return -2;
+  gf3044_race_command keys = { at_step, throttle, brake, steer, drift, boost };
+  unsigned int tail = (s->input_head + s->input_count) % GF3044_RACE_INPUT_CAPACITY;
+  if (s->input_count) {
+    unsigned int last = (tail + GF3044_RACE_INPUT_CAPACITY - 1u) % GF3044_RACE_INPUT_CAPACITY;
+    if (at_step < s->commands[last].at_step) return -1;
+    if (at_step == s->commands[last].at_step) {
+      s->commands[last] = keys;
+      return 0;
+    }
+  }
+  if (s->input_count == GF3044_RACE_INPUT_CAPACITY) return -3;
+  s->commands[tail] = keys;
+  s->input_count++;
+  return 0;
+}
+
+static void core_live_input(gf3044_race_session *s, float throttle, float brake,
+                            float steer, int drift, int boost) {
+  if (!s->initialized) core_reset_session();
+  s->input_count = 0;
+  s->held = (gf3044_race_command){ s->substeps, throttle, brake, steer, drift, boost };
+}
+
+static void core_drive(gf3044_race_session *s) {
+  if (s->input_count && s->commands[s->input_head].at_step == s->substeps) {
+    s->held = s->commands[s->input_head];
+    s->input_head = (s->input_head + 1u) % GF3044_RACE_INPUT_CAPACITY;
+    s->input_count--;
+  }
+  const gf3044_race_command *keys = &s->held;
+  core_step_internal(s, keys->throttle, keys->brake, keys->steer, keys->drift, keys->boost);
+}
+
+static int core_advance(gf3044_race_session *s, double elapsed_ms, int capture) {
+  if (!__builtin_isfinite(elapsed_ms) || elapsed_ms <= 0.0) return 0;
+  double max_elapsed = GF3044_RACE_FRAME_STEPS * CORE_STEP_MS;
+  if (elapsed_ms > max_elapsed) elapsed_ms = max_elapsed;
+  s->frame_accumulator += elapsed_ms;
+  unsigned int steps = 0;
+  while (s->frame_accumulator + CORE_CLOCK_EPSILON_MS >= CORE_STEP_MS &&
+         steps < GF3044_RACE_FRAME_STEPS) {
+    core_drive(s);
+    s->frame_accumulator -= CORE_STEP_MS;
+    if (capture) {
+      gf3044_race_sample *sample = &s->samples[steps];
+      sample->vehicle = s->vehicle;
+      sample->camera = s->camera;
+      sample->race = s->race;
+    }
+    steps++;
+  }
+  return (int)steps;
+}
+
+EXPORT("gf3044RaceReplayOffset") int gf3044_race_replay_offset(void) {
+  return (int)(unsigned long)&core_session()->samples[0];
+}
+EXPORT("gf3044RaceReplayStride") int gf3044_race_replay_stride(void) {
+  return (int)sizeof(gf3044_race_sample);
+}
+EXPORT("gf3044RaceAdvanceReplay")
+int gf3044_race_advance_replay(double elapsed_ms) {
+  gf3044_race_session *s = core_session();
+  if (!s->initialized) core_reset_session();
+  return core_advance(s, elapsed_ms, 1);
+}
 EXPORT("gf3044RaceStepSubstep")
 int gf3044_race_step_substep(float throttle, float brake, float steer, int drift, int boost) {
   gf3044_race_session *s = core_session();
-  if (!s->initialized) core_reset_session();
-  core_step_internal(s, throttle, brake, steer, drift, boost);
+  core_live_input(s, throttle, brake, steer, drift, boost);
+  core_drive(s);
   return 0;
 }
 EXPORT("gf3044RaceStepFrame")
-int gf3044_race_step_frame(float elapsed_ms, float throttle, float brake, float steer,
+int gf3044_race_step_frame(double elapsed_ms, float throttle, float brake, float steer,
                            int drift, int boost) {
   gf3044_race_session *s = core_session();
-  if (!s->initialized) core_reset_session();
-  if (!core_is_finite(elapsed_ms) || elapsed_ms < 0.0f) elapsed_ms = 0.0f;
-  if (elapsed_ms > 100.0f) elapsed_ms = 100.0f;
-  s->frame_accumulator += elapsed_ms;
-  int steps = 0;
-  while (s->frame_accumulator >= 2.0f && steps < 50) {
-    core_step_internal(s, throttle, brake, steer, drift, boost);
-    s->frame_accumulator -= 2.0f;
-    steps += 1;
-  }
-  return steps;
+  core_live_input(s, throttle, brake, steer, drift, boost);
+  return core_advance(s, elapsed_ms, 0);
 }
 EXPORT("gf3044RaceHash") unsigned int gf3044_race_hash(void) {
   gf3044_race_session *s = core_session();

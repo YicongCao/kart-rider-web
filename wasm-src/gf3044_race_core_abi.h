@@ -36,6 +36,8 @@
 #define GF3044_RACE_MECHANIC_STRIDE 64u
 #define GF3044_RACE_EVENT_CAPACITY 128u
 #define GF3044_RACE_EVENT_STRIDE 16u
+#define GF3044_RACE_INPUT_CAPACITY 256u
+#define GF3044_RACE_FRAME_STEPS 50u
 
 /* A track triangle record: 9 f32 vertices, 3 f32 normal, then
    surface / object_type / stroke / reserved. object_type is
