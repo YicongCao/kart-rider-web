@@ -50,20 +50,41 @@ python3 -I scripts/gf3044/export_ui.py --archives "$GF3044_ARCHIVES" \
 | 参考 | BV1aXfJBREz6 裁去黑边的 960×720 画面，11.5 s、67.0 s、117.57 s 和 118.0 s | `0dc7e105` 上原「早期」的 GF3044 经典 HUD |
 | 左上 | 白边道具栏、金色 1st、当前装备车手头像 | GF3044 名次与车手条、车型槽位、操作提示 |
 | 右上 | `LAPS`、`TIME`、`BEST`，起步前 0 圈，发车后 1 圈，分钟不补前导零 | 中文标签、经典数字，起步前 1 圈，两位分钟 |
-| 过线 | 最快圈直接更新 BEST，例如 `0:53:76`。较慢圈在其下显示上一圈圈号和成绩 2.2 秒，保留历史最佳 | 继续在中央提示，以原有「最佳单圈」标签或普通圈号配合 GF3044 数字图集显示成绩 |
-| 速度和集气 | 银边蓝红弧、立体红针、分段三位速度、白边橙红气槽 | 保留车型或频道原来的表盘和气槽 |
-| 发车和完赛 | 金色倒数和 START、粉色 FINAL LAP、蓝色 FINISH | 保留原赛道卡、中文开始、最后一圈、完成与结算 |
+| 过线 | 金色 `LAP 2` 或粉色 `FINAL LAP` 下方显示 `BEST` 或 `LAPS`、刚完成的圈号和圈时 | 中文「第二圈」或「最后一圈」下方用原有「最佳单圈」标签或普通圈号配合 GF3044 数字图集 |
+| 速度和集气 | 半透明盘面、银边分层蓝红弧、立体红针、分段三位速度、白边橙红气槽、灰色道具牌 | 保留车型或频道原来的表盘和气槽 |
+| 发车和完赛 | 金色倒数、白色 `START`、蓝色 `FINISH` | 保留原赛道卡、中文开始、完成与结算 |
 
-`Hud.prepareEra` 发车前检查早期专属 PNG、分段数字和共用倒数的解码。失败时本场使用完整后期布局，标记 `data-texture-state="missing"`，不覆盖偏好。旧 `hud-late/` 扁平族不再参与显示。两种风格共用暂停、逆行、复位、完赛成绩和纪录逻辑。
+`Hud.prepareEra` 发车前检查在用的早期 PNG、灰态道具原图和三张 SVG 的解码。失败时本场使用完整后期布局，标记 `data-texture-state="missing"`，不覆盖偏好。旧 `hud-late/` 扁平族不再参与显示。两种风格共用暂停、逆行、复位、完赛成绩和纪录逻辑。
 
-银色表盘、分段数字、气槽与道具框按参考帧重建。指针由实际车速驱动，使用现有角度映射。头像只在车辆首次渲染后借用同一个渲染器绘制一次，重开复用。无车手模型时隐藏。头像随动作变化的时序和原生指针映射仍待取证。未接入 LUCCI 余额，未填入录像里的固定数值。两套仍共用中文结算与新纪录图。
+### 换圈时序
 
-[早期素材清单](../../public/assets/ui/gf3044/hud-early/manifest.json)含八个裁片和两份网格投影记录。下列命令核对八个裁片，投影图另按 `meshExports` 的动作、纹理及输出哈希检查。
+`6aff9751` 的城镇运河实跑中，首圈 50.63 秒和次圈 49.86 秒均刷新最佳单圈。早期 `noticeLap` 遇到最佳圈会清空内容，普通圈时的独立定时器又比末圈横幅多留了 1.1 秒。基线逐帧记录见外层 `work/playtests/hud-parity-20261214/qa-baseline/run/`。
+
+`Hud.noticeLap` 接收已完成圈数。三圈赛进入第二圈时提示第二圈，进入第三圈时提示最后一圈。两圈赛直接提示最后一圈。单圈赛直接结算。计时赛的两条计圈路径和双人赛的已确认快照都调用这个入口。横幅和本次圈时在同一个容器中入场 100 ms、保持 700 ms、退场 300 ms，时长取自 `stage/speedIndiGame/action2d@cn.bml` 的 `2lap@zz` 与 `finallap@zz`。减少动态效果时静态展示同样时长。结算、回房或新提示到来时取消旧动画与定时器。右上角最佳圈独立常驻。
+
+`ec9cd16e` 的运河实跑在进入末圈时测得两帧圈时已可见但横幅尚未就绪。原先每次过线都新建图片，预加载时解码的元素已被丢弃。两套风格现在都在发车前解码本套的换圈和完赛图，并保留同一个图片元素供过线时挂载。`hud-era.spec.ts` 在调用 `noticeLap` 的同一任务中检查 `complete` 和 `naturalWidth`，避免轮询掩盖首帧空缺。
+
+临时圈时与横幅并排在同一时间段显示是 Web 反馈设计。67 秒参考帧只确认了末圈横幅和右上角 BEST，未证明原生有相同的第二行或缓动。后期中文两张横幅的 alpha 在显示时加倍以改善亮色路面上的可读性，控制文件未证明原版采取同样处理。
+
+### 视觉对照和复核
+
+银色表盘、分段数字、速度单位、气槽字标与道具框按参考帧重建。指针由实际车速驱动，使用现有角度映射。气槽的 0–100% 只占灰色道具牌左侧的可见轨道。头像只在车辆首次渲染后借用同一个渲染器绘制一次，重开复用。无车手模型时隐藏。头像随动作变化的时序和原生指针映射仍待取证。未接入 LUCCI 余额，未填入录像里的固定数值。两套仍共用中文结算与新纪录图。
+
+外层 `work/playtests/hud-parity-20261214/` 下，`compare-grid.png` 与 `compare-reference.png` 使用 960×720 屏幕坐标。`frames.mjs` 通过 F5 取倒数画面，驾驶后冻结渲染并设定 HUD 的速度、计时和气槽，便于与固定参考读数对照。`compare.mjs` 在相同坐标读取 RGB 三通道绝对差均值，范围 0–255。11.5 秒与 67 秒两帧的表圈取圆心 (779,607)、半径 [62,93) 的左侧及上侧并集，共 11,344 像素。差值分别从 72.52、73.08 降到 26.52、27.39。背景、压缩与透明叠色都会影响数值。该指标只反映局部视觉差异，完整驾驶使用另一组独立验收记录。
+
+[早期素材清单](../../public/assets/ui/gf3044/hud-early/manifest.json)含八个裁片和七份网格投影记录。当前 `export_ui.py` 核对裁片。网格复核可在独立的临时目录取项目历史导出器，使用当前解析器和本机已归档的安装包。需要 Python、Pillow 和 NumPy。
 
 ```sh
-python3 scripts/gf3044/export_ui.py --archives "$GF3044_ARCHIVES" \
-  --manifest public/assets/ui/gf3044/hud-early/manifest.json --check
+tools=$(mktemp -d)
+git archive e53799be1ee727de0c563c217abdbf48d7c99ba0 \
+  scripts/gf3044/export_ui.py scripts/gf3044/export_action_art.py | tar -x -C "$tools"
+for family in hud-early hud; do
+  PYTHONPATH="$PWD/scripts/gf3044" python3 -B "$tools/scripts/gf3044/export_ui.py" \
+    --archives "$GF3044_ARCHIVES" --public-root public \
+    --manifest "public/assets/ui/gf3044/$family/manifest.json" --check --rerender
+done
 npx playwright test tests/hud-era.spec.ts tests/race-feedback.spec.ts tests/race-hud.spec.ts --workers=1
+npm run build:online && npm run test:online -- --full --touch
 ```
 
 [历史调查](../research/gf3044-hud-era-survey.md)保留了五个客户端的查找过程。当前菜单映射以本节为准。

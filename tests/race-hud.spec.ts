@@ -361,33 +361,38 @@ for (const viewport of viewports) {
       await saveShot(page, testInfo, `${view}-racing-hud`);
 
       // Final lap GF3044 bitmap callout (~1s, upper-middle, no opaque box)
-      await page.evaluate((targetLaps) => {
+      const callout = page.locator("[data-race-callout]");
+      const { box: finalLapBox, ...finalLapCheck } = await callout.evaluate(async (element, targetLaps) => {
         const hud = (window as any).__kartDebug.game.hud;
         hud.setBoost(false);
         hud.setLap(targetLaps, targetLaps);
         hud.setBestLap(53_760);
         hud.showFinalLap();
-      }, targetLaps);
-      await expect(page.locator("[data-best-lap]")).toHaveText("00:53:76");
-      const callout = page.locator("[data-race-callout]");
-      await expect(callout).toHaveAttribute("data-kind", "last-lap");
-      await expect(callout).toHaveRole("status");
-      await expect(callout.locator("[data-race-callout-label]")).toHaveText("最后一圈");
-      const finalLapImg = callout.locator("img.race-callout-art");
-      await expect(finalLapImg).toBeVisible();
-      await finalLapImg.evaluate((img: HTMLImageElement) => img.decode());
-      const finalLapCheck = await finalLapImg.evaluate((img: HTMLImageElement) => {
-        const style = getComputedStyle(img.parentElement!);
+        const img = element.querySelector<HTMLImageElement>("img.race-callout-art")!;
+        await img.decode();
+        while (!element.hasAttribute("hidden") && getComputedStyle(element).opacity !== "1") {
+          await new Promise(requestAnimationFrame);
+        }
+        const { x, y, width, height } = element.getBoundingClientRect();
         return {
+          box: { x, y, width, height },
+          kind: element.getAttribute("data-kind"),
+          role: element.getAttribute("role"),
+          label: element.querySelector("[data-race-callout-label]")?.textContent,
+          visible: img.checkVisibility({ checkVisibilityCSS: true, checkOpacity: true }),
           src: img.getAttribute("src"),
           w: img.naturalWidth,
           h: img.naturalHeight,
           attrW: img.getAttribute("width"),
           attrH: img.getAttribute("height"),
-          bg: style.backgroundColor,
+          bg: getComputedStyle(element).backgroundColor,
         };
-      });
+      }, targetLaps);
       expect(finalLapCheck).toEqual({
+        kind: "last-lap",
+        role: "status",
+        label: "最后一圈",
+        visible: true,
         src: "/assets/ui/race/callouts/slices/finallap.png",
         w: 248,
         h: 67,
@@ -395,12 +400,14 @@ for (const viewport of viewports) {
         attrH: "67",
         bg: "rgba(0, 0, 0, 0)",
       });
-      const finalLapBox = await mustBox(callout);
+      expect(finalLapBox.width).toBeGreaterThan(0);
+      expect(finalLapBox.height).toBeGreaterThan(0);
       expect(finalLapBox.x).toBeGreaterThan(0);
       expect(finalLapBox.x + finalLapBox.width).toBeLessThan(viewport.width);
       const centerY = (finalLapBox.y + finalLapBox.height / 2) / viewport.height;
       expect(Math.abs(centerY - 0.30)).toBeLessThanOrEqual(0.03);
       await saveShot(page, testInfo, `${view}-final-lap`);
+      await expect(page.locator("[data-best-lap]")).toHaveText("00:53:76");
       // Confirm ~1.1s auto-hide
       await expect(callout).toBeHidden({ timeout: 2000 });
 

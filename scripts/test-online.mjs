@@ -95,7 +95,11 @@ function steer() {
       if (speed > Math.sqrt(bound)) keys.push("ArrowDown");
       if (turn) keys.push(turn > 0 ? "ArrowLeft" : "ArrowRight");
     }
-    done({ keys, step, seat, laps: drivers[seat].laps, progress: race.lapProgress,
+    const cue = document.querySelector("[data-race-callout]:not([hidden])");
+    const split = cue?.querySelector("[data-race-notice]:not([hidden]) strong");
+    const lapCue = cue && split && cue.querySelector("img")?.naturalWidth
+      ? { kind: cue.dataset.kind, time: split.textContent } : null;
+    done({ keys, step, seat, laps: drivers[seat].laps, progress: race.lapProgress, lapCue,
       speed, hits: state.collisionCount, watching: !!document.querySelector(".duel-watching") });
   }));
 }
@@ -124,6 +128,8 @@ async function drive(page, touch = false) {
   let held = [];
   let report = 0;
   let watching = false;
+  const cues = [];
+  let lastCue = null;
   const end = Date.now() + 255_000;
   while (Date.now() < end) {
     const result = await page.evaluate(steer);
@@ -133,8 +139,19 @@ async function drive(page, touch = false) {
       assert.equal(result.invalid, false);
       assert.equal(result.results.length, 2);
       assert.ok(result.results.every(entry => entry.timeMs > 0 && entry.timeMs % 2 === 0));
+      assert.deepEqual(cues.map(cue => cue.kind), ["second-lap", "last-lap"]);
+      assert.equal(lastCue, null);
       return { results: result.results, watching };
     }
+    if (result.lapCue && !lastCue) {
+      const split = result.laps[cues.length];
+      const time = [Math.floor(split / 60000), Math.floor(split / 1000) % 60, Math.floor(split / 10) % 100]
+        .map((part, index) => String(part).padStart(index === 0 ? 1 : 2, "0")).join(":");
+      assert.equal(result.lapCue.time, time);
+      cues.push(result.lapCue);
+      console.log(JSON.stringify({ seat: result.seat, lap: cues.length + 1, cue: result.lapCue, split }));
+    }
+    lastCue = result.lapCue;
     if (result.step >= report || (!watching && result.watching)) {
       console.log(JSON.stringify(result));
       report = result.step + 5000;

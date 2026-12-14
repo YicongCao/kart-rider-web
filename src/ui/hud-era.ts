@@ -8,5 +8,5 @@ export function isHudEra(value: unknown): value is HudEra {
 
 export const HUD_EARLY_ASSETS = [
   "rank_ordinals.png", "lap_digits.png", "time_label.png", "laps_label.png", "best_label.png",
-  "kmh_label.png", "n2o_label.png", "start.png", "finallap.png", "finish.png",
+  "grid/1.png", "grid/2.png", "grid/3.png", "grid/start.png",
 ] as const;

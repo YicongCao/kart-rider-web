@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="20" viewBox="0 0 48 20">
+  <defs>
+    <linearGradient id="ivory" x2="0" y2="1">
+      <stop stop-color="#fffbdf"/><stop offset=".55" stop-color="#ffd3af"/><stop offset="1" stop-color="#e6974c"/>
+    </linearGradient>
+    <path id="unit" d="M2 16V3H5.3V10L8.5 6.8H12.3L8.1 11L11.3 16H7.5L5.3 12V16Z
+      M12 16V6.8H15V8Q17 5.2 20.2 7.9Q24 5 26 8V16H22.9V10Q22.4 8.7 20.5 10V16H17.5V10Q16.7 8.7 15.2 10V16Z
+      M27 17 31.9 2.5H34.3L29.5 17Z
+      M35 16V3H38.3V8Q42 5 44.5 8V16H41.3V10.6Q41 8.6 38.3 10V16Z"/>
+  </defs>
+  <g transform="translate(3.4) skewX(-11)">
+    <use href="#unit" stroke="#100a0c" stroke-width="4" stroke-linejoin="round"/>
+    <use href="#unit" fill="url(#ivory)"/>
+  </g>
+</svg>

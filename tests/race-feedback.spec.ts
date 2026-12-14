@@ -197,16 +197,17 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
         await expect(page.locator("[data-lap]")).toHaveText(String(index + 2));
         await expect(page.locator("[data-best-lap]")).toHaveText(/^0:[34]\d:/);
         const notice = page.locator("[data-race-notice]");
-        if (index === 0) await expect(notice).toBeHidden();
-        else {
-          await expect(notice).toBeVisible();
-          await expect(notice.locator("strong")).toHaveText(/^0:4\d:/);
-        }
-        if (index + 2 === laps) await expect(callout).toHaveAttribute("data-kind", "last-lap");
-        else await expect(callout).toBeHidden();
+        await expect(notice).toBeVisible();
+        await expect(notice.locator(".is-best")).toHaveCount(index === 0 ? 1 : 0);
+        await expect(notice.locator("strong")).toHaveText(index === 0 && laps === 3 ? /^0:35:/ : /^0:4\d:/);
+        const lastLap = index + 2 === laps;
+        await expect(callout).toHaveAttribute("data-kind", lastLap ? "last-lap" : "second-lap");
+        await expect(callout.locator("img")).toHaveAttribute("src",
+          lastLap ? /hud-early\/finallap\.png/ : /hud-early\/2lap\.png/);
       }
       await waitForPhase(page, "finished");
       await expect(callout).toHaveAttribute("data-kind", "finish");
+      await expect(page.locator("[data-race-notice]")).toBeEmpty();
       const finishArt = callout.locator(".race-callout-art");
       await expect(finishArt).toHaveAttribute("src", /hud-early\/finish\.png/);
       const finishLayout = await finishArt.evaluate((image: HTMLImageElement) => ({

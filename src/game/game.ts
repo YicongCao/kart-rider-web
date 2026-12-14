@@ -1208,7 +1208,6 @@ export class Game {
         lapTime <= this.bestLap,
       );
       if (this.currentLap === this.lapRule.laps - 1) {
-        this.hud.showFinalLap();
         this.audio.sfx("finalLap");
       }
     }
@@ -1247,7 +1246,6 @@ export class Game {
         lapTime <= this.bestLap,
       );
       if (this.currentLap === this.lapRule.laps - 1) {
-        this.hud.showFinalLap();
         this.audio.sfx("finalLap");
       }
     }

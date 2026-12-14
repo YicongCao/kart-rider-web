@@ -144,7 +144,6 @@ export class RaceView {
     }
     this.hud.noticeLap(laps.length, laps.at(-1)!, laps.at(-1) === Math.min(...laps));
     if (race.lap === 2) {
-      this.hud.showFinalLap();
       this.audio.sfx("finalLap");
     }
   }
