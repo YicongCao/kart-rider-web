@@ -171,9 +171,10 @@ for (const era of ["early", "late"] as const) {
         hud.noticeLap(lap, time, true);
         const parent = document.querySelector("[data-race-callout]")!;
         const animations = parent.getAnimations({ subtree: true });
-        const art = parent.querySelector(".race-callout-art")!;
+        const art = parent.querySelector<HTMLImageElement>(".race-callout-art")!;
         const line = parent.querySelector(".race-notice-line.is-best")!;
         return {
+          readyAtInsertion: art.complete && art.naturalWidth > 0,
           duration: animations.map(animation => animation.effect!.getTiming().duration),
           shared: (animations[0].effect as KeyframeEffect).target === parent,
           gap: line.getBoundingClientRect().top - art.getBoundingClientRect().bottom,
@@ -183,12 +184,12 @@ for (const era of ["early", "late"] as const) {
       }, lap);
       const clock = (era === "late" ? "0" : "") + (lap === 1 ? "0:50:63" : "0:49:86");
       expect(checks).toMatchObject({
+        readyAtInsertion: true,
         duration: [1100], shared: true, label: lap === 1 ? "第二圈" : "最后一圈", digits: clock,
       });
       expect(checks.gap).toBeGreaterThan(0);
       await expect(cue).toBeVisible();
       await expect(notice).toBeVisible();
-      await expect(cue.locator("img")).toHaveJSProperty("complete", true);
       await expect(cue).toBeHidden({ timeout: 2200 });
       await expect(notice).toBeHidden();
       await expect(notice).toBeEmpty();

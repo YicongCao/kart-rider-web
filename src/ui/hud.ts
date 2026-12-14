@@ -137,6 +137,7 @@ export class Hud {
   private actions: HudActions;
   private noticeTimer = 0;
   private calloutTimer = 0;
+  private readonly calloutImages = new Map<string, HTMLImageElement>();
   private lapAnimation?: Animation;
   private nitroAnimations: Animation[] = [];
   private impactTimer = 0;
@@ -181,18 +182,23 @@ export class Hud {
   }
 
   async prepareEra(era: HudEra) {
-    if (era === "late" || this.earlyReady) return true;
-    const assets = HUD_EARLY_ASSETS.map(asset => `/assets/ui/gf3044/hud-early/${asset}`);
-    assets.push(earlyDigits, earlyUnit, earlyNitro, "/assets/ui/gf3044/hud/item6.png");
-    try {
-      await Promise.all(assets.map(async asset => {
+    if (era === "early" && this.earlyReady) return true;
+    const images = Object.values(RACE_CALLOUTS).map(spec => this.calloutImage(era, spec));
+    if (era === "early") {
+      const assets = HUD_EARLY_ASSETS.map(asset => `/assets/ui/gf3044/hud-early/${asset}`);
+      assets.push(earlyDigits, earlyUnit, earlyNitro, "/assets/ui/gf3044/hud/item6.png");
+      for (const asset of assets) {
         const image = new Image();
         image.src = asset;
-        await image.decode();
-      }));
-      this.earlyReady = true;
+        images.push(image);
+      }
+    }
+    try {
+      await Promise.all(images.map(image => image.decode()));
+      if (era === "early") this.earlyReady = true;
       return true;
     } catch {
+      if (era === "early") await this.prepareEra("late");
       return false;
     }
   }
@@ -782,20 +788,27 @@ export class Hud {
     this.hideRaceCallout();
   }
 
+  private calloutImage(era: HudEra, spec: (typeof RACE_CALLOUTS)[RaceCallout]) {
+    const [file, width, height] = spec.early;
+    const early = era === "early";
+    const src = early ? `/assets/ui/gf3044/hud-early/${file}.png` : spec.src;
+    const cached = this.calloutImages.get(src);
+    if (cached && (!cached.complete || cached.naturalWidth > 0)) return cached;
+    const art = new Image(early ? width : spec.width, early ? height : spec.height);
+    art.className = "race-callout-art";
+    art.src = src;
+    art.alt = "";
+    art.setAttribute("aria-hidden", "true");
+    this.calloutImages.set(src, art);
+    return art;
+  }
+
   private showRaceCallout(kind: RaceCallout) {
     const callout = this.query("[data-race-callout]");
     if (!callout || (callout.dataset.kind === "finish" && kind !== "finish")) return false;
     this.hideRaceCallout();
     const spec = RACE_CALLOUTS[kind];
-    const art = document.createElement("img");
-    art.className = "race-callout-art";
-    const [file, width, height] = spec.early;
-    const early = this.hudEra === "early";
-    art.src = early ? `/assets/ui/gf3044/hud-early/${file}.png` : spec.src;
-    art.width = early ? width : spec.width;
-    art.height = early ? height : spec.height;
-    art.alt = "";
-    art.setAttribute("aria-hidden", "true");
+    const art = this.calloutImage(this.hudEra, spec);
     callout.querySelector(".race-callout-art")?.remove();
     callout.append(art);
     callout.dataset.kind = kind;
