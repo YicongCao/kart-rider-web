@@ -18,6 +18,7 @@ import { expect, test } from "playwright/test";
 import {
   STATE_SIZE,
 } from "../experiments/gf3044-collision/layout.mjs";
+import { resolveGf3044DebugRuntime } from "../src/game/gf3044-debug-settings";
 import {
   setSharedGf3044Collision,
   stepGf3044Collision,
@@ -286,6 +287,50 @@ test("real wall probe A/B reports impact point, speed loss and slide error", asy
   expect(off.x).toBeCloseTo(on.x, 9);
   expect(off.z).toBeCloseTo(on.z, 9);
   setSharedGf3044Collision(null);
+});
+
+test("retired countersteer links preserve the factory wall trajectory with or without a WASM response", async () => {
+  const { collision } = await loadTrack("factory_R02");
+  const kernel = instantiate();
+  const drive = (mode: "off" | "unloaded" | "miss" | "hit", requested: boolean, legacy?: boolean) => {
+    const query = new URLSearchParams({
+      gf3044WasmCollision: mode === "off" ? "0" : "1",
+      gf3044WallCountersteer: requested ? "1" : "0",
+    });
+    const flags = resolveGf3044DebugRuntime(query, legacy);
+    let calls = 0;
+    let hits = 0;
+    setSharedGf3044Collision(mode === "unloaded" ? null : {
+      memory: kernel.memory,
+      run(pointer) {
+        calls++;
+        const result = mode === "miss" ? 0 : kernel.run(pointer);
+        if (result) hits++;
+        return result;
+      },
+    });
+    const vehicle = new KartVehicle({
+      position: { x: 172.24, y: 102.829, z: -347.83 },
+      yaw: Math.PI / 2,
+      speed: 12,
+      tuning: tuning({ gf3044WasmCollision: flags.gf3044WasmCollision }),
+      wallCountersteerTrial: flags.gf3044WallCountersteer,
+      wallContactAt: collision.queryWall.bind(collision),
+    });
+    const states = Array.from({ length: 100 }, () => vehicle.step(FIXED_STEP_SECONDS, { throttle: 1, steer: -1 }));
+    expect(states[0].collisionCount).toBe(1);
+    expect(calls > 0).toBe(mode === "miss" || mode === "hit");
+    expect(hits > 0).toBe(mode === "hit");
+    return states;
+  };
+  const baseline = drive("off", false);
+  expect(drive("off", true, true)).not.toEqual(baseline);
+  for (const mode of ["off", "unloaded", "miss", "hit"] as const) {
+    const reference = drive(mode, false);
+    expect(drive(mode, true)).toEqual(reference);
+    if (mode !== "hit") expect(reference).toEqual(baseline);
+    else expect(reference).not.toEqual(baseline);
+  }
 });
 
 test("castle_I02 authored rail calls the WASM once and removing the rail removes the hit", async () => {

@@ -11,6 +11,12 @@ const LANDSCAPES = [
 const PORTRAIT = { width: 390, height: 844 };
 const MODES = [
   {
+    name: "race core",
+    query: "?gf3044WasmRaceCore=1",
+    frameClock: false,
+    wasm: true,
+  },
+  {
     name: "three kernels + frame clock",
     query: "?gf3044Wasm=1&gf3044WasmFrameClock=1",
     frameClock: true,
@@ -173,6 +179,10 @@ for (const viewport of LANDSCAPES) {
         await page.waitForFunction(() =>
           (window as any).kartGame.snapshot().speedKmh > 5);
         const racingBefore = await gameState(page);
+        if (mode.name === "race core") {
+          expect(await page.evaluate(() =>
+            (window as any).kartGame.gf3044RaceCoreSnapshot().vehicle.throttle)).toBe(1);
+        }
         expect(racingBefore.input.throttle).toBe(true);
         expect(racingBefore.suspended).toBe(false);
 
@@ -217,6 +227,10 @@ for (const viewport of LANDSCAPES) {
           racingGate.snapshot.time + 1.5,
         );
         expect(resumed.input).toEqual(emptyInput);
+        if (mode.name === "race core") {
+          expect(await page.evaluate(() =>
+            (window as any).kartGame.gf3044RaceCoreSnapshot().vehicle.throttle)).toBe(0);
+        }
         if (mode.frameClock) {
           expect(resumed.clock.active).toBe(true);
           expect(resumed.clock.stats.maxStepMs).toBeLessThanOrEqual(2 + 1e-9);

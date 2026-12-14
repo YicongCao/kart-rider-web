@@ -14,7 +14,7 @@ test.use({ launchOptions: { executablePath: chrome, args: ["--ignore-gpu-blockli
 let vite: ViteDevServer;
 let base: string;
 test.beforeAll(async () => {
-  vite = await startIsolatedViteServer("gf3044-drive-camera", { logLevel: "error" });
+  vite = await startIsolatedViteServer("gf3044-drive-camera", { logLevel: "error", mode: "legacy-controls" });
   base = vite.resolvedUrls!.local[0];
 });
 test.afterAll(async () => { await vite?.close(); });
