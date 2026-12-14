@@ -310,8 +310,11 @@ try {
   await touch.send("Input.dispatchTouchEvent", { type: "touchStart",
     touchPoints: [{ x: accelerator.x + accelerator.width / 2, y: accelerator.y + accelerator.height / 2 }] });
   await host.waitForFunction(() => window.duelTest.read().latest.snapshot.drivers[1].mask === 1);
+  await host.waitForFunction(() => window.duelTest.read().latest.frames[1].state.planarSpeed > 5);
   await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await host.waitForFunction(() => window.duelTest.read().latest.snapshot.drivers[1].mask === 0);
+  await guest.locator('[data-hud-action="reset"]').tap();
+  await host.waitForFunction(() => window.duelTest.read().latest.frames[1].state.planarSpeed < 1, null, { timeout: 3000 });
   await guest.waitForFunction(() => {
     const music = window.raceMusic;
     return music && !music.paused && !music.error && music.volume > 0 && music.currentTime > 0.1;
