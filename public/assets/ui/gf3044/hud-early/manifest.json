@@ -1,0 +1,256 @@
+{
+  "source": "GF3044 CN Classic (stage_00000.rho5): reference-early HUD parts, early countdown and race callouts",
+  "client": "GF3044 stage_00000.rho5",
+  "archive_sha256": "ab7b2e3a709fc0cc3d35d6c8ff21d0fa44a58be5ef27bdf77ce97644b3da6b14",
+  "outputBase": ".",
+  "packages": {
+    "stage_00000.rho5": [
+      {
+        "entry": "stage/common/aw_02@zz.png",
+        "sha256": "f74d2901fc822232cd864695cf7023d5367f279147d4daf59956ebf4a2bf4635",
+        "output": "rank_ordinals.png",
+        "crop": [
+          0,
+          34,
+          508,
+          88
+        ],
+        "archive": "stage_00000.rho5",
+        "bytes": 41665,
+        "width": 512,
+        "height": 128,
+        "outputBytes": 18751,
+        "outputWidth": 508,
+        "outputHeight": 54,
+        "outputSha256": "d55c545a1ad5c3db734bd43bc99ba4ad7f2fb0c53c452ec3b9516f1cbb148ea6"
+      },
+      {
+        "entry": "stage/common/aw_02@zz.png",
+        "sha256": "f74d2901fc822232cd864695cf7023d5367f279147d4daf59956ebf4a2bf4635",
+        "output": "lap_digits.png",
+        "crop": [
+          0,
+          78,
+          230,
+          114
+        ],
+        "archive": "stage_00000.rho5",
+        "bytes": 41665,
+        "width": 512,
+        "height": 128,
+        "outputBytes": 8221,
+        "outputWidth": 230,
+        "outputHeight": 36,
+        "outputSha256": "d5368987aa81a070790920bf469a4b382a2df1dfac40504a762daff7a05475b5"
+      },
+      {
+        "entry": "stage/f1Game/aw_01@zz.png",
+        "sha256": "b09f90dbb46ec807f4500db1e984f57b14204696a578384e75db032c50f16690",
+        "output": "kmh_label.png",
+        "crop": [
+          97,
+          237,
+          157,
+          248
+        ],
+        "archive": "stage_00000.rho5",
+        "bytes": 73169,
+        "width": 339,
+        "height": 316,
+        "outputBytes": 4131,
+        "outputWidth": 60,
+        "outputHeight": 11,
+        "outputSha256": "f5d5a2b15453b542418dd1c80ebf59dfdc2e0cae453292849ef89260b2c81e35"
+      },
+      {
+        "entry": "stage/speedIndiGame/n2o_solo.png",
+        "sha256": "d8929d9855ab9990bb253e5c59ea6059a77d2236e2fe74bab13d173614dc7b96",
+        "output": "n2o_label.png",
+        "crop": [
+          11,
+          6,
+          43,
+          19
+        ],
+        "archive": "stage_00000.rho5",
+        "bytes": 4580,
+        "width": 198,
+        "height": 26,
+        "outputBytes": 3732,
+        "outputWidth": 32,
+        "outputHeight": 13,
+        "outputSha256": "011f3a509c92a7549141b08b9ba22dee9e98ffabcd74b2b4474549f52e1aa469"
+      },
+      {
+        "entry": "stage/bossGame/aw_01@zz.png",
+        "sha256": "a8ae62bb145f83ac233c9244f3b5108d10da9d4e5cd9d28b013231708a57a19e",
+        "output": "laps_label.png",
+        "crop": [
+          160,
+          176,
+          233,
+          194
+        ],
+        "archive": "stage_00000.rho5",
+        "bytes": 66341,
+        "width": 256,
+        "height": 256,
+        "outputBytes": 5092,
+        "outputWidth": 73,
+        "outputHeight": 18,
+        "outputSha256": "d82b29fc4a37db839c9d8db18c47a6ef9b2b2636ade40e7610e3678de82b74a8"
+      },
+      {
+        "entry": "stage/bossGame/aw_01@zz.png",
+        "sha256": "a8ae62bb145f83ac233c9244f3b5108d10da9d4e5cd9d28b013231708a57a19e",
+        "output": "time_label.png",
+        "crop": [
+          158,
+          194,
+          233,
+          212
+        ],
+        "archive": "stage_00000.rho5",
+        "bytes": 66341,
+        "width": 256,
+        "height": 256,
+        "outputBytes": 4565,
+        "outputWidth": 75,
+        "outputHeight": 18,
+        "outputSha256": "ace059701629e32e0e6a53f4576bbae4f9791e4bca5cc60f587576152656017e"
+      },
+      {
+        "entry": "stage/bossGame/aw_01@zz.png",
+        "sha256": "a8ae62bb145f83ac233c9244f3b5108d10da9d4e5cd9d28b013231708a57a19e",
+        "output": "best_label.png",
+        "crop": [
+          158,
+          212,
+          233,
+          233
+        ],
+        "archive": "stage_00000.rho5",
+        "bytes": 66341,
+        "width": 256,
+        "height": 256,
+        "outputBytes": 5088,
+        "outputWidth": 75,
+        "outputHeight": 21,
+        "outputSha256": "6552524c49a69d1eb9163329a0d2c717370b65ab6012ceb2a1aea35bd78ed2b7"
+      },
+      {
+        "archive": "stage_00000.rho5",
+        "entry": "stage/speedIndiGame/s_03@zz.png",
+        "crop": [
+          19,
+          235,
+          241,
+          303
+        ],
+        "alphaBboxInOriginalFrame": [
+          19,
+          4,
+          241,
+          72
+        ],
+        "output": "start.png",
+        "bytes": 26638,
+        "width": 260,
+        "height": 308,
+        "sha256": "4b771ba50dcd0fc1a62395d6a45b91bde0b4a2eabcadab0a4c1ff19ca18dcfd7",
+        "outputBytes": 13056,
+        "outputWidth": 222,
+        "outputHeight": 68,
+        "outputSha256": "3aa992935748dd34b7ddbeac985bfc5d4eee405c963c18e2422188b60e7363da",
+        "frame": 4,
+        "purpose": "开始；@zz 为金色英文 START，与参考视频一致；裁去原帧 alpha 全透明边距 19/4/19/5，保留原像素供参考比例铺满；@cn/@kr/@tw 分别为中/韩/繁中开始",
+        "classification": "exact"
+      }
+    ]
+  },
+  "meshExports": [
+    {
+      "archive": "stage_00000.rho5",
+      "action": "stage/common/action/finallap@zz.1s",
+      "actionBytes": 42046,
+      "actionSha256": "13fb0ba696a4d763be125bef56bc954b68674b751b0af5a8e8996fb198903117",
+      "texture": "stage/common/action/3D_final lap.dds",
+      "textureBytes": 8320,
+      "textureSha256": "6de59134c9d66bec0dd074d50a1895a642e775fb3afe217708ad00e54b2d1de5",
+      "output": "finallap.png",
+      "outputBytes": 74822,
+      "outputWidth": 1284,
+      "outputHeight": 179,
+      "outputSha256": "f22f00b1d29e007f74399aa91bf49013a6f1dc840d45550124093155c80724a4",
+      "control": "finallap@zz",
+      "mesh": {
+        "index": 0,
+        "vertices": 1152,
+        "triangles": 576,
+        "projection": "x,z",
+        "uvBounds": [
+          0.016122031956911087,
+          0.03760439157485962,
+          2.586825370788574,
+          0.9677121043205261
+        ],
+        "uvWrap": "repeat"
+      },
+      "textureWidth": 128,
+      "textureHeight": 128,
+      "render": {
+        "projection": "x,z",
+        "mesh_index": 0,
+        "scale": 4,
+        "supersample": 3,
+        "pad": 4,
+        "stableScale": 1,
+        "alpha": "mesh coverage"
+      },
+      "purpose": "最后一圈；3D 网格 + 3D_final lap 纹理重建为透明 PNG；粉紫渐变、黑描边与参考实图的 FINAL LAP 字形同源",
+      "classification": "exact"
+    },
+    {
+      "archive": "stage_00000.rho5",
+      "action": "stage/common/action/finish@zz.1s",
+      "actionBytes": 71092,
+      "actionSha256": "c8a622723a46f4752b10f812fe5c665cbbab83079942c68862b63ea7ecf9351f",
+      "texture": "stage/common/action/3D_finish.dds",
+      "textureBytes": 8320,
+      "textureSha256": "1d20e43915dccdf013e8260ca029486d5d23bfaafb3ebc79fc10116c2f4bdac2",
+      "output": "finish.png",
+      "outputBytes": 61623,
+      "outputWidth": 825,
+      "outputHeight": 185,
+      "outputSha256": "fc2f1bb20c0e0fcb39bf2ff636d27c26b85fc8a92fbdb8ef67ddf6c2eb1ad6b5",
+      "control": "finish@zz",
+      "mesh": {
+        "index": 0,
+        "vertices": 978,
+        "triangles": 520,
+        "projection": "x,z",
+        "uvBounds": [
+          0.03695521503686905,
+          0.071186363697052,
+          0.9630246162414551,
+          0.9508659839630127
+        ],
+        "uvWrap": "clamp"
+      },
+      "textureWidth": 128,
+      "textureHeight": 128,
+      "render": {
+        "projection": "x,z",
+        "mesh_index": 0,
+        "scale": 4,
+        "supersample": 3,
+        "pad": 4,
+        "stableScale": 1,
+        "alpha": "mesh coverage"
+      },
+      "purpose": "完成；与 FINAL LAP 同一动作包的原包英文 FINISH；原生纹理为蓝青渐变，参考视频因叠加/曝光呈白灰，保留原纹理色",
+      "classification": "approximate",
+      "difference": "参考视频 FINISH 为白灰/浅蓝；本地所有版本的 3D_finish.dds 只有蓝青渐变纹理，未找到白灰纹理或材质色动画证据。"
+    }
+  ]
+}

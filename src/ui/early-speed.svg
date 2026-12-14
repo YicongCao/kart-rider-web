@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="44" viewBox="0 0 360 44">
+  <defs>
+    <path id="top" d="M6 5L10 2H26L30 5L26 8H10Z"/>
+    <path id="left" d="M5 6L10 10V19L7 22L4 19V8Z"/>
+    <path id="right" d="M31 6L26 10V19L29 22L32 19V8Z"/>
+    <path id="mid" d="M8 22L11 19H25L28 22L25 25H11Z"/>
+    <g id="bottom" transform="translate(0 44) scale(1 -1)"><use href="#top"/></g>
+    <g id="lowerLeft" transform="translate(0 44) scale(1 -1)"><use href="#left"/></g>
+    <g id="lowerRight" transform="translate(0 44) scale(1 -1)"><use href="#right"/></g>
+    <g id="one"><use href="#right"/><use href="#lowerRight"/></g>
+    <g id="three"><use href="#top"/><use href="#one"/><use href="#mid"/><use href="#bottom"/></g>
+    <g id="five"><use href="#top"/><use href="#left"/><use href="#mid"/><use href="#lowerRight"/><use href="#bottom"/></g>
+    <g id="zero"><use href="#top"/><use href="#one"/><use href="#left"/><use href="#lowerLeft"/><use href="#bottom"/></g>
+    <g id="digits">
+      <use href="#one"/>
+      <g transform="translate(36)"><use href="#top"/><use href="#right"/><use href="#mid"/><use href="#lowerLeft"/><use href="#bottom"/></g>
+      <use href="#three" x="72"/>
+      <g transform="translate(108)"><use href="#left"/><use href="#mid"/><use href="#one"/></g>
+      <use href="#five" x="144"/>
+      <g transform="translate(180)"><use href="#five"/><use href="#lowerLeft"/></g>
+      <g transform="translate(216)"><use href="#top"/><use href="#one"/></g>
+      <g transform="translate(252)"><use href="#zero"/><use href="#mid"/></g>
+      <g transform="translate(288)"><use href="#three"/><use href="#left"/></g>
+      <g transform="translate(324)"><use href="#zero"/><path d="M11 29L23 9L25 15L13 35Z"/></g>
+    </g>
+  </defs>
+  <use href="#digits" stroke="#080b12" stroke-width="4" stroke-linejoin="round"/>
+  <use href="#digits" fill="white" stroke="#11151c" stroke-width="1"/>
+</svg>

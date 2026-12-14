@@ -139,6 +139,7 @@ for (const scenario of [
       const room = page.locator('[data-screen="room"]');
       const kartId = touch ? "cotton6" : "shefferV1";
       const speedChannel = touch ? "kr-retro-l3" : "cn-s7";
+      await room.locator('[data-room-hud-era="late"]').click();
       if (touch) {
         await room.getByRole("combobox", { name: "速度频道" }).tap();
         await page.getByRole("listbox", { name: "速度频道" }).locator(`[data-option-value="${speedChannel}"]`).tap();

@@ -34,6 +34,13 @@ import { prepareTrackMaterial } from "./track-materials";
 import type { DirectionJumpProbe } from "./gf3044-direction-jump";
 import { SkidMarks, SKID_MARK_TEXTURE_URL } from "./skid-marks";
 
+const SCENE_PIXEL_BUDGET = 2 * 1920 * 1080;
+
+export function scenePixelRatio(width: number, height: number, deviceRatio: number) {
+  const budgetRatio = Math.sqrt(SCENE_PIXEL_BUDGET / Math.max(1, width * height));
+  return Math.min(deviceRatio || 1, 2, Math.max(1, budgetRatio));
+}
+
 interface WeatherCue {
   color: string;
   blending: typeof NormalBlending | typeof AdditiveBlending;
@@ -112,6 +119,8 @@ export class RaceWorld {
   private particleTexture: Texture | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private disposed = false;
+  private sampleFrames = 0;
+  private slowFrames = 0;
   private boostFrame = new WebGLRenderTarget(1, 1, { colorSpace: SRGBColorSpace });
   private boostBlur = new ShaderMaterial({
     uniforms: {
@@ -152,7 +161,6 @@ export class RaceWorld {
       powerPreference: "high-performance",
     });
     this.renderer.outputColorSpace = SRGBColorSpace;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setClearColor("#0b1e2b", 1);
 
     this.camera = new PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.08, 12000);
@@ -220,7 +228,16 @@ export class RaceWorld {
 
   }
 
-  update(delta: number) {
+  update(delta: number, racing = false) {
+    if (racing && delta > 0) {
+      this.sampleFrames++;
+      if (delta > 0.022) this.slowFrames++;
+      if (this.sampleFrames === 90) {
+        const ratio = this.renderer.getPixelRatio();
+        if (this.slowFrames >= 30 && ratio > 1) this.sizeScene(Math.max(1, ratio * 0.85));
+        this.sampleFrames = this.slowFrames = 0;
+      }
+    }
     this.skyRoot.position.copy(this.camera.position);
     this.weatherRoot.position.copy(this.camera.position);
     this.updateWeather(delta);
@@ -241,11 +258,22 @@ export class RaceWorld {
   resize() {
     const width = window.innerWidth;
     const height = window.innerHeight;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.setSize(width, height, false);
-    this.boostFrame.setSize(this.renderer.domElement.width, this.renderer.domElement.height);
+    this.sampleFrames = this.slowFrames = 0;
+    this.sizeScene(scenePixelRatio(width, height, window.devicePixelRatio));
     this.camera.aspect = width / Math.max(1, height);
     this.camera.updateProjectionMatrix();
+  }
+
+  private sizeScene(ratio: number) {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const canvas = this.renderer.domElement;
+    if (canvas.width !== Math.floor(width * ratio) || canvas.height !== Math.floor(height * ratio)
+      || this.renderer.getPixelRatio() !== ratio) {
+      this.renderer.setDrawingBufferSize(width, height, ratio);
+    }
+    const blurRatio = Math.min(ratio, Math.sqrt(1920 * 1080 / Math.max(1, width * height)));
+    this.boostFrame.setSize(Math.max(1, Math.floor(width * blurRatio)), Math.max(1, Math.floor(height * blurRatio)));
   }
 
   dispose() {
@@ -280,6 +308,11 @@ export class RaceWorld {
       const path = await localRaceAsset(`tracks/${trackId}/ads/${name}.png`);
       return path ? loader.loadAsync(path).catch(() => null) : null;
     })));
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse(object => {
+      object.matrixAutoUpdate = false;
+      object.matrixWorldAutoUpdate = false;
+    });
     this.trackRoot.add(gltf.scene);
   }
 

@@ -167,6 +167,7 @@ test("track paging and F5 mount the selected canal equipment across restart, ret
     // are observable even after the room preview has used the same models.
     await page.route("**/*.gltf", (route) => route.continue());
     await openRoom(page);
+    await page.locator('[data-room-hud-era="late"]').click();
     await expect(page.getByRole("button", { name: "开始 F5", exact: true })).toHaveAttribute("aria-keyshortcuts", "F5");
     const trackPicker = page.getByRole("dialog", { name: "选择赛道" });
     await page.getByRole("button", { name: /选择赛道，当前 城镇高速公路/ }).click();

@@ -13,14 +13,7 @@ const chrome = [
 ].find((path): path is string => !!path && existsSync(path));
 
 const eraKey = "kart-rider-remake.menu-hud-era.v1";
-const hudLateUrl = (asset: string) => `/assets/ui/gf3044/hud-late/${asset}`;
-const lateAssets = [
-  "big_num.png", "st.png", "diagonal.png", "small_num.png", "digit_rank_basic.png",
-  "rank_self_bg.png", "rank_strip_line.png", "rank_slot_frame.png", "rank_slot_fill.png",
-  "laptime_line.png", "laptime_time.png", "laptime_best.png", "time_num.png",
-  "tacho.png", "tacho_light.png", "speed_num.png",
-  "n2o_solo.png", "n2o_solo_bar.png", "n2o_solo_full.png", "n2o_solo_marker.png",
-];
+const hudLateUrl = (asset: string) => `/assets/ui/gf3044/hud/${asset}`;
 
 let server: ViteDevServer;
 const baseUrl = () => server.resolvedUrls!.local[0];
@@ -63,6 +56,12 @@ function backgroundImage(locator: Locator, pseudo?: string) {
     getComputedStyle(element, (pseudo || undefined) as string | undefined).backgroundImage, pseudo);
 }
 
+function opaquePixels(portrait: Locator) {
+  return portrait.evaluate((canvas: HTMLCanvasElement) =>
+    canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data
+      .filter((value, index) => index % 4 === 3 && value > 0).length);
+}
+
 test("HUD 风格 defaults to early and persists late across reloads", async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   const early = page.locator('[data-room-hud-era="early"]');
@@ -81,7 +80,7 @@ test("HUD 风格 defaults to early and persists late across reloads", async ({ b
   expect(await page.evaluate((eraKey) => localStorage.getItem(eraKey), eraKey)).toBe("early");
 });
 
-test("early era keeps the existing asset paths in race", async ({ browser }) => {
+test("early era uses the selected rider, analog dial and compact timing on the default channel", async ({ browser }) => {
   test.setTimeout(120_000);
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   const lateRequests: string[] = [];
@@ -91,20 +90,64 @@ test("early era keeps the existing asset paths in race", async ({ browser }) => 
   await openRoom(page);
   await startRace(page);
   const hud = page.locator(".race-hud");
-  await expect(hud).toHaveAttribute("data-instrument", "classic");
-  expect(await hud.getAttribute("data-hud-era")).toBeNull();
+  await expect(hud).toHaveAttribute("data-instrument", "retro");
+  await expect(hud).toHaveAttribute("data-hud-era", "early");
   expect(await hud.getAttribute("data-texture-state")).toBeNull();
-  expect(await backgroundImage(page.locator(".race-place"), "::before")).toContain("/assets/ui/gf3044/hud/big_num.png");
-  expect(await backgroundImage(page.locator(".race-nitro"))).toContain("/assets/ui/gf3044/hud/n2o_solo.png");
+  expect(await backgroundImage(page.locator(".race-place"))).toContain("hud-early/rank_ordinals.png");
+  expect(await backgroundImage(page.locator(".race-clock").last())).toContain("hud-early/best_label.png");
+  await expect(page.locator("[data-tacho-needle]")).toBeVisible();
+  await expect(page.locator("[data-speed]")).toHaveText("000");
+  await expect(page.locator("[data-lap]")).toHaveText("0");
+  await expect(page.locator("[data-race-time]")).toHaveText("0:00:00");
+  await expect(page.locator('[data-signal="开始"]')).toHaveAttribute("src", /hud-early\/start\.png/);
+  const portrait = page.locator(".race-portrait");
+  await expect(portrait).toBeVisible();
+  const opaque = await opaquePixels(portrait);
+  expect(opaque).toBeGreaterThan(1000);
+  expect(opaque).toBeLessThan(160 * 160);
+  await waitForPhase(page, "racing");
+  await expect(page.locator("[data-lap]")).toHaveText("1");
+  await page.evaluate(() => {
+    const hud = (window as any).__kartDebug.game.hud;
+    hud.setBestLap(53760);
+    hud.noticeLap(1, 53760, true);
+    hud.showFinalLap();
+  });
+  await expect(page.locator("[data-best-lap]")).toHaveText("0:53:76");
+  await expect(page.locator("[data-race-notice]")).toBeHidden();
+  await expect(page.locator(".race-callout-art")).toHaveAttribute("src", /hud-early\/finallap\.png/);
+  await expect(page.locator(".race-callout-art")).toBeVisible();
   expect(lateRequests).toEqual([]);
+  await page.keyboard.press("Escape");
+  await page.locator('[data-modal-action="quit"]').click();
+  await pickEra(page, "late");
+  await startRace(page);
+  await expect(hud).toHaveAttribute("data-hud-era", "late");
+  await expect(portrait).toBeHidden();
+  await expect(page.locator("[data-race-notice]")).not.toHaveAttribute("aria-label");
+  await expect(page.locator("[data-race-notice]")).toBeEmpty();
+  await expect(page.locator("[data-best-lap]")).toHaveText("00:00:00");
+  await expect(page.locator("[data-lap] i")).toHaveCSS("background-size", "430px 52px");
+  await expect(page.locator('[data-signal="开始"]')).toHaveAttribute("src", "/assets/ui/countdown/start.png");
+  await page.evaluate(() => (window as any).__kartDebug.game.hud.noticeLap(1, 53760, true));
+  await expect(page.locator(".race-notice-line strong")).toHaveText("00:53:76");
+  expect(await backgroundImage(page.locator(".race-notice-line > span"))).toContain(hudLateUrl("laptime_best.png"));
+  const centers = await page.locator(".race-notice-line > *").evaluateAll(elements => elements.map(element => {
+    const box = element.getBoundingClientRect();
+    return box.y + box.height / 2;
+  }));
+  expect(centers[0]).toBeCloseTo(centers[1], 0);
+  await page.evaluate(() => (window as any).__kartDebug.game.hud.noticeLap(2, 60560, false));
+  await expect(page.locator(".race-notice-line > span")).toHaveText("2");
+  await expect(page.locator(".race-notice-line strong")).toHaveText("01:00:56");
 });
 
-test("late era loads the whole hud-late group and stamps the HUD root", async ({ browser }) => {
+test("late era preserves the original classic instruments and skips both alternative sheets", async ({ browser }) => {
   test.setTimeout(120_000);
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   const requested: string[] = [];
   page.on("request", (request) => {
-    if (request.url().includes("/assets/ui/gf3044/hud-late/")) requested.push(new URL(request.url()).pathname);
+    if (/\/gf3044\/hud-(early|late)\//.test(request.url())) requested.push(new URL(request.url()).pathname);
   });
   await openRoom(page);
   await pickEra(page, "late");
@@ -112,9 +155,8 @@ test("late era loads the whole hud-late group and stamps the HUD root", async ({
   const hud = page.locator(".race-hud");
   await expect(hud).toHaveAttribute("data-hud-era", "late");
   expect(await hud.getAttribute("data-texture-state")).toBeNull();
-  for (const asset of lateAssets) {
-    await expect.poll(() => requested.includes(hudLateUrl(asset))).toBe(true);
-  }
+  await expect(hud).toHaveAttribute("data-instrument", "classic");
+  expect(requested).toEqual([]);
   expect(await backgroundImage(page.locator(".race-place"), "::before")).toContain(hudLateUrl("big_num.png"));
   expect(await backgroundImage(page.locator(".race-driver"))).toContain(hudLateUrl("rank_self_bg.png"));
   expect(await backgroundImage(page.locator(".race-clock").first())).toContain(hudLateUrl("laptime_time.png"));
@@ -122,16 +164,57 @@ test("late era loads the whole hud-late group and stamps the HUD root", async ({
   expect(await backgroundImage(page.locator(".race-tacho-plate"))).toContain(hudLateUrl("tacho.png"));
 });
 
-test("a missing hud-late asset falls back to the early group", async ({ browser }) => {
+test("changing riders and switching back to early replaces the late V1 instrument", async ({ browser }) => {
+  test.setTimeout(90_000);
+  const page = await browser.newPage({ viewport: { width: 960, height: 720 } });
+  await openRoom(page);
+  const hud = page.locator(".race-hud");
+  const portrait = page.locator(".race-portrait");
+  const returnToRoom = async () => {
+    await waitForPhase(page, "racing");
+    await page.keyboard.press("Escape");
+    await page.locator('[data-modal-action="quit"]').click();
+  };
+  await startRace(page);
+  const firstRider = await portrait.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  await returnToRoom();
+  await page.locator('[data-screen="room"] [data-menu-action="karts"]').first().click();
+  const inventory = page.getByRole("dialog", { name: "我的物品" });
+  await inventory.getByRole("searchbox", { name: "搜索车辆" }).fill("shefferV1");
+  await inventory.locator("[data-kart-id=shefferV1]").click();
+  await inventory.getByRole("button", { name: "角色", exact: true }).click();
+  await inventory.getByRole("searchbox", { name: "搜索车手" }).fill("bongyeom");
+  await inventory.locator("[data-character-id=bongyeom]").click();
+  await inventory.getByRole("button", { name: "确定" }).click();
+  await pickEra(page, "late");
+  await startRace(page);
+  await expect(hud).toHaveAttribute("data-instrument", "v1");
+  await expect(portrait).toBeHidden();
+  await returnToRoom();
+  await pickEra(page, "early");
+  await startRace(page);
+  await expect(hud).toHaveAttribute("data-hud-era", "early");
+  await expect(hud).toHaveAttribute("data-instrument", "retro");
+  await expect(page.locator("[data-tacho-needle]")).toBeVisible();
+  await expect(page.locator("[data-item-slot]:visible")).toHaveCount(3);
+  await expect(portrait).toBeVisible();
+  expect(await opaquePixels(portrait)).toBeGreaterThan(1000);
+  expect(await portrait.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())).not.toBe(firstRider);
+});
+
+test("one missing early image falls back to the complete late HUD and preserves the preference", async ({ browser }) => {
   test.setTimeout(120_000);
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
-  await page.route("**/assets/ui/gf3044/hud-late/big_num.png", (route) => route.abort());
+  await page.route("**/assets/ui/gf3044/hud-early/finish.png", (route) => route.abort());
   await openRoom(page);
-  await pickEra(page, "late");
+  await pickEra(page, "early");
   await startRace(page);
   const hud = page.locator(".race-hud");
   await expect(hud).toHaveAttribute("data-texture-state", "missing");
-  expect(await hud.getAttribute("data-hud-era")).toBeNull();
+  await expect(hud).toHaveAttribute("data-hud-era", "late");
+  await expect(hud).toHaveAttribute("data-instrument", "classic");
+  await expect(page.locator('[data-signal="开始"]')).toHaveAttribute("src", "/assets/ui/countdown/start.png");
+  expect(await page.evaluate(key => localStorage.getItem(key), eraKey)).toBe("early");
   expect(await backgroundImage(page.locator(".race-place"), "::before")).toContain("/assets/ui/gf3044/hud/big_num.png");
   expect(await backgroundImage(page.locator(".race-nitro"))).toContain("/assets/ui/gf3044/hud/n2o_solo.png");
   expect(await backgroundImage(page.locator(".race-clock").first())).toContain("/assets/ui/gf3044/hud/laptime_time.png");
@@ -142,9 +225,9 @@ test("early and late eras differ in key selectors and screenshots", async ({ bro
   const earlyPage = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   await openRoom(earlyPage);
   await startRace(earlyPage);
-  await expect(earlyPage.locator(".race-hud")).toHaveAttribute("data-instrument", "classic");
+  await expect(earlyPage.locator(".race-hud")).toHaveAttribute("data-instrument", "retro");
   const earlyDigit = await earlyPage.locator(".race-place").evaluate((element) => {
-    const box = getComputedStyle(element, "::before");
+    const box = getComputedStyle(element);
     return { width: box.width, height: box.height };
   });
   const earlyStanding = await earlyPage.locator(".race-standing").evaluate((element) => {
@@ -172,31 +255,40 @@ test("early and late eras differ in key selectors and screenshots", async ({ bro
     return box.backgroundSize;
   });
   await testInfo.attach("era-late", { body: await latePage.screenshot(), contentType: "image/png" });
-  expect(lateDigit).toEqual({ width: "64px", height: "80px" });
+  expect(lateDigit).toEqual({ width: "43px", height: "52px" });
   expect(earlyDigit).not.toEqual(lateDigit);
   expect(earlyStanding.height).not.toBe(lateStanding.height);
-  expect(lateStanding.height).toBe(130);
-  expect(lapCellSize).toBe("512px 160px");
+  expect(lateStanding.height).toBe(87);
+  expect(lapCellSize).toBe("430px 52px");
 });
 
-test("late era stays inside an 844×390 touch viewport", async ({ browser }) => {
-  test.setTimeout(120_000);
-  const page = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true });
-  await openRoom(page);
-  await pickEra(page, "late");
-  await startRace(page);
-  await expect(page.locator(".race-hud")).toHaveAttribute("data-hud-era", "late");
-  const boxes = await page.evaluate(() => {
-    const selectors = [".race-slots", ".race-standing", ".race-score", ".race-instruments", ".race-tacho"];
-    return selectors.map((selector) => {
-      const rect = document.querySelector(selector)!.getBoundingClientRect();
-      return { selector, x: rect.x, y: rect.y, right: rect.right, bottom: rect.bottom };
+for (const [era, width, height] of [["late", 844, 390], ["early", 844, 390], ["early", 667, 375]] as const) {
+  test(`${era} era stays inside a ${width}×${height} touch viewport`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const page = await browser.newPage({ viewport: { width, height }, hasTouch: true });
+    await openRoom(page);
+    await pickEra(page, era);
+    await startRace(page);
+    await expect(page.locator(".race-hud")).toHaveAttribute("data-hud-era", era);
+    const boxes = await page.evaluate(() => {
+      const selectors = [".race-slots", ".race-standing", ".race-score", ".race-instruments", ".race-tacho"];
+      return selectors.map((selector) => {
+        const rect = document.querySelector(selector)!.getBoundingClientRect();
+        return { selector, x: rect.x, y: rect.y, right: rect.right, bottom: rect.bottom };
+      });
     });
+    for (const box of boxes) {
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(width);
+      expect(box.bottom).toBeLessThanOrEqual(height);
+    }
+    if (era === "early") {
+      const dial = await page.locator(".race-tacho").boundingBox();
+      const pedal = await page.locator(".touch-pedals").boundingBox();
+      const map = await page.locator(".race-map-window").boundingBox();
+      expect(dial!.y + dial!.height).toBeLessThan(pedal!.y);
+      expect(map!.y + map!.height).toBeLessThan(dial!.y);
+    }
   });
-  for (const box of boxes) {
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.y).toBeGreaterThanOrEqual(0);
-    expect(box.right).toBeLessThanOrEqual(844);
-    expect(box.bottom).toBeLessThanOrEqual(390);
-  }
-});
+}

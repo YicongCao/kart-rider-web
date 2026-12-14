@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import type { Page } from "playwright";
 import { expect, test } from "playwright/test";
-import { Group, Vector3 } from "three";
+import { type BufferAttribute, Group, Vector3 } from "three";
 import type { ViteDevServer } from "vite";
 import {
   SkidMarks,
@@ -224,7 +224,7 @@ async function driveCornerOnce(
       target.steer = (plan.direction * -1) as -1 | 1;
     }
     await applyKeys(page, target, held);
-    if (stopAtFirstSegment && result.segments > 0) break;
+    if (stopAtFirstSegment && result.segments >= 12) break;
     await new Promise((resolve) => setTimeout(resolve, 70));
   }
   await applyKeys(page, { throttle: false, steer: 0, drift: false }, held);
@@ -286,27 +286,33 @@ test("skid mark geometry appends ground-clamped quads, ages and clears", () => {
     ground.set(`${z.toFixed(2)},0.00`, 0.5);
   }
   const first = row(0);
-  const second = row(0.2);
+  const second = row(0.5);
   marks.tick(0, true, first);
   expect(marks.inspect().segments).toBe(0);
   marks.tick(0, true, second);
   expect(marks.inspect().segments).toBe(2);
   expect(marks.inspect().emitted).toBe(2);
   expect(marks.minGroundClearance()).toBeCloseTo(SKID_MARK_TUNING.groundOffset, 5);
-  expect(marks.hasSegmentNear(0.62, 0.1, 0.05)).toBe(true);
+  expect(marks.hasSegmentNear(0.62, 0.25, 0.05)).toBe(true);
   expect(marks.hasSegmentNear(0, 5, 1)).toBe(false);
   marks.tick(5, false, null);
   expect(marks.inspect().maxAge).toBeCloseTo(5, 5);
   expect(marks.inspect().minAlpha).toBeCloseTo(
-    1 - 5 / SKID_MARK_TUNING.fadeSeconds,
+    1 - (1 - SKID_MARK_TUNING.retainedAlpha) * 5 / SKID_MARK_TUNING.fadeSeconds,
     5,
   );
   expect(marks.inspect().minVisibleAlpha).toBe(0);
-  marks.tick(SKID_MARK_TUNING.fadeSeconds - 5 + 0.001, false, null);
-  const colors = marks.mesh.geometry.getAttribute("color");
-  expect(Array.from({ length: 8 }, (_, vertex) => colors.getW(vertex))).toEqual(
-    Array(8).fill(0),
-  );
+  const attributes = Object.values(marks.mesh.geometry.attributes) as BufferAttribute[];
+  const versions = attributes.map(attribute => attribute.version);
+  marks.tick(180, false, null);
+  expect(marks.inspect().minAlpha).toBeGreaterThan(0.7);
+  expect(attributes.map(attribute => attribute.version)).toEqual(versions);
+  for (let index = 0; index <= 14_000; index++) marks.tick(1 / 60, true, row(1 + index * 0.5));
+  expect(marks.hasSegmentNear(0.62, 0.25, 0.05)).toBe(true);
+  for (let index = 14_001; index <= 17_000; index++) marks.tick(1 / 60, true, row(1 + index * 0.5));
+  expect(marks.inspect().segments).toBe(SKID_MARK_TUNING.maxSegments);
+  expect(marks.hasSegmentNear(0.62, 0.25, 0.05)).toBe(false);
+  expect(marks.hasSegmentNear(0.62, 8500.75, 0.05)).toBe(true);
   marks.clear();
   expect(marks.inspect().segments).toBe(0);
   marks.dispose();
@@ -407,6 +413,35 @@ test("village lap-one drift leaves marks that survive the line, lap two and rese
     );
     expect(stillThere).toBe(true);
     await testInfo.attach("lap-two-marks", { body: await page.screenshot(), contentType: "image/png" });
+    const visible = await page.evaluate(() => {
+      const { world } = (window as any).__kartDebug;
+      const marks = world.skidMarks;
+      marks.tick(180, false, null);
+      const positions = marks.mesh.geometry.getAttribute("position");
+      const camera = world.camera.clone();
+      camera.position.fromBufferAttribute(positions, 8);
+      camera.position.y += 3;
+      camera.rotation.set(-Math.PI / 2, 0, 0);
+      const renderer = world.renderer;
+      const gl = renderer.getContext();
+      const capture = (show: boolean) => {
+        marks.mesh.visible = show;
+        renderer.render(world.scene, camera);
+        const pixels = new Uint8Array(256 * 256 * 4);
+        gl.readPixels(gl.drawingBufferWidth / 2 - 128, gl.drawingBufferHeight / 2 - 128,
+          256, 256, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        return pixels;
+      };
+      const bare = capture(false);
+      const marked = capture(true);
+      let darker = 0;
+      for (let offset = 0; offset < bare.length; offset += 4) {
+        if (bare[offset + 1] - marked[offset + 1] > 8) darker++;
+      }
+      return { darker, age: marks.inspect().maxAge };
+    });
+    expect(visible.age).toBeGreaterThanOrEqual(180);
+    expect(visible.darker).toBeGreaterThan(200);
     expect(pageErrors).toEqual([]);
   } finally {
     await page.close();

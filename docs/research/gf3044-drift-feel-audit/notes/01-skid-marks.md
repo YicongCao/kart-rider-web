@@ -94,7 +94,7 @@ Web 使用世界空间贴花，发射读取 WASM/TS 驱动层提供的物理状�
   取证：滑移角阈值（rad）、最低速度、表面类型掩码、单段长度、寿命/淡出时长、上限
   条数。
 - 实现默认值（提案，待 P3-A 校准）：`drifting && 侧滑角>~5° && 车速>~15 km/h &&
-  沥青表面`；寿命 10–20 s 淡出；上限按内存预算 2048–4096 段。
+  沥青表面`。寿命与容量采用第 3 节的 Web 策略。
 
 ## 3. Web TS 实现规格（定案）
 
@@ -120,15 +120,17 @@ Web 使用世界空间贴花，发射读取 WASM/TS 驱动层提供的物理状�
 - 贴图：`theme/korea/texture/kor_tireline.png` 原字节放入
   `public/assets/effects/skidmark-tireline.png`；`wrapS=Repeat` 沿段长映射，
   U 轴沿行进方向、V 轴跨胎宽，alpha 作 mask，覆盖率上限 0.55（`inferred`）。
-- 上限与淡出：环形上限 4,096 段，超限覆盖最旧几何。每顶点 alpha 在 5.5 秒比赛时间
-  内线性降至 0，出入端透窗渐变距离为 0.35 m。两数值是 Web 候选参数（`inferred`）。
+- 旧实现保留几何，但 5.5 秒后所有顶点完全透明。仅查询 `hasSegmentNear` 会给出假阳性。
+  现在由顶点着色器用出生时间计算衰减，5.5 秒后保留初始覆盖率的 78%，两端仍有渐变。
+  每 0.5 m 最多生成两段，32,768 段循环覆盖最旧记录，至少容纳 8,192 m 双轮有效采样。
+  固定索引，位置、UV 和年龄数据只上传新增或修改的范围。顶点和索引各端约占 4.25 MiB。
+  这些参数为 `inferred`，原生寿命与淡出曲线待取证。
 - 触发（提案默认值，见 2.2）：漂移中、贴地、侧滑角 > 5°、速度 > 15 km/h、表面为
   沥青（按 `track-surface.ts` 表排除沙/冰/草，待 P3-A 校准）。
 
 ### 3.3 与现有代码的接口
 
-- `world.ts`：新增 `skidMarks = new SkidMarks(scene/trackRoot)`；`update(dt)` 从
-  `game.vehicle` 拉 `VehicleState` + 两后轮世界坐标。
+- `world.ts` 管理网格和材质，`game.ts` 在比赛中提交车况和后轮坐标。复位或传送会断开当段，保留已画痕迹。
 - `kart-view.ts`：公开 `rearTreadWorldPositions()`（现 `updateTrail` 内部已算）供
   `SkidMarks` 复用。比赛初始化时有 `SkidMarks` 即关闭旧飘带。
 - `vehicle.ts`：无需改动；侧滑角由已有 `lateralVelocity/forwardVelocity` 派生。
@@ -152,11 +154,11 @@ Web 使用世界空间贴花，发射读取 WASM/TS 驱动层提供的物理状�
 
 - 待核对原生纹理绑定、寿命、上限与局部表面条件。坡面采用现有 `groundHeight` 采样，
   跨层桥面和陡坡的遮挡需要另行对拍。
-- 工作量：TS 实现 + 集成 + 单测 ≈ 1–1.5 人日；P3-A 校准 ≈ 0.5 人日。
-- 待用户确认：胎痕是否必须“永远不消失”（原版很可能有淡出寿命，需以 P3-A 实测为
-  准）；上限段数对应的显存/性能预算；是否只画后轮两条痕（视频里后轮拖痕最明显）。
+- 超过环形上限时旧段仍会被替换。保存范围是一场比赛，重开和换图后不保留。
 
 ## 6. 复现脚本
+
+- `npx playwright test tests/gf3044-skid-marks.spec.ts --workers=1` 覆盖 7,000 m 保留、8,500 m 环形覆盖、暂停、重开、表面和触屏。过线用例将年龄推进 180 s，在同一相机下开关胎痕网格并读 WebGL 像素，要求超过 200 个像素变暗。
 
 - `scripts/skid_assets_and_xrefs.py`（本目录）：从 `theme_00000.rho5` 列出胎痕相关
   entry 并解出 payload 校验 SHA-256；扫描 dump 的类名/参数名交叉引用与浮点比较常数。

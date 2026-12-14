@@ -303,6 +303,7 @@ test("race HUD defaults minimap to outer-right, drops BGP watermark, and renders
     await page.addInitScript(() => {
       localStorage.setItem("kart-rider-remake.menu-track.v1", "village");
       localStorage.setItem("kart-rider-remake.menu-kart.v1", "cotton6");
+      localStorage.setItem("kart-rider-remake.menu-hud-era.v1", "late");
     });
     await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
     await expect(page.locator('[data-menu-action="start"]')).toBeEnabled();

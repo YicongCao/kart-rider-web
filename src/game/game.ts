@@ -536,7 +536,7 @@ export class Game {
           MathUtils.smoothstep(state.boostRemaining, 0, 0.18);
       }
     }
-    this.world.update(rawDelta);
+    this.world.update(rawDelta, this.phase === "racing");
     this.world.render(blur);
   };
 
@@ -757,6 +757,8 @@ export class Game {
       this.resetRaceState(track, channel);
       this.world.update(0);
       this.world.render();
+      const portrait = this.hud.portraitCanvas;
+      if (portrait) this.kartView.drawPortrait(this.world.renderer, portrait);
       this.menu.hide();
       this.endLaunch();
       this.audio.playRace(track.music);
@@ -892,6 +894,7 @@ export class Game {
     this.cameraTraceSerial = 0;
     if (GF3044_WASM_FRAME_CLOCK_QUERY) this.ensureFrameClock();
     resetGf3044CoreShadowRuntimeStats();
+    this.world.resize();
     this.world.skidMarks?.clear();
     this.kartView.setGroundTrailEnabled(this.world.skidMarks === null);
     this.audio.setKartEngine(this.kartView.meta?.parameters?.EngineSound);
@@ -1077,6 +1080,7 @@ export class Game {
       this.chaseCamera.reset(warp.yaw, state.y, this.routeGrade.grade);
       this.driveCamera?.reset();
       this.kartView.resetTrail();
+      this.world.skidMarks?.tick(0, false, null);
       if (this.vehicle.raceCoreActive) this.raceCore?.setRouteHint(this.routeHint);
     }
     this.lastRacePosition = [state.x, state.y, state.z];
@@ -1214,6 +1218,7 @@ export class Game {
     if (!this.vehicle?.raceCoreActive || !this.raceCore) return;
     for (const event of this.raceCore.drainEvents()) {
       if (event.type === GF3044_RACE_EVENT_TYPE.reset) {
+        this.world.skidMarks?.tick(0, false, null);
         this.audio.sfx("reset");
         this.hud.flashReset();
       }
@@ -1715,6 +1720,7 @@ export class Game {
     this.routeHint = sample.index;
     this.lastGroundedRouteIndex = sample.index;
     this.kartView.resetTrail();
+    this.world.skidMarks?.tick(0, false, null);
     this.audio.sfx("reset");
     this.hud.flashReset();
   }

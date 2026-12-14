@@ -129,7 +129,8 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
       await waitForPhase(page, "countdown");
       const snapshot = () => page.evaluate(() => (window as any).kartGame.snapshot());
       await expect(room).toBeHidden();
-      await expect(page.locator("[data-lap]")).toHaveText("1");
+      await expect(page.locator(".race-hud")).toHaveAttribute("data-hud-era", "early");
+      await expect(page.locator("[data-lap]")).toHaveText("0");
       await expect(page.locator("[data-total-laps]")).toHaveText(String(laps));
       expect(await snapshot()).toMatchObject({
         track: id, kart: "cotton6", speedChannel: channel, lap: 0, time: 0, totalLaps: laps, nativeLaps: laps,
@@ -194,12 +195,26 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
         await crossLine(page, seconds);
         if (index + 1 === laps) break;
         await expect(page.locator("[data-lap]")).toHaveText(String(index + 2));
-        await expect(page.locator("[data-best-lap]")).toHaveText(/^00:[34]\d:/);
+        await expect(page.locator("[data-best-lap]")).toHaveText(/^0:[34]\d:/);
+        const notice = page.locator("[data-race-notice]");
+        if (index === 0) await expect(notice).toBeHidden();
+        else {
+          await expect(notice).toBeVisible();
+          await expect(notice.locator("strong")).toHaveText(/^0:4\d:/);
+        }
         if (index + 2 === laps) await expect(callout).toHaveAttribute("data-kind", "last-lap");
         else await expect(callout).toBeHidden();
       }
       await waitForPhase(page, "finished");
       await expect(callout).toHaveAttribute("data-kind", "finish");
+      const finishArt = callout.locator(".race-callout-art");
+      await expect(finishArt).toHaveAttribute("src", /hud-early\/finish\.png/);
+      const finishLayout = await finishArt.evaluate((image: HTMLImageElement) => ({
+        width: image.offsetWidth,
+        top: image.parentElement!.offsetTop,
+      }));
+      expect(finishLayout.width).toBe(Math.round(Math.min(viewport.width * 0.41, viewport.height * 0.55)));
+      expect(finishLayout.top).toBe(Math.round(viewport.height * 0.3));
       await expect(page.locator("[data-tacho]")).toBeHidden();
       const finishPose = await snapshot();
       const isRecord = laps !== 2;
@@ -245,12 +260,12 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
 
       await page.keyboard.press("F5");
       await waitForPhase(page, "countdown");
-      await expect(page.locator("[data-lap]")).toHaveText("1");
+      await expect(page.locator("[data-lap]")).toHaveText("0");
       await expect(page.locator("[data-total-laps]")).toHaveText(String(laps));
       await expect(page.locator("[data-finish-stage]")).toBeHidden();
       await expect(activeSlot).toHaveAttribute("aria-label", "空道具栏");
       expect(await snapshot()).toMatchObject({ track: id, kart: "cotton6", speedChannel: channel, nitroCount: 0 });
-      await expect(page.locator(".race-hud")).toHaveAttribute("data-instrument", channel === "kr-retro-l3" ? "retro" : "classic");
+      await expect(page.locator(".race-hud")).toHaveAttribute("data-instrument", "retro");
       if (laps === 3) {
         // A slower run can still improve the independent lap record. Its finish
         // counters are visible while the earlier total-time PB retains its details.

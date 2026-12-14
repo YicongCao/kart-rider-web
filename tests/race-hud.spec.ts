@@ -34,6 +34,7 @@ async function mustBox(locator: Locator): Promise<Box> {
 
 async function enterRace(page: Page, url: string, kartId: string, trackId: string) {
   await page.goto(url);
+  await page.locator('[data-room-hud-era="late"]').click();
   await page.locator('[data-menu-action="karts"]').first().click();
   await page.locator("[data-kart-search]").fill(kartId);
   await page.locator(`[data-kart-id="${kartId}"]`).click();
@@ -89,7 +90,7 @@ const viewports = [
 ];
 
 for (const viewport of viewports) {
-  test(`kart HUD, minimap and practice results at ${viewport.width}×${viewport.height} with ${viewport.kartId}`, async ({}, testInfo) => {
+  test(`late kart HUD, minimap and practice results at ${viewport.width}×${viewport.height} with ${viewport.kartId}`, async ({}, testInfo) => {
     test.setTimeout(120_000);
     const page = await browser.newPage({
       viewport: { width: viewport.width, height: viewport.height },
@@ -99,6 +100,7 @@ for (const viewport of viewports) {
     try {
       page.setDefaultTimeout(15_000);
       await enterRace(page, vite.resolvedUrls!.local[0], viewport.kartId, viewport.trackId);
+      await expect(page.locator(".race-hud")).toHaveAttribute("data-hud-era", "late");
 
       const v1 = viewport.kartId === "shefferV1";
       const view = `${viewport.width}x${viewport.height}-${v1 ? "v1" : "sr"}`;

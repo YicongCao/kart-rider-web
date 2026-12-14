@@ -26,11 +26,11 @@ export const SKID_MARK_TUNING = {
   /** Minimum planar speed in m/s (15 km/h). */
   minPlanarSpeed: 15 / 3.6,
   /** Minimum forward travel between mark rows, in metres. */
-  minSegmentLength: 0.12,
+  minSegmentLength: 0.5,
   /** Live segment cap; the oldest segment is overwritten first. */
-  maxSegments: 4096,
-  /** Racing seconds before a mark fades out completely. */
+  maxSegments: 32768,
   fadeSeconds: 5.5,
+  retainedAlpha: 0.78,
   /** Maximum coverage before the texture and age attenuate it. */
   opacity: 0.55,
   /** Distance over which a run fades in/out at its exposed ends, in metres. */
@@ -70,7 +70,6 @@ export interface SkidMarkInspect {
   maxAge: number;
   /** Minimum age fade before the per-run end taper is applied. */
   minAlpha: number;
-  /** Minimum alpha actually written to the colour buffer (includes taper). */
   minVisibleAlpha: number;
 }
 
@@ -91,9 +90,8 @@ export class SkidMarks {
   private readonly groundHeight: (x: number, y: number, z: number) => number | null;
   private readonly positions: Float32Array;
   private readonly uvs: Float32Array;
-  private readonly colors: Float32Array;
-  private readonly tapers: Float32Array;
-  private readonly ages: Float32Array;
+  private readonly markData: Float32Array;
+  private elapsed = 0;
   private readonly previous = Array.from({ length: 4 }, () => new Vector3());
   private readonly previousValid = [false, false, false, false];
   private readonly stripDistance = [0, 0];
@@ -115,10 +113,12 @@ export class SkidMarks {
     const capacity = SKID_MARK_TUNING.maxSegments;
     this.positions = new Float32Array(capacity * VERTICES_PER_SEGMENT * 3);
     this.uvs = new Float32Array(capacity * VERTICES_PER_SEGMENT * 2);
-    this.colors = new Float32Array(capacity * VERTICES_PER_SEGMENT * 4).fill(1);
-    this.tapers = new Float32Array(capacity * VERTICES_PER_SEGMENT).fill(1);
-    this.ages = new Float32Array(capacity);
+    this.markData = new Float32Array(capacity * VERTICES_PER_SEGMENT * 2);
     const indices = new Uint32Array(capacity * INDICES_PER_SEGMENT);
+    for (let slot = 0; slot < capacity; slot++) {
+      const base = slot * VERTICES_PER_SEGMENT;
+      indices.set([base, base + 1, base + 2, base + 2, base + 1, base + 3], slot * INDICES_PER_SEGMENT);
+    }
 
     this.geometry.setAttribute(
       "position",
@@ -129,8 +129,8 @@ export class SkidMarks {
       new BufferAttribute(this.uvs, 2).setUsage(DynamicDrawUsage),
     );
     this.geometry.setAttribute(
-      "color",
-      new BufferAttribute(this.colors, 4).setUsage(DynamicDrawUsage),
+      "markData",
+      new BufferAttribute(this.markData, 2).setUsage(DynamicDrawUsage),
     );
     this.geometry.setIndex(new BufferAttribute(indices, 1));
     this.geometry.setDrawRange(0, 0);
@@ -145,15 +145,22 @@ export class SkidMarks {
       uniforms: {
         map: { value: texture },
         opacity: { value: SKID_MARK_TUNING.opacity },
+        elapsed: { value: 0 },
+        fadeSeconds: { value: SKID_MARK_TUNING.fadeSeconds },
+        retainedAlpha: { value: SKID_MARK_TUNING.retainedAlpha },
       },
-      vertexColors: true,
       vertexShader: `
+        uniform float elapsed;
+        uniform float fadeSeconds;
+        uniform float retainedAlpha;
+        attribute vec2 markData;
         varying vec2 vUv;
-        varying vec4 vColor;
+        varying float coverage;
         #include <fog_pars_vertex>
         void main() {
           vUv = uv;
-          vColor = color;
+          float fade = clamp((elapsed - markData.x) / fadeSeconds, 0.0, 1.0);
+          coverage = markData.y * mix(1.0, retainedAlpha, fade);
           vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
           gl_Position = projectionMatrix * mvPosition;
           #include <fog_vertex>
@@ -162,11 +169,11 @@ export class SkidMarks {
         uniform sampler2D map;
         uniform float opacity;
         varying vec2 vUv;
-        varying vec4 vColor;
+        varying float coverage;
         #include <fog_pars_fragment>
         void main() {
           vec4 texel = texture2D(map, vUv);
-          float alpha = vColor.a * opacity * texel.a;
+          float alpha = coverage * opacity * texel.a;
           if (alpha <= 0.0) discard;
           gl_FragColor = vec4(texel.rgb, alpha);
           #include <fog_fragment>
@@ -178,6 +185,7 @@ export class SkidMarks {
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -1,
       side: DoubleSide,
+      forceSinglePass: true,
       toneMapped: false,
     });
 
@@ -192,7 +200,8 @@ export class SkidMarks {
    * tick() must not be called while paused or before the race starts.
    */
   tick(delta: number, emissionWanted: boolean, treads: readonly Vector3[] | null): void {
-    this.age(delta);
+    this.elapsed += Math.max(0, delta);
+    this.material.uniforms.elapsed.value = this.elapsed;
     if (emissionWanted && treads && treads.length >= VERTICES_PER_SEGMENT) {
       this.emit(treads);
     } else {
@@ -206,6 +215,9 @@ export class SkidMarks {
   clear(): void {
     this.liveSegments = 0;
     this.overwriteSlot = 0;
+    this.emittedSegments = 0;
+    this.elapsed = 0;
+    this.material.uniforms.elapsed.value = 0;
     this.stripDistance[0] = 0;
     this.stripDistance[1] = 0;
     this.runStartMetres[0] = 0;
@@ -216,7 +228,6 @@ export class SkidMarks {
     this.lastEndTaper[1] = 0;
     this.recent[0].length = 0;
     this.recent[1].length = 0;
-    this.tapers.fill(1);
     for (let i = 0; i < this.previousValid.length; i++) {
       this.previousValid[i] = false;
     }
@@ -235,12 +246,14 @@ export class SkidMarks {
     let minAlpha = 1;
     let minVisibleAlpha = 1;
     for (let segment = 0; segment < this.liveSegments; segment++) {
-      maxAge = Math.max(maxAge, this.ages[segment]);
-      minAlpha = Math.min(minAlpha, this.ageAlpha(this.ages[segment]));
+      const age = Math.max(0, this.elapsed - this.markData[segment * VERTICES_PER_SEGMENT * 2]);
+      const alpha = 1 - (1 - SKID_MARK_TUNING.retainedAlpha) * Math.min(1, age / SKID_MARK_TUNING.fadeSeconds);
+      maxAge = Math.max(maxAge, age);
+      minAlpha = Math.min(minAlpha, alpha);
       for (let vertex = 0; vertex < VERTICES_PER_SEGMENT; vertex++) {
         minVisibleAlpha = Math.min(
           minVisibleAlpha,
-          this.colors[(segment * VERTICES_PER_SEGMENT + vertex) * 4 + 3],
+          alpha * this.markData[(segment * VERTICES_PER_SEGMENT + vertex) * 2 + 1],
         );
       }
     }
@@ -288,21 +301,6 @@ export class SkidMarks {
       }
     }
     return Number.isFinite(minimum) ? minimum : null;
-  }
-
-  private age(delta: number): void {
-    if (delta <= 0 || this.liveSegments === 0) {
-      return;
-    }
-    for (let segment = 0; segment < this.liveSegments; segment++) {
-      this.ages[segment] += delta;
-      const alpha = this.ageAlpha(this.ages[segment]);
-      for (let vertex = 0; vertex < VERTICES_PER_SEGMENT; vertex++) {
-        const vertexIndex = segment * VERTICES_PER_SEGMENT + vertex;
-        this.colors[vertexIndex * 4 + 3] = alpha * this.tapers[vertexIndex];
-      }
-    }
-    (this.geometry.getAttribute("color") as BufferAttribute).needsUpdate = true;
   }
 
   private emit(treads: readonly Vector3[]): void {
@@ -356,7 +354,7 @@ export class SkidMarks {
         continue;
       }
       const recent = this.recent[side];
-      if (recent.length === 0) {
+      if (recent.length < 2) {
         this.runActive[side] = false;
         continue;
       }
@@ -384,10 +382,6 @@ export class SkidMarks {
     return Math.min(1, runDistance / SKID_MARK_TUNING.taperMeters);
   }
 
-  private ageAlpha(age: number): number {
-    return Math.max(0, 1 - age / SKID_MARK_TUNING.fadeSeconds);
-  }
-
   private remember(treads: readonly Vector3[]): void {
     for (let i = 0; i < this.previous.length; i++) {
       this.previous[i].copy(treads[i]);
@@ -412,7 +406,6 @@ export class SkidMarks {
       slot = this.overwriteSlot;
       this.overwriteSlot = (this.overwriteSlot + 1) % SKID_MARK_TUNING.maxSegments;
     }
-    this.ages[slot] = 0;
     this.emittedSegments += 1;
     this.clampVertex(this.previous[inner], this.vertex[0]);
     this.clampVertex(treads[inner], this.vertex[1]);
@@ -422,38 +415,30 @@ export class SkidMarks {
     const vertexV = [0, 0, 1, 1];
     for (let vertex = 0; vertex < VERTICES_PER_SEGMENT; vertex++) {
       this.vertex[vertex].toArray(this.positions, (slot * VERTICES_PER_SEGMENT + vertex) * 3);
-      const color = (slot * VERTICES_PER_SEGMENT + vertex) * 4;
-      this.colors[color] = 1;
-      this.colors[color + 1] = 1;
-      this.colors[color + 2] = 1;
       const vertexIndex = slot * VERTICES_PER_SEGMENT + vertex;
       const taper = vertex === 1 || vertex === 3 ? endTaper : startTaper;
-      this.tapers[vertexIndex] = taper;
-      this.colors[color + 3] = this.ageAlpha(this.ages[slot]) * taper;
+      this.markData[vertexIndex * 2] = this.elapsed;
+      this.markData[vertexIndex * 2 + 1] = taper;
       const uv = (slot * VERTICES_PER_SEGMENT + vertex) * 2;
       this.uvs[uv] = vertexU[vertex];
       this.uvs[uv + 1] = vertexV[vertex];
     }
-    const base = slot * VERTICES_PER_SEGMENT;
-    const indexBase = slot * INDICES_PER_SEGMENT;
-    const quad = [base, base + 1, base + 2, base + 2, base + 1, base + 3];
-    const index = this.geometry.getIndex() as BufferAttribute;
-    for (let i = 0; i < quad.length; i++) {
-      index.setX(indexBase + i, quad[i]);
+    for (const name of ["position", "uv", "markData"]) {
+      const attribute = this.geometry.getAttribute(name) as BufferAttribute;
+      const length = VERTICES_PER_SEGMENT * attribute.itemSize;
+      attribute.addUpdateRange(slot * length, length);
+      attribute.needsUpdate = true;
     }
-    index.needsUpdate = true;
-    (this.geometry.getAttribute("position") as BufferAttribute).needsUpdate = true;
-    (this.geometry.getAttribute("uv") as BufferAttribute).needsUpdate = true;
-    (this.geometry.getAttribute("color") as BufferAttribute).needsUpdate = true;
     this.geometry.setDrawRange(0, this.liveSegments * INDICES_PER_SEGMENT);
     return slot;
   }
 
   private setVertexTaper(slot: number, vertex: number, taper: number): void {
-    const vertexIndex = slot * VERTICES_PER_SEGMENT + vertex;
-    this.tapers[vertexIndex] = Math.min(this.tapers[vertexIndex], taper);
-    this.colors[vertexIndex * 4 + 3] = this.ageAlpha(this.ages[slot]) * this.tapers[vertexIndex];
-    (this.geometry.getAttribute("color") as BufferAttribute).needsUpdate = true;
+    const offset = (slot * VERTICES_PER_SEGMENT + vertex) * 2 + 1;
+    this.markData[offset] = Math.min(this.markData[offset], taper);
+    const attribute = this.geometry.getAttribute("markData") as BufferAttribute;
+    attribute.addUpdateRange(offset, 1);
+    attribute.needsUpdate = true;
   }
 
   private clampVertex(source: Vector3, target: Vector3): void {

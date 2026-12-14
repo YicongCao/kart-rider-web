@@ -6,27 +6,7 @@ export function isHudEra(value: unknown): value is HudEra {
   return value === "early" || value === "late";
 }
 
-// Every PNG the late HUD CSS references, in one group. If any of them fails
-// to load the whole HUD falls back to the early asset set; no half-mixed era.
-export const HUD_LATE_ASSETS = [
-  "big_num.png",
-  "st.png",
-  "diagonal.png",
-  "small_num.png",
-  "digit_rank_basic.png",
-  "rank_self_bg.png",
-  "rank_strip_line.png",
-  "rank_slot_frame.png",
-  "rank_slot_fill.png",
-  "laptime_line.png",
-  "laptime_time.png",
-  "laptime_best.png",
-  "time_num.png",
-  "tacho.png",
-  "tacho_light.png",
-  "speed_num.png",
-  "n2o_solo.png",
-  "n2o_solo_bar.png",
-  "n2o_solo_full.png",
-  "n2o_solo_marker.png",
+export const HUD_EARLY_ASSETS = [
+  "rank_ordinals.png", "lap_digits.png", "time_label.png", "laps_label.png", "best_label.png",
+  "kmh_label.png", "n2o_label.png", "start.png", "finallap.png", "finish.png",
 ] as const;

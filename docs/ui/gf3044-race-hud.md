@@ -2,7 +2,7 @@
 
 对照版本为国服 GF3044 经典画面版，实机画面为 1024×768。Web 工作基线为 `4f2379e77da56f8d2f2d5f942adef491a25d4069`。归档、条目字节数、SHA-256 与图集裁片记录在[来源清单](gf3044-race-hud-sources.json)。
 
-## 实机对照
+## 后期 HUD 实机对照
 
 | 部位 | 已观察或核对的来源 | Web 行为 |
 | --- | --- | --- |
@@ -22,7 +22,7 @@
 
 ## 与场景和练习房的接口
 
-正常发车和重开共用 `Hud.show(track, session)`。比赛初始化传入 `kartId`、`nitroCapacity`、`targetLaps`、车辆的 `TachometerName` 和所选速档。复古韩服 L3（`kr-retro-l3`）使用韩服指针盘。国服速档按车辆元数据选择专用仪表、V1 或经典位图。`InputController` 派发 `M`，`Game` 在比赛进行且页面可见时调用 `Hud.toggleMap()`，地图按钮共用同一移动逻辑。发车倒数期间地图按钮禁用。
+正常发车和重开共用 `Hud.show(track, session)`。比赛初始化传入 HUD 风格、`kartId`、`nitroCapacity`、`targetLaps`、车辆的 `TachometerName` 和所选速档。早期统一使用银色指针表。后期保留复古韩服 L3（`kr-retro-l3`）的韩服指针盘，国服按车辆元数据选择专用仪表、V1 或经典位图。`InputController` 派发 `M`，`Game` 在比赛进行且页面可见时调用 `Hud.toggleMap()`，地图按钮共用同一移动逻辑。发车倒数期间地图按钮禁用。
 
 国服城镇运河实机跑完三圈，刀锋 V1 首条纪录为 `07′59″13`，撞击 17 次，使用氮气 0 次。`33-native-finish-sequence.jpg` 记录了冲线后在车旁短时出现的新纪录和计时，以及随后自动回练习房的顺序。`32-canal-end-live.png` 能读到房间更新后的赛道纪录、车辆和统计，F5 可以继续开赛。进房与装备过程见 `20`–`28`。[练习赛结算和纪录作用域](gf3044-race-transitions.md)
 
@@ -43,18 +43,30 @@ python3 -I scripts/gf3044/export_ui.py --archives "$GF3044_ARCHIVES" \
 
 ## HUD 时代切换（早期/后期）
 
-练习房设置面板提供「HUD 风格」早期/后期二选一。`early` 为 GF3044 经典拟物画面（现状，默认，资产路径不变）；`late` 为 GF3229 / P3415 / P3563 后期扁平族（三版 `stage_speedIndiGame` 对应条目逐字节同源，导出源取 GF3229 `stage_00000.rho5`）。选择持久化在 `kart-rider-remake.menu-hud-era.v1`，非法值回退 `early`；切换只对下一场比赛生效，比赛中不闪变。
+2026-12-14 按玩家指定的两套画面重新映射。练习房继续用 `kart-rider-remake.menu-hud-era.v1` 保存选择，非法值和首次进入均用 `early`，下一场发车生效。切换风格不改速度频道、车辆数据、圈数规则或纪录键。
 
-后期资源全部放在独立目录 `public/assets/ui/gf3044/hud-late/`，HUD 根节点输出 `data-hud-era="late"`，CSS 按该作用域换用后期图集：左上名次（空心大数字、30×30 名次槽、220×30 条底）、右上圈数/计时（64×80 圈数、18×22 计时、84×22 标签）、右下经典仪表与底部气槽（两时代字节相同的条目同样从 `hud-late` 目录加载）。发车前整组预加载 20 张 PNG，任何一张缺失或加载失败时整组回退早期并标记 `data-texture-state="missing"`，不允许半套混用。暂停、加载、结算、小地图与槽图标不属 §4 后期表，保持现状。
+| 部位 | 早期 `early` | 后期 `late` |
+|---|---|---|
+| 参考 | BV1aXfJBREz6 裁去黑边的 960×720 画面，11.5 s、67.0 s、117.57 s 和 118.0 s | `0dc7e105` 上原「早期」的 GF3044 经典 HUD |
+| 左上 | 白边道具栏、金色 1st、当前装备车手头像 | GF3044 名次与车手条、车型槽位、操作提示 |
+| 右上 | `LAPS`、`TIME`、`BEST`，起步前 0 圈，发车后 1 圈，分钟不补前导零 | 中文标签、经典数字，起步前 1 圈，两位分钟 |
+| 过线 | 最快圈直接更新 BEST，例如 `0:53:76`。较慢圈在其下显示上一圈圈号和成绩 2.2 秒，保留历史最佳 | 继续在中央提示，以原有「最佳单圈」标签或普通圈号配合 GF3044 数字图集显示成绩 |
+| 速度和集气 | 银边蓝红弧、立体红针、分段三位速度、白边橙红气槽 | 保留车型或频道原来的表盘和气槽 |
+| 发车和完赛 | 金色倒数和 START、粉色 FINAL LAP、蓝色 FINISH | 保留原赛道卡、中文开始、最后一圈、完成与结算 |
 
-复古韩服 L3 的 SVG 指针盘替换为原版 `gui_tachometer/default/tachometer.png` 需重构仪表适配器的针轴分层（PNG 内嵌表盘与指针，不能按现有 `[data-tacho-needle]` 旋转变换直接复用），与时代开关解耦，留待独立任务。
+`Hud.prepareEra` 发车前检查早期专属 PNG、分段数字和共用倒数的解码。失败时本场使用完整后期布局，标记 `data-texture-state="missing"`，不覆盖偏好。旧 `hud-late/` 扁平族不再参与显示。两种风格共用暂停、逆行、复位、完赛成绩和纪录逻辑。
+
+银色表盘、分段数字、气槽与道具框按参考帧重建。指针由实际车速驱动，使用现有角度映射。头像只在车辆首次渲染后借用同一个渲染器绘制一次，重开复用。无车手模型时隐藏。头像随动作变化的时序和原生指针映射仍待取证。未接入 LUCCI 余额，未填入录像里的固定数值。两套仍共用中文结算与新纪录图。
+
+[早期素材清单](../../public/assets/ui/gf3044/hud-early/manifest.json)含八个裁片和两份网格投影记录。下列命令核对八个裁片，投影图另按 `meshExports` 的动作、纹理及输出哈希检查。
 
 ```sh
-python3 scripts/gf3044/export_ui.py --archives "$GF3229_ARCHIVES" \
-  --manifest public/assets/ui/gf3044/hud-late/manifest.json --check
+python3 scripts/gf3044/export_ui.py --archives "$GF3044_ARCHIVES" \
+  --manifest public/assets/ui/gf3044/hud-early/manifest.json --check
+npx playwright test tests/hud-era.spec.ts tests/race-feedback.spec.ts tests/race-hud.spec.ts --workers=1
 ```
 
-[后期 HUD 归档清单](../../public/assets/ui/gf3044/hud-late/manifest.json) 与[时代调查](../research/gf3044-hud-era-survey.md)另有逐条目 SHA-256 与尺寸。
+[历史调查](../research/gf3044-hud-era-survey.md)保留了五个客户端的查找过程。当前菜单映射以本节为准。
 
 ## 核验范围
 

@@ -6,6 +6,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
+  Color,
   DoubleSide,
   Group,
   LinearFilter,
@@ -14,6 +15,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   Object3D,
+  OrthographicCamera,
   PlaneGeometry,
   RepeatWrapping,
   Scene,
@@ -23,6 +25,8 @@ import {
   type Texture,
   TextureLoader,
   Vector3,
+  type WebGLRenderer,
+  WebGLRenderTarget,
 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { LEGACY_DAO_ENTRY } from "./character-catalog";
@@ -830,6 +834,47 @@ export class KartView {
       this.setHeadlamps(false);
     } else {
       this.setHeadlamps(this.headlampsLitValue);
+    }
+  }
+
+  drawPortrait(renderer: WebGLRenderer, canvas: HTMLCanvasElement) {
+    canvas.hidden = true;
+    const context = canvas.getContext("2d");
+    if (!context || !this.rider) return;
+    const { width, height } = canvas;
+    this.rider.updateWorldMatrix(true, true);
+    const bounds = new Box3().setFromObject(this.rider, true);
+    const size = bounds.getSize(new Vector3());
+    const radius = Math.max(size.x, size.y) * 0.46;
+    if (!(radius > 0)) return;
+    const center = bounds.getCenter(new Vector3());
+    center.y += size.y * 0.08;
+    const camera = new OrthographicCamera(-radius, radius, radius, -radius, 0.01, radius * 12);
+    camera.position.set(0, 0, radius * 6).applyQuaternion(this.root.quaternion).add(center);
+    camera.lookAt(center);
+    const target = new WebGLRenderTarget(width, height, { colorSpace: SRGBColorSpace });
+    const previous = renderer.getRenderTarget();
+    const color = renderer.getClearColor(new Color());
+    const alpha = renderer.getClearAlpha();
+    try {
+      renderer.setClearColor(0, 0);
+      renderer.setRenderTarget(target);
+      renderer.render(this.rider, camera);
+      const pixels = new Uint8Array(width * height * 4);
+      renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
+      const image = context.createImageData(width, height);
+      const stride = width * 4;
+      for (let row = 0; row < height; row++) {
+        image.data.set(pixels.subarray(row * stride, (row + 1) * stride), (height - row - 1) * stride);
+      }
+      context.putImageData(image, 0, 0);
+      canvas.hidden = false;
+    } catch (error) {
+      console.warn("车手头像绘制失败", error);
+    } finally {
+      renderer.setRenderTarget(previous);
+      renderer.setClearColor(color, alpha);
+      target.dispose();
     }
   }
 

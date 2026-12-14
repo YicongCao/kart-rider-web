@@ -116,7 +116,9 @@ GF3044 国服实机帧、车参、HUD 资源条目与 Web 接入范围见[国服
 | --- | --- |
 | 氮气槽与集气条 | 从国服 RHO5 提取个人槽框、氮气图标、连续集气底板、填充和闪光。槽数及进度取车辆实值。 |
 | 码表、圈数、计时及名次 | 国服位图按 BML 的字序、字距和小图矩形显示。经典 SR 与 V1 使用各自的数字表。45 张 HUD 位图可按归档清单复核。[HUD 位图归档清单](../public/assets/ui/gf3044/hud/manifest.json) |
-| 后期扁平 HUD（可选） | GF3229 / P3415 / P3563 `stage_speedIndiGame` 的 20 张原图与 7 份控制 BML。练习房「HUD 风格」切到后期时整组加载，任一缺失整组回退早期。[后期 HUD 归档清单](../public/assets/ui/gf3044/hud-late/manifest.json) |
+| 早期 HUD | [10 张早期图及输出 SHA-256](../public/assets/ui/gf3044/hud-early/manifest.json)来自项目历史 `e53799be`。GF3044 `stage_00000.rho5` 的 `common/aw_02@zz.png`、`bossGame/aw_01@zz.png`、`f1Game/aw_01@zz.png`、`speedIndiGame/n2o_solo.png` 和 `speedIndiGame/s_03@zz.png` 提供裁片。`finallap@zz.1s`、`finish@zz.1s` 与对应 DDS 投影为透明图，网格、纹理、尺寸与哈希见 `meshExports`。倒数 3/2/1 沿用原有 `countdown/`。 |
+| 早期指针表和车手 | 根据项目提供的 BV1aXfJBREz6 参考帧制作 `src/ui/early-speedometer.ts`、`src/ui/early-speed.svg` 及 CSS 气槽、框线，均为 Web 重建。五版调查未找到相同的分层指针表。头像在发车前由已加载车手模型正面绘制，未另行添加肖像。 |
+| 后期 HUD | 使用原「早期」选项的 GF3044 经典资源、车型仪表及中文比赛切片。原 GF3229 / P3415 / P3563 扁平族的 [20 张图及 7 份 BML](../public/assets/ui/gf3044/hud-late/manifest.json)保留作研究资料，比赛不再加载。 |
 | 随车仪表 | 国服 `gui_00000.rho5/gui/tachometer/` 的 27 张原始 PNG 用于八种命名仪表，含 `dual` 的四张底盘图。字格、排版和针轴来自 BML，`dual` 开合取自对应的 `.1s` 场景。[仪表归档清单](../public/assets/ui/gf3044/skins/manifest.json) |
 | 小地图 | 从赛道 PNG 和 `ToMinimap` 数据绘制路线与国服车标。计数板随三个位置一起移动。可提供本地授权箭头图。 |
 | 广告牌与缺失材质 | 保留 glTF 自带贴图。缺贴图的 `ad_*` 从本地授权素材目录加载。缺失的广告面和导出器生成的灰色占位面不绘制。 |

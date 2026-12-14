@@ -1,11 +1,14 @@
 import { mountKartInstrument, type KartInstrument } from "./kart-instrument";
 import "./race-hud.css";
+import "./early-hud.css";
 import "./practice-transitions.css";
 import type { SpeedChannelId } from "../game/kart-tuning";
 import type { TrackInfo } from "../types";
 import { localRaceAsset } from "../game/local-race-assets";
 import { RETRO_DIAL, speedometerAngle } from "./retro-speedometer";
-import { HUD_LATE_ASSETS, isHudEra, type HudEra } from "./hud-era";
+import { EARLY_DIAL } from "./early-speedometer";
+import earlyDigits from "./early-speed.svg?url";
+import { HUD_EARLY_ASSETS, type HudEra } from "./hud-era";
 
 export const GRID_SIGNALS = ["开始", "1", "2", "3"] as const;
 
@@ -81,10 +84,10 @@ const speakerIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6
 const mutedIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m16 9 5 5m0-5-5 5"/></svg>`;
 const fullscreenIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>`;
 
-function raceClock(milliseconds: number) {
+function raceClock(milliseconds: number, compact = false) {
   const hundredths = Math.max(0, Math.floor(milliseconds / 10));
   return [Math.floor(hundredths / 6000), Math.floor(hundredths / 100) % 60, hundredths % 100]
-    .map((part) => String(part).padStart(2, "0")).join(":");
+    .map((part, index) => String(part).padStart(compact && index === 0 ? 1 : 2, "0")).join(":");
 }
 
 function pauseArt(name: string, width: number, height: number) {
@@ -104,13 +107,10 @@ function practiceGlyphs(text: string) {
 }
 
 // Keep a real text node per character. Only cells whose glyph changes repaint.
-function setGlyphRun(element: HTMLElement | null, text: string, alphabet = "0123456789:", columns = 0) {
-  const layout = String(columns);
-  if (!element || (element.dataset.value === text && element.dataset.alphabet === alphabet &&
-      element.dataset.layout === layout)) return;
+function setGlyphRun(element: HTMLElement | null, text: string, alphabet = "0123456789:") {
+  if (!element || (element.dataset.value === text && element.dataset.alphabet === alphabet)) return;
   element.dataset.value = text;
   element.dataset.alphabet = alphabet;
-  element.dataset.layout = layout;
   if (element.childElementCount !== text.length) {
     element.replaceChildren(...Array.from(text, () => document.createElement("i")));
   }
@@ -121,14 +121,6 @@ function setGlyphRun(element: HTMLElement | null, text: string, alphabet = "0123
     cell.textContent = text[i];
     cell.dataset.index = index;
     cell.style.setProperty("--glyph", index);
-    if (columns > 0) {
-      const glyph = Number(index);
-      cell.style.setProperty("--glyph-col", String(glyph % columns));
-      cell.style.setProperty("--glyph-row", String(Math.floor(glyph / columns)));
-    } else {
-      cell.style.removeProperty("--glyph-col");
-      cell.style.removeProperty("--glyph-row");
-    }
   }
 }
 
@@ -151,9 +143,11 @@ export class Hud {
   private targetLaps = 2;
   private nitroCapacity = 2;
   private lastSpeed = -1;
-  private hudEra: HudEra = "early";
-  private eraReady: HudEra | null = null;
-  private eraFailed = false;
+  private hudEra: HudEra = "late";
+  private earlyReady = false;
+  private lastCharge = "";
+  private lastCharges = -1;
+  private lastNeedle = "";
 
   constructor(root: HTMLElement, actions: HudActions) {
     this.root = root;
@@ -178,25 +172,19 @@ export class Hud {
     return this.root.querySelector<HTMLElement>(".touch-controls");
   }
 
-  /** Load every late-era texture as one group; one failure falls back to early. */
   async prepareEra(era: HudEra) {
-    if (this.eraReady === era) return true;
-    if (era === "early") {
-      this.eraReady = "early";
-      return true;
-    }
-    if (this.eraFailed) return false;
+    if (era === "late" || this.earlyReady) return true;
+    const assets = HUD_EARLY_ASSETS.map(asset => `/assets/ui/gf3044/hud-early/${asset}`);
+    assets.push(earlyDigits, ...[1, 2, 3].map(beat => `/assets/ui/countdown/${beat}.png`));
     try {
-      await Promise.all(HUD_LATE_ASSETS.map((asset) => new Promise<void>((resolve, reject) => {
+      await Promise.all(assets.map(async asset => {
         const image = new Image();
-        image.onload = () => resolve();
-        image.onerror = () => reject(new Error(`后期 HUD 资源加载失败: ${asset}`));
-        image.src = `/assets/ui/gf3044/hud-late/${asset}`;
-      })));
-      this.eraReady = "late";
+        image.src = asset;
+        await image.decode();
+      }));
+      this.earlyReady = true;
       return true;
     } catch {
-      this.eraFailed = true;
       return false;
     }
   }
@@ -215,6 +203,7 @@ export class Hud {
         <div class="race-item-tip" data-item-tip hidden><span>漂移集气 · Ctrl 加速</span><small>漂移集气 · 点按氮气</small></div>
         <div class="race-standing" role="group" aria-label="当前排名">
           <div class="race-place" role="img" aria-label="第 1 名，共 1 位车手"><i></i></div>
+          <canvas class="race-portrait" width="160" height="160" aria-hidden="true" hidden></canvas>
           <div class="race-driver"><i aria-hidden="true"></i><span>车手</span></div>
         </div>
 
@@ -224,7 +213,7 @@ export class Hud {
             <span class="race-lap-value"><b data-lap></b><small><span class="sr-only">/</span><span data-total-laps></span></small></span>
           </div>
           <div class="race-clock"><span>比赛时间</span><strong data-race-time></strong></div>
-          <div class="race-clock"><span>最佳单圈</span><strong data-best-lap></strong></div>
+          <div class="race-clock" role="status" aria-atomic="true"><span>最佳单圈</span><strong data-best-lap></strong></div>
         </div>
 
         <div class="race-map" data-race-map data-map-anchor="outer-right">
@@ -271,7 +260,7 @@ export class Hud {
           <div class="race-callout" data-race-callout hidden role="status" aria-live="polite" aria-atomic="true">
             <span class="sr-only" data-race-callout-label></span>
           </div>
-          <div class="race-notice" data-race-notice></div>
+          <div class="race-notice" data-race-notice role="status"></div>
         </div>
 
         <div class="race-instruments">
@@ -287,7 +276,7 @@ export class Hud {
         </div>
 
         <div class="race-tacho" data-tacho role="group" aria-label="时速">
-          ${RETRO_DIAL}
+          <div data-dial></div>
           <div class="race-tacho-plate" aria-hidden="true"></div>
           <div class="race-tacho-detail" aria-hidden="true"></div>
           <div class="race-v1-exceed" aria-hidden="true"></div>
@@ -391,7 +380,9 @@ export class Hud {
   }
 
   show(track: TrackInfo, session: RaceHudSession) {
-    const retro = session.speedChannel === "kr-retro-l3";
+    this.hudEra = this.earlyReady ? session.hudEra : "late";
+    const early = this.hudEra === "early";
+    const retro = early || session.speedChannel === "kr-retro-l3";
     const name = !retro && typeof session.tachometerName === "string" ? session.tachometerName.toLowerCase() : "";
     if (name !== this.skinName) {
       this.skin?.dispose();
@@ -403,24 +394,23 @@ export class Hud {
     else if (this.skin) this.instrument = "skin";
     else this.instrument = name === "v1_exceed" ? "v1" : "classic";
     this.setNitroCapacity(session.nitroCapacity);
-    const requestedEra: HudEra = isHudEra(session.hudEra) ? session.hudEra : "early";
-    const late = requestedEra === "late" && this.eraReady === "late";
-    this.hudEra = late ? "late" : "early";
-
     this.track = track;
     this.clearFinishStage();
     const hud = this.query(".hud");
-    if (hud) hud.dataset.instrument = this.instrument;
     if (hud) {
-      if (late) {
-        hud.dataset.hudEra = "late";
-        delete hud.dataset.textureState;
-      } else {
-        delete hud.dataset.hudEra;
-        if (requestedEra === "late") hud.dataset.textureState = "missing";
-        else delete hud.dataset.textureState;
-      }
+      hud.dataset.instrument = this.instrument;
+      hud.dataset.hudEra = this.hudEra;
+      if (session.hudEra !== this.hudEra) hud.dataset.textureState = "missing";
+      else delete hud.dataset.textureState;
     }
+    const layer = this.query("[data-countdown-layer]")!;
+    layer.dataset.hudEra = this.hudEra;
+    const start = this.query<HTMLImageElement>('[data-signal="开始"]')!;
+    start.src = early ? "/assets/ui/gf3044/hud-early/start.png" : "/assets/ui/countdown/start.png";
+    start.width = early ? 222 : 169;
+    start.height = early ? 68 : 77;
+    const dial = this.query("[data-dial]")!;
+    dial.innerHTML = early ? EARLY_DIAL : RETRO_DIAL;
     hud?.classList.remove("is-hidden");
     this.root.classList.add("hud-active");
     const map = this.query<SVGSVGElement>("[data-minimap]");
@@ -439,11 +429,14 @@ export class Hud {
       ).join("");
     }
     this.setGridPreview(true);
-    this.setLap(1, session.targetLaps);
+    this.setLap(early ? 0 : 1, session.targetLaps);
     this.setTime(0, false);
     this.setBestLap(null);
     this.setRaceCounts(0, 0);
     this.lastSpeed = -1;
+    this.lastCharge = "";
+    this.lastCharges = -1;
+    this.lastNeedle = "";
     this.setSpeed(0);
     this.clearImpact();
     this.clearRaceFeedback();
@@ -452,6 +445,10 @@ export class Hud {
     this.setBoost(false);
     this.setWrongWay(false);
     this.hidePause();
+  }
+
+  get portraitCanvas() {
+    return this.hudEra === "early" ? this.query<HTMLCanvasElement>(".race-portrait") : null;
   }
 
   hide() {
@@ -466,18 +463,19 @@ export class Hud {
   setLap(lap: number, total = this.targetLaps) {
     if (Number.isInteger(total) && total > 0) this.targetLaps = total;
     const activeLap = Number.isFinite(lap) ? Math.trunc(lap) : 1;
-    setGlyphRun(this.query("[data-lap]"), String(Math.max(1, Math.min(this.targetLaps, activeLap))),
-      "0123456789", this.hudEra === "late" ? 8 : 0);
+    const minimum = this.hudEra === "early" ? 0 : 1;
+    setGlyphRun(this.query("[data-lap]"), String(Math.max(minimum, Math.min(this.targetLaps, activeLap))),
+      "0123456789");
     setGlyphRun(this.query("[data-total-laps]"), String(this.targetLaps));
   }
 
   setTime(milliseconds: number, racing = true) {
-    setGlyphRun(this.query("[data-race-time]"), raceClock(milliseconds));
+    setGlyphRun(this.query("[data-race-time]"), raceClock(milliseconds, this.hudEra === "early"));
     this.query("[data-item-tip]")?.toggleAttribute("hidden", !(racing && milliseconds > 0 && milliseconds < 8000));
   }
 
   setBestLap(milliseconds: number | null) {
-    setGlyphRun(this.query("[data-best-lap]"), raceClock(milliseconds ?? 0));
+    setGlyphRun(this.query("[data-best-lap]"), raceClock(milliseconds ?? 0, this.hudEra === "early"));
   }
 
   setRaceCounts(collisions: number, boosts: number) {
@@ -495,12 +493,16 @@ export class Hud {
     const speed = Math.max(0, Math.min(999, Math.round(finiteSpeed)));
     if (this.instrument === "retro") {
       const angle = speedometerAngle(finiteSpeed).toFixed(1);
-      this.query("[data-tacho-needle]")?.setAttribute("transform", `rotate(${angle} 80 80)`);
+      if (angle !== this.lastNeedle) {
+        this.query("[data-tacho-needle]")?.setAttribute("transform", `rotate(${angle} 80 80)`);
+        this.lastNeedle = angle;
+      }
     }
     if (speed === this.lastSpeed) return;
     this.lastSpeed = speed;
     const digits = String(speed);
-    setGlyphRun(this.query("[data-speed]"), this.instrument === "classic" ? digits.padStart(3, "0") : digits,
+    const padded = this.instrument === "classic" || this.hudEra === "early";
+    setGlyphRun(this.query("[data-speed]"), padded ? digits.padStart(3, "0") : digits,
       this.instrument === "classic" ? "0123456789" : "1234567890");
     this.query("[data-tacho]")?.classList.toggle("is-moving", speed > 0);
     if (this.instrument !== "classic") return;
@@ -519,13 +521,19 @@ export class Hud {
   }
 
   setGauge(ratio: number, charges: number) {
-    const shell = this.query("[data-nitro-shell]");
     const clamped = Number.isFinite(ratio) ? Math.max(0, Math.min(1, ratio)) : 0;
-    shell?.style.setProperty("--charge", `${(clamped * 100).toFixed(2)}%`);
-    shell?.setAttribute("aria-valuenow", String(Math.round(clamped * 100)));
-    shell?.classList.toggle("is-full", clamped >= 0.999);
-    shell?.classList.toggle("is-charging", clamped > 0);
+    const charge = `${(clamped * 100).toFixed(2)}%`;
+    if (charge !== this.lastCharge) {
+      this.lastCharge = charge;
+      const shell = this.query("[data-nitro-shell]");
+      shell?.style.setProperty("--charge", charge);
+      shell?.setAttribute("aria-valuenow", String(Math.round(clamped * 100)));
+      shell?.classList.toggle("is-full", clamped >= 0.999);
+      shell?.classList.toggle("is-charging", clamped > 0);
+    }
     const itemCount = Math.max(0, Math.min(this.nitroCapacity, Math.floor(charges)));
+    if (itemCount === this.lastCharges) return;
+    this.lastCharges = itemCount;
     this.query("[data-nitro-ready]")?.toggleAttribute("hidden", itemCount === 0);
     for (const slot of this.root.querySelectorAll<HTMLElement>("[data-item-slot]")) {
       const ready = Number(slot.dataset.itemSlot) < itemCount;
@@ -640,6 +648,7 @@ export class Hud {
       return;
     }
     window.clearTimeout(this.noticeTimer);
+    element.removeAttribute("aria-label");
     element.textContent = text;
     element.className = `race-notice is-visible ${kind}`;
     this.noticeTimer = window.setTimeout(() => {
@@ -651,9 +660,17 @@ export class Hud {
     const element = this.query("[data-race-notice]");
     if (!element) return;
     window.clearTimeout(this.noticeTimer);
-    const label = best ? "最佳单圈" : `第 ${lap} 圈`;
-    element.innerHTML =
-      `<span class="race-notice-line"><span>${label}</span><strong>${raceClock(milliseconds)}</strong></span>`;
+    const early = this.hudEra === "early";
+    const time = raceClock(milliseconds, early);
+    element.setAttribute("aria-label", `第 ${lap} 圈 ${time}${best ? "，最佳单圈" : ""}`);
+    element.classList.remove("is-visible");
+    if (early && best) {
+      element.replaceChildren();
+      return;
+    }
+    element.innerHTML = `<span class="race-notice-line${best ? " is-best" : ""}" aria-hidden="true"><span></span><strong></strong></span>`;
+    if (!best) setGlyphRun(element.querySelector(".race-notice-line > span"), String(lap));
+    setGlyphRun(element.querySelector("strong"), time);
     element.className = "race-notice is-visible good";
     this.noticeTimer = window.setTimeout(() => {
       element.classList.remove("is-visible");
@@ -763,9 +780,12 @@ export class Hud {
     const spec = RACE_CALLOUTS[kind];
     const art = document.createElement("img");
     art.className = "race-callout-art";
-    art.src = spec.src;
-    art.width = spec.width;
-    art.height = spec.height;
+    const finalLap = kind === "last-lap";
+    const file = finalLap ? "finallap" : "finish";
+    const early = this.hudEra === "early";
+    art.src = early ? `/assets/ui/gf3044/hud-early/${file}.png` : spec.src;
+    art.width = early ? (finalLap ? 1284 : 825) : spec.width;
+    art.height = early ? (finalLap ? 179 : 185) : spec.height;
     art.alt = "";
     art.setAttribute("aria-hidden", "true");
     callout.querySelector(".race-callout-art")?.remove();
@@ -800,7 +820,10 @@ export class Hud {
     this.query("[data-nitro-ready]")?.setAttribute("hidden", "");
     this.cancelNitroAnimations();
     window.clearTimeout(this.noticeTimer);
-    this.query("[data-race-notice]")?.classList.remove("is-visible");
+    const notice = this.query("[data-race-notice]");
+    notice?.classList.remove("is-visible");
+    notice?.removeAttribute("aria-label");
+    notice?.replaceChildren();
   }
 
   showCountdown(signal: (typeof GRID_SIGNALS)[number]) {
