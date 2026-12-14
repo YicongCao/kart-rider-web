@@ -123,7 +123,7 @@ for (const viewport of [
   { width: 1024, height: 768, touch: false },
   { width: 844, height: 390, touch: true },
 ]) {
-  test(`pause dialog, room card and HUD paint GF3044 bitmap fonts at ${viewport.width}×${viewport.height}`, async ({ browser }) => {
+  test(`pause dialog, room card and late HUD paint GF3044 bitmap fonts at ${viewport.width}×${viewport.height}`, async ({ browser }) => {
     test.setTimeout(120_000);
     const page = await browser.newPage({
       viewport: { width: viewport.width, height: viewport.height },
@@ -157,12 +157,14 @@ for (const viewport of [
       await saveShot(page, `room-card-${viewport.width}x${viewport.height}`);
 
       // Start the race, then check the 12 px HUD text nodes.
+      await page.locator('[data-room-hud-era="late"]').click();
       if (viewport.touch) await page.locator('[data-menu-action="start"]').tap();
       else await page.keyboard.press("F5");
       await page.waitForFunction(() => {
         const state = (window as any).kartGame?.snapshot();
         return state?.phase === "racing" && state.time > 1.45;
       });
+      await expect(page.locator(".race-hud")).toHaveAttribute("data-hud-era", "late");
       await expect(page.locator(".race-driver > span")).toHaveText("车手");
       await expect(page.locator("[data-hit-count]")).toHaveText("0 次");
       for (const selector of [

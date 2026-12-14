@@ -81,7 +81,7 @@ for (const viewport of [
   { width: 1024, height: 768, mobile: false },
   { width: 844, height: 390, mobile: true },
 ]) {
-  test(`room and live HUD render the supplied bitmap face at ${viewport.width}×${viewport.height}`, async ({ browser }) => {
+  test(`room and late HUD render the supplied bitmap face at ${viewport.width}×${viewport.height}`, async ({ browser }) => {
     test.setTimeout(90_000);
     const { width, mobile } = viewport;
     const page = await browser.newPage({
@@ -113,12 +113,14 @@ for (const viewport of [
       expect(await paintedFonts(recordCount)).toEqual(["Bitmap UI"]);
       await saveShot(page, `room-${width}`);
 
+      await page.locator('[data-room-hud-era="late"]').click();
       if (mobile) await page.locator('[data-menu-action="start"]').tap();
       else await page.keyboard.press("F5");
       await page.waitForFunction(() => {
         const state = (window as any).kartGame?.snapshot();
         return state?.phase === "racing" && state.time > 1.35;
       });
+      await expect(page.locator(".race-hud")).toHaveAttribute("data-hud-era", "late");
       await expect(page.locator(driver)).toHaveText("车手");
       expect(await paintedFonts(driver)).toEqual(["Bitmap UI"]);
       await expect(page.locator("[data-hit-count]")).toHaveText("0 次");
@@ -208,8 +210,10 @@ test("the published CN bitmap fonts render race labels and records without a loc
     };
     await expect(page.locator("html")).toHaveAttribute("data-bitmap-ui-bold-font", "");
     expect(await family(record)).toEqual(["GF3044 CN Small"]);
+    await page.locator('[data-room-hud-era="late"]').click();
     await page.keyboard.press("F5");
     await expect(page.locator(hitCount)).toBeVisible({ timeout: 30000 });
+    await expect(page.locator(".race-hud")).toHaveAttribute("data-hud-era", "late");
     await page.evaluate(() => document.fonts.ready);
     expect(await family(driver)).toEqual(["GF3044 CN Small"]);
     expect(await family(hitCount)).toEqual(["GF3044 CN Small"]);
