@@ -270,6 +270,7 @@ Web 已呈现跨圈胎痕、仪表、车灯和提示音。[共享核心第二段
 - [x] `main@cd0dc73ba6176acba4d13d546ebc6ec8f7aa213f` 上的三核预设进入独立 `time-trial` 构建。首次打开且无保存配置时使用 `?gf3044Wasm=1`，分别启用横向力、纵向驱动和集气。显式 `gf3044*` 链接优先，普通开发和生产构建的默认值不变。未改动力学、计时和圈门。
 - [x] 在 `/kart/` 下用 [发布验证脚本](scripts/verify-time-trial.mjs) 检查资源、车库、F5、加速和漂移。无参数与显式 `1` 都观察到三个模块实际执行，显式 `0` 三项执行数为零。比赛相机为 `chase-ts`，三组均未启动 RaceCore。
 - [x] 浏览器键盘输入，城镇运河、棉花糖 SR，三次过线累计为 50,680、100,512、150,344 ms。完赛写入一次，自动回房后再次 F5 正常。证据在外层 `work/playtests/release-v0.1.0/complete.log`、`verify-final.log`、`scenes.log` 和 `release/verify-archive.log`。打包来源和校验值见[素材记录](docs/asset-provenance.md#v010-静态计时赛)。
+- [x] [Pages](https://yicongcao.github.io/kart/) 部署 `f384d651`，同场景在线三圈累计 50,614、100,444、150,276 ms，写入一次、回房再发车通过。另验城镇、东方明珠之夜、冰山、森林和沙漠五组发车，包含 844×390 与 667×375 模拟触控。线上证据为同目录的 `online-race.log`、`online-scenes.log`、`measure-pages.log`、`verify-pages.log`。独立验收见 `release/qa/ACCEPTANCE.md`。
 - [ ] 单实例连续模拟、同版实机逐帧对照与全赛道逐图完赛仍需单独验收。此次发布不计为 M6 或 M7 通过。[多人竞速提案](docs/product/multiplayer.md)以服务端和浏览器可复现同一局为前置条件。
 
 ### 2026-12-14 · 计时赛 HUD、跨圈胎痕和高分屏渲染

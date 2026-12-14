@@ -24,9 +24,13 @@
 
 网页版和下载包均为单人计时赛。首次进入使用 `?gf3044Wasm=1` 对应的横向力、纵向驱动和漂移集气模块，其他实验项保持关闭。可以用[关闭三核的链接](https://yicongcao.github.io/kart/?gf3044Wasm=0)做对照。已保存的调试设置和显式链接仍然有效。单实例竞赛内核还在研发中。
 
-在线玩只会按需加载资源。完整 ZIP 约 545 MB，包含本版全部可比赛赛道。下载 `kart-rider-web-v0.1.0-time-trial.zip` 并解压，在含 `index.html` 的目录里启动静态 HTTP 服务。
+在线游玩按需加载。Chrome 无缓存实测，桌面和模拟手机横屏首次进练习房约 **1.19 MB**，默认赛道发车到第 3 秒累计约 **4.8–4.9 MB**。实际流量随赛道、车辆、音乐预读和缓存而变化。
+
+完整 ZIP 约 545 MB，包含本版全部可比赛赛道。下载 [静态站点包](https://github.com/YicongCao/kart-rider-web/releases/download/v0.1.0/kart-rider-web-v0.1.0-time-trial.zip) 后，在下载目录运行以下命令。部分旧版 `unzip` 会误读韩文贴图名，建议用 Python 3 解压。
 
 ```bash
+python3 -m zipfile -e kart-rider-web-v0.1.0-time-trial.zip kart
+cd kart
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
