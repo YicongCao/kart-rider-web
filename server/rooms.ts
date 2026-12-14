@@ -1,4 +1,4 @@
-import { randomBytes, randomInt } from "node:crypto";
+import { createHash, randomBytes, randomInt } from "node:crypto";
 import {
   RECONNECT_MS, type Member, type ResponseMessage, type RoomState,
 } from "../src/online/protocol";
@@ -32,7 +32,7 @@ export interface Archive {
   steps: number;
   maxBacklog: number;
   results: RoomState["results"];
-  cars: { seat: number; laps: number[]; inputs: [number, number][]; steps: number }[];
+  cars: { seat: number; laps: number[]; inputs: [number, number][]; steps: number; final: string | null }[];
 }
 
 interface Config {
@@ -62,7 +62,7 @@ export class Rooms {
     if (!code && !request.resume) {
       if (this.count >= this.config.limit) return "房间已满，请稍后再试";
       do { code = newCode(); } while (this.rooms.has(code));
-      this.rooms.set(code, new Room(code, this.config, now));
+      this.rooms.set(code, new Room(code, this.config, now, () => this.accepting));
     }
     const room = this.rooms.get(code);
     if (!room) return "房间不存在或已关闭";
@@ -83,7 +83,7 @@ class Room {
   private result: Pick<RoomState, "raceId" | "results" | "invalid"> | null = null;
   race: Race | null = null;
 
-  constructor(readonly code: string, private readonly config: Config, now: number) {
+  constructor(readonly code: string, private readonly config: Config, now: number, private readonly accepting: () => boolean) {
     this.idleUntil = now + 15 * 60_000;
   }
 
@@ -133,6 +133,8 @@ class Room {
         if (data.type === "leave") {
           this.remove(slot, time);
           peer.close();
+        } else if (!this.race && !this.accepting() && (data.type === "ready" || data.type === "rematch")) {
+          peer.send({ type: "error", message: "正在更新，请稍后再试" });
         } else if (data.type === "ping" && Number.isFinite(data.sent)) {
           peer.send({ type: "pong", sent: Number(data.sent), now: time });
         } else if (data.type === "loaded" && data.build === this.config.build) {
@@ -206,8 +208,15 @@ class Room {
     }
     const race = this.race;
     if (race) {
+      let cars: Archive["cars"] | undefined;
       try {
         race.tick(now, bytes => this.broadcast(bytes));
+        if (race.done && !race.invalid) {
+          cars = race.drivers.map(({ simulation, status, inputs }, seat) => ({
+            seat, laps: status.laps, inputs, steps: simulation.frame().state.step,
+            final: createHash("sha256").update(simulation.checkpoint()).digest("hex"),
+          }));
+        }
       } catch {
         race.invalid = true;
         console.error("对战模拟异常，本局无效", race.id);
@@ -217,9 +226,8 @@ class Room {
         this.race = null;
         this.config.save({
           ...this.result, build: this.config.build, steps: race.step, maxBacklog: race.maxBacklog,
-          cars: race.drivers.map((driver, seat) => ({
-            seat, laps: driver.status.laps, inputs: driver.inputs,
-            steps: race.invalid ? 0 : driver.simulation.frame().state.step,
+          cars: cars ?? race.drivers.map((driver, seat) => ({
+            seat, laps: driver.status.laps, inputs: driver.inputs, steps: 0, final: null,
           })),
         });
         this.idleUntil = now + 15 * 60_000;

@@ -71,6 +71,11 @@ export class AudioManager {
     return this.unlocked;
   }
 
+  resumeRaceAudio() {
+    void this.unlock();
+    if (this.target.race > 0 && this.raceMusic.paused) void this.safePlay(this.raceMusic);
+  }
+
   setMuted(muted: boolean) {
     this.muted = muted;
     for (const audio of [this.menuMusic, this.raceMusic, this.engine, this.drift]) {

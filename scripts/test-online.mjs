@@ -7,16 +7,19 @@ import { setTimeout as wait } from "node:timers/promises";
 import { chromium } from "playwright";
 
 const full = process.argv.includes("--full");
+const touchRace = process.argv.includes("--touch");
+const jitter = process.argv.includes("--jitter");
 const output = resolve(process.env.DUEL_OUTPUT || `test-results/duel-${Date.now()}`);
 const records = resolve(output, "races");
 mkdirSync(output, { recursive: true });
 const probe = createServer();
 await new Promise(done => probe.listen(0, "127.0.0.1", done));
-const port = probe.address().port;
-assert.ok(port > 0 && port !== 5173);
+const port = Number(process.env.DUEL_UPSTREAM_PORT || probe.address().port);
+const publicPort = Number(process.env.DUEL_PROXY_PORT || port);
+for (const value of [port, publicPort]) assert.ok(Number.isInteger(value) && value > 0 && value <= 65535 && value !== 5173);
 await new Promise(done => probe.close(done));
-const base = `http://127.0.0.1:${port}`;
-const server = spawn(process.execPath, ["dist-online/server.cjs"], {
+const base = `http://127.0.0.1:${publicPort}`;
+const server = spawn(process.execPath, [process.env.DUEL_SERVER || "dist-online/server.cjs"], {
   env: { ...process.env, PORT: String(port), HOST: "127.0.0.1", PUBLIC_ORIGIN: base, RACE_DATA: records },
   stdio: "inherit",
 });
@@ -25,6 +28,42 @@ const action = (page, name) => page.locator(`[data-duel-action="${name}"]`);
 const shot = (page, name) => page.screenshot({ path: resolve(output, `${name}.png`), timeout: 10000 });
 let browser;
 let pages = [];
+const network = { sent: 0, received: 0, dropped: 0, duplicates: 0 };
+
+async function impair(page) {
+  await page.routeWebSocket("**/race", route => {
+    const peer = route.connectToServer();
+    let uplink = 0;
+    let downlink = 0;
+    route.onMessage(packet => {
+      const message = JSON.parse(packet);
+      if (message.type === "leave") {
+        peer.send(packet);
+        return;
+      }
+      const now = performance.now();
+      uplink = Math.max(uplink, now + 30 + (++network.sent * 13) % 31);
+      setTimeout(() => {
+        peer.send(packet);
+        if (message.type === "input" && message.seq % 3 === 1) {
+          peer.send(packet);
+          network.duplicates++;
+        }
+      }, uplink - now);
+    });
+    peer.onMessage(packet => {
+      network.received++;
+      if (Buffer.isBuffer(packet) && network.received % 5 === 0 &&
+          JSON.parse(packet.subarray(2, packet.readUInt16LE() + 2)).step > 0) {
+        network.dropped++;
+        return;
+      }
+      const now = performance.now();
+      downlink = Math.max(downlink, now + 30 + (network.received * 17) % 31);
+      setTimeout(() => route.send(packet), downlink - now);
+    });
+  });
+}
 
 function steer() {
   return new Promise(done => requestAnimationFrame(() => {
@@ -61,7 +100,27 @@ function steer() {
   }));
 }
 
-async function drive(page) {
+async function touchDriver(page) {
+  const connection = await page.context().newCDPSession(page);
+  const targets = {};
+  for (const [key, control] of Object.entries({
+    ArrowUp: "throttle", ArrowDown: "brake", ArrowLeft: "left", ArrowRight: "right",
+  })) {
+    const box = await page.locator(`[data-control="${control}"]`).boundingBox();
+    assert.ok(box);
+    targets[key] = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  }
+  return async (held, keys) => {
+    if (held.join() === keys.join()) return;
+    if (held.length) await connection.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    if (keys.length) await connection.send("Input.dispatchTouchEvent", {
+      type: "touchStart", touchPoints: keys.map((key, id) => ({ ...targets[key], id })),
+    });
+  };
+}
+
+async function drive(page, touch = false) {
+  const control = touch ? await touchDriver(page) : undefined;
   let held = [];
   let report = 0;
   let watching = false;
@@ -69,6 +128,8 @@ async function drive(page) {
   while (Date.now() < end) {
     const result = await page.evaluate(steer);
     if (result.results) {
+      if (control) await control(held, []);
+      else for (const code of held) await page.keyboard.up(code);
       assert.equal(result.invalid, false);
       assert.equal(result.results.length, 2);
       assert.ok(result.results.every(entry => entry.timeMs > 0 && entry.timeMs % 2 === 0));
@@ -80,8 +141,11 @@ async function drive(page) {
     }
     if (result.watching && !watching) await shot(page, "spectator");
     watching ||= result.watching;
-    for (const code of held) if (!result.keys.includes(code)) await page.keyboard.up(code);
-    for (const code of result.keys) if (!held.includes(code)) await page.keyboard.down(code);
+    if (control) await control(held, result.keys);
+    else {
+      for (const code of held) if (!result.keys.includes(code)) await page.keyboard.up(code);
+      for (const code of result.keys) if (!held.includes(code)) await page.keyboard.down(code);
+    }
     held = result.keys;
   }
   throw Error("运河驾驶超时");
@@ -100,7 +164,8 @@ async function prepare() {
 try {
   let health;
   for (let attempt = 0; attempt < 100 && server.exitCode === null; attempt++) {
-    health = await fetch(`${base}/api/health`).catch(() => null);
+    const backend = await fetch(`http://127.0.0.1:${port}/api/health`).catch(() => null);
+    if (backend?.ok) health = publicPort === port ? backend : await fetch(`${base}/api/health`);
     if (health?.ok) break;
     await wait(100);
   }
@@ -121,11 +186,24 @@ try {
   });
   pages = [host, guest];
   for (const page of pages) {
+    if (jitter) await impair(page);
     page.on("pageerror", error => errors.push(error.message));
     page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
     page.on("response", response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
     await page.addInitScript(() => {
       window.audit = { keys: 0, touches: 0, writes: 0 };
+      let requireGesture = performance.getEntriesByType("navigation")[0]?.type === "reload";
+      for (const name of ["keydown", "pointerdown", "pointerup"]) {
+        addEventListener(name, event => { if (event.isTrusted) requireGesture = false; }, true);
+      }
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        if (this.loop && this.dataset.source) {
+          window.raceMusic = this;
+          if (requireGesture) return Promise.reject(new DOMException("Gesture required", "NotAllowedError"));
+        }
+        return play.call(this);
+      };
       const save = Storage.prototype.setItem;
       Storage.prototype.setItem = function (...args) {
         if (this === localStorage && args[0] === "kart-rider-remake.records.v2") window.audit.writes++;
@@ -152,7 +230,7 @@ try {
   await shot(guest, "grid-mobile");
   console.log("双方进入同一局", first);
   if (full) {
-    const [left, right] = await Promise.all(pages.map(drive));
+    const [left, right] = await Promise.all([drive(host), drive(guest, touchRace)]);
     assert.deepEqual(left.results, right.results);
     assert.ok(left.watching || right.watching);
     await shot(host, "results");
@@ -173,6 +251,12 @@ try {
   await touch.send("Input.dispatchTouchEvent", { type: "touchStart",
     touchPoints: [{ x: pedal.x + pedal.width / 2, y: pedal.y + pedal.height / 2 }] });
   await host.waitForFunction(() => window.duelTest.read().latest?.frames.every(frame => frame.state.worldSpeed > 10));
+  if (jitter) {
+    await host.waitForFunction(() => window.duelTest.read().latest.snapshot.step > 1700);
+    const rtt = await host.evaluate(() => window.duelTest.read().rtt);
+    assert.ok(rtt >= 50 && network.dropped > 0 && network.duplicates > 0);
+    console.log(JSON.stringify({ rtt, network }));
+  }
   await shot(host, "race");
   await shot(guest, "race-mobile");
   await host.keyboard.press("Escape");
@@ -191,8 +275,10 @@ try {
   await shot(guest, "landscape");
   const audit = await Promise.all(pages.map(page => page.evaluate(() => window.audit)));
   assert.ok(audit[0].keys && audit[1].touches && audit.every(entry => !entry.writes));
+  if (full && touchRace) assert.ok(audit[1].touches > 100 && audit[1].keys === 0);
   const raceId = await guest.evaluate(() => window.duelTest.read().info.raceId);
-  await guest.goto(`${base}/?duel=${code}&observe`);
+  await guest.evaluate(() => history.replaceState(null, "", `${location.search}&observe`));
+  await guest.reload();
   await guest.waitForFunction(() => window.duelTest?.read().latest?.snapshot.step > 0);
   const resumed = await guest.evaluate(() => {
     const { info, seat, latest } = window.duelTest.read();
@@ -201,6 +287,21 @@ try {
   assert.equal(resumed.seat, 1);
   assert.equal(resumed.race, raceId);
   assert.ok(resumed.step > before);
+  assert.equal(await guest.evaluate(() => window.raceMusic?.paused), true);
+  const accelerator = await guest.locator('[data-control="throttle"]').boundingBox();
+  assert.ok(accelerator);
+  await touch.send("Input.dispatchTouchEvent", { type: "touchStart",
+    touchPoints: [{ x: accelerator.x + accelerator.width / 2, y: accelerator.y + accelerator.height / 2 }] });
+  await host.waitForFunction(() => window.duelTest.read().latest.snapshot.drivers[1].mask === 1);
+  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await host.waitForFunction(() => window.duelTest.read().latest.snapshot.drivers[1].mask === 0);
+  await guest.waitForFunction(() => {
+    const music = window.raceMusic;
+    return music && !music.paused && !music.error && music.volume > 0 && music.currentTime > 0.1;
+  }, null, { timeout: 5000 });
+  const musicTime = await guest.evaluate(() => window.raceMusic.currentTime);
+  await guest.waitForFunction(time => window.raceMusic.currentTime > time + 0.2, musicTime, { timeout: 3000 });
+  console.log("刷新后触控恢复音乐", await guest.evaluate(() => window.raceMusic.currentTime));
   await host.keyboard.press("Escape");
   await host.locator("[data-exit]").click();
   await guest.locator("[data-hud-action=pause]").tap();

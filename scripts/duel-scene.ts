@@ -4,7 +4,7 @@ import { resolveKartTuning } from "../src/game/kart-tuning";
 import {
   configBytes, headerBytes, poseStride, routeStride, sceneMagic, trackStride, type Pose,
 } from "../src/online/simulation/scene";
-import { loadTrack } from "../tests/support/drift-course";
+import { loadTrack } from "./support/track";
 
 export async function buildScene(): Promise<Uint8Array> {
   const { route, collision } = await loadTrack("village_I04", "public/assets");

@@ -2,6 +2,17 @@
 
 The browser build uses assets converted from a local KartRider 1.0 installation for a non-commercial technical prototype.
 
+## 双人邀请赛
+
+`online` 构建复用 v0.1.0 的美术、音频、赛道和车辆导出物。未重新提取客户端原包。房间及结算布局为本项目新增。以下文件只用于联机构建，由 [build-online.mjs](../scripts/build-online.mjs) 写入 `dist-online/site/`，客户端和服务端分别对照 `duel.json` 校验。
+
+| 文件 | 来源 | SHA-256 |
+| --- | --- | --- |
+| `duel.wasm` | `experiments/gf3044-race-core/gf3044-race-core.wasm` 原样复制 | `d6c89e231e785795d15171ce9256e11213c32181c252f0628dacdc31610359c9` |
+| `duel.bin` | [场景构建器](../scripts/duel-scene.ts)生成的 111,876 字节数据 | `59e4a284d2dde6d0ec7c222a3a47a748c0ac58a61da028d819744c8b2e41cf98` |
+
+场景输入为 `public/assets/tracks/village_I04/` 的 `route.json`、`track.gltf`、`track.bin` 和 `public/assets/karts/cotton6/kart_meta.json`。通过共用碰撞解析、`resolveKartTuning` 和 RaceCore ABI 导出 1,225 个面、694 个路点、`cn-s7` 车参和三圈配置。两处并排发车点和逐路点复位姿态为联机规则派生，构建时检验地面支撑与墙体间隔。
+
 ## v0.1.0 静态计时赛
 
 输入为 `cd0dc73ba6176acba4d13d546ebc6ec8f7aa213f` 已入库的 `public/assets/` 与 `public/icon.svg`。本版沿用下方的原包和导出记录。未重新提取客户端资源，未携带本地覆盖文件。`npm run build:time-trial` 仅打包可比赛的 186 张图，按 SHA-256 合并字节相同的背景音乐，保留 28 份。2,222 个单缓冲 glTF 和对应 BIN 无损装入 gzip 压缩的 GLB，纹理仍由外部文件提供。`cotton1` 和 `dao` 的旧回退模型沿用原路径。

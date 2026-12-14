@@ -1,4 +1,5 @@
 import { expect, test } from "playwright/test";
+import { createHash } from "node:crypto";
 import type { Gf3044RaceFrame } from "../src/game/gf3044-race-core";
 import { RECONNECT_MS, unpackSnapshot, type ResponseMessage, type RoomState } from "../src/online/protocol";
 import { Race } from "../server/race";
@@ -117,6 +118,8 @@ test("loaded gate, room capacity, version checks, tied finish and rematch with n
   rooms.tick(startsAt + 200);
   expect(guest.state.results).toEqual(host.state.results);
   expect(saved).toHaveLength(1);
+  const final = createHash("sha256").update(Uint8Array.of(75, 0)).digest("hex");
+  expect(saved[0].cars.map(car => car.final)).toEqual([final, final]);
   expect(saved[0].results).toEqual([0, 1].map(seat => ({
     seat, rank: 1, timeMs: 150, bestMs: 20, gapMs: 0,
   })));
@@ -194,8 +197,31 @@ test("engine failure invalidates only one race and draining refuses new rooms", 
   expect(guest.state.invalid).toBe(true);
   expect(guest.state.results).toHaveLength(0);
   expect(saved).toHaveLength(1);
+  expect(saved[0].cars.every(car => car.final === null)).toBe(true);
+  host.receive("rematch", { raceId: host.state.raceId });
+  expect(host.state.phase).toBe("results");
   expect(other.state.phase).toBe("room");
   rooms.tick(16 * 60_000);
   expect(rooms.count).toBe(0);
   expect(other.closed).toBe(true);
+});
+
+test("drain preserves an active race and reconnection but blocks new starts in existing rooms", () => {
+  const { host, guest, rooms, saved } = setup();
+  host.ready();
+  guest.ready();
+  const { startsAt, code } = host.state;
+  rooms.accepting = false;
+  guest.session.disconnect(startsAt);
+  const resumed = new Client();
+  expect(resumed.enter(rooms, code, guest.token, startsAt + 5)).toBe("ok");
+  rooms.tick(startsAt + 205);
+  expect(saved[0].results.map(row => row.timeMs)).toEqual([100, 200]);
+  host.receive("rematch", { raceId: host.state.raceId });
+  expect(host.state.phase).toBe("results");
+  const idle = setup();
+  idle.host.ready();
+  idle.rooms.accepting = false;
+  idle.guest.ready();
+  expect(idle.host.state.phase).toBe("room");
 });

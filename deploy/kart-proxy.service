@@ -1,0 +1,19 @@
+[Unit]
+Description=Kart invitation races loopback proxy
+After=network.target
+
+[Service]
+DynamicUser=yes
+RuntimeDirectory=kart-proxy
+ExecStartPre=/usr/sbin/nginx -e stderr -p /run/kart-proxy/ -c /srv/kart/nginx.conf -t
+ExecStart=/usr/sbin/nginx -e stderr -p /run/kart-proxy/ -c /srv/kart/nginx.conf -g "daemon off;"
+ExecReload=/bin/kill -HUP $MAINPID
+KillSignal=SIGQUIT
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

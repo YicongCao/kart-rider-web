@@ -1,6 +1,6 @@
 # 跑跑卡丁车 Web · 练习计时赛
 
-[**在线开始计时赛**](https://yicongcao.github.io/kart/) · [下载 v0.1.0 静态版](https://github.com/YicongCao/kart-rider-web/releases/tag/v0.1.0) · [多人对战规划](docs/product/multiplayer.md)
+[**在线开始计时赛**](https://yicongcao.github.io/kart/) · [下载 v0.1.0 静态版](https://github.com/YicongCao/kart-rider-web/releases/tag/v0.1.0) · [双人邀请赛](docs/product/multiplayer.md)
 
 打开网页就能进练习房。点「我的物品」换车和车手，点「选择赛道」选图，按 `F5` 或点「开始」发车。想先跑一场短赛，可以搜「运河」。完赛后自动回房，成绩保存在当前浏览器里。
 
@@ -68,6 +68,22 @@ npm run preview
 npm run build:time-trial
 node scripts/verify-time-trial.mjs
 ```
+
+## 双人邀请赛
+
+独立联机构建保留单人练习，并在练习房增加「双人对战」。GitHub Pages 和 v0.1.0 下载包仍是独立的单人计时赛。
+
+```bash
+npm ci
+npm run build:online
+npm run start:online
+```
+
+在本机打开 `http://127.0.0.1:14080/`，选「双人对战」→「创建房间」。复制邀请链接，在另一个独立窗口或浏览器中打开。两人点「准备」后自动倒数发车。回环地址只供本机使用，跨设备邀请需要部署到同源 HTTPS 站点。
+
+首版固定城镇运河、棉花糖 SR、标准速度、三圈。两车可以互相穿过。`Esc` 打开菜单，联机计时继续。断线后 20 秒内可用原标签页重连。先完赛者可观赛，结算后房主点「再来一局」回房。联机赛果由服务器记录，单人最佳成绩单独保存在浏览器。
+
+`npm run test:online -- --full --touch` 会启动独立回环服务，用键盘和模拟触控跑完整场。网络扰动、回放校验和部署步骤见[双人邀请赛说明](docs/product/multiplayer.md)。
 
 ## 开发验证
 

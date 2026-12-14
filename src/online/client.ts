@@ -145,7 +145,8 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
     info = state;
     clock.seed(state.now);
     if (state.phase === "racing") {
-      if (!cars || timeline?.raceId === state.raceId) return;
+      if (!cars || !state.players.some(player => player.seat === seat && player.loaded) ||
+          timeline?.raceId === state.raceId) return;
       room.hide();
       timeline = new Timeline(cars, seat, state.raceId, state.startsAt, clock);
       view.start(seat);
@@ -170,7 +171,6 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
       const ready = await loading;
       if (current !== generation) return;
       cars = ready;
-      if (info?.phase === "racing") show(info);
       send({ type: "loaded", build });
     } catch {
       loading = undefined;
@@ -201,6 +201,7 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
 
   function reconnect(code: string, current: number) {
     if (current !== generation) return;
+    const attempt = ++generation;
     stop();
     socket = undefined;
     const now = performance.now();
@@ -211,7 +212,7 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
     }
     room.busy("正在重连");
     setTimeout(() => {
-      if (current === generation) void connect(code, token);
+      if (attempt === generation) void connect(code, token);
     }, 800);
   }
 
@@ -270,8 +271,9 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
     input.releaseAll();
     socket?.close();
   });
-  window.addEventListener("pointerdown", () => void view.audio.unlock());
-  window.addEventListener("keydown", () => void view.audio.unlock());
+  for (const gesture of ["pointerdown", "pointerup", "keydown"]) {
+    window.addEventListener(gesture, () => view.audio.resumeRaceAudio(), true);
+  }
   setInterval(() => {
     if (!socket) return;
     const now = performance.now();

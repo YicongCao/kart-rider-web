@@ -265,6 +265,12 @@ Web 已呈现跨圈胎痕、仪表、车灯和提示音。[共享核心第二段
 
 每完成一项，在这里追加一行；`[x]` 必须有可复现证据或独立验收。
 
+### 2026-12-14 · 双人运河邀请赛
+
+- [x] [共享模拟](src/online/simulation.ts)在 Node 与浏览器中复用现有 RaceCore，每车一份独立状态。540 字节快照含碰撞冷却、复位键和圈门。服务端用 2 ms 步号计时，客户端恢复快照后重放待确认输入。场景内容与哈希见[来源记录](docs/asset-provenance.md#双人邀请赛)。
+- [x] [双端三圈](scripts/test-online.mjs)的键盘车和模拟触控车分别在 76,052 和 78,701 步完赛。以服务器实际采纳的输入在 Node 和 Chromium 中回放，逐步快照串的哈希、圈门序列、分圈和总时一致，终点快照与服务器记录一致。证据在外层 `work/playtests/multiplayer-20261214/touch-final.log`、`replay-final.log`、`simulation/resets-full.json`。
+- [ ] 本轮未核对 GF3044 实机完整轨迹、原版起步窗口或全部赛道。M6、M7 仍待独立验收，单人驾驶默认值不变。[联机范围与限制](docs/product/multiplayer.md)
+
 ### 2026-12-14 · v0.1.0 静态计时赛
 
 - [x] `main@cd0dc73ba6176acba4d13d546ebc6ec8f7aa213f` 上的三核预设进入独立 `time-trial` 构建。首次打开且无保存配置时使用 `?gf3044Wasm=1`，分别启用横向力、纵向驱动和集气。显式 `gf3044*` 链接优先，普通开发和生产构建的默认值不变。未改动力学、计时和圈门。
