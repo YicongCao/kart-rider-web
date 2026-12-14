@@ -44,6 +44,15 @@ const tuning: Gf3044RaceTuning = {
   airFriction: 3,
   boostAccelFactor: 1.5,
   maxSteerDeg: 10,
+  steerConstraint: 24.61,
+  frontGripFactor: 5,
+  rearGripFactor: 5,
+  cornerDrawFactor: 0.254,
+  driftTriggerFactor: 0.2,
+  driftSlipFactor: 0.2,
+  driftEscapeForce: 4200,
+  driftLeanFactor: 0.06,
+  steerLeanFactor: 0.01,
   driftMaxGauge: 4300,
   driftGaugeScale: 3.7,
   driftStopSpeed: 5,
@@ -432,7 +441,7 @@ test("WASM core owns substeps, camera, route progress and deterministic state", 
   expect(first.camera.fov).toBeGreaterThan(60);
   expect(first.camera.upY).toBeGreaterThan(0.8);
   expect(first.stats).toMatchObject({
-    abiVersion: 1,
+    abiVersion: 2,
     substeps: 500,
     trackTriangles: 2,
     routePoints: 64,
@@ -534,13 +543,16 @@ test("WASM core advances lap and finish state on a closed route", async () => {
   race.loadRoute(circleRoute());
   race.setPose(0, 0, 60, Math.PI / 2);
   let completed = false;
+  let maxOffset = 0;
   for (let step = 0; step < 10_000; step++) {
     const state = race.readState();
     const angle = Math.atan2(state.x, state.z);
     const desiredYaw = angle + Math.PI / 2;
     const error = wrapAngle(desiredYaw - state.yaw);
-    const steer = Math.max(-1, Math.min(1, error * 3 - state.yawRate * 0.25));
-    race.stepSubstep({ throttle: 1, steer });
+    const offset = Math.hypot(state.x, state.z) - 60;
+    maxOffset = Math.max(maxOffset, Math.abs(offset));
+    const steer = Math.sign(error * 3 - state.yawRate * 0.25 + offset * 0.05);
+    race.stepSubstep({ throttle: Number(state.planarSpeed < 30), steer });
     const snapshot = race.readRace();
     if (snapshot.finished) {
       completed = true;
@@ -549,6 +561,8 @@ test("WASM core advances lap and finish state on a closed route", async () => {
   }
   const snapshot = race.readRace();
   expect(completed).toBe(true);
+  expect(maxOffset).toBeLessThan(12);
+  expect(snapshot.respawnCount).toBe(0);
   expect(snapshot.lap).toBe(1);
   expect(snapshot.finishCount).toBe(1);
   expect(snapshot.bestLap).toBeGreaterThan(1);
@@ -963,13 +977,13 @@ test("village double descent flies twice and keeps the chase camera level", asyn
   expect(race.readRace().respawnCount).toBe(0);
 });
 
-test("desert drift flight holds bank, lands without spin and settles the camera", async () => {
+async function checkDesertDriftFlight(steer: number) {
   const { race, frames, flights } = await runRampScenario({
     track: "desert",
     speed: 60,
     startS: 1730,
     driftStart: 1772,
-    steer: -0.22,
+    steer,
     expectedFlights: 1,
     maxSteps: 3000,
     brakeAfterLanding: true,
@@ -988,11 +1002,12 @@ test("desert drift flight holds bank, lands without spin and settles the camera"
 
   const air = airFrames(frames, flight);
   expect(air.length).toBeGreaterThan(500);
-  expect(maxAbs(air, (row) => row.roll)).toBeGreaterThan(2 / RAD_TO_DEG);
+  const peakRoll = maxAbs(air, (row) => row.roll);
+  const peakYawRate = maxAbs(air, (row) => row.yawRate);
+  expect(peakRoll).toBeGreaterThan(0);
   expect(maxAbs(air, (row) => row.roll)).toBeLessThan(8 / RAD_TO_DEG);
   expect(maxAbs(air, (row) => row.pitch)).toBeLessThan(35 / RAD_TO_DEG);
-  expect(maxAbs(air, (row) => row.yawRate)).toBeGreaterThan(60 / RAD_TO_DEG);
-  expect(maxAbs(air, (row) => row.yawRate)).toBeLessThan(150 / RAD_TO_DEG);
+  expect(peakYawRate).toBeLessThan(150 / RAD_TO_DEG);
   expect(Math.min(...air.map((row) => row.upY))).toBeGreaterThan(0.82);
   expect(Math.abs(flight.landing!.roll)).toBeLessThan(2 / RAD_TO_DEG);
   expect(Math.abs(flight.landing!.yawRate)).toBeLessThan(5 / RAD_TO_DEG);
@@ -1021,6 +1036,16 @@ test("desert drift flight holds bank, lands without spin and settles the camera"
     Math.abs(row.camRoll) < 1 / RAD_TO_DEG)).toBe(0);
   expect(race.readState().collisionCount).toBe(0);
   expect(race.readRace().respawnCount).toBe(0);
+  return { peakRoll, peakYawRate };
+}
+
+test("desert drift flight scales with steering, lands without spin and settles the camera", async () => {
+  const partial = await checkDesertDriftFlight(-0.22);
+  const full = await checkDesertDriftFlight(-1);
+  expect(full.peakRoll).toBeGreaterThan(2 / RAD_TO_DEG);
+  expect(full.peakYawRate).toBeGreaterThan(60 / RAD_TO_DEG);
+  expect(partial.peakRoll).toBeLessThan(full.peakRoll);
+  expect(partial.peakYawRate / full.peakYawRate).toBeCloseTo(0.22, 2);
 });
 
 let server: ViteDevServer;
@@ -1313,7 +1338,7 @@ test("browser F5 installs the race core and moves the vehicle through WASM", asy
   expect(result.phase).toBe("racing");
   expect(result.speed).toBeGreaterThan(1);
   expect(result.stats).toMatchObject({
-    abiVersion: 1,
+    abiVersion: 2,
     trackTriangles: expect.any(Number),
     routePoints: expect.any(Number),
   });

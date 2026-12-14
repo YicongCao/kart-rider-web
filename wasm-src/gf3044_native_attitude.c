@@ -1,9 +1,10 @@
 #include "gf3044_native_attitude_abi.h"
 
-#define EXPORT(name) __attribute__((export_name(name)))
-
 typedef struct { float w, x, y, z; } NativeQuat;
+#ifndef GF3044_RACE_EMBEDDED
+#define EXPORT(name) __attribute__((export_name(name)))
 static Gf3044NativeAttitude slot;
+#endif
 
 /* asm: 0x660130, 0x6788a0, 0x678a40 and 0x666fa0. Each operation
    rounds as SSE scalar f32, with contraction disabled at compilation. */
@@ -127,6 +128,7 @@ static void integrate_pose(Gf3044NativeAttitude *s) {
   }
 }
 
+#ifndef GF3044_RACE_EMBEDDED
 static int finite_matrix(const float matrix[9]) {
   for (unsigned i = 0; i < 9; ++i) if (!__builtin_isfinite(matrix[i])) return 0;
   return 1;
@@ -160,3 +162,4 @@ EXPORT("gf3044NativeAttitudeStep") int attitude_step(unsigned stages) {
   slot = next;
   return 0;
 }
+#endif

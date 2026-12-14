@@ -15,7 +15,9 @@ typedef struct {
 } Support;
 
 _Static_assert(sizeof(Support) == 324, "GF3044 support ABI v1 size");
+#ifndef GF3044_RACE_EMBEDDED
 static Support slot;
+#endif
 
 static float dot(Vec3 a, Vec3 b) {
     return (a.x * b.x + a.y * b.y) + a.z * b.z;
@@ -80,6 +82,7 @@ static void loads(Support *s) {
     s->torque_out = torque;
 }
 
+#ifndef GF3044_RACE_EMBEDDED
 #define EXPORT(name) __attribute__((export_name(#name)))
 EXPORT(gf3044SupportVersion) uint32_t support_version(void) { return 1; }
 EXPORT(gf3044SupportSize) uint32_t support_size(void) { return sizeof(slot); }
@@ -91,3 +94,4 @@ EXPORT(gf3044SupportStep) uint32_t support_step(void) {
     loads(&slot);
     return 0;
 }
+#endif

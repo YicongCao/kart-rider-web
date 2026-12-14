@@ -106,7 +106,7 @@ while (i < lines.length) {
       body.push(b.split("#")[0]);
       i += 1;
     }
-    funcs.push({ name, signature, body });
+    if (signature) funcs.push({ name, signature, body });
     continue;
   }
   i += 1;

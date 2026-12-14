@@ -14,6 +14,17 @@
  * would otherwise become unresolved libm imports in a freestanding build.
  */
 #include "gf3044_race_core_abi.h"
+#define gf3044_core_window_trace(state, after) ((void)0)
+#include "gf3044_core_kernels.h"
+#undef gf3044_core_window_trace
+#define GF3044_RACE_EMBEDDED
+#define add support_add
+#define scale support_scale
+#include "gf3044_native_support.c"
+#undef scale
+#undef add
+#include "gf3044_native_attitude.c"
+#undef GF3044_RACE_EMBEDDED
 
 #define CORE_PI 3.14159265358979323846f
 #define CORE_TAU 6.28318530717958647692f
@@ -88,21 +99,16 @@ static void core_zero(void *ptr, unsigned int bytes) {
 typedef struct {
   int throttle_down;
   int brake_down;
-  int drift_down;
   int boost_down;
   int drift_was_down;
-  int boost_was_down;
-  float steer;
-  float steer_angle;
   float start_boost_window_until;
   int start_boost_primed;
   int start_boost_consumed;
   int throttle_primed;
-  float mini_boost_window_until;
+  unsigned int mini_boost_until_step;
 } gf3044_race_input_state;
 
 typedef struct {
-  int active;
   float time;
   float steer;
   float pose_time;
@@ -137,6 +143,9 @@ typedef struct {
   gf3044_race_state race;
   gf3044_race_input_state input;
   gf3044_race_drift_state drift;
+  gf3044_core_state forces;
+  Gf3044NativeAttitude motion;
+  Support support;
   float attitude_roll;
   float attitude_pitch;
   float camera_roll;
@@ -163,6 +172,8 @@ typedef struct {
 _Static_assert(sizeof(gf3044_race_session) <= GF3044_RACE_CONFIG_BASE - GF3044_RACE_SESSION_BASE,
                "session overlaps config");
 _Static_assert(sizeof(gf3044_race_sample) == 428, "replay sample ABI");
+_Static_assert(sizeof(gf3044_race_config) == 152, "config ABI");
+_Static_assert(sizeof(gf3044_core_state) == 588, "force state ABI");
 _Static_assert(sizeof(gf3044_race_vehicle) == 212, "vehicle ABI");
 _Static_assert(sizeof(gf3044_race_camera) == 64, "camera ABI");
 _Static_assert(sizeof(gf3044_race_state) == 152, "race ABI");
@@ -670,7 +681,6 @@ static void core_route_query(gf3044_race_session *s, float x, float y, float z,
 #define CORE_CONTACT_HEIGHT 0.5f
 #define CORE_VEHICLE_RADIUS 0.80f
 #define CORE_STEP_UP 0.65f
-#define CORE_MAX_STEER_RATE 1.6f
 
 static void core_quat_from_euler(float yaw, float pitch, float roll, float *q) {
   float cy = core_cos(yaw * 0.5f), sy = core_sin(yaw * 0.5f);
@@ -709,10 +719,31 @@ static void core_race_identity(gf3044_race_session *s) {
   r->route_hint = 0;
 }
 
+static void core_reset_forces(gf3044_race_session *s) {
+  core_zero(&s->forces, sizeof(s->forces));
+  core_zero(&s->drift, sizeof(s->drift));
+  core_zero(&s->motion, sizeof(s->motion));
+  core_zero(&s->support, sizeof(s->support));
+  for (int wheel = 0; wheel < 4; ++wheel) {
+    s->support.previous[wheel] = 0.5f;
+    s->support.signs[wheel][0] = wheel % 2 ? -1.0f : 1.0f;
+    s->support.signs[wheel][1] = wheel < 2 ? 1.0f : -1.0f;
+  }
+  s->vehicle.angvel_x = 0.0f;
+  s->vehicle.angvel_z = 0.0f;
+  s->input.mini_boost_until_step = 0;
+  s->input.drift_was_down = 0;
+  s->vehicle.drifting = 0;
+  s->vehicle.drift_phase = 0;
+  s->vehicle.drift_time = 0.0f;
+  s->vehicle.drift_steer = 0.0f;
+  s->vehicle.drift_pose = 0;
+  s->vehicle.steer = 0.0f;
+}
+
 static void core_input_identity(gf3044_race_session *s) {
   core_zero(&s->input, sizeof(s->input));
-  core_zero(&s->drift, sizeof(s->drift));
-  s->input.mini_boost_window_until = -1.0f;
+  core_reset_forces(s);
   s->input.start_boost_window_until = -1.0f;
 }
 
@@ -764,12 +795,8 @@ static void core_place_on_route(gf3044_race_session *s, int index, float lateral
   v->quat_z = 0.0f;
   v->quat_w = core_cos(v->yaw * 0.5f);
   if (reset_motion) {
-    s->drift.active = 0;
-    s->drift.time = 0.0f;
-    s->drift.pose_time = 0.0f;
+    core_reset_forces(s);
     s->direction_jump_cooldown = 0.0f;
-    v->drift_pose = 0;
-    s->input.steer_angle = 0.0f;
     s->attitude_roll = 0.0f;
     s->attitude_pitch = 0.0f;
   }
@@ -890,12 +917,19 @@ static void core_update_camera(gf3044_race_session *s, float dt, int snap) {
 
 static void core_refresh_speeds(gf3044_race_session *s) {
   gf3044_race_vehicle *v = &s->vehicle;
-  float sy = core_sin(v->yaw), cy = core_cos(v->yaw);
-  v->forward_speed = v->vx * sy + v->vz * cy;
-  v->lateral_speed = v->vx * cy - v->vz * sy;
+  v->vy = v->vertical_speed;
+  if (v->grounded && s->motion.dt > 0.0f) {
+    const float *basis = s->motion.basis;
+    v->vy += s->motion.velocity.z;
+    v->forward_speed = -v->vx * basis[1] + v->vz * basis[4] - v->vy * basis[7];
+    v->lateral_speed = v->vx * basis[0] - v->vz * basis[3] + v->vy * basis[6];
+  } else {
+    float sy = core_sin(v->yaw), cy = core_cos(v->yaw);
+    v->forward_speed = v->vx * sy + v->vz * cy;
+    v->lateral_speed = v->vx * cy - v->vz * sy;
+  }
   v->planar_speed = core_sqrt(v->vx * v->vx + v->vz * v->vz);
-  v->world_speed = core_sqrt(v->planar_speed * v->planar_speed +
-                            v->vertical_speed * v->vertical_speed);
+  v->world_speed = core_sqrt(v->planar_speed * v->planar_speed + v->vy * v->vy);
 }
 
 static int core_reset_plane_query(gf3044_race_session *s, float x, float y, float z) {
@@ -931,6 +965,240 @@ static void core_respawn(gf3044_race_session *s, int index, int reason) {
   core_update_camera(s, 0.016f, 1);
 }
 
+static void core_compute_loads(gf3044_race_session *s, float dt, float slope_x, float slope_z) {
+  gf3044_race_vehicle *v = &s->vehicle;
+  Gf3044NativeAttitude *motion = &s->motion;
+  Support *support = &s->support;
+  float *basis = motion->basis;
+  if (motion->dt == 0.0f) {
+    quat_to_basis((NativeQuat){v->quat_w, v->quat_x, -v->quat_z, v->quat_y}, basis);
+    motion->position.z = 0.0f;
+    motion->velocity.z = 0.0f;
+    motion->angular_velocity.x = 0.0f;
+    motion->angular_velocity.y = 0.0f;
+    for (int wheel = 0; wheel < 4; ++wheel) support->previous[wheel] = 0.5f;
+  }
+  motion->dt = dt;
+  motion->mass = s->cfg.mass;
+  motion->inertia_operand[0] = motion->inertia_operand[4] = motion->inertia_operand[8] =
+    12.0f / motion->mass;
+  motion->position.x = v->x;
+  motion->position.y = -v->z;
+  motion->velocity.x = v->vx;
+  motion->velocity.y = -v->vz;
+  motion->angular_velocity.z = v->yaw_rate;
+  support->up = (Vec3){basis[2], basis[5], basis[8]};
+  support->mass = motion->mass;
+  support->gravity.z = -s->cfg.gravity;
+  support->dt = dt;
+  support->rest = 0.5f;
+  support->half_width = s->cfg.support_half_width;
+  support->half_length = s->cfg.support_half_length;
+  support->spring = 2940.0f;
+  support->rebound_damping = 588.0f;
+  support->hit_mask = 0;
+  float vertical = 1.0f / core_sqrt(1.0f + slope_x * slope_x + slope_z * slope_z);
+  Vec3 normal = {-slope_x * vertical, slope_z * vertical, vertical};
+  float projection = dot(normal, support->up);
+  for (int wheel = 0; wheel < 4; ++wheel) {
+    float right = support->signs[wheel][0] * support->half_width * 0.8f;
+    float back = -support->signs[wheel][1] * support->half_length * 0.8f;
+    float wx = v->x + right * basis[0] + back * basis[1];
+    float wz = v->z - right * basis[3] - back * basis[4];
+    float wy = v->y + motion->position.z + right * basis[6] + back * basis[7];
+    core_ground_hit hit;
+    core_ground_query(s, wx, wz, wy, wy + support->up.z, wy - 40.0f, &hit);
+    if (!hit.hit || projection <= 0.0f) continue;
+    float distance = (hit.y - wy) * vertical / projection;
+    if (distance < -support->rest) continue;
+    support->hit_mask |= 1u << wheel;
+    support->points[wheel] = support_scale(support->up, distance);
+    support->normals[wheel] = normal;
+  }
+  contacts(support);
+  loads(support);
+  for (int wheel = 0; wheel < 4; ++wheel) {
+    support->previous[wheel] = support->compression[wheel];
+    v->wheel_travel[wheel] = support->compression[wheel] - support->rest;
+  }
+  motion->support_normal = (NativeVec3){normal.x, normal.y, normal.z};
+}
+
+static void core_integrate_road(gf3044_race_session *s, NativeVec3 drive) {
+  gf3044_race_vehicle *v = &s->vehicle;
+  Gf3044NativeAttitude *motion = &s->motion;
+  const gf3044_core_state *forces = &s->forces;
+  const Support *support = &s->support;
+  const float *basis = motion->basis;
+  const NativeVec3 right = {basis[0], basis[3], basis[6]};
+  const NativeVec3 back = {basis[1], basis[4], basis[7]};
+  const NativeVec3 tires = add(scale(right, forces->lateral_force), scale(back, forces->corner_draw));
+  const NativeVec3 load = {support->force_out.x, support->force_out.y, support->force_out.z};
+  float friction = s->cfg.air_friction + s->cfg.drag_factor * v->world_speed;
+  NativeVec3 velocity = {forces->c0_x, forces->c0_y, forces->c0_z};
+  motion->velocity.x = velocity.x;
+  motion->velocity.y = velocity.y;
+  motion->force = add(add(drive, tires), add(load, scale(velocity, -friction)));
+  NativeVec3 torque = {support->torque_out.x, support->torque_out.y + forces->roll_torque,
+                       forces->yaw_torque};
+  motion->torque = add(torque, scale(motion->angular_velocity, -s->cfg.air_friction));
+  if (s->drift.pose_time > 0.0f) {
+    motion->torque.z -= 5.0f * v->yaw_rate / motion->inertia_operand[8];
+  }
+  integrate_velocity(motion);
+  integrate_pose(motion);
+  if (motion->position.z < -1.0f) {
+    motion->position.z = -1.0f;
+    motion->velocity.z = core_max(0.0f, motion->velocity.z);
+  } else if (motion->position.z > 0.5f) {
+    motion->position.z = 0.5f;
+    motion->velocity.z = core_min(0.0f, motion->velocity.z);
+  }
+  v->x = motion->position.x;
+  v->z = -motion->position.y;
+  v->vx = motion->velocity.x;
+  v->vz = -motion->velocity.y;
+  v->angvel_x = motion->angular_velocity.x;
+  v->angvel_y = v->yaw_rate = motion->angular_velocity.z;
+  v->angvel_z = -motion->angular_velocity.y;
+  NativeQuat orientation = basis_to_quat(basis);
+  v->quat_w = orientation.w;
+  v->quat_x = orientation.x;
+  v->quat_y = orientation.z;
+  v->quat_z = -orientation.y;
+  v->yaw = core_atan2(-basis[1], basis[4]);
+  v->roll = core_atan2(basis[6], core_sqrt(1.0f - basis[6] * basis[6]));
+  v->pitch = core_atan2(basis[7], core_sqrt(1.0f - basis[7] * basis[7]));
+}
+
+static int core_road_forces(gf3044_race_session *s, float dt, float steer,
+                            int drift_pressed, int drift_released, float boost_mult,
+                            float slope_x, float slope_z) {
+  core_compute_loads(s, dt, slope_x, slope_z);
+  gf3044_core_state *forces = &s->forces;
+  const gf3044_race_config *cfg = &s->cfg;
+  gf3044_race_vehicle *v = &s->vehicle;
+  forces->dt = dt;
+  forces->time_now = (float)(s->substeps * CORE_STEP_MS);
+  forces->throttle = v->throttle;
+  forces->brake = v->brake;
+  forces->steer_mag = core_abs(steer);
+  forces->steer_sign = steer < 0.0f ? -1.0f : 1.0f;
+  forces->v_forward = v->forward_speed;
+  forces->v_lateral = v->lateral_speed;
+  forces->speed_world = v->world_speed;
+  forces->yaw_rate = v->yaw_rate;
+  forces->mass = cfg->mass;
+  forces->coef_6f4 = cfg->grip_brake;
+  forces->coef_6f8 = cfg->slip_brake;
+  forces->field_6bc = cfg->forward_accel * boost_mult;
+  forces->field_b44 = 1.0f;
+  forces->g_720 = cfg->drift_escape_force * boost_mult;
+  forces->g_6c8 = cfg->backward_accel;
+  forces->b0c = 1.0f;
+  const float *basis = s->motion.basis;
+  forces->a38_x = basis[0];
+  forces->a38_y = basis[3];
+  forces->a38_z = basis[6];
+  forces->a44_x = basis[2];
+  forces->a44_y = basis[5];
+  forces->a44_z = basis[8];
+  forces->a50_x = -basis[1];
+  forces->a50_y = -basis[4];
+  forces->a50_z = -basis[7];
+  forces->c9c8_x = s->motion.support_normal.x;
+  forces->c9c8_y = s->motion.support_normal.y;
+  forces->c9c8_z = s->motion.support_normal.z;
+  forces->c0_x = v->vx;
+  forces->c0_y = -v->vz;
+  forces->c0_z = v->vertical_speed + s->motion.velocity.z;
+  forces->acc_x = 0.0f;
+  forces->acc_y = 0.0f;
+  forces->acc_z = 0.0f;
+  forces->max_steer_deg = cfg->max_steer_deg;
+  forces->steer_constraint = cfg->steer_constraint;
+  forces->steer_factor = 1.0f;
+  forces->front_grip = cfg->front_grip;
+  forces->rear_grip = cfg->rear_grip;
+  forces->corner_draw_factor = cfg->corner_draw_factor;
+  forces->drift_trigger_time = cfg->drift_trigger_time;
+  forces->drift_trigger_factor = cfg->drift_trigger_factor;
+  forces->drift_slip_factor = cfg->drift_slip_factor;
+  forces->drift_lean_factor = cfg->drift_lean_factor;
+  forces->steer_lean_factor = cfg->steer_lean_factor;
+  forces->rec_drift_mul[0] = 1.0f;
+  forces->drift_max_gauge = cfg->drift_max_gauge;
+
+  int released_active = drift_released && forces->drift_input != 0.0f;
+  if (drift_released) forces->drift_input = 0.0f;
+  if (drift_pressed && forces->linger <= 0.0f) {
+    forces->drift_input = 1.0f;
+    forces->trigger = 1.0f;
+    forces->miniboost_latch = v->forward_speed > 0.0f;
+    forces->drift_event = 0.0f;
+    forces->gauge_elapsed = 0.0f;
+  }
+  gf3044_a387c0_drivetrain(forces);
+  NativeVec3 drive = {forces->acc_x, forces->acc_y, forces->acc_z};
+  int trigger = forces->trigger != 0.0f;
+  int linger = forces->linger > 0.0f;
+  if (released_active) forces->slip_state = 1.0f;
+  int window_live = s->substeps < s->input.mini_boost_until_step;
+  forces->miniboost_window = window_live
+    ? (s->input.mini_boost_until_step - s->substeps) * dt : 0.0f;
+  gf3044_a39040_surface0(forces);
+  if (!window_live && forces->miniboost_window > 0.0f) {
+    s->input.mini_boost_until_step = s->substeps +
+      (unsigned int)(forces->miniboost_window / dt + 0.5f);
+  }
+  v->steer = forces->steer;
+  core_integrate_road(s, drive);
+  float speed_squared = forces->v_forward * forces->v_forward + forces->v_lateral * forces->v_lateral;
+  if (speed_squared <= 25.0f) return 0;
+  if (trigger) return 1;
+  return forces->drift_input || forces->slip_state || linger ? 2 : 0;
+}
+
+static void core_drift_phase(gf3044_race_session *s, int phase, float steer, float dt) {
+  gf3044_race_vehicle *v = &s->vehicle;
+  if (phase) {
+    if (!v->drifting) {
+      core_event_push(s, 11u, 0.0f, v->forward_speed);
+      s->drift.time = 0.0f;
+      s->drift.steer = steer;
+      s->drift.pose_time = 0.0f;
+    }
+    if (steer != 0.0f) s->drift.steer = steer;
+    s->drift.time += dt;
+    v->drift_time = s->drift.time;
+  } else {
+    if (v->drifting) {
+      core_event_push(s, 12u, s->drift.time, v->gauge);
+      if (!v->grounded) s->drift.pose_time = 0.45f;
+      s->forces.drift_event = 0.0f;
+      s->forces.gauge_elapsed = 0.0f;
+    }
+    if (v->grounded) s->drift.pose_time = core_max(0.0f, s->drift.pose_time - dt);
+  }
+  v->drift_phase = phase;
+  v->drifting = phase != 0;
+  v->drift_pose = v->drifting || s->drift.pose_time > 0.0f;
+}
+
+static void core_drift_gauge(gf3044_race_session *s) {
+  gf3044_race_vehicle *v = &s->vehicle;
+  gf3044_core_state *forces = &s->forces;
+  forces->gauge_flag_188 = v->grounded;
+  forces->gauge = v->gauge;
+  gf3044_gauge_step(forces, v->forward_speed, v->lateral_speed, forces->drift_event);
+  v->gauge = forces->gauge;
+  if (v->gauge >= forces->drift_max_gauge) {
+    v->gauge -= forces->drift_max_gauge;
+    if (v->n2o < 2) v->n2o += 1;
+    core_event_push(s, 13u, v->gauge, (float)v->n2o);
+  }
+}
+
 static void core_step_internal(gf3044_race_session *s, float throttle, float brake,
                                float steer, int drift, int boost) {
   gf3044_race_vehicle *v = &s->vehicle;
@@ -946,11 +1214,12 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
 
   throttle = core_clamp(throttle, 0.0f, 1.0f);
   brake = core_clamp(brake, 0.0f, 1.0f);
-  steer = core_clamp(steer, -1.0f, 1.0f);
+  steer = steer == 0.0f ? 0.0f : core_clamp(steer, -1.0f, 1.0f);
   int throttle_down = throttle > 0.01f;
   int brake_down = brake > 0.01f;
   int throttle_edge = throttle_down && !s->input.throttle_down;
   int boost_edge = boost && !s->input.boost_down;
+  int drift_pressed = drift && !s->input.drift_was_down;
   int drift_released = !drift && s->input.drift_was_down;
   s->input.throttle_down = throttle_down;
   s->input.brake_down = brake_down;
@@ -958,14 +1227,6 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
   s->input.drift_was_down = drift;
   v->throttle = throttle;
   v->brake = brake;
-
-  float max_steer_rad = (cfg->max_steer_deg > 0.0f ? cfg->max_steer_deg : 10.0f)
-    * CORE_DEG_TO_RAD;
-  float speed_scale = 1.0f / (1.0f + core_max(0.0f, v->forward_speed) * 0.018f);
-  float target_steer = steer * max_steer_rad * speed_scale;
-  float steer_delta = target_steer - v->steer;
-  float steer_rate = CORE_MAX_STEER_RATE * dt;
-  v->steer += core_clamp(steer_delta, -steer_rate, steer_rate);
 
   float sy = core_sin(v->yaw), cy = core_cos(v->yaw);
   float rx = cy, rz = -sy;
@@ -1143,62 +1404,6 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
     v->wheel_travel[i] = core_clamp(travel, -0.12f, 0.12f);
   }
 
-  /* ---- drift state --------------------------------------------------- */
-  if (!s->drift.active) {
-    if (drift && grounded && v->forward_speed > (cfg->drift_stop_speed > 0.0f ? cfg->drift_stop_speed : 5.0f)
-        && core_abs(steer) > 0.15f) {
-      s->drift.active = 1;
-      s->drift.time = 0.0f;
-      s->drift.steer = steer;
-      s->drift.pose_time = 0.0f;
-      v->drift_time = 0.0f;
-      core_event_push(s, 11u, 0.0f, v->forward_speed);
-    }
-  }
-  if (s->drift.active) {
-    s->drift.time += dt;
-    v->drift_time = s->drift.time;
-    if (steer != 0.0f) s->drift.steer = steer;
-    int ended = drift_released || !grounded ||
-      v->forward_speed < (cfg->drift_stop_speed > 0.0f ? cfg->drift_stop_speed : 5.0f);
-    if (ended) {
-      float held = s->drift.time;
-      float trigger_time = cfg->drift_trigger_time > 0.0f ? cfg->drift_trigger_time : 0.2f;
-      if (held >= trigger_time && v->gauge > 20.0f && s->input.throttle_down) {
-        s->input.mini_boost_window_until = v->time +
-          (cfg->mini_boost_window > 0.0f ? cfg->mini_boost_window : 0.5f);
-      }
-      if (!grounded) s->drift.pose_time = 0.45f;
-      s->drift.active = 0;
-      v->drifting = 0;
-      v->drift_phase = 0;
-      core_event_push(s, 12u, held, v->gauge);
-    }
-  }
-  if (s->drift.active) {
-    float trigger_time = cfg->drift_trigger_time > 0.0f ? cfg->drift_trigger_time : 0.2f;
-    v->drifting = 1;
-    v->drift_phase = s->drift.time >= trigger_time ? 2 : 1;
-    if (v->drift_phase == 2) {
-      float max_gauge = cfg->drift_max_gauge > 0.0f ? cfg->drift_max_gauge : 4300.0f;
-      float rate = (cfg->drift_gauge_scale > 0.0f ? cfg->drift_gauge_scale : 3.7f) * 180.0f *
-        (0.5f + core_min(1.5f, v->planar_speed / 30.0f) + core_abs(steer) * 0.5f);
-      v->gauge += rate * dt;
-      if (v->gauge >= max_gauge) {
-        v->gauge -= max_gauge;
-        if (v->n2o < 2) v->n2o += 1;
-        core_event_push(s, 13u, v->gauge, (float)v->n2o);
-      }
-    }
-  } else {
-    v->drifting = 0;
-    v->drift_phase = 0;
-    if (grounded && s->drift.pose_time > 0.0f) {
-      s->drift.pose_time = core_max(0.0f, s->drift.pose_time - dt);
-    }
-  }
-  v->drift_pose = (s->drift.active || s->drift.pose_time > 0.0f) ? 1 : 0;
-
   /* ---- boost timers -------------------------------------------------- */
   if (v->boost_remaining > 0.0f) {
     v->boost_remaining -= dt;
@@ -1222,57 +1427,26 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
       (v->boost_kind == 0 || v->boost_kind == 2)) {
     v->n2o -= 1;
     core_begin_boost(s, 3, cfg->boost_duration > 0.0f ? cfg->boost_duration : 3.0f);
-  } else if (throttle_edge && v->boost_kind == 0 && v->time < s->input.mini_boost_window_until) {
-    s->input.mini_boost_window_until = -1.0f;
+  } else if (throttle_edge && v->boost_kind == 0 && s->substeps < s->input.mini_boost_until_step) {
+    s->input.mini_boost_until_step = 0;
     core_begin_boost(s, 2, cfg->mini_boost_duration > 0.0f ? cfg->mini_boost_duration : 0.5f);
   }
   float boost_mult = core_boost_multiplier(s);
 
   /* ---- planar forces ------------------------------------------------- */
-  float fwd = v->forward_speed;
-  float lat = v->lateral_speed;
   if (grounded) {
-    float mass = cfg->mass > 0.0f ? cfg->mass : 100.0f;
-    float engine = throttle * (cfg->forward_accel > 0.0f ? cfg->forward_accel : 2304.0f) * boost_mult;
-    if (brake_down) {
-      if (fwd > 0.5f) engine -= brake * (cfg->grip_brake > 0.0f ? cfg->grip_brake : 2070.0f);
-      else engine -= brake * (cfg->backward_accel > 0.0f ? cfg->backward_accel : 1775.0f);
-    }
-    float drag = (cfg->air_friction > 0.0f ? cfg->air_friction : 3.0f) * fwd +
-      (cfg->drag_factor > 0.0f ? cfg->drag_factor : 0.667f) * fwd * core_abs(fwd);
-    float a_fwd = (engine - drag) / mass;
-    a_fwd -= (cfg->gravity > 0.0f ? cfg->gravity : 58.8f) *
-      (slope_x * sy + slope_z * cy);
-    float vabs = core_max(3.0f, core_abs(fwd));
-    float front_slip = core_atan2(lat + v->yaw_rate * CORE_FRONT_AXLE, vabs) - v->steer;
-    float rear_slip = core_atan2(lat + v->yaw_rate * CORE_REAR_AXLE, vabs);
-    float rear_grip_mult = v->drifting ? 0.34f : 1.0f;
-    float front_force = -5.0f * mass * 9.8f * core_clamp(front_slip, -0.5f, 0.5f);
-    float rear_force = -5.0f * mass * 9.8f *
-      core_clamp(rear_slip, -0.5f, 0.5f) * rear_grip_mult;
-    float a_lat = core_clamp((front_force + rear_force) / mass, -32.0f, 32.0f);
-    float yaw_acc = (front_force * CORE_FRONT_AXLE + rear_force * CORE_REAR_AXLE) /
-      (mass / 12.0f);
-    if (v->drifting) {
-      yaw_acc += steer * 9.0f * core_clamp(v->planar_speed / 25.0f, 0.0f, 1.0f);
-      a_lat *= 0.72f;
-    }
-    yaw_acc = core_clamp(yaw_acc, -55.0f, 55.0f);
-    v->yaw_rate += yaw_acc * dt;
-    v->yaw_rate *= core_exp_neg(-dt * 1.1f);
-    if (v->drift_pose && !v->drifting) {
-      /* Inferred Web landing damping for the released drift pose. The TS
-         vehicle uses LANDING_YAW_DAMPING=5 as a torque; this scalar model
-         applies the equivalent rate decay while retaining the pose. */
-      v->yaw_rate *= core_exp_neg(-dt * 3.5f);
-    }
-    v->yaw_rate = core_clamp(v->yaw_rate, -5.0f, 5.0f);
-    fwd += a_fwd * dt;
-    lat += a_lat * dt;
-    float grip = v->drifting ? 9.0f : 3.2f;
-    lat *= core_exp_neg(-dt * grip);
-    if (core_abs(fwd) < 0.05f && throttle < 0.01f && !brake_down) fwd = 0.0f;
+    int phase = core_road_forces(s, dt, steer, drift_pressed, drift_released,
+                                 boost_mult, slope_x, slope_z);
+    core_drift_phase(s, phase, steer, dt);
   } else {
+    s->motion.dt = 0.0f;
+    core_drift_phase(s, 0, steer, dt);
+    s->forces.drift_input = 0.0f;
+    s->forces.trigger = 0.0f;
+    s->forces.trigger_timer = 0.0f;
+    s->forces.linger = 0.0f;
+    s->forces.slip_state = 0.0f;
+    s->forces.miniboost_latch = 0.0f;
     /* Inferred Web flight response ported from the TS vehicle scheme: when
        the drift has been released, a bounded yaw spring aligns the residual
        drift angle to horizontal travel. The extra damping is an inferred
@@ -1288,16 +1462,14 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
     }
     v->yaw_rate *= core_exp_neg(-dt * 1.25f);
     v->yaw_rate = core_clamp(v->yaw_rate, -5.0f, 5.0f);
-    fwd *= core_exp_neg(-dt * 0.02f);
-    lat *= core_exp_neg(-dt * 0.15f);
+    float fwd = v->forward_speed * core_exp_neg(-dt * 0.02f);
+    float lat = v->lateral_speed * core_exp_neg(-dt * 0.15f);
+    v->vx = fwd * sy + lat * cy;
+    v->vz = fwd * cy - lat * sy;
+    v->x += v->vx * dt;
+    v->z += v->vz * dt;
+    v->yaw = core_wrap(v->yaw + v->yaw_rate * dt, CORE_PI);
   }
-  sy = core_sin(v->yaw);
-  cy = core_cos(v->yaw);
-  v->vx = fwd * sy + lat * cy;
-  v->vz = fwd * cy - lat * sy;
-  v->x += v->vx * dt;
-  v->z += v->vz * dt;
-  v->yaw = core_wrap(v->yaw + v->yaw_rate * dt, CORE_PI);
 
   /* ---- wall collision ------------------------------------------------ */
   if (s->track_triangles > 0u) {
@@ -1375,6 +1547,7 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
   }
 
   core_refresh_speeds(s);
+  if (grounded && v->drifting) core_drift_gauge(s);
   v->gauge = core_clamp(v->gauge, 0.0f, cfg->drift_max_gauge > 0.0f ? cfg->drift_max_gauge : 4300.0f);
   v->gauge01 = v->gauge / (cfg->drift_max_gauge > 0.0f ? cfg->drift_max_gauge : 4300.0f);
   if (v->grounded != was_grounded) {
@@ -1382,32 +1555,27 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
     s->attitude_roll = v->roll;
     s->attitude_pitch = v->pitch;
   }
-  float roll_target, pitch_target, attitude_rate;
-  if (v->grounded) {
-    roll_target = core_clamp(-v->lateral_speed * 0.012f - v->yaw_rate * 0.02f, -0.22f, 0.22f);
-    pitch_target = core_clamp(-core_atan2(slope_x * sy + slope_z * cy, 1.0f), -0.5f, 0.5f);
-    attitude_rate = 12.0f;
-  } else {
+  if (!v->grounded) {
+    s->motion.dt = 0.0f;
     /* Keep the drift bank through flight, then let it return to upright.
        The bank is driven by lateral travel, not by the residual yaw rate, so
        a spinning takeoff cannot flip the body. */
-    roll_target = v->drift_pose
+    float roll_target = v->drift_pose
       ? core_clamp(-v->lateral_speed * 0.009f, -0.11f, 0.11f)
       : 0.0f;
-    pitch_target = core_clamp(
+    float pitch_target = core_clamp(
       -core_atan2(v->vertical_speed, core_max(5.0f, v->planar_speed)),
       -0.5f, 0.5f);
-    attitude_rate = 7.0f;
+    float attitude_blend = 1.0f - core_exp_neg(-dt * 7.0f);
+    s->attitude_roll += (roll_target - s->attitude_roll) * attitude_blend;
+    s->attitude_pitch += (pitch_target - s->attitude_pitch) * attitude_blend;
+    v->roll = core_clamp(s->attitude_roll, -0.22f, 0.22f);
+    v->pitch = core_clamp(s->attitude_pitch, -0.5f, 0.5f);
+    core_quat_from_euler(v->yaw, v->pitch, v->roll, &v->quat_x);
+    v->angvel_x = 0.0f;
+    v->angvel_y = v->yaw_rate;
+    v->angvel_z = 0.0f;
   }
-  float attitude_blend = 1.0f - core_exp_neg(-dt * attitude_rate);
-  s->attitude_roll += (roll_target - s->attitude_roll) * attitude_blend;
-  s->attitude_pitch += (pitch_target - s->attitude_pitch) * attitude_blend;
-  v->roll = core_clamp(s->attitude_roll, -0.22f, 0.22f);
-  v->pitch = core_clamp(s->attitude_pitch, -0.5f, 0.5f);
-  core_quat_from_euler(v->yaw, v->pitch, v->roll, &v->quat_x);
-  v->angvel_x = v->roll * 0.0f;
-  v->angvel_y = v->yaw_rate;
-  v->angvel_z = 0.0f;
 
   /* ---- route, laps and finish ---------------------------------------- */
   if (s->route_points >= 2u) {
@@ -1525,6 +1693,17 @@ static void core_default_config(gf3044_race_config *c) {
   c->camera_distance = 5.4f;
   c->camera_height = 2.15f;
   c->camera_fov = 62.0f;
+  c->steer_constraint = 24.61f;
+  c->front_grip = 49.0f;
+  c->rear_grip = 49.0f;
+  c->corner_draw_factor = 0.254f;
+  c->drift_trigger_factor = 0.2f;
+  c->drift_slip_factor = 0.2f;
+  c->drift_escape_force = 4200.0f;
+  c->drift_lean_factor = 0.06f;
+  c->steer_lean_factor = 0.01f;
+  c->support_half_width = 0.7667911648750305f;
+  c->support_half_length = 0.8172281980514526f;
 }
 
 static void core_reset_session(void) {
@@ -1542,6 +1721,9 @@ static void core_reset_session(void) {
 
 EXPORT("gf3044RaceAbiVersion") int gf3044_race_abi_version(void) {
   return GF3044_RACE_ABI_VERSION;
+}
+EXPORT("gf3044RaceConfigSize") int gf3044_race_config_size(void) {
+  return (int)sizeof(gf3044_race_config);
 }
 EXPORT("gf3044RaceStateSize") int gf3044_race_state_size(void) {
   return (int)sizeof(gf3044_race_vehicle);
@@ -1655,8 +1837,19 @@ EXPORT("gf3044RaceConfigCommit") int gf3044_race_config_commit(void) {
   gf3044_race_config *incoming =
     (gf3044_race_config *)(unsigned long)GF3044_RACE_CONFIG_BASE;
   if (!s->initialized) core_reset_session();
+  if (incoming->version != GF3044_RACE_ABI_VERSION ||
+      !core_is_finite(incoming->steer_constraint) || incoming->steer_constraint <= 0.0f ||
+      !core_is_finite(incoming->front_grip) || !core_is_finite(incoming->rear_grip) ||
+      !core_is_finite(incoming->corner_draw_factor) ||
+      !core_is_finite(incoming->drift_trigger_factor) ||
+      !core_is_finite(incoming->drift_trigger_time) || incoming->drift_trigger_time <= 0.0f ||
+      !core_is_finite(incoming->drift_slip_factor) ||
+      !core_is_finite(incoming->drift_escape_force) ||
+      !core_is_finite(incoming->drift_lean_factor) ||
+      !core_is_finite(incoming->steer_lean_factor) ||
+      !core_is_finite(incoming->support_half_width) || incoming->support_half_width <= 0.0f ||
+      !core_is_finite(incoming->support_half_length) || incoming->support_half_length <= 0.0f) return -1;
   s->cfg = *incoming;
-  if (s->cfg.version == 0u) s->cfg.version = GF3044_RACE_ABI_VERSION;
   if (s->cfg.laps == 0u) s->cfg.laps = 2u;
   if (!core_is_finite(s->cfg.mass) || s->cfg.mass <= 0.0f) s->cfg.mass = 100.0f;
   if (!core_is_finite(s->cfg.gravity) || s->cfg.gravity <= 0.0f) s->cfg.gravity = 58.8f;
@@ -1706,13 +1899,8 @@ int gf3044_race_set_pose(float x, float y, float z, float yaw) {
   v->quat_y = core_sin(v->yaw * 0.5f);
   v->quat_z = 0.0f;
   v->quat_w = core_cos(v->yaw * 0.5f);
-  s->drift.active = 0;
-  s->drift.time = 0.0f;
-  s->drift.steer = 0.0f;
-  s->drift.pose_time = 0.0f;
+  core_reset_forces(s);
   s->direction_jump_cooldown = 0.0f;
-  v->drift_pose = 0;
-  s->input.steer_angle = 0.0f;
   s->attitude_roll = 0.0f;
   s->attitude_pitch = 0.0f;
   s->race.off_course = 0.0f;
@@ -1755,18 +1943,10 @@ EXPORT("gf3044RaceBeginFinishCoast") int gf3044_race_begin_finish_coast(void) {
   s->vehicle.boost_remaining = 0.0f;
   s->vehicle.boost_kind = 0;
   s->vehicle.boost_elapsed = 0.0f;
-  s->vehicle.drifting = 0;
-  s->vehicle.drift_phase = 0;
-  s->drift.active = 0;
-  s->drift.time = 0.0f;
-  s->drift.steer = 0.0f;
-  s->drift.pose_time = 0.0f;
-  s->vehicle.drift_pose = 0;
-  s->input.mini_boost_window_until = -1.0f;
+  core_reset_forces(s);
   s->input.start_boost_primed = 0;
   s->input.throttle_down = 0;
   s->input.brake_down = 0;
-  s->input.drift_was_down = 0;
   s->input.boost_down = 0;
   s->direction_jump_cooldown = 0.0f;
   return 0;
@@ -1786,11 +1966,8 @@ EXPORT("gf3044RacePark") int gf3044_race_park(void) {
   v->angvel_x = 0.0f;
   v->angvel_y = 0.0f;
   v->angvel_z = 0.0f;
-  v->drifting = 0;
-  v->drift_phase = 0;
-  v->drift_pose = 0;
+  core_reset_forces(s);
   v->boost_elapsed = 0.0f;
-  s->drift.pose_time = 0.0f;
   s->direction_jump_cooldown = 0.0f;
   return 0;
 }

@@ -28,6 +28,21 @@ function session() {
   return { core, race };
 }
 
+test("the host refuses stale race configuration layouts and the core rejects invalid grip inputs", () => {
+  const { core, race } = session();
+  expect(core.gf3044RaceConfigSize()).toBe(152);
+  expect(() => bindGf3044RaceCore({ ...core, gf3044RaceAbiVersion: () => 1 })).toThrow(/ABI/);
+  expect(() => bindGf3044RaceCore({ ...core, gf3044RaceConfigSize: () => 112 })).toThrow(/布局/);
+  const meta = JSON.parse(readFileSync("public/assets/karts/cotton6/kart_meta.json", "utf8"));
+  const { tuning } = resolveKartTuning("cn-s7", "cotton6", meta);
+  race.configure(tuning, 2);
+  expect(() => race.configure({ ...tuning, frontGripFactor: NaN }, 1)).toThrow(/配置/);
+  expect(() => race.configure({ ...tuning, steerConstraint: 0 }, 1)).toThrow(/配置/);
+  expect(() => race.configure({ ...tuning, supportDimensions: { halfWidth: 0, halfLength: 1 } }, 1))
+    .toThrow(/配置/);
+  expect(race.readRace().lapsTarget).toBe(2);
+});
+
 async function prepare(track: string, kart: string, spawn: number | Pose = 0, speed = 0) {
   const { route, collision } = await loadTrack(track);
   const geometry = collision.coreGeometry();
@@ -65,7 +80,7 @@ function compareReplay(
   const camera = new Uint8Array(core.memory.buffer, core.gf3044RaceCameraOffset(), 64);
   const progress = new Uint8Array(core.memory.buffer, core.gf3044RaceRaceStateOffset(), 152);
   const events: Gf3044RaceEvent[] = [];
-  const speeds = [race.readState().worldSpeed * 3.6];
+  const states = [race.readState()];
   let cursor = 0;
   let held: VehicleInput = {};
   for (let step = 0; step < steps; step++) {
@@ -74,7 +89,7 @@ function compareReplay(
     const frame = race.readFrame();
     const fault = validateGf3044RaceFrame(frame);
     if (fault) throw new Error(`${name} step ${step + 1}: ${fault}`);
-    speeds.push(frame.state.worldSpeed * 3.6);
+    states.push(frame.state);
     const offset = step * stride;
     records.set(vehicle, offset);
     records.set(camera, offset + vehicle.length);
@@ -117,7 +132,7 @@ function compareReplay(
   console.log("CONTINUOUS_REPLAY", JSON.stringify({
     name, steps, sha256, rates, jitter: true, events: events.map(({ type, step }) => [type, step]),
   }));
-  return { events, speeds };
+  return { events, states };
 }
 
 test("the live WASM clock keeps every 2 ms boundary across fractional render frames", () => {
@@ -147,6 +162,21 @@ test("elapsed seconds stay aligned to the fixed clock for ten minutes", () => {
       throw new Error(`frame ${frame}: ${step} steps, ${time} s`);
     }
   }
+});
+
+test("serializing a neutral steering command keeps the live frame bit-exact", async () => {
+  const setup = await prepare("village", "cotton6", 0, 35);
+  const live = session().race;
+  const replay = session().race;
+  setup(live);
+  setup(replay);
+  const input = { throttle: 1, steer: -0 };
+  live.stepFrame(0.02, input);
+  replay.queueReplayInput(0, JSON.parse(JSON.stringify(input)));
+  replay.advanceReplay(0.02);
+  expect(live.readState().steer).toBe(0);
+  expect(live.hash()).toBe(replay.hash());
+  expect(live.readFrame()).toEqual(replay.readFrame());
 });
 
 test("queued inputs survive a pause, wrap safely and yield to live controls or restart", () => {
@@ -182,21 +212,84 @@ test("queued inputs survive a pause, wrap safely and yield to live controls or r
   expect(race.readState()).toMatchObject({ step: 1, throttle: 0, brake: 0 });
 });
 
-test("the controlled drift continues through throttle release, reapplication and wall contact", async () => {
+test("the controlled drift keeps lateral speed, awards a mini boost and reaches the wall after recovery", async () => {
   const setup = await prepare("village", "cotton6R", 0, 45);
-  const { events } = compareReplay("controlled-drift", setup, [
+  const { events, states } = compareReplay("controlled-drift", setup, [
     [0, { throttle: 1 }],
     [100, { throttle: 1, steer: -0.55, drift: true }],
     [235, { steer: -0.55, drift: true }],
     [250, {}],
     [305, { throttle: 1 }],
   ], 2000);
-  const types = events.map((event) => event.type);
-  expect(types).not.toContain(GF3044_RACE_EVENT_TYPE.boostStart);
-  expect(types).toEqual(expect.arrayContaining([
-    GF3044_RACE_EVENT_TYPE.driftStart, GF3044_RACE_EVENT_TYPE.driftEnd,
-    GF3044_RACE_EVENT_TYPE.collision,
-  ]));
+  const angle = (states[250].yaw - states[100].yaw) * 180 / Math.PI;
+  expect(angle).toBeCloseTo(-13.73, 1);
+  expect(states[250].yawRate * 180 / Math.PI).toBeCloseTo(-83.36, 1);
+  expect(states[250].lateralSpeed).toBeCloseTo(10.74, 1);
+  expect(states[250].worldSpeed * 3.6).toBeCloseTo(171.85, 1);
+  expect(states[250].gauge).toBeGreaterThan(0);
+  expect(states[500].worldSpeed * 3.6).toBeCloseTo(189.38, 1);
+  expect(states[700].collisionCount).toBe(0);
+  expect(events.slice(0, 3).map(({ type, step }) => [type, step])).toEqual([
+    [GF3044_RACE_EVENT_TYPE.driftStart, 101],
+    [GF3044_RACE_EVENT_TYPE.boostDrift, 306],
+    [GF3044_RACE_EVENT_TYPE.driftEnd, 402],
+  ]);
+  expect(events.some(({ type }) => type === GF3044_RACE_EVENT_TYPE.boostStart)).toBe(false);
+  expect(events.some(({ type }) => type === GF3044_RACE_EVENT_TYPE.collision)).toBe(true);
+});
+
+test("releasing Shift keeps trigger and linger, blocks re-entry, and expires the boost window", async () => {
+  const setup = await prepare("village", "cotton6", 0, 35);
+  const { states, events } = compareReplay("short-shift", setup, [
+    [0, { throttle: 1, drift: true, steer: 0.2 }],
+    [20, { throttle: 1 }],
+    [120, { throttle: 1, drift: true }],
+    [125, { throttle: 1 }],
+    [269, {}],
+    [270, { throttle: 1 }],
+    [310, { throttle: 1, drift: true, steer: -0.2 }],
+  ], 350);
+  expect(states[21].driftPhase).toBe(1);
+  expect(states[100].gauge).toBe(0);
+  expect(states[121].driftPhase).toBe(2);
+  expect(states[300].driftPhase).toBe(2);
+  expect(states[302].driftPhase).toBe(0);
+  expect(states[311].driftPhase).toBe(1);
+  expect(states[350].miniBoostCount).toBe(0);
+  expect(events.filter(({ type }) => type === GF3044_RACE_EVENT_TYPE.driftStart)
+    .map(({ step }) => step)).toEqual([1, 311]);
+});
+
+test("resetting the pose clears steering history, pending drift and mini boost", async () => {
+  const setup = await prepare("village", "cotton6", 0, 35);
+  const { race } = session();
+  setup(race);
+  const start = race.readState();
+  for (let step = 0; step < 125; step++) race.stepSubstep({ throttle: 1, drift: true, steer: 0.4 });
+  race.stepSubstep({});
+  expect(race.readState().drifting).toBe(true);
+  race.setPose(start.x, start.y, start.z, start.yaw, 35);
+  race.stepSubstep({ throttle: 1 });
+  expect(race.readState()).toMatchObject({
+    driftPhase: 0, drifting: false, driftPose: false, miniBoostCount: 0, steer: 0,
+  });
+  race.stepSubstep({ throttle: 1, drift: true, steer: -0.4 });
+  expect(race.readState().driftPhase).toBe(1);
+});
+
+test("a forward drift charges the gauge from the first post-trigger lateral speed", async () => {
+  const setup = await prepare("village", "cotton6", 0, 45);
+  const { race } = session();
+  setup(race);
+  for (let step = 0; step < 100; step++) {
+    race.stepSubstep({ throttle: 1, steer: -0.55, drift: true });
+  }
+  expect(race.readState().gauge).toBe(0);
+  race.stepSubstep({ throttle: 1, steer: -0.55, drift: true });
+  const { gauge, lateralSpeed } = race.readState();
+  const product = Math.fround(lateralSpeed * Math.fround(0.002));
+  expect(gauge).toBeGreaterThan(0);
+  expect(gauge).toBe(Math.fround(3 * Math.fround(product * lateralSpeed)));
 });
 
 test("the core consumes a short throttle release and triggers only one mini boost", async () => {
@@ -257,8 +350,8 @@ function captureCommands(keys: SpeedCapture["keys"]): Command[] {
   });
 }
 
-for (const [capture, through] of [["s7", 6.65], ["later-turn", 9.5]] as const) {
-  test(`continuous WASM measures the GF3044 ${capture} speed windows`, async ({}, testInfo) => {
+for (const [capture, through, count] of [["s7", 6.65, 14], ["later-turn", 9.5, 15]] as const) {
+  test(`continuous WASM matches all GF3044 ${capture} speed windows within 5 km/h`, async ({}, testInfo) => {
     const path = `tests/fixtures/gf3044-village-cotton6-${capture}.json`;
     const fixture: SpeedCapture = JSON.parse(readFileSync(path, "utf8"));
     expect(fixture).toMatchObject({
@@ -267,17 +360,18 @@ for (const [capture, through] of [["s7", 6.65], ["later-turn", 9.5]] as const) {
     const setup = await prepare(fixture.track, fixture.car);
     const stepAt = (seconds: number) => settleSteps + Math.round(seconds * 500);
     const steps = stepAt(fixture.samples.at(-1)!.after);
-    const { events, speeds } = compareReplay(capture, setup, captureCommands(fixture.keys), steps);
+    const { events, states } = compareReplay(capture, setup, captureCommands(fixture.keys), steps);
+    const speeds = states.map(({ worldSpeed }) => worldSpeed * 3.6);
     const collision = events.find((event) => event.type === GF3044_RACE_EVENT_TYPE.collision);
     const windows = fixture.samples.filter(({ request }) => request >= 0 && request <= through)
       .map(({ request, before, after, nativeKmh }) => {
         const speed = speeds[stepAt((before + after) / 2)];
         const errors = speeds.slice(stepAt(before), stepAt(after) + 1)
           .map((value) => Math.abs(value - nativeKmh));
-        return { request, nativeKmh, speed, delta: speed - nativeKmh, maxError: Math.max(...errors) };
+        const { collisionCount, boostCount } = states[stepAt(after)];
+        return { request, nativeKmh, speed, delta: speed - nativeKmh, maxError: Math.max(...errors),
+          collisionCount, boostCount };
       });
-    expect(windows.length).toBeGreaterThan(0);
-    expect(windows.every((entry) => Number.isFinite(entry.maxError))).toBe(true);
     expect(events.some((event) => event.type === GF3044_RACE_EVENT_TYPE.driftStart)).toBe(true);
     expect(events.some((event) => event.type === GF3044_RACE_EVENT_TYPE.boostStart)).toBe(false);
     const report = {
@@ -286,11 +380,18 @@ for (const [capture, through] of [["s7", 6.65], ["later-turn", 9.5]] as const) {
       windowWithin5: windows.filter((row) => row.maxError <= 5).length,
       firstOutside5: windows.find((row) => Math.abs(row.delta) > 5) ?? null,
       maxDelta: Math.max(...windows.map((row) => Math.abs(row.delta))),
+      maxWindowError: Math.max(...windows.map((row) => row.maxError)),
       collisionSeconds: collision ? (collision.step - settleSteps) / 500 : null,
     };
     console.log("NATIVE_SPEED_DIAGNOSTIC", JSON.stringify(report));
     await testInfo.attach(`${capture}-windows.json`, {
       contentType: "application/json", body: JSON.stringify({ ...report, windows }, null, 2),
     });
+    expect(windows).toHaveLength(count);
+    for (const row of windows) {
+      expect(row.maxError, `${row.request}s (${row.speed} vs ${row.nativeKmh})`).toBeLessThanOrEqual(5);
+      expect(row.collisionCount, `${row.request}s`).toBe(0);
+      expect(row.boostCount, `${row.request}s`).toBe(0);
+    }
   });
 }

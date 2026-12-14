@@ -8,6 +8,7 @@
  * unavailable or the explicit flag is off.
  */
 import type { RoutePoint } from "../types";
+import { ORIGINAL_SUPPORT_DIMENSIONS, type SupportDimensions } from "./contact-force";
 import type { CoreTrackGeometry } from "./track-collision";
 import type { CoreMechanicGeometry } from "./gf3044-track-mechanics-geometry";
 import type { VehicleInput } from "./vehicle";
@@ -15,6 +16,7 @@ import type { VehicleInput } from "./vehicle";
 export interface Gf3044RaceCoreExports extends WebAssembly.Exports {
   memory: WebAssembly.Memory;
   gf3044RaceAbiVersion(): number;
+  gf3044RaceConfigSize(): number;
   gf3044RaceStateSize(): number;
   gf3044RaceCameraSize(): number;
   gf3044RaceRaceSize(): number;
@@ -80,6 +82,16 @@ export interface Gf3044RaceTuning {
   airFriction: number;
   boostAccelFactor: number;
   maxSteerDeg: number;
+  steerConstraint: number;
+  frontGripFactor: number;
+  rearGripFactor: number;
+  cornerDrawFactor: number;
+  driftTriggerFactor: number;
+  driftSlipFactor: number;
+  driftEscapeForce: number;
+  driftLeanFactor: number;
+  steerLeanFactor: number;
+  supportDimensions?: SupportDimensions;
   driftMaxGauge: number;
   driftGaugeScale: number;
   driftStopSpeed: number;
@@ -298,9 +310,13 @@ const CONFIG = {
   startBoostDuration: 72, startBoostWindow: 76, wallRestitution: 80,
   halfWidth: 84, halfLength: 88, gravity: 92, cameraDistance: 96,
   cameraHeight: 100, cameraFov: 104,
+  steerConstraint: 108, frontGrip: 112, rearGrip: 116, cornerDrawFactor: 120,
+  driftTriggerFactor: 124, driftSlipFactor: 128, driftEscapeForce: 132,
+  driftLeanFactor: 136, steerLeanFactor: 140,
+  supportHalfWidth: 144, supportHalfLength: 148,
 } as const;
 
-export const GF3044_RACE_CORE_ABI_VERSION = 1;
+export const GF3044_RACE_CORE_ABI_VERSION = 2;
 export const GF3044_RACE_REPLAY_STRIDE = 212 + 64 + 152;
 export const GF3044_RACE_CAMERA_OWNER = 1;
 export const GF3044_RACE_EVENT_TYPE = {
@@ -431,7 +447,8 @@ export class Gf3044RaceCoreRuntime {
     if (abi !== GF3044_RACE_CORE_ABI_VERSION) {
       throw new Error(`GF3044 竞赛内核 ABI ${abi} 不受支持`);
     }
-    if (core.gf3044RaceStateSize() !== 212 ||
+    if (core.gf3044RaceConfigSize?.() !== CONFIG.supportHalfLength + 4 ||
+        core.gf3044RaceStateSize() !== 212 ||
         core.gf3044RaceCameraSize() !== 64 ||
         core.gf3044RaceRaceSize() !== 152) {
       throw new Error("GF3044 竞赛内核状态布局不匹配");
@@ -493,6 +510,18 @@ export class Gf3044RaceCoreRuntime {
     v.setFloat32(c + CONFIG.airFriction, tuning.airFriction, true);
     v.setFloat32(c + CONFIG.boostAccelFactor, tuning.boostAccelFactor, true);
     v.setFloat32(c + CONFIG.maxSteerDeg, tuning.maxSteerDeg, true);
+    v.setFloat32(c + CONFIG.steerConstraint, tuning.steerConstraint, true);
+    v.setFloat32(c + CONFIG.frontGrip, tuning.frontGripFactor * 9.8, true);
+    v.setFloat32(c + CONFIG.rearGrip, tuning.rearGripFactor * 9.8, true);
+    v.setFloat32(c + CONFIG.cornerDrawFactor, tuning.cornerDrawFactor, true);
+    v.setFloat32(c + CONFIG.driftTriggerFactor, tuning.driftTriggerFactor, true);
+    v.setFloat32(c + CONFIG.driftSlipFactor, tuning.driftSlipFactor, true);
+    v.setFloat32(c + CONFIG.driftEscapeForce, tuning.driftEscapeForce, true);
+    v.setFloat32(c + CONFIG.driftLeanFactor, tuning.driftLeanFactor, true);
+    v.setFloat32(c + CONFIG.steerLeanFactor, tuning.steerLeanFactor, true);
+    const dimensions = tuning.supportDimensions ?? ORIGINAL_SUPPORT_DIMENSIONS;
+    v.setFloat32(c + CONFIG.supportHalfWidth, dimensions.halfWidth, true);
+    v.setFloat32(c + CONFIG.supportHalfLength, dimensions.halfLength, true);
     v.setFloat32(c + CONFIG.driftMaxGauge, tuning.driftMaxGauge, true);
     v.setFloat32(c + CONFIG.driftGaugeScale, tuning.driftGaugeScale, true);
     v.setFloat32(c + CONFIG.driftStopSpeed, tuning.driftStopSpeed, true);
@@ -509,7 +538,7 @@ export class Gf3044RaceCoreRuntime {
     v.setFloat32(c + CONFIG.cameraDistance, 5.4, true);
     v.setFloat32(c + CONFIG.cameraHeight, 2.15, true);
     v.setFloat32(c + CONFIG.cameraFov, 62, true);
-    this.core.gf3044RaceConfigCommit();
+    if (this.core.gf3044RaceConfigCommit() !== 0) throw new Error("GF3044 竞赛内核车辆配置无效");
     this.refreshView();
   }
 

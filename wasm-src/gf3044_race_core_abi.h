@@ -16,7 +16,7 @@
 #ifndef GF3044_RACE_CORE_ABI_H
 #define GF3044_RACE_CORE_ABI_H
 
-#define GF3044_RACE_ABI_VERSION 1
+#define GF3044_RACE_ABI_VERSION 2
 
 /* Fixed memory map. The clang shadow stack lives below 0x10000. */
 #define GF3044_RACE_SESSION_BASE 0x00100000u
@@ -112,7 +112,17 @@ typedef struct {
   float camera_distance;
   float camera_height;
   float camera_fov;
-  unsigned int reserved;
+  float steer_constraint;
+  float front_grip;
+  float rear_grip;
+  float corner_draw_factor;
+  float drift_trigger_factor;
+  float drift_slip_factor;
+  float drift_escape_force;
+  float drift_lean_factor;
+  float steer_lean_factor;
+  float support_half_width;
+  float support_half_length;
 } gf3044_race_config;
 
 /* Vehicle snapshot. Size = 212 bytes. */
