@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
 
-const DRIVER_VERSION = "3.5.0";
+const DRIVER_VERSION = "3.6.0";
 const TRACE_LIMIT = 500;
 const HISTORY_LIMIT = 500;
 const RESET_EVENT_LIMIT = 200;
@@ -15,7 +15,7 @@ const EVIDENCE_SHOT_LIMIT = 16;
 // normal keyboard handlers. Leave the vehicle, course, timer and lap logic alone.
 async function drive({
   cruise, jumpCruise, deadline, stallSeconds, hints = [], driverVersion,
-  resetLoopCount = 5, resetLoopWindow = 45,
+  resetLoopCount = 5, resetLoopWindow = 45, accelerated = false,
 }) {
   const TRACE_LIMIT = 500;
   const HISTORY_LIMIT = 500;
@@ -40,7 +40,10 @@ async function drive({
   const recoveries = [];
   const teleports = [];
   const resetSources = {};
-  const started = performance.now();
+  const clock = () => accelerated ? game.lastFrame : performance.now();
+  const started = clock();
+  const travel = [];
+  const render = world.render;
   let sample;
   let lastSample;
   let lastState;
@@ -307,14 +310,16 @@ async function drive({
     if (down === pressed.has(code)) return;
     if (down) pressed.add(code);
     else pressed.delete(code);
-    window.dispatchEvent(new KeyboardEvent(down ? "keydown" : "keyup", {
+    const event = new KeyboardEvent(down ? "keydown" : "keyup", {
       code, key: code, bubbles: true, cancelable: true,
-    }));
+    });
+    if (accelerated) Object.defineProperty(event, "timeStamp", { value: Math.min(clock(), event.timeStamp) });
+    window.dispatchEvent(event);
   }
 
   function recordReset(source, automatic = null, eligible = true) {
     const state = game.vehicle.state;
-    const now = performance.now();
+    const now = clock();
     // The DOM flash, the wrapped reset method and the teleport probe can all
     // describe the same reset. Keep one event per game timestamp.
     if (lastResetGameTime !== null && Math.abs(state.time - lastResetGameTime) < 1e-3) return;
@@ -762,7 +767,7 @@ async function drive({
   }
 
   function controls(state) {
-    const now = performance.now();
+    const now = clock();
     const grounded = state.suspension?.grounded !== false;
     const tangent = Math.atan2(sample.forward[0], sample.forward[2]);
     const velocity = game.vehicle.physicsSnapshot.velocity;
@@ -964,7 +969,7 @@ async function drive({
   }
 
   const resetOverlay = document.querySelector("[data-reset-flash]");
-  const observer = resetOverlay ? new MutationObserver(changes => {
+  const observer = resetOverlay && !accelerated ? new MutationObserver(changes => {
     for (const change of changes) {
       if (change.attributeName === "hidden" &&
           change.oldValue !== null && resetOverlay.hidden === false) {
@@ -1026,6 +1031,8 @@ async function drive({
           resetSources,
           trace,
           frameNumber,
+          wasm: window.kartGame.gf3044WasmStats?.(),
+          ...(accelerated ? { travel, frameMs: 20 } : {}),
           driverVersion: driverVersion ?? null,
           finishExtra: extra,
         });
@@ -1046,6 +1053,14 @@ async function drive({
           const speed = Math.hypot(forward, lateralSpeed);
           maxSpeed = Math.max(maxSpeed, speed);
           sample = route.query(x, z, game.routeHint, y);
+          if (accelerated) {
+            const prior = travel.at(-1);
+            if (!prior || resets.length !== prior[4] || game.currentLap !== prior[5] ||
+                Math.hypot(x - prior[0], y - prior[1], z - prior[2]) >= 0.8) {
+              travel.push([round(x), round(y), round(z), round(sample.s), resets.length,
+                game.currentLap, Number(state.suspension.grounded), round(time)]);
+            }
+          }
 
           if (game.currentLap !== lastLap) {
             lastLap = game.currentLap;
@@ -1211,13 +1226,31 @@ async function drive({
             }
             lastState = state;
             lastSample = sample;
-            frame = requestAnimationFrame(tick);
+            if (!accelerated) frame = requestAnimationFrame(tick);
           }
         } catch (error) {
+          settled = true;
           reject(error);
         }
       }
-      frame = requestAnimationFrame(tick);
+      if (!accelerated) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      cancelAnimationFrame(game.animationFrame);
+      world.render = () => {};
+      for (let step = 0; !settled && step <= deadline * 50; step++) {
+        tick(clock());
+        if (settled) break;
+        try {
+          game.frame(clock() + 20);
+        } catch (error) {
+          finish("runtime-error", { error: String(error), lastPoint });
+        } finally {
+          cancelAnimationFrame(game.animationFrame);
+        }
+      }
+      if (!settled) finish("timeout");
     });
   } finally {
     clearTimeout(timeout);
@@ -1228,6 +1261,26 @@ async function drive({
       else delete game.resetVehicle;
     }
     for (const key of [...pressed]) input(key, false);
+    if (accelerated) {
+      world.render = render;
+      world.render();
+    }
+  }
+}
+
+function advanceFinish(until) {
+  const { game, world } = window.__kartDebug;
+  const render = world.render;
+  try {
+    world.render = () => {};
+    for (let step = 0; step < 300 && game.phase === "finished"; step++) {
+      if (until === "stats" && game.finishPlayback.stage === "stats") break;
+      game.frame(game.lastFrame + 100);
+      cancelAnimationFrame(game.animationFrame);
+    }
+  } finally {
+    world.render = render;
+    if (game.phase === "finished") world.render();
   }
 }
 
@@ -1250,21 +1303,24 @@ async function attempt(browser, options, track, cruise, screenshot) {
   const page = await context.newPage();
   page.setDefaultTimeout(20_000);
   const errors = [];
+  if (options.accelerated) page.on("console", message => {
+    if (message.type() === "error") errors.push(message.text());
+  });
   const required = new Set([track.scene, track.sky, track.route]
     .filter(Boolean).map(file => new URL("/assets/" + file, options.url).pathname));
   page.on("pageerror", error => errors.push(error.message));
   page.on("response", response => {
-    if (response.status() >= 400 && required.has(new URL(response.url()).pathname)) {
+    if (response.status() >= 400 && (options.accelerated || required.has(new URL(response.url()).pathname))) {
       errors.push(response.status() + " " + response.url());
     }
   });
 
   const evidenceDir = screenshot.replace(/\.png$/, "-evidence");
-  await mkdir(evidenceDir, { recursive: true });
+  if (!options.accelerated) await mkdir(evidenceDir, { recursive: true });
   let evidenceSequence = 0;
   const evidenceRecords = [];
   const pendingEvidence = new Set();
-  await page.exposeFunction("__courseEvidence", payload => {
+  if (!options.accelerated) await page.exposeFunction("__courseEvidence", payload => {
     if (evidenceSequence >= EVIDENCE_SHOT_LIMIT) return null;
     const sequence = String(++evidenceSequence).padStart(2, "0");
     const label = [payload.kind, payload.phase, payload.frame]
@@ -1312,10 +1368,12 @@ async function attempt(browser, options, track, cruise, screenshot) {
     await picker.locator('[data-track-id=' + JSON.stringify(track.id) + ']').click();
     await picker.locator('[data-menu-action="apply"]').click();
     await page.keyboard.press("F5");
-    await page.waitForFunction(id => {
+    await page.waitForFunction(({ id, accelerated }) => {
       const state = window.kartGame?.snapshot();
-      return state?.track === id && state.phase === "racing";
-    }, track.id, { timeout: 90_000 });
+      if (state?.track !== id || state.phase !== "racing") return false;
+      if (accelerated) cancelAnimationFrame(window.__kartDebug.game.animationFrame);
+      return true;
+    }, { id: track.id, accelerated: options.accelerated }, { timeout: 90_000 });
     const routeLength = await page.evaluate(() => window.__kartDebug.world.route.length);
     const totalLaps = await page.evaluate(() => window.kartGame.snapshot().totalLaps);
     // Scale the wall-clock deadline by full race distance. A no-progress timer
@@ -1326,11 +1384,13 @@ async function attempt(browser, options, track, cruise, screenshot) {
       jumpCruise: options.jumpCruise,
       deadline,
       stallSeconds: options.stall,
+      accelerated: options.accelerated,
       hints,
       driverVersion: DRIVER_VERSION,
       resetLoopCount: options.resetLoopCount,
       resetLoopWindow: options.resetLoopWindow,
     });
+    if (report.finishExtra?.error) errors.push(report.finishExtra.error);
     await Promise.race([
       Promise.allSettled([...pendingEvidence]),
       page.waitForTimeout(4000),
@@ -1338,9 +1398,11 @@ async function attempt(browser, options, track, cruise, screenshot) {
     if (report.reason === "finish" && report.laps.length === report.expectedLaps &&
         report.laps.every(({ lap }, index) => lap === index + 1) &&
         report.track === track.id && Number.isFinite(report.time) && report.time > 0) {
+      if (options.accelerated) await page.evaluate(advanceFinish, "stats");
       await page.locator("[data-finish-times]").waitFor({ state: "visible", timeout: 25_000 });
       report.finishDisplayed = true;
       await page.screenshot({ path: screenshot, timeout: 6000 });
+      if (options.accelerated) await page.evaluate(advanceFinish, "room");
       await page.locator('[data-screen="room"] [data-menu-action="start"]')
         .waitFor({ state: "visible", timeout: 25_000 });
       report.returnedToRoom = true;
@@ -1378,7 +1440,7 @@ async function attempt(browser, options, track, cruise, screenshot) {
     errors,
     status,
     evidence,
-    evidenceDir,
+    evidenceDir: options.accelerated ? null : evidenceDir,
     evidenceRecords,
     driverVersion: DRIVER_VERSION,
     driverSha256: options.driverSha256,
@@ -1393,6 +1455,7 @@ const { values } = parseArgs({ options: {
   jobs: { type: "string", default: "2" }, seconds: { type: "string" },
   stall: { type: "string", default: "16" }, revision: { type: "string" },
   attempts: { type: "string", default: "2" }, resume: { type: "boolean" },
+  accelerated: { type: "boolean" },
   "jump-cruise": { type: "string" },
   hints: { type: "string" }, "reset-loop": { type: "string", default: "5" },
   "reset-window": { type: "string", default: "45" }, help: { type: "boolean" },
@@ -1402,7 +1465,7 @@ if (values.help) {
     "node scripts/audit-course-finish.mjs --url=http://127.0.0.1:5198",
     "  [--ids=village,ice] [--jobs=2] [--out=DIR] [--revision=SHA] [--resume]",
     "  [--hints=route-layer-review.json] [--reset-loop=5] [--reset-window=45]",
-    "  [--jump-cruise=25] [--attempts=1]",
+    "  [--jump-cruise=25] [--attempts=1] [--accelerated]",
   ].join("\n"));
   process.exit(0);
 }
@@ -1439,6 +1502,7 @@ const options = {
   seconds: values.seconds === undefined ? undefined : Number(values.seconds),
   stall: Number(values.stall),
   attempts: Number(values.attempts),
+  accelerated: values.accelerated ?? false,
   jumpCruise: values["jump-cruise"] === undefined ? null : Number(values["jump-cruise"]),
   revision: values.revision ?? null,
   hints,
@@ -1489,6 +1553,7 @@ const signature = {
   seconds: options.seconds ?? null,
   stall: options.stall,
   attempts: options.attempts,
+  accelerated: options.accelerated,
   jumpCruise: options.jumpCruise,
 };
 const runPath = join(out, "run.json");
@@ -1531,11 +1596,11 @@ async function worker() {
         browser, options, track, cruise, file + "-" + cruise + ".png",
       );
       attempts.push(result);
-      if (["pass", "finished-with-reset", "finished-with-anomaly", "reset-loop"]
-        .includes(result.status)) break;
+      if (["pass", "finished-with-reset", "finished-with-anomaly"].includes(result.status) ||
+          (!options.accelerated && result.status === "reset-loop")) break;
     }
     const priority = [
-      "reset-loop", "finished-with-anomaly", "finished-with-reset", "pass", "needs-review",
+      "finished-with-anomaly", "finished-with-reset", "pass", "reset-loop", "needs-review",
     ];
     const status = priority.find(candidate =>
       attempts.some(item => item.status === candidate)) ?? "needs-review";
@@ -1553,7 +1618,7 @@ async function worker() {
     };
     results.set(track.id, result);
     const temporary = file + ".json.part";
-    await writeFile(temporary, JSON.stringify(result, null, 2) + "\n");
+    await writeFile(temporary, JSON.stringify(result, null, options.accelerated ? 0 : 2) + "\n");
     await rename(temporary, file + ".json");
     console.log(status.toUpperCase(), track.id,
       attempts.map(item =>
