@@ -29,11 +29,12 @@ export class RaceView {
   private watching = false;
   private seat = 0;
 
-  constructor(canvas: HTMLCanvasElement, root: HTMLElement, menu: () => void) {
+  constructor(canvas: HTMLCanvasElement, root: HTMLElement, menu: () => void, reset: () => void) {
     this.world = new RaceWorld(canvas, false);
     this.karts = [new KartView(this.world.scene), new KartView(this.world.scene)];
     this.hud = new Hud(root, {
       onPause: menu, onResume: menu, onQuit: menu, onRestart: menu, onCancelLoad: menu, onRetry: menu,
+      onReset: reset,
       onToggleMute: () => this.audio.toggleMute(),
       onFullscreen: () => {
         if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});

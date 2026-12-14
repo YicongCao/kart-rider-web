@@ -62,6 +62,7 @@ export interface RaceHudSession {
 
 export interface HudActions {
   onPause: () => void;
+  onReset: () => void;
   onResume: () => void;
   onRestart: () => void;
   onQuit: () => void;
@@ -83,6 +84,19 @@ const pauseIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v1
 const speakerIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg>`;
 const mutedIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m16 9 5 5m0-5-5 5"/></svg>`;
 const fullscreenIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>`;
+const resetIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M21 19v-6h-6M3 11a9 9 0 0 1 16-4M21 13a9 9 0 0 1-16 4"/></svg>`;
+const steerIcon = `<svg viewBox="0 0 100 100" aria-hidden="true">
+  <path class="touch-fan" d="M12 32Q32 16 64 5C83-2 94 6 89 24Q81 50 89 76C94 94 83 102 64 95Q32 84 12 68Q-9 50 12 32Z"/>
+  <path d="M60 32Q46 47 46 50Q46 53 60 68L38 52Q35 50 38 48Z"/>
+</svg>`;
+const driftIcon = `<svg viewBox="0 -3 52 36" aria-hidden="true">
+  <g transform="rotate(-16 26 10)" fill-rule="evenodd">
+    <path d="M10 18v-6l4-3 3-6Q18 1 21 1h11q3 0 4 2l3 6 3 3v6h-3v3h-5v-3H18v3h-5v-3ZM20 4l-2 5h17l-2-5Zm-6 8v3h6v-2Zm24 0-6 1v2h6Z"/>
+  </g>
+  <path d="M17 25q1 2 6 3t5 4h-5q0-1-5-2t-5-4ZM38 20q-6 4 1 6t7 6h-5q1-1-5-4t-3-7Z"/>
+</svg>`;
+const throttleIcon = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13 16 2l13 11v6L16 10 3 19Zm0 11 13-10 13 10v6l-13-8-13 8Z"/></svg>`;
+const brakeIcon = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 7l13 9L29 7v7L16 25 3 14Z"/></svg>`;
 
 function raceClock(milliseconds: number, compact = false) {
   const hundredths = Math.max(0, Math.floor(milliseconds / 10));
@@ -295,19 +309,20 @@ export class Hud {
             <button type="button" data-hud-action="pause" aria-label="暂停" title="暂停（Esc）">${pauseIcon}</button>
             <button type="button" data-hud-action="mute" aria-label="静音" aria-keyshortcuts="Alt+M" title="声音（Alt+M）">${speakerIcon}</button>
             <button type="button" data-hud-action="fullscreen" aria-label="全屏" title="全屏">${fullscreenIcon}</button>
+            <button type="button" data-hud-action="reset" aria-label="复位车辆" title="复位车辆（R）">${resetIcon}</button>
           </div>
         </div>
 
         <div class="touch-controls" data-touch-controls>
           <div class="touch-steer">
-            <button type="button" data-control="left" aria-label="向左">‹</button>
-            <button type="button" data-control="right" aria-label="向右">›</button>
+            <button type="button" data-control="left" aria-label="向左">${steerIcon}</button>
+            <button type="button" data-control="right" aria-label="向右">${steerIcon}</button>
           </div>
           <div class="touch-pedals">
-            <button type="button" class="touch-mini" data-control="drift">漂移</button>
-            <button type="button" class="touch-mini" data-control="boost">氮气</button>
-            <button type="button" class="touch-mini" data-control="brake">刹车</button>
-            <button type="button" class="touch-throttle" data-control="throttle">加速</button>
+            <button type="button" data-control="boost" aria-label="氮气">N₂O</button>
+            <button type="button" data-control="brake" aria-label="刹车">${brakeIcon}</button>
+            <button type="button" data-control="throttle" aria-label="加速">${throttleIcon}</button>
+            <button type="button" data-control="drift" aria-label="漂移">DRIFT${driftIcon}</button>
           </div>
         </div>
 
@@ -915,6 +930,10 @@ export class Hud {
     }
     if (hudAction === "pause") {
       this.actions.onPause();
+      return;
+    }
+    if (hudAction === "reset") {
+      this.actions.onReset();
       return;
     }
     if (hudAction === "mute") {

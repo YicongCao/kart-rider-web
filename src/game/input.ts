@@ -64,15 +64,7 @@ export class InputController {
   private pressed = new Set<string>();
   private steering = new SteeringOwnership();
   private blocked = false;
-  private touch = {
-    throttle: false,
-    brake: false,
-    left: false,
-    right: false,
-    drift: false,
-    boost: false,
-  };
-  private touchRoot: HTMLElement | null = null;
+  private readonly touchTargets = new Map<number, HTMLElement | null>();
   private sampled = this.snapshot();
   private sampledSince = -Infinity;
   private changes: { at: number; keys: KartInput }[] = [];
@@ -89,20 +81,25 @@ export class InputController {
   }
 
   bindTouch(root: HTMLElement) {
-    this.touchRoot = root;
     for (const element of root.querySelectorAll<HTMLElement>("[data-control]")) {
       element.addEventListener("pointerdown", (event) => {
         event.preventDefault();
         if (this.blocked || event.timeStamp < this.releasedAt) return;
         element.setPointerCapture?.(event.pointerId);
-        this.setTouch(element.dataset.control ?? "", true, event.timeStamp, event.isTrusted);
-        element.classList.add("is-down");
+        this.setTouch(event, element);
       });
+      if (element.dataset.control === "left" || element.dataset.control === "right") {
+        element.addEventListener("pointermove", (event) => {
+          if (!this.touchTargets.has(event.pointerId) || event.timeStamp < this.releasedAt) return;
+          const hit = document.elementFromPoint(event.clientX, event.clientY);
+          const direction = hit?.closest<HTMLElement>('[data-control="left"], [data-control="right"]');
+          this.setTouch(event, direction && root.contains(direction) ? direction : null);
+        });
+      }
       const release = (event: PointerEvent) => {
-        event.preventDefault();
-        if (event.timeStamp < this.releasedAt) return;
-        this.setTouch(element.dataset.control ?? "", false, event.timeStamp);
-        element.classList.remove("is-down");
+        if (!this.touchTargets.has(event.pointerId) || event.timeStamp < this.releasedAt) return;
+        this.setTouch(event, null);
+        this.touchTargets.delete(event.pointerId);
       };
       element.addEventListener("pointerup", release);
       element.addEventListener("pointercancel", release);
@@ -132,21 +129,21 @@ export class InputController {
       throttle:
         this.pressed.has("KeyW") ||
         this.pressed.has("ArrowUp") ||
-        this.touch.throttle,
+        this.pressed.has("touch:throttle"),
       brake:
         this.pressed.has("KeyS") ||
         this.pressed.has("ArrowDown") ||
-        this.touch.brake,
+        this.pressed.has("touch:brake"),
       steer: this.steering.steer,
       drift:
         this.pressed.has("ShiftLeft") ||
         this.pressed.has("ShiftRight") ||
-        this.touch.drift,
+        this.pressed.has("touch:drift"),
       boost:
         this.pressed.has("ControlLeft") ||
         this.pressed.has("ControlRight") ||
         this.pressed.has("Space") ||
-        this.touch.boost,
+        this.pressed.has("touch:boost"),
     };
   }
 
@@ -239,23 +236,14 @@ export class InputController {
   releaseAll = () => {
     this.pressed.clear();
     this.steering.clear();
-    this.touch = {
-      throttle: false,
-      brake: false,
-      left: false,
-      right: false,
-      drift: false,
-      boost: false,
-    };
+    for (const target of this.touchTargets.values()) target?.classList.remove("is-down");
+    this.touchTargets.clear();
     this.changes.length = 0;
     this.throttlePresses.length = 0;
     this.releasedAt = performance.now();
     this.sampled = this.snapshot();
     this.onChange?.(this.sampled, this.releasedAt);
     this.sampledSince = -Infinity;
-    this.touchRoot
-      ?.querySelectorAll(".is-down")
-      .forEach((element) => element.classList.remove("is-down"));
   };
 
   private onKeyDown = (event: KeyboardEvent) => {
@@ -311,20 +299,25 @@ export class InputController {
     }
   };
 
-  private setTouch(control: string, down: boolean, eventTime = 0, trustedPress = false) {
-    if (this.blocked) return;
-    if (control in this.touch) {
-      const key = control as keyof typeof this.touch;
-      if (this.touch[key] === down) return;
-      if (control === "left") {
-        if (down) this.steering.press("touch:left", -1);
-        else this.steering.release("touch:left");
-      } else if (control === "right") {
-        if (down) this.steering.press("touch:right", 1);
-        else this.steering.release("touch:right");
-      }
-      this.touch[key] = down;
-      this.recordChange(eventTime, trustedPress);
+  private setTouch(event: PointerEvent, target: HTMLElement | null) {
+    const previous = this.touchTargets.get(event.pointerId);
+    if (previous === target) return;
+    this.touchTargets.set(event.pointerId, target);
+    const source = `pointer:${event.pointerId}`;
+    this.steering.release(source);
+    if (previous && !Array.from(this.touchTargets.values()).includes(previous)) {
+      previous.classList.remove("is-down");
+      this.pressed.delete(`touch:${previous.dataset.control}`);
     }
+    if (target) {
+      target.classList.add("is-down");
+      const control = target.dataset.control;
+      if (control === "left" || control === "right") {
+        this.steering.press(source, control === "left" ? -1 : 1);
+      } else {
+        this.pressed.add(`touch:${control}`);
+      }
+    }
+    this.recordChange(event.timeStamp, event.type === "pointerdown" && event.isTrusted);
   }
 }

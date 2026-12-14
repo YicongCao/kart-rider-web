@@ -64,6 +64,33 @@ async function holdTouch(page: Page, selector: string) {
   };
 }
 
+async function thumbControls(page: Page) {
+  const buttons = page.locator("[data-touch-controls] [data-control]");
+  await expect(buttons).toHaveCount(6);
+  const controls = await buttons.evaluateAll(elements => Object.fromEntries(elements.map(element => {
+    const rect = element.getBoundingClientRect();
+    const name = element.getAttribute("data-control")!;
+    const xCenter = rect.left + rect.width / 2;
+    const yCenter = rect.top + rect.height / 2;
+    return [name, {
+      x: xCenter, y: yCenter, size: Math.min(rect.width, rect.height),
+      reachable: document.elementFromPoint(xCenter, yCenter)?.closest("[data-control]") === element,
+      inBounds: rect.left >= 0 && rect.top >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight,
+    }];
+  })));
+  for (const [name, button] of Object.entries(controls)) {
+    expect(button.reachable && button.inBounds, name).toBe(true);
+    expect(button.size, name).toBeGreaterThanOrEqual(["left", "right", "drift"].includes(name) ? 70 : 44);
+  }
+  const middle = page.viewportSize()!.width / 2;
+  expect(controls.left.x).toBeLessThan(controls.right.x);
+  expect(controls.right.x).toBeLessThan(middle);
+  expect(controls.throttle.x).toBeGreaterThan(middle);
+  expect(controls.drift.x).toBeGreaterThan(controls.throttle.x);
+  expect(controls.boost.y).toBeLessThan(controls.brake.y);
+  return (name: string, id: number) => ({ id, x: controls[name].x, y: controls[name].y });
+}
+
 test("portrait gate sits above native pickers and restores them after rotation", async ({ browser }) => {
   test.setTimeout(90_000);
   const page = await browser.newPage({
@@ -352,6 +379,7 @@ test("667×375 landscape room keeps pickers, touch launch and HUD controls reach
     await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "racing");
     await expect(page.locator(".race-hud")).toBeVisible();
     await expect(page.locator("[data-touch-controls]")).toBeVisible();
+    await thumbControls(page);
     const release = await holdTouch(page, '[data-control="throttle"]');
     try {
       await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 3);
@@ -359,6 +387,49 @@ test("667×375 landscape room keeps pickers, touch launch and HUD controls reach
       await release();
     }
   } finally {
+    await page.close();
+  }
+});
+
+test("sliding across the steering pads preserves held pedals and cancels cleanly", async ({ browser }) => {
+  test.setTimeout(90_000);
+  const page = await browser.newPage({ viewport: LANDSCAPE, hasTouch: true, isMobile: true });
+  const session = await page.context().newCDPSession(page);
+  const input = () => page.evaluate(() => (window as any).__kartDebug.game.input.snapshot());
+  const idle = { throttle: false, brake: false, steer: 0, drift: false, boost: false };
+  try {
+    await openRoom(page);
+    await page.locator('[data-menu-action="start"]').tap();
+    await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "racing");
+    const point = await thumbControls(page);
+    const gas = point("throttle", 1);
+    const drift = point("drift", 3);
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [gas] });
+    await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 30);
+    await page.mouse.click(gas.x, gas.y);
+    expect(await input()).toEqual({ ...idle, throttle: true });
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [gas, point("left", 2), drift] });
+    const sliding = { ...idle, throttle: true, drift: true };
+    expect(await input()).toEqual({ ...sliding, steer: -1 });
+    await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [gas, point("right", 2), drift] });
+    await expect.poll(input).toEqual({ ...sliding, steer: 1 });
+    await expect(page.locator('[data-control="left"]')).not.toHaveClass(/is-down/);
+    await expect(page.locator('[data-control="right"]')).toHaveClass(/is-down/);
+    await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [gas, point("brake", 2), drift] });
+    await expect.poll(input).toEqual(sliding);
+    await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [gas, point("left", 2), drift] });
+    await expect.poll(input).toEqual({ ...sliding, steer: -1 });
+    await session.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
+    await expect.poll(input).toEqual(idle);
+    await expect(page.locator("[data-control].is-down")).toHaveCount(0);
+    await page.getByRole("button", { name: "复位车辆" }).tap();
+    await expect(page.locator(".race-hud")).toHaveClass(/is-reset-flash/);
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point("brake", 4), point("boost", 5)] });
+    expect(await input()).toEqual({ ...idle, brake: true, boost: true });
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    expect(await input()).toEqual(idle);
+  } finally {
+    await session.detach();
     await page.close();
   }
 });
@@ -391,6 +462,7 @@ test("844×390 landscape touch HUD respects safe-area insets and keeps late era 
 
     const controls = page.locator("[data-touch-controls]");
     await expect(controls).toBeVisible();
+    await thumbControls(page);
     const controlsBox = (await controls.boundingBox())!;
     expect(controlsBox.x).toBeGreaterThanOrEqual(44);
     expect(controlsBox.x + controlsBox.width).toBeLessThanOrEqual(LANDSCAPE.width - 44);

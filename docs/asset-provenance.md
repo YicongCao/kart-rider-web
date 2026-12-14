@@ -2,6 +2,10 @@
 
 The browser build uses assets converted from a local KartRider 1.0 installation for a non-commercial technical prototype.
 
+## 横屏触控按键
+
+计时赛和双人邀请赛共用 [HUD](../src/ui/hud.ts) 中的内联 SVG 和[触控样式](../src/ui/race-hud.css)。左右扇形键、圆形漂移键和复位键的位置参考用户提供的横屏示意图。箭头、滑移车辆和按键轮廓均为 Web 端自绘，未从截图或客户端提取贴图。版本 `v0.1.0` 的截图仍记录当时的方形按键。
+
 ## 双人邀请赛
 
 `online` 构建复用 v0.1.0 的美术、音频、赛道和车辆导出物。未重新提取客户端原包。房间及结算布局为本项目新增。以下文件只用于联机构建，由 [build-online.mjs](../scripts/build-online.mjs) 写入 `dist-online/site/`，客户端和服务端分别对照 `duel.json` 校验。

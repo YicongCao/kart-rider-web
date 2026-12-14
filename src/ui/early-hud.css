@@ -259,7 +259,7 @@
     --map-size: min(19vw, 22vh);
   }
   .race-hud[data-hud-era="early"] .race-map[data-map-anchor="outer-right"] {
-    top: 30%;
+    top: min(30%, calc(100% - var(--instrument-bottom) - 20vh - var(--map-size) - 8px));
     right: max(6px, env(safe-area-inset-right));
   }
   .race-hud[data-hud-era="early"] .race-instruments { bottom: max(16px, 29em, env(safe-area-inset-bottom)); }

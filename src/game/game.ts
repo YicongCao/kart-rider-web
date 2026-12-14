@@ -340,6 +340,7 @@ export class Game {
     window.addEventListener("blur", this.cancelStartBoostRequest);
     this.hud = new Hud(gameUiRoot, {
       onPause: () => this.pause(),
+      onReset: () => this.resetVehicle(),
       onResume: () => this.resume(),
       onRestart: () => void this.restart(),
       onQuit: () => this.quitToMenu(),

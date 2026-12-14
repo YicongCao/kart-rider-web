@@ -34,7 +34,7 @@ async function loadCars() {
 
 export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTMLElement) {
   const clock = new Clock();
-  const view = new RaceView(canvas, ui, toggleMenu);
+  const view = new RaceView(canvas, ui, toggleMenu, resetCar);
   const input = new InputController((action, event) => {
     if (!timeline) return;
     if (action === "pause") {
