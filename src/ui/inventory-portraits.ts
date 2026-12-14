@@ -17,10 +17,11 @@ import {
 } from "three";
 import { KartAnimator } from "../game/kart-animator";
 import { deriveKartAnimationsUrl } from "../game/kart-catalog";
+import { loadModel } from "../game/load-model";
 import { disposeObjectTree } from "../game/model-resources";
 import type { KartAnimationsData, KartMeta } from "../types";
 
-type ModelEntry = { id: string; modelUrl: string | null; metaUrl?: string | null };
+type ModelEntry = { id: string; modelUrl: string | null; metaUrl?: string | null; hasAnimationFile?: boolean };
 type Slot = { entry: ModelEntry; host: HTMLElement; isRider: boolean };
 type Portrait = {
   model: Object3D;
@@ -206,9 +207,9 @@ export class InventoryPortraits {
     const loader = new GLTFLoader(manager);
     const modelUrl = entry.modelUrl!;
     const [gltf, metadata, visibility, poses] = await Promise.allSettled([
-      loader.loadAsync(modelUrl),
+      loadModel(loader, modelUrl),
       !isRider && entry.metaUrl ? readJson<KartMeta>(entry.metaUrl) : null,
-      !isRider ? readJson<KartAnimationsData>(deriveKartAnimationsUrl(modelUrl)) : null,
+      !isRider && entry.hasAnimationFile !== false ? readJson<KartAnimationsData>(deriveKartAnimationsUrl(modelUrl)) : null,
       isRider ? readPoseIndex().then(async (index) => {
         const bundle = index?.riders?.[entry.id];
         if (!bundle || generation !== this.generation) return null;

@@ -121,6 +121,7 @@ export interface KartCatalogEntry {
   linkCharacterId: string | number | null;
   modelUrl: string | null;
   metaUrl: string | null;
+  hasAnimationFile?: boolean;
 }
 
 export interface KartCatalogStats {

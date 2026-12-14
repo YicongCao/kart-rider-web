@@ -14,6 +14,7 @@ import {
 import { RIDER_CLIPS, type CharacterModel } from "../game/character-model";
 import { KartAnimator } from "../game/kart-animator";
 import { deriveKartAnimationsUrl, isKnownStaticKart } from "../game/kart-catalog";
+import { loadModel } from "../game/load-model";
 import { disposeObjectTree } from "../game/model-resources";
 import type { KartAnimationsData, KartCatalogEntry, KartMeta } from "../types";
 
@@ -118,11 +119,11 @@ export class EquipmentPreview {
     const loader = new GLTFLoader();
     const metaTask = kart.metaUrl ? readPreviewData<KartMeta>(kart.metaUrl).catch(() => null) : Promise.resolve(null);
     const visibilityTask = metaTask.then((meta) => {
-      if (request !== this.generation || isKnownStaticKart(meta)) return null;
+      if (request !== this.generation || kart.hasAnimationFile === false || isKnownStaticKart(meta)) return null;
       return readPreviewData<KartAnimationsData>(deriveKartAnimationsUrl(kart.modelUrl!));
     });
     const [model, meta, visibility] = await Promise.allSettled([
-      loader.loadAsync(kart.modelUrl!),
+      loadModel(loader, kart.modelUrl!),
       metaTask,
       visibilityTask,
     ]);

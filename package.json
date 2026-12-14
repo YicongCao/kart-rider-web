@@ -1,12 +1,13 @@
 {
   "name": "kart-rider-web",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "KartRider 1.0 browser remake built from original game assets",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc && vite build",
+    "build:time-trial": "tsc && node scripts/build-time-trial.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "test": "playwright test",
     "test:grip": "playwright test tests/grip-lap.spec.ts",

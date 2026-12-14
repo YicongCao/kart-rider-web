@@ -1,6 +1,7 @@
 node_modules/
 .vite/
 dist/
+dist-time-trial/
 test-results/
 playwright-report/
 .DS_Store

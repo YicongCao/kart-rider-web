@@ -76,6 +76,7 @@ export function parseKartCatalogEntry(raw: unknown): KartCatalogEntry | null {
     linkCharacterId: asLinkCharacterId(record.linkCharacterId),
     modelUrl: asString(record.modelUrl),
     metaUrl: asString(record.metaUrl),
+    ...(typeof record.hasAnimationFile === "boolean" && { hasAnimationFile: record.hasAnimationFile }),
   };
 }
 

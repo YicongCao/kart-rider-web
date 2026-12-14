@@ -27,6 +27,7 @@ import {
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { RouteData, TrackInfo } from "../types";
+import { loadModel } from "./load-model";
 import { Route } from "./route";
 import { TrackCollision } from "./track-collision";
 import { localRaceAsset } from "./local-race-assets";
@@ -201,8 +202,8 @@ export class RaceWorld {
 
     const loader = new GLTFLoader(manager);
     const [trackGltf, skyGltf, routeResponse] = await Promise.all([
-      loader.loadAsync(`/assets/${track.scene}`),
-      loader.loadAsync(`/assets/${track.sky}`),
+      loadModel(loader, `/assets/${track.scene}`),
+      loadModel(loader, `/assets/${track.sky}`),
       fetch(`/assets/${track.route}`),
     ]);
 

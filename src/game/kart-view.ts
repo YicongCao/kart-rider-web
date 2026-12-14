@@ -39,6 +39,7 @@ import {
   resolveKartBoosterProfile,
 } from "./exhaust";
 import { localRaceAsset } from "./local-race-assets";
+import { loadModel } from "./load-model";
 import { disposeObjectTree } from "./model-resources";
 import type { VehicleState } from "./vehicle";
 import type {
@@ -368,7 +369,7 @@ export class KartView {
         ? fetchOptionalJson<KartMeta>(metaUrl, "kart_meta.json", kart.id, false)
         : Promise.resolve(null);
       const visibilityTask = metaTask.then((meta) => {
-        if (generation !== this.loadGeneration || isKnownStaticKart(meta)) return null;
+        if (generation !== this.loadGeneration || kart.hasAnimationFile === false || isKnownStaticKart(meta)) return null;
         return fetchOptionalJson<KartAnimationsData>(animationsUrl, "kart_animations.json", kart.id, true);
       });
       const characterTask = metaTask.then((meta) => {
@@ -381,7 +382,7 @@ export class KartView {
       const pending = [
         metaTask,
         visibilityTask,
-        loader.loadAsync(modelUrl).catch((error: unknown) => {
+        loadModel(loader, modelUrl).catch((error: unknown) => {
           const detail = error instanceof Error ? error.message : String(error);
           throw new Error(`车辆 ${kart.id} 模型加载失败 (${modelUrl}): ${detail}`);
         }),

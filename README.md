@@ -1,60 +1,92 @@
-# Kart Rider Web
+# 跑跑卡丁车 Web · 练习计时赛
 
-An unofficial browser remake of the KartRider 1.0 driving loop, built with TypeScript, Vite, and Three.js.
+[**在线开始计时赛**](https://yicongcao.github.io/kart/) · [下载 v0.1.0 静态版](https://github.com/YicongCao/kart-rider-web/releases/tag/v0.1.0) · [多人对战规划](docs/product/multiplayer.md)
 
-## Run
+打开网页就能进练习房。点「我的物品」换车和车手，点「选择赛道」选图，按 `F5` 或点「开始」发车。想先跑一场短赛，可以搜「运河」。完赛后自动回房，成绩保存在当前浏览器里。
 
-Requirements: Node.js 20 or newer, plus a browser with WebGL 2.
+[![城镇高速公路首弯，棉花糖 SR 漂移集气，早期指针仪表和胎痕](docs/screenshots/v0.1.0/highway.jpg)](https://yicongcao.github.io/kart/)
+
+## 游戏截图
+
+| 练习房 · 城镇运河 | 选择赛道 · 按主题浏览 |
+| --- | --- |
+| ![练习房、车手预览、速度和 HUD 设置](docs/screenshots/v0.1.0/room.jpg) | ![城镇主题赛道和路线缩略图](docs/screenshots/v0.1.0/tracks.jpg) |
+| **我的物品 · 车辆预览** | **东方明珠之夜 · 后期 HUD** |
+| ![车库中的车辆列表和车手预览](docs/screenshots/v0.1.0/inventory.jpg) | ![宝宝驾驶棉花糖 SR 进入夜间赛道](docs/screenshots/v0.1.0/shanghai.jpg) |
+| **城镇运河 · 最后一圈** | **完赛 · 计时结果** |
+| ![进入第三圈，右上角显示单圈最佳](docs/screenshots/v0.1.0/final-lap.jpg) | ![运河三圈完赛结算和个人纪录](docs/screenshots/v0.1.0/result.jpg) |
+
+手机请横屏游玩。左手控制方向，右手加速、刹车、漂移和使用氮气。
+
+![森林发夹，667×375 横屏触控视口](docs/screenshots/v0.1.0/touch.jpg)
+
+## v0.1.0 静态版
+
+网页版和下载包均为单人计时赛。首次进入使用 `?gf3044Wasm=1` 对应的横向力、纵向驱动和漂移集气模块，其他实验项保持关闭。可以用[关闭三核的链接](https://yicongcao.github.io/kart/?gf3044Wasm=0)做对照。已保存的调试设置和显式链接仍然有效。单实例竞赛内核还在研发中。
+
+在线玩只会按需加载资源。完整 ZIP 约 545 MB，包含本版全部可比赛赛道。下载 `kart-rider-web-v0.1.0-time-trial.zip` 并解压，在含 `index.html` 的目录里启动静态 HTTP 服务。
 
 ```bash
-npm install
+python3 -m http.server 8080 --bind 127.0.0.1
+```
+
+访问 `http://127.0.0.1:8080/`。浏览器需支持 WebGL 2、WebAssembly 和 `DecompressionStream`。直接双击 HTML 会受到浏览器本地文件访问限制。不同站点的本地纪录彼此独立。
+
+## 键盘操作
+
+| 按键 | 动作 |
+| --- | --- |
+| `↑` / `W`，`↓` / `S` | 加速、刹车 |
+| `←` / `A`，`→` / `D` | 左右转向 |
+| 方向键 + `Shift` | 漂移。反打拉正车头，松开再按油门完成小喷 |
+| `Ctrl` / `Space` | 使用氮气 |
+| `R`，`Esc` | 复位、暂停 |
+
+## 从源码运行
+
+开发使用 TypeScript、Vite 和 Three.js。建议使用 Node.js 22.12 或更高版本。
+
+```bash
+npm ci
 npm run dev
 ```
 
-For a production build:
+开发服务器和普通构建保留无参数的 TS 基线。测试发布手感时在地址后加 `?gf3044Wasm=1`。
 
 ```bash
 npm run build
 npm run preview
 ```
 
-Develop fixes in a separate checkout while the shared playtest server stays on
-the accepted revision. Run the full regression suite for each release candidate:
+要生成与 Pages 相同的静态站点，使用下列命令。`dist-time-trial/` 支持站点根目录和 `/kart/` 等子目录，部署时保留 `.nojekyll`。第二个命令会逐个解压核对模型、赛道和目录引用。传入带尾斜杠的站点地址后还会用 Playwright 验证发车、漂移和开关。
 
 ```bash
+npm run build:time-trial
+node scripts/verify-time-trial.mjs
+```
+
+## 开发验证
+
+在独立工作树里验证候选版本，保留当前试玩服务。字体等用例直接读取 `dist/`，首次运行和修改源码后需要先构建。
+
+```bash
+npm run build
 npm run verify
 ```
 
-This includes the grip-only full-lap test in `tests/grip-lap.spec.ts`, the
-every-corner drift acceptance in `tests/drift-corners.spec.ts`, and the
-original-KSV drift comparison in `tests/drift-reference.spec.ts`. See
-`docs/handling.md` for the comparison basis and evidence limits.
+全量回归包含[抓地整圈](tests/grip-lap.spec.ts)、[逐弯漂移](tests/drift-corners.spec.ts)和[原始 KSV 对照](tests/drift-reference.spec.ts)。比较方法和证据边界见[驾驶手感](docs/handling.md)。
 
-The testing team independently reviews the candidate revision in the browser.
-Reproduce the reported issue on the baseline, then repeat the same steps on
-the candidate using the normal game UI and keyboard or touch input. Record the
-revision, steps, and result for each reported issue. For rendering and
-performance fixes, capture the affected frames or compare timings and requests
-with the same browser settings. Push the fix and update the shared playtest
-server only after the testing team accepts that revision and the regression
-suite passes.
+测试部在浏览器里独立验收指定提交。通过正常菜单和键盘或触控输入，在基线重现问题后用同一操作验证修复。记录版本、步骤与结果。画面和性能问题需要在相同环境里留存截图或比较帧耗时、请求。独立验收与回归通过后再更新共享试玩服务。
 
-With Chrome installed, capture a cache-disabled network and frame trace from
-the normal menu-to-race flow with:
+安装 Chrome 后，可以从练习房到发车采集禁用缓存时的网络和帧耗时记录。
 
 ```bash
 node scripts/audit-race-load.mjs http://127.0.0.1:5173 /tmp/kart-load
 ```
 
-Add `landscape` to use the phone landscape acceptance setup, `844×390` with
-touch/mobile emulation. The room is entered and throttle is held through touch
-controls; keyboard input supplies the deterministic steering/drift part of the
-timing trace. `portrait` is retained for `390×844` narrow desktop layout and
-performance sampling without touch; a phone in portrait shows the landscape
-gate instead. Rotation, blocked input and resume state are covered by
-`tests/mobile-landscape.spec.ts`.
+命令末尾加 `landscape` 可模拟 844×390 手机横屏，以触控操作发车和油门，键盘控制转向和漂移。`portrait` 使用 390×844 的桌面窄窗口。手机竖屏会提示横屏游玩，转屏、输入拦截和恢复见[移动端测试](tests/mobile-landscape.spec.ts)。
 
-The game expects converted assets under `public/assets/`. They are not downloaded automatically.
+源码依赖 `public/assets/` 中已转换的素材，不会自动下载。
 
 ## Architecture and porting notes
 
@@ -62,21 +94,9 @@ The game expects converted assets under `public/assets/`. They are not downloade
 - [Porting workflow and lessons](docs/kartrider-gf3044-porting-playbook.md)
 - [GF3044 port scope and acceptance status](docs/product/gf3044-port-scope.md)
 
-## Controls
-
-- `W` / `↑`: accelerate
-- `S` / `↓`: brake
-- `A` / `D` or `←` / `→`: steer
-- Hold a direction and tap `Shift` to drift. Countersteer to straighten, then release and press the accelerator to mini-boost. Start another short drift during the burst to chain the next one.
-- `Ctrl` or `Space`: use nitro
-- `R`: reset to the course
-- `Esc`: pause
-
-Touch controls are shown on narrow screens.
-
 ## 赛道
 
-赛道选择按中文名、编号或主题筛选。城镇高速公路、森林发夹、沙漠旋转工地、冰山滑雪场保留原编号和成绩。GF3044 另外 217 张有中文名的地图均已导出场景、天空、卡图、缩略图、小地图和主题音乐。其中 180 张具备可验证的闭环路线及碰撞范围，可从菜单进入计时赛；其余 37 张仅交付资产。
+v0.1.0 的练习房有 **186 张可选赛道**，支持按中文名、编号或主题筛选。城镇高速公路、森林发夹、沙漠旋转工地、冰山滑雪场保留原编号和成绩。另有 38 张仅完成资产导出的地图，未打入静态计时赛包。
 
 `public/assets/tracks.json` 只列入可在当前计时赛中使用的闭环。独立终点、夺旗、Boss 模式以及尚不能从原始数据验证闭环的地图仅保留资产，不出现在选图菜单，也不生成虚假的 `route.json`。逐图状态、未入选原因和 86 个无中文名的包见[导出清单](docs/track-export/manifest.json)。
 
@@ -86,6 +106,6 @@ Touch controls are shown on narrow screens.
 
 ## Asset Notice
 
-This is a non-commercial, local-use prototype. KartRider, its characters, karts, tracks, music, artwork, and related marks are the property of Nexon and their respective rights holders, including Tiancity in relevant markets. This project is not affiliated with or endorsed by either company.
+This is an unofficial, non-commercial browser prototype. KartRider, its characters, karts, tracks, music, artwork, and related marks are the property of Nexon and their respective rights holders, including Tiancity in relevant markets. This project is not affiliated with or endorsed by either company.
 
 The repository does not grant any right to redistribute those assets. See `docs/asset-provenance.md` for the source of each asset group and keep any local copies within the terms that apply to your original game installation.

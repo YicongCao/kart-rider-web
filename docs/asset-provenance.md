@@ -2,6 +2,33 @@
 
 The browser build uses assets converted from a local KartRider 1.0 installation for a non-commercial technical prototype.
 
+## v0.1.0 静态计时赛
+
+输入为 `cd0dc73ba6176acba4d13d546ebc6ec8f7aa213f` 已入库的 `public/assets/` 与 `public/icon.svg`。本版沿用下方的原包和导出记录。未重新提取客户端资源，未携带本地覆盖文件。`npm run build:time-trial` 仅打包可比赛的 186 张图，按 SHA-256 合并字节相同的背景音乐，保留 28 份。2,222 个单缓冲 glTF 和对应 BIN 无损装入 gzip 压缩的 GLB，纹理仍由外部文件提供。`cotton1` 和 `dao` 的旧回退模型沿用原路径。
+
+`node scripts/verify-time-trial.mjs` 解压各个模型，比对源 JSON（移除已经内嵌的缓冲区 URI）与原始二进制，核对纹理、路线、音乐及车辆与车手目录。传入 `https://yicongcao.github.io/kart/` 可另验线上入口。
+
+部署提交为 [`YicongCao/kart@f384d651`](https://github.com/YicongCao/kart/commit/f384d651b656371ef1f5463650d8e5c0542b5507)。在部署仓库中执行以下命令可导出含 `.nojekyll` 的站点。`git archive` 为 7 个含韩文的文件名写入 UTF-8 标记，避免部分解压工具误读仪表和沙漠贴图的名称。
+
+```bash
+git archive --format=zip -6 --output=kart-rider-web-v0.1.0-time-trial.zip f384d651b656371ef1f5463650d8e5c0542b5507
+```
+
+[发布 ZIP](https://github.com/YicongCao/kart-rider-web/releases/tag/v0.1.0) 为 544,696,410 字节，SHA-256 为 `7516e7c26b19f31f0f38bb6e61bafd853171ddbf705345ad9643952e9ed76740`。解压后共 14,490 个文件，601,115,280 字节。浏览器按需下载。
+
+README 的 [8 张截图](screenshots/v0.1.0/) 来自本版静态站点的浏览器画面。桌面为 1440×900，手机为 667×375 触控视口、DPR 2。原始场景记录位于外层 `work/playtests/release-v0.1.0/`。
+
+| 文件 | 字节 | SHA-256 |
+| --- | ---: | --- |
+| `highway.jpg` | 341857 | `0e5801951f2a0047a558560fc25c71c68bbddff9ccec772807d414ae84964b4a` |
+| `room.jpg` | 280472 | `ea183e48d42d60f008e94ffa9905bef765de5a12a49962b75bc19e3865bcb32e` |
+| `tracks.jpg` | 339615 | `47a0695be044098e9914f811fed63529113c2dec5b1e7750245268cc0aa239cb` |
+| `inventory.jpg` | 245196 | `5bc240bfffddc7a540db1ee34a4ef9586ce121440714afffbce004f8f0487cca` |
+| `shanghai.jpg` | 258364 | `e4ad07abc5c58b2c5fc365af36113d5dcaec6c7dd508aa0526f8ca697eb04086` |
+| `final-lap.jpg` | 336298 | `9705194036bfe1a684f59b8c300171f1446f040e38c2fea354a098465d1fb362` |
+| `result.jpg` | 226722 | `c89390edc963512f2df5f457f8819282f4c9b3acd88bd61a0b7483c4f192b926` |
+| `touch.jpg` | 267145 | `6b211d77d213ce3f23c0a2eabac55fa6ccf5edd32302f3b24dae09305462b61e` |
+
 ## Converted Game Assets
 
 | Web path | Original source | Conversion |

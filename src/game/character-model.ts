@@ -7,6 +7,7 @@ import {
 } from "three";
 import type { CharacterCatalogEntry, CharacterMeta } from "../types";
 import { isSelectableCharacter, LEGACY_DAO_ENTRY } from "./character-catalog";
+import { loadModel } from "./load-model";
 import { disposeObjectTree } from "./model-resources";
 
 export const RIDER_CLIPS = {
@@ -62,7 +63,7 @@ export async function loadCharacterModel(
     const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
     const loader = new GLTFLoader(manager);
     const [model, bundle, root] = await Promise.allSettled([
-      loader.loadAsync(modelUrl),
+      loadModel(loader, modelUrl),
       animationsUrl && animationsUrl !== modelUrl ? loader.loadAsync(animationsUrl) : null,
       loadRootName(metaUrl),
     ] as const);
