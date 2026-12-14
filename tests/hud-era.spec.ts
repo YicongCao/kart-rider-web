@@ -99,7 +99,8 @@ test("early era uses the selected rider, analog dial and compact timing on the d
   await expect(page.locator("[data-speed]")).toHaveText("000");
   await expect(page.locator("[data-lap]")).toHaveText("0");
   await expect(page.locator("[data-race-time]")).toHaveText("0:00:00");
-  await expect(page.locator('[data-signal="开始"]')).toHaveAttribute("src", /hud-early\/start\.png/);
+  await expect(page.locator('[data-signal="开始"]')).toHaveAttribute("src", /hud-early\/grid\/start\.png/);
+  await expect(page.locator('[data-signal="2"]')).toHaveAttribute("src", /hud-early\/grid\/2\.png/);
   const portrait = page.locator(".race-portrait");
   await expect(portrait).toBeVisible();
   const opaque = await opaquePixels(portrait);
@@ -109,12 +110,13 @@ test("early era uses the selected rider, analog dial and compact timing on the d
   await expect(page.locator("[data-lap]")).toHaveText("1");
   await page.evaluate(() => {
     const hud = (window as any).__kartDebug.game.hud;
+    hud.setLap(2, 2);
     hud.setBestLap(53760);
     hud.noticeLap(1, 53760, true);
-    hud.showFinalLap();
   });
   await expect(page.locator("[data-best-lap]")).toHaveText("0:53:76");
-  await expect(page.locator("[data-race-notice]")).toBeHidden();
+  await expect(page.locator("[data-race-notice] .is-best strong")).toHaveText("0:53:76");
+  expect(await backgroundImage(page.locator(".race-notice-line > span"))).toContain("hud-early/best_label.png");
   await expect(page.locator(".race-callout-art")).toHaveAttribute("src", /hud-early\/finallap\.png/);
   await expect(page.locator(".race-callout-art")).toBeVisible();
   expect(lateRequests).toEqual([]);
@@ -129,7 +131,13 @@ test("early era uses the selected rider, analog dial and compact timing on the d
   await expect(page.locator("[data-best-lap]")).toHaveText("00:00:00");
   await expect(page.locator("[data-lap] i")).toHaveCSS("background-size", "430px 52px");
   await expect(page.locator('[data-signal="开始"]')).toHaveAttribute("src", "/assets/ui/countdown/start.png");
-  await page.evaluate(() => (window as any).__kartDebug.game.hud.noticeLap(1, 53760, true));
+  await expect(page.locator('[data-signal="2"]')).toHaveAttribute("src", "/assets/ui/countdown/2.png");
+  await page.evaluate(() => {
+    const hud = (window as any).__kartDebug.game.hud;
+    hud.setLap(2, 3);
+    hud.noticeLap(1, 53760, true);
+  });
+  await expect(page.locator(".race-callout-art")).toHaveAttribute("src", hudLateUrl("2lap.png"));
   await expect(page.locator(".race-notice-line strong")).toHaveText("00:53:76");
   expect(await backgroundImage(page.locator(".race-notice-line > span"))).toContain(hudLateUrl("laptime_best.png"));
   const centers = await page.locator(".race-notice-line > *").evaluateAll(elements => elements.map(element => {
@@ -140,7 +148,67 @@ test("early era uses the selected rider, analog dial and compact timing on the d
   await page.evaluate(() => (window as any).__kartDebug.game.hud.noticeLap(2, 60560, false));
   await expect(page.locator(".race-notice-line > span")).toHaveText("2");
   await expect(page.locator(".race-notice-line strong")).toHaveText("01:00:56");
+  await expect(page.locator(".race-callout-art")).toHaveAttribute("src", "/assets/ui/race/callouts/slices/finallap.png");
 });
+
+for (const era of ["early", "late"] as const) {
+  test(`${era} lap and split share one exit, leaving the best clock intact`, async ({ browser }) => {
+    test.setTimeout(60_000);
+    const page = await browser.newPage({ viewport: { width: 960, height: 720 } });
+    await openRoom(page);
+    await pickEra(page, era);
+    await startRace(page);
+    await waitForPhase(page, "racing");
+    const cue = page.locator("[data-race-callout]");
+    const notice = page.locator("[data-race-notice]");
+    const best = page.locator("[data-best-lap]");
+    for (const lap of [1, 2]) {
+      const checks = await page.evaluate(lap => {
+        const hud = (window as any).__kartDebug.game.hud;
+        hud.setLap(lap + 1, 3);
+        const time = lap === 1 ? 50630 : 49860;
+        hud.setBestLap(time);
+        hud.noticeLap(lap, time, true);
+        const parent = document.querySelector("[data-race-callout]")!;
+        const animations = parent.getAnimations({ subtree: true });
+        const art = parent.querySelector(".race-callout-art")!;
+        const line = parent.querySelector(".race-notice-line.is-best")!;
+        return {
+          duration: animations.map(animation => animation.effect!.getTiming().duration),
+          shared: (animations[0].effect as KeyframeEffect).target === parent,
+          gap: line.getBoundingClientRect().top - art.getBoundingClientRect().bottom,
+          label: parent.querySelector("[data-race-callout-label]")!.textContent,
+          digits: line.querySelector("strong")!.textContent,
+        };
+      }, lap);
+      const clock = (era === "late" ? "0" : "") + (lap === 1 ? "0:50:63" : "0:49:86");
+      expect(checks).toMatchObject({
+        duration: [1100], shared: true, label: lap === 1 ? "第二圈" : "最后一圈", digits: clock,
+      });
+      expect(checks.gap).toBeGreaterThan(0);
+      await expect(cue).toBeVisible();
+      await expect(notice).toBeVisible();
+      await expect(cue.locator("img")).toHaveJSProperty("complete", true);
+      await expect(cue).toBeHidden({ timeout: 2200 });
+      await expect(notice).toBeHidden();
+      await expect(notice).toBeEmpty();
+      await expect(best).toHaveText(clock);
+      await expect(best).toBeVisible();
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.evaluate(() => {
+      const hud = (window as any).__kartDebug.game.hud;
+      hud.noticeLap(1, 52000, true);
+      hud.noticeLap(2, 54450, false);
+    });
+    await expect(cue).toHaveAttribute("data-kind", "last-lap");
+    await expect(cue.locator(".race-notice-line > span")).toHaveText("2");
+    await expect(cue.locator("strong")).toHaveText(era === "early" ? "0:54:45" : "00:54:45");
+    expect(await cue.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0);
+    await expect(cue).toBeHidden({ timeout: 2200 });
+    await expect(notice).toBeEmpty();
+  });
+}
 
 test("late era preserves the original classic instruments and skips both alternative sheets", async ({ browser }) => {
   test.setTimeout(120_000);
@@ -202,10 +270,10 @@ test("changing riders and switching back to early replaces the late V1 instrumen
   expect(await portrait.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())).not.toBe(firstRider);
 });
 
-test("one missing early image falls back to the complete late HUD and preserves the preference", async ({ browser }) => {
+test("missing early lap art falls back to the complete late HUD and preserves the preference", async ({ browser }) => {
   test.setTimeout(120_000);
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
-  await page.route("**/assets/ui/gf3044/hud-early/finish.png", (route) => route.abort());
+  await page.route("**/assets/ui/gf3044/hud-early/2lap.png", (route) => route.abort());
   await openRoom(page);
   await pickEra(page, "early");
   await startRace(page);
@@ -289,6 +357,23 @@ for (const [era, width, height] of [["late", 844, 390], ["early", 844, 390], ["e
       const map = await page.locator(".race-map-window").boundingBox();
       expect(dial!.y + dial!.height).toBeLessThan(pedal!.y);
       expect(map!.y + map!.height).toBeLessThan(dial!.y);
+      const gauge = await page.evaluate(() => {
+        const hud = (window as any).__kartDebug.game.hud;
+        hud.setGauge(.9, 0);
+        const icon = document.querySelector(".race-nitro > span")!;
+        const rail = document.querySelector(".race-charge-rail")!.getBoundingClientRect();
+        const fill = document.querySelector(".race-nitro-fill")!.getBoundingClientRect();
+        return {
+          source: getComputedStyle(icon).backgroundImage,
+          portion: fill.width / rail.width,
+          gap: icon.getBoundingClientRect().left - rail.right,
+          visible: icon.getBoundingClientRect().bottom <= innerHeight,
+        };
+      });
+      expect(gauge.source).toContain(hudLateUrl("item6.png"));
+      expect(gauge.portion).toBeCloseTo(.9, 2);
+      expect(Math.abs(gauge.gap)).toBeLessThan(2);
+      expect(gauge.visible).toBe(true);
     }
   });
 }

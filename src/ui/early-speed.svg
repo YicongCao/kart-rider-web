@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="360" height="44" viewBox="0 0 360 44">
   <defs>
-    <path id="top" d="M6 5L10 2H26L30 5L26 8H10Z"/>
-    <path id="left" d="M5 6L10 10V19L7 22L4 19V8Z"/>
-    <path id="right" d="M31 6L26 10V19L29 22L32 19V8Z"/>
-    <path id="mid" d="M8 22L11 19H25L28 22L25 25H11Z"/>
+    <path id="top" d="M6 4.7 9 2H17L18 3 19 2H26L29 4.7 26 7H19L18 6 17 7H9Z"/>
+    <path id="left" d="M7 5 10 8V19L7.5 22 5 19V8Z"/>
+    <path id="right" d="M28.5 5 31 8V19L28.5 22 26 19V8Z"/>
+    <path id="mid" d="M7 22 10 19.5H17L18 20.5 19 19.5H26L29 22 26 24.5H19L18 23.5 17 24.5H10Z"/>
     <g id="bottom" transform="translate(0 44) scale(1 -1)"><use href="#top"/></g>
     <g id="lowerLeft" transform="translate(0 44) scale(1 -1)"><use href="#left"/></g>
     <g id="lowerRight" transform="translate(0 44) scale(1 -1)"><use href="#right"/></g>
@@ -18,12 +18,18 @@
       <g transform="translate(108)"><use href="#left"/><use href="#mid"/><use href="#one"/></g>
       <use href="#five" x="144"/>
       <g transform="translate(180)"><use href="#five"/><use href="#lowerLeft"/></g>
-      <g transform="translate(216)"><use href="#top"/><use href="#one"/></g>
+      <g transform="translate(216)">
+        <use href="#top"/>
+        <path d="M28 5 31 8 30 12 24 21 20 21 20 18 26 9ZM19 23H23V26L16 38H12V34Z"/>
+      </g>
       <g transform="translate(252)"><use href="#zero"/><use href="#mid"/></g>
       <g transform="translate(288)"><use href="#three"/><use href="#left"/></g>
-      <g transform="translate(324)"><use href="#zero"/><path d="M11 29L23 9L25 15L13 35Z"/></g>
+      <g transform="translate(324)">
+        <use href="#zero"/>
+        <path d="M23 6 26 10 21 21H17V17ZM15 23H19V27L13 38 10 34Z"/>
+      </g>
     </g>
   </defs>
-  <use href="#digits" stroke="#080b12" stroke-width="4" stroke-linejoin="round"/>
-  <use href="#digits" fill="white" stroke="#11151c" stroke-width="1"/>
+  <use href="#digits" stroke="#04060b" stroke-width="4.2" stroke-linejoin="round"/>
+  <use href="#digits" fill="#fff" stroke="#131921" stroke-width=".65" stroke-linejoin="round"/>
 </svg>

@@ -35,6 +35,20 @@
         "sha256": "8b02827f587020cae2b7e6e13b686fe4a35d02b61766fcc3a231feeb24c36423"
       },
       {
+        "entry": "stage/speedIndiGame/2d_1S_통합@cn.png",
+        "sha256": "ae0835df87c7ce51cd9ff74198e3034277a3d48bfcbb07e976f8e5a9a1bad48d",
+        "bytes": 206563,
+        "width": 512,
+        "height": 512,
+        "crop": [143, 273, 338, 341],
+        "output": "2lap.png",
+        "outputBytes": 12090,
+        "outputSha256": "d3553279f50ad5ee7091090993fc96ef052208149b743f19b7823021a5918595",
+        "outputWidth": 195,
+        "outputHeight": 68,
+        "control": "action2d@cn/2lap@zz"
+      },
+      {
         "entry": "stage/speedIndiGame/tacho.png",
         "sha256": "0abd8caa356b4ce4e78d2a2bf965aa45b3ad74931682b806415316c5613516fb",
         "output": "tacho.png"

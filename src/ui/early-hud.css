@@ -35,7 +35,11 @@
   border-radius: 50%;
   filter: drop-shadow(0 1px 1px #111);
 }
-.race-hud[data-hud-era="early"] .race-slots { top: 12em; left: max(36em, env(safe-area-inset-left)); }
+.race-hud[data-hud-era="early"] .race-slots {
+  top: 12em;
+  left: max(36em, env(safe-area-inset-left));
+  gap: 10em;
+}
 .race-hud[data-hud-era="early"] .race-slot {
   width: 67em;
   height: 67em;
@@ -48,7 +52,7 @@
 
 .race-hud[data-hud-era="early"] .race-score {
   top: max(34em, env(safe-area-inset-top));
-  right: max(20em, env(safe-area-inset-right));
+  right: max(19em, env(safe-area-inset-right));
   width: 259em;
   height: 96em;
   background: none;
@@ -107,34 +111,41 @@
   --map-size: min(24vw, 30vh);
 }
 .race-hud[data-hud-era="early"] .race-map[data-map-anchor="outer-right"] {
+  width: calc(var(--map-size) * 1.067);
   right: max(38em, env(safe-area-inset-right));
-  top: 36.6%;
+  top: 36.8%;
 }
-.race-hud[data-hud-era="early"] .race-map-arrow:not(.custom-arrow) image {
-  filter: brightness(0) invert(81%) sepia(97%) saturate(1950%) hue-rotate(349deg);
+.race-early-marker,
+.race-hud[data-hud-era="early"] .race-map-arrow:not(.custom-arrow) image { display: none; }
+.race-hud[data-hud-era="early"] .race-map-arrow:not(.custom-arrow) .race-early-marker { display: block; }
+.race-hud[data-hud-era="early"] .race-map-arrow:not(.custom-arrow) {
+  width: 64em;
+  height: 64em;
+  top: 47%;
+  filter: drop-shadow(0 0 1em #fff8a5);
 }
-.race-hud[data-hud-era="early"] .race-map-window { background: #101a284f; }
+.race-hud[data-hud-era="early"] .race-map-window { background: #0b182b4d; }
 .race-hud[data-hud-era="early"] .race-map-switch:not(:hover, :focus-visible) { opacity: .3; }
 .race-hud[data-hud-era="early"] .race-instruments {
-  bottom: max(37em, env(safe-area-inset-bottom));
+  bottom: max(36em, env(safe-area-inset-bottom));
   width: 252em;
   height: 19em;
 }
 .race-hud[data-hud-era="early"] .race-nitro {
-  --nitro-label: url("/assets/ui/gf3044/hud-early/n2o_label.png") center / contain no-repeat;
   box-sizing: border-box;
   border: 2em solid white;
-  background: #35425866;
-  box-shadow: 0 1em 3em #142032;
-  filter: drop-shadow(1em 1em .7em #100807);
+  background: #f1faff55;
+  box-shadow: 0 0 2em #131f3155;
 }
 .race-hud[data-hud-era="early"] .race-charge-rail {
-  inset: 0;
+  inset: 0 26em 0 0;
   width: auto;
   height: auto;
 }
 .race-hud[data-hud-era="early"] .race-nitro-fill {
-  background: linear-gradient(to right, #ffbe00, #ff6500 60%, #ef3200);
+  background:
+    linear-gradient(#ffffff63, transparent 18%, transparent 80%, #83330038),
+    linear-gradient(to right, #ffbd00, #ff7c00 37%, #ff4b03 70%, #f51b0a);
 }
 .race-hud[data-hud-era="early"] .race-nitro-marker { display: none; }
 .race-hud[data-hud-era="early"] .race-nitro-flash {
@@ -143,36 +154,32 @@
   height: 100%;
   background: #fff5aa;
 }
-.race-hud[data-hud-era="early"] .race-nitro::before,
-.race-hud[data-hud-era="early"] .race-nitro > span::before {
+.race-hud[data-hud-era="early"] .race-nitro::before {
   content: "";
   position: absolute;
-  mask: var(--nitro-label), var(--nitro-label), var(--nitro-label), var(--nitro-label);
-}
-.race-hud[data-hud-era="early"] .race-nitro::before {
-  width: 54em;
-  height: 23em;
-  top: 19em;
-  left: -23em;
-  background: linear-gradient(#ff6848, #bd1b0c);
+  width: 56em;
+  height: 24em;
+  top: 21em;
+  left: -25em;
+  background: url("./early-nitro.svg") center / contain no-repeat;
 }
 .race-hud[data-hud-era="early"] .race-nitro > span {
   position: absolute;
   display: block;
   z-index: 1;
-  top: -18em;
-  right: -24em;
-  width: 51em;
-  height: 51em;
-  border: 3em solid #fff;
-  border-radius: 5em;
-  box-shadow: 0 0 0 2em #31313a, inset 0 0 0 2em #444;
-  background: linear-gradient(#818181, #454545 52%, #626262 55%, #777);
+  top: -20em;
+  right: -27em;
+  width: 54em;
+  height: 54em;
+  background: url("/assets/ui/gf3044/hud/item6.png") -10em -11em / 74em 74em no-repeat;
+  filter: grayscale(1) brightness(1.28) drop-shadow(0 0 1em #243449);
   color: transparent;
 }
-.race-hud[data-hud-era="early"] .race-nitro > span::before {
-  inset: 3em 3em 12em;
-  background: white;
+.race-hud[data-hud-era="early"] .race-nitro > span::after {
+  content: "";
+  position: absolute;
+  inset: 32em 6em 6em;
+  background: #42424261;
 }
 
 .race-hud[data-hud-era="early"][data-instrument="retro"]:has(.grid-preview) .race-tacho { visibility: visible; }
@@ -180,12 +187,12 @@
   width: 272em;
   height: 190em;
   bottom: max(18em, env(safe-area-inset-bottom));
-  right: max(4em, env(safe-area-inset-right));
+  right: max(3em, env(safe-area-inset-right));
 }
 .race-hud[data-hud-era="early"] .race-tacho-dial {
   width: 272em;
   height: 190em;
-  filter: drop-shadow(0 1em 1em #000);
+  filter: drop-shadow(0 1em .6em #0009);
 }
 .race-hud[data-hud-era="early"][data-instrument="retro"] .race-speed {
   --sheet: url("./early-speed.svg");
@@ -197,42 +204,50 @@
   border: 0;
   background: none;
 }
-.race-hud[data-hud-era="early"] .race-speed i + i { margin-left: -1em; }
+.race-hud[data-hud-era="early"] .race-speed i + i { margin-left: -1.5em; }
 .race-hud[data-hud-era="early"][data-instrument="retro"] .race-speed::before {
   position: absolute;
-  left: -32em;
-  bottom: 2em;
+  left: -33em;
+  bottom: -1em;
   z-index: 1;
   width: 48em;
-  height: 15em;
+  height: 20em;
   content: "";
   font-size: inherit;
-  background: url("/assets/ui/gf3044/hud-early/kmh_label.png") right / 80em 15em no-repeat;
-  filter: drop-shadow(0 1em 1em black);
+  background: url("./early-kmh.svg") center / contain no-repeat;
 }
 
-.race-hud[data-hud-era="early"] .race-notice:has(.race-notice-line) {
-  font-size: var(--early-unit);
-  left: auto;
-  top: max(130em, calc(env(safe-area-inset-top) + 96em));
-  right: max(20em, env(safe-area-inset-right));
-  transform: none;
+.race-hud[data-hud-era="early"] .race-notice {
+  font-size: max(.65px, calc(.82 * var(--early-unit)));
+  top: calc(100% + 9em);
 }
 .race-hud[data-hud-era="early"] .race-notice-line {
   padding: 0;
   background: none;
   gap: 10em;
+  filter: drop-shadow(0 2em 1em #14182ab3);
 }
 .race-hud[data-hud-era="early"] .race-notice-line > :is(span, strong) { font-size: inherit; }
-.race-hud[data-hud-era="early"] .race-notice-line > span {
-  padding-left: 77em;
-  background: url("/assets/ui/gf3044/hud-early/laps_label.png") left center / 72em auto no-repeat;
+.race-hud[data-hud-era="early"] .race-notice-line:not(.is-best) > span {
+  padding-left: 97em;
+  background: url("/assets/ui/gf3044/hud-early/laps_label.png") left center / 90em 21em no-repeat;
+}
+.race-hud[data-hud-era="early"] .race-notice-line.is-best > span {
+  width: 90em;
+  height: 21em;
+  background: url("/assets/ui/gf3044/hud-early/best_label.png") center / contain no-repeat;
 }
 .race-hud[data-hud-era="early"] .race-callout[data-kind] .race-callout-art {
   width: min(41vw, 55vh);
   height: min(4.6vw, 6.2vh);
   aspect-ratio: auto;
   filter: none;
+}
+.race-hud[data-hud-era="early"] .race-callout[data-kind="last-lap"] .race-callout-art {
+  filter: saturate(.72) drop-shadow(0 -.22vh 0 #17101d);
+}
+.race-hud[data-hud-era="early"] .race-callout[data-kind="second-lap"] .race-callout-art {
+  width: min(22vw, 29.4vh);
 }
 .race-hud[data-hud-era="early"].is-finishing .race-callout[data-kind="finish"] {
   top: 30%;
@@ -243,11 +258,24 @@
 }
 .countdown-layer[data-hud-era="early"] {
   top: 50%;
-  width: min(26vw, 33vh);
+  width: min(9vw, 12vh);
+  aspect-ratio: 86 / 99;
+}
+.countdown-layer[data-hud-era="early"] img {
+  display: block;
+  filter: drop-shadow(0 max(-.7vh, -.53vw) 0 #141115);
+}
+.countdown-layer[data-hud-era="early"] img[data-signal="开始"] {
+  filter: drop-shadow(0 -.52vh 0 #dadce1) opacity(.91);
+}
+.countdown-layer[data-hud-era="early"] img[hidden] { display: none; }
+.countdown-layer[data-hud-era="early"]:has([data-signal="1"]:not([hidden])) {
+  width: min(6.4vw, 8.5vh);
+  aspect-ratio: 61 / 99;
 }
 .countdown-layer[data-hud-era="early"]:has([data-signal="开始"]:not([hidden])) {
-  width: min(56.5vw, 75vh);
-  aspect-ratio: 6.95;
+  width: min(57.1vw, 76.1vh);
+  aspect-ratio: 548 / 94;
 }
 
 @media (pointer: coarse), (max-width: 600px) {

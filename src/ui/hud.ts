@@ -8,23 +8,31 @@ import { localRaceAsset } from "../game/local-race-assets";
 import { RETRO_DIAL, speedometerAngle } from "./retro-speedometer";
 import { EARLY_DIAL } from "./early-speedometer";
 import earlyDigits from "./early-speed.svg?url";
+import earlyUnit from "./early-kmh.svg?url";
+import earlyNitro from "./early-nitro.svg?url";
 import { HUD_EARLY_ASSETS, type HudEra } from "./hud-era";
 
 export const GRID_SIGNALS = ["开始", "1", "2", "3"] as const;
 
+const LAP_CUE = { enter: 100, hold: 700, exit: 300 };
 const RACE_CALLOUTS = {
+  "second-lap": {
+    text: "第二圈",
+    early: ["2lap", 690, 185],
+    src: "/assets/ui/gf3044/hud/2lap.png",
+    width: 195,
+    height: 68,
+  },
   "last-lap": {
     text: "最后一圈",
-    duration: 1100,
-    exitLeadMs: 260,
+    early: ["finallap", 1284, 179],
     src: "/assets/ui/race/callouts/slices/finallap.png",
     width: 248,
     height: 67,
   },
   finish: {
     text: "完成",
-    duration: null,
-    exitLeadMs: 0,
+    early: ["finish", 825, 185],
     src: "/assets/ui/race/callouts/slices/finish.png",
     width: 143,
     height: 67,
@@ -129,7 +137,7 @@ export class Hud {
   private actions: HudActions;
   private noticeTimer = 0;
   private calloutTimer = 0;
-  private calloutExitTimer = 0;
+  private lapAnimation?: Animation;
   private nitroAnimations: Animation[] = [];
   private impactTimer = 0;
   private resetFlashTimer = 0;
@@ -175,7 +183,7 @@ export class Hud {
   async prepareEra(era: HudEra) {
     if (era === "late" || this.earlyReady) return true;
     const assets = HUD_EARLY_ASSETS.map(asset => `/assets/ui/gf3044/hud-early/${asset}`);
-    assets.push(earlyDigits, ...[1, 2, 3].map(beat => `/assets/ui/countdown/${beat}.png`));
+    assets.push(earlyDigits, earlyUnit, earlyNitro, "/assets/ui/gf3044/hud/item6.png");
     try {
       await Promise.all(assets.map(async asset => {
         const image = new Image();
@@ -236,6 +244,7 @@ export class Hud {
                 <feColorMatrix type="matrix" values="1 0 0 0 0  0 .16 0 0 0  0 0 .035 0 0  0 0 0 1 0"/>
               </filter></defs>
               <image data-map-arrow-art href="/assets/ui/gf3044/hud/minimap_arrow_self.png" width="64" height="64" />
+              <path class="race-early-marker" d="M32 16 54 48H10Z" fill="#ffb600"/>
             </svg>
           </div>
           <dl class="race-map-stats" data-race-stats>
@@ -254,13 +263,19 @@ export class Hud {
         </div>
 
         <div class="race-center">
+          <svg width="0" height="0" aria-hidden="true"><defs>
+            <filter id="race-lap-alpha" color-interpolation-filters="sRGB">
+              <feComponentTransfer><feFuncA type="linear" slope="2"/></feComponentTransfer>
+            </filter>
+          </defs></svg>
           <div class="wrong-way is-hidden" data-wrong-way role="img" aria-label="逆行">
             <img src="/assets/ui/gf3044/hud/wrongway.png" width="128" height="128" alt="" draggable="false">
           </div>
           <div class="race-callout" data-race-callout hidden role="status" aria-live="polite" aria-atomic="true">
             <span class="sr-only" data-race-callout-label></span>
+            <div class="race-notice" data-race-notice role="img" hidden></div>
           </div>
-          <div class="race-notice" data-race-notice role="status"></div>
+          <div class="race-message" data-race-message role="status"></div>
         </div>
 
         <div class="race-instruments">
@@ -405,10 +420,11 @@ export class Hud {
     }
     const layer = this.query("[data-countdown-layer]")!;
     layer.dataset.hudEra = this.hudEra;
-    const start = this.query<HTMLImageElement>('[data-signal="开始"]')!;
-    start.src = early ? "/assets/ui/gf3044/hud-early/start.png" : "/assets/ui/countdown/start.png";
-    start.width = early ? 222 : 169;
-    start.height = early ? 68 : 77;
+    const grid = early ? "/assets/ui/gf3044/hud-early/grid" : "/assets/ui/countdown";
+    for (const image of layer.querySelectorAll<HTMLImageElement>("[data-signal]")) {
+      const signal = image.dataset.signal;
+      image.src = `${grid}/${signal === "开始" ? "start" : signal}.png`;
+    }
     const dial = this.query("[data-dial]")!;
     dial.innerHTML = early ? EARLY_DIAL : RETRO_DIAL;
     hud?.classList.remove("is-hidden");
@@ -643,38 +659,31 @@ export class Hud {
   }
 
   notice(text: string, duration = 1800, kind: "good" | "warn" = "good") {
-    const element = this.query("[data-race-notice]");
+    const element = this.query("[data-race-message]");
     if (!element) {
       return;
     }
     window.clearTimeout(this.noticeTimer);
     element.removeAttribute("aria-label");
     element.textContent = text;
-    element.className = `race-notice is-visible ${kind}`;
+    element.className = `race-message is-visible ${kind}`;
     this.noticeTimer = window.setTimeout(() => {
       element.classList.remove("is-visible");
     }, duration);
   }
 
   noticeLap(lap: number, milliseconds: number, best: boolean) {
+    if (lap < 1 || lap >= this.targetLaps) return;
+    const kind = lap + 1 === this.targetLaps ? "last-lap" : "second-lap";
+    if (!this.showRaceCallout(kind)) return;
     const element = this.query("[data-race-notice]");
     if (!element) return;
-    window.clearTimeout(this.noticeTimer);
-    const early = this.hudEra === "early";
-    const time = raceClock(milliseconds, early);
+    const time = raceClock(milliseconds, this.hudEra === "early");
     element.setAttribute("aria-label", `第 ${lap} 圈 ${time}${best ? "，最佳单圈" : ""}`);
-    element.classList.remove("is-visible");
-    if (early && best) {
-      element.replaceChildren();
-      return;
-    }
     element.innerHTML = `<span class="race-notice-line${best ? " is-best" : ""}" aria-hidden="true"><span></span><strong></strong></span>`;
     if (!best) setGlyphRun(element.querySelector(".race-notice-line > span"), String(lap));
     setGlyphRun(element.querySelector("strong"), time);
-    element.className = "race-notice is-visible good";
-    this.noticeTimer = window.setTimeout(() => {
-      element.classList.remove("is-visible");
-    }, 2200);
+    element.hidden = false;
   }
 
   showNitroAcquired(charges: number) {
@@ -705,6 +714,7 @@ export class Hud {
   }
 
   showFinalLap() {
+    if (this.query("[data-race-callout]")?.dataset.kind === "last-lap") return;
     this.showRaceCallout("last-lap");
   }
 
@@ -774,45 +784,54 @@ export class Hud {
 
   private showRaceCallout(kind: RaceCallout) {
     const callout = this.query("[data-race-callout]");
-    if (!callout || (callout.dataset.kind === "finish" && kind !== "finish")) return;
-    window.clearTimeout(this.calloutTimer);
-    window.clearTimeout(this.calloutExitTimer);
+    if (!callout || (callout.dataset.kind === "finish" && kind !== "finish")) return false;
+    this.hideRaceCallout();
     const spec = RACE_CALLOUTS[kind];
     const art = document.createElement("img");
     art.className = "race-callout-art";
-    const finalLap = kind === "last-lap";
-    const file = finalLap ? "finallap" : "finish";
+    const [file, width, height] = spec.early;
     const early = this.hudEra === "early";
     art.src = early ? `/assets/ui/gf3044/hud-early/${file}.png` : spec.src;
-    art.width = early ? (finalLap ? 1284 : 825) : spec.width;
-    art.height = early ? (finalLap ? 179 : 185) : spec.height;
+    art.width = early ? width : spec.width;
+    art.height = early ? height : spec.height;
     art.alt = "";
     art.setAttribute("aria-hidden", "true");
     callout.querySelector(".race-callout-art")?.remove();
-    callout.classList.remove("is-exiting");
     callout.append(art);
     callout.dataset.kind = kind;
     callout.hidden = false;
     this.setText("[data-race-callout-label]", spec.text);
-    if (spec.duration !== null) {
-      if (spec.exitLeadMs > 0 && spec.duration > spec.exitLeadMs) {
-        this.calloutExitTimer = window.setTimeout(() => {
-          callout.classList.add("is-exiting");
-        }, spec.duration - spec.exitLeadMs);
+    if (kind !== "finish") {
+      const { enter, hold, exit } = LAP_CUE;
+      const duration = enter + hold + exit;
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        this.lapAnimation = callout.animate([
+          { opacity: 0, scale: ".76", easing: "cubic-bezier(.22,1,.36,1)" },
+          { opacity: 1, scale: "1", offset: enter / duration },
+          { opacity: 1, scale: "1", offset: (enter + hold) / duration, easing: "ease-in" },
+          { opacity: 0, scale: "1.26 .84" },
+        ], { duration, fill: "both" });
       }
-      this.calloutTimer = window.setTimeout(() => this.hideRaceCallout(), spec.duration);
+      this.calloutTimer = window.setTimeout(() => this.hideRaceCallout(), duration);
     }
+    return true;
   }
 
   private hideRaceCallout() {
     window.clearTimeout(this.calloutTimer);
-    window.clearTimeout(this.calloutExitTimer);
+    this.lapAnimation?.cancel();
+    this.lapAnimation = undefined;
     const callout = this.query("[data-race-callout]");
     if (!callout) return;
     callout.hidden = true;
-    callout.classList.remove("is-exiting");
     delete callout.dataset.kind;
     this.setText("[data-race-callout-label]", "");
+    const notice = this.query("[data-race-notice]");
+    if (notice) {
+      notice.hidden = true;
+      notice.removeAttribute("aria-label");
+      notice.replaceChildren();
+    }
   }
 
   private clearRaceFeedback() {
@@ -820,10 +839,9 @@ export class Hud {
     this.query("[data-nitro-ready]")?.setAttribute("hidden", "");
     this.cancelNitroAnimations();
     window.clearTimeout(this.noticeTimer);
-    const notice = this.query("[data-race-notice]");
-    notice?.classList.remove("is-visible");
-    notice?.removeAttribute("aria-label");
-    notice?.replaceChildren();
+    const message = this.query("[data-race-message]");
+    message?.classList.remove("is-visible");
+    message?.replaceChildren();
   }
 
   showCountdown(signal: (typeof GRID_SIGNALS)[number]) {
