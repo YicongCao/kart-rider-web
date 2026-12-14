@@ -70,6 +70,28 @@ test("attitude and Drive preserve their legacy URL gate semantics", () => {
     .toMatchObject({ gf3044WasmAttitudeWriter: false, gf3044WasmDriveCamera: false });
 });
 
+const legacyWriters = ["gf3044WasmAttitudeWriter", "gf3044WasmDriveCamera", "gf3044WallCountersteer"] as const;
+const legacyQuery = legacyWriters.map(key => `${key}=1`).join("&");
+
+test("a race-core request isolates legacy writers even if a kill switch vetoes the core", () => {
+  for (const request of ["1", "true", "ON", "%20True%20", "1&gf3044WasmRaceCore=0"]) {
+    for (const gate of ["", "&gf3044Wasm=off", "&gf3044WasmPhysics=0", "&gf3044Wasm=1&gf3044WasmPhysics=false"]) {
+      const query = new URLSearchParams(`${legacyQuery}&gf3044WasmRaceCore=${request}${gate}`);
+      const runtime = resolveGf3044DebugRuntime(query);
+      expect(runtime.gf3044WasmRaceCore).toBe(!gate);
+      for (const key of legacyWriters) {
+        expect(runtime[key]).toBe(false);
+        expect(query.get(key)).toBe("1");
+      }
+    }
+  }
+  for (const request of ["0", "off", "invalid", "0&gf3044WasmRaceCore=1"]) {
+    const runtime = resolveGf3044DebugRuntime(new URLSearchParams(`${legacyQuery}&gf3044WasmRaceCore=${request}`));
+    expect(runtime.gf3044WasmRaceCore).toBe(false);
+    for (const key of legacyWriters) expect(runtime[key]).toBe(true);
+  }
+});
+
 const chrome = [process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"]
   .find((path): path is string => Boolean(path && existsSync(path)));
@@ -135,6 +157,8 @@ async function f5Drive(page: Page) {
       wasm: api.gf3044WasmStats(),
       shadow: api.gf3044CoreShadowStats(),
       attitude: api.gf3044NativeAttitudeStats(),
+      drive: api.gf3044DriveCameraStats(),
+      wallTrial: (window as any).__kartDebug.game.vehicle.wallCountersteerTrial,
       vehicleStep: api.gf3044VehicleStepStats(),
       sceneRay: api.gf3044SceneRayStats(),
       support: api.gf3044NativeSupportStats(),
@@ -179,6 +203,47 @@ test("default F5 issues zero WASM requests and executes no WASM kernels", async 
     await page.close();
   }
 });
+
+for (const failure of ["load", "step", "veto"] as const) {
+  test(`race core with legacy flags stays isolated on ${failure} failure`, async ({ page }, testInfo) => {
+    test.setTimeout(90_000);
+    const evidence = observe(page);
+    await countWasmInstantiations(page);
+    if (failure === "load") {
+      await page.route(/gf3044-race-core[^/]*\.wasm$/, route =>
+        route.fulfill({ status: 200, contentType: "application/wasm", body: "invalid module" }));
+    }
+    const extra = failure === "veto" ? "&gf3044WasmPhysics=off" : "";
+    await page.goto(`${base}?gf3044WasmRaceCore=on&${legacyQuery}${extra}`);
+    const initial = await f5Drive(page);
+    expect(initial).toMatchObject({ attitude: null, drive: null, wallTrial: false });
+    if (failure === "step") {
+      expect(initial.camera).toBe("race-core-wasm");
+      expect(initial.raceCore.substeps).toBeGreaterThan(0);
+      await page.evaluate(() => {
+        (window as any).__kartDebug.game.raceCore.stepFrame = () => { throw new Error("test race-core step"); };
+      });
+      await page.waitForFunction(() => (window as any).kartGame.gf3044RaceCoreFault() === "step-exception");
+    } else {
+      expect(initial.raceCore).toBeNull();
+    }
+    await page.keyboard.down("ArrowUp");
+    await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 60);
+    await page.keyboard.up("ArrowUp");
+    const fallback = await page.evaluate(() => {
+      const api = (window as any).kartGame;
+      return {
+        core: api.gf3044RaceCoreStats(), camera: api.snapshot().cameraOwner, drive: api.gf3044DriveCameraStats(),
+        attitude: api.gf3044NativeAttitudeStats(), wallTrial: (window as any).__kartDebug.game.vehicle.wallCountersteerTrial,
+      };
+    });
+    expect(fallback).toEqual({ core: null, camera: "chase-ts", drive: null, attitude: null, wallTrial: false });
+    expect(evidence.requests).toEqual(failure === "veto" ? [] : [expect.stringMatching(/\/gf3044-race-core\.wasm$/)]);
+    expect(initial.instantiates).toBe(failure === "veto" ? 0 : 1);
+    expect(evidence.errors).toEqual([]);
+    writeFileSync(testInfo.outputPath("fallback.json"), JSON.stringify({ ...evidence, initial, fallback }, null, 2));
+  });
+}
 
 for (const [mode, brokenWasm] of [["compute-only", false], ["compute-only", true], ["writer", false], ["writer", true]] as const) {
   test(`native attitude F5 ${mode} ${brokenWasm ? "keeps driving when the module is invalid" : "executes WASM"}`, async ({ browser }, testInfo) => {
@@ -404,7 +469,7 @@ for (const width of [844, 600]) {
       await waitForRoomPreview(page);
       await open(page).tap();
       for (const { key } of GF3044_DEBUG_FLAGS) await expect(radio(page, key, "1")).toBeChecked();
-      await expect(status(page, "gf3044WasmDriveCamera")).toHaveText("Chase 已覆盖");
+      for (const key of legacyWriters) await expect(status(page, key)).toHaveText("与内核互斥");
       await expect(warnings(page)).toContainText("竞赛内核接管后将覆盖集气、横向力 A39040、纵向驱动 A387C0");
       await expect(enableAll).toBeInViewport({ ratio: 1 });
       await page.screenshot({ path: testInfo.outputPath(`enable-all-${width}x390.png`) });
@@ -437,6 +502,43 @@ for (const width of [844, 600]) {
     }
   });
 }
+
+test("race core only replaces a saved mixed configuration and starts one instance", async ({ browser }, testInfo) => {
+  test.setTimeout(90_000);
+  const page = await browser.newPage({ viewport: { width: 667, height: 375 }, isMobile: true, hasTouch: true });
+  try {
+    const evidence = observe(page);
+    await countWasmInstantiations(page);
+    await page.goto(`${base}?tag=keep#room`);
+    await waitForRoomPreview(page);
+    await page.evaluate(([key, value]) => localStorage.setItem(key, value),
+      [GF3044_DEBUG_STORAGE_KEY, `${legacyQuery}&gf3044WasmPhysics=0&gf3044WasmFrameClock=1`]);
+    await page.reload();
+    await waitForRoomPreview(page);
+    await open(page).tap();
+    await expect(radio(page, "gf3044WasmPhysics", "0")).toBeChecked();
+    await segment(page, "gf3044WasmSupport", "1").tap();
+    const only = dialog(page).getByRole("button", { name: "仅竞赛内核", exact: true });
+    await expect(only).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: testInfo.outputPath("race-core-only-667x375.png") });
+    await Promise.all([page.waitForURL(`${base}?tag=keep&gf3044WasmRaceCore=1#room`), only.tap()]);
+    await waitForRoomPreview(page);
+    expect(await page.evaluate(key => localStorage.getItem(key), GF3044_DEBUG_STORAGE_KEY)).toBe("gf3044WasmRaceCore=1");
+    await page.goto(`${base}?tag=keep#room`);
+    await waitForRoomPreview(page);
+    evidence.requests.length = 0;
+    const runtime = await f5Drive(page);
+    expect(runtime).toMatchObject({
+      instantiates: 1, camera: "race-core-wasm", frameClock: { enabled: false, active: false },
+      drive: null, attitude: null, wallTrial: false, shadow: null, support: null, vehicleStep: null, sceneRay: null,
+    });
+    expect(runtime.raceCore.substeps).toBeGreaterThan(0);
+    expect(evidence.requests).toEqual([expect.stringMatching(/\/gf3044-race-core\.wasm$/)]);
+    expect(evidence.errors).toEqual([]);
+  } finally {
+    await page.close();
+  }
+});
 
 test("race core and observers keep tristates, gates and overrides through sharing and reset", async ({ page }, testInfo) => {
   test.setTimeout(90_000);
@@ -475,12 +577,19 @@ test("race core and observers keep tristates, gates and overrides through sharin
   }
   await segment(page, "gf3044WasmAttitudeWriter", "1").click();
   await segment(page, "gf3044WasmDriveCamera", "1").click();
-  await expect(warnings(page)).toContainText("竞赛内核接管后将覆盖姿态写回");
-  await expect(warnings(page)).toContainText("接管Drive 相机");
-  await expect(warnings(page)).toContainText("姿态写回优先于姿态计算观察");
+  await segment(page, "gf3044WallCountersteer", "1").click();
+  for (const key of legacyWriters) {
+    await expect(radio(page, key, "1")).toBeChecked();
+    await expect(status(page, key)).toHaveText("与内核互斥");
+  }
+  await expect(status(page, "gf3044WasmAttitude")).toHaveText("开启");
+  await expect(warnings(page)).toBeHidden();
   await page.screenshot({ path: testInfo.outputPath("race-core-overrides.png") });
-  await segment(page, "gf3044WasmDriveCamera", "").click();
-  await segment(page, "gf3044WasmAttitudeWriter", "").click();
+  await segment(page, "gf3044WasmRaceCore", "0").click();
+  for (const key of legacyWriters) await expect(status(page, key)).toHaveText("开启");
+  await expect(warnings(page)).toContainText("姿态写回优先于姿态计算观察");
+  await segment(page, "gf3044WasmRaceCore", "1").click();
+  for (const key of legacyWriters) await segment(page, key, "").click();
   await dialog(page).getByRole("button", { name: "复制调试链接" }).click();
   await expect(dialog(page).getByRole("status")).toHaveText("已复制调试链接。");
   const copied = await page.evaluate(() => (window as any).__copiedDebug as string);
