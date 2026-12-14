@@ -2,6 +2,8 @@ node_modules/
 .vite/
 dist/
 dist-time-trial/
+dist-online/
+race-data/
 test-results/
 playwright-report/
 .DS_Store

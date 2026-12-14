@@ -70,7 +70,7 @@ export function readGf3044DebugQuery(): URLSearchParams {
     // Direct URL flags also work when storage is unavailable.
   }
   const query = resolveGf3044DebugQuery(window.location.search, stored);
-  if (import.meta.env.MODE === "time-trial" && !hasGf3044Params(query)) {
+  if ((import.meta.env.MODE === "time-trial" || import.meta.env.MODE === "online") && !hasGf3044Params(query)) {
     query.set("gf3044Wasm", "1");
   }
   return query;

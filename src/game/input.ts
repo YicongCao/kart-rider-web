@@ -79,7 +79,10 @@ export class InputController {
   private throttlePresses: number[] = [];
   private releasedAt = -Infinity;
 
-  constructor(private readonly actionHandler: ActionHandler) {
+  constructor(
+    private readonly actionHandler: ActionHandler,
+    private readonly onChange?: (keys: KartInput, at: number) => void,
+  ) {
     window.addEventListener("keydown", this.onKeyDown, { passive: false });
     window.addEventListener("keyup", this.onKeyUp);
     window.addEventListener("blur", this.releaseAll);
@@ -230,6 +233,7 @@ export class InputController {
       this.throttlePresses.push(eventTime);
     }
     this.changes.push({ at, keys });
+    this.onChange?.(keys, at);
   }
 
   releaseAll = () => {
@@ -247,6 +251,7 @@ export class InputController {
     this.throttlePresses.length = 0;
     this.releasedAt = performance.now();
     this.sampled = this.snapshot();
+    this.onChange?.(this.sampled, this.releasedAt);
     this.sampledSince = -Infinity;
     this.touchRoot
       ?.querySelectorAll(".is-down")

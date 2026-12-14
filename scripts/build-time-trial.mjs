@@ -5,7 +5,9 @@ import { posix as path } from "node:path";
 import { gzipSync } from "node:zlib";
 import { build } from "vite";
 
-const outDir = "dist-time-trial";
+const online = process.argv.includes("--online");
+const mode = online ? "online" : "time-trial";
+const outDir = online ? "dist-online/site" : "dist-time-trial";
 const root = "public/assets";
 const readJson = file => JSON.parse(readFileSync(file, "utf8"));
 const tracks = readJson(`${root}/tracks.json`);
@@ -16,9 +18,9 @@ const music = new Map();
 let models = 0;
 
 await build({
-  mode: "time-trial",
+  mode,
   base: "./",
-  build: { outDir, assetsDir: "", copyPublicDir: false },
+  build: { outDir, assetsDir: "", copyPublicDir: false, emptyOutDir: true },
   plugins: [{
     name: "relative-game-assets",
     enforce: "pre",
@@ -124,9 +126,9 @@ for (const texture of textures) {
 }
 copyFileSync("public/icon.svg", output("icon.svg"));
 writeJson("local-assets/race-assets.json", []);
-writeFileSync(output(".nojekyll"), "");
+if (!online) writeFileSync(output(".nojekyll"), "");
 const version = readJson("package.json").version;
-writeJson("version.json", { version, mode: "time-trial", tracks: playable.size, models, music: music.size });
+writeJson("version.json", { version, mode, tracks: playable.size, models, music: music.size });
 let size = 0;
 for (const file of readdirSync(outDir, { recursive: true })) {
   const stats = statSync(path.join(outDir, file));

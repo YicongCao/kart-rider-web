@@ -29,14 +29,25 @@ if (!menuRoot || !gameUiRoot) {
   throw new Error("页面结构缺失");
 }
 
-const game = new Game(canvas, menuRoot, gameUiRoot);
-new OrientationGate({
-  onSuspend: () => game.suspendForOrientation(),
-  onResume: () => game.resumeFromOrientation(),
-});
+async function start(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTMLElement) {
+  if (import.meta.env.MODE === "online") {
+    if (new URLSearchParams(location.search).has("duel")) {
+      const { startDuel } = await import("./online/client");
+      startDuel(canvas, menu, ui);
+      return;
+    }
+    await import("./online/entry.css");
+  }
+  const game = new Game(canvas, menu, ui);
+  new OrientationGate({
+    onSuspend: () => game.suspendForOrientation(),
+    onResume: () => game.resumeFromOrientation(),
+  });
+  await game.init();
+}
+
 installBitmapUiFont();
-game
-  .init()
+start(canvas, menuRoot, gameUiRoot)
   .then(() => {
     document.querySelector("#boot-screen")?.remove();
   })

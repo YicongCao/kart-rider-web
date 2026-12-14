@@ -1,0 +1,57 @@
+.duel-race .race-hud[data-hud-era="early"] .race-place[data-rank="2"] {
+  background-position-x: -78em;
+}
+.duel-race .race-hud:not([data-hud-era="early"]) .race-place[data-rank] {
+  background: none;
+  color: #ffe684;
+  text-shadow: 0 2px 2px #132746;
+}
+.duel-race .race-hud:not([data-hud-era="early"]) .race-place[data-rank]::before {
+  content: attr(data-rank);
+  font: 900 36px/1 "KartRiderUI", sans-serif;
+  background: none;
+}
+.duel-race .race-hud:not([data-hud-era="early"]) .race-place :is(i, span),
+.duel-race .race-hud:not([data-hud-era="early"]) .race-place::after,
+.duel-race .duel-watching .touch-controls {
+  display: none;
+}
+.duel-rival {
+  position: absolute;
+  left: max(14px, env(safe-area-inset-left), 4vw);
+  top: 36%;
+  padding: 5px 10px;
+  color: #f6fcff;
+  font: 700 clamp(11px, 1.9vh, 16px)/1.2 "KartRiderUI", sans-serif;
+  white-space: pre;
+  background: linear-gradient(90deg, #052647da, #07356199);
+  border-left: 3px solid #60e5ff;
+  border-radius: 3px 12px 12px 3px;
+  text-shadow: 0 1px 2px #042444;
+}
+.duel-watching .duel-rival { border-color: #ffe37c; }
+.duel-menu {
+  pointer-events: auto;
+  padding: 14px;
+  width: min(80vw, 288px);
+  border: 3px solid #0b2a50;
+  border-radius: 14px;
+  background: linear-gradient(#287ed1, #125196);
+  color: white;
+  text-align: center;
+  box-shadow: inset 0 0 0 2px #6cc7ff, 0 6px 14px #03112c80;
+}
+.duel-menu::backdrop { background: #04162966; }
+.duel-menu h2 { margin: 2px 0 12px; font-size: 17px; }
+.duel-menu button {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 6px;
+  color: #0c3763;
+  font: inherit;
+  border-radius: 7px;
+  background: linear-gradient(#fcffff, #bbdff5);
+  box-shadow: 0 2px 0 #082953;
+}
+.duel-menu button:hover, .duel-menu button:focus-visible { background: #ffe377; }

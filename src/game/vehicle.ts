@@ -987,7 +987,7 @@ export class KartVehicle {
     this.previousRouteProgress = race.progress;
   }
 
-  private raceCoreState(frame: Gf3044RaceFrame): VehicleState {
+  static raceCoreState(frame: Gf3044RaceFrame): VehicleState {
     const { state: s, race } = frame;
     const boostKind: BoostKind = s.boostKind === 1 ? "start" :
       s.boostKind === 2 || s.boostKind === 4 ? "drift" :
@@ -1110,7 +1110,7 @@ export class KartVehicle {
 
   get state(): VehicleState {
     const evaluated = this.readRaceCoreFrame(false);
-    if (evaluated) return this.raceCoreState(evaluated.frame);
+    if (evaluated) return KartVehicle.raceCoreState(evaluated.frame);
     const gaugeTotal = this.committedGauge + this.pendingGauge;
     const suspension = this.suspension;
     const cameraTravel = this.driftFlight || this.landingGrip
@@ -1331,7 +1331,7 @@ export class KartVehicle {
       if (!currentFrame) {
         return this.stepFinishCoast(deltaSeconds, steer, stopSpeed);
       }
-      const current = this.raceCoreState(currentFrame.frame);
+      const current = KartVehicle.raceCoreState(currentFrame.frame);
       if ((current.suspension?.grounded ?? true) && current.planarSpeed <= threshold) {
         this.raceCoreRuntime.park();
         return { state: this.state, parked: true };
@@ -1349,7 +1349,7 @@ export class KartVehicle {
       if (!nextFrame) {
         return this.stepFinishCoast(deltaSeconds, steer, stopSpeed);
       }
-      const next = this.raceCoreState(nextFrame.frame);
+      const next = KartVehicle.raceCoreState(nextFrame.frame);
       const parked =
         (next.suspension?.grounded ?? true) && next.planarSpeed <= threshold;
       if (parked) this.raceCoreRuntime.park();
@@ -1418,7 +1418,7 @@ export class KartVehicle {
       }
       if (this.raceCoreRuntime) {
         const evaluated = this.readRaceCoreFrame(true);
-        if (evaluated) return this.raceCoreState(evaluated.frame);
+        if (evaluated) return KartVehicle.raceCoreState(evaluated.frame);
       }
     }
 
@@ -1535,7 +1535,7 @@ export class KartVehicle {
       }
       if (this.raceCoreRuntime) {
         const evaluated = this.readRaceCoreFrame(true);
-        if (evaluated) return this.raceCoreState(evaluated.frame);
+        if (evaluated) return KartVehicle.raceCoreState(evaluated.frame);
       }
     }
     if (deltaSeconds > FIXED_STEP_SECONDS + 1e-9) {
