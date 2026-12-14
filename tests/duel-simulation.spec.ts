@@ -143,21 +143,30 @@ for (const seat of [0, 1]) {
     const car = new DuelSimulation(wasm, scene, seat);
     const replay = new DuelSimulation(wasm, scene, seat);
     const laps: number[] = [];
+    let reconnected: DuelSimulation | undefined;
     let mask = 0;
     let resetChecks = 0;
     for (let step = 0; step < 120000; step++) {
       const frame = car.frame();
       if (step % 8 === 0) mask = canalInput(frame);
       if (frame.race.lapArmed && frame.race.lapProgress > 0.999 && resetChecks === laps.length) {
-        replay.restore(car.checkpoint());
+        const saved = car.checkpoint();
+        reconnected = new DuelSimulation(wasm, scene, seat);
+        reconnected.restore(saved);
+        replay.restore(saved);
         for (const input of [64, 0, 64, 0, 64]) replay.step(input);
         expect(replay.frame().race).toMatchObject({ lap: laps.length, lapArmed: true, finished: false });
         expect(replay.frame().race.progress).toBeLessThanOrEqual(frame.race.progress);
         resetChecks++;
       }
       car.step(mask);
+      reconnected?.step(mask);
       const after = car.frame();
       if (after.race.lap !== laps.length) {
+        const lapSteps = after.state.step - (laps.at(-1) ?? 0);
+        expect(Math.round(after.race.lastLap * 1000)).toBe(lapSteps * 2);
+        deepStrictEqual(reconnected?.frame(), after);
+        reconnected = undefined;
         laps.push(after.state.step);
         replay.restore(car.checkpoint());
         replay.step(64);
@@ -182,6 +191,9 @@ test("rejects invalid seats, inputs, scene, and incompatible checkpoints", () =>
   expect(() => decodeScene(saved)).toThrow();
   expect(() => car.restore(saved.subarray(1))).toThrow();
   expect(() => new DuelSimulation(wasm, scene, 1).restore(saved)).toThrow();
+  const previousVersion = saved.slice();
+  previousVersion[1] = 1;
+  expect(() => car.restore(previousVersion)).toThrow("Invalid duel checkpoint");
   saved[4]++;
   expect(() => car.restore(saved)).toThrow();
   saved.fill(255);

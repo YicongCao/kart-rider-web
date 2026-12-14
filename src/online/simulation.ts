@@ -17,6 +17,7 @@ const sessionV1 = {
 };
 const mutableBytes = sessionV1.eventHead - sessionV1.vehicle;
 const checkpointBytes = 12 + mutableBytes;
+const checkpointVersion = 2;
 
 export class DuelSimulation {
   private readonly core: Gf3044RaceCoreExports;
@@ -88,7 +89,7 @@ export class DuelSimulation {
 
   checkpoint(): Uint8Array {
     const bytes = new Uint8Array(checkpointBytes);
-    bytes.set([0x44, 1, this.seat, Number(this.resetHeld)]);
+    bytes.set([0x44, checkpointVersion, this.seat, Number(this.resetHeld)]);
     bytes.set(this.session.subarray(sessionV1.substeps, sessionV1.substeps + 4), 4);
     bytes.set(this.session.subarray(sessionV1.lastCollisionStep, sessionV1.lastCollisionStep + 4), 8);
     bytes.set(this.session.subarray(sessionV1.vehicle, sessionV1.eventHead), 12);
@@ -96,7 +97,7 @@ export class DuelSimulation {
   }
 
   restore(bytes: Uint8Array): void {
-    if (bytes.length !== checkpointBytes || bytes[0] !== 0x44 || bytes[1] !== 1 ||
+    if (bytes.length !== checkpointBytes || bytes[0] !== 0x44 || bytes[1] !== checkpointVersion ||
         bytes[2] !== this.seat || bytes[3] > 1) throw new Error("Invalid duel checkpoint");
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     if (view.getUint32(4, true) !== view.getUint32(16, true)) throw new Error("Invalid checkpoint step");

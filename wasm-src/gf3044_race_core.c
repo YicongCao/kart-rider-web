@@ -143,7 +143,7 @@ typedef struct {
   float support_surface;
   float road_climb_speed;
   float crest_separation;
-  unsigned int input_head;
+  unsigned int lap_start_step;
   unsigned int support_surface_valid;
   unsigned int event_head;
   unsigned int event_count;
@@ -154,12 +154,14 @@ typedef struct {
   unsigned int reserved[5];
   gf3044_race_event events[GF3044_RACE_EVENT_CAPACITY];
   double frame_accumulator;
-  unsigned int lap_start_step;
+  unsigned int input_head;
   unsigned int input_count;
   gf3044_race_command held;
   gf3044_race_command commands[GF3044_RACE_INPUT_CAPACITY];
 } gf3044_race_session;
 
+_Static_assert(__builtin_offsetof(gf3044_race_session, lap_start_step) == 660,
+               "duel checkpoint must include the lap start step");
 _Static_assert(sizeof(gf3044_race_session) <= GF3044_RACE_CONFIG_BASE - GF3044_RACE_SESSION_BASE,
                "session overlaps config");
 _Static_assert(GF3044_RACE_REPLAY_BASE + GF3044_RACE_FRAME_STEPS * sizeof(gf3044_race_sample)

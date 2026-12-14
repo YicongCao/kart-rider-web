@@ -12,7 +12,8 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 
 | 文件 | 来源 | SHA-256 |
 | --- | --- | --- |
-| `duel.wasm` | `experiments/gf3044-race-core/gf3044-race-core.wasm` 原样复制 | `d6c89e231e785795d15171ce9256e11213c32181c252f0628dacdc31610359c9` |
+| `duel.wasm` | `experiments/gf3044-race-core/gf3044-race-core.wasm` 原样复制，含本圈起始步号 | `0c27fb75411a6512bf6b59d2468caf4ffcf58bd6c2a88be19119c91515e8d77e` |
+| `duel.wasm`（历史版本 `6aff9751`） | 首次双人邀请赛构建，恢复数据版本 1 | `d6c89e231e785795d15171ce9256e11213c32181c252f0628dacdc31610359c9` |
 | `duel.bin` | [场景构建器](../scripts/duel-scene.ts)生成的 111,876 字节数据 | `59e4a284d2dde6d0ec7c222a3a47a748c0ac58a61da028d819744c8b2e41cf98` |
 
 场景输入为 `public/assets/tracks/village_I04/` 的 `route.json`、`track.gltf`、`track.bin` 和 `public/assets/karts/cotton6/kart_meta.json`。通过共用碰撞解析、`resolveKartTuning` 和 RaceCore ABI 导出 1,225 个面、694 个路点、`cn-s7` 车参和三圈配置。两处并排发车点和逐路点复位姿态为联机规则派生，构建时检验地面支撑与墙体间隔。
