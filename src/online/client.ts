@@ -1,3 +1,5 @@
+import { actionIcon } from "../ui/action-art";
+import { returnToEntry } from "../ui/entry";
 import { InputController } from "../game/input";
 import { OrientationGate } from "../ui/orientation-gate";
 import { RaceView } from "./race-view";
@@ -44,7 +46,7 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
     leave: () => leave(),
     practice: () => {
       leave();
-      location.assign(location.pathname);
+      returnToEntry();
     },
   }, account);
   const dialog = document.createElement("dialog");
@@ -52,7 +54,7 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
   dialog.innerHTML = `<h2>比赛计时继续</h2>
     <button autofocus data-resume>继续比赛</button>
     <button data-recover>复位车辆</button>
-    <button data-exit>退出房间</button>`;
+    <button data-exit>${actionIcon("leave")}退出房间</button>`;
   ui.append(dialog);
   dialog.querySelector("[data-resume]")!.addEventListener("click", toggleMenu);
   dialog.querySelector("[data-recover]")!.addEventListener("click", () => {

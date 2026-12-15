@@ -265,6 +265,7 @@ for (const shadowEnabled of [false, true]) {
     try {
       const query = shadowEnabled ? "?gf3044CoreShadow=1" : "";
       await page.goto(`${vite.resolvedUrls!.local[0]}${query}`);
+      await page.getByRole("button", { name: "单人计时赛" }).click();
       await expect(page.getByRole("button", { name: "开始 F5", exact: true })).toBeEnabled();
       await page.keyboard.press("F5");
       await page.waitForFunction(() => (window as any).kartGame?.snapshot().phase === "racing");

@@ -1,5 +1,8 @@
+import { returnToEntry } from "../ui/entry";
 import "./room-ui.css";
 import "./account.css";
+import { actionIcon } from "../ui/action-art";
+import { button } from "./ui";
 
 export interface Account {
   nickname: string;
@@ -64,6 +67,8 @@ export function requireAccount(root: HTMLElement): Promise<Account> {
     const form = page.querySelector("form")!;
     const input = page.querySelector("input")!;
     const submit = page.querySelector("button")!;
+    const back = button("entry", "返回入口", returnToEntry);
+    form.append(back);
     const error = page.querySelector<HTMLElement>("[role=alert]")!;
     const title = page.querySelector("h1")!;
     let checking = true;
@@ -75,7 +80,8 @@ export function requireAccount(root: HTMLElement): Promise<Account> {
       page.toggleAttribute("data-check", checking);
       title.textContent = checking ? "验证身份" : "设置昵称";
       submit.disabled = input.disabled = false;
-      submit.textContent = checking ? "重试" : "确定";
+      submit.innerHTML = actionIcon(checking ? "retry" : "confirm");
+      submit.append(checking ? "重试" : "确定");
       error.textContent = message;
       if (!checking && message) input.setAttribute("aria-invalid", "true");
       (checking ? submit : input).focus();

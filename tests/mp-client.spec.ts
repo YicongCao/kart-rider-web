@@ -1,3 +1,4 @@
+import { expectCentered, expectEntry, expectKartSearch, expectTargets, viewports } from "./support/entry-controls";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { once } from "node:events";
@@ -32,13 +33,29 @@ test("static time trial ignores invitations and never opens an online connection
   test.skip(!existsSync("dist-time-trial/index.html"), "npm run build:time-trial");
   const host = await site("dist-time-trial");
   const requests: string[] = [];
-  page.on("request", req => { if (new URL(req.url()).pathname.startsWith("/api/")) requests.push(req.url()); });
+  page.on("request", req => {
+    const url = new URL(req.url());
+    if (url.pathname.startsWith("/api/") || (url.protocol.startsWith("http") && url.origin !== host.url)) {
+      requests.push(req.url());
+    }
+  });
   page.on("websocket", socket => requests.push(socket.url()));
   try {
     await page.goto(host.url + "/?duel=" + code);
+    await expectEntry(page);
+    await page.getByRole("button", { name: "单人计时赛" }).click();
     await expect(page.locator(".trial-header")).toBeVisible();
     await expect(page.locator("[data-duel-entry], #nickname")).toHaveCount(0);
+    await page.getByRole("button", { name: "返回入口" }).click();
+    await expectEntry(page);
     expect(requests).toEqual([]);
+    await page.route("https://kart.yicong.me/**", route => route.fulfill({ body: "online" }));
+    await page.getByRole("button", { name: "多人竞速赛" }).click();
+    await expect(page).toHaveURL("https://kart.yicong.me/?duel");
+    await page.goto(host.url + "/?duel=" + code.toLowerCase());
+    await expectEntry(page);
+    await page.getByRole("button", { name: "多人竞速赛" }).click();
+    await expect(page).toHaveURL("https://kart.yicong.me/?duel=" + code);
   } finally { host.close(); }
 });
 
@@ -57,6 +74,28 @@ test.describe("packed multiplayer client", () => {
     await page.route("**/api/catalog", route => route.fulfill({ json: catalog }));
     await page.route("**/api/account", route => route.fulfill({ json: { registered: true, account } }));
     await page.route("**/api/ticket", route => route.fulfill({ json: { ticket: "fixture" } }));
+  });
+
+  test("online entry defers identity until multiplayer and returns from nickname or lobby", async ({ page }) => {
+    const requests: string[] = [];
+    page.on("request", req => { if (new URL(req.url()).pathname.startsWith("/api/")) requests.push(req.url()); });
+    page.on("websocket", ws => requests.push(ws.url()));
+    await page.goto(host.url + "/?gf3044ModelOutline=0");
+    await expectEntry(page);
+    await page.getByRole("button", { name: "单人计时赛" }).click();
+    await page.getByRole("button", { name: "返回入口" }).click();
+    await expectEntry(page);
+    expect(requests).toEqual([]);
+    await page.route("**/api/account", route => route.fulfill({ json: { registered: false } }), { times: 1 });
+    await page.getByRole("button", { name: "多人竞速赛" }).click();
+    await expect(page.locator("#nickname")).toBeFocused();
+    expect(new URL(page.url()).searchParams.get("gf3044ModelOutline")).toBe("0");
+    await action(page, "entry").click();
+    await expectEntry(page);
+    await page.getByRole("button", { name: "多人竞速赛" }).press("Enter");
+    await expect(action(page, "create")).toBeVisible();
+    await action(page, "practice").click();
+    await expectEntry(page);
   });
 
   test("identity failure, normalized conflict, invitation and room limits preserve input", async ({ page }) => {
@@ -133,7 +172,7 @@ test.describe("packed multiplayer client", () => {
     await expect(action(page, "create")).toBeVisible();
   });
 
-  test("eight seats, stale resource response, retry, wire3, results and rematch", async ({ page }) => {
+  test("eight seats, stale resource response, retry, wire3, results and rematch", async ({ page }, testInfo) => {
     test.setTimeout(75_000);
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
@@ -187,7 +226,20 @@ test.describe("packed multiplayer client", () => {
     send();
     const start = action(page, "start");
     await expect(start).toBeEnabled();
-    for (const [width, height] of [[1280, 800], [844, 390], [667, 375]]) {
+    await expect(start).toHaveAccessibleName("开始比赛");
+    expect(await start.evaluate(el => getComputedStyle(el, "::before").backgroundImage)).toContain("repeating-conic-gradient");
+    const enabledColor = await start.evaluate(el => getComputedStyle(el).backgroundImage);
+    for (const key of ["loaded", "connected", "ready"] as const) {
+      players[0][key] = false;
+      send();
+      await expect(start).toBeDisabled();
+      expect(await start.evaluate(el => getComputedStyle(el).backgroundImage)).not.toBe(enabledColor);
+      if (key === "ready") await page.screenshot({ path: testInfo.outputPath("not-ready.png") });
+      players[0][key] = true;
+      send();
+      await expect(start).toBeEnabled();
+    }
+    for (const { width, height } of viewports) {
       await page.setViewportSize({ width, height });
       const seats = page.locator(".duel-place");
       await expect(seats).toHaveCount(8);
@@ -197,7 +249,30 @@ test.describe("packed multiplayer client", () => {
         return name.right + 7 <= status.left && status.right <= innerWidth && row.getBoundingClientRect().height >= 44;
       }))).toBe(true);
       expect(await page.locator(".duel-page").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-      await expect(start).toBeInViewport({ ratio: 1 });
+      await expectTargets(page.locator(".duel-button:visible"));
+      await page.screenshot({ path: testInfo.outputPath("room-" + width + ".png") });
+      for (const name of ["track", "kart"]) {
+        await action(page, name).click();
+        const dialog = page.locator("dialog.duel-picker");
+        await expectCentered(dialog);
+        if (name === "kart") {
+          await expectKartSearch(dialog, dialog.locator(".duel-options button"));
+          await dialog.getByLabel("分级", { exact: true }).selectOption({ label: "R4" });
+          await dialog.getByLabel("类型", { exact: true }).selectOption({ label: "竞速车" });
+          await expect(dialog.locator(".duel-options small").first()).toHaveText("R4 · 竞速车");
+          await dialog.locator(".duel-options button").first().click();
+          await expect(dialog.locator(".duel-draft")).toContainText("R4 · 竞速车");
+          await expect(dialog.locator(".inventory-card-portrait:not([data-portrait-state=ready])")).toHaveCount(0, { timeout: 15000 });
+        }
+        await page.screenshot({ path: testInfo.outputPath(name + "-" + width + ".png") });
+        if (name === "track") {
+          await dialog.getByRole("searchbox").fill("missing_track_id");
+          await expect(dialog.getByText("没有匹配项")).toBeVisible();
+          await expectCentered(dialog);
+        }
+        await action(page, "cancel").click();
+        await expect(action(page, name)).toBeFocused();
+      }
     }
     await page.locator('.duel-place[data-self]').click();
     await expect(page.locator(".duel-detail")).toContainText(account.nickname);
@@ -213,6 +288,11 @@ test.describe("packed multiplayer client", () => {
     await action(page, "track").click();
     await page.locator('[data-id="village"]').click();
     await action(page, "confirm").click();
+    await expect(start).toBeDisabled();
+    send();
+    await expect(start).toHaveAttribute("aria-busy", "true");
+    peer!.send(JSON.stringify({ type: "error", message: "该赛道暂不可用" }));
+    await expect(start).toBeEnabled();
     await action(page, "kart").click();
     const first = await page.locator(".duel-options button").first().getAttribute("data-id");
     await action(page, "next").click();
@@ -220,7 +300,14 @@ test.describe("packed multiplayer client", () => {
     await page.getByLabel("搜索车辆").fill("saber6");
     await page.locator('[data-id="saber6"]').click();
     await action(page, "confirm").click();
-    await start.click();
+    await expect(start).toBeDisabled();
+    peer!.send(JSON.stringify({ type: "error", message: "该车辆暂不可用" }));
+    await expect(start).toBeEnabled();
+    await start.press("Enter");
+    await expect(start).toBeDisabled();
+    send();
+    await start.press("Enter");
+    expect(sent.filter(message => message.type === "start")).toHaveLength(1);
     await expect.poll(() => sent.map(m => m.type)).toContain("start");
     expect(sent).toContainEqual(expect.objectContaining({ type: "selectTrack", revision: 2, trackId: "village" }));
     expect(sent).toContainEqual(expect.objectContaining({ type: "selectKart", revision: 2, kartId: "saber6" }));

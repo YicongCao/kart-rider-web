@@ -33,6 +33,7 @@ test.afterAll(async () => {
 
 async function enterRace(page: Page) {
   await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await page.waitForFunction(() => (window as any).kartGame?.tracks().includes("village"));
   await page.mouse.click(5, 5);
   await page.evaluate(() => (window as any).kartGame.startTrack("village", "cotton6"));

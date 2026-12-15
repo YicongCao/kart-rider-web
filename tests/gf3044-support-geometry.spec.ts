@@ -193,6 +193,7 @@ function action(page: Page, name: string) {
 
 async function openRoom(page: Page, url: string) {
   await page.goto(url, { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await expect(page.getByRole("heading", { name: "练习计时赛" })).toBeFocused();
 }
 

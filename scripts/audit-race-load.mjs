@@ -61,6 +61,7 @@ try {
     requestAnimationFrame(frame);
   });
   await page.goto(url);
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await page.locator('.p-lobby').waitFor();
   await page.waitForTimeout(900);
   await page.evaluate(() => {

@@ -70,6 +70,7 @@ test("ordinary F5 and 400 fixed substeps keep TS scene selection authoritative",
       const url = new URL(base);
       if (mode !== "default") url.searchParams.set("gf3044WasmSceneRay", "1");
       await page.goto(url.href, { waitUntil: "domcontentloaded" });
+      await page.getByRole("button", { name: "单人计时赛" }).click();
       await page.waitForFunction(() => {
         const start = document.querySelector<HTMLButtonElement>('[data-menu-action="start"]');
         return (window as any).kartGame?.snapshot().phase === "menu" && start && !start.disabled;

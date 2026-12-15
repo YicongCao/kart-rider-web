@@ -1,0 +1,42 @@
+<svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="mode-metal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".54" stop-color="#d5eeff"/><stop offset="1" stop-color="#618ab9"/></linearGradient>
+    <linearGradient id="mode-gold" x2="0" y2="1"><stop stop-color="#ffffaf"/><stop offset=".55" stop-color="#ffd326"/><stop offset="1" stop-color="#ff8610"/></linearGradient>
+    <pattern id="mode-checks" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="skewY(-9)"><rect width="22" height="22" fill="white"/><path d="M0 0H11V11H0ZM11 11H22V22H11Z" fill="#14284b"/></pattern>
+  </defs>
+  <symbol id="mode-flags" viewBox="-18 0 156 110">
+    <g stroke="#0d2146" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="rotate(-23 58 84)"><path d="M58 99V17Q36 5 9 17V62Q30 51 58 62" fill="#ff4335"/><path d="M15 24Q33 16 51 22" stroke="#ffb850" stroke-width="5" fill="none"/><path d="M58 99V14" stroke-width="9"/><path d="M58 99V14" stroke="url(#mode-metal)" stroke-width="4"/></g>
+      <g transform="rotate(24 58 83)"><path d="M58 96V16Q84 20 107 7V53Q84 65 58 59Z" fill="url(#mode-checks)"/><path d="M58 96V13" stroke-width="10"/><path d="M58 96V13" stroke="#eaf8ff" stroke-width="4"/></g>
+      <path d="m59 53 7 13 16 2-11 12 2 15-14-7-15 7 3-15-11-12 16-2Z" fill="url(#mode-gold)" stroke-width="4"/>
+    </g>
+  </symbol>
+  <symbol id="mode-clock" viewBox="0 0 120 110">
+    <g stroke="#102a56" stroke-width="5" stroke-linejoin="round" transform="rotate(13 60 55)">
+      <path d="M55 24V14H47V5H75V14H67V24M85 29 95 18 103 26 92 37" fill="url(#mode-gold)"/>
+      <circle cx="60" cy="60" r="41" fill="url(#mode-metal)"/>
+      <circle cx="60" cy="60" r="33" fill="#fff" stroke-width="3"/>
+      <path d="M60 60V29A31 31 0 0 1 91 60Z" fill="#ffd23a" stroke="none"/>
+      <path d="M60 31V38M60 82V89M31 60H38M82 60H89" stroke-width="4"/>
+      <path d="M55 70 74 36 63 73Z" fill="#f1482b" stroke="#bd3226" stroke-width="2"/>
+      <circle cx="60" cy="60" r="5" fill="#fc6f46" stroke-width="3"/>
+    </g>
+    <path d="M6 45H31M9 58H25M3 71H30" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="mode-box" viewBox="0 0 120 110">
+    <g transform="rotate(-12 60 55)" stroke="#192f52" stroke-width="5" stroke-linejoin="round">
+      <path d="M19 26 77 14 102 30V85L43 99 19 81Z" fill="url(#mode-metal)"/>
+      <path d="M19 26 43 42 102 30 77 14Z" fill="white"/><path d="M43 42V99L19 81V26Z" fill="#7691b4"/>
+      <path d="M59 57Q59 46 72 46C87 46 87 57 78 62Q71 66 71 71" fill="none" stroke-width="8"/><circle cx="71" cy="81" r="4"/>
+    </g>
+  </symbol>
+  <symbol id="mode-exit" viewBox="0 0 24 24"><path d="M11 3H4V21H11M9 12H22M16 6 22 12 16 18"/></symbol>
+  <symbol id="mode-bag" viewBox="0 0 24 24"><path d="M3 8H21L22 20H2ZM8 8V4H16V8M3 12Q12 16 21 12M12 12V16"/></symbol>
+  <symbol id="mode-track" viewBox="0 0 24 24"><path d="M6 20Q2 20 2 16V8Q2 4 6 4H18Q22 4 22 8T18 12H12Q9 12 10 16T6 20Z"/><path d="M7 4V9M10 4V8" stroke="#ffe449"/></symbol>
+  <symbol id="mode-copy" viewBox="0 0 24 24"><path d="M14 7 17 4A4 4 0 0 1 22 10L16 16Q13 18 10 15M10 17 7 20A4 4 0 0 1 2 14L8 8Q11 6 14 9M8 16 16 8"/></symbol>
+  <symbol id="mode-yes" viewBox="0 0 24 24"><path d="M3 12 9 18 21 5" stroke-width="3.5"/></symbol>
+  <symbol id="mode-no" viewBox="0 0 24 24"><path d="M5 5 19 19M5 19 19 5" stroke-width="3"/></symbol>
+  <symbol id="mode-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7A5 5 0 0 1 17 7V10M12 15V17"/></symbol>
+  <symbol id="mode-arrow" viewBox="0 0 24 24"><path d="M2 4 10 12 2 20H9L17 12 9 4ZM13 4 21 12 13 20H17L24 12 17 4Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="mode-return" viewBox="0 0 24 24"><path d="M11 4 3 12 11 20M3 12H22"/></symbol>
+</svg>

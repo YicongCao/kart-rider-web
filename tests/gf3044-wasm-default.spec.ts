@@ -592,6 +592,7 @@ test("F5 practice start runs lateral, drivetrain and gauge kernels", async () =>
       `${vite.resolvedUrls!.local[0]}?gf3044Wasm=1`,
       { waitUntil: "domcontentloaded" },
     );
+    await page.getByRole("button", { name: "单人计时赛" }).click();
     await page.waitForFunction(
       () => Boolean((window as any).kartGame && (window as any).__kartDebug),
       null,
@@ -755,6 +756,7 @@ test("one failed kernel install retries without starving the other", async () =>
       `${vite.resolvedUrls!.local[0]}?gf3044Wasm=1`,
       { waitUntil: "domcontentloaded" },
     );
+    await page.getByRole("button", { name: "单人计时赛" }).click();
     await page.waitForFunction(
       () => Boolean((window as any).kartGame && (window as any).__kartDebug),
       null,

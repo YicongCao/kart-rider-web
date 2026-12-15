@@ -115,6 +115,7 @@ async function verify(track) {
   const action = name => page.locator(`[data-menu-action="${name}"]`).first();
   try {
     await page.goto(values.url);
+    await page.getByRole("button", { name: "单人计时赛" }).click();
     if (visual.has(track.id)) {
       await page.locator('.p-lobby').waitFor();
       let timer;

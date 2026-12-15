@@ -1095,6 +1095,7 @@ async function launch(page: Page, query: string, trackId?: string) {
     }, trackId);
   }
   await page.goto(server.resolvedUrls!.local[0] + query);
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await expect(page.getByRole("heading", { name: "练习计时赛" })).toBeFocused();
   await page.keyboard.press("F5");
   await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "racing", null, {

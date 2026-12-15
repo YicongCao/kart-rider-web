@@ -236,6 +236,7 @@ async function openReplay(browser, url, tape, mode) {
   });
   await page.addInitScript(installObserver, { fields: FIELDS, ints: [...INT_FIELDS] });
   await page.goto(`${url}${flags.replace("Collision=1", `Collision=${mode}`)}`);
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await page.waitForFunction(() => window.__kartDebug?.game && window.kartGame);
   const actual = await page.evaluate(async ({ track, kart, channel }) => {
     const { game } = window.__kartDebug;

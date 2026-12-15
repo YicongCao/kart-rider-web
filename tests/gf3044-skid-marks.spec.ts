@@ -35,7 +35,7 @@ async function chooseTrack(page: Page, track: string) {
 }
 
 async function startPractice(page: Page, track: string, touch = false, reload = true) {
-  if (reload) await page.goto(baseUrl());
+  if (reload) await page.goto(baseUrl() + "?trial=1");
   await page.waitForFunction(() => (window as any).kartGame?.snapshot().phase === "menu");
   if (track !== "village") await chooseTrack(page, track);
   const start = page.locator('[data-menu-action="start"]');

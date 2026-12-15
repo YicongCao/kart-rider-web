@@ -1,0 +1,71 @@
+.mode-entry {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  overflow: auto;
+  background: #20354b url("/assets/ui/lobby/courtyard.webp") center / cover;
+}
+.mode-entry nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(72vw, 78dvh, 610px);
+  gap: min(4dvh, 3vw);
+}
+.mode-entry button {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  white-space: nowrap;
+  height: max(44px, min(15.4vw, 16.8dvh, 132px));
+  padding: 0 6% 0 29%;
+  border: .08em solid #e2fbff;
+  border-radius: .46em;
+  background: linear-gradient(#86eaff, #319fff 44%, #0670df 47%, #0047b5 91%, #1578d8);
+  box-shadow: 0 0 0 .09em #032150, 0 .16em 0 .08em #031938, inset 0 0 0 .07em #1469bf,
+    inset 0 .15em 0 #aff8ff, inset 0 -.16em 0 #002f7b, 0 .4em .4em #00163899;
+  color: white;
+  font: 700 min(6vw, 6.3dvh, 49px)/1 "KartRiderUI", sans-serif;
+  cursor: pointer;
+}
+.mode-entry button::before, .mode-entry button::after {
+  position: absolute;
+  content: "";
+  inset: 4% 1%;
+  z-index: -1;
+  border-radius: .36em;
+}
+.mode-entry button::before {
+  background: repeating-conic-gradient(#fff4 0 25%, transparent 0 50%) 0 0 / .8em .8em;
+  mask-image: linear-gradient(90deg, black, transparent 45%, transparent 65%, #000b);
+}
+.mode-entry button::after {
+  inset: 8% 74% 8% 2%;
+  background: radial-gradient(ellipse at center, #f6fffd, #72eeff 45%, transparent 73%);
+}
+.mode-crest {
+  position: absolute;
+  left: 0;
+  width: 27%;
+  height: 128%;
+  filter: drop-shadow(0 .05em 0 white) drop-shadow(0 .1em .075em #05215b80);
+}
+.mode-entry b {
+  transform: skewX(-11deg);
+  -webkit-text-stroke: .025em currentColor;
+  letter-spacing: .015em;
+  text-shadow: 0 .06em #163a79, 0 .095em #09264f;
+}
+.mode-icon {
+  width: .9em;
+  height: .9em;
+  color: #ffe130;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.mode-entry button:disabled { cursor: default; filter: grayscale(1) brightness(.82); }

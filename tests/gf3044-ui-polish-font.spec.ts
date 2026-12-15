@@ -79,6 +79,7 @@ async function openRoom(page: Page, touch: boolean) {
     }));
   });
   await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-bitmap-ui-font", "");
   await expect(page.locator("html")).toHaveAttribute("data-bitmap-ui-bold-font", "");
   await expect(page.locator('.trial-records [data-room-record="time"]')).toHaveText("01′46″41");

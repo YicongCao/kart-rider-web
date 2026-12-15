@@ -1,0 +1,91 @@
+.action-icon {
+  width: 1.36em;
+  height: 1.36em;
+  vertical-align: -.32em;
+  margin-right: .4em;
+  filter: drop-shadow(0 1px 1px #093272);
+  pointer-events: none;
+}
+
+:is(.trial-menu, .trial-picker) button.race-secondary,
+.duel-page button.duel-button:not(.race-start) {
+  border: 1px solid #082954;
+  border-radius: 8px;
+  background: linear-gradient(#77cbff, #409bf4 46%, #1d80e8 50%, #1165cc);
+  color: white;
+  box-shadow: inset 0 1px #fff9, inset 0 -3px #004caa, 0 2px 2px #01172d66;
+  text-shadow: 0 2px #09458d;
+  font-weight: 700;
+  white-space: nowrap;
+}
+:is(.trial-menu, .trial-picker) button.race-secondary { min-height: 44px; padding: 0 12px 3px; font-size: 16px; }
+:is(.trial-menu, .trial-picker) button.race-secondary:disabled { filter: grayscale(1); }
+
+:is(.trial-menu, .duel-page) button.race-start {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0 10px 3px;
+  border-radius: 8px;
+  border: 2px solid #6c3904;
+  background: linear-gradient(#fffbac, #ffe441 46%, #ffae00 49%, #ffd621 86%, #fc9212);
+  box-shadow: inset 0 2px white, inset 0 -4px #df7203, 0 2px 3px #07132780;
+  color: #572503;
+  text-shadow: 0 .056em #fffbbe;
+  white-space: nowrap;
+}
+.trial-menu .trial-start { min-height: 44px; }
+.race-start::before {
+  content: "";
+  position: absolute;
+  inset: 0 -8%;
+  z-index: -1;
+  background: repeating-conic-gradient(#9b42008c 0 25%, #fff8 0 50%) 0 0 / 24px 24px;
+  transform: skewX(-16deg);
+  mask-image: linear-gradient(90deg, black 10%, transparent 34%, transparent 66%, black 90%);
+}
+.race-start > span {
+  display: inline-block;
+  font: 900 28px/1.1 "KartRiderUI", sans-serif;
+  letter-spacing: .015em;
+  transform: skewX(-11deg);
+  -webkit-text-stroke: 1px #3e200a;
+}
+.race-start small { font-size: .65em; }
+:is(.trial-menu, .duel-page) button.race-start:disabled,
+#menu-root[inert] .trial-menu button.race-start {
+  color: #38414b;
+  border-color: #414c58;
+  background: linear-gradient(#f0f4f6, #ccd3da 46%, #a6afb9 49%, #ced2db);
+  box-shadow: inset 0 2px white, inset 0 -4px #858e9b, 0 2px 3px #07132780;
+  text-shadow: 0 1px white;
+  filter: grayscale(1);
+}
+.race-start:disabled > span { -webkit-text-stroke-color: currentColor; }
+:is(.mode-entry button, .race-start, .race-secondary, .duel-button) {
+  touch-action: manipulation;
+  transition: filter .1s, translate .08s;
+}
+:is(.mode-entry button, .race-start, .race-secondary, .duel-button):enabled:hover { filter: brightness(1.15); }
+:is(.mode-entry button, .race-start, .race-secondary, .duel-button):enabled:active {
+  translate: 0 2px;
+  filter: brightness(.88);
+}
+:is(.mode-entry, .trial-menu, .trial-picker, .duel-page) button:is(.mode-entry button, .race-start, .race-secondary, .duel-button):focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px #0064cf;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.mode-entry button, .race-start, .race-secondary, .duel-button) { transition: none; }
+}
+@media (max-width: 950px), (max-height: 530px) {
+  .race-start > span { font-size: 20px; }
+  :is(.trial-menu, .trial-picker) button.race-secondary { font-size: 14px; }
+}
+@media (max-width: 540px) {
+  .trial-header h1 { position: absolute; clip-path: inset(50%); }
+  .trial-menu .trial-room-actions button:is(.race-start, .race-secondary) { padding-inline: 3px; font-size: 13px; }
+  .trial-start span { font-size: 14px; }
+  .trial-start small { display: none; }
+}

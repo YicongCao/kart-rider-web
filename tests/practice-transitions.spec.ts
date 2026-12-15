@@ -23,6 +23,7 @@ async function waitForPhase(page: Page, phase: string) {
 
 async function openRoom(page: Page) {
   await page.goto(baseUrl());
+  await page.getByRole("button", { name: "单人计时赛" }).click();
 }
 
 async function chooseTrack(page: Page, track: string) {

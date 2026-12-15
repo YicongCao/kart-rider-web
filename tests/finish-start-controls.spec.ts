@@ -116,6 +116,7 @@ test.describe("Finish coasting, parked sway, headlamps, and start boost controls
 
     try {
       await page.goto(vite.resolvedUrls!.local[0]);
+      await page.getByRole("button", { name: "单人计时赛" }).click();
       await selectKartInRoom(page, "cotton6");
       await page.locator('[data-menu-action="start"]').click();
       await waitForPhase(page, "countdown");
@@ -343,6 +344,7 @@ test.describe("Finish coasting, parked sway, headlamps, and start boost controls
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     try {
       await page.goto(vite.resolvedUrls!.local[0]);
+      await page.getByRole("button", { name: "单人计时赛" }).click();
       await selectKartInRoom(page, "cotton6");
       await page.keyboard.press("F5");
       await waitForPhase(page, "countdown");
@@ -377,6 +379,7 @@ test.describe("Finish coasting, parked sway, headlamps, and start boost controls
 
     try {
       await page.goto(vite.resolvedUrls!.local[0]);
+      await page.getByRole("button", { name: "单人计时赛" }).click();
 
       // 1. cotton6 has lamp0 and lamp1.
       await selectKartInRoom(page, "cotton6");
@@ -491,6 +494,7 @@ test.describe("Finish coasting, parked sway, headlamps, and start boost controls
 
     try {
       await page.goto(vite.resolvedUrls!.local[0]);
+      await page.getByRole("button", { name: "单人计时赛" }).click();
       await selectKartInRoom(page, "cotton6");
       await page.locator('[data-menu-action="start"]').click();
       await waitForPhase(page, "countdown");
@@ -735,6 +739,7 @@ test.describe("Finish coasting, parked sway, headlamps, and start boost controls
 
     try {
       await page.goto(vite.resolvedUrls!.local[0] + "?gf3044Wasm=1");
+      await page.getByRole("button", { name: "单人计时赛" }).click();
       await selectKartInRoom(page, "cotton6");
       await page.locator('[data-menu-action="start"]').click();
       await waitForPhase(page, "countdown");

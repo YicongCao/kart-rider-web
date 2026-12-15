@@ -54,6 +54,7 @@ async function waitForPhase(page: Page, phase: string) {
 
 async function openRoom(page: Page, query = "") {
   await page.goto(`${baseUrl()}${query}`);
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await expect(page.getByRole("heading", { name: "练习计时赛" })).toBeFocused();
 }
 

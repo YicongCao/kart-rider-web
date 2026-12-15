@@ -1,4 +1,7 @@
-import { existsSync } from "node:fs";
+import { expectCentered, expectEntry, expectKartSearch, expectTargets, viewports } from "./support/entry-controls";
+import { existsSync, readFileSync } from "node:fs";
+import { parseKartCatalog } from "../src/game/kart-catalog";
+import { kartBadge, kartFilterOptions, kartFilterValue, searchKarts } from "../src/ui/kart-labels";
 import type { Page } from "playwright";
 import { expect, test } from "playwright/test";
 import type { ViteDevServer } from "vite";
@@ -51,6 +54,7 @@ async function selectCombobox(page: Page, name: string, value: string, touch = f
 
 async function openRoom(page: Page) {
   await page.goto(url, { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await expect(page.getByRole("heading", { name: "练习计时赛" })).toBeFocused();
 }
 
@@ -61,6 +65,108 @@ async function expectCanalCard(page: Page) {
   await expect(image).toBeVisible();
   await expect(image).toHaveAttribute("src", "/assets/tracks/village_I04/card.png");
   await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBeGreaterThan(0);
+}
+
+test("kart filters use item grades, preserve catalog names and recognize legacy search terms", () => {
+  const { karts } = parseKartCatalog(JSON.parse(readFileSync("public/assets/karts/index.json", "utf8")));
+  const exported = karts.filter(kart => kart.status === "exported");
+  const ids = (query: string) => searchKarts(exported, query).map(kart => kart.id);
+  const grades = ["C1", "E2", "G3", "R4", "PRO", "SR", "Z7", "HT", "HT+", "9代", "X", "V1", "迅"];
+  expect(kartFilterOptions("grade", exported.map(kart => kart.grade)).map(option => option.label)).toEqual(grades);
+  for (const [index, grade] of grades.entries()) {
+    const group = exported.filter(kart => kart.grade === index + 1).map(kart => kart.id);
+    expect(ids(grade)).toEqual(group);
+    expect(ids("G" + (index + 1))).toEqual(group);
+  }
+  expect(ids("c1")).toContain("cotton1");
+  expect(ids("R4　道具车")).toContain("pot1");
+  expect(ids("竞速车   SR")).toContain("cotton6");
+  expect(ids("E2")).toContain("cotton2");
+  expect(ids("E2")).not.toContain("cotton6");
+  expect(ids("引擎2")).toContain("cotton6");
+  expect(ids("HT＋")).toEqual(ids("HT+"));
+  expect(ids("xun")).toEqual(ids("迅"));
+  expect(ids("九代")).toEqual(ids("9th"));
+  expect(ids("等级4 类型1")).toEqual(ids("分级4 T1"));
+  expect(ids("cotton1")[0]).toBe("cotton1");
+  expect(searchKarts(exported, "HT+").find(kart => kart.id === "protoV1L")?.displayName).toBe("概念车 V1-L");
+  const unknown = { id: "old", name: "旧车" };
+  expect(searchKarts([unknown], "未分类 未分级")).toEqual([unknown]);
+  expect(kartBadge(2.5, 3)).toBe("未分级 · 未分类");
+  expect(kartFilterValue("grade", null)).toBe("none");
+  expect(kartFilterOptions("type", [null, 2, -1, 1]).map(option => option.label))
+    .toEqual(["道具车", "竞速车", "未分类"]);
+});
+
+for (const viewport of viewports) {
+  test(`entry, practice controls and centered pickers at ${viewport.width}`, async ({ browser }, testInfo) => {
+    const touch = viewport.width < 900;
+    const page = await browser.newPage({ viewport, hasTouch: touch, isMobile: touch });
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+    page.on("response", r => { if (r.status() >= 400) errors.push(r.url()); });
+    const shot = (name: string) => page.screenshot({ path: testInfo.outputPath(name + ".png") });
+    try {
+      await page.goto(url + "?gf3044ModelOutline=0");
+      await expectEntry(page);
+      const placeholder = page.getByRole("button", { name: "多人道具赛" });
+      const box = (await placeholder.boundingBox())!;
+      if (touch) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await expectEntry(page);
+      await shot("entry");
+      const trial = page.getByRole("button", { name: "单人计时赛" });
+      if (touch) await trial.tap();
+      else await trial.press("Enter");
+      await expect(page.locator('[data-equipment-preview][data-preview-state="ready"]')).toBeVisible();
+      expect(new URL(page.url()).searchParams.get("gf3044ModelOutline")).toBe("0");
+      await expectTargets(page.locator(".trial-room-actions button, .trial-back"));
+      await shot("practice");
+      for (const name of ["tracks", "karts"]) {
+        if (touch) await action(page, name).tap();
+        else await action(page, name).click();
+        const dialog = page.locator("dialog.trial-picker");
+        await expectCentered(dialog);
+        if (name === "karts") {
+          await expectKartSearch(dialog, dialog.locator("[data-kart-id]"));
+          await selectCombobox(page, "按分级筛选", "4", touch);
+          await selectCombobox(page, "按类型筛选", "2", touch);
+          await expect(dialog.locator("[data-kart-grade]")).toContainText("R4");
+          await expect(dialog.locator("[data-kart-type]")).toContainText("竞速车");
+          await expect(dialog.locator(".trial-kart-badge").first()).toHaveText("R4 · 竞速车");
+          await dialog.locator("[data-kart-id]").first().scrollIntoViewIfNeeded();
+          await expect(dialog.locator(".inventory-card-portrait:not([data-portrait-state=ready])")).toHaveCount(0);
+          await dialog.locator("[data-kart-id]").first().click();
+          await expect(dialog.locator(".trial-draft-badge")).toHaveText("R4 · 竞速车");
+          await expect(dialog.locator('[data-equipment-preview][data-preview-state="ready"]')).toBeVisible();
+        }
+        await shot(name);
+        const next = dialog.getByRole("button", { name: "下一页" });
+        const pageLabel = dialog.locator("[data-page-label]");
+        const [current, total] = (await pageLabel.innerText()).split("/").map(Number);
+        for (let index = current + 1; index <= total; index++) {
+          await next.click();
+          await expect(pageLabel).toHaveText(`${index} / ${total}`);
+        }
+        await expect(next).toBeDisabled();
+        await expectCentered(dialog);
+        if (name === "tracks") {
+          await dialog.getByRole("searchbox").fill("missing_track_id");
+          await expect(dialog.getByText("没有匹配项")).toBeVisible();
+          await expectCentered(dialog);
+        }
+        await dialog.getByRole("button", { name: "取消" }).click();
+        await expect(action(page, name)).toBeFocused();
+      }
+      await action(page, "entry").click();
+      await expectEntry(page);
+      expect(new URL(page.url()).searchParams.get("gf3044ModelOutline")).toBe("0");
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  });
 }
 
 test("equipment drafts share a preview and commit together with keyboard focus restored", async ({ browser }) => {
@@ -425,10 +531,11 @@ test("a failed rider launch keeps the chosen room card, retries that equipment a
   }
 });
 
-test("practice lands directly in the room and shows the project intro panel", async ({ browser }) => {
+test("single-player entry opens the practice room and shows the project intro panel", async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   try {
     await page.goto(url);
+    await page.getByRole("button", { name: "单人计时赛" }).click();
     const room = page.locator(".trial-room");
     await expect(room).toBeVisible();
     expect(await room.locator(".trial-stage").boundingBox()).toEqual({ x: 42, y: 126, width: 940, height: 349 });

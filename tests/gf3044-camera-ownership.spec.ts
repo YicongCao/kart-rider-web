@@ -40,6 +40,7 @@ interface ReplayFrame {
 
 async function startRace(page: Page, query: string, track = "village", kart = "cotton6") {
   await page.goto(`${url}${query}`, { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await page.waitForFunction(() => Boolean((window as any).kartGame));
   await page.evaluate(
     ({ track, kart }) => (window as any).kartGame.startTrack(track, kart),

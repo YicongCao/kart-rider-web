@@ -552,6 +552,7 @@ test("?gf3044WasmCamera=1 installs in a landscape browser and stays off by defau
     });
     offPage.setDefaultTimeout(120_000);
     await offPage.goto(url);
+    await offPage.getByRole("button", { name: "单人计时赛" }).click();
     await offPage.waitForFunction(() => !!(window as any).kartGame);
     await enterRaceByF5(offPage);
     await offPage.waitForFunction(
@@ -572,6 +573,7 @@ test("?gf3044WasmCamera=1 installs in a landscape browser and stays off by defau
     });
     onPage.setDefaultTimeout(120_000);
     await onPage.goto(`${url}?gf3044WasmCamera=1`);
+    await onPage.getByRole("button", { name: "单人计时赛" }).click();
     await onPage.waitForFunction(() => !!(window as any).kartGame);
     await enterRaceByF5(onPage);
     await onPage.waitForFunction(

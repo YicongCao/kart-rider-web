@@ -28,6 +28,7 @@ test("only sustained slow racing frames reduce the GL buffer, leaving layout and
   page.on("pageerror", error => errors.push(error.message));
   try {
     await page.goto(server.resolvedUrls!.local[0]);
+    await page.getByRole("button", { name: "单人计时赛" }).click();
     await page.locator('[data-menu-action="start"]').click();
     await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "racing");
     const result = await page.evaluate(() => {

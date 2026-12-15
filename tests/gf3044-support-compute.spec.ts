@@ -21,6 +21,7 @@ async function stubSupportAsset(page: Page, response: { status: number } | { bod
 
 async function enterPractice(page: Page, url: string) {
   await page.goto(url, { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await page.waitForFunction(() => {
     const api = (window as any).kartGame;
     const start = document.querySelector<HTMLButtonElement>('[data-menu-action="start"]');

@@ -1,3 +1,5 @@
+import { actionIcon } from "../ui/action-art";
+
 export function element<Tag extends keyof HTMLElementTagNameMap>(tag: Tag, className: string, text?: string) {
   const node = document.createElement(tag);
   node.className = className;
@@ -6,7 +8,14 @@ export function element<Tag extends keyof HTMLElementTagNameMap>(tag: Tag, class
 }
 
 export function button(action: string, label: string, click?: () => void) {
-  const control = element("button", "duel-button", label);
+  const control = element("button", "duel-button");
+  if (["start", "create", "ready", "rematch"].includes(action)) {
+    control.classList.add("race-start");
+    control.append(element("span", "", label));
+  } else {
+    control.innerHTML = actionIcon(action);
+    control.append(label);
+  }
   control.type = action === "join" ? "submit" : "button";
   control.dataset.duelAction = action;
   if (click) control.onclick = click;

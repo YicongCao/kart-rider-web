@@ -1,4 +1,6 @@
 import "./style.css";
+import modeIcons from "./ui/mode-icons.svg?raw";
+import { showEntry } from "./ui/entry";
 import { Game } from "./game/game";
 import { installBitmapUiFont } from "./ui/bitmap-ui-font";
 import { OrientationGate } from "./ui/orientation-gate";
@@ -11,6 +13,7 @@ if (!canvas || !app) {
 }
 
 app.innerHTML = `
+  ${modeIcons}
   <div class="boot-screen" id="boot-screen">
     <div class="boot-mark">
       <span>KR</span>
@@ -30,15 +33,17 @@ if (!menuRoot || !gameUiRoot) {
 }
 
 async function start(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTMLElement) {
-  if (import.meta.env.MODE === "online") {
+  const params = new URLSearchParams(location.search);
+  if (import.meta.env.MODE === "online" && params.has("duel")) {
     const { requireAccount } = await import("./online/account");
     const account = await requireAccount(menu);
-    if (new URLSearchParams(location.search).has("duel")) {
-      const { startDuel } = await import("./online/client");
-      startDuel(canvas, menu, ui, account);
-      return;
-    }
-    await import("./online/entry.css");
+    const { startDuel } = await import("./online/client");
+    startDuel(canvas, menu, ui, account);
+    return;
+  }
+  if (params.has("duel") || params.get("trial") !== "1") {
+    showEntry(menu);
+    return;
   }
   const game = new Game(canvas, menu, ui);
   new OrientationGate({
@@ -46,6 +51,21 @@ async function start(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTMLEleme
     onResume: () => game.resumeFromOrientation(),
   });
   await game.init();
+}
+
+// A phone's software keyboard may resize only the visual viewport.
+const viewport = window.visualViewport;
+if (viewport) {
+  const updateBounds = () => {
+    const style = document.documentElement.style;
+    style.setProperty("--viewport-top", viewport.offsetTop + "px");
+    style.setProperty("--viewport-left", viewport.offsetLeft + "px");
+    style.setProperty("--viewport-height", viewport.height + "px");
+    style.setProperty("--viewport-width", viewport.width + "px");
+  };
+  viewport.addEventListener("resize", updateBounds);
+  viewport.addEventListener("scroll", updateBounds);
+  updateBounds();
 }
 
 installBitmapUiFont();

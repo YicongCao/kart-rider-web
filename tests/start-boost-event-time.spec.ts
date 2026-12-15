@@ -31,6 +31,7 @@ test.afterAll(async () => { await vite?.close(); });
 
 async function enterPractice(page: Page, touch: boolean, query = "") {
   await page.goto(url + query);
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await page.locator('[data-menu-action="tracks"]').first().click();
   await page.getByRole("searchbox", { name: "搜索全部赛道" }).fill("castle_I01");
   await page.locator('[data-track-id="castle_I01"]').click();

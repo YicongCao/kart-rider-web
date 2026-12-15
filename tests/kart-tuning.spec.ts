@@ -725,6 +725,7 @@ test.describe("production browser entry kart tuning integration", () => {
     try {
 
     await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "单人计时赛" }).click();
     await page.waitForFunction(() => Boolean((window as any).kartGame), null, { timeout: 30_000 });
 
     // 1. Normal menu entry: practice room -> village -> cotton6 -> start race.
