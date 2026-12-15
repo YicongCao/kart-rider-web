@@ -86,11 +86,13 @@ for (const query of [...disabled, enabled]) {
     await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 1);
     if (query === enabled) await page.waitForFunction(() =>
       (window as any).kartGame.gf3044VehicleStepStats().reasons["fractional-time"] > 0);
-    const { calls, stats, phase } = await page.evaluate(() => ({
+    const { calls, stats, snapshot } = await page.evaluate(() => ({
       calls: (window as any).wasmCalls, stats: (window as any).kartGame.gf3044VehicleStepStats(),
-      phase: (window as any).kartGame.snapshot().phase,
+      snapshot: (window as any).kartGame.snapshot(),
     }));
-    expect(phase).toBe("racing");
+    expect(snapshot.phase).toBe("racing");
+    expect(snapshot.physicsEngine).toBe(query ? "gf3044" : "kartsim");
+    if (!query) expect(snapshot.tuningSource).toBe("kartsim-body-param");
     expect(errors).toEqual([]);
     if (query === enabled) {
       expect(stats.status).toBe("ready");
@@ -167,7 +169,7 @@ for (const frames of [50, 250]) {
       await page.close();
       return result;
     };
-    const baseline = await run("");
+    const baseline = await run("?gf3044WasmVehicleStep=0");
     const shadow = await run(enabled);
     compare(baseline.trace, shadow.trace);
     expect(shadow.speed).toBeGreaterThan(1);
@@ -184,7 +186,7 @@ test("module, ABI, trap and late invalid output preserve every TS substep", asyn
   test.setTimeout(180_000);
   const run = async (fault: string) => {
     const page = await browser.newPage();
-    const { errors } = await start(page, fault ? enabled : "", true, fault);
+    const { errors } = await start(page, fault ? enabled : "?gf3044WasmVehicleStep=0", true, fault);
     const result = await simulate(page, 3);
     expect(errors).toEqual([]);
     await page.close();

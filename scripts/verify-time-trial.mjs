@@ -102,6 +102,7 @@ if (address) {
           const { lateral, drivetrain, gauge } = game.gf3044WasmStats();
           return {
             track: game.snapshot().track,
+            physicsEngine: game.snapshot().physicsEngine,
             camera: game.snapshot().cameraOwner,
             raceCore: game.gf3044RaceCoreStats(),
             calls: [lateral.executedByMode.reduce((sum, count) => sum + count, 0), drivetrain.executed, gauge.executed],
@@ -110,7 +111,8 @@ if (address) {
         console.log(base.href + query, result);
         assert.equal(result.camera, "chase-ts");
         assert.equal(result.raceCore, null);
-        assert.ok(result.calls.every(count => query.endsWith("=0") ? count === 0 : count > 0));
+        assert.equal(result.physicsEngine, query ? "gf3044" : "kartsim");
+        assert.ok(result.calls.every(count => query === "?gf3044Wasm=1" ? count > 0 : count === 0));
         assert.deepEqual(errors, []);
       } finally {
         if (errors.length) console.error(errors);

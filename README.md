@@ -62,19 +62,21 @@ python3 -m http.server 8080 --bind 127.0.0.1
 
 开发使用 TypeScript、Vite 和 Three.js。单人构建建议使用 Node.js 22.12 或更高版本。联机服务依赖内置的 `node:sqlite`，本次复验使用 Node.js 26.13.1。
 
+首次安装需要 Git 和 GitHub 访问权限。`npm ci` 会检出固定版本的 KartSim 并构建本地依赖 `@kartsim/physics`。
+
 ```bash
 npm ci
 npm run dev
 ```
 
-开发服务器和普通构建保留无参数的 TS 基线。测试发布手感时在地址后加 `?gf3044Wasm=1`。
+从源码启动的单人计时赛默认使用 KartSim。发车后可在控制台用 `kartGame.snapshot().physicsEngine` 确认。要对照 GF3044 实验，可用 `?gf3044Wasm=1` 启用三核，或用 `?gf3044Wasm=0` 选择原 TypeScript 车辆。[依赖版本与驾驶验证](docs/handling.md)
 
 ```bash
 npm run build
 npm run preview
 ```
 
-要生成与 Pages 相同的静态站点，使用下列命令。`dist-time-trial/` 支持站点根目录和 `/kart/` 等子目录，部署时保留 `.nojekyll`。第二个命令会逐个解压核对模型、赛道和目录引用。传入带尾斜杠的站点地址后还会用 Playwright 验证发车、漂移和开关。
+要生成用于 Pages 的静态站点，使用下列命令。`dist-time-trial/` 支持站点根目录和 `/kart/` 等子目录，部署时保留 `.nojekyll`。第二个命令会逐个解压核对模型、赛道和目录引用。传入带尾斜杠的站点地址后还会用 Playwright 验证发车、漂移和开关。
 
 ```bash
 npm run build:time-trial

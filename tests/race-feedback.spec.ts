@@ -39,7 +39,7 @@ async function positionOnLap(page: Page, progress: number, time?: number) {
     if (y === null) throw new Error(`Missing road at ${progress} on ${route.length} m test route`);
     game.routeHint = index;
     game.vehicle.resetPose(x, y, z, Math.atan2(forward[0], forward[2]));
-    if (time !== undefined) game.vehicle.elapsedSeconds = time;
+    if (time !== undefined) game.vehicle.elapsedMs = time * 1000;
   }, { progress, time });
   await page.waitForFunction((progress) => {
     const { game, world: { route } } = (window as any).__kartDebug;
@@ -171,7 +171,7 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
         // Charge once. The Control press consumes N2O through the normal input loop.
         await page.evaluate(() => {
           const vehicle = (window as any).__kartDebug.game.vehicle;
-          vehicle.committedGauge = vehicle.configuration.driftMaxGauge;
+          vehicle.physics.runtime.committedGauge = vehicle.tuning.driftMaxGauge;
         });
         await expect(ready).toBeVisible();
         await expect(ready).toHaveRole("status");
@@ -187,7 +187,7 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
         await page.keyboard.up("Control");
         await page.keyboard.up("ArrowUp");
         await expect(ready).toBeHidden();
-        await page.evaluate(() => { (window as any).__kartDebug.game.vehicle.collisionCount = 17; });
+        await page.evaluate(() => { (window as any).__kartDebug.game.vehicle.physics.runtime.resultCrashCount = 17; });
       }
 
       const lapEndTimes = laps === 3 ? [35, 76, 106.41] : laps === 2 ? [44, 91] : [53];
@@ -271,8 +271,12 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
         // A slower run can still improve the independent lap record. Its finish
         // counters are visible while the earlier total-time PB retains its details.
         await waitForPhase(page, "racing");
-        await page.evaluate(() => { (window as any).__kartDebug.game.vehicle.collisionCount = 3; });
+        await page.evaluate(() => { (window as any).__kartDebug.game.vehicle.physics.runtime.resultCrashCount = 3; });
+        // KartSim stores the grid position as f32, just behind the seam on village_I04.
+        // Sample the first straight before jumping to the middle of the first lap.
+        await positionOnLap(page, .02);
         for (const seconds of [55, 110, 128.34]) await crossLine(page, seconds);
+        await waitForPhase(page, "finished");
         await expect(result).toBeVisible();
         await expect(result).toHaveAttribute("data-record", "false");
         await expect(result.locator("[data-finish-newrecord]")).toBeHidden();

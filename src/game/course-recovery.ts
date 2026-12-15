@@ -25,7 +25,7 @@ export function courseRecoveryDelay(route: Route, sample: RouteSample, state: Ve
 }
 
 /** Find enough continuous road behind the departure point for a retry from rest. */
-export function automaticRecoveryIndex(route: Route, collision: TrackCollision, lastGround: number) {
+export function automaticRecoveryIndex(route: Route, collision: Pick<TrackCollision, "groundHeight">, lastGround: number) {
   let supportedDistance = 0;
   let earliest = lastGround;
   let nextPoint: (typeof route.points)[number] | null = null;

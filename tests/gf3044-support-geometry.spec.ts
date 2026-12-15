@@ -248,7 +248,7 @@ async function captureSupport(page: Page) {
   });
 }
 
-test.describe("normal room kart changes expose per-kart four-wheel support samples", () => {
+test.describe("GF3044 room kart changes expose per-kart four-wheel support samples", () => {
   test.describe.configure({ mode: "serial" });
   let vite: ViteDevServer;
   let url = "";
@@ -281,7 +281,7 @@ test.describe("normal room kart changes expose per-kart four-wheel support sampl
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     try {
-      await openRoom(page, url);
+      await openRoom(page, url + "?gf3044Wasm=0");
       await selectTrack(page, "village_I02");
       await selectKart(page, "cotton1");
       await page.keyboard.press("F5");

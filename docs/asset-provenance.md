@@ -110,6 +110,8 @@ GF3044 的 307 个赛道包中，221 个能在 `track_common.rho/trackLocale@cn.
 | `music.ogg` | 原 `sound_bgm_<theme>.rho` 中的主题音轨，实际文件名列在 `musicSource`，不声称每张图都有独立曲目。 |
 | `meta.json`、`route.json` | 中文名取自 GF3044 本地化表。圈赛优先按 `track.course` 的路段、分支和方向连接 `ToRoad` 帧，变换至 `(x,z,-y)` 世界坐标，并将起跑位投影到主路。冻结索引只放行已验证的 ToRoad 闭环及有静态路面佐证的弯接。`ai_path.py` 可独立解码 KAP 驾驶实录供复核，不把多圈实录或旁侧车道自动接回主线；逐图保留 `route` 判定记录。赛道外观优先复用原四主题预设，其他主题使用原图雾色（缺失时用蓝灰色）；半宽取检查门横向半宽的中位数并限制在 9–28，缺少有效帧时用 16。这是 Web 驾驶宽度估计，不是逐米测绘的护栏距离。 |
 
+KartSim 单人赛道使用 [kartsim-road-ranges.json](../src/game/kartsim-road-ranges.json) 读取七图的 71 个静态道路节点，引用已发布的 1,522 个三角形。索引表 8,315 字节，SHA-256 为 `8c89d27e40a3ce285e4ae4829db921c7b220ebb4b003fa4968cb5faa087f5f29`。[GF3044 RHO 归档、条目哈希与重建步骤](playtests/kartsim-start-surfaces.md)
+
 第二批跨主题路面修复（`jurassic_I01`、`forest_I07`、`fairy_I04`、`village_I06`）只在 `track.gltf` 的 `mesh.extras.roadRanges` 追加原场景 `<road/>` 同高三角面，未改几何、`track.bin` 或 `route.json`。规则、增量和真实 F5 对照见 [gf3044-ground-coverage-batch2.md](gf3044-ground-coverage-batch2.md) 与 `experiments/gf3044-ground-batch/`。
 
 龙之遗迹（`china_C01`）从 GF3044 原场景的 12 个水泥路面节点恢复了 54 个三角的拾取范围，覆盖弯道、坡脚和高架进出口。[源条目、上下层坐标与重建步骤](gf3044-china-c01-road.md)

@@ -28,7 +28,7 @@ test("scene ray loader rejects malformed ABI and invalid queries", () => {
   expect(step([0, 0, 1], [0, 0, -2], 0, [])).toMatchObject({ kind: 0, t: 0, material: 0 });
 });
 
-test("ordinary F5 and 400 fixed substeps keep TS scene selection authoritative", async ({}, testInfo) => {
+test("GF3044 F5 and 400 fixed substeps keep TS scene selection authoritative", async ({}, testInfo) => {
   test.setTimeout(150_000);
   const external = process.env.GF3044_SCENE_RAY_F5_BASE_URL;
   const vite = external ? null : await startIsolatedViteServer("gf3044-scene-ray-f5");
@@ -68,7 +68,7 @@ test("ordinary F5 and 400 fixed substeps keep TS scene selection authoritative",
         return route.fulfill(mode === "missing" ? { status: 404 } : { body: noAbiWasm });
       });
       const url = new URL(base);
-      if (mode !== "default") url.searchParams.set("gf3044WasmSceneRay", "1");
+      url.searchParams.set("gf3044WasmSceneRay", mode === "default" ? "0" : "1");
       await page.goto(url.href, { waitUntil: "domcontentloaded" });
       await page.waitForFunction(() => {
         const start = document.querySelector<HTMLButtonElement>('[data-menu-action="start"]');

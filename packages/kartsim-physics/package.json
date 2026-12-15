@@ -1,0 +1,12 @@
+{
+  "name": "@kartsim/physics",
+  "version": "0.0.0-6c631c8",
+  "private": true,
+  "type": "module",
+  "repository": "https://github.com/kbl13350/KartSim.git",
+  "gitHead": "6c631c8ca1c8ad5986823602b1b5da181052a9e4",
+  "exports": {
+    "types": "./dist/physics-entry.d.ts",
+    "default": "./dist/index.js"
+  }
+}

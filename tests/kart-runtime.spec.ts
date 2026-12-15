@@ -1264,6 +1264,13 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
             }
             return { fired, samples };
           }
+          function prepareNitro() {
+            vehicle.resetPose(grid.x, grid.y, grid.z, grid.yaw, 12);
+            // Let the drift-exit boost window expire before pressing throttle again.
+            for (let i = 0; i < 500 && vehicle.physics.runtime.driftLifecycleB50 > 0; i++) drive({});
+            vehicle.physics.runtime.committedGauge = vehicle.tuning.driftMaxGauge;
+            drive({});
+          }
           const initial = id === "cotton19" ? pose() : [];
           for (let i = 0; i < 200; i++) drive({ throttle: 1, steer: 1, drift: true });
           for (let i = 0; i < 1000 && vehicle.state.drifting; i++) drive({ throttle: 1, steer: -1 });
@@ -1273,9 +1280,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
           let drift, nitro;
           if (id === "cotton19") {
             drift = recordBoost("drift");
-            vehicle.resetPose(grid.x, grid.y, grid.z, grid.yaw, 12);
-            drive({});
-            vehicle.n2oChargesValue = 1;
+            prepareNitro();
             nitro = recordBoost("nitro");
           }
           const readExhaust = () => ({
@@ -1294,9 +1299,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
             for (let frame = 0; frame < 90; frame++) drive({ throttle: 1 });
             srMini = readExhaust();
             if (id === "cotton6") capture("sr-mini");
-            vehicle.resetPose(grid.x, grid.y, grid.z, grid.yaw, 12);
-            drive({});
-            vehicle.n2oChargesValue = 1;
+            prepareNitro();
             drive({ throttle: 1, boost: true });
             for (let frame = 0; frame < 1300 && animator.state !== "boost"; frame++) drive({ throttle: 1 });
             srNitro = readExhaust();
@@ -1304,9 +1307,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
             for (let frame = 0; frame < 3200 && animator.state !== "idle"; frame++) drive({});
             srEnd = readExhaust();
           } else if (id === "cotton4" || id === "cotton5") {
-            vehicle.resetPose(grid.x, grid.y, grid.z, grid.yaw, 12);
-            drive({});
-            vehicle.n2oChargesValue = 1;
+            prepareNitro();
             drive({ throttle: 1, boost: true });
             for (let frame = 0; frame < 100; frame++) drive({ throttle: 1 });
             fourPort = readExhaust();

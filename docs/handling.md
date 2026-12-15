@@ -1,4 +1,26 @@
-# P3563 漂移与赛道碰撞
+# 单人计时赛车辆物理
+
+## KartSim 依赖
+
+普通练习房的发车和重新开始都创建 `KartSimVehicle`。它将键盘和触控边沿交给上游 `DrivingInputAccumulator`，由 `AL.update` 按绝对毫秒时间拆步，执行悬架、轮胎、车身、漂移、集气和碰撞。宿主读取车身和轮胎状态，继续管理倒计时、圈门、检查点、完赛演出、相机和 HUD。[车辆适配](../src/game/kartsim-vehicle.ts) · [发车入口](../src/game/game.ts)
+
+根目录的 `npm ci` 会执行 `prepare`。本地包 `@kartsim/physics` 从 `kbl13350/KartSim` 稀疏检出 `client/src`，固定提交为 `6c631c8ca1c8ad5986823602b1b5da181052a9e4`。上游客户端位于子目录，物理入口由本仓库提供。构建器直接打包 `generated/driving.js` 中的 `AL` 和上游物理模块，在 `vehicle.js`、`formats.js`、`library.js` 中选择所需声明，避免初始化整套客户端。后续构建校验检出版本和源码状态。使用 `--ignore-scripts` 安装时需另行执行 `npm run prepare`。[版本](../packages/kartsim-physics/package.json) · [构建器](../packages/kartsim-physics/build.mjs) · [导出接口](../packages/kartsim-physics/index.ts)
+
+车型取现有 `kart_meta.json` 的 BodyParam 属性和目录的 `engineGrade`，由上游 `createBodyParamSpec`、`vehicleVisualParameters`、`vehiclePhysicsParameters` 合成。缺少属性时使用上游默认值。碰撞尺寸优先取单车原包半宽、半长，缺项使用共享尺寸。[支撑尺寸来源](gf3044-support-geometry.md)
+
+| 练习房频道 | KartSim 版本 | 上游速度码，按左列顺序 |
+| --- | --- | --- |
+| S7、S0、S1、S2、S3、S4 | 国服 | 7、3、0、1、2、4 |
+| 初级、L3、L2、L1、Pro | 国服复古 | 1、2、3、4、5 |
+| L3 | 韩服复古 | 2 |
+
+赛道将现有碰撞三角形及七图原包中的静态路面交给 `StaticTrackSurface`。道路描述用 `staticRoadIssue` 校验，车轮通过 `queryTrackRay` 取样，车身调用 `surface.queryObb`。AL 消费复位面 `리셋`、集气面 `bcharge`、冰面跳板 `점프` 和保留原始顺序的 DJ 三元组。动态机关、rail 及缺失的面属性仍待逐图取证。[赛道适配](../src/game/kartsim-track.ts) · [路面来源与整场记录](playtests/kartsim-start-surfaces.md)
+
+在调试设置中恢复默认值，或打开 `?gf3044Debug=1` 可清除已保存实验对本次发车的影响。发车后 `kartGame.snapshot().physicsEngine` 应为 `kartsim`。显式 GF3044 车辆实验走 `gf3044`，其中 `?gf3044Wasm=0` 使用旧 TS 车辆，`?gf3044Wasm=1` 启用三核。单独启用 `?gf3044WasmCamera=1` 可与 KartSim 组合。双人邀请赛使用联机 RaceCore 和服务器快照。
+
+运行 `npx playwright test tests/kartsim-vehicle.spec.ts tests/kartsim-track.spec.ts --workers=1`。车辆用例独立打包同一提交的完整上游模块，以同车、同图、同输入逐帧核对车身、轮胎、公开状态、比赛统计及时间。该对照的参照物是 KartSim，GF3044 原生轨迹需另取实机记录。
+
+## GF3044 实验与 P3563 漂移、碰撞基线
 
 城镇高速的三份端游板车录像、棉花糖 C1 浏览器实测、反打轨迹与末段双坡试验见[板车驾驶对照报告](playtests/town-highway/README.md)。
 

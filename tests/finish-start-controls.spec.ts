@@ -136,7 +136,7 @@ test.describe("Finish coasting, parked sway, headlamps, and start boost controls
           if (y === null) throw new Error(`Missing road at ${progress}`);
           game.routeHint = index;
           vehicle.resetPose(x, y, z, Math.atan2(forward[0], forward[2]), speed);
-          if (time !== undefined) vehicle.elapsedSeconds = time;
+          if (time !== undefined) vehicle.elapsedMs = time * 1000;
           game.updateRace(vehicle.state, 0.002);
         };
 
@@ -146,7 +146,8 @@ test.describe("Finish coasting, parked sway, headlamps, and start boost controls
         setAtProgress(0.02, 48, 60);
         setAtProgress(0.48, 48, 90);
         setAtProgress(0.96, 50, 118);
-        vehicle.n2oChargesValue = 1;
+        vehicle.physics.runtime.committedGauge = vehicle.tuning.driftMaxGauge;
+        vehicle.physics.updateModeInventory();
         vehicle.step(0.002, { throttle: 1, boost: true });
         game.updateRace(vehicle.state, 0.002);
         setAtProgress(0.02, 50, 120.5);
@@ -483,14 +484,14 @@ test.describe("Finish coasting, parked sway, headlamps, and start boost controls
     }
   });
 
-  test("throttle-only start boost fires once in the start window; Shift remains compatible", async ({}, testInfo) => {
+  test("GF3044 throttle-only start boost fires once in the start window; Shift remains compatible", async ({}, testInfo) => {
     test.setTimeout(120_000);
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
 
     try {
-      await page.goto(vite.resolvedUrls!.local[0]);
+      await page.goto(vite.resolvedUrls!.local[0] + "?gf3044Wasm=0");
       await selectKartInRoom(page, "cotton6");
       await page.locator('[data-menu-action="start"]').click();
       await waitForPhase(page, "countdown");
