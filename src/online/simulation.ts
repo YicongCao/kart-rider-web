@@ -108,3 +108,6 @@ export class DuelSimulation {
     this.frame();
   }
 }
+
+export * from "./simulation/contracts";
+export * from "./simulation/pack";

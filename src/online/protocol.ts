@@ -92,3 +92,6 @@ export function unpackSnapshot(buffer: ArrayBuffer) {
   const snapshot: Snapshot = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 2, offset - 2)));
   return { snapshot, states: [new Uint8Array(buffer, offset, size), new Uint8Array(buffer, offset + size, size)] };
 }
+
+export * from "./simulation/contracts";
+export * from "./simulation/wire";
