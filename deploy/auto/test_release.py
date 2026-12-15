@@ -98,7 +98,11 @@ class Deployment(unittest.TestCase):
         # The installer places build.py next to the reviewed templates.
         with patch.object(build, "__file__", str(Path(__file__).resolve().parents[1] / "build.py")):
             build.package(NEW, self.previous)
-        self.assertIn("--env ROOM_LIMIT=5 ", (self.target / "stage.sh").read_text())
+        template = (self.target / "stage.sh").read_text()
+        self.assertIn("--env ROOM_LIMIT=5 ", template)
+        self.assertIn("docker create ", template)
+        self.assertIn("--restart=no", template)
+        self.assertNotRegex(template, r"docker (?:run|start)\b|/api/health")
         for name in ("online-catalog.json", "mp-v2/karts.bin", "mp-v2/track.trk"):
             self.assertEqual((self.target / "online/site" / name).read_bytes(), (site / name).read_bytes())
         release.check_build(dict(EMPTY, build=manifest["buildId"]), self.target)
@@ -150,32 +154,166 @@ class Deployment(unittest.TestCase):
     def test_active_room_and_lobby_prevent_cutover(self):
         self.make_target()
         for rooms, running in ((1, 0), (1, 1), (5, 0), (5, 5)):
-            self.health.side_effect = [EMPTY, dict(EMPTY, rooms=rooms, running=running)]
+            self.health.return_value = dict(EMPTY, rooms=rooms, running=running)
             self.assertFalse(release.switch(self.target, 14083))
         self.command.assert_not_called()
 
-    def test_failed_selection_restores_previous_admission(self):
-        self.make_target()
+    def simulate_backends(self, *, legacy=False, failure=None):
+        self.make_target(buildId="c" * 64)
+        (self.target / "REVISION").write_text(NEW)
+        (self.target / "stage.sh").write_text("exit 1")  # stale cached release
         (self.previous / "online/site").mkdir(parents=True)
-        (self.previous / "online/site/duel.json").write_bytes((self.target / "online/site/duel.json").read_bytes())
-        drained = dict(EMPTY, accepting=False)
-        self.health.side_effect = [EMPTY, EMPTY, drained, drained, drained, EMPTY]
-        self.command.side_effect = [None, RuntimeError("bad proxy"), None, None]
-        with self.assertRaisesRegex(RuntimeError, "bad proxy"):
-            release.switch(self.target, 14083)
-        self.assertIn(("docker", "restart", "kart-duel-14082"), [item.args for item in self.command.call_args_list])
+        manifest = {"wasm": "wasm", "scene": "scene", "simulation": "simulation"}
+        if not legacy:
+            manifest["buildId"] = "d" * 64
+        (self.previous / "online/site/duel.json").write_text(json.dumps(manifest))
+        self.slots = {14082: (OLD, True), 14083: ("", False)}
+        self.container.side_effect = self.slots.__getitem__
+        self.old_info = dict(EMPTY, build=manifest.get("buildId", EMPTY["build"]))
+        self.new_info = dict(EMPTY, build="c" * 64)
+        self.events = []
+
+        def status(port):
+            if port == 14080:
+                port = release.active()[1]
+                if port == 14083 and failure == "reload":
+                    raise OSError("proxy reload interrupted")
+            self.assertTrue(self.slots[port][1], "health requested before activation")
+            return self.old_info if port == 14082 else self.new_info
+
+        def command(*args, **options):
+            if args[0] in ("curl", "sha256sum"):
+                return
+            if args[0] == "sh":
+                port = int(args[2])
+                if args[1] == str(self.root / "bin/stage.sh"):
+                    self.assertEqual(options["cwd"], self.target)
+                    self.events.append("prepare")
+                    self.slots[port] = (NEW, False)
+                    if failure == "new room":
+                        self.old_info.update(rooms=1, running=1)
+                    return
+                self.assertEqual(args[1], "select.sh")
+                self.events.append("select")
+                if failure == "proxy" and port == 14083:
+                    raise RuntimeError("bad proxy")
+                self.active.unlink()
+                self.active.symlink_to(options["cwd"] / f"online-{port}.conf")
+                return
+            self.assertEqual(args[0], "docker")
+            port = int(args[-1].split("-")[-1])
+            sha, running = self.slots[port]
+            action = args[1]
+            self.events.append(f"{action} {port}")
+            if action == "kill":
+                self.assertEqual(args[2], "--signal=USR2")
+                status(port)["accepting"] = False
+            elif action == "stop":
+                self.assertTrue(running)
+                if port == 14082:
+                    self.assertFalse(self.old_info["accepting"])
+                    self.assertTrue(release.idle(self.old_info))
+                    if failure == "stop":
+                        return
+                self.slots[port] = (sha, False)
+            elif action == "start":
+                self.assertFalse(any(live for _, live in self.slots.values()), "concurrent writers")
+                if port == 14083 and failure == "start":
+                    raise RuntimeError("failed start")
+                self.slots[port] = (sha, True)
+                if port == 14082:
+                    self.old_info["accepting"] = True
+                if port == 14083 and failure == "build":
+                    self.new_info["build"] = "e" * 64
+            else:
+                self.assertEqual(args[1:3], ("update", "--restart=unless-stopped"))
+
+        self.health.side_effect = status
+        self.command.side_effect = command
+
+    def assert_restored(self):
         self.assertFalse(release.read("draining"))
         self.assertEqual(release.active(), (self.previous, 14082))
+        self.assertEqual(self.slots, {14082: (OLD, True), 14083: (NEW, False)})
+        self.assertTrue(self.old_info["accepting"])
+
+    def test_v2_to_v2_deploy_starts_only_after_previous_writer_exits(self):
+        self.simulate_backends()
+        self.head.side_effect = lambda url, branch: NEW if branch == "main" else OLD
+        release.save("pages", OLD)
+        with patch.multiple(release, publish_pages=Mock(), verify_public=Mock(), prune=Mock()):
+            release.deploy()
+        self.assertEqual(self.events, ["prepare", "kill 14082", "stop 14082", "start 14083",
+                                       "update 14083", "select"])
+        self.assertEqual(release.read("delivered"), NEW)
+        self.assertEqual(release.read("previous"), OLD)
+
+    def test_v1_to_v2(self):
+        self.simulate_backends(legacy=True)
+        self.assertTrue(release.switch(self.target, 14083))
+        self.assertEqual(release.read("active"), NEW)
+
+    def test_room_opened_during_preparation_defers_activation(self):
+        self.simulate_backends(failure="new room")
+        self.assertFalse(release.switch(self.target, 14083))
+        self.assertEqual(self.events, ["prepare"])
+        self.assert_restored()
+
+    def test_failed_start_restores_previous_admission(self):
+        self.simulate_backends(failure="start")
+        with self.assertRaisesRegex(RuntimeError, "failed start"):
+            release.switch(self.target, 14083)
+        self.assert_restored()
+
+    def test_unconfirmed_stop_blocks_candidate_and_can_retry_restoration(self):
+        self.simulate_backends(failure="stop")
+        with self.assertRaisesRegex(RuntimeError, "Backend still running"):
+            release.switch(self.target, 14083)
+        self.assertNotIn("start 14083", self.events)
+        self.assertTrue(release.read("draining"))
+        self.slots[14082] = (OLD, False)
+        release.recover()
+        self.assert_restored()
+
+    def test_failed_health_stops_candidate_before_restoring_v1(self):
+        self.simulate_backends(legacy=True, failure="build")
+        with self.assertRaisesRegex(RuntimeError, "Backend build mismatch"):
+            release.switch(self.target, 14083)
+        self.assert_restored()
+
+    def test_failed_selection_restores_previous_admission(self):
+        self.simulate_backends(failure="proxy")
+        with self.assertRaisesRegex(RuntimeError, "bad proxy"):
+            release.switch(self.target, 14083)
+        self.assert_restored()
+
+    def test_interrupted_activation_restores_old_writer_once(self):
+        self.simulate_backends()
+        self.slots.update({14082: (OLD, False), 14083: (NEW, True)})
+        release.save("draining", OLD + " 14082")
+        release.save("switching", NEW)
+        release.recover()
+        release.recover()
+        self.assertEqual(self.events, ["stop 14083", "start 14082"])
+        self.assert_restored()
+
+    def test_interrupted_proxy_reload_restores_previous_pointer_and_admission(self):
+        self.simulate_backends(failure="reload")
+        with self.assertRaisesRegex(OSError, "proxy reload interrupted"):
+            release.switch(self.target, 14083)
+        self.assertEqual(self.events[-3:], ["stop 14083", "start 14082", "select"])
+        self.assert_restored()
 
     def test_recover_after_switch_does_not_restart_new_server(self):
-        self.make_target()
+        self.simulate_backends()
+        self.slots.update({14082: (OLD, False), 14083: (NEW, True)})
         self.active.unlink()
         self.active.symlink_to(self.target / "online-14083.conf")
         release.save("draining", OLD + " 14082")
         release.save("switching", NEW)
         release.recover()
         release.recover()
-        self.command.assert_called_once_with("docker", "stop", "kart-duel-14082")
+        self.command.assert_not_called()
         self.assertEqual(release.read("previous"), OLD)
         self.assertEqual(release.read("active"), NEW)
 

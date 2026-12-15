@@ -127,9 +127,6 @@ def stage(release, port):
     existing, running = container(port)
     config = release / f"online-{port}.conf"
     fallback = release / "fallback.conf"
-    if existing == release.name and running and config.is_file() and fallback.is_file():
-        check_build(health(port), release)
-        return
     if existing:
         require((RELEASES / existing / "REVISION").read_text().strip() == existing, "Unknown container owner")
         if running:
@@ -138,8 +135,56 @@ def stage(release, port):
         run("docker", "rm", name)
     config.unlink(missing_ok=True)
     fallback.unlink(missing_ok=True)
-    run("sh", "stage.sh", str(port), cwd=release, timeout=300)
+    # Cached candidates may contain an older stage.sh that immediately runs the server.
+    run("sh", str(AUTO / "bin/stage.sh"), str(port), cwd=release, timeout=300)
+    require(container(port) == (release.name, False), "Candidate must be stopped")
+
+
+def start_backend(release, port):
+    name = f"kart-duel-{port}"
+    require(container(port) == (release.name, False), "Backend identity or state changed")
+    run("docker", "start", name)
+    run("curl", "-fsS", "--retry", "10", "--retry-all-errors", "--retry-delay", "1", "--max-time", "5",
+        f"http://127.0.0.1:{port}/api/health")
     check_build(health(port), release)
+
+
+def drain(port):
+    run("docker", "kill", "--signal=USR2", f"kart-duel-{port}")
+    for attempt in range(30):
+        info = health(port)
+        if info["accepting"] is False and idle(info):
+            return
+        time.sleep(1)
+    raise RuntimeError("Backend not drained")
+
+
+def stop_backend(sha, port):
+    require(container(port) == (sha, True), "Backend identity or state changed")
+    run("docker", "stop", f"kart-duel-{port}")
+    require(container(port) == (sha, False), "Backend still running")
+
+
+def restore_previous(previous, old_port, selected_port):
+    # Stop the candidate before a restart can run recovery on the shared database.
+    candidate = 14083 if old_port == 14082 else 14082
+    if container(candidate)[1]:
+        require(container(candidate)[0] == read("switching"), "Candidate identity changed")
+        if selected_port == candidate:
+            require(idle(health(candidate)), "Waiting for candidate rooms before rollback")
+            drain(candidate)
+        stop_backend(read("switching"), candidate)
+    if container(old_port)[1]:
+        info = health(old_port)
+        if not info["accepting"]:
+            require(idle(info), "Waiting for remaining rooms before restoring admission")
+            stop_backend(previous.name, old_port)
+    if not container(old_port)[1]:
+        start_backend(previous, old_port)
+    if selected_port != old_port:
+        run("sh", "select.sh", str(old_port), cwd=previous)
+        require(active() == (previous, old_port), "Rollback not confirmed")
+        check_build(health(14080), previous)
 
 
 def recover():
@@ -152,20 +197,22 @@ def recover():
     require(old_port in (14082, 14083) and container(old_port)[0] == old_sha, "Drain identity changed")
     if port == old_port:
         require(selected.name == old_sha, "Active release changed")
-        if not health(port)["accepting"]:
-            require(idle(health(port)), "Waiting for remaining rooms before restoring admission")
-            run("docker", "restart", f"kart-duel-{port}")
-            run("curl", "-fsS", "--retry", "10", "--retry-all-errors", "--retry-delay", "1",
-                f"http://127.0.0.1:{port}/api/health")
-            check_build(health(port), selected)
+        restore_previous(selected, old_port, port)
     else:
         require(selected.name == read("switching"), "Unexpected manual switch")
-        check_build(health(14080), selected)
-        save("previous", old_sha)
-        save("active", selected.name)
-        if container(old_port)[1]:
-            require(idle(health(old_port)), "Previous backend still in use")
-            run("docker", "stop", f"kart-duel-{old_port}")
+        try:
+            check_build(health(14080), selected)
+        except (OSError, ValueError, RuntimeError):
+            # select.sh can be interrupted between changing the symlink and reloading nginx.
+            restore_previous(RELEASES / old_sha, old_port, port)
+            (STATE / "draining").unlink()
+            raise
+        else:
+            if container(old_port)[1]:
+                require(idle(health(old_port)), "Previous backend still in use")
+                stop_backend(old_sha, old_port)
+            save("previous", old_sha)
+            save("active", selected.name)
     (STATE / "draining").unlink()
 
 
@@ -173,22 +220,22 @@ def switch(release, port):
     previous, old_port = active()
     require(previous.name == read("active") and port != old_port, "Manual switch detected")
     require(container(old_port) == (previous.name, True), "Active container changed")
-    check_build(health(port), release)
     if not idle(health(old_port)):
-        print("Deferring cutover until the room is empty", flush=True)
+        print("Deferring cutover until all rooms are empty", flush=True)
+        return False
+    stage(release, port)
+    require(active() == (previous, old_port) and container(old_port) == (previous.name, True),
+            "Active backend changed during preparation")
+    if head(SOURCE, "main") != release.name or not idle(health(old_port)):
         return False
     save("switching", release.name)
     save("draining", f"{previous.name} {old_port}")
     try:
-        run("docker", "kill", "--signal=USR2", f"kart-duel-{old_port}")
-        for attempt in range(30):
-            info = health(old_port)
-            if not info["accepting"] and idle(info):
-                break
-            time.sleep(1)
-        else:
-            raise RuntimeError("Previous backend not drained")
+        drain(old_port)
         require(active() == (previous, old_port), "Manual switch during drain")
+        stop_backend(previous.name, old_port)
+        start_backend(release, port)
+        run("docker", "update", "--restart=unless-stopped", f"kart-duel-{port}")
         run("sh", "select.sh", str(port), cwd=release)
         require(active() == (release, port), "Cutover not confirmed")
     finally:
@@ -228,8 +275,6 @@ def deploy(prepare_only=False):
     if prepare_only or head(SOURCE, "main") != sha:
         return
     port = 14083 if old_port == 14082 else 14082
-    if previous != release:
-        stage(release, port)
     publish_pages(release)
     if previous != release:
         if head(SOURCE, "main") != sha or not switch(release, port):
