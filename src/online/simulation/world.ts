@@ -1,5 +1,5 @@
 import type { Gf3044OnlineExports, Gf3044RaceFrame } from "../../game/gf3044-race-core";
-import { FINISH_GRACE_STEPS, MAX_LEAD, MAX_STEPS } from "../protocol";
+import { FINISH_GRACE_STEPS, MAX_LEAD, MAX_STEPS, STEP_MS } from "../protocol";
 import { RaceCar } from "./car";
 import {
   checkEntries, MAX_SEATS, PROTECTION_STEPS, validMask,
@@ -285,7 +285,7 @@ class LocalPrediction implements Predictor {
   private current = 0;
   private deadline = MAX_STEPS;
 
-  constructor(private readonly options: SimulationOptions, seat: number) {
+  constructor(private readonly options: SimulationOptions, seat: number, readonly maxPredictionSteps: number) {
     this.entries = participants(options);
     const entry = this.entries.find(e => e.seat === seat);
     if (!entry) throw Error("Unoccupied prediction seat");
@@ -317,7 +317,7 @@ class LocalPrediction implements Predictor {
   step(mask: number) {
     requireValid(validMask(mask), "prediction mask");
     const car = this.local;
-    if (this.confirmed < 0 || this.current >= this.deadline || this.current - this.confirmed >= MAX_LEAD ||
+    if (this.confirmed < 0 || this.current >= this.deadline || this.current - this.confirmed >= this.maxPredictionSteps ||
         terminal(car.state) || car.state.disconnected) return;
     const step = this.current + 1;
     car.begin(step, mask, false, this.entries);
@@ -348,6 +348,7 @@ class LocalPrediction implements Predictor {
   }
 }
 
-export function createPredictor(options: SimulationOptions, seat: number): Predictor {
-  return new LocalPrediction(options, seat);
+export function createPredictor(options: SimulationOptions, seat: number, mode?: "client"): Predictor {
+  // Only the live client can replay up to 400 ms from a delayed checkpoint.
+  return new LocalPrediction(options, seat, mode === "client" ? 400 / STEP_MS : MAX_LEAD);
 }
