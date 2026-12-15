@@ -40,6 +40,7 @@ import {
 } from "./exhaust";
 import { localRaceAsset } from "./local-race-assets";
 import { loadModel } from "./load-model";
+import { addModelOutlines } from "./model-outline";
 import { disposeObjectTree } from "./model-resources";
 import type { VehicleState } from "./vehicle";
 import type {
@@ -82,6 +83,7 @@ export interface KartRigDebugInfo {
   wheelCount: number;
   portCount: number;
   lampCount: number;
+  outlineCount: number;
   warnings: string[];
 }
 
@@ -602,12 +604,14 @@ export class KartView {
       this.headlamps = this.buildHeadlamps(rekart, kartScene);
       this.headlampsLitValue = false;
 
+      let outlineCount = addModelOutlines(kartScene).length;
       if (characterModel) {
         const rider = characterModel;
         characterModel = null;
         if (riderMount) {
           riderMount.add(rider.scene);
           this.bindRider(rider);
+          outlineCount += addModelOutlines(rider.scene).length;
         } else {
           disposeObjectTree(rider.scene);
         }
@@ -638,6 +642,7 @@ export class KartView {
         wheelCount: this.wheels.filter(Boolean).length,
         portCount: resolvedPorts.length,
         lampCount: this.headlamps.length,
+        outlineCount,
         warnings,
       };
       this.loaded = true;

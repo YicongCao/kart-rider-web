@@ -19,7 +19,7 @@ const key = (code: string) => `kart.duel.${code}`;
 
 export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTMLElement, account: Account) {
   const resources = new Resources();
-  const names = new Map<number, string>();
+  let names = new Map<number, string>();
   const clock = new Clock();
   const view = new RaceView(canvas, ui, toggleMenu, resetCar);
   const input = new InputController((action, event) => {
@@ -165,6 +165,12 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
     } catch { /* Keep the last confirmed balance until the next profile request. */ }
   }
 
+  function outlineQuery(query = "") {
+    const outline = new URLSearchParams(location.search).get("gf3044ModelOutline");
+    if (outline === null) return query;
+    return query + (query ? "&" : "?") + new URLSearchParams({ gf3044ModelOutline: outline });
+  }
+
   function leave(error = "", code = "") {
     generation++;
     preparation++;
@@ -183,7 +189,7 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
     names.clear();
     token = "";
     retryUntil = duplicateRetries = 0;
-    history.replaceState(null, "", "?duel");
+    history.replaceState(null, "", outlineQuery("?duel"));
     room.lobby(code, error);
   }
 
@@ -244,9 +250,14 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
     const enteringRoom = !info && state.phase === "waiting";
     if (!enteringRoom && state.phase !== info?.phase) chat.collapse();
     if (changed || state.phase === "results" || state.settling) stop();
+    // A leaver disappears from players, but remains a starter until settlement.
+    names = new Map(state.phase !== "waiting" && info?.raceId === state.raceId ? names : undefined);
+    const participants = state.phase === "waiting" ? state.players : [...state.players, ...(state.roster ?? [])];
+    for (const { seat, nickname } of participants) {
+      if (nickname?.trim() && state.entries.some(entry => entry.seat === seat)) names.set(seat, nickname);
+    }
     info = state;
     clock.seed(state.now);
-    for (const player of state.players) names.set(player.seat, player.nickname);
     if (state.phase === "results" || state.settling) {
       preparation++;
       if (state.settling) room.results(state, seat);
@@ -280,7 +291,7 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
         activeCode = message.code;
         retryUntil = duplicateRetries = 0;
         try { sessionStorage.setItem(key(activeCode), token); } catch {}
-        history.replaceState(null, "", "?duel=" + activeCode);
+        history.replaceState(null, "", outlineQuery("?duel=" + activeCode));
         send({ type: "ping", sent: performance.now() });
         nextPing = performance.now() + 1500;
         break;

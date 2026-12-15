@@ -23,6 +23,7 @@ export interface RoomInfo {
   trackId: string;
   laps: number;
   players: Player[];
+  roster?: Pick<Player, "seat" | "nickname">[];
   build: string;
   entries: Entry[];
   speed: "cn-s7";

@@ -5,6 +5,7 @@ import { once } from "node:events";
 import { resolve } from "node:path";
 import sirv from "sirv";
 import { test, expect, type Page, type WebSocketRoute } from "playwright/test";
+import { packSnapshotV3, unpackSnapshotV3 } from "../src/online/simulation/wire";
 import { lockGrid, loadCatalog } from "../server/catalog";
 import { createWorld, loadKartConfigs, loadTrackScene, readManifest, type PackManifest } from "../src/online/simulation";
 
@@ -179,7 +180,7 @@ test.describe("packed multiplayer client", () => {
     page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
     const track = catalog.tracks.find(t => t.id === "village_I04")!;
     const players = Array.from({ length: 8 }, (_, seat) => ({
-      seat, nickname: seat === 4 ? account.nickname : "赛车手" + seat,
+      seat, nickname: seat === 4 ? account.nickname : "一起去城镇高速公路漂移" + seat,
       kartId: seat === 7 ? "saber6" : "cotton6", connected: true, loaded: seat !== 4, ready: seat !== 4,
     }));
     const grid = lockGrid(manifest, track, players);
@@ -316,13 +317,67 @@ test.describe("packed multiplayer client", () => {
     send({ phase: "countdown", startsAt: 3200, raceId });
     const snapshot = world.snapshotFor(4, { ack: 0, now: 0, lastInputStep: 0 });
     peer!.send(Buffer.from(snapshot));
-    await expect(page.locator(".duel-rival")).toHaveText("5/8");
+    await expect(page.locator(".duel-rival")).toBeHidden();
     await expect(page.locator("[data-minimap-road] circle:visible")).toHaveCount(7);
+    const rows = page.locator(".duel-standing");
+    await expect(page.locator(".duel-standing[data-self] .duel-self")).toBeVisible();
+    await expect(rows.locator(".duel-nickname")).toHaveText(players.map(player => player.nickname));
+    await expect(rows.locator(".duel-standing-rank")).toHaveText(["1", "2", "3", "4", "5", "6", "7", "8"]);
+    const self = page.locator(".duel-standing[data-self]");
+    await expect(self).toHaveAttribute("title", account.nickname);
+    const labels = page.locator(".duel-name:visible");
+    await expect(labels).toHaveCount(0);
+    await expect(labels.first()).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.duel-name[data-seat="4"]')).toBeHidden();
+    const session = await page.context().newCDPSession(page);
+    for (const [width, height] of [[1280, 800], [844, 390], [667, 375]]) {
+      await session.send("Emulation.setTouchEmulationEnabled", { enabled: width < 1000 });
+      await page.setViewportSize({ width, height });
+      await expect.poll(() => page.evaluate(() => {
+        const rect = (node: Element) => node.getBoundingClientRect();
+        const list = rect(document.querySelector(".duel-standings")!);
+        const overlaps = (a: DOMRect, b: DOMRect) =>
+          a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        const hud = document.querySelectorAll(".race-place, .race-portrait, .race-slots, .race-map, .race-actions, .touch-controls");
+        const tags = [...document.querySelectorAll(".duel-name")].filter(node => getComputedStyle(node).visibility === "visible").map(rect);
+        return ![...hud].some(node => overlaps(list, rect(node))) && tags.length > 0 &&
+          tags.every((tag, i) => tag.left >= 0 && tag.right <= innerWidth && tag.top >= 0 &&
+            !overlaps(tag, list) && !tags.slice(i + 1).some(other => overlaps(tag, other)));
+      })).toBe(true);
+      await page.screenshot({ path: testInfo.outputPath("standings-" + width + ".png") });
+    }
+    const next = (step: number, disconnected = 0, dnfBefore = 0) => {
+      world.step({ step, masks: new Uint8Array(8), disconnected, dnfBefore });
+      return unpackSnapshotV3(world.snapshotFor(4, { ack: 0, now: step * 2, lastInputStep: 0 }));
+    };
+    const changed = next(1, 1 << 3);
+    // Two remote finishers share first place. A third retains their seat offline.
+    for (const driver of changed.remotes) {
+      if (driver.seat === 2 || driver.seat === 6) {
+        Object.assign(driver, { rank: 1, finished: true, terminalStep: 1 });
+      } else driver.rank = [3, 4, 1, 6, 5, 7, 1, 8][driver.seat];
+    }
+    changed.local.rank = 5;
+    peer!.send(Buffer.from(packSnapshotV3(changed)));
+    await expect(rows.nth(0)).toHaveAttribute("data-seat", "2");
+    await expect(rows.nth(1)).toHaveAttribute("data-seat", "6");
+    await expect(rows.nth(1)).toContainText("完赛");
+    await expect(page.locator('.duel-standing[data-seat="3"]')).toContainText("离线");
+    await expect(page.locator('.duel-name[data-seat="2"]')).toBeHidden();
+    const watching = next(2, 0, 1 << 4);
+    peer!.send(Buffer.from(packSnapshotV3(watching)));
+    await expect(self).toContainText("DNF");
+    await expect(rows.last()).toHaveAttribute("data-self", "");
+    await expect(page.locator('.duel-standing[data-seat="3"]')).not.toContainText("离线");
+    await expect(page.locator(".duel-standing[data-follow]")).toHaveAttribute("data-seat", String(watching.follow!.seat));
+    await expect(page.locator(`.duel-name[data-seat="${watching.follow!.seat}"]`)).toBeHidden();
     const results = players.map(player => ({ ...player, rank: player.seat < 2 ? 1 : null,
       timeMs: player.seat < 2 ? 150000 : null, gapMs: 0, bestLapMs: 50000, dnfReason: "timeout", xpAwarded: 2 }));
     send({ phase: "results", raceId, results });
     await expect(page.locator(".duel-scores tbody tr")).toHaveCount(8);
     await expect(page.locator(".duel-tie")).toHaveCount(2);
+    await expect(rows).toHaveCount(0);
+    await expect(labels).toHaveCount(0);
     await action(page, "rematch").click();
     await expect.poll(() => sent.some(m => m.type === "rematch" && m.raceId === raceId)).toBe(true);
     send({ revision: 3 });

@@ -153,6 +153,7 @@ class Room {
       type: "room", code: this.code, host: this.host, now, phase: this.phase,
       build: this.config.catalog.build, revision: this.revision, specId: this.grid.specId,
       trackId: this.track.id, laps: this.track.laps, speed: this.config.catalog.channel,
+      roster: this.running ? this.roster.map(({ seat, nickname }) => ({ seat, nickname })) : [],
       entries: this.grid.entries, players: this.ordered().map(slot => ({
         seat: slot.seat, nickname: slot.nickname, kartId: slot.kartId, connected: !!slot.peer,
         ready: slot.ready, loaded: slot.loaded, loadFailed: slot.loadFailed,

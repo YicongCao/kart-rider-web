@@ -96,6 +96,7 @@ test.afterEach(() => {
 type State = {
   code: string; phase: string; revision: number; specId: string; trackId: string; host: number;
   raceId: string; startsAt: number; invalid: boolean; settling: boolean;
+  roster: { seat: number; nickname: string }[];
   players: { seat: number; nickname: string; loaded: boolean; ready: boolean; kartId: string }[];
   results: { rank: number | null; xpAwarded: number; dnfReason: string | null }[];
 };
@@ -334,6 +335,7 @@ test("host starts only after guests load and ready, countdown cancellation never
   const start = launch([host, guest]);
   const { raceId, code } = host.state;
   guest.session.disconnect(start - 1);
+  expect(host.state.roster).toEqual([]);
   expect(host.state.phase).toBe("waiting");
   expect(host.state.players.every(row => !row.loaded && !row.ready)).toBe(true);
   expect(accounts.getHistory(host.account.id)).toEqual([]);
@@ -344,6 +346,21 @@ test("host starts only after guests load and ready, countdown cancellation never
   replacement.act("leave", start + 1);
   expect(host.state.phase).toBe("waiting");
   expect(saved).toHaveLength(0);
+});
+
+test("a reconnect after another starter leaves receives only seat and nickname for the full grid", () => {
+  const clients = group(3);
+  const [host, guest, leaver] = clients;
+  const start = launch(clients);
+  const roster = clients.map(({ seat, account }) => ({ seat, nickname: account.nickname }));
+  expect(host.state.roster).toEqual(roster);
+  rooms.tick(start);
+  leaver.act("leave", start + 2);
+  guest.session.disconnect(start + 4);
+  const refreshed = new Client();
+  expect(refreshed.enter(host.state.code, start + 8, guest.token, guest.account)).toBe("ok");
+  expect(refreshed.state.players).toHaveLength(2);
+  expect(refreshed.state.roster).toEqual(roster);
 });
 
 test("eight starters, locked scores after exit, tied finish, DNF and idempotent rematch", () => {
