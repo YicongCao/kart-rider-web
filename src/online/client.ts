@@ -232,7 +232,7 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
     }
     if (timeline?.raceId === state.raceId) return;
     const spec = { ...options.spec, raceId: state.raceId };
-    const predictor = createPredictor({ ...options, spec }, seat);
+    const predictor = createPredictor({ ...options, spec }, seat, "client");
     timeline = new Timeline(predictor, seat, state.raceId, state.startsAt, clock);
     room.hide();
     view.start(seat, spec);

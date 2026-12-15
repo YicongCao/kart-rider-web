@@ -17,6 +17,7 @@ import {
   type SimulationOptions, type World, type PackManifest,
 } from "../src/online/simulation";
 import { unpackSnapshotV3 } from "../src/online/protocol";
+import { Clock, Timeline } from "../src/online/timeline";
 
 const executablePath = [process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"]
@@ -133,6 +134,35 @@ test("sparse seats, release, reconnect, duplicate snapshot and rollback", async 
   world.step({ step: 671, masks: new Uint8Array(8), dnfAfter: 64 });
   expect(world.done).toBe(true);
   expect(world.driver(6).rank).toBeNull();
+});
+
+test("live client keeps moving between delayed snapshots without extending input lead", async () => {
+  const opts = await options();
+  const world = createWorld(opts);
+  const link = new Clock();
+  link.rtt = 423;
+  const client = createPredictor(opts, 0, "client");
+  const timeline = new Timeline(client, 0, raceId, 0, link);
+  advance(world, [1], 375);
+  const packet = () => unpackSnapshotV3(world.snapshotFor(0, { ...clock, now: world.stepNumber * 2 }));
+  timeline.accept(packet());
+  // The 750 ms and 800 ms snapshots arrive at 962 ms and 1012 ms.
+  const first = timeline.sample(967)!.local.state;
+  const second = timeline.sample(983)!.local.state;
+  expect(timeline.edge(0, 1000)).toEqual({ seq: 1, step: 550, mask: 0 });
+  const released = timeline.sample(1000)!.local.state;
+  advance(world, [1], 25);
+  timeline.accept(packet());
+  const replayed = timeline.sample(1017)!.local.state;
+  expect([first.step, second.step, released.step, replayed.step]).toEqual([533, 541, 550, 558]);
+  expect([first.throttle, second.throttle, released.throttle, replayed.throttle]).toEqual([1, 1, 0, 0]);
+  for (const [a, b] of [[first, second], [second, released], [released, replayed]]) {
+    expect((b.x - a.x) * a.vx + (b.z - a.z) * a.vz).toBeGreaterThan(0);
+  }
+  expect(timeline.sample(2000)!.local.state.step).toBe(600);
+  client.step(1);
+  expect(client.stepNumber).toBe(600);
+  expect(new SeatInputs().enqueue({ seq: 1, step: 526, mask: 1 }, 400)).toBe(false);
 });
 
 test("eight cars drive into traffic, deterministic CP3 and input replay", async () => {

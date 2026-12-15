@@ -1,7 +1,11 @@
 import type { Gf3044RaceFrame } from "../game/gf3044-race-core";
 import type { KartInput } from "../types";
-import { MAX_LEAD, STEP_MS, type Edge, type Predictor, type RemoteBody, type SeatSnapshot } from "./protocol";
+import {
+  MAX_LEAD, SNAPSHOT_STEPS, STEP_MS,
+  type Edge, type Predictor, type RemoteBody, type SeatSnapshot,
+} from "./protocol";
 
+const MAX_INPUT_LEAD_MS = 100;
 
 export function maskFor(keys: KartInput) {
   return Number(keys.throttle) | (Number(keys.brake) << 1) |
@@ -87,7 +91,7 @@ export class Timeline {
   }
 
   private target(at: number) {
-    const lead = Math.min(100, Math.ceil(this.clock.rtt / 2) + 5);
+    const lead = Math.min(MAX_INPUT_LEAD_MS, Math.ceil(this.clock.rtt / 2) + 5);
     return Math.max(0, this.estimate(at) + Math.ceil(lead / STEP_MS));
   }
 
@@ -120,7 +124,12 @@ export class Timeline {
     const confirmed = this.confirmed;
     if (!snapshot || !confirmed) return;
     const elapsed = this.clock.now(at) - this.startsAt;
-    const end = elapsed <= 0 ? 0 : Math.min(this.target(at), snapshot.step + MAX_LEAD, snapshot.deadline);
+    // The last confirmed frame is already roughly half an RTT old. Allow for
+    // that transit time, the input lead and two snapshot intervals (one for jitter).
+    const transit = Math.ceil(this.clock.rtt / (2 * STEP_MS));
+    const limit = Math.min(this.predictor.maxPredictionSteps ?? MAX_LEAD,
+      Math.max(MAX_LEAD, transit + Math.ceil(MAX_INPUT_LEAD_MS / STEP_MS) + 2 * SNAPSHOT_STEPS));
+    const end = elapsed <= 0 ? 0 : Math.min(this.target(at), snapshot.step + limit, snapshot.deadline);
     const local = this.predictor;
     let index = this.pending.findIndex(edge => edge.seq > this.applied);
     while (!this.watching && local.stepNumber < end && !local.frame().race.finished) {

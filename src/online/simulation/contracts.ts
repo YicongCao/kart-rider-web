@@ -177,6 +177,7 @@ export interface World {
 }
 
 export interface Predictor {
+  readonly maxPredictionSteps?: number;
   readonly stepNumber: number;
   restore(snapshot: SeatSnapshot): boolean;
   step(mask: number): void;
