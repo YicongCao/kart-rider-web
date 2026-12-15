@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { createRaceSpec, type DriverState, type PackManifest } from "../src/online/simulation";
-import { RECONNECT_MS } from "../src/online/protocol";
+import { RECONNECT_MS, type ChatMessage } from "../src/online/protocol";
 import { Accounts } from "../server/accounts";
 import { lockGrid, type Catalog } from "../server/catalog";
 import { Race, type WorldFactory } from "../server/race";
@@ -107,11 +107,15 @@ class Client implements Peer {
   seat = -1;
   closed = false;
   errors: string[] = [];
+  chat: ChatMessage[] = [];
+  history?: ChatMessage[];
   snapshots: Uint8Array[] = [];
   session!: Session;
 
   send(message: Record<string, unknown> | Uint8Array) {
     if (message instanceof Uint8Array) this.snapshots.push(message);
+    else if (message.type === "chat") this.chat.push(message as ChatMessage);
+    else if (message.type === "chat:history") this.history = message.messages as ChatMessage[];
     else if (message.type === "room") this.state = message as State;
     else if (message.type === "welcome") {
       this.token = String(message.token);
@@ -152,6 +156,106 @@ function launch(clients: Client[], now = 0) {
   expect(host.state.phase).toBe("countdown");
   return host.state.startsAt;
 }
+
+test("chat uses the current seat, normalizes Unicode and rejects cross-room and late sends", () => {
+  const [host, guest] = group();
+  const [other] = group(1);
+  const { code } = host.state;
+  guest.act("chat", 0, { code: other.state.code, text: "跨房" });
+  const invalid = [undefined, null, 42, {}, "", "  \r\n", "\0", "控\t制", "a\u202e", "a\ud800", "🏁".repeat(81)];
+  for (const text of invalid) guest.act("chat", 0, { text });
+  expect(guest.errors).toHaveLength(invalid.length + 1);
+  expect(host.chat).toEqual([]);
+  const text = "<img src=x onerror=alert(1)>";
+  guest.act("chat", 1, { code, text: " " + text + "\r\n你好 ", id: 99, nickname: "伪造", seat: 7, system: true });
+  expect(host.chat).toEqual([{ type: "chat", id: 1, code, seat: 1, nickname: guest.account.nickname,
+    system: false, text: text + " 你好" }]);
+  guest.act("chat", 1000, { text: "太快" });
+  expect(guest.errors.at(-1)).toContain("太快");
+  guest.act("chat", 1001, { text: "🏁".repeat(80) });
+  expect(host.chat[1].text).toBe("🏁".repeat(80));
+  expect(host.chat).toEqual(guest.chat);
+  expect(other.chat).toEqual([]);
+  guest.act("leave", 1002);
+  const replacement = new Client();
+  expect(replacement.enter(code, 1003)).toBe("ok");
+  expect(replacement.history).toEqual(guest.chat);
+  guest.act("chat", 2001, { text: "已离房" });
+  expect(host.chat).toHaveLength(2);
+  expect(replacement.chat).toHaveLength(0);
+});
+
+test("five successes per rolling 10 seconds follow accounts across seat changes and new revisions", () => {
+  const [host, guest] = group();
+  const { code } = host.state;
+  const [outside] = group(1);
+  for (let i = 0; i < 5; i++) guest.act("chat", i * 1000, { text: "消息" + i });
+  guest.act("chat", 5000, { text: "太快" });
+  guest.act("leave", 5100);
+  const replacement = new Client();
+  expect(replacement.enter(code, 5200)).toBe("ok");
+  replacement.act("chat", 5200, { text: "新玩家" });
+  expect(guest.enter(code, 5300)).toBe("ok");
+  expect(guest.seat).toBe(2);
+  host.act("selectTrack", 5400, { trackId: "ice" });
+  guest.act("selectKart", 5500, { kartId: "cotton1" });
+  guest.act("chat", 9999, { text: "仍太快" });
+  expect(guest.errors).toEqual(Array(2).fill("发送太快，请稍后再试"));
+  guest.act("chat", 10000, { text: "换座后" });
+  guest.act("chat", 11000, { text: "继续" });
+  expect(host.chat.map(row => row.seat)).toEqual([1, 1, 1, 1, 1, 1, 2, 2]);
+  expect(host.chat[0].nickname).toBe(guest.account.nickname);
+  expect(host.chat[5].nickname).toBe(replacement.account.nickname);
+  expect(outside.chat).toEqual([]);
+});
+
+test("chat history follows room lifetime and restores the latest 50 on join and resume", () => {
+  const [host] = group(1);
+  const { code } = host.state;
+  for (let index = 0; index < 51; index++) host.act("chat", index * 2000, { text: String(index) });
+  const guest = new Client();
+  expect(guest.enter(code, 100000)).toBe("ok");
+  expect(guest.history).toHaveLength(50);
+  expect(guest.history).toEqual(host.chat.slice(1));
+  host.session.disconnect(100001);
+  guest.act("chat", 100002, { text: "断线期间" });
+  const resumed = new Client();
+  expect(resumed.enter(code, 100003, host.token, host.account)).toBe("ok");
+  expect(resumed.history).toEqual([...host.chat.slice(2), ...guest.chat]);
+  resumed.act("chat", 100004, { text: "仍有限流" });
+  expect(resumed.errors).toHaveLength(1);
+  host.act("chat", 102000, { text: "旧连接" });
+  resumed.act("chat", 102000, { text: "回来了" });
+  expect(guest.chat.map(item => item.id)).toEqual([52, 53]);
+  expect(guest.chat[1].nickname).toBe(host.account.nickname);
+  guest.act("leave", 102001);
+  resumed.act("leave", 102002);
+  expect(rooms.count).toBe(0);
+  expect(host.enter(code, 102003)).toBe("房间不存在或已关闭");
+  expect(host.enter("", 102004)).toBe("ok");
+  expect(host.history).toEqual([]);
+});
+
+test("chat closes during countdown and racing, returns for results, stays out of replay", () => {
+  const [host, guest] = group();
+  host.act("chat", 0, { text: "赛前留言" });
+  const start = launch([host, guest]);
+  host.act("chat", 1, { text: "倒数留言" });
+  guest.act("chat", start, { text: "比赛留言" });
+  expect(host.state.phase).toBe("racing");
+  expect(host.errors).toHaveLength(1);
+  expect(guest.errors).toHaveLength(1);
+  host.act("chat", start + 200, { text: "结算留言" });
+  expect(host.state.phase).toBe("results");
+  host.act("rematch", start + 201, { raceId: host.state.raceId });
+  expect(host.state.phase).toBe("waiting");
+  expect(host.chat).toEqual(guest.chat);
+  expect(host.chat.map(row => row.text)).toEqual(["赛前留言", "结算留言"]);
+  expect(JSON.stringify(saved)).not.toContain("留言");
+  const joiner = new Client();
+  expect(joiner.enter(host.state.code, start + 202)).toBe("ok");
+  expect(joiner.history).toEqual(host.chat);
+});
 
 test("five rooms, eight seats, full-room reconnect, per-account exclusivity and exact errors", () => {
   const hosts = Array.from({ length: 5 }, () => group(1)[0]);
@@ -284,7 +388,11 @@ test("disconnect expiry and wait/settlement clocks, previous sessions lose contr
   expect(guest.state.host).toBe(0);
   expect(new Client().enter(code, RECONNECT_MS, host.token, host.account)).toBe("重连超时，请重新加入");
   expect(guest.state.host).toBe(1);
+  guest.act("chat", 899999, { text: "到期前" });
+  expect(guest.chat).toHaveLength(1);
   rooms.tick(900000);
+  guest.act("chat", 901000, { text: "到期后" });
+  expect(guest.chat).toHaveLength(1);
   expect(guest.errors.at(-1)).toBe("房间已到期");
   expect(rooms.count).toBe(0);
   const pair = group();
@@ -343,6 +451,9 @@ test("SQLite failure pauses admission, retries the whole result, replay survives
   db.exec("PRAGMA query_only=ON");
   rooms.tick(start + 200);
   expect(pair[0].state.settling).toBe(true);
+  pair[0].act("chat", start + 300, { text: "写入中" });
+  expect(pair[0].errors.at(-1)).toContain("无法发送");
+  expect(pair[1].chat).toEqual([]);
   expect(rooms.accepting).toBe(false);
   expect(accounts.getHistory(pair[0].account.id)[0]).toMatchObject({ status: "pending", xpAwarded: 0 });
   db.exec("PRAGMA query_only=OFF");
@@ -482,6 +593,12 @@ test("HTTP cookies, single-use tickets, WS capacity, resume, SQLite results and 
     expect((await connect(guestCookie, ticket)).messages).toHaveLength(0);
     const host = await connect(cookie, ticket);
     const code = host.state.code;
+    const stranger = new WebSocket(origin.replace("http:", "ws:") + "/race", { origin });
+    sockets.push(stranger);
+    await once(stranger, "open");
+    stranger.send(JSON.stringify({ type: "chat", code, text: "未入座" }));
+    await once(stranger, "close");
+    expect(host.messages.some(message => message.type === "chat")).toBe(false);
     expect((await connect(cookie, ticket)).messages).toHaveLength(0);
     const cookies = await Promise.all(Array.from({ length: 11 }, (_, i) => register("测试" + i)));
     for (const id of cookies.slice(0, 4)) await connect(id, await issue(id));

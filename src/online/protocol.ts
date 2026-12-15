@@ -1,3 +1,5 @@
+import { MAX_SEATS } from "./simulation/contracts";
+
 export const RULES = "duel-1/village_I04/cotton6/cn-s7/3";
 export const STEP_MS = 2;
 export const SNAPSHOT_STEPS = 25;
@@ -77,10 +79,40 @@ export interface Snapshot {
   drivers: Driver[];
 }
 
-export type ResponseMessage = RoomState |
+export const CHAT_LENGTH = 80;
+export const CHAT_HISTORY = 50;
+export type ChatRequest = { type: "chat"; code: string; text: string };
+export type ChatMessage = ChatRequest & {
+  id: number;
+  seat: number;
+  nickname: string;
+  system: false;
+};
+export type ChatHistory = { type: "chat:history"; code: string; messages: ChatMessage[] };
+
+export function parseChat(value: unknown): { text: string } | { error: string } {
+  if (typeof value !== "string") return { error: "请输入消息" };
+  const line = value.replace(/\r\n|[\r\n\u2028\u2029]/gu, " ");
+  if (/(?!\u200d)[\p{Cc}\p{Cf}\p{Cs}]/u.test(line)) return { error: "消息含有控制字符" };
+  const text = line.trim();
+  if (!/[^\s\p{Default_Ignorable_Code_Point}]/u.test(text)) return { error: "请输入消息" };
+  if (Array.from(text).length > CHAT_LENGTH) return { error: "消息最多 " + CHAT_LENGTH + " 个字符" };
+  return { text };
+}
+
+export function validChat(message: ChatMessage, code: string) {
+  const parsed = parseChat(message?.text);
+  return message?.type === "chat" && message.code === code && message.system === false &&
+    Number.isSafeInteger(message.id) && message.id > 0 &&
+    Number.isInteger(message.seat) && message.seat >= 0 && message.seat < MAX_SEATS &&
+    typeof message.nickname === "string" && /^[\p{Unified_Ideograph}A-Za-z0-9_]{2,12}$/u.test(message.nickname) &&
+    "text" in parsed && parsed.text === message.text;
+}
+
+export type ResponseMessage = RoomState | ChatMessage | ChatHistory |
   { type: "welcome"; seat: number; token: string; code: string } |
   { type: "pong"; sent: number; now: number } |
-  { type: "error"; message: string };
+  { type: "error"; message: string; scope?: "chat" };
 
 export function packSnapshot(snapshot: Snapshot, first: Uint8Array, second: Uint8Array) {
   const header = new TextEncoder().encode(JSON.stringify(snapshot));

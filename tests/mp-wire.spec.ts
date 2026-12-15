@@ -22,6 +22,10 @@ test("wire3 sparse seat roundtrip and packet framing", () => {
   expect(bytes.length).toBe(680);
   expect(unpackSnapshotV3(bytes)).toEqual(snapshot);
   expect(packSnapshotV3(unpackSnapshotV3(bytes))).toEqual(bytes);
+  const remotes = [0, 1, 2, 3, 4, 5, 7].map(seat => ({ ...snapshot.remotes[0], seat }));
+  const full = packSnapshotV3({ ...snapshot, remotes });
+  expect(full.byteLength).toBe(968);
+  expect(unpackSnapshotV3(full).checkpoint).toEqual(checkpoint);
   expect(() => unpackSnapshotV3(bytes.subarray(0, -1))).toThrow();
   bytes[1] = 2;
   expect(() => unpackSnapshotV3(bytes)).toThrow();
