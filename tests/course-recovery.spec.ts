@@ -79,6 +79,22 @@ test("missing the ice ravine recovers to a supported full-throttle run-up", asyn
   expect(kart.state.y).toBeGreaterThan(380);
 });
 
+test("world_I03 recovery avoids straddling the 1.4 m stair before the jump plate", async () => {
+  const track = await loadTrack("world_I03");
+  const { route, collision } = track;
+  const departure = route.points.findIndex(point => point.s >= 408);
+  const start = route.points[automaticRecoveryIndex(route, collision, departure)];
+  const [x, , z] = start.p;
+  const floor = collision.groundHeight(...start.p)!;
+  expect(z).toBeCloseTo(-217.134, 2);
+  const kart = vehicle(track, x, floor, z, Math.atan2(start.f[0], start.f[2]), 0);
+  for (let step = 0; step < 200; step++) {
+    const state = kart.step(0.01, { throttle: 1 });
+    expect([state.x, state.y, state.z, state.speed, state.suspension!.verticalSpeed].every(Number.isFinite)).toBe(true);
+  }
+  expect(kart.state.z).toBeLessThan(-220);
+});
+
 test("the forest riverbed cannot cancel an out-of-course fall", async () => {
   const track = await loadTrack("forest");
   const kart = vehicle(track, 290.7946, 56.3343, -872.5397, -1.91663, 25);

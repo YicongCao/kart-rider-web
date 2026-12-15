@@ -73,15 +73,25 @@ async function runBrowser() {
 function raceDetails(track, run) {
   if (!run) return { status: "unrun", attempts: [] };
   const row = json(join(races, `${track.id}.json`));
-  assert(row.id === track.id && row.driverSha256 === run.driverSha256 && run.ids.includes(track.id));
+  assert(row.id === track.id && row.revision === revision &&
+    row.driverSha256 === run.driverSha256 && run.ids.includes(track.id));
+  const requiredLaps = practiceLapRule(track.id).laps;
   const attempts = row.attempts.map((attempt, index) => {
     const { reason, cruise, laps, expectedLaps, collisions, errors, finishDisplayed, returnedToRoom } = attempt;
     const reset = attempt.resets?.[0];
     const last = attempt.finishExtra?.lastPoint ?? attempt.trace?.at(-1);
-    const first = errors.length ? last : reset?.from ?? last;
-    const point = first && { s: first.s, xyz: [first.x, first.y, first.z] };
-    const completed = reason === "finish" && expectedLaps > 0 && laps?.length === expectedLaps &&
-      laps.every((item, index) => item.lap === index + 1) && finishDisplayed && returnedToRoom && !errors.length;
+    const first = [
+      attempt.firstCollision,
+      attempt.anomalies?.[0]?.samples?.[0],
+      reset?.from && { ...reset.from, frame: reset.frame },
+    ].filter(Boolean).sort((a, b) => a.frame - b.frame)[0];
+    const location = first ?? last;
+    const point = location && { s: location.s, xyz: [location.x, location.y, location.z] };
+    const fullRace = expectedLaps === requiredLaps && laps?.length === requiredLaps &&
+      laps.every((item, index) => item.lap === index + 1 && Number.isFinite(item.time) &&
+        item.time > (laps[index - 1]?.time ?? 0));
+    const completed = reason === "finish" && fullRace && finishDisplayed && returnedToRoom &&
+      Number.isFinite(attempt.time) && attempt.time > 0 && !errors.length;
     const executed = attempt.wasm && {
       lateral: attempt.wasm.lateral.executedByMode.reduce((sum, count) => sum + count, 0),
       drivetrain: attempt.wasm.drivetrain.executed, gauge: attempt.wasm.gauge.executed,
@@ -91,12 +101,17 @@ function raceDetails(track, run) {
       assert(attempt.track === track.id && attempt.kart === "cotton1" && attempt.channel === "cn-s7"
         && attempt.frameMs === 20 && travel.every(point => point.length === 8 && point.every(Number.isFinite)));
     }
-    return { index, cruise, reason, completed: Boolean(completed), laps: laps?.length ?? 0, expectedLaps,
+    let outcome = reason;
+    if (reason === "finish" && !fullRace) outcome = "missing-laps";
+    else if (reason === "finish" && !finishDisplayed) outcome = "missing-results";
+    else if (reason === "finish" && !returnedToRoom) outcome = "missing-room";
+    return { index, cruise, reason: outcome, completed: Boolean(completed), laps: laps?.length ?? 0, expectedLaps,
       collisions, resets: attempt.evidence.resetCount, anomalies: attempt.evidence.anomalyCount,
-      point: !completed || reset ? point : undefined, executed, errors: [...new Set(errors)], travel };
+      point: !completed || first ? point : undefined, executed, errors: [...new Set(errors)], travel };
   });
   const result = attempts.find(attempt => attempt.completed) ??
-    attempts.find(attempt => attempt.errors.length || attempt.reason === "reset-loop") ?? attempts.at(-1);
+    attempts.find(attempt => attempt.errors.length) ??
+    attempts.find(attempt => attempt.reason === "reset-loop") ?? attempts.at(-1);
   const status = result.errors.length ? "error" : !result.completed ? result.reason
     : result.index > 0 ? "finish-retry"
     : result.resets || result.collisions || result.anomalies ? "finish-observed" : "finish-clean";
@@ -121,7 +136,7 @@ if (run) {
 const bundle = join(out, "runtime.mjs");
 await build({ entryPoints: ["scripts/support/passage-runtime.ts"], bundle: true, platform: "node",
   format: "esm", outfile: bundle, loader: { ".wasm": "empty" } });
-const { loadScene } = await import(pathToFileURL(bundle));
+const { loadScene, practiceLapRule } = await import(pathToFileURL(bundle));
 const reports = [];
 const allPassages = [];
 const faults = [];
@@ -150,7 +165,9 @@ for (const track of tracks) {
     return { number: index + 1, ...passage };
   });
   const branches = passages.filter(passage => passage.kind === "branch");
-  const row = { id, name, status: race.status, selected: race.selected, samples: scan.rows.length,
+  const grade = race.status === "finish-clean" ? "A" :
+    ["finish-observed", "finish-retry"].includes(race.status) ? "B" : "C";
+  const row = { id, name, grade, status: race.status, selected: race.selected, samples: scan.rows.length,
     sourceCourse: Boolean(meta?.course), passages: tally(passages.filter(item => item.kind !== "unlisted")),
     branches: tally(branches), attempts: race.attempts.map(({ travel, ...detail }) => detail) };
   reports.push(row);
@@ -162,14 +179,15 @@ for (const track of tracks) {
 const branches = allPassages.filter(row => row.kind === "branch");
 const unlisted = allPassages.filter(row => row.kind === "unlisted");
 const passages = allPassages.filter(row => row.kind !== "unlisted");
-const counts = { races: tally(reports), visual: visual.length, passages: tally(passages), localFaults: faults.length,
+const counts = { grades: tally(reports, "grade"), races: tally(reports), visual: visual.length,
+  passages: tally(passages), localFaults: faults.length,
   branches: tally(branches), unlisted: tally(unlisted), kinds: tally(passages, "kind") };
 write("summary.json", { revision, driver: run?.driverSha256, runtime: digest(bundle), counts, reports, visual });
 asTsv("tracks.tsv", [...reports.map(row => {
   const attempt = row.attempts[row.selected];
   return { ...row, ...attempt, at: attempt?.point?.s, xyz: attempt?.point?.xyz, ...row.passages };
 }), ...visual.map(row => ({ ...row, status: "assets-only" }))],
-["id", "name", "status", "reason", "cruise", "laps", "expectedLaps", "collisions", "resets", "anomalies",
+["id", "name", "grade", "status", "reason", "cruise", "laps", "expectedLaps", "collisions", "resets", "anomalies",
   "at", "xyz", "race", "local", "interior", "review", "unverified"]);
 asTsv("branches.tsv", branches, ["id", "number", "fork", "choice", "object", "start", "end", "reverse",
   "implicit", "length", "handoffs", "entry", "exit", "status", "reason"]);

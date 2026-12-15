@@ -4320,6 +4320,13 @@
       },
       "styleSource": "checkpoint-median-clamped",
       "musicSource": "china_01.ogg",
+      "reviewedRoads": {
+        "sourceBytes": 2539674,
+        "sourceSha256": "eb6224e2949b494d57f7f6a36f62a74f7230e139eb5c7414e8702e329abcf772",
+        "triangles": 7,
+        "gltfBytes": 133921,
+        "gltfSha256": "c464628e941d6c60dfe51d8d16ff6b13dc02a0f8fc79b1eca6e74181b3b86bcf"
+      },
       "assets": "exported",
       "route": {
         "status": "ok",
@@ -4507,6 +4514,13 @@
       },
       "styleSource": "checkpoint-median-clamped",
       "musicSource": "china_01.ogg",
+      "reviewedRoads": {
+        "sourceBytes": 1310056,
+        "sourceSha256": "ce0ef45663f383acc01bcb7c103e492804c2fb9cb768c1c4ab765ee7df54e157",
+        "triangles": 53,
+        "gltfBytes": 142895,
+        "gltfSha256": "d53b53a06b4b333da150794a704a48e68490a4445518302735520212aefdd72b"
+      },
       "assets": "exported",
       "route": {
         "status": "ok",
@@ -4706,6 +4720,13 @@
       },
       "styleSource": "checkpoint-median-clamped",
       "musicSource": "china_01.ogg",
+      "reviewedRoads": {
+        "sourceBytes": 1123113,
+        "sourceSha256": "d0f8f92483006b761481a59c3dd220b67266121a6d917461827e8157102b3c74",
+        "triangles": 2,
+        "gltfBytes": 121629,
+        "gltfSha256": "f232f22a09262763229feaaea2739b2e8f40e78452884a2cb1578d1e4e97fa8c"
+      },
       "assets": "exported",
       "route": {
         "status": "ok",
@@ -4875,6 +4896,13 @@
       },
       "styleSource": "checkpoint-median-clamped",
       "musicSource": "china_01.ogg",
+      "reviewedRoads": {
+        "sourceBytes": 985432,
+        "sourceSha256": "4f073e15939dea0fce7bbe758b15c5e7eb389608a1bc5f470d3d1baa66fcfbaf",
+        "triangles": 80,
+        "gltfBytes": 90407,
+        "gltfSha256": "0d93e19fa13fa35bead96be5062d31581020282c9cc3fe15107092f50b6f0019"
+      },
       "assets": "exported",
       "route": {
         "status": "ok",
@@ -5388,6 +5416,13 @@
       },
       "styleSource": "checkpoint-median-clamped",
       "musicSource": "china_01.ogg",
+      "reviewedRoads": {
+        "sourceBytes": 1556658,
+        "sourceSha256": "b8aa56e1c6139e70e042e2f4b0254fa0f7bb0bf41c55079bfa95476c6c487ece",
+        "triangles": 46,
+        "gltfBytes": 145578,
+        "gltfSha256": "b34053791044ee2b0853b180e6e00103da0cdf55f8e62aeb1a7bd1e9ea50e3b0"
+      },
       "assets": "exported",
       "route": {
         "status": "ok",
@@ -5583,6 +5618,13 @@
       },
       "styleSource": "checkpoint-median-clamped",
       "musicSource": "china_01.ogg",
+      "reviewedRoads": {
+        "sourceBytes": 2126855,
+        "sourceSha256": "305c81cad6a77ce46501f8ea8c0dcdd1d52e6776e5515dcface94384fe74c140",
+        "triangles": 53,
+        "gltfBytes": 153019,
+        "gltfSha256": "7d80d24f01aa5bc9f2e982d6352273928bec563e480ee28577e86d1475d22887"
+      },
       "assets": "exported",
       "route": {
         "status": "ok",
@@ -5781,6 +5823,13 @@
       },
       "styleSource": "checkpoint-median-clamped",
       "musicSource": "china_01.ogg",
+      "reviewedRoads": {
+        "sourceBytes": 1619412,
+        "sourceSha256": "d7a5e674fdeec8a7134017960508ea7cda690e99d7bb445fe738b64eb668d8ab",
+        "triangles": 90,
+        "gltfBytes": 125157,
+        "gltfSha256": "ebb0440d958f710de4d2d48b374bba82158312f8ed6baa988f184166758e0c6f"
+      },
       "assets": "exported",
       "route": {
         "status": "ok",
@@ -8641,6 +8690,13 @@
       },
       "styleSource": "legacy-theme",
       "musicSource": "desert_01.ogg",
+      "reviewedRoads": {
+        "sourceBytes": 681022,
+        "sourceSha256": "da54ea54a83d120df7c5f6f56a60495f4255acd69fb48e64c1cfc5fa49043d57",
+        "triangles": 20,
+        "gltfBytes": 64589,
+        "gltfSha256": "1660ab64ef139c7d3573e4354f834456c61e60d8628eca021b1fca0b41e27bf0"
+      },
       "assets": "exported",
       "route": {
         "status": "ok",
@@ -11164,6 +11220,13 @@
       },
       "styleSource": "checkpoint-median-clamped",
       "musicSource": "BGM-공장01.ogg",
+      "reviewedRoads": {
+        "sourceBytes": 925910,
+        "sourceSha256": "1f1939a7e53e8c09d9fec0a811a3c21a3c72fb71c715ebd0730c4a1ebe5b42eb",
+        "triangles": 8,
+        "gltfBytes": 93353,
+        "gltfSha256": "b8bcf3ec684205a3a14fddc5fd91b9933a10bdaf002d8c88b7dadd1d16b694dc"
+      },
       "assets": "exported",
       "route": {
         "status": "ok",
@@ -17411,6 +17474,13 @@
       },
       "styleSource": "checkpoint-median-clamped",
       "musicSource": "Gold_01.ogg",
+      "reviewedRoads": {
+        "sourceBytes": 750990,
+        "sourceSha256": "2e18ba520a6b09bb77fca3338d679836149c1dd2ce0166ff9af138e95c12f45f",
+        "triangles": 22,
+        "gltfBytes": 74748,
+        "gltfSha256": "c19703826931a9c2a81be6dacb79817580e094bd84df2cefa3ef86ba76f686a8"
+      },
       "assets": "exported",
       "route": {
         "status": "ok",
@@ -24679,6 +24749,13 @@
       },
       "styleSource": "checkpoint-median-clamped",
       "musicSource": "moonhill_01.ogg",
+      "reviewedRoads": {
+        "sourceBytes": 999451,
+        "sourceSha256": "ef0f7514561fab1332d5ea1de3199593ea3a3d49e2d7d9b3e945bf88dae5c0ec",
+        "triangles": 4,
+        "gltfBytes": 133598,
+        "gltfSha256": "78e8ba588c89417ea18ae472d7b18ab94355759f1095649a6f5dd661b5e2e565"
+      },
       "assets": "exported",
       "route": {
         "status": "ok",
@@ -25189,6 +25266,13 @@
       },
       "styleSource": "checkpoint-median-clamped",
       "musicSource": "moonhill_01.ogg",
+      "reviewedRoads": {
+        "sourceBytes": 1944220,
+        "sourceSha256": "336fded1469728a40469f8b4e5ed74dd3d4aad0b26595b6f1b3309802ea1cd47",
+        "triangles": 6,
+        "gltfBytes": 118488,
+        "gltfSha256": "aef99fe9c01ad8bc3c098996a75622576d5e08dfed50e7050c323b17f698515a"
+      },
       "assets": "exported",
       "route": {
         "status": "ok",
@@ -25550,6 +25634,13 @@
       },
       "styleSource": "checkpoint-median-clamped",
       "musicSource": "moonhill_01.ogg",
+      "reviewedRoads": {
+        "sourceBytes": 1425810,
+        "sourceSha256": "7f144785eb20fe1a65c94f0c34cb616f18fbae7014da78afabb6da8ac3b691ea",
+        "triangles": 8,
+        "gltfBytes": 142094,
+        "gltfSha256": "38ca610ed13f8e2b26b3a06f26916ef3f6a7042262388bb6dde26ea3d5650e4e"
+      },
       "assets": "exported",
       "route": {
         "status": "ok",
@@ -29839,6 +29930,13 @@
       },
       "styleSource": "checkpoint-median-clamped",
       "musicSource": "Nymph_01.ogg",
+      "reviewedRoads": {
+        "sourceBytes": 1505347,
+        "sourceSha256": "0d028d52850f037fba04f3bf3eb25e851de1da01cda658a7de756ad1e4c23ef8",
+        "triangles": 36,
+        "gltfBytes": 113086,
+        "gltfSha256": "2115b190c16ef16f804151368751af5d3b16605828c4dbb85597e10990bf5ab1"
+      },
       "assets": "exported",
       "route": {
         "status": "ok",
@@ -32233,6 +32331,13 @@
       },
       "styleSource": "checkpoint-median-clamped",
       "musicSource": "pirate_01.ogg",
+      "reviewedRoads": {
+        "sourceBytes": 1605402,
+        "sourceSha256": "5f3aec6c827023318ae917a700ecd28c97a4494805d658fd08982231e6419f21",
+        "triangles": 3,
+        "gltfBytes": 136653,
+        "gltfSha256": "49348412687e15b4717c9c9d5be4a302009355528536399eb98d5fc383fbf461"
+      },
       "assets": "exported",
       "route": {
         "status": "ok",
@@ -35217,6 +35322,13 @@
       },
       "styleSource": "checkpoint-median-clamped",
       "musicSource": "tomb_01.ogg",
+      "reviewedRoads": {
+        "sourceBytes": 595297,
+        "sourceSha256": "fdce721ae27741541e4d821a5ab596f7ce4aad4b56cf54ffcdee41c6fb341a9a",
+        "triangles": 38,
+        "gltfBytes": 83036,
+        "gltfSha256": "95c8ca3d7af64b50bd74c15837f426e7ef78ec54ca761dea7c42e969e8311894"
+      },
       "assets": "exported",
       "route": {
         "status": "ok",
@@ -38796,6 +38908,13 @@
       },
       "styleSource": "legacy-theme",
       "musicSource": "village_01.ogg",
+      "reviewedRoads": {
+        "sourceBytes": 637313,
+        "sourceSha256": "1a39fb75d3544740fe9b213c0c4b6c0ff12eac66ea3331c23c18c5c352f8eff1",
+        "triangles": 8,
+        "gltfBytes": 111436,
+        "gltfSha256": "45120b5b4dfbacc9b398904e12faccb0039cf28b51b7f5ab3cc6246dc56a8205"
+      },
       "assets": "exported",
       "route": {
         "status": "ok",
@@ -40223,6 +40342,13 @@
       },
       "styleSource": "legacy-theme",
       "musicSource": "village_01.ogg",
+      "reviewedRoads": {
+        "sourceBytes": 1507603,
+        "sourceSha256": "5623cc789e5a6f36bf6a4e60eef6d07d2d8ea354843c953c772d13c3aa90b698",
+        "triangles": 46,
+        "gltfBytes": 80572,
+        "gltfSha256": "e910003e09bfca7a578a1c8cbfa3420efa7d73998218935feecda96aa6d3ba8d"
+      },
       "assets": "exported",
       "route": {
         "status": "ok",
@@ -44901,6 +45027,13 @@
       },
       "styleSource": "checkpoint-median-clamped",
       "musicSource": "world_01.ogg",
+      "reviewedRoads": {
+        "sourceBytes": 5265092,
+        "sourceSha256": "964c47f626a18fe88335196bb127c34ca322c8e61291450d478855ad4de0bddf",
+        "triangles": 12,
+        "gltfBytes": 169298,
+        "gltfSha256": "a3d0aead82a09cec1f2a7b824cfd9a6fc4867ce14859b44c76e48b965f8a89cb"
+      },
       "assets": "exported",
       "route": {
         "status": "ok",

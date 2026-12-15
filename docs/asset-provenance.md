@@ -103,6 +103,8 @@ README 的 [8 张截图](screenshots/v0.1.0/) 来自本版静态站点的浏览�
 
 ## GF3044 赛道
 
+2026-12-15 通行性复查。19 张赛道由 `scripts/gf3044/reviewed_road_sections.py` 固定 GF3044 `track_<id>/track.1s` 的 SHA-256、原始节点、纹理、有效 `<road/>` 属性和节点内三角序号。导出器核对静态路径、非移动对象、实色材质和朝上法向，再按发布网格索引合并 542 个三角面到 `roadRanges`。每图源字节数、导出字节数、摘要和面数见 [manifest](track-export/manifest.json) 的 `reviewedRoads`。原有 `rail=highSpeed`、脚下声音和扬尘属性用于核验出处，机关效果仍待独立取证。整场结果见[巡检记录](playtests/course-finish-audit.md)。
+
 GF3044 的 307 个赛道包中，221 个能在 `track_common.rho/trackLocale@cn.bml` 匹配到中文名称。原四图沿用既有资产和公共 ID；其余 217 图使用客户端 ID。`track@zz.bml` 指定 `village_R07` 实际读取 `track_village_A07.rho` 的场景，标题、卡图和成绩 ID 仍为 R07。另 86 个无名变体只列在 [manifest.json](track-export/manifest.json) 的 `excludedUnnamed`，不另设入口。
 
 | Web 文件 | 原始数据及处理 |
