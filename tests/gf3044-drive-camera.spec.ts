@@ -87,6 +87,7 @@ async function checkWarmFallback(page: Page) {
 }
 
 async function observeChasePose(page: Page) {
+  await page.waitForFunction(() => Boolean((window as any).__kartDebug?.game?.chaseCamera));
   await page.evaluate(() => {
     const chase = (window as any).__kartDebug.game.chaseCamera;
     const original = chase.step.bind(chase);

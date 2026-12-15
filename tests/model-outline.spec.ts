@@ -144,6 +144,7 @@ test("F5 races outline the animated rider and kart across equipment, reload and 
       page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
       page.on("response", response => { if (response.status() >= 400) errors.push(response.url()); });
       await page.goto(url + (enabled ? "" : "?gf3044ModelOutline=0"));
+      await page.getByRole("button", { name: "单人计时赛" }).click();
       await page.waitForFunction(() => window.kartGame?.karts().includes("cotton6"));
       await page.locator('[data-menu-action="karts"]').first().click();
       const inventory = page.getByRole("dialog", { name: "我的物品" });
