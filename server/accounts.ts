@@ -193,18 +193,16 @@ export class Accounts {
     return { token, proof: this.proof(token) };
   }
 
-  private verifyRegistration(registration: Registration) {
+  validRegistration(registration: Registration) {
     const { token, proof } = registration ?? {};
-    if (typeof token !== "string" || !/^[\w-]{43}$/.test(token) ||
-        typeof proof !== "string" || !/^[\w-]{43}$/.test(proof) ||
-        !timingSafeEqual(Buffer.from(this.proof(token)), Buffer.from(proof))) {
-      throw new AccountError("invalid_registration");
-    }
-    return token;
+    return typeof token === "string" && /^[\w-]{43}$/.test(token) &&
+      typeof proof === "string" && /^[\w-]{43}$/.test(proof) &&
+      timingSafeEqual(Buffer.from(this.proof(token)), Buffer.from(proof));
   }
 
   createAccount(value: unknown, now = Date.now(), registration?: Registration) {
-    const token = registration === undefined ? randomBytes(32).toString("base64url") : this.verifyRegistration(registration);
+    if (registration !== undefined && !this.validRegistration(registration)) throw new AccountError("invalid_registration");
+    const token = registration?.token ?? randomBytes(32).toString("base64url");
     const { nickname, nicknameKey } = normalizeNickname(value);
     const account = { id: randomUUID(), nickname, createdAt: now, experience: 0 };
     return transaction(this.db, () => {

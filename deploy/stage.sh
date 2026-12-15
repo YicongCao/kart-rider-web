@@ -26,7 +26,7 @@ docker run --detach --name "$name" --pull never --restart unless-stopped \
   --mount "type=bind,src=$release/online,dst=/game,readonly" \
   --mount "type=bind,src=/srv/kart/races,dst=/races" \
   --env HOST=0.0.0.0 --env PUBLIC_ORIGIN=https://kart.yicong.me \
-  --env RACE_DATA=/races --env ROOM_LIMIT=1 "$image" node /game/server.cjs
+  --env RACE_DATA=/races --env ROOM_LIMIT=5 "$image" node /game/server.cjs
 curl --fail --silent --show-error --retry 8 --retry-delay 1 --retry-connrefused "http://127.0.0.1:$port/api/health"
 set -C
 sed "s/@PORT@/$port/g;s/@REVISION@/$revision/g" kart.conf > "online-$port.conf"
