@@ -70,6 +70,7 @@ export class KartSimVehicle {
   readonly tuning;
   readonly physics: AL;
   private readonly input = new DrivingInputAccumulator();
+  private startBoostConsumed = false;
   private boostHeld = false;
   private clockMs = clockOriginMs;
   private elapsedMs = 0;
@@ -112,7 +113,10 @@ export class KartSimVehicle {
   }
 
   primeStartBoost() {
+    // A second in-window press can arrive after AL has finished the first boost.
+    if (this.startBoostConsumed) return;
     this.physics.startRaceBooster();
+    this.startBoostConsumed = true;
   }
 
   resetFrameAccumulator() {

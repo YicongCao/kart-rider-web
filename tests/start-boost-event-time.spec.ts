@@ -160,8 +160,13 @@ function waitForRaceTime(page: Page, seconds: number) {
   }, seconds);
 }
 
-for (const useFrameClock of [false, true]) {
-  test(`trusted touch delivers an in-window edge after 100 ms (${useFrameClock ? "WASM clock" : "fixed TS steps"})`, async ({ browser }, testInfo) => {
+const gf3044 = "?gf3044Wasm=1&gf3044WasmCamera=1";
+for (const [engine, query] of [
+  ["KartSim", ""],
+  ["fixed TS steps", gf3044],
+  ["WASM clock", gf3044 + "&gf3044WasmFrameClock=1"],
+] as const) {
+  test(`trusted touch delivers an in-window edge after 100 ms (${engine})`, async ({ browser }, testInfo) => {
     test.setTimeout(90_000);
     const page = await browser.newPage({ viewport: landscape, isMobile: true, hasTouch: true });
     const errors: string[] = [];
@@ -170,15 +175,18 @@ for (const useFrameClock of [false, true]) {
     page.on("response", (response) => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
     try {
       const session = await page.context().newCDPSession(page);
-      await enterPractice(page, true, "?gf3044Wasm=1&gf3044WasmCamera=1" +
-        (useFrameClock ? "&gf3044WasmFrameClock=1" : ""));
+      await enterPractice(page, true, query);
       await waitForRaceTime(page, 0.125);
       await touchDown(page, session, 93.7);
-      await expect.poll(async () => (await read(page)).flames).toEqual(["mod1c", "mod1d"]);
-      const sample = await read(page);
+      // The start boost can expire between two browser round trips.
+      let sample!: Awaited<ReturnType<typeof read>>;
+      await expect.poll(async () => {
+        sample = await read(page);
+        return sample.flames;
+      }, { intervals: [16, 32] }).toEqual(["mod1c", "mod1d"]);
       expect(sample).toMatchObject({
         track: "castle_I01", kart: "cotton6", startWindowMs: 100, count: 1,
-        kind: "start", clockActive: useFrameClock,
+        kind: "start", clockActive: engine === "WASM clock",
       });
       const [event] = sample.trace.events;
       expect(event).toMatchObject({ trusted: true, device: "touch" });
@@ -189,9 +197,16 @@ for (const useFrameClock of [false, true]) {
       expect(sample.trace.ignition[0].simMs).toBeGreaterThan(100);
       await page.screenshot({ path: testInfo.outputPath("castle-cotton6-double-flame.png") });
       await touchUp(session);
+      // Deliver another eligible timestamp after the initial boost has expired.
+      await waitForRaceTime(page, 0.75);
+      await expect.poll(async () => (await read(page)).kind).toBe("none");
       await touchDown(page, session, 97);
       await touchUp(session);
-      await waitForRaceTime(page, 0.75);
+      await page.waitForFunction(() => {
+        const { game } = (window as any).__kartDebug;
+        const event = (window as any).startBoostTrace.events[1];
+        return event && game.lastFrame > event.callbackAt;
+      });
       const afterRepress = await read(page);
       expect(afterRepress.count).toBe(1);
       expect(afterRepress.trace.events).toHaveLength(2);
