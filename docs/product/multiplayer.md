@@ -1,77 +1,126 @@
-# 双人邀请赛与静态计时赛
+# 多人对战 V2
 
-2026-12-15 · 双人邀请赛与静态计时赛分别构建。此处记录仓库代码，线上版本以各站实际发布为准。
+2026-12-15 · 本文按整合提交 `7830429ab3e46384d6674cbe87008ad27211756d` 核对。香港站实际可用的目录和版本分别见该站的 `/api/catalog` 和 `/api/health`。
 
-| 入口 | 构建和运行方式 | 数据归属 |
+| 入口 | 功能 | 数据保存位置 |
 | --- | --- | --- |
-| [GitHub Pages](https://yicongcao.github.io/kart/) | `npm run build:time-trial` 生成 `dist-time-trial/`。保留单人练习和下载包，不依赖房间服务 | 计时赛纪录只存当前浏览器 |
-| 本机 `http://127.0.0.1:14080/`，目标域名 `kart.yicong.me` | `npm run build:online` 生成 `dist-online/site/` 和 `dist-online/server.cjs`。`npm run start:online` 同时提供页面、房间 API 和 WebSocket | 单人纪录按站点隔离。对战只保存服务器确认的比赛数据 |
+| [GitHub Pages](https://yicongcao.github.io/kart/) 和 [v0.1.0 静态包](../../README.md#v010-静态版) | 直接进单人练习房。即使带 `?duel` 也只运行计时赛，无账号、房间 API 或 WebSocket | 当前浏览器，按站点隔离 |
+| [香港站](https://kart.yicong.me/) 和[多人大厅](https://kart.yicong.me/?duel) | 先确认身份，再进入练习房、大厅或邀请的房间 | 单人纪录仍在浏览器。服务器 SQLite 保存账号、战绩和 XP，另存私有回放 |
 
-## 邀请与比赛
+## 从邀请到结算
 
-1. 从练习房点「双人对战」，或打开 `/?duel`。创建房间后复制邀请链接。另一人点开 `/?duel=六位房号` 或手动输入房号。房主离开时转交房主权限。等待和结算各有 15 分钟期限，空房回收。
-2. 城镇运河 `village_I04`，棉花糖 SR `cotton6`，标准速度 `cn-s7`，三圈。两车位分别为皮蛋和宝宝。两车可以穿过对方，仍与赛道碰撞。双方的车、赛道和内核均加载完毕并准备后，服务器锁定起跑时刻，留 3.2 秒倒数。
-3. 操作沿用[单人键位](../../README.md#键盘操作)和横屏触控。`R` 按当前路段复位。`Esc` 打开菜单、页面进入后台、手机转竖屏都会释放输入，联机计时继续。单人练习仍可暂停。刷新后从同一标签页恢复车位，浏览器限制自动播放时，下一次触控或按键恢复音乐。
-4. 先完赛者切到对手视角。首车完赛后最多再等 30 秒，整局最多 10 分钟。按过线的 2 ms 子步排序，同一步并列。超时或中途退出记 DNF，结算展示成绩、差距、最佳圈。房主点「再来一局」回房，再次准备会分配新的比赛 ID。
-5. 断线后保留本人车位 20 秒。发现断线时服务端清掉按键和排队输入。持续输入 500 ms 未续传也会释放。超过重连期限按退出处理。服务端模拟故障时本局无效，不发成绩。
+1. **首次进入**时设置昵称。在练习房点「多人对战」，或直接打开好友的邀请链接。大厅可查看等级、经验和「对战记录」。
+2. **建房与加入**。房主点「创建房间」后点「复制邀请」。好友打开 `/?duel=六位房号`，也可在大厅输入 6 位房号并点「加入房间」。同一账号同时只能控制一个房间的一个车位，同一浏览器配置文件的标签页共享账号。
+3. **选图与选车**。默认城镇运河、棉花糖 SR。房主点「选择赛道」，可按主题、名称或 ID 查找。每位车手点「我的物品」选自己的车，允许同款。速度为标准档 `cn-s7`，圈数随赛道确定。改图、换车或增减车手后，全员重新加载确认并准备。
+4. **发车**。房内有 2–8 人、全员在线并加载完成后，客人点「准备」，房主点「开始比赛」同时确认自己准备。倒数 3.2 秒内有人离开或断线会取消发车。实际发车才记入数据库。
+5. **驾驶与重连**。沿用[键盘操作](../../README.md#键盘操作)和横屏触控。车车接触会改变行驶轨迹。按 `R` 或点环形箭头复位。打开菜单、切到后台或手机转竖屏会释放输入，服务器继续计时。断线即清除按键和排队输入，车辆停住并保位 **20 秒**。原标签页自动重连，刷新也可凭账号 Cookie 和按房号保存在 `sessionStorage` 的重连凭据恢复原席。主动退房会释放车位。
+6. **冲线与观赛**。按服务器确认的过线步排名，同一步并列，例如 1、1、3。冲线后锁定成绩，可退出或跟随仍在线且排名最前的在赛车手观赛。首车冲线后最多再跑 **30 秒**，整局上限 **10 分钟**，取较早的截止时刻。截止步过线有效。未完赛时退赛、断线超期或到时仍未冲线均记 DNF，无名次和差距。
+7. **结算与再赛**。成绩表显示名次、成绩、差距和最佳圈。房主点「再来一局」回到同一房间，下一场使用新比赛 ID。房主离开或保位超时，房主权限交给席号最小的在线车手。等待和结算阶段各有 15 分钟期限。
 
-## 时钟与信任边界
+默认最多同时开 **5 间房，每房 8 人**。第 6 次并发建房提示「在线人数达到上限」，此时仍可加入有空位的等待房。第 9 人加入已满的等待房提示「房间已满，最多 8 人」。倒数、比赛、观赛和结算期间保留原房，等房主回到等待页再接纳新车手。[房间状态与容量](../../server/rooms.ts) · [边界测试](../../tests/duel-server.spec.ts)
 
-- [浏览器入口](../../src/online/client.ts)只在 `online` 模式按需加载。`POST /api/ticket` 校验同源、规则版本、WASM、场景和模拟代码摘要。票据有效期 10 秒，在 `/race` 的第一条消息使用一次。重连凭据按房号放在 `sessionStorage`。分享链接只有房号。
-- [服务端](../../server/main.ts)按连接绑定车位。应用消息上限 1 KiB，每个连接每秒最多 120 条。输入只含类型、比赛 ID、递增序号、目标步和按键位。拒绝旧局、重复、超过 125 步窗口或格式不符的输入。无法由客户端指定车位、坐标、圈数或成绩。
-- [共享模拟](../../src/online/simulation.ts)每车一个 RaceCore 实例，分别保有 24 MiB 线性地址空间。赛道、车参、起点和复位点由[场景打包器](../../scripts/duel-scene.ts)生成。服务端按单调时钟推进，用 `state.step × 2` 计算毫秒，`race.lap` 从 0 记录已完成圈数。倒数只保留最后一次输入状态，第一步持油门会触发当前内核的起步喷。尚未对齐原版倒数按键历史。
-- 每 25 步发一份快照，正常为 20 Hz。每车 540 字节恢复数据，含本圈起始步号、复位按键和碰墙冷却。客户端恢复本车、[重放未确认输入](../../src/online/timeline.ts)，对另一辆车插值。比赛名次、提示音、圈时和结算依据确认帧。联机不使用单人调试参数替换物理。
-- 恢复数据的版本为 2。RaceCore 会话内偏移 660 的四字节保存 `lap_start_step`，落在快照复制的 `[140, 668)` 内。旧版快照缺少起始步号，加载时拒绝。部署时客户端、服务端和 `duel.json` 使用同一次构建，历史回放使用对应旧版构建。
-- [房间服务](../../server/rooms.ts)按比赛 ID 独占创建一份 JSON，记录双车实际采纳的输入变化、圈时、最终状态 SHA-256、赛果与构建版本。无票据、重连凭据或 IP。启动及每小时清理超过 7 天的赛果。写入失败时停止接收新房。房间保存在内存，进程重启无法续跑。
+## 身份、隐私和经验
 
-## 复验
+昵称去除首尾空白并做 NFKC 规范化，按 Unicode 码点计 2–12 个字符。可用统一汉字、ASCII 英文字母、数字和下划线，至少包含一个汉字、字母或数字。全站唯一，英文字母忽略大小写，重名提示「昵称已被使用，请换一个」。同场车手可以看到彼此的昵称、车型和比赛结果。
 
-Node.js 22.12 以上，安装 Chrome 或 Playwright Chromium。每次 `DUEL_OUTPUT` 使用新目录。`test:online` 启动独占回环端口，结束后关闭进程。`--full` 使用自动驾驶经浏览器键盘事件完成三圈。加 `--touch` 后第二辆车只走模拟触控。`--jitter` 在双向消息上加入 30–60 ms 延时，丢弃约五分之一的比赛快照并重复部分输入。
+浏览器先访问 `GET /api/account`，新用户再用 `POST /api/account` 提交昵称。香港站通过 `HttpOnly`、`SameSite=Lax`、`Secure` 的 `kart_account` Cookie 识别用户，数据库只保存会话令牌的 SHA-256 摘要。清除 Cookie 或更换浏览器后须另取新昵称，原名仍被占用。邀请链接只带房号。历史列表按当前账号查询，详情限本人参加的比赛，可查个人圈时和 XP 分项。[身份入口](../../src/main.ts) · [会话与访问控制](../../server/http.ts) · [对战记录](../../src/online/account-history.ts)
 
-```bash
-npm ci
-npm run build:online
-npx playwright test tests/duel-server.spec.ts tests/duel-simulation.spec.ts --workers=1
-npm run test:online -- --jitter
-DUEL_OUTPUT=test-results/canal npm run test:online -- --full --touch
-node scripts/replay-online.mjs test-results/canal/races/<首局比赛ID>.json
-node scripts/bench-online.mjs
+| 本人结果 | 经验值（XP） |
+| --- | --- |
+| 完赛 | 参与 2 分、完赛 8 分。每超过一名用时严格更长的完赛车手再加 1 分，最多加 3 分。并列和 DNF 不计入加分人数 |
+| 到时未完赛，已完成至少一圈 | 参与 2 分 |
+| 其余超时、主动退赛、断线超期或本局无效 | 0 分 |
+
+等级从 1 开始，累计每 100 XP 升一级。数据库以比赛 ID 和账号 ID 唯一标识参赛记录，重试结算只发一次奖励。[计分与结算事务](../../server/accounts.ts) · [数据表](../../server/database.ts)
+
+## 架构与数据流
+
+```mermaid
+flowchart TB
+    User["玩家"] --> Browser["浏览器 · 键盘与触控、本车预测、WebGL 渲染"]
+    Browser <-->|HTTPS 单人计时赛| Pages["GitHub Pages / CDN"]
+    Browser <-->|HTTPS / WSS| Tunnel["kart.yicong.me · Cloudflare Tunnel"]
+    subgraph HK["香港宿主机"]
+        Tunnel <--> Proxy["Nginx · 联机站静态文件与反向代理"]
+        Proxy <-->|"/api/ 与 /race"| Node["Node.js · 账号与权威房间服务"]
+        Node <-->|"2 ms 步进与 20 Hz 快照"| Sim["WASM Simulation · 每车一个实例，房间统一求解碰撞"]
+        Node <--> DB[("SQLite · 账号、战绩、XP")]
+        Node <--> Replay["私有 JSON 回放"]
+    end
+    Git["GitHub · 合入 main"] -.-> Auto["自动发布器 · 安装时固定的模板"]
+    Auto -.->|静态计时赛构建| Pages
+    Auto -.->|联机构建，旧实例排空后切换| Proxy
 ```
 
-保留相同提交的 `dist-online` 和依赖运行回放。回放比较 Node 与 Chromium 的逐步快照串哈希和圈门变化，并对照服务端落盘的每圈、成绩和最终状态。无效局不参与回放。
+1. **接入**。香港站由 [Nginx](../../deploy/kart.conf) 提供页面和资源，同源转发 HTTPS API 与 WSS。浏览器读取 `/api/catalog`，携账号 Cookie、房号、重连凭据和构建 ID 请求 `POST /api/ticket`。在 `/race` 的首条 `hello` 消息交付绑定会话的单次票据，有效期 10 秒。[浏览器入口](../../src/online/client.ts) · [服务端入口](../../server/main.ts)
+2. **锁定配置**。房间按 `revision` 与 `specId` 核对加载回执。赛道、圈数、席位、起跑位和车型来自服务端配置。浏览器和服务器校验同一构建的清单、TRK2 场景、车参和 WASM 摘要。每次开赛分配独立的 `raceId`。[资源加载](../../src/online/resources.ts) · [服务端运行时](../../server/runtime.ts)
+3. **权威模拟**。浏览器发送比赛 ID、递增序号、目标步和按键位掩码，由连接决定车位。服务器丢弃旧局、重复或超出当前步前后 125 步的输入，500 ms 无续报自动松键。每房运行一个模拟世界，每车独立运行 RaceCore WASM。每 **2 ms** 先推进各车，再集中求解车车碰撞，最后提交各车状态与圈门结果。复位和恢复连接后有 500 步保护，仍重叠时可延长至分离。[比赛时钟](../../server/race.ts) · [世界步进与碰撞](../../src/online/simulation/world.ts)
+4. **预测与校正**。服务器每 25 步按席发送一次 wire3 快照，即 **20 Hz**。客户端收到新快照后用 CP3 检查点恢复本车，移除已确认输入，重放其余输入，预测最多领先 125 步。其他车辆按快照插值，短期碰撞预测最多外推 25 步。名次、圈时和结算由服务器确认。[客户端时间线](../../src/online/timeline.ts) · [快照协议](../../src/online/simulation/wire.ts)
+5. **持久化**。发车写入待结算名单，结束时先原子写入含比赛配置、实际生效输入、事件和结果的私有回放，再用 SQLite 事务结算全员。写入失败时暂停新房和新加入，重试结算。单实例启动时用完整匹配的回放补结算，其余中断局标为无效。房间运行状态只驻内存。启动及每小时清理超过 7 天的回放 JSON，历史战绩另存 SQLite。[回放与恢复](../../server/settlement.ts)
 
-| 本地证据 | 结果 |
-| --- | --- |
-| `touch-final.log`、`replay-final.log` | 键盘 152,104 ms，667×375 模拟触控 157,402 ms。两端观赛、结算、再赛和重连通过，共 154,753 步，未写单人纪录 |
-| `jitter-fix.log` | 模拟丢弃 27 份快照、重复 30 次输入。重连后对端观察到油门按下与松开，手势后音乐恢复 |
-| `static-three.log` | 独立静态站 `/kart/` 无联机服务，运河三圈 150,326 ms。存档一次，自动回房后再次 F5 |
-| `bench-initial.log` | macOS 回环、Node 26.13.1，每组 12 秒，1 / 2 / 4 个双人房分别占单核约 1.74% / 2.95% / 4.52%。最大积压 8 / 9 / 9 步。双端快照合计每房约 51.6 KB/s，未计协议开销 |
+## 联机目录
 
-证据根目录为外层 `work/playtests/multiplayer-20261214/`。实体手机、香港端到端网络和实机同版轨迹仍待验证。首版不包含车车碰撞、自由选图、道具、公开匹配或跨场排行。
+本次构建开放 **20/186 张地图、1424/1424 辆可选车**。两圈赛道为 `village`、`mine_S03`、`village_R08`、`wkc_R03` 和 `wkc_R09`，其余 15 张跑三圈。放行要求覆盖八车起跑、复位与规定圈数试车。打包时核对赛道 ID、场景 SHA-256 和试车圈数。[打包器](../../scripts/multiplayer-pack.ts) · [逐图摘要与圈门步号](../../scripts/multiplayer-verified.json)
 
-## 发布与回退
+按 `catalog-expansion/tracks.tsv` 与构建生成的 `dist-online/excluded.json` 核对，余下 **166 张**暂未开放。复位失败项按地图去重，一张图可同时涉及支撑、墙面和内核检查。
 
-香港目标是已登记的 Lighthouse。首发拟开放一个双人房。部署前复核套餐流量、空闲端口、镜像、域名、隧道和候选版本。先取得生产变更确认。不要根据本机回环结果提高容量。
+| 关闭原因 | 图数 | 构建记录 |
+| --- | ---: | --- |
+| 复位点缺少地面支撑、贴墙或未通过 WASM 检查 | 121 | `reset-support`、`reset-wall`、`reset-core` |
+| 空间网格容量不足 | 23 | `grid-saturated` |
+| 缺少对应场景的整场试车记录 | 9 | `race-unverified` |
+| 起跑位姿检查失败 | 8 | `grid-pose-support` 5 张、`grid-pose-core` 2 张、`grid-pose-wall` 1 张 |
+| 高速轨道 | 2 | `rail`，涉及 `jurassic_R03`、`nemo_I03` |
+| 传送 | 1 | `warp`，涉及 `ice` |
+| 机关导出不完整 | 2 | `mechanic-incomplete`，涉及 `beach_I03`、`desert_I01` |
 
-| 环境变量 | 默认值 | 部署约束 |
-| --- | --- | --- |
-| `HOST`、`PORT` | `127.0.0.1`、`14080` | 容器内监听 `0.0.0.0`，宿主只绑定回环 `14082` 或 `14083` |
-| `PUBLIC_ORIGIN` | `http://127.0.0.1:<PORT>` | 线上为 `https://kart.yicong.me`，不带尾斜杠 |
-| `ROOM_LIMIT` | `4` | 首发容器设为 `1` |
-| `RACE_DATA` | `race-data/` | 位于站点目录外，宿主 `/srv/kart/races` 独立挂载 |
+1424 辆车均有 20 张图的发车记录。其中 1422 辆采用频道和车型参数，`rudolf8`、`wolverine` 缺少 KartSpec，动力回退至默认 S7 参数，碰撞尺寸各自取自车型数据。`wolverine` 的源模型仅 21 个顶点，外观完整性仍待原客户端核验。[车辆来源与模型检查](../asset-provenance.md#多人-v2-选图与选车)
 
-在干净的候选检出中依次构建两个站点。Python 3.11 以上可导出包含独立练习回退站、联机前后端、代理模板和校验清单的包。相同内容用硬链接去重，解压后只读使用。
+## 本地构建与复验
+
+在仓库根目录运行。复验环境为 macOS、Node.js 26.13.1（含 `node:sqlite`）和 Chrome。可通过 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` 指定浏览器。先生成两站产物，避免浏览器用例因缺少文件而跳过。[项目命令](../../package.json) · [前端测试](../../tests/mp-client.spec.ts)
 
 ```bash
 npm ci
-npm run build:online
+npx tsc --noEmit
+npm run build
 npm run build:time-trial
 node scripts/verify-time-trial.mjs
-python3 scripts/pack-online.py "../kart-duel-$(git rev-parse HEAD).tar.gz"
+npm run build:online
+npx playwright test tests/mp-client.spec.ts tests/duel-accounts.spec.ts \
+  tests/duel-server.spec.ts tests/duel-simulation.spec.ts \
+  tests/mp-wire.spec.ts tests/mp-simulation.spec.ts --workers=1 --reporter=line
+npm run start:online
 ```
 
-1. 在香港校验整个包的 SHA-256，解到空的 `/srv/kart/releases/<40位提交号>/`。核对 `REVISION`，执行 `sha256sum --check --quiet SHA256SUMS`。公开站点文件须可读，目录可遍历。赛果目录权限为 `0700`。
-2. 在发行目录执行 `sh stage.sh 14082`。脚本使用已有镜像 ID 和非特权容器，检查 `/api/health`，生成联机和单人代理配置。服务端包、赛果、配置均在公开目录之外。失败后先核对同名容器、标签和端口，保留原实例。
-3. 首次部署确认目标路径不存在，再将 `nginx.conf` 放到 `/srv/kart/nginx.conf`，将 `kart-proxy.service` 放到 `/etc/systemd/system/`。执行 `systemctl daemon-reload`，`sh select.sh practice`，`systemctl enable kart-proxy.service`。独立 Nginx 只监听 `127.0.0.1:14080`。检查练习版发车、存档和回房，再执行 `sh select.sh 14082`。检查 `/api/health`、WASM、音频、建房、双端发车和重连。`.glb.gz` 由客户端解压。
-4. 独立 Tunnel 仅映射 `kart.yicong.me` 到该回环站点。确认同名记录不存在后再用 `cloudflared tunnel route dns <专用隧道> kart.yicong.me` 添加路由。检查证书、HTTP 转 HTTPS、WSS 101、非法来源拒绝和两端整场。保持共享隧道、其他站点和 GitHub Pages 原状。
-5. 升级前用 `docker kill --signal=USR2 kart-duel-14082` 停止新建、加入和再赛，允许在途局重连。等健康检查 `running` 为零，再选已验收的新端口。`sh select.sh practice` 可在联机后端不可用时直接恢复练习。切换脚本校验代理配置和页面，若失败则恢复先前指针。旧实例开始排空后须重新启动并核对 `accepting` 才能再次接入。保留历史发行目录与赛果，避免原地覆盖共享硬链接。
+- 普通构建输出 `dist/`，Pages 使用 `dist-time-trial/`。联机构建同时生成 `dist-online/site/` 和 `dist-online/server.cjs`。核对 `site/duel.json` 的 `buildId` 与运行中的 `/api/health` 返回的 `build`，再比对 `site/online-catalog.json` 和 `/api/catalog`。
+- 用两个隔离 Cookie 的浏览器配置文件打开 `http://127.0.0.1:14080/`。分别设置昵称，从练习房建房、用邀请链接加入。换图、换车、准备并发车。赛中刷新一个标签页，核对原席和比赛 ID，结算后查「对战记录」与 XP。
+- 有旧版 WASM 时，在 Playwright 命令前设置 `MP_BASELINE_WASM` 指向留存的 `simulation/baseline.wasm`。省略该变量时，[无接触逐步对照](../../tests/mp-simulation.spec.ts)使用当前模块作基线。
+
+**弱网脚本的已知失败**。运行 `npm run test:online -- --jitter` 可复现。[旧脚本](../../scripts/test-online.mjs)在注册前用旧构建 ID 请求票据，预期 409，V2 先检查账号并返回 401。脚本在注入网络扰动前退出，`--full` 和 `--touch` 也共用这段前置检查。V2 端到端弱网验证仍待补齐。
+
+### 本地证据与待验范围
+
+2026-12-15 的证据保存在外层工作区 `work/playtests/multiplayer-v2-20261215/`。以下路径相对该目录，实装画面取自 `client/`。
+
+| 证据 | 已核对的结果 |
+| --- | --- |
+| `client/tests-expanded.log`、`client/expanded.json`、`catalog-expansion/duel.json` | 六组定向测试 48/48 通过。构建 ID 为 `9911e228cf2b717933702ef8378a5e90e3871717d833178ab09ae83bdc5b9805` |
+| `catalog-expansion/tracks.tsv`、`catalog-expansion/vehicles.tsv` | 逐图放行和排除原因、模型顶点数、车参来源、发车覆盖 |
+| `client/capture-expanded.log`、`client/real-room-667.png`、`client/real-race.png` | 一个 Chrome 触控模拟端加七个脚本 WS 客户端，矿山八席发车、转屏、刷新和退赛 |
+| `client/pair-expanded.log`、`client/pair-contact.png`、`client/sqlite-expanded.json` | 两个 Chrome 进程在运河确认碰撞和重连，房主三圈 152408 ms、10 XP，客人超时、0 XP。脚本记录结果后在关闭阶段退出码为 143 |
+
+仍需独立核验实体手机、香港公网八名真人连续长赛、五房四十人并发实跑、全部 186 图和全车型组合完赛。车车碰撞是本项目的联机规则，与 GF3044 原生碰撞的逐步 oracle 对照仍待完成。
+
+## 部署与切换
+
+合入 GitHub `main` 后，自动发布器按安装时固定的模板分别构建并发布两站。Pages 只接收静态计时赛。香港站使用同一版联机前端、服务端和清单，候选版本在旧实例排空后切换。两站可能暂时处于不同版本。发布操作以部署器分支的 `deploy/auto/README.md` 为准。
+
+香港宿主机由单个 Node 服务实例使用本地 SQLite 和回放目录。切换时须由旧实例释放数据库后再由新实例执行启动恢复。[服务配置](../../server/main.ts) · [数据库路径检查](../../server/database.ts)
+
+| 配置 | 本机默认值 | 用途 |
+| --- | --- | --- |
+| `HOST`、`PORT` | `127.0.0.1`、`14080` | 本机同时提供站点、API 和 WebSocket |
+| `PUBLIC_ORIGIN` | `http://127.0.0.1:<PORT>` | 香港站为 `https://kart.yicong.me`，用于同源校验 |
+| `ROOM_LIMIT` | `5` | 允许设置为 1–5，单房上限 8 人 |
+| `RACE_DATA`、`ACCOUNT_DB` | `race-data/`、`RACE_DATA/accounts.sqlite` | 私有回放目录和 SQLite 文件，均放在公开站点目录之外 |
