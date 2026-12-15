@@ -270,3 +270,35 @@ int online_solve(int count) {
   }
   return 0;
 }
+
+// The unused tail of the existing grid region fits another 114688 entries.
+// Keep the legacy insertion order and the same 4 m cells. Fail closed on
+// saturation or a chain too long for the shortest query guard (reset planes).
+#define ONLINE_GRID_CAPACITY ((GF3044_RACE_ROUTE_BASE - GF3044_RACE_GRID_ENTRY_BASE) / sizeof(core_grid_entry))
+_Static_assert(ONLINE_GRID_CAPACITY == 376832u, "TRK2 spatial grid budget");
+
+EXPORT("gf3044RaceOnlineTrackCommit")
+int online_track_commit(unsigned int count) {
+  int result = core_commit_track(count, ONLINE_GRID_CAPACITY);
+  if (result < 0) return result;
+  if (core_session()->reserved[0] >= ONLINE_GRID_CAPACITY) return -3;
+  for (unsigned int i = 0; i < GF3044_RACE_GRID_BUCKETS; ++i) {
+    int length = 0;
+    for (int slot = core_grid_head()[i]; slot >= 0; slot = (int)core_grid_entries()[slot].next) {
+      if (++length > 2048) return -4;
+    }
+  }
+  return result;
+}
+
+#define ONLINE_RESETS 0x00B10000u
+_Static_assert(ONLINE_BASE + sizeof(online_scratch) <= ONLINE_RESETS, "online reset table");
+_Static_assert(ONLINE_RESETS + GF3044_RACE_ROUTE_CAPACITY * 16u <= 24u * 1024u * 1024u, "reset capacity");
+
+EXPORT("gf3044RaceOnlineResetOffset")
+int online_reset_offset(unsigned int count) {
+  gf3044_race_session *s = core_session();
+  if (count < 2 || count != s->route_points) return -1;
+  s->reserved[2] = ONLINE_RESETS;
+  return ONLINE_RESETS;
+}

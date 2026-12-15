@@ -237,7 +237,7 @@ static void core_grid_clear(void) {
   for (unsigned int i = 0; i < GF3044_RACE_GRID_BUCKETS; ++i) head[i] = -1;
 }
 
-static void core_grid_add(unsigned int triangle) {
+static void core_grid_add(unsigned int triangle, unsigned int capacity) {
   gf3044_race_triangle *t = &core_track()[triangle];
   float min_x = t->vertices[0][0], max_x = min_x;
   float min_z = t->vertices[0][2], max_z = min_z;
@@ -259,7 +259,7 @@ static void core_grid_add(unsigned int triangle) {
     for (int z = z0; z <= z1; ++z) {
       unsigned int hash = core_hash_cell(x, z);
       unsigned int slot = s->reserved[0];
-      if (slot >= GF3044_RACE_GRID_ENTRIES) return;
+      if (slot >= capacity) return;
       core_grid_entries()[slot].triangle = triangle;
       core_grid_entries()[slot].next = (unsigned int)core_grid_head()[hash];
       core_grid_head()[hash] = (int)slot;
@@ -752,6 +752,14 @@ static void core_place_on_route(gf3044_race_session *s, int index, float lateral
   v->y = p->p[1];
   v->z = p->p[2] + rz * lateral;
   v->yaw = yaw_override == -999.0f ? core_atan2(fx, fz) : yaw_override;
+  if (s->reserved[2]) {
+    /* TRK2 contains ground-checked poses. The route and lap state stay intact. */
+    const float *pose = (const float *)(unsigned long)s->reserved[2] + 4 * index;
+    v->x = pose[0];
+    v->y = pose[1];
+    v->z = pose[2];
+    v->yaw = pose[3];
+  }
   v->yaw_rate = 0.0f;
   v->roll = 0.0f;
   v->pitch = 0.0f;
@@ -1694,15 +1702,18 @@ EXPORT("gf3044RaceConfigCommit") int gf3044_race_config_commit(void) {
   s->camera.fov = s->cfg.camera_fov;
   return 0;
 }
-EXPORT("gf3044RaceTrackCommit") int gf3044_race_track_commit(unsigned int count) {
+static int core_commit_track(unsigned int count, unsigned int capacity) {
   gf3044_race_session *s = core_session();
   if (!s->initialized) core_reset_session();
   if (count > GF3044_RACE_TRACK_CAPACITY) return -2;
   s->track_triangles = count;
   s->reserved[0] = 0u;
   core_grid_clear();
-  for (unsigned int i = 0; i < count; ++i) core_grid_add(i);
+  for (unsigned int i = 0; i < count; ++i) core_grid_add(i, capacity);
   return (int)count;
+}
+EXPORT("gf3044RaceTrackCommit") int gf3044_race_track_commit(unsigned int count) {
+  return core_commit_track(count, GF3044_RACE_GRID_ENTRIES);
 }
 EXPORT("gf3044RaceRouteCommit")
 int gf3044_race_route_commit(unsigned int count, float length, float half_width) {
@@ -1710,6 +1721,7 @@ int gf3044_race_route_commit(unsigned int count, float length, float half_width)
   if (!s->initialized) core_reset_session();
   if (count > GF3044_RACE_ROUTE_CAPACITY) return -2;
   if (!core_is_finite(length) || length <= 0.0f) return -3;
+  s->reserved[2] = 0u;
   s->route_points = count;
   s->track_length = length;
   s->track_half_width = core_is_finite(half_width) && half_width > 0.0f ? half_width : 12.0f;

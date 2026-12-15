@@ -266,6 +266,41 @@ Web 已呈现跨圈胎痕、仪表、车灯和提示音。[共享核心第二段
 
 每完成一项，在这里追加一行；`[x]` 必须有可复现证据或独立验收。
 
+### 2026-12-15 · 多人 V2 目录与安全复位
+
+- [x] `trace`（Web WASM）在 `1a32592b` 的 TRK2 / CP3 / wire3 上，联机专用 `gf3044RaceOnlineTrackCommit` 使用网格区至路线区之间的剩余内存，容量 376,832 项，达到上限或单桶超过 2,048 项即拒绝。旧 `gf3044RaceTrackCommit` 容量仍为 262,144 项。实测 `forest_I04` 提交 347,473 项。场景包的网格计数和运行时重建结果须一致。
+- [x] 联机实例在提交路线后通过 `gf3044RaceOnlineResetOffset` 写入只读复位表，自动复位和 R 键共用 TRK2 位姿。导出时先验原点，失效时只在当前横断面或同向、同层的前序路点搜索。纵向回退最多 15 m，横向偏移最多 3 m，高差小于 3 m，校验投影进度、实际墙体、最大车身和 WASM 接地。含复位面的图额外检查前方 5 m 中线及左右车宽边缘。发车网格按整组后移检查，`tomb_I04` 后移 0.5 m。映射明细在 `dist-online/reset-mapping.json`。
+- [x] `factory_I08` 提交 118 个方向跳板三角形，三圈单车触发 27 次，空中恢复 CP3 后连续 500 步世界存档一致。`mine_S03` 初版八车混跑中 `saber6` 在路点 368 重复复位并 DNF，加入驶离检查后同输入复位 4 次并在 111,189 步完赛。4 张新增图共 32 个混跑席位全部完赛。
+- [x] `node wasm-src/build-race-core.mjs`、`npm run build:online`、`npx playwright test tests/mp-simulation.spec.ts tests/mp-wire.spec.ts tests/duel-simulation.spec.ts --workers=1`。放行 20 图、1,424 车。每张图的场景 SHA-256、试车速度上限、横向目标及圈门步号记录在 [multiplayer-verified.json](scripts/multiplayer-verified.json)。新增或变更的场景须先完成八车发车、复位和规定圈数试车，再更新该表。脚本按图 ID 与场景摘要双重校验，失败写入 `dist-online/excluded.json`。
+- [ ] 另有 166 图待复核，含两张一圈图、rail、warp、未完整导出的机关、复位/发车支撑、网格饱和与试车未完赛。逐 ID 证据在外层 `work/playtests/multiplayer-v2-20261215/catalog-expansion/`。联机房间实机进出、八端显示及全组合整场仍需独立验收。
+
+<details>
+<summary>本次独立联机构建的目录与排除明细</summary>
+
+构建 ID `9911e228cf2b717933702ef8378a5e90e3871717d833178ab09ae83bdc5b9805`，WASM SHA-256 `46a6216576ba93fdbcf7efeabcdb38a42f7fe08d4ce0408b6ccb6da884bab554`。集成后取重新生成的 `dist-online/site/duel.json`。
+
+放行 2 圈（5 图）`village`、`mine_S03`、`village_R08`、`wkc_R03`、`wkc_R09`。
+
+放行 3 圈（15 图）`desert_I04`、`factory_I04`、`factory_I08`、`forest_I04`、`forest_I07`、`gold_I03`、`jurassic_I01`、`tomb_I01`、`tomb_I04`、`tomb_R01`、`village_I02`、`village_I03`、`village_I04`、`village_I05`、`wkc_R07`。
+
+下表按筛查阶段记录拦截原因，同一张图可命中多项。试车未通过包括自动驾驶器卡点，仍需逐图定位。
+
+| 原因 | 图数 | ID |
+| --- | ---: | --- |
+| 发车位内核试放失败 (`grid-pose-core`) | 2 | `fairy_I04`、`fairy_I05` |
+| 发车位缺支撑 (`grid-pose-support`) | 5 | `china_I01`、`china_I04`、`ice_I02`、`moonhill_I01`、`world_I04` |
+| 发车位碰墙 (`grid-pose-wall`) | 1 | `world_R10` |
+| 网格达到容量上限 (`grid-saturated`) | 23 | `china_I05`、`china_I10`、`china_R10`、`desert_I07`、`ice_I05`、`ice_I07`、`ice_R02`、`ice_R03`、`mine_R02`、`mine_R03`、`nemo_R03`、`northeu_I02`、`northeu_I03`、`northeu_I09`、`northeu_R02`、`steam_R02`、`tomb_R03`、`village_R07`、`village_R09`、`wkc_R01`、`wkc_R04`、`world_I05`、`world_R05` |
+| 机关提取不完整 (`mechanic-incomplete`) | 2 | `beach_I03`、`desert_I01` |
+| 通过放置检查但尚无完整圈赛通过记录 (`race-unverified`) | 9 | `china_R04`、`forest_I01`、`moonhill_I02`、`moonhill_I05`、`moonhill_R01`、`sword_I01`、`village_I06`、`village_R06`、`world_R04` |
+| 轨道机制未接入 (`rail`) | 2 | `jurassic_R03`、`nemo_I03` |
+| 复位点内核试放失败 (`reset-core`) | 30 | `forest`、`beach_I01`、`brodi_I01`、`castle_I01`、`castle_I02`、`china_I08`、`china_R08`、`desert_I03`、`desert_I05`、`desert_I09`、`factory_I03`、`factory_I05`、`factory_R01`、`fairy_I02`、`fairy_R02`、`forest_I05`、`forest_I06`、`gold_I01`、`gold_I04`、`gold_R01`、`mine_I03`、`nemo_I01`、`northeu_I06`、`nymph_I02`、`nymph_I03`、`nymph_R01`、`pirate_I03`、`pirate_R02`、`tomb_I03`、`village_R14` |
+| 复位点缺同层支撑 (`reset-support`) | 114 | `desert`、`beach_I02`、`beach_R03`、`brodi_I01`、`brodi_I02`、`brodi_R01`、`brodi_R02`、`castle_I01`、`castle_I02`、`castle_I03`、`castle_I04`、`castle_I05`、`castle_R01`、`china_C01`、`china_I02`、`china_I03`、`china_I06`、`china_I07`、`china_I08`、`china_R01`、`china_R02`、`china_R03`、`china_R08`、`desert_I05`、`desert_I06`、`desert_I08`、`desert_R02`、`desert_R04`、`factory_I01`、`factory_I03`、`factory_I05`、`factory_I06`、`factory_I07`、`factory_R01`、`factory_R02`、`factory_R03`、`fairy_I02`、`fairy_I03`、`fairy_R02`、`fairy_R03`、`forest_I02`、`forest_I03`、`forest_I05`、`forest_I06`、`forest_R05`、`gold_I02`、`gold_I04`、`gold_I05`、`gold_I06`、`gold_R01`、`gold_R02`、`ice_I04`、`ice_I06`、`jurassic_I02`、`jurassic_R01`、`jurassic_R04`、`mechanic_I01`、`mechanic_R01`、`mine_C04`、`mine_I01`、`mine_I02`、`mine_I03`、`mine_I04`、`mine_I05`、`mine_R04`、`moonhill_I03`、`moonhill_I04`、`moonhill_R02`、`nemo_I01`、`nemo_I02`、`northeu_I04`、`northeu_I05`、`northeu_I06`、`northeu_I07`、`northeu_I08`、`nymph_I01`、`nymph_I02`、`nymph_I03`、`nymph_R01`、`nymph_R02`、`pirate_I01`、`pirate_I02`、`pirate_I03`、`pirate_I04`、`pirate_I05`、`pirate_R01`、`pirate_R02`、`pirate_R03`、`steam_I01`、`steam_R01`、`sword_R02`、`tomb_I02`、`tomb_I05`、`tomb_I06`、`tomb_R02`、`village_C01`、`village_I01`、`village_I07`、`village_I08`、`village_I12`、`village_R02`、`village_R03`、`village_R04`、`village_R05`、`village_R10`、`village_R12`、`wkc_R05`、`wkc_R06`、`world_I01`、`world_I02`、`world_I03`、`world_R03`、`castle_R02`、`village_R14` |
+| 复位点碰墙 (`reset-wall`) | 23 | `beach_I02`、`desert_I03`、`desert_I09`、`desert_R02`、`factory_I03`、`factory_I05`、`factory_R01`、`forest_I05`、`forest_I06`、`gold_I04`、`gold_R01`、`ice_I03`、`jurassic_R04`、`mine_I03`、`northeu_I06`、`nymph_I03`、`nymph_R01`、`pirate_I03`、`sword_R02`、`village_I01`、`village_I08`、`village_R04`、`world_I03` |
+| 传送未接入 (`warp`) | 1 | `ice` |
+
+</details>
+
 ### 2026-12-15 · 连续时钟与双人赛跨圈恢复
 
 `trace`（Web）在整合版本 `aea87a81` 的城镇运河上，将过线前最后 0.1% 路段的快照交给新实例并重放后续输入。两个车位第二圈的 `lastLap` 分别从 50.416、50.394 秒误变为累计的 101.664、101.560 秒。R1 的 `lap_start_step` 位于事件环之后，旧双人快照没有复制它。

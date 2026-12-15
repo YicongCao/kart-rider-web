@@ -4,7 +4,13 @@ import { build } from "esbuild";
 import { test, expect } from "playwright/test";
 import { buildMultiplayerPack, buildScene } from "../scripts/duel-scene";
 import { practiceLapRule } from "../src/game/practice-records";
-import type { Gf3044OnlineExports } from "../src/game/gf3044-race-core";
+import type { Gf3044OnlineExports, Gf3044RaceFrame } from "../src/game/gf3044-race-core";
+import { GF3044_SUPPORT_GEOMETRY } from "../src/game/gf3044-support-geometry";
+import { DEFAULT_TUNING } from "../src/game/vehicle";
+import { Route } from "../src/game/route";
+import { getSelectableKarts, parseKartCatalog } from "../src/game/kart-catalog";
+import { RaceCar } from "../src/online/simulation/car";
+import verified from "../scripts/multiplayer-verified.json" with { type: "json" };
 import {
   createWorld, createPredictor, createRaceSpec, decodeScene, DuelSimulation, loadKartConfigs, loadTrackScene,
   readManifest, SeatInputs, encodeAppliedStep, decodeAppliedStep, encodeWorldCheckpoint, decodeWorldCheckpoint,
@@ -48,8 +54,9 @@ function advance(world: World, input: number[], count = 1) {
 test("catalog, verified scene sizes, eight grid starts, variable laps, kart hashes", async () => {
   expect(catalog.tracks.length).toBeGreaterThan(1);
   expect(catalog.vehicles.length).toBe(configs.size);
-  expect([...configs.keys()]).not.toContain("rudolf8");
-  expect([...configs.keys()]).not.toContain("wolverine");
+  const selectable = getSelectableKarts(parseKartCatalog(JSON.parse(readFileSync("public/assets/karts/index.json", "utf8"))));
+  deepStrictEqual([...configs.keys()], selectable.map(k => k.id));
+  deepStrictEqual(catalog.tracks.map(t => t.id), Object.keys(verified));
   for (const t of catalog.tracks) {
     const opts = await options(standard, t.id);
     const world = createWorld(opts);
@@ -348,4 +355,178 @@ test("overlapping respawns extend protection, separated cars return to contact",
   advance(world, [1, 0], 500);
   expect(world.driver(0).protected).toBe(false);
   expect(world.driver(1).protected).toBe(false);
+});
+
+const mixed = ["cotton1", "cotton6", "saber6", "shefferV1", "whiteKnightXUN", "carrierX", "rudolf8", "wolverine"];
+
+test("S7 compatibility preserves original body dimensions and launches both models", async () => {
+  for (const id of ["rudolf8", "wolverine"]) {
+    const config = configs.get(id)!.bytes;
+    const data = new DataView(config.buffer, config.byteOffset, config.byteLength);
+    expect(data.getFloat32(8, true)).toBe(DEFAULT_TUNING.mass);
+    expect(data.getFloat32(12, true)).toBe(DEFAULT_TUNING.forwardAccel);
+    expect(data.getFloat32(84, true)).toBe(GF3044_SUPPORT_GEOMETRY[id].halfWidth);
+    expect(data.getFloat32(88, true)).toBe(GF3044_SUPPORT_GEOMETRY[id].halfLength);
+    expect(catalog.vehicles.find(k => k.id === id)?.modelUrl).toBe("./assets/karts/" + id + "/kart.glb.gz");
+  }
+  for (const roster of [mixed, mixed.slice().reverse(), ["wolverine"], ["rudolf8"]]) {
+    const world = createWorld(await options(standard, "village_I04", roster));
+    advance(world, standard.map(() => 1), 200);
+    for (const seat of standard) {
+      expect(world.frame(seat).state.forwardSpeed).toBeGreaterThan(0);
+      expect(world.driver(seat).contactSeq).toBe(0);
+    }
+  }
+});
+
+test("mixed grid, release, repeated reset and recovery on every admitted track", async () => {
+  for (const { id, laps } of catalog.tracks) {
+    const opts = await options(standard, id, mixed);
+    const world = createWorld(opts);
+    advance(world, standard.map(() => 1), 150);
+    for (const seat of standard) {
+      const { state, race } = world.frame(seat);
+      expect(state.grounded && state.planarSpeed > 0 && !state.resetCount && !state.collisionCount, id).toBe(true);
+      expect(race.lapsTarget).toBe(laps);
+      expect(world.driver(seat).contactSeq).toBe(0);
+    }
+    for (let press = 1; press <= 2; press++) {
+      advance(world, standard.map(() => 64), 2);
+      advance(world, []);
+      for (const seat of standard) {
+        expect(world.driver(seat), id).toMatchObject({ resetSeq: press, protected: true, contactSeq: 0 });
+        expect(world.frame(seat).race.lap, id).toBe(0);
+        expect(world.frame(seat).state.grounded, id).toBe(true);
+      }
+    }
+    console.log("grid/reset", id, opts.scene.gridEntries, opts.scene.points);
+  }
+});
+
+test("mapped manual resets stay on deck and automatic recovery reads the same TRK2 table", async () => {
+  let mapped = 0;
+  for (const [id, mappings] of Object.entries(pack.resets)) {
+    const { scene } = await options([0, 1], id);
+    const car = new RaceCar(compiled, { ...scene, config: configs.get("cotton6")!.bytes }, 0);
+    const initial = car.checkpoint();
+    const race = 12 + 416 - 140;
+    for (const { index, from } of mappings) {
+      expect(from).toBeLessThanOrEqual(index);
+      const view = new DataView(initial.buffer);
+      view.setInt32(race + 104, index, true);
+      view.setInt32(race + 112, index, true);
+      car.restore(initial);
+      car.step(64);
+      const { state, race: current } = car.frame();
+      const [x, y, z] = scene.resets[index];
+      expect(state.grounded && !state.resetCount && !current.lap, id + "/" + index).toBe(true);
+      expect(Math.hypot(state.x - x, state.y - y, state.z - z)).toBeLessThan(0.11);
+      mapped++;
+    }
+    // Drop below a real route sample. The core may reacquire a neighbouring
+    // segment at this altitude, so compare with the actual respawn index.
+    car.restore(initial);
+    const [x, y, z, yaw] = scene.resets[mappings[0].index];
+    car.core.gf3044RaceSetPose(x, y - 80, z, yaw);
+    car.step(0);
+    const { state, race: recovery } = car.frame();
+    expect(state.resetCount).toBe(1);
+    deepStrictEqual([state.x, state.y, state.z, state.yaw], scene.resets[recovery.routeIndex]);
+    console.log("redirects", id, mappings.length, "automatic", recovery.routeIndex);
+  }
+  expect(mapped).toBeGreaterThan(0);
+});
+
+// Same route-following controller as the canal regression. It issues only
+// button masks. Speed cap and lateral target are part of each recorded run.
+function drive(route: Route, { state, race }: Gf3044RaceFrame, limit: number, side: number) {
+  const speed = state.planarSpeed;
+  const lookAhead = Math.min(22, 7 + speed * 0.55);
+  const braking = 17;
+  const range = Math.max(32, speed ** 2 / (2 * braking) + speed * 0.08);
+  const cap = (curvature: number) => 114 / Math.max(0.02, Math.abs(curvature));
+  const distance = (progress: number) => (progress - race.progress + route.length) % route.length;
+  let target = route.pointAt(race.routeIndex + 1);
+  let bound = Math.min(limit ** 2, cap(route.pointAt(race.routeIndex).curvature));
+  for (let offset = 1; offset < route.points.length; offset++) {
+    const point = route.pointAt(race.routeIndex + offset);
+    if (distance(target.s) < lookAhead) target = point;
+    if (distance(point.s) > range) break;
+    bound = Math.min(bound, cap(point.curvature) + 2 * braking * distance(point.s));
+  }
+  const heading = Math.atan2(target.p[0] + target.f[2] * side - state.x,
+    target.p[2] - target.f[0] * side - state.z) - state.yaw;
+  const error = Math.atan2(Math.sin(heading), Math.cos(heading));
+  let steer = Math.abs(error) > 0.032 ? Math.sign(error) : 0;
+  if (state.grounded && Math.abs(state.forwardSpeed) > 5 &&
+      Math.abs(state.lateralSpeed / state.forwardSpeed) >= 0.21 && steer * state.lateralSpeed < 0) steer = 0;
+  return (speed < Math.sqrt(bound) - 2.5 ? 1 : speed > Math.sqrt(bound) ? 2 : 0) |
+    (steer > 0 ? 4 : steer < 0 ? 8 : 0);
+}
+
+function trackRoute(id: string) {
+  const tracks = JSON.parse(readFileSync("public/assets/tracks.json", "utf8")) as
+    { id: string; start: [number, number, number] }[];
+  return new Route(JSON.parse(readFileSync("public/assets/tracks/" + id + "/route.json", "utf8")),
+    tracks.find(t => t.id === id)!.start);
+}
+
+test("verified TRK2 races complete all practice laps and replay CP3 during a live jump", async () => {
+  test.setTimeout(120000);
+  let replayed = false;
+  for (const [id, { speed, side, lapSteps }] of Object.entries(verified)) {
+    const opts = await options([0, 1], id);
+    const route = trackRoute(id);
+    const world = createWorld(opts);
+    const masks = new Uint8Array(8);
+    let replay: World | undefined;
+    let replayUntil = 0;
+    for (let step = 1; step <= lapSteps.at(-1)! && !world.done; step++) {
+      const frame = world.frame(0);
+      if ((step - 1) % 8 === 0) masks[0] = drive(route, frame, speed, side);
+      const input = { step, masks, dnfBefore: step === 1 ? 2 : 0 };
+      world.step(input);
+      if (replay && step <= replayUntil) {
+        replay.step(input);
+        deepStrictEqual(world.checkpoint(), replay.checkpoint());
+        if (step === replayUntil) replayed = true;
+      } else if (!replay && opts.scene.mechanics.length && !world.frame(0).state.grounded) {
+        const cp = world.checkpoint();
+        const data = new DataView(cp.cars[0].checkpoint.buffer);
+        if (data.getUint32(544, true) && data.getFloat32(548, true) > 0) {
+          replay = createWorld(opts);
+          replay.restore(decodeWorldCheckpoint(encodeWorldCheckpoint(cp)));
+          replayUntil = step + 500;
+        }
+      }
+    }
+    expect(world.frame(0).state.resetCount, id).toBe(0);
+    expect(world.frame(0).race.finished, id).toBe(true);
+    deepStrictEqual(world.driver(0).lapSteps, lapSteps, id);
+    const jumps = new DataView(world.checkpoint().cars[0].checkpoint.buffer).getUint32(544, true);
+    console.log("finish", id, lapSteps, "jumps", jumps, "replayThrough", replayUntil);
+  }
+  expect(replayed).toBe(true);
+});
+
+test("eight different karts finish on expanded tracks without a reset loop at mine_S03", async () => {
+  test.setTimeout(120000);
+  for (const id of ["factory_I08", "forest_I04", "mine_S03", "tomb_I04"] as const) {
+    const { speed, side } = verified[id];
+    const route = trackRoute(id);
+    const world = createWorld(await options(standard, id, mixed));
+    const masks = new Uint8Array(8);
+    while (!world.done) {
+      if (world.stepNumber % 8 === 0) {
+        for (const seat of standard) masks[seat] = drive(route, world.frame(seat), speed, side);
+      }
+      world.step({ step: world.stepNumber + 1, masks });
+    }
+    for (const seat of standard) {
+      const label = id + "/" + mixed[seat];
+      expect(world.driver(seat).finishStep, label).not.toBeNull();
+      expect(world.driver(seat).lapSteps, label).toHaveLength(practiceLapRule(id).laps);
+    }
+    console.log("mixed", id, standard.map(seat => [world.driver(seat).finishStep, world.driver(seat).resetSeq]));
+  }
 });

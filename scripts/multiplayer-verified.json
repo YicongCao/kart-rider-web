@@ -1,0 +1,22 @@
+{
+  "village": {"hash": "ac1567d74981d4277a6317c3fd8603a01e3b82649878358c3e56af8dd2e8cf74", "speed": 36, "side": 0, "lapSteps": [71887, 143537]},
+  "desert_I04": {"hash": "bc241b526e939d2a8ec724e59e1507b7ecee9ef57eab828794e0367b9d58a618", "speed": 36, "side": 0, "lapSteps": [33120, 65916, 98729]},
+  "factory_I04": {"hash": "f0f2a1c31611742b08511f37e784ddded249119aaf6621caa18c0ff718b02f85", "speed": 36, "side": 0, "lapSteps": [33236, 66122, 99071]},
+  "factory_I08": {"hash": "5dcf6a47e61183ce970b1e30a1d8c64d9c8d6bdf09a54946cfc42199fc648025", "speed": 36, "side": 0, "lapSteps": [32744, 64905, 97587]},
+  "forest_I04": {"hash": "ce83a99c5252e7bc738368a5326ac6bb0071f11733899b768d12b7d51efe0df2", "speed": 36, "side": 0, "lapSteps": [31242, 62164, 93078]},
+  "forest_I07": {"hash": "0b9448f7bea9d0b4adbccddcbe6edc70aca6f8a4e29cbf93a84b16bef0f3ec29", "speed": 36, "side": 0, "lapSteps": [34302, 68329, 102329]},
+  "gold_I03": {"hash": "25c98cc24a0ed0e209797a034886ea7fe7e2b9860a3c46be33e0e5f2279bfff7", "speed": 36, "side": 0, "lapSteps": [31568, 62876, 94224]},
+  "jurassic_I01": {"hash": "40de755996beba5426c5e80c92366aac266bcd3db606318a911fafbfab5b5ff2", "speed": 36, "side": 0, "lapSteps": [42414, 84584, 126689]},
+  "mine_S03": {"hash": "15ada58dd098b16aecc7302c543970315994a4c6961a15919fec94e9354c602d", "speed": 26, "side": -3, "lapSteps": [55081, 109958]},
+  "tomb_I01": {"hash": "46a2a062fae4e17c4b97d8c8965914bed284a81a36e4f00659e962ea56eda4ed", "speed": 36, "side": 0, "lapSteps": [51082, 101845, 152621]},
+  "tomb_I04": {"hash": "c088b5209c1af9d1ed525c064df5ebaa2e20094956279d3bc8419d1d3bd15979", "speed": 36, "side": 0, "lapSteps": [29199, 58078, 86956]},
+  "tomb_R01": {"hash": "64098305a404417d47b843ae80368ec055080bf8cd17b2ab76a7b14194cfaa28", "speed": 36, "side": 0, "lapSteps": [43050, 85729, 128516]},
+  "village_I02": {"hash": "2df7b70dae5246a84532f1732a9460f765a29d4b1a83518809c64054be24739a", "speed": 36, "side": 0, "lapSteps": [39446, 78586, 117753]},
+  "village_I03": {"hash": "be480cec207ea61beef01f595a3043442bd0c360ed1b07738c55ae9f4d32f4df", "speed": 36, "side": 0, "lapSteps": [34945, 69576, 104208]},
+  "village_I04": {"hash": "8d6e32f4ffdcf5cc44052019af49bd58d5ab1c4ad6c4415157977b1e46eb8157", "speed": 36, "side": 0, "lapSteps": [27883, 55516, 83146]},
+  "village_I05": {"hash": "93513e9b33551653aa8a97dbacd18808da84ceac36ec7c915f39f8897ce944cd", "speed": 26, "side": -3, "lapSteps": [44038, 87858, 131652]},
+  "village_R08": {"hash": "61ebf4460b03a8cbc3780342755bfc78941c2532901ad157f1f369943d669e37", "speed": 36, "side": 0, "lapSteps": [72952, 145479]},
+  "wkc_R03": {"hash": "09f6539f2e382bc3f022f5190a8f11ac633fdf0e8c4d1c04c5b3c1ca12138b03", "speed": 36, "side": 0, "lapSteps": [72956, 145612]},
+  "wkc_R07": {"hash": "4e6ceb8ba04ebca5ec3d93af6fd62c108a04976251e090013bdb10f6c7e51076", "speed": 36, "side": 0, "lapSteps": [54324, 108283, 162259]},
+  "wkc_R09": {"hash": "3359f50f9a9dcb9b9e017833587a061c4c685324b8ab0687a8ed79a5b1bfd95b", "speed": 36, "side": 0, "lapSteps": [61112, 121894]}
+}

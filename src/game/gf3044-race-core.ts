@@ -14,6 +14,8 @@ import type { VehicleInput } from "./vehicle";
 
 export interface Gf3044OnlineExports extends Gf3044RaceCoreExports {
   gf3044RaceOnlineOffset(): number;
+  gf3044RaceOnlineTrackCommit(count: number): number;
+  gf3044RaceOnlineResetOffset(count: number): number;
   gf3044RaceOnlineBegin(mask: number): number;
   gf3044RaceOnlineSolve(count: number): number;
   gf3044RaceOnlineEnd(): number;

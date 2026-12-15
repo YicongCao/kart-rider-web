@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { bindGf3044RaceCore, validateGf3044RaceFrame, type Gf3044RaceCoreExports } from "../src/game/gf3044-race-core";
+import { bindGf3044RaceCore, validateGf3044RaceFrame, type Gf3044OnlineExports } from "../src/game/gf3044-race-core";
+import { GF3044_SUPPORT_GEOMETRY } from "../src/game/gf3044-support-geometry";
 import { getSelectableKarts, parseKartCatalog } from "../src/game/kart-catalog";
 import { resolveKartTuning } from "../src/game/kart-tuning";
 import { practiceLapRule } from "../src/game/practice-records";
@@ -12,12 +13,16 @@ import { MP_RULES, type PackManifest } from "../src/online/simulation/contracts"
 import { decodeTrackScene, hashJson, packBuildId, TRACK_MAGIC } from "../src/online/simulation/pack";
 import { configBytes, type Pose } from "../src/online/simulation/scene";
 import { loadTrackUncached } from "./support/track";
+import verified from "./multiplayer-verified.json" with { type: "json" };
+
+const verifiedScenes = new Map(Object.entries(verified));
+type ResetMapping = { index: number; from: number; side: number; reason: string };
 
 const readJson = (file: string) => JSON.parse(readFileSync(file, "utf8"));
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
 export async function buildMultiplayerPack(wasm: Uint8Array, simulation: string) {
-  const core = new WebAssembly.Instance(new WebAssembly.Module(new Uint8Array(wasm))).exports as Gf3044RaceCoreExports;
+  const core = new WebAssembly.Instance(new WebAssembly.Module(new Uint8Array(wasm))).exports as Gf3044OnlineExports;
   const runtime = bindGf3044RaceCore(core);
   const region = (start: number, size: number) => Buffer.from(core.memory.buffer, start, size);
   const files = new Map<string, Uint8Array>();
@@ -25,19 +30,26 @@ export async function buildMultiplayerPack(wasm: Uint8Array, simulation: string)
   const vehicles: PackManifest["vehicles"] = [];
   const tracks: PackManifest["tracks"] = [];
   const configs: Buffer[] = [];
+  const resets: Record<string, ResetMapping[]> = {};
   let maxWidth = 0, maxLength = 0;
   const catalog = parseKartCatalog(readJson("public/assets/karts/index.json"));
   for (const kart of getSelectableKarts(catalog)) {
     const meta = readJson("public" + kart.metaUrl);
-    const { tuning, fallbackReason } = resolveKartTuning("cn-s7", kart.id, meta);
-    if (fallbackReason) {
+    const { tuning, source, fallbackReason } = resolveKartTuning("cn-s7", kart.id, meta);
+    // docs/handling.md specifies the S7 default only for these two selectable
+    // models without KartSpec parameters. Both retain their own GF3044 bounds.
+    const compatible = (kart.id === "rudolf8" || kart.id === "wolverine") &&
+      source === "fallback-default-tuning" && fallbackReason === "missing-kart-parameters";
+    if (fallbackReason && !compatible) {
       excluded.vehicles[kart.id] = fallbackReason;
       continue;
     }
     // Support bounds come from the model when available. The existing Web body
     // dimensions are the fallback. These two config words do not change tyre forces.
-    const width = tuning.supportDimensions?.halfWidth ?? tuning.vehicleHalfWidth;
-    const length = tuning.supportDimensions?.halfLength ?? tuning.vehicleHalfLength;
+    const bounds = compatible ? GF3044_SUPPORT_GEOMETRY[kart.id] : tuning.supportDimensions;
+    if (compatible && !bounds) throw Error("Missing model bounds " + kart.id);
+    const width = bounds?.halfWidth ?? tuning.vehicleHalfWidth;
+    const length = bounds?.halfLength ?? tuning.vehicleHalfLength;
     maxWidth = Math.max(maxWidth, width);
     maxLength = Math.max(maxLength, length);
     runtime.configure({ ...tuning, vehicleHalfWidth: width, vehicleHalfLength: length }, 1);
@@ -66,7 +78,7 @@ export async function buildMultiplayerPack(wasm: Uint8Array, simulation: string)
     const reasons = new Set<string>();
     if (route.data.warp) reasons.add("warp");
     if (id === "jurassic_R03" || id === "nemo_I03") reasons.add("rail");
-    if (mechanics.count || mechanics.skipped) reasons.add("mechanic-unverified");
+    if (mechanics.skipped) reasons.add("mechanic-incomplete");
     if (geometry.count > core.gf3044RaceTrackCapacity() || points > core.gf3044RaceRouteCapacity() ||
         mechanics.count > core.gf3044RaceMechanicCapacity()) return ["capacity"];
     runtime.reset();
@@ -76,53 +88,123 @@ export async function buildMultiplayerPack(wasm: Uint8Array, simulation: string)
     runtime.loadRoute(route);
     runtime.loadTrack(geometry);
     runtime.loadMechanics(mechanics);
+    const committed = core.gf3044RaceOnlineTrackCommit(geometry.count);
+    if (committed !== geometry.count) reasons.add(committed === -4 ? "grid-chain" : "grid-saturated");
     const gridEntries = core.gf3044RaceTrackGridEntries();
-    // Commit returns the triangle count even when the spatial grid is truncated.
-    if (gridEntries >= 262144) reasons.add("grid-saturated");
     if (reasons.size) return [...reasons];
 
     const session = region(core.gf3044RaceSessionOffset(), 712);
     const initial = Buffer.from(session);
     const poses: Pose[] = [];
-    function place(index: number, side = 0, back = 0) {
-      const kind = side ? "grid-pose" : "reset";
+    const redirects: ResetMapping[] = [];
+
+    // Try the original pose first. Every candidate, including a redirect,
+    // must pass the same surface, largest body and committed WASM checks.
+    function place(index: number, side = 0, back = 0, redirectFrom?: number): Pose | string {
       const { p, f } = route.points[index];
       const yaw = Math.fround(Math.atan2(f[0], f[2]));
       const x = Math.fround(p[0] + Math.cos(yaw) * side - Math.sin(yaw) * back);
       const z = Math.fround(p[2] - Math.sin(yaw) * side - Math.cos(yaw) * back);
       const ground = collision.groundHeight(x, p[1], z);
-      if (ground === null || Math.abs(ground - p[1]) >= 3) {
-        reasons.add(kind + "-support");
-        return;
-      }
+      if (ground === null || Math.abs(ground - p[1]) >= 3) return "support";
       const y = Math.fround(ground);
-      if (collision.queryWall(x, y, z, yaw, maxWidth, maxLength)) {
-        reasons.add(kind + "-wall");
-        return;
-      }
+      if (collision.queryWall(x, y, z, yaw, maxWidth, maxLength)) return "wall";
       const pose: Pose = [x, y, z, yaw];
       session.set(initial);
-      core.gf3044RaceSetRouteHint(index);
+      core.gf3044RaceSetRouteHint(redirectFrom ?? index);
       core.gf3044RaceSetPose(...pose);
       core.gf3044RaceStepSubstep(0, 0, 0, 0, 0);
       const frame = runtime.readFrame();
       const { state, race } = frame;
       if (validateGf3044RaceFrame(frame) || !state.grounded || state.resetCount ||
           Math.hypot(state.x - x, state.z - z) > 0.01 || Math.abs(state.y - y) > 0.1 ||
-          race.progress < 0 || race.progress >= route.length) {
-        reasons.add(kind + "-core");
-        return;
+          race.progress < 0 || race.progress >= route.length) return "core";
+      if (redirectFrom !== undefined) {
+        const origin = route.points[redirectFrom];
+        if (!race.onRoad || Math.abs(y - origin.p[1]) >= 3 ||
+            race.progress > origin.s + 0.01 || race.progress < origin.s - 16 ||
+            Math.abs(race.progress - route.points[index].s) > 1) return "layer";
       }
-      poses.push(pose);
+      return pose;
     }
+
     const rowGap = Math.max(3, Math.ceil(2 * maxLength * 10) / 10 + 0.1);
     if (maxWidth >= 1.25) throw Error("Grid too narrow for vehicle catalog");
-    for (let row = 0; row < 4; row++) {
-      place(0, 1.25, row * rowGap);
-      place(0, -1.25, row * rowGap);
+    const gridFailures = new Set<string>();
+    for (const shift of [0, 0.5, 1, 1.5, 2, 2.5, 3]) {
+      const grid: Pose[] = [];
+      for (let row = 0; row < 4; row++) {
+        for (const side of [1.25, -1.25]) {
+          const pose = place(0, side, row * rowGap + shift);
+          if (typeof pose === "string") gridFailures.add("grid-pose-" + pose);
+          else grid.push(pose);
+        }
+      }
+      if (grid.length === 8) {
+        poses.push(...grid);
+        break;
+      }
     }
-    for (let i = 0; i < points; i++) place(i);
+    if (!poses.length) return [...gridFailures];
+
+    // A legal stationary pose can still face directly into a reset plane.
+    // Probe the first metres on the same deck with the actual WASM query.
+    function canExit([x, y, z, yaw]: Pose, index: number) {
+      const dx = Math.sin(yaw), dz = Math.cos(yaw);
+      session.set(initial);
+      core.gf3044RaceSetRouteHint(index);
+      for (const side of [0, maxWidth, -maxWidth]) {
+        for (let distance = 0; distance <= 5; distance += 0.25) {
+          const px = x + dx * distance + dz * side;
+          const pz = z + dz * distance - dx * side;
+          const ground = collision.groundHeight(px, y, pz);
+          core.gf3044RaceSetPose(px, ground ?? y, pz, yaw);
+          core.gf3044RaceStepSubstep(0, 0, 0, 0, 0);
+          if (runtime.readState().resetCount) return false;
+        }
+      }
+      return true;
+    }
+
+    function redirect(index: number, reason: string) {
+      const origin = route.points[index];
+      // Never cross the lap boundary or advance to a later sample. Search
+      // the same cross-section, then a short contiguous section behind it.
+      for (let from = index; from >= 0; from--) {
+        const point = route.points[from];
+        if (origin.s - point.s > 15 || Math.abs(point.p[1] - origin.p[1]) >= 3 ||
+            point.f[0] * origin.f[0] + point.f[2] * origin.f[2] < 0.7) break;
+        for (const side of [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2, 2.5, -2.5, 3, -3]) {
+          if (from === index && !side) continue;
+          const pose = place(from, side, 0, index);
+          if (typeof pose === "string" || (reason === "exit" && !canExit(pose, index))) continue;
+          redirects.push({ index, from, side, reason });
+          return pose;
+        }
+      }
+    }
+
+    for (let i = 0; i < points; i++) {
+      const pose = place(i);
+      if (typeof pose !== "string") {
+        poses.push(pose);
+        continue;
+      }
+      const safe = redirect(i, pose);
+      if (safe) poses.push(safe);
+      else reasons.add("reset-" + pose);
+    }
     if (reasons.size) return [...reasons];
+    if (geometry.kinds.includes(2)) {
+      for (let index = 0; index < points; index++) {
+        if (canExit(poses[index + 8], index)) continue;
+        const prior = redirects.findIndex(mapping => mapping.index === index);
+        if (prior >= 0) redirects.splice(prior, 1);
+        const safe = redirect(index, "exit");
+        if (!safe) return ["reset-exit"];
+        poses[index + 8] = safe;
+      }
+    }
     const header = Buffer.alloc(32);
     header.writeUInt32LE(TRACK_MAGIC);
     header.writeUInt32LE(geometry.count, 4);
@@ -139,6 +221,12 @@ export async function buildMultiplayerPack(wasm: Uint8Array, simulation: string)
       region(core.gf3044RaceMechanicOffset(), mechanics.count * 64), placement]);
     const hash = sha(bytes);
     decodeTrackScene(bytes, hash);
+    // An eight-seat launch and a full race must be reproduced on these exact
+    // bytes. A successful placement probe alone cannot certify passability.
+    const witness = verifiedScenes.get(id);
+    if (!witness) return ["race-unverified"];
+    if (witness.hash !== hash || witness.lapSteps.length !== laps) return ["scene-changed"];
+    if (redirects.length) resets[id] = redirects;
     const path = "mp-v2/" + hash + ".trk";
     files.set(path, bytes);
     tracks.push({ id, name: track.name, laps, hash, bytes: bytes.length, url: "./" + path });
@@ -158,5 +246,5 @@ export async function buildMultiplayerPack(wasm: Uint8Array, simulation: string)
   const manifest: PackManifest = { ...content, buildId: await packBuildId(content) };
   const catalogBytes = Buffer.from(JSON.stringify(manifest));
   files.set("online-catalog.json", catalogBytes);
-  return { files, manifest, excluded, catalogHash: sha(catalogBytes) };
+  return { files, manifest, excluded, resets, catalogHash: sha(catalogBytes) };
 }

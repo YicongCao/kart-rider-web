@@ -1,6 +1,6 @@
 import {
   bindGf3044RaceCore, validateGf3044RaceFrame,
-  type Gf3044RaceCoreExports, type Gf3044RaceCoreRuntime, type Gf3044RaceFrame,
+  type Gf3044OnlineExports, type Gf3044RaceCoreExports, type Gf3044RaceCoreRuntime, type Gf3044RaceFrame,
 } from "../../game/gf3044-race-core";
 import type { decodeScene } from "./scene";
 import { CP3_BYTES, type TrackScene } from "./contracts";
@@ -59,12 +59,20 @@ export class RaceCar {
       const count = scene.mechanics.length / 64;
       if (core.gf3044RaceMechanicCommit(count) !== count) throw Error("Invalid mechanic data");
     }
+    const extension = core as Gf3044OnlineExports;
+    const commitTrack = online ? extension.gf3044RaceOnlineTrackCommit : core.gf3044RaceTrackCommit;
     if (core.gf3044RaceConfigCommit() !== 0 ||
-        core.gf3044RaceTrackCommit(scene.triangles) !== scene.triangles ||
+        commitTrack(scene.triangles) !== scene.triangles ||
         core.gf3044RaceRouteCommit(scene.points, scene.length, scene.halfWidth) !== scene.points ||
         (online && core.gf3044RaceTrackGridEntries() !== scene.gridEntries) ||
         core.gf3044RaceSetPose(...scene.starts[grid]) !== 0) {
       throw new Error("RaceCore scene initialization failed");
+    }
+    if (online) {
+      const start = extension.gf3044RaceOnlineResetOffset(scene.points);
+      if (start < 0 || scene.resets.length !== scene.points) throw Error("Invalid online reset table");
+      const table = new Float32Array(memory.buffer, start, scene.points * 4);
+      scene.resets.forEach((pose, index) => table.set(pose, index * 4));
     }
     this.frame();
   }
