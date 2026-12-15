@@ -438,9 +438,9 @@
     padding-block: max(4px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-bottom));
   }
   .duel-options button { height: 108px; }
-  .duel-page[data-duel-screen=room] .duel-heading { height: 30px; }
+  .duel-page[data-duel-screen=room] .duel-heading { height: 44px; }
   .duel-page[data-duel-screen=room] .duel-frame { padding-bottom: 4px; }
-  .duel-places { gap: 2px; max-height: max(92px, calc(100dvh - 138px)); }
+  .duel-places { gap: 2px; max-height: max(78px, calc(100dvh - 152px)); }
 }
 @media (max-width: 605px) {
   .duel-stage:has(.duel-seats) { display: flex; flex-direction: column; }
