@@ -1,5 +1,8 @@
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
-import { MAX_SEATS, RECONNECT_MS, ROOM_CODE, type PackManifest } from "../src/online/protocol";
+import {
+  CHAT_HISTORY, parseChat, MAX_SEATS, RECONNECT_MS, ROOM_CODE,
+  type ChatHistory, type ChatMessage, type PackManifest,
+} from "../src/online/protocol";
 import type { Accounts, BattleStart } from "./accounts";
 import { lockGrid, type Catalog, type Track } from "./catalog";
 import type { RaceEngine, RaceFactory } from "./race";
@@ -101,6 +104,9 @@ type Standing = Archive["results"][number] & {
 
 class Room {
   private readonly slots = new Map<number, Slot>();
+  private readonly chat: ChatMessage[] = [];
+  private readonly chatTimes = new Map<string, number[]>();
+  private chatId = 0;
   private host = -1;
   private idleUntil: number;
   private revision = 0;
@@ -184,6 +190,7 @@ class Room {
     this.engine?.presence(slot.seat, "online");
     peer.send({ type: "welcome", code: this.code, seat: slot.seat, token: slot.token });
     this.announce(now);
+    peer.send({ type: "chat:history", code: this.code, messages: this.chat.slice() } satisfies ChatHistory);
     if (this.engine) this.snapshot(slot, now);
     return {
       receive: (data, time) => {
@@ -191,7 +198,7 @@ class Room {
         this.tick(time);
         if (slot.peer !== peer) return;
         const error = this.handle(slot, data, time);
-        if (error) peer.send({ type: "error", message: error });
+        if (error) peer.send({ type: "error", message: error, ...(data.type === "chat" && { scope: "chat" }) });
       },
       disconnect: time => {
         if (slot.peer !== peer) return;
@@ -207,8 +214,32 @@ class Room {
     };
   }
 
+  private postChat(slot: Slot, data: Record<string, unknown>, now: number) {
+    if (data.code !== undefined && data.code !== this.code) return "房号无效";
+    if (this.running || this.blocked) return "比赛期间暂时无法发送消息";
+    const parsed = parseChat(data.text);
+    if ("error" in parsed) return parsed.error;
+
+    // Account limits survive reconnects and changing seats within this room.
+    for (const [account, times] of this.chatTimes) {
+      if (times.at(-1)! <= now - 10000) this.chatTimes.delete(account);
+    }
+    const recent = (this.chatTimes.get(slot.accountId) ?? []).filter(time => time > now - 10000);
+    const last = recent.at(-1);
+    if (recent.length >= 5 || (last !== undefined && now - last < 1000)) return "发送太快，请稍后再试";
+    this.chatTimes.set(slot.accountId, [...recent, now]);
+    const message: ChatMessage = {
+      type: "chat", code: this.code, id: ++this.chatId, system: false,
+      seat: slot.seat, nickname: slot.nickname, text: parsed.text,
+    };
+    this.chat.push(message);
+    if (this.chat.length > CHAT_HISTORY) this.chat.shift();
+    this.broadcast(message);
+  }
+
   private handle(slot: Slot, data: Record<string, unknown>, now: number): string | void {
     const host = this.host === slot.seat;
+    if (data.type === "chat") return this.postChat(slot, data, now);
     if (data.type === "leave") {
       const peer = slot.peer;
       this.remove(slot, now, "left");
@@ -307,6 +338,7 @@ class Room {
   private remove(slot: Slot, now: number, reason: "left" | "disconnect") {
     slot.peer = null;
     this.slots.delete(slot.seat);
+    if (!this.slots.size) this.chat.length = 0;
     if (slot.seat === this.host) this.host = this.ordered().find(row => row.peer)?.seat ?? -1;
     if (this.phase === "countdown") this.cancel();
     else if (this.phase === "waiting") this.reset();
@@ -327,6 +359,7 @@ class Room {
       peer?.close();
     }
     this.slots.clear();
+    this.chat.length = 0;
     this.dispose();
     return true;
   }

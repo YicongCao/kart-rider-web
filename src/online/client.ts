@@ -2,9 +2,13 @@ import { InputController } from "../game/input";
 import { OrientationGate } from "../ui/orientation-gate";
 import { RaceView } from "./race-view";
 import { RoomUI, type RoomInfo } from "./room-ui";
+import { RoomChat } from "./chat-ui";
 import { createPredictor, type SimulationOptions } from "./simulation";
 import { Clock, maskFor, Timeline, type RenderFrame } from "./timeline";
-import { RECONNECT_MS, ROOM_CODE, unpackSnapshotV3, type SeatSnapshot, type ResponseMessage } from "./protocol";
+import {
+  CHAT_HISTORY, RECONNECT_MS, ROOM_CODE, unpackSnapshotV3, validChat,
+  type ChatRequest, type SeatSnapshot, type ResponseMessage,
+} from "./protocol";
 import { request, readAccount, ServiceError, type Account } from "./account";
 import type { Catalog } from "./picker";
 import { build, Resources, versionError } from "./resources";
@@ -31,6 +35,12 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
       held = mask;
       sendInput(mask, at);
     }
+  });
+  const chat = new RoomChat(text => {
+    if (!info || info.settling || (info.phase !== "waiting" && info.phase !== "results") ||
+        socket?.readyState !== WebSocket.OPEN) return false;
+    send({ type: "chat", code: info.code, text } satisfies ChatRequest);
+    return true;
   });
   const room = new RoomUI(menu, {
     create: () => void connect(""),
@@ -165,6 +175,7 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
       void refreshProfile();
     }
     activeCode = "";
+    chat.reset();
     info = undefined;
     options = undefined;
     names.clear();
@@ -185,7 +196,7 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
       if (current !== preparation) return;
       await catalog();
       if (current !== preparation) return;
-      if (info?.phase === "waiting") room.room(info, seat, "");
+      if (info?.phase === "waiting") display(info);
       const loaded = await resources.load(state);
       if (current !== preparation) return;
       await view.load(loaded.spec);
@@ -204,7 +215,7 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
 
   function display(state: RoomInfo) {
     if (state.phase === "waiting") {
-      room.room(state, seat, failure);
+      chat.render(menu, () => room.room(state, seat, failure));
       return;
     }
     if (!options || failure) {
@@ -228,13 +239,16 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
     if (!changed && info && (info.specId !== state.specId || (info.raceId && info.raceId !== state.raceId) ||
         (info.phase === "results" && state.phase !== "results") ||
         (info.phase === "racing" && state.phase === "countdown"))) return;
+    const enteringRoom = !info && state.phase === "waiting";
+    if (!enteringRoom && state.phase !== info?.phase) chat.collapse();
     if (changed || state.phase === "results" || state.settling) stop();
     info = state;
     clock.seed(state.now);
     for (const player of state.players) names.set(player.seat, player.nickname);
     if (state.phase === "results" || state.settling) {
       preparation++;
-      room.results(state, seat);
+      if (state.settling) room.results(state, seat);
+      else chat.render(menu, () => room.results(state, seat));
       if (!state.settling) void refreshProfile();
     } else if (changed) prepare(state);
     else display(state);
@@ -269,8 +283,19 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
         nextPing = performance.now() + 1500;
         break;
       case "room": show(message); break;
+      case "chat":
+        if (info && validChat(message, activeCode)) chat.receive(message, seat);
+        break;
+      case "chat:history":
+        if (info && message.code === activeCode && Array.isArray(message.messages) &&
+            message.messages.length <= CHAT_HISTORY && message.messages.every((row, i, rows) =>
+              validChat(row, activeCode) && (!i || row.id > rows[i - 1].id))) {
+          chat.history(message.messages);
+        }
+        break;
       case "pong": clock.pong(message.sent, message.now); break;
       case "error":
+        if (message.scope === "chat") return chat.error(message.message);
         if (token && message.message === "你已在此房间，请返回原标签页" && duplicateRetries++ < 2) {
           socket?.close();
         } else if (!info || message.message === "房间已到期") leave(message.message, code);

@@ -19,6 +19,10 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 
 Chromium 159 经 `loadModel` 实测两辆分别有 7 个网格、3,795 个顶点和 6 个网格、21 个顶点。后者源文件 `kart.bin` 仅 756 B，外观完整性仍需对原客户端检查。全目录模型解码结果、配置来源与逐图发车记录见外层 `work/playtests/multiplayer-v2-20261215/catalog-expansion/vehicles.tsv`。
 
+## 多人房间聊天
+
+[聊天按钮](../src/online/chat-ui.ts) 使用本项目美工自绘的气泡、闪电和发送图标。三枚内联 SVG 取自外层 `work/playtests/experience-wave-20261215/design/icons.svg` 的 `chat`、`quick` 和 `send`，统一使用 24×24 视框和 19×19 CSS 像素。交接文件 4,134 B，SHA-256 为 `24b2c205801401cd644f63261482718aa28724ee261181639b92167f43c48fc3`。
+
 ## 双人邀请赛
 
 `online` 构建复用 v0.1.0 的美术、音频、赛道和车辆导出物。未重新提取客户端原包。房间及结算布局为本项目新增。以下文件只用于联机构建，由 [build-online.mjs](../scripts/build-online.mjs) 写入 `dist-online/site/`，客户端和服务端分别对照 `duel.json` 校验。
