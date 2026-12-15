@@ -237,7 +237,7 @@ static void core_grid_clear(void) {
   for (unsigned int i = 0; i < GF3044_RACE_GRID_BUCKETS; ++i) head[i] = -1;
 }
 
-static void core_grid_add(unsigned int triangle) {
+static void core_grid_add(unsigned int triangle, unsigned int capacity) {
   gf3044_race_triangle *t = &core_track()[triangle];
   float min_x = t->vertices[0][0], max_x = min_x;
   float min_z = t->vertices[0][2], max_z = min_z;
@@ -259,7 +259,7 @@ static void core_grid_add(unsigned int triangle) {
     for (int z = z0; z <= z1; ++z) {
       unsigned int hash = core_hash_cell(x, z);
       unsigned int slot = s->reserved[0];
-      if (slot >= GF3044_RACE_GRID_ENTRIES) return;
+      if (slot >= capacity) return;
       core_grid_entries()[slot].triangle = triangle;
       core_grid_entries()[slot].next = (unsigned int)core_grid_head()[hash];
       core_grid_head()[hash] = (int)slot;
@@ -752,6 +752,14 @@ static void core_place_on_route(gf3044_race_session *s, int index, float lateral
   v->y = p->p[1];
   v->z = p->p[2] + rz * lateral;
   v->yaw = yaw_override == -999.0f ? core_atan2(fx, fz) : yaw_override;
+  if (s->reserved[2]) {
+    /* TRK2 contains ground-checked poses. The route and lap state stay intact. */
+    const float *pose = (const float *)(unsigned long)s->reserved[2] + 4 * index;
+    v->x = pose[0];
+    v->y = pose[1];
+    v->z = pose[2];
+    v->yaw = pose[3];
+  }
   v->yaw_rate = 0.0f;
   v->roll = 0.0f;
   v->pitch = 0.0f;
@@ -935,8 +943,15 @@ static void core_respawn(gf3044_race_session *s, int index, int reason) {
   core_update_camera(s, 0.016f, 1);
 }
 
-static void core_step_internal(gf3044_race_session *s, float throttle, float brake,
-                               float steer, int drift, int boost) {
+/* Pause only the online caller between wall response and ground / gate commit.
+   The original entry points always perform both halves on the same stack. */
+typedef struct {
+  int was_grounded;
+  float slope_x, slope_z, sy, cy;
+} core_continuation;
+
+static void core_step_motion(gf3044_race_session *s, float throttle, float brake,
+                             float steer, int drift, int boost, core_continuation *next) {
   gf3044_race_vehicle *v = &s->vehicle;
   gf3044_race_config *cfg = &s->cfg;
   float dt = (float)(CORE_STEP_MS / 1000.0);
@@ -1328,6 +1343,20 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
     }
   }
 
+  next->was_grounded = was_grounded;
+  next->slope_x = slope_x;
+  next->slope_z = slope_z;
+  next->sy = sy;
+  next->cy = cy;
+}
+
+static void core_step_commit(gf3044_race_session *s, const core_continuation *next) {
+  gf3044_race_vehicle *v = &s->vehicle;
+  gf3044_race_config *cfg = &s->cfg;
+  float dt = (float)(CORE_STEP_MS / 1000.0);
+  int was_grounded = next->was_grounded;
+  float slope_x = next->slope_x, slope_z = next->slope_z;
+  float sy = next->sy, cy = next->cy;
   /* ---- ground follow at the new position ----------------------------- */
   if (v->grounded) {
     core_ground_hit center;
@@ -1673,15 +1702,18 @@ EXPORT("gf3044RaceConfigCommit") int gf3044_race_config_commit(void) {
   s->camera.fov = s->cfg.camera_fov;
   return 0;
 }
-EXPORT("gf3044RaceTrackCommit") int gf3044_race_track_commit(unsigned int count) {
+static int core_commit_track(unsigned int count, unsigned int capacity) {
   gf3044_race_session *s = core_session();
   if (!s->initialized) core_reset_session();
   if (count > GF3044_RACE_TRACK_CAPACITY) return -2;
   s->track_triangles = count;
   s->reserved[0] = 0u;
   core_grid_clear();
-  for (unsigned int i = 0; i < count; ++i) core_grid_add(i);
+  for (unsigned int i = 0; i < count; ++i) core_grid_add(i, capacity);
   return (int)count;
+}
+EXPORT("gf3044RaceTrackCommit") int gf3044_race_track_commit(unsigned int count) {
+  return core_commit_track(count, GF3044_RACE_GRID_ENTRIES);
 }
 EXPORT("gf3044RaceRouteCommit")
 int gf3044_race_route_commit(unsigned int count, float length, float half_width) {
@@ -1689,6 +1721,7 @@ int gf3044_race_route_commit(unsigned int count, float length, float half_width)
   if (!s->initialized) core_reset_session();
   if (count > GF3044_RACE_ROUTE_CAPACITY) return -2;
   if (!core_is_finite(length) || length <= 0.0f) return -3;
+  s->reserved[2] = 0u;
   s->route_points = count;
   s->track_length = length;
   s->track_half_width = core_is_finite(half_width) && half_width > 0.0f ? half_width : 12.0f;
@@ -1873,7 +1906,9 @@ static void core_latch_input(gf3044_race_session *s) {
 static void core_drive(gf3044_race_session *s) {
   core_latch_input(s);
   const gf3044_race_command *keys = &s->held;
-  core_step_internal(s, keys->throttle, keys->brake, keys->steer, keys->drift, keys->boost);
+  core_continuation next;
+  core_step_motion(s, keys->throttle, keys->brake, keys->steer, keys->drift, keys->boost, &next);
+  core_step_commit(s, &next);
 }
 
 static int core_advance(gf3044_race_session *s, double elapsed_ms, int capture) {
@@ -1945,3 +1980,5 @@ EXPORT("gf3044RaceHash") unsigned int gf3044_race_hash(void) {
 EXPORT("gf3044RaceTrackGridEntries") int gf3044_race_track_grid_entries(void) {
   return (int)core_session()->reserved[0];
 }
+
+#include "gf3044_race_online.h"

@@ -1,7 +1,7 @@
 import type { Gf3044RaceFrame } from "../game/gf3044-race-core";
 import type { KartInput } from "../types";
-import { MAX_LEAD, STEP_MS, type Edge, type Snapshot } from "./protocol";
-import { DuelSimulation } from "./simulation";
+import { MAX_LEAD, STEP_MS, type Edge, type Predictor, type RemoteBody, type SeatSnapshot } from "./protocol";
+
 
 export function maskFor(keys: KartInput) {
   return Number(keys.throttle) | (Number(keys.brake) << 1) |
@@ -33,49 +33,54 @@ export class Clock {
   now(at = performance.now()) { return at + this.offset; }
 }
 
-interface Sample {
-  step: number;
-  frame: Gf3044RaceFrame;
-}
-
-function interpolate(first: Sample, second: Sample, step: number): Gf3044RaceFrame {
-  if (step >= second.step) return second.frame;
-  if (step <= first.step) return first.frame;
-  const amount = (step - first.step) / (second.step - first.step);
-  const from = first.frame.state;
-  const to = second.frame.state;
-  if (Math.hypot(from.x - to.x, from.y - to.y, from.z - to.z) > 12) return second.frame;
-  const state = { ...to };
-  for (const key of ["x", "y", "z", "roll", "pitch", "worldSpeed", "supportHeight"] as const) {
-    state[key] = from[key] + (to[key] - from[key]) * amount;
+function interpolate(from: RemoteBody, to: RemoteBody, amount: number) {
+  if (from.seat !== to.seat || from.resetSeq !== to.resetSeq || to.finished || to.dnf ||
+      Math.hypot(from.x - to.x, from.y - to.y, from.z - to.z) > 12) return to;
+  const body = { ...to };
+  for (const key of ["x", "y", "z", "pitch", "roll", "steer", "vx", "vz", "verticalSpeed"] as const) {
+    body[key] = from[key] + (to[key] - from[key]) * amount;
   }
   const delta = to.yaw - from.yaw;
-  state.yaw = from.yaw + Math.atan2(Math.sin(delta), Math.cos(delta)) * amount;
-  const camera = { ...second.frame.camera };
-  for (const key of ["x", "y", "z", "targetX", "targetY", "targetZ", "fov"] as const) {
-    const start = first.frame.camera[key];
-    camera[key] = start + (camera[key] - start) * amount;
+  body.yaw = from.yaw + Math.atan2(Math.sin(delta), Math.cos(delta)) * amount;
+  return body;
+}
+
+function smooth(first: SeatSnapshot, second: SeatSnapshot, step: number) {
+  const amount = (step - first.step) / (second.step - first.step);
+  const remotes = second.remotes.map((body, i) => interpolate(first.remotes[i], body, amount));
+  const from = first.follow;
+  const to = second.follow;
+  if (!from || !to || from.seat !== to.seat) return { remotes, follow: to };
+  const index = second.remotes.findIndex(body => body.seat === to.seat);
+  if (remotes[index] === second.remotes[index]) return { remotes, follow: to };
+  const camera = { ...to.camera };
+  for (const key of Object.keys(camera) as (keyof typeof camera)[]) {
+    camera[key] = from.camera[key] + (camera[key] - from.camera[key]) * amount;
   }
-  return { state, camera, race: second.frame.race };
+  return { remotes, follow: { ...to, camera } };
 }
 
 export class Timeline {
   private readonly pending: Edge[] = [];
-  private readonly remote: Sample[] = [];
+  private readonly samples: SeatSnapshot[] = [];
   private seq = 0;
   private applied = 0;
   private mask = 0;
-  private predicted = 0;
-  snapshot: Snapshot | null = null;
-  confirmed: Gf3044RaceFrame | null = null;
+  snapshot?: SeatSnapshot;
+  private confirmed?: Gf3044RaceFrame;
 
   constructor(
-    private readonly cars: DuelSimulation[],
+    private readonly predictor: Predictor,
     readonly seat: number,
     readonly raceId: string,
     readonly startsAt: number,
     private readonly clock: Clock,
   ) {}
+
+  get watching() {
+    const local = this.snapshot?.local;
+    return !!local && (local.dnfStep !== null || local.finishStep !== null);
+  }
 
   private estimate(at: number) {
     return Math.floor((this.clock.now(at) - this.startsAt) / STEP_MS);
@@ -88,7 +93,7 @@ export class Timeline {
 
   edge(mask: number, at: number): Edge | undefined {
     const current = this.snapshot;
-    if (!current || current.drivers[this.seat].dnf || current.drivers[this.seat].laps.length === 3) return;
+    if (!current || this.watching) return;
     if (!current.step && this.clock.now(at) < this.startsAt) this.pending.length = 0;
     const last = this.pending.at(-1);
     const step = Math.max(1, current.step + 1, this.target(at), last ? last.step + 1 : 0);
@@ -98,48 +103,52 @@ export class Timeline {
     return edge;
   }
 
-  accept(snapshot: Snapshot, states: Uint8Array[]) {
-    if (snapshot.raceId !== this.raceId || snapshot.step < (this.snapshot?.step ?? 0)) return;
+  accept(snapshot: SeatSnapshot) {
+    if (snapshot.raceId !== this.raceId || snapshot.local.seat !== this.seat || !this.predictor.restore(snapshot)) return;
     this.snapshot = snapshot;
-    const local = snapshot.drivers[this.seat];
-    this.seq = Math.max(this.seq, local.ack);
-    this.applied = local.ack;
-    this.mask = local.mask;
-    while (this.pending.length && this.pending[0].seq <= local.ack) this.pending.shift();
-    this.cars.forEach((car, seat) => car.restore(states[seat]));
-    this.confirmed = this.cars[this.seat].frame();
-    this.predicted = snapshot.step;
-    this.remote.push({ step: snapshot.step, frame: this.cars[1 - this.seat].frame() });
-    if (this.remote.length > 6) this.remote.shift();
+    this.seq = Math.max(this.seq, snapshot.ack);
+    this.applied = snapshot.ack;
+    this.mask = snapshot.local.mask;
+    while (this.pending.length && this.pending[0].seq <= snapshot.ack) this.pending.shift();
+    this.confirmed = this.predictor.frame();
+    this.samples.push(snapshot);
+    if (this.samples.length > 6) this.samples.shift();
   }
 
   sample(at: number) {
     const snapshot = this.snapshot;
-    if (!snapshot || !this.confirmed) return;
-    const local = this.cars[this.seat];
+    const confirmed = this.confirmed;
+    if (!snapshot || !confirmed) return;
     const elapsed = this.clock.now(at) - this.startsAt;
-    const end = elapsed <= 0 ? 0 : Math.min(this.target(at), snapshot.step + MAX_LEAD);
+    const end = elapsed <= 0 ? 0 : Math.min(this.target(at), snapshot.step + MAX_LEAD, snapshot.deadline);
+    const local = this.predictor;
     let index = this.pending.findIndex(edge => edge.seq > this.applied);
-    if (!snapshot.drivers[this.seat].dnf && !this.confirmed.race.finished) {
-      while (this.predicted < end) {
-        const edge = this.pending[index];
-        if (edge && edge.step <= this.predicted + 1) {
-          this.mask = edge.mask;
-          this.applied = edge.seq;
-          index++;
-        }
-        local.step(this.mask);
-        this.predicted++;
-        if (local.frame().race.finished) break;
+    while (!this.watching && local.stepNumber < end && !local.frame().race.finished) {
+      const step = local.stepNumber;
+      const edge = this.pending[index];
+      if (edge && edge.step <= step + 1) {
+        this.mask = edge.mask;
+        this.applied = edge.seq;
+        index++;
       }
+      local.step(this.mask);
+      if (local.stepNumber === step) break;
     }
-    const delayed = this.estimate(at) - Math.ceil((75 + this.clock.rtt * 0.5) / STEP_MS);
-    const upper = this.remote.findIndex(sample => sample.step >= delayed);
-    const opponent = upper < 0 ? this.remote.at(-1)!.frame : upper === 0 ? this.remote[0].frame
-      : interpolate(this.remote[upper - 1], this.remote[upper], delayed);
-    const frames = [local.frame(), opponent];
-    if (this.seat === 1) frames.reverse();
-    return { frames, elapsed, snapshot, confirmed: this.confirmed, seat: this.seat };
+    const delayed = this.estimate(at) - Math.ceil((75 + this.clock.rtt * .5) / STEP_MS);
+    const upper = this.samples.findIndex(sample => sample.step >= delayed);
+    const sample = upper < 0 ? snapshot : upper === 0 ? this.samples[0]
+      : smooth(this.samples[upper - 1], this.samples[upper], delayed);
+    // Transitions must take effect immediately, even when rendering delayed poses.
+    const remotes = snapshot.remotes.map((body, i) => {
+      const old = sample.remotes[i];
+      return body.resetSeq !== old.resetSeq || body.finished || body.dnf ||
+        body.disconnected !== old.disconnected || body.protected !== old.protected ? body : old;
+    });
+    const target = remotes.findIndex(body => body.seat === snapshot.follow?.seat);
+    const canSmooth = target >= 0 && sample.follow?.seat === snapshot.follow?.seat &&
+      remotes[target] === sample.remotes[target];
+    const follow = canSmooth ? sample.follow : snapshot.follow;
+    return { local: local.frame(), remotes, follow, elapsed, snapshot, confirmed, seat: this.seat, watching: this.watching };
   }
 }
 

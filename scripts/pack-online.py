@@ -23,6 +23,18 @@ def pack(target):
     if (build["scene"] != digest(online / "site/duel.bin")
             or build["wasm"] != digest(online / "site/duel.wasm")):
         raise ValueError("对战资源校验失败")
+    site = online / "site"
+    catalog_path = site / "online-catalog.json"
+    if digest(catalog_path) != build["catalog"]:
+        raise ValueError("多人目录校验失败")
+    catalog = json.loads(catalog_path.read_text())
+    if (catalog["buildId"] != build["buildId"] or catalog["wasm"] != build["wasm"]
+            or digest(site / catalog["configUrl"]) != build["karts"]):
+        raise ValueError("多人车型表校验失败")
+    for track in catalog["tracks"]:
+        path = site / track["url"]
+        if path.stat().st_size != track["bytes"] or digest(path) != track["hash"]:
+            raise ValueError(f"多人场景校验失败 {track['id']}")
     for folder, mode in [(online / "site", "online"), (practice, "time-trial")]:
         if json.loads((folder / "version.json").read_text())["mode"] != mode:
             raise ValueError(f"构建类型错误 {folder}")

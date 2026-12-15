@@ -389,7 +389,7 @@ export class Menu {
     this.view.innerHTML = `<div class="trial-frame">
       <header class="trial-header">
         <h1 tabindex="-1" data-arrival>练习计时赛</h1>
-        ${import.meta.env.MODE === "online" ? '<a data-duel-entry href="?duel">双人对战</a>' : ""}
+        ${import.meta.env.MODE === "online" ? '<a data-duel-entry href="?duel">多人对战</a>' : ""}
         <div class="trial-tools">
           ${renderGfCombobox({
             id: "trial-speed-channel",

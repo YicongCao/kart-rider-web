@@ -1,136 +1,175 @@
-import { randomUUID } from "node:crypto";
-import type { DuelSimulation } from "../src/online/simulation";
-import {
-  FINISH_GRACE_STEPS, MAX_LEAD, MAX_STEPS, SNAPSHOT_STEPS, STEP_MS, packSnapshot,
-  type Driver, type Edge, type Result,
-} from "../src/online/protocol";
+import { FINISH_GRACE_STEPS, MAX_LEAD, MAX_STEPS, SNAPSHOT_STEPS, STEP_MS, type Edge } from "../src/online/protocol";
+import type { BattlePlayer } from "./accounts";
+import { COUNTDOWN_MS, validMask, type RaceSpec, type World } from "../src/online/simulation";
 
-export type Simulation = Pick<DuelSimulation, "frame" | "step" | "checkpoint">;
-export type SimulationFactory = (seat: number) => Simulation;
+type Reason = NonNullable<BattlePlayer["dnfReason"]>;
 type Transition = [step: number, mask: number];
 
+type RaceWorld = Pick<World, "step" | "driver" | "snapshotFor" | "stepNumber">;
+export type WorldFactory = (spec: RaceSpec) => RaceWorld;
+
 class Racer {
-  readonly status: Driver = { ack: 0, mask: 0, rank: 1, laps: [], dnf: false };
+  readonly status = { ack: 0, mask: 0, lastInput: 0 };
   readonly inputs: Transition[] = [];
   private readonly pending: Edge[] = [];
   private lastSeq = 0;
-  private lastInput = 0;
   private lastMask = 0;
-  progress = 0;
+  laps: number[] = [];
   timeMs: number | null = null;
+  reason: Reason | null = null;
+  disconnected = false;
+  steps = 0;
 
-  constructor(readonly simulation: Simulation) {}
+  constructor(readonly seat: number) {}
 
   get done() {
-    return this.timeMs !== null || this.status.dnf;
+    return this.timeMs !== null || this.reason !== null;
   }
 
   enqueue(edge: Edge, current: number, grid: boolean) {
-    if (this.done || !Number.isSafeInteger(edge.seq) || edge.seq <= this.lastSeq ||
+    if (this.done || this.disconnected || !Number.isSafeInteger(edge.seq) ||
+        edge.seq <= this.lastSeq || edge.seq > 0xffffffff ||
         !Number.isSafeInteger(edge.step) || edge.step < 1 || edge.step < current - MAX_LEAD ||
-        edge.step > current + MAX_LEAD || !Number.isInteger(edge.mask) || edge.mask < 0 ||
-        edge.mask > 127 || (edge.mask & 12) === 12 || this.pending.length >= 64) return false;
+        edge.step > current + MAX_LEAD || !validMask(edge.mask) || this.pending.length >= 64) return false;
     if (grid) this.pending.length = 0;
-    const previous = this.pending.at(-1);
-    const step = Math.max(edge.step, current + 1, previous ? previous.step + 1 : 1);
+    const step = Math.max(edge.step, current + 1, (this.pending.at(-1)?.step ?? 0) + 1);
     if (step > current + MAX_LEAD) return false;
-    this.pending.push({ step, mask: edge.mask, seq: edge.seq });
+    this.pending.push({ ...edge, step });
     this.lastSeq = edge.seq;
     return true;
   }
 
-  release(dnf: boolean) {
+  release(reason?: Reason) {
     this.pending.length = 0;
     this.status.mask = 0;
     this.status.ack = this.lastSeq;
-    if (dnf && !this.done) this.status.dnf = true;
+    if (reason && !this.done) {
+      this.reason = reason;
+    }
   }
 
-  advance(step: number) {
-    if (this.done) return;
-    const edge = this.pending[0];
-    if (edge && edge.step <= step) {
-      this.pending.shift();
-      this.status.mask = edge.mask;
-      this.status.ack = edge.seq;
-      this.lastInput = step;
-    } else if (step - this.lastInput >= 500 / STEP_MS) {
-      this.status.mask = 0;
+  input(step: number) {
+    const { status } = this;
+    if (this.pending[0]?.step === step) {
+      const edge = this.pending.shift()!;
+      status.mask = edge.mask;
+      status.ack = edge.seq;
+      status.lastInput = step;
+    } else if (step - status.lastInput >= 500 / STEP_MS) {
+      status.mask = 0;
     }
-    if (this.lastMask !== this.status.mask) {
-      this.lastMask = this.status.mask;
-      this.inputs.push([step, this.lastMask]);
+    if (this.lastMask !== status.mask) this.inputs.push([step, status.mask]);
+    this.lastMask = status.mask;
+    return status.mask;
+  }
+
+  observe(step: number, world: RaceWorld, lapsTarget: number) {
+    const state = world.driver(this.seat);
+    if (state.lapSteps.length > this.laps.length) {
+      const last = state.lapSteps.at(-1);
+      if (last !== step || state.lapSteps.length !== this.laps.length + 1 ||
+          state.lapSteps.length > lapsTarget) throw Error("计圈状态不一致");
+      this.laps.push((step - (state.lapSteps.at(-2) ?? 0)) * STEP_MS);
     }
-    this.simulation.step(this.status.mask);
-    const { state, race } = this.simulation.frame();
-    const laps = this.status.laps;
-    if (state.step !== step || race.lap < laps.length || race.lap > laps.length + 1 ||
-        race.lap > 3 || race.finished !== (race.lap === 3)) throw Error("计圈状态不一致");
-    if (race.lap > laps.length) laps.push(step * STEP_MS - laps.reduce((sum, lap) => sum + lap, 0));
-    this.progress = race.lap + race.lapProgress;
-    if (race.finished) this.timeMs = step * STEP_MS;
+    this.steps = step;
+    if (state.finishStep !== null) {
+      if (state.finishStep !== step || this.laps.length !== lapsTarget) throw Error("冲线状态不一致");
+      this.timeMs = step * STEP_MS;
+    }
+    if (state.dnfStep !== null) this.release("timeout");
   }
 }
 
 export class Race {
-  readonly id = randomUUID();
-  readonly drivers: Racer[];
   readonly startsAt: number;
+  private readonly world: RaceWorld;
+  private dnfBefore = 0;
+  private readonly drivers: Racer[];
+  private readonly masks = new Uint8Array(8);
+  private readonly events: { step: number; seat: number; type: string }[] = [];
+  private deadline = MAX_STEPS;
+  private maxBacklog = 0;
   step = 0;
-  deadline = MAX_STEPS;
-  maxBacklog = 0;
-  invalid = false;
 
-  constructor(create: SimulationFactory, now: number) {
-    this.drivers = [new Racer(create(0)), new Racer(create(1))];
-    this.startsAt = now + 3200;
+  constructor(readonly spec: RaceSpec, now: number, createWorld: WorldFactory) {
+    this.startsAt = now + COUNTDOWN_MS;
+    this.world = createWorld(spec);
+    this.drivers = spec.entries.map(entry => new Racer(entry.seat));
   }
 
-  get done() {
-    return this.invalid || this.drivers.every(driver => driver.done);
+  get done() { return this.drivers.every(driver => driver.done); }
+
+  input(seat: number, edge: Edge, now: number) {
+    return this.drivers.find(driver => driver.seat === seat)?.enqueue(edge, this.step, now < this.startsAt) ?? false;
   }
 
-  input(seat: number, raceId: string, edge: Edge, now: number) {
-    return this.id === raceId && this.drivers[seat].enqueue(edge, this.step, now < this.startsAt);
+  presence(seat: number, type: "offline" | "online" | "left" | "disconnect") {
+    const driver = this.drivers.find(row => row.seat === seat);
+    if (!driver || driver.done) return;
+    this.events.push({ seat, step: this.step, type });
+    if (type === "left" || type === "disconnect") this.dnfBefore |= 1 << seat;
+    driver.disconnected = type === "offline";
+    if (type !== "online") driver.release(type === "offline" ? undefined : type);
   }
 
-  tick(now: number, send: (bytes: Uint8Array) => void) {
+  tick(now: number, send: (seat: number, bytes: Uint8Array) => void) {
     const target = Math.min(this.deadline, Math.floor((now - this.startsAt) / STEP_MS));
     this.maxBacklog = Math.max(this.maxBacklog, target - this.step);
     if (target - this.step > 1000) throw Error("模拟时钟超时");
     while (this.step < target && !this.done) {
       this.step++;
+      let disconnected = 0;
       for (const driver of this.drivers) {
-        driver.advance(this.step);
-        if (driver.timeMs !== null) this.deadline = Math.min(this.deadline, this.step + FINISH_GRACE_STEPS);
-        if (this.step === this.deadline) driver.release(true);
+        if (driver.disconnected) disconnected |= 1 << driver.seat;
+        this.masks[driver.seat] = driver.done ? 0 : driver.input(this.step);
       }
-      if (this.step % SNAPSHOT_STEPS === 0 || this.done) send(this.snapshot(now));
+      this.world.step({ step: this.step, masks: this.masks, dnfBefore: this.dnfBefore, disconnected });
+      this.dnfBefore = 0;
+      if (this.world.stepNumber !== this.step) throw Error("世界步不一致");
+      for (const driver of this.drivers) {
+        if (driver.done) continue;
+        driver.observe(this.step, this.world, this.spec.laps);
+        if (driver.timeMs !== null) this.deadline = Math.min(this.deadline, this.step + FINISH_GRACE_STEPS);
+      }
+      // Credit every crossing at the deadline before timing out the remaining drivers.
+      if (this.step === this.deadline) {
+        for (const driver of this.drivers) if (!driver.done) driver.release("timeout");
+      }
+      if (this.step % SNAPSHOT_STEPS === 0 || this.done) {
+        for (const driver of this.drivers) {
+          if (!driver.disconnected && (!driver.reason || driver.reason === "timeout")) {
+            send(driver.seat, this.snapshotFor(driver.seat, now));
+          }
+        }
+      }
     }
   }
 
-  snapshot(now: number) {
-    for (const [seat, driver] of this.drivers.entries()) {
-      const other = this.drivers[1 - seat];
-      const behind = driver.timeMs !== null
-        ? other.timeMs !== null && other.timeMs < driver.timeMs
-        : other.timeMs !== null || (!other.status.dnf && (driver.status.dnf || driver.progress < other.progress));
-      driver.status.rank = behind ? 2 : 1;
-    }
-    return packSnapshot({
-      raceId: this.id, now, step: this.step, deadline: this.deadline,
-      drivers: this.drivers.map(driver => driver.status),
-    }, this.drivers[0].simulation.checkpoint(), this.drivers[1].simulation.checkpoint());
+  snapshotFor(seat: number, now: number) {
+    const { ack, lastInput } = this.drivers.find(driver => driver.seat === seat)!.status;
+    return this.world.snapshotFor(seat, { now, ack, lastInputStep: lastInput });
   }
 
-  results(): Result[] {
-    if (this.invalid) return [];
-    const times = this.drivers.flatMap(driver => driver.timeMs === null ? [] : [driver.timeMs]);
-    return this.drivers.map(({ timeMs, status }, seat) => ({
-      seat, timeMs,
-      gapMs: timeMs === null ? null : timeMs - Math.min(...times),
-      bestMs: status.laps.length ? Math.min(...status.laps) : null,
+  results() {
+    const times = this.drivers.flatMap(driver => driver.timeMs ?? []);
+    return this.drivers.map(({ seat, timeMs, laps, reason }) => ({
+      seat, timeMs, lapTimes: laps, dnfReason: reason,
       rank: timeMs === null ? null : 1 + times.filter(time => time < timeMs).length,
-    })).sort((first, second) => (first.rank ?? 3) - (second.rank ?? 3));
+      gapMs: timeMs === null ? null : timeMs - Math.min(...times),
+      bestLapMs: laps.length ? Math.min(...laps) : null,
+    })).sort((a, b) => (a.rank ?? 9) - (b.rank ?? 9));
+  }
+
+  journal() {
+    return {
+      spec: this.spec, steps: this.step, maxBacklog: this.maxBacklog, events: this.events,
+      cars: this.drivers.map(({ seat, laps, inputs, steps }) => ({
+        seat, laps, inputs, steps,
+      })),
+    };
   }
 }
+
+export type RaceEngine = Pick<Race, "spec" | "startsAt" | "done" | "tick" | "presence" |
+  "input" | "snapshotFor" | "results" | "journal">;
+export type RaceFactory = (spec: RaceSpec, now: number) => RaceEngine;
