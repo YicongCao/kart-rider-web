@@ -26,7 +26,7 @@ class Batch05RoadsTest(unittest.TestCase):
         dj = json.loads((ROOT / "src/game/gf3044-direction-jump-ranges.json").read_bytes())
         rows = [(row["mesh"], row["first"], row["count"], row["surface"])
                 for row in dj["tracks"]["beach_I03"]["ranges"]]
-        self.assertEqual(rows, [[23, first, count, "DJ20/0/20"]
+        self.assertEqual(rows, [(23, first, count, "DJ20/0/20")
                                 for first, count in [(342, 42), (390, 48), (1143, 36)]])
         for mesh, start, count, _ in rows:
             self.assertFalse(any(in_range(i, ranges(mesh)) for i in range(start, start + count, 3)))
