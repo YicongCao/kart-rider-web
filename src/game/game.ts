@@ -20,7 +20,7 @@ import { loadCharacterModel } from "./character-model";
 import { ChaseCamera, type RouteGradeSample } from "./chase-camera";
 import { DriveCameraWriter } from "./gf3044-drive-camera";
 import { InputController, type GameAction } from "./input";
-import { readGf3044DebugQuery, resolveGf3044DebugRuntime } from "./gf3044-debug-settings";
+import { GF3044_DEBUG_FLAGS, readGf3044DebugQuery, resolveGf3044DebugRuntime } from "./gf3044-debug-settings";
 import { Gf3044SceneRayRuntime } from "./gf3044-scene-ray";
 import { resetGf3044CoreShadowRuntimeStats } from "./gf3044-core-shadow";
 import {
@@ -39,6 +39,10 @@ import {
   loadKartCatalog,
 } from "./kart-catalog";
 import { KartView } from "./kart-view";
+import { createKartSimTrack } from "./kartsim-track";
+import { KartSimVehicle } from "./kartsim-vehicle";
+import type { Route } from "./route";
+import type { TrackCollision } from "./track-collision";
 import { RaceWorld } from "./world";
 import {
   DEFAULT_SPEED_CHANNEL_ID,
@@ -78,6 +82,9 @@ import {
 } from "./gf3044-race-core";
 
 const gf3044DebugQuery = readGf3044DebugQuery();
+// Keep explicit GF3044 experiments (including the kill switches) on their own vehicle.
+const useGf3044Vehicle = GF3044_DEBUG_FLAGS.some(({ key }) =>
+  key !== "gf3044WasmCamera" && gf3044DebugQuery.has(key));
 const {
   gf3044WasmRaceCore: GF3044_WASM_RACE_CORE_QUERY,
   gf3044WasmVehicleStep: GF3044_VEHICLE_STEP_QUERY,
@@ -191,8 +198,9 @@ interface DebugSnapshot {
   characterId: string | null;
   characterModelUrl: string | null;
   speedChannel: SpeedChannelId;
-  tuningSource: ResolvedKartTuning["source"] | null;
-  tuning: VehicleTuning | null;
+  physicsEngine: "kartsim" | "gf3044" | null;
+  tuningSource: ResolvedKartTuning["source"] | KartSimVehicle["source"] | null;
+  tuning: VehicleTuning | KartSimVehicle["tuning"] | null;
   transformState: KartTransformState;
   time: number;
   lap: number;
@@ -249,7 +257,7 @@ export class Game {
   private input: InputController;
   private world: RaceWorld;
   private kartView: KartView;
-  private vehicle: KartVehicle | null = null;
+  private vehicle: KartVehicle | KartSimVehicle | null = null;
   private phase: RacePhase = "menu";
   private selectedTrackId = "";
   private selectedKartId = "";
@@ -258,7 +266,7 @@ export class Game {
   private selectedHudEra: HudEra = "early";
   private currentTrack: TrackInfo | null = null;
   private currentKart: KartCatalogEntry | null = null;
-  private currentTuning: ResolvedKartTuning | null = null;
+  private currentTuning: ResolvedKartTuning | Pick<KartSimVehicle, "source" | "channelId" | "tuning"> | null = null;
   private routeForward: [number, number, number] = [0, 0, 1];
   private routeGrade: RouteGradeSample = { grade: 0, forwardX: 0, forwardZ: 1 };
   private lastFrame = 0;
@@ -455,7 +463,8 @@ export class Game {
         ? this.frameClock
         : null;
       const coreActive = vehicle.raceCoreActive;
-      let stepAt = frameClock || coreActive ? frameStart : now - rawDelta * 1000;
+      const useVehicleClock = coreActive || vehicle instanceof KartSimVehicle;
+      let stepAt = frameClock || useVehicleClock ? frameStart : now - rawDelta * 1000;
       const observation = this.vehicleStep && {
         previousMs: previousFrame, nowMs: now, startMs: stepAt, clock: !!frameClock,
         segments: 0, seconds: 0, before: vehicle.stepRemainderSeconds,
@@ -472,7 +481,7 @@ export class Game {
           drift: keys.drift,
           boost: keys.boost,
         };
-        if (exact) vehicle.stepSubstep(seconds, input);
+        if (exact && vehicle instanceof KartVehicle) vehicle.stepSubstep(seconds, input);
         else vehicle.step(seconds, input);
         if (observation) {
           observation.segments++;
@@ -491,8 +500,9 @@ export class Game {
         );
         this.recordFrameClock(elapsedMs, backlogMs, replay);
       } else {
-        const end = coreActive ? Math.min(now, frameStart + GF3044_RACE_MAX_FRAME_MS) : now;
-        this.input.advanceFrame(stepAt, end, FIXED_STEP_SECONDS * 1000, (seconds, keys) => {
+        const end = useVehicleClock ? Math.min(now, frameStart + GF3044_RACE_MAX_FRAME_MS) : now;
+        const inputTickMs = vehicle instanceof KartSimVehicle ? 0 : FIXED_STEP_SECONDS * 1000;
+        this.input.advanceFrame(stepAt, end, inputTickMs, (seconds, keys) => {
           drive(seconds, keys, false);
         });
         if (end < now) {
@@ -586,7 +596,7 @@ export class Game {
    * core to the vehicle. Any failure leaves the TypeScript kernel in charge.
    */
   private attachRaceCore(): void {
-    if (!GF3044_WASM_RACE_CORE_QUERY || !this.raceCore || !this.vehicle) return;
+    if (!GF3044_WASM_RACE_CORE_QUERY || !this.raceCore || !(this.vehicle instanceof KartVehicle)) return;
     const { route, collision } = this.world;
     if (!route || !collision) {
       this.raceCore = null;
@@ -595,9 +605,8 @@ export class Game {
     try {
       const core = this.raceCore;
       if (!core) return;
-      if (!this.currentTuning) return;
       core.reset();
-      core.configure(this.currentTuning.tuning, this.lapRule.laps);
+      core.configure(this.vehicle.tuning, this.lapRule.laps);
       core.loadTrack(collision.coreGeometry());
       const trackId = this.world.track?.id ?? this.currentTrack?.id;
       if (trackId) {
@@ -644,7 +653,7 @@ export class Game {
 
   private cancelStartBoostRequest = () => {
     this.pendingStartBoostAt = Number.POSITIVE_INFINITY;
-    this.vehicle?.cancelStartBoostRequest();
+    if (this.vehicle instanceof KartVehicle) this.vehicle.cancelStartBoostRequest();
   };
 
   private recordFrameClock(
@@ -876,27 +885,10 @@ export class Game {
     target?.focus({ preventScroll: true });
   }
 
-  private resetRaceState(track: TrackInfo, channel: SpeedChannelId) {
-    const { route, collision } = this.world;
-    if (!route || !collision) {
-      return;
-    }
-    resetGf3044WasmStats();
-    if (GF3044_VEHICLE_STEP_QUERY) this.vehicleStep = new Gf3044VehicleStep();
-    this.startBoostGoAt = Number.NEGATIVE_INFINITY;
-    this.frameClockActive = false;
-    this.resetRacingClock(true, true);
-    this.markCameraOwner("none");
-    this.cameraTrace = [];
-    this.cameraTraceSerial = 0;
-    if (GF3044_WASM_FRAME_CLOCK_QUERY) this.ensureFrameClock();
-    resetGf3044CoreShadowRuntimeStats();
-    this.world.resize();
-    this.world.skidMarks?.clear();
-    this.kartView.setGroundTrailEnabled(this.world.skidMarks === null);
-    this.audio.setKartEngine(this.kartView.meta?.parameters?.EngineSound);
-    const start = route.points[0];
-    const yaw = Math.atan2(start.f[0], start.f[2]);
+  private createGf3044Vehicle(
+    track: TrackInfo, channel: SpeedChannelId, route: Route, collision: TrackCollision,
+    position: { x: number; y: number; z: number }, yaw: number,
+  ) {
     const localSampler = {
       length: route.length,
       nearest: (x: number, z: number, hint = -1, height?: number) => {
@@ -919,7 +911,6 @@ export class Game {
        A39040 surface mode; the vehicle keeps its mode-0 fallback until real
        contact data supplies one. */
     const surfaceAt = () => trackSurface(track.id);
-    const startHeight = collision.groundHeight(start.p[0], start.p[1], start.p[2]) ?? start.p[1];
     this.currentTuning = resolveKartTuning(
       channel,
       this.currentKart?.id ?? null,
@@ -927,8 +918,8 @@ export class Game {
     );
     const sceneRay = GF3044_SCENE_RAY_QUERY ? new Gf3044SceneRayRuntime() : null;
     this.sceneRay = sceneRay;
-    this.vehicle = new KartVehicle({
-      position: { x: start.p[0], y: startHeight, z: start.p[2] },
+    const vehicle = new KartVehicle({
+      position,
       yaw,
       speed: 0,
       tuning:
@@ -971,8 +962,41 @@ export class Game {
         : (x, z, _progress, height, ceiling) => collision.groundHeight(x, height, z, ceiling),
       surfaceAt,
     });
-    this.vehicle.prepareGf3044Wasm();
+    vehicle.prepareGf3044Wasm();
     sceneRay?.prepare();
+    return vehicle;
+  }
+
+  private resetRaceState(track: TrackInfo, channel: SpeedChannelId) {
+    const { route, collision } = this.world;
+    if (!route || !collision || !this.currentKart) {
+      return;
+    }
+    resetGf3044WasmStats();
+    if (GF3044_VEHICLE_STEP_QUERY) this.vehicleStep = new Gf3044VehicleStep();
+    this.startBoostGoAt = Number.NEGATIVE_INFINITY;
+    this.frameClockActive = false;
+    this.resetRacingClock(true, true);
+    this.markCameraOwner("none");
+    this.cameraTrace = [];
+    this.cameraTraceSerial = 0;
+    if (GF3044_WASM_FRAME_CLOCK_QUERY) this.ensureFrameClock();
+    resetGf3044CoreShadowRuntimeStats();
+    this.world.resize();
+    this.world.skidMarks?.clear();
+    this.kartView.setGroundTrailEnabled(this.world.skidMarks === null);
+    this.audio.setKartEngine(this.kartView.meta?.parameters?.EngineSound);
+    const start = route.points[0];
+    const yaw = Math.atan2(start.f[0], start.f[2]);
+    const kartSimTrack = useGf3044Vehicle ? null : createKartSimTrack(collision, track.id);
+    const startHeight = (kartSimTrack ?? collision).groundHeight(...start.p) ?? start.p[1];
+    const position = { x: start.p[0], y: startHeight, z: start.p[2] };
+    if (kartSimTrack) {
+      this.vehicle = new KartSimVehicle(kartSimTrack, this.currentKart, this.kartView.meta, channel, position, yaw);
+      this.currentTuning = { channelId: channel, source: this.vehicle.source, tuning: this.vehicle.tuning };
+    } else {
+      this.vehicle = this.createGf3044Vehicle(track, channel, route, collision, position, yaw);
+    }
     this.driveCamera?.prepare();
     this.finishPlayback = null;
     this.lapRule = practiceLapRule(track.id);
@@ -988,7 +1012,7 @@ export class Game {
     this.wrongWay = false;
     this.hud.show(track, {
       kartId: this.currentKart?.id ?? null,
-      nitroCapacity: this.currentTuning.tuning.n2oCapacity,
+      nitroCapacity: this.vehicle.tuning.n2oCapacity,
       targetLaps: this.lapRule.laps,
       tachometerName: this.kartView.meta?.parameters?.TachometerName,
       speedChannel: this.selectedSpeedChannelId,
@@ -1051,8 +1075,10 @@ export class Game {
       (this.gridElapsed - (GRID_INTRO_SECONDS + 3)) * 1000,
     );
     this.startBoostGoAt = performance.now() - goOvershootMs;
-    this.vehicle.setStartAt(0, true);
-    this.vehicle.primeThrottleHeld(this.input.snapshot().throttle);
+    if (this.vehicle instanceof KartVehicle) {
+      this.vehicle.setStartAt(0, true);
+      this.vehicle.primeThrottleHeld(this.input.snapshot().throttle);
+    }
     this.hud.showCountdown("开始");
     this.audio.sfx("countGo");
   }
@@ -1063,6 +1089,10 @@ export class Game {
     }
     const route = this.world.route;
     if (!route) {
+      return;
+    }
+    if (this.vehicle instanceof KartSimVehicle && this.vehicle.consumeResetRequest()) {
+      this.resetVehicle(true);
       return;
     }
     const position: Vec3 = [state.x, state.y, state.z];
@@ -1187,6 +1217,9 @@ export class Game {
       this.previousProgress > route.length * 0.7 &&
       sample.s < route.length * 0.3;
     this.previousProgress = sample.s;
+    if (this.vehicle instanceof KartSimVehicle) {
+      this.vehicle.setRouteProgress(sample, route.length, this.currentLap + Number(wrappedForward));
+    }
 
     if (wrappedForward) {
       this.lapArmed = false;
@@ -1692,17 +1725,18 @@ export class Game {
     }
     const state = this.vehicle.state;
     let sample = route.query(state.x, state.z, this.routeHint, state.y);
+    const surface = this.vehicle instanceof KartSimVehicle ? this.vehicle.track : collision;
     if (automatic) {
-      const index = automaticRecoveryIndex(route, collision, this.lastGroundedRouteIndex);
+      const index = automaticRecoveryIndex(route, surface, this.lastGroundedRouteIndex);
       const point = route.points[index];
       sample = route.query(point.p[0], point.p[2], index, point.p[1]);
     }
-    let resetHeight = collision.groundHeight(sample.x, sample.y, sample.z);
+    let resetHeight = surface.groundHeight(sample.x, sample.y, sample.z);
     if (resetHeight === null) {
       for (let offset = 0; offset < route.points.length; offset++) {
         const index = sample.index - offset;
         const point = route.pointAt(index);
-        resetHeight = collision.groundHeight(point.p[0], point.p[1], point.p[2]);
+        resetHeight = surface.groundHeight(...point.p);
         if (resetHeight !== null) {
           sample = route.query(point.p[0], point.p[2], index, resetHeight);
           break;
@@ -1798,6 +1832,7 @@ export class Game {
   }
 
   private exposeDebugApi() {
+    const gf3044Vehicle = () => this.vehicle instanceof KartVehicle ? this.vehicle : null;
     const api = {
       snapshot: (): DebugSnapshot => {
         const state = this.vehicle?.state;
@@ -1810,6 +1845,7 @@ export class Game {
           characterId: this.kartView.rigInfo?.characterId ?? null,
           characterModelUrl: this.kartView.rigInfo?.characterModelUrl ?? null,
           speedChannel: this.currentTuning?.channelId ?? this.selectedSpeedChannelId,
+          physicsEngine: this.vehicle instanceof KartSimVehicle ? "kartsim" : this.vehicle ? "gf3044" : null,
           tuningSource: this.currentTuning?.source ?? null,
           tuning: this.vehicle ? { ...this.vehicle.tuning } : null,
           transformState: this.kartView.animator?.state ?? "idle",
@@ -1865,12 +1901,12 @@ export class Game {
       speedChannels: () => [...SPEED_CHANNEL_IDS],
       gf3044WasmStats: () => getGf3044WasmStats(),
       gf3044VehicleStepStats: () => this.vehicleStep?.stats() ?? null,
-      gf3044NativeAttitudeStats: () => this.vehicle?.gf3044NativeAttitudeStats() ?? null,
-      gf3044NativeSupportStats: () => this.vehicle?.gf3044NativeSupportStats() ?? null,
+      gf3044NativeAttitudeStats: () => gf3044Vehicle()?.gf3044NativeAttitudeStats() ?? null,
+      gf3044NativeSupportStats: () => gf3044Vehicle()?.gf3044NativeSupportStats() ?? null,
       gf3044SceneRayStats: () => this.sceneRay?.stats() ?? null,
       gf3044DriveCameraStats: () => this.driveCamera?.stats() ?? null,
       gf3044CoreShadowStats: () =>
-        this.vehicle?.gf3044CoreShadowStats() ?? null,
+        gf3044Vehicle()?.gf3044CoreShadowStats() ?? null,
       gf3044RaceCoreStats: () =>
         this.vehicle?.raceCoreActive ? this.raceCore?.stats() ?? null : null,
       gf3044RaceCoreMechanics: () =>
@@ -1884,7 +1920,7 @@ export class Game {
           camera: frame.camera,
         } : null;
       },
-      gf3044RaceCoreFault: () => this.vehicle?.raceCoreFaultReason ?? null,
+      gf3044RaceCoreFault: () => gf3044Vehicle()?.raceCoreFaultReason ?? null,
       cameraTrace: () => this.cameraTrace.map((frame) => ({
         ...frame,
         position: [...frame.position] as [number, number, number],

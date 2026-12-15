@@ -685,7 +685,7 @@ for (const { file, through, count } of [
   });
 }
 
-test.describe("production browser entry kart tuning integration", () => {
+test.describe("GF3044 browser entry kart tuning integration", () => {
   let server: ViteDevServer | null = null;
   let browser: Browser | null = null;
   let baseUrl = "";
@@ -724,7 +724,7 @@ test.describe("production browser entry kart tuning integration", () => {
     page.on("pageerror", (error) => errors.push(error.message));
     try {
 
-    await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
+    await page.goto(baseUrl + "?gf3044Wasm=0", { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => Boolean((window as any).kartGame), null, { timeout: 30_000 });
 
     // 1. Normal menu entry: practice room -> village -> cotton6 -> start race.

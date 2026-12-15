@@ -5,6 +5,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "prepare": "node packages/kartsim-physics/build.mjs",
     "dev": "vite --host 0.0.0.0",
     "build": "tsc && vite build",
     "build:time-trial": "tsc && node scripts/build-time-trial.mjs",
@@ -19,6 +20,7 @@
   },
   "keywords": [],
   "dependencies": {
+    "@kartsim/physics": "file:packages/kartsim-physics",
     "sirv": "3.0.2",
     "three": "^0.181.1",
     "ws": "8.23.2"

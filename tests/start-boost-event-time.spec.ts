@@ -82,6 +82,17 @@ async function enterPractice(page: Page, touch: boolean, query = "") {
     };
     const watchVehicle = () => {
       const vehicle = game.vehicle;
+      if ((window as any).kartGame.snapshot().physicsEngine === "kartsim") {
+        const step = vehicle.step;
+        vehicle.step = function (seconds: number, input: { throttle?: number }) {
+          const { time, boostCount } = this.state;
+          const sample = { simMs: time * 1000, wallAt: performance.now() };
+          step.call(this, seconds, input);
+          if (input.throttle && !trace.steps.length) trace.steps.push(sample);
+          if (this.state.boostCount > boostCount) trace.ignition.push(sample);
+        };
+        return;
+      }
       const original = vehicle.substep;
       vehicle.substep = function (input: { throttle?: number }, ...rest: unknown[]) {
         const simMs = this.elapsedSeconds * 1000;

@@ -320,6 +320,35 @@ export class TrackCollision {
     });
   }
 
+  /** Read a reviewed range without registering it in the shared collision grid. */
+  kartSimStartTriangles(meshId: number, first: number, count: number, indexCount: number) {
+    const faces: { a: Vector3; b: Vector3; c: Vector3; normal: Vector3 }[] = [];
+    const { scene, parser } = this.gltf;
+    scene.traverse(mesh => {
+      if (!(mesh instanceof Mesh) || parser.associations.get(mesh)?.meshes !== meshId) return;
+      const positions = mesh.geometry.getAttribute("position");
+      const indices = mesh.geometry.index;
+      if (faces.length || parser.json.meshes[meshId].primitives.length !== 1 ||
+          !positions || !indices || indices.count !== indexCount ||
+          first < 0 || first % 3 || count <= 0 || count % 3 || first + count > indexCount) {
+        throw new Error(`Invalid KartSim start range ${meshId}/${first}/${count}`);
+      }
+      const vertex = (i: number) => new Vector3()
+        .fromBufferAttribute(positions, indices.getX(i))
+        .applyMatrix4(mesh.matrixWorld);
+      for (let i = first; i < first + count; i += 3) {
+        const a = vertex(i), b = vertex(i + 1), c = vertex(i + 2);
+        const normal = Triangle.getNormal(a, b, c, new Vector3());
+        if (!(normal.y >= FLOOR_NORMAL_Y)) {
+          throw new Error(`Invalid KartSim start triangle ${meshId}/${i}`);
+        }
+        faces.push({ a, b, c, normal });
+      }
+    });
+    if (!faces.length) throw new Error(`Missing KartSim start mesh ${meshId}`);
+    return faces;
+  }
+
   private addFace(triangle: Triangle, kind: "auto" | "wall" | "ground", xzTolerance = 1e-7, overlay = false) {
     const { a, b, c } = triangle;
     const normal = triangle.getNormal(new Vector3());

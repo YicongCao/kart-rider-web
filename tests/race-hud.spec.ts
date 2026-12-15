@@ -275,7 +275,7 @@ for (const viewport of viewports) {
         for (let count = 1; count <= 3; count++) {
           await page.evaluate(() => {
             const vehicle = (window as any).__kartDebug.game.vehicle;
-            vehicle.committedGauge = vehicle.configuration.driftMaxGauge;
+            vehicle.physics.runtime.committedGauge = vehicle.tuning.driftMaxGauge;
           });
           await expect.poll(() => page.evaluate(() => (window as any).kartGame.snapshot().n2oCharges)).toBe(count);
           await expect(page.locator(`.is-ready[data-item-slot="${count - 1}"]`)).toBeVisible();
@@ -579,7 +579,7 @@ test("practice equipment selects the native instrument and releases it on return
         expect(idleIcon).toMatchObject({ startKeepsIcon: true, startGlows: true });
         await page.evaluate(() => {
           const { vehicle } = (window as any).__kartDebug.game;
-          vehicle.committedGauge = vehicle.configuration.driftMaxGauge;
+          vehicle.physics.runtime.committedGauge = vehicle.tuning.driftMaxGauge;
         });
         await expect.poll(async () => (await snapshot()).n2oCharges).toBeGreaterThan(0);
         await page.keyboard.down("ArrowUp");
@@ -688,7 +688,7 @@ test("cottonX opens and closes the native dual dashboard with N2O", async ({}, t
     await saveShot(page, testInfo, "cottonX-dual-idle");
     await page.evaluate(() => {
       const { vehicle } = (window as any).__kartDebug.game;
-      vehicle.committedGauge = vehicle.configuration.driftMaxGauge;
+      vehicle.physics.runtime.committedGauge = vehicle.tuning.driftMaxGauge;
     });
     await expect.poll(async () => (await snapshot()).n2oCharges).toBeGreaterThan(0);
     await page.keyboard.down("ArrowUp");

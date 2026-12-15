@@ -236,6 +236,8 @@ trace 对照，禁止只靠猜几何或手工加一块隐形地面。
 
 ## 6. 比赛入口与移植进度
 
+2026-12-15 物理重构分支的练习房默认以 KartSim `AL` 驾驶。单人开发、普通生产及静态计时赛共用这个入口。显式 GF3044 物理实验仍可选择原来的 TS、WASM 分核或 RaceCore。双人邀请赛继续使用服务端与浏览器共享的 RaceCore。[入口与对照方法](docs/handling.md)
+
 2026-12-11 的主线状态见[内核和玩家反馈交接](docs/playtests/2026-12-11-integration.md)。其中列出可在比赛中执行的 WASM、仍由 TS 负责的部分、未放行的候选及工作树恢复提交。
 
 ### 2026-12-10 基线
@@ -265,6 +267,13 @@ Web 已呈现跨圈胎痕、仪表、车灯和提示音。[共享核心第二段
 ## 7. 进度日志
 
 每完成一项，在这里追加一行；`[x]` 必须有可复现证据或独立验收。
+
+### 2026-12-15 · 单人练习房接入 KartSim
+
+- [x] `trace`（Web）使用本地包 [@kartsim/physics](packages/kartsim-physics/package.json) 固定上游 `6c631c8ca1c8ad5986823602b1b5da181052a9e4`。四组车、图和频道的 12,000 帧共 93,000 个子步，逐帧核对包内 AL 与独立编译的上游 AL 的车身、轮胎、状态和计数。[车辆对照](tests/kartsim-vehicle.spec.ts)
+- [x] `trace`（Web）七图起跑带按原包静态道路索引补入 KartSim 场景。棉花糖 C1 标准速度在全部 186 图分别起步一秒、复位后再行驶一秒，均可接地前进。另从练习房选择棉花糖 SR，在城镇高速公路按 F5 实时完成两圈，263.006 秒，零复位并回房。[赛道回归](tests/kartsim-track.spec.ts)
+- [x] `trace`（Web）两处复位面触发 AL 复位请求，`village_R14` 的 `bcharge` 增加集气，`world_I03` 和 `nemo_I01` 的方向跳板经 AL 积分后分别沿世界坐标 −Z 和 +Z 起跳。[机关回归](tests/kartsim-track.spec.ts)
+- [ ] GF3044 原生逐帧轨迹、动态机关、rail 和全图完赛待验。M1 至 M7 按原生与各自里程碑口径另验。Web 证据在外层 `work/playtests/physics-kartsim-20261215/` 的 `parity-final.log`、`grids-final.log`、`roads/` 与 `realtime/village.json`。
 
 ### 2026-12-15 · 连续时钟与双人赛跨圈恢复
 
