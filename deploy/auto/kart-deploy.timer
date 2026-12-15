@@ -1,0 +1,11 @@
+[Unit]
+Description=Check for a new Kart main revision
+
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=90s
+AccuracySec=1s
+Unit=kart-deploy.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,24 @@
+[Unit]
+Description=Publish main to Kart time trials and invitation races
+Wants=network-online.target
+After=network-online.target docker.service kart-proxy.service
+Requires=docker.service
+ConditionPathExists=!/srv/kart/auto/state/paused
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/kart/auto
+ExecStart=/usr/bin/python3 -Bu /srv/kart/auto/bin/release.py
+TimeoutStartSec=60min
+Nice=10
+CPUWeight=20
+IOWeight=20
+UMask=0022
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/kart
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
