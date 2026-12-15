@@ -935,8 +935,15 @@ static void core_respawn(gf3044_race_session *s, int index, int reason) {
   core_update_camera(s, 0.016f, 1);
 }
 
-static void core_step_internal(gf3044_race_session *s, float throttle, float brake,
-                               float steer, int drift, int boost) {
+/* Pause only the online caller between wall response and ground / gate commit.
+   The original entry points always perform both halves on the same stack. */
+typedef struct {
+  int was_grounded;
+  float slope_x, slope_z, sy, cy;
+} core_continuation;
+
+static void core_step_motion(gf3044_race_session *s, float throttle, float brake,
+                             float steer, int drift, int boost, core_continuation *next) {
   gf3044_race_vehicle *v = &s->vehicle;
   gf3044_race_config *cfg = &s->cfg;
   float dt = (float)(CORE_STEP_MS / 1000.0);
@@ -1328,6 +1335,20 @@ static void core_step_internal(gf3044_race_session *s, float throttle, float bra
     }
   }
 
+  next->was_grounded = was_grounded;
+  next->slope_x = slope_x;
+  next->slope_z = slope_z;
+  next->sy = sy;
+  next->cy = cy;
+}
+
+static void core_step_commit(gf3044_race_session *s, const core_continuation *next) {
+  gf3044_race_vehicle *v = &s->vehicle;
+  gf3044_race_config *cfg = &s->cfg;
+  float dt = (float)(CORE_STEP_MS / 1000.0);
+  int was_grounded = next->was_grounded;
+  float slope_x = next->slope_x, slope_z = next->slope_z;
+  float sy = next->sy, cy = next->cy;
   /* ---- ground follow at the new position ----------------------------- */
   if (v->grounded) {
     core_ground_hit center;
@@ -1873,7 +1894,9 @@ static void core_latch_input(gf3044_race_session *s) {
 static void core_drive(gf3044_race_session *s) {
   core_latch_input(s);
   const gf3044_race_command *keys = &s->held;
-  core_step_internal(s, keys->throttle, keys->brake, keys->steer, keys->drift, keys->boost);
+  core_continuation next;
+  core_step_motion(s, keys->throttle, keys->brake, keys->steer, keys->drift, keys->boost, &next);
+  core_step_commit(s, &next);
 }
 
 static int core_advance(gf3044_race_session *s, double elapsed_ms, int capture) {
@@ -1945,3 +1968,5 @@ EXPORT("gf3044RaceHash") unsigned int gf3044_race_hash(void) {
 EXPORT("gf3044RaceTrackGridEntries") int gf3044_race_track_grid_entries(void) {
   return (int)core_session()->reserved[0];
 }
+
+#include "gf3044_race_online.h"
