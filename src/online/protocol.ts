@@ -14,6 +14,14 @@ export interface Build {
   simulation: string;
 }
 
+export interface MultiplayerBuild extends Build {
+  buildId: string;
+  catalog: string;
+  tracks: string;
+  karts: string;
+  rules: string;
+}
+
 export function buildId(build: Build) {
   return [RULES, build.wasm, build.scene, build.simulation].join(":");
 }
@@ -92,3 +100,6 @@ export function unpackSnapshot(buffer: ArrayBuffer) {
   const snapshot: Snapshot = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 2, offset - 2)));
   return { snapshot, states: [new Uint8Array(buffer, offset, size), new Uint8Array(buffer, offset + size, size)] };
 }
+
+export * from "./simulation/contracts";
+export * from "./simulation/wire";

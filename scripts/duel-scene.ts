@@ -52,3 +52,5 @@ export async function buildScene(): Promise<Uint8Array> {
     placements,
   ]);
 }
+
+export { buildMultiplayerPack } from "./multiplayer-pack";
