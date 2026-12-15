@@ -20,13 +20,16 @@
 }
 .duel-rival {
   position: absolute;
-  left: max(14px, env(safe-area-inset-left), 4vw);
-  top: 36%;
+  left: 50%;
+  transform: translateX(-50%);
+  top: max(6px, env(safe-area-inset-top));
   padding: 5px 10px;
   color: #f6fcff;
   font: 700 clamp(11px, 1.9vh, 16px)/1.2 "KartRiderUI", sans-serif;
-  white-space: pre-wrap;
-  max-width: 68vw;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 46vw;
   background: linear-gradient(90deg, #052647da, #07356199);
   border-left: 3px solid #60e5ff;
   border-radius: 3px 12px 12px 3px;
@@ -58,19 +61,117 @@
   box-shadow: 0 2px 0 #082953;
 }
 .duel-menu button:hover, .duel-menu button:focus-visible { background: #ffe377; }
+.duel-menu [hidden] { display: none; }
+
+.duel-race .race-hud[data-hud-era="early"] .race-place[data-rank="—"] {
+  background: none;
+}
+.duel-race .race-hud[data-hud-era="early"] .race-place[data-rank="—"]::before {
+  display: block;
+  content: "—";
+  color: #ffed70;
+  font: 900 6vh/1 sans-serif;
+}
+.duel-race .race-map[data-map-anchor="inner-left"] {
+  left: max(calc(max(2.5vw, env(safe-area-inset-left)) + 22vw + 4px),
+    calc(50% - var(--map-offset) - var(--map-size) / 2));
+}
+.duel-name, .duel-standings { pointer-events: none; }
+.duel-standings {
+  position: absolute;
+  top: 35%;
+  left: max(2.5vw, env(safe-area-inset-left));
+  width: min(22vw, 269px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: white;
+  font: 700 clamp(14px, 2vh, 17px)/1.15 "KartRiderUI", sans-serif;
+  text-shadow: 0 1px 2px #000;
+  -webkit-text-stroke: 3px #041320;
+  paint-order: stroke fill;
+}
+.duel-standing {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: min(3.86vh, 32px);
+  white-space: nowrap;
+}
+.duel-standing-rank {
+  flex: 0 0 1em;
+  text-align: center;
+  font-style: italic;
+}
+.duel-seat-color {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 33% 20%, white -22%, var(--seat-color) 44%, #06172e 138%);
+  box-shadow: 0 0 0 2px #031229;
+}
+.duel-nickname { display: flex; min-width: 0; }
+.duel-nickname > span { overflow: hidden; text-overflow: ellipsis; padding: 2px; margin: -2px; }
+.duel-standing[data-self] {
+  color: #ff9cdd;
+  background: linear-gradient(90deg, transparent, #241535d9 18%, #291a33a1 80%, transparent);
+}
+.duel-standing[data-self] .duel-seat-color {
+  box-shadow: 0 0 0 2px #ffe558, 0 0 0 3px #031229;
+}
+.duel-standing[data-self] .duel-standing-rank, .duel-self, .duel-condition { color: #ffed70; }
+.duel-standing:not([data-self]) .duel-self, .duel-name:not([data-offline]) .duel-offline { display: none; }
+.duel-standing[data-follow] { color: #9ffaff; }
+.duel-condition:empty {
+  flex: none;
+  width: 3px;
+  height: .84em;
+  background: #5cfa72;
+  box-shadow: 0 0 0 1px #031229;
+}
 .duel-name {
   position: absolute;
   top: 0;
   left: 0;
-  padding: 4px 7px;
-  max-width: 150px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: flex;
+  gap: 4px;
+  max-width: min(173px, 22vw);
+  padding: 4px 8px;
   color: white;
-  font: 700 clamp(11px, 1.7vh, 14px)/1.2 "KartRiderUI", sans-serif;
-  background: #092847ca;
-  border: 2px solid;
-  border-radius: 6px;
+  white-space: nowrap;
+  font: 700 16px/1.2 "KartRiderUI", sans-serif;
+  background: #031d3ee0;
+  border-left: 4px solid var(--seat-color);
+  border-radius: 4px;
+  box-shadow: 0 1px 1px #fff6;
+  text-shadow: 0 1px 1px #000;
 }
-.duel-menu [hidden] { display: none; }
+.duel-name::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(var(--arrow) - 5px - 0.25em);
+  border: 5px solid transparent;
+  border-top-color: var(--seat-color);
+}
+.duel-name[data-offline] { opacity: .55; }
+@media (max-height: 720px), (max-width: 950px) {
+  .duel-race .race-hud[data-hud-era="early"] .race-portrait {
+    top: 0;
+    left: 86em;
+    width: 69em;
+    height: 69em;
+  }
+  .duel-standings {
+    top: 24.5%;
+    width: 22vw;
+    font-size: 12px;
+    -webkit-text-stroke: 0;
+    text-shadow: -1px -1px #05101e, 0 -1px #05101e, 1px -1px #05101e, -1px 0 #05101e,
+      1px 0 #05101e, -1px 1px #05101e, 0 1px #05101e, 1px 1px #05101e, 0 2px 2px #041429;
+  }
+  .duel-standing { height: min(3.94vh, (75vh - var(--instrument-bottom) - 36px) / 8); gap: 4px; }
+  .duel-seat-color { width: 9px; height: 9px; box-shadow: 0 0 0 1px #031229; }
+  .duel-name { max-width: 112px; font-size: 12px; padding: 2px 5px; border-left-width: 3px; }
+}

@@ -31,6 +31,7 @@ import { loadModel } from "./load-model";
 import { Route } from "./route";
 import { TrackCollision } from "./track-collision";
 import { localRaceAsset } from "./local-race-assets";
+import { setModelOutlineViewport } from "./model-outline";
 import { prepareTrackMaterial } from "./track-materials";
 import type { DirectionJumpProbe } from "./gf3044-direction-jump";
 import { SkidMarks, SKID_MARK_TEXTURE_URL } from "./skid-marks";
@@ -154,9 +155,10 @@ export class RaceWorld {
   });
   private boostScreen = new FullScreenQuad(this.boostBlur);
 
-  constructor(canvas: HTMLCanvasElement, private readonly useDirectionJump: boolean) {
+  constructor(canvas: HTMLCanvasElement, private readonly useDirectionJump: boolean, stencil = false) {
     this.renderer = new WebGLRenderer({
       canvas,
+      stencil,
       antialias: true,
       alpha: false,
       powerPreference: "high-performance",
@@ -259,6 +261,7 @@ export class RaceWorld {
   resize() {
     const width = window.innerWidth;
     const height = window.innerHeight;
+    setModelOutlineViewport(width, height);
     this.sampleFrames = this.slowFrames = 0;
     this.sizeScene(scenePixelRatio(width, height, window.devicePixelRatio));
     this.camera.aspect = width / Math.max(1, height);

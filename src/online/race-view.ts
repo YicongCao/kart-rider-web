@@ -1,9 +1,10 @@
-import { Material, Mesh, Vector3 } from "three";
+import { Box3, Material, Mesh, NotEqualStencilFunc, ReplaceStencilOp, SkinnedMesh, Vector3 } from "three";
 import type { TrackInfo } from "../types";
 import { AudioManager } from "../game/audio";
 import { getSelectableCharacters, loadCharacterCatalog } from "../game/character-catalog";
 import { getSelectableKarts, loadKartCatalog } from "../game/kart-catalog";
 import { resolveKartTuning } from "../game/kart-tuning";
+import { modelOutlinesEnabled } from "../game/model-outline";
 import { KartView } from "../game/kart-view";
 import { KartVehicle, type VehicleState } from "../game/vehicle";
 import { RaceWorld } from "../game/world";
@@ -13,7 +14,8 @@ import { GRID_SIGNALS, Hud } from "../ui/hud";
 import { MAX_SEATS, STEP_MS, type RemoteBody, type RaceSpec } from "./protocol";
 import type { RenderFrame } from "./timeline";
 import { formatTime } from "../util/format";
-import { element, teams } from "./ui";
+import { nickname, RaceStandings } from "./race-standings";
+import { teams } from "./ui";
 import "./race.css";
 
 const characters = ["dao", "bazzi", "dizni", "ethi", "kephi", "marid", "mos", "uni"];
@@ -45,8 +47,31 @@ function remoteState(body: RemoteBody, step: number): VehicleState {
 }
 
 class CarView extends KartView {
-  private originals = new Map<Material, { transparent: boolean; opacity: number; depthWrite: boolean }>();
+  private originals = new Map<Material, Pick<Material,
+    "transparent" | "opacity" | "depthWrite" | "stencilWrite" | "stencilRef" | "stencilFunc" | "stencilZPass">>();
   resetSeq?: number;
+  readonly tag = new Vector3();
+  private height = 0;
+
+  measureHeight() {
+    // Measure once in model space. A kart with no rider uses its own roof.
+    this.model.updateWorldMatrix(true, true);
+    const inverse = this.model.matrixWorld.clone().invert();
+    const bounds = new Box3();
+    const part = new Box3();
+    this.model.traverseVisible(node => {
+      if (!(node instanceof Mesh) || node.userData.role || [node.material].flat().some(m => m.transparent)) return;
+      const shape = node instanceof SkinnedMesh ? node : node.geometry;
+      if (!shape.boundingBox) shape.computeBoundingBox();
+      part.copy(shape.boundingBox!).applyMatrix4(inverse.clone().multiply(node.matrixWorld));
+      bounds.union(part);
+    });
+    this.height = bounds.isEmpty() ? 2.1 : bounds.max.y;
+  }
+
+  projectTag() {
+    this.model.localToWorld(this.tag.set(0, this.height, 0));
+  }
 
   ghost(enabled: boolean) {
     if (enabled === !!this.originals.size) return;
@@ -55,8 +80,16 @@ class CarView extends KartView {
         if (!(node instanceof Mesh)) return;
         for (const material of [node.material].flat()) {
           if (this.originals.has(material)) continue;
-          const { transparent, opacity, depthWrite } = material;
-          this.originals.set(material, { transparent, opacity, depthWrite });
+          const { transparent, opacity, depthWrite, stencilWrite, stencilRef, stencilFunc, stencilZPass } = material;
+          this.originals.set(material, { transparent, opacity, depthWrite, stencilWrite, stencilRef, stencilFunc, stencilZPass });
+          // Faded bodies no longer write depth. Mark their pixels so the later
+          // shell only blends once along the rim, never over the interior.
+          if (!transparent && this.rigInfo?.outlineCount) {
+            material.stencilWrite = true;
+            material.stencilRef = 1;
+            material.stencilZPass = ReplaceStencilOp;
+            if (node.userData.outline) material.stencilFunc = NotEqualStencilFunc;
+          }
           material.transparent = true;
           material.depthWrite = false;
           material.opacity *= .45;
@@ -79,8 +112,7 @@ export class RaceView {
   readonly hud: Hud;
   private readonly karts = new Map<number, CarView>();
   private readonly markers: SVGCircleElement[];
-  private readonly labels: HTMLElement[];
-  private readonly projected = new Vector3();
+  private readonly standings: RaceStandings;
   private targetLaps = 0;
   private followed = -1;
   private trackId = "";
@@ -94,7 +126,7 @@ export class RaceView {
   private watching = false;
 
   constructor(canvas: HTMLCanvasElement, root: HTMLElement, menu: () => void, reset: () => void) {
-    this.world = new RaceWorld(canvas, false);
+    this.world = new RaceWorld(canvas, false, modelOutlinesEnabled());
     this.hud = new Hud(root, {
       onPause: menu, onResume: menu, onQuit: menu, onRestart: menu, onCancelLoad: menu, onRetry: menu,
       onReset: reset,
@@ -112,14 +144,9 @@ export class RaceView {
     this.place = root.querySelector(".race-place")!;
     this.badge = document.createElement("div");
     this.badge.className = "duel-rival";
-    root.querySelector(".race-hud")!.append(this.badge);
-    this.labels = Array.from({ length: MAX_SEATS }, (_, seat) => {
-      const label = element("span", "duel-name");
-      label.style.borderColor = teams[seat];
-      label.hidden = true;
-      this.badge.parentElement!.append(label);
-      return label;
-    });
+    const hud = root.querySelector<HTMLElement>(".race-hud")!;
+    hud.append(this.badge);
+    this.standings = new RaceStandings(hud);
     this.markers = Array.from({ length: MAX_SEATS }, (_, seat) => {
       const marker = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       marker.dataset.seat = String(seat);
@@ -154,10 +181,14 @@ export class RaceView {
       this.karts.set(seat, view);
       await view.load(kart, undefined, rider);
       if (view.kart?.id !== kartId || !view.meta) throw Error("车辆资源不完整");
+      view.measureHeight();
     });
     if (this.trackId !== track.id) {
       this.trackId = "";
-      tasks.push(this.world.load(track, () => {}).then(() => { this.trackId = track.id; }));
+      tasks.push(this.world.load(track, () => {}).then(() => {
+        this.standings.setTrack(this.world.trackRoot);
+        this.trackId = track.id;
+      }));
     }
     const loaded = await Promise.allSettled([...tasks, this.hud.prepareEra("early")]);
     for (const result of loaded) if (result.status === "rejected") throw result.reason;
@@ -166,7 +197,8 @@ export class RaceView {
   start(seat: number, spec: RaceSpec) {
     for (const marker of this.markers) marker.style.display = "none";
     this.targetLaps = spec.laps;
-    for (const label of this.labels) label.hidden = true;
+    this.standings.reset();
+    this.badge.textContent = "";
     this.followed = -1;
     this.contactSeq = 0;
     this.watch(false);
@@ -205,6 +237,8 @@ export class RaceView {
   }
 
   stop() {
+    this.standings.reset();
+    this.badge.textContent = "";
     this.hud.hide();
     this.audio.stopRace();
   }
@@ -248,31 +282,6 @@ export class RaceView {
     }
   }
 
-  private nameplates(remotes: RemoteBody[], names: Map<number, string>, target: number, elapsed: number) {
-    const { camera } = this.world;
-    camera.updateMatrixWorld();
-    const occupied: { x: number; y: number }[] = [];
-    const candidates = remotes.filter(body => body.seat !== target && !body.dnf && !body.finished)
-      .map(body => ({ body, distance: this.projected.set(body.x, body.y, body.z).distanceToSquared(camera.position) }))
-      .sort((a, b) => a.distance - b.distance);
-    const shown = new Set<number>();
-    for (const { body, distance } of candidates) {
-      if (distance > 65 ** 2 || elapsed < 1000) break;
-      const point = this.projected.set(body.x, body.y + 2.1, body.z).project(camera);
-      if (Math.abs(point.z) > 1 || Math.abs(point.x) > .58 || point.y < .05 || point.y > .78) continue;
-      const x = (point.x + 1) * innerWidth / 2;
-      const y = (1 - point.y) * innerHeight / 2;
-      if (occupied.some(other => Math.abs(x - other.x) < 160 && Math.abs(y - other.y) < 28)) continue;
-      const label = this.labels[body.seat];
-      const text = body.rank + "　" + names.get(body.seat);
-      if (label.textContent !== text) label.textContent = text;
-      label.style.transform = "translate(" + x + "px," + y + "px) translate(-50%, -100%)";
-      occupied.push({ x, y });
-      shown.add(body.seat);
-    }
-    this.labels.forEach((label, seat) => { label.hidden = !shown.has(seat); });
-  }
-
   render(frame: RenderFrame, at: number, names: Map<number, string>) {
     const { seat, elapsed, snapshot, local, remotes, follow, watching } = frame;
     const own = snapshot.local;
@@ -281,7 +290,7 @@ export class RaceView {
     if (this.watching !== watching) this.watch(watching);
     const delta = this.lastRender ? Math.min(0.1, Math.max(0, (at - this.lastRender) / 1000)) : 0;
     this.lastRender = at;
-    const beat = elapsed > 1000 ? -1 : Math.min(3, Math.max(0, Math.ceil(-elapsed / 1000)));
+    const beat = elapsed >= 1000 ? -1 : Math.min(3, Math.max(0, Math.ceil(-elapsed / 1000)));
     if (beat !== this.beat) {
       if (beat < 0) this.hud.hideCountdown();
       else {
@@ -311,6 +320,7 @@ export class RaceView {
         view.ghost(remote ? remote.protected || remote.disconnected : own.protected);
         view.update(sample, delta, segment, -(remote?.steer ?? local.state.steer), ground, snap,
           remote?.throttle ?? !!local.state.throttle);
+        view.projectTag();
       }
       if (index === target) state = sample;
       if (map) {
@@ -338,7 +348,6 @@ export class RaceView {
       camera.fov = pose.fov;
       camera.updateProjectionMatrix();
     }
-    this.nameplates(remotes, names, target, elapsed);
     if (skidMarks && !watching) {
       const emit = skidMarkEmissionWanted({
         drifting: state.drifting, grounded: state.suspension?.grounded !== false,
@@ -359,17 +368,20 @@ export class RaceView {
     this.hud.setGauge(state.gauge, state.n2oCharges);
     this.hud.setDrift(state.drifting, state.gauge);
     this.hud.setBoost(state.boostKind === "start" || state.boostKind === "nitro", state.boostKind === "nitro");
-    const rank = body?.rank ?? own.rank;
+    const rank = snapshot.remotes.find(remote => remote.seat === target)?.rank ?? own.rank;
     const count = remotes.length + 1;
-    this.place.dataset.rank = String(rank);
+    this.place.dataset.rank = String(rank ?? "—");
     this.place.style.setProperty("--rank-x", -78 * ((rank ?? 1) - 1) + "em");
     this.place.setAttribute("aria-label", rank ? "第 " + rank + " 名，共 " + count + " 位车手" : "未完赛");
     const seconds = Math.ceil((snapshot.deadline - snapshot.step) * STEP_MS / 1000);
     const score = own.finishStep ? formatTime(own.finishStep * STEP_MS) : "DNF";
-    const label = follow ? "观赛　" + names.get(target) : "等待结算";
+    const label = follow ? "观赛　" + nickname(names, target) : "等待结算";
     const text = watching ? score + "　" + label + "　" + seconds + "s"
-      : rank + "/" + count + (seconds <= 30 ? "　" + seconds + "s" : "");
+      : seconds <= 30 ? seconds + "s" : "";
     if (this.badge.textContent !== text) this.badge.textContent = text;
+    if (this.badge.hidden !== !text) this.badge.hidden = !text;
+    this.standings.update(snapshot, names);
+    this.standings.project(camera, elapsed >= 1000 ? remotes : [], target, this.karts);
     this.audio.update(delta, state.planarSpeed, body?.throttle ?? !!local.state.throttle, state.drifting, state.boosting);
     this.world.update(delta, elapsed >= 0);
     this.world.render();
