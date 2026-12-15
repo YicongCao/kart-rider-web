@@ -2,6 +2,7 @@ import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { AccountError, Accounts, type BattleStart, type BattleSummary } from "./accounts";
+import { acquireServerLock, openAccountDatabase } from "./database";
 import type { RaceEngine } from "./race";
 
 export type Archive = ReturnType<RaceEngine["journal"]> & {
@@ -31,9 +32,27 @@ export function writeReplay(directory: string, archive: Archive) {
   renameSync(path + ".tmp", path);
 }
 
+export function openBattleStore(site: string, directory: string,
+    filename = process.env.ACCOUNT_DB || join(directory, "accounts.sqlite")) {
+  const lock = acquireServerLock(site, filename);
+  let db: DatabaseSync | undefined;
+  function close() {
+    db?.close();
+    lock.close();
+  }
+  try {
+    db = openAccountDatabase(site, filename);
+    const accounts = new Accounts(db);
+    recoverBattles(db, accounts, directory);
+    return { db, accounts, close };
+  } catch (error) {
+    close();
+    throw error;
+  }
+}
+
 // Reconcile the narrow interval between durable replay creation and the SQLite commit.
-// Run once on exclusive startup, after the previous instance has drained.
-export function recoverBattles(db: DatabaseSync, accounts: Accounts, directory: string) {
+function recoverBattles(db: DatabaseSync, accounts: Accounts, directory: string) {
   const pending = db.prepare(`SELECT race_id AS raceId, room_code AS roomCode, track_id AS trackId,
     laps, build, rules, speed, started_at AS startedAt FROM races WHERE status = 'pending'`).all();
   for (const race of pending) {

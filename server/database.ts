@@ -68,9 +68,7 @@ export function transaction<T>(db: DatabaseSync, write: () => T): T {
   }
 }
 
-// The caller creates the private data directory and supplies the actual sirv root.
-export function openAccountDatabase(siteDir: string,
-    filename = process.env.ACCOUNT_DB || resolve(process.env.RACE_DATA || "race-data", "accounts.sqlite")) {
+function privateFile(siteDir: string, filename: string) {
   const site = realpathSync(siteDir);
   const file = resolve(filename);
   const parent = realpathSync(dirname(file));
@@ -80,7 +78,27 @@ export function openAccountDatabase(siteDir: string,
     throw Error("Unsafe account database path");
   }
 
-  const db = new DatabaseSync(file);
+  return file;
+}
+
+// A separate SQLite transaction holds an OS lock for the lifetime of the server.
+// It releases on process death without deleting a lock file or blocking account writes.
+export function acquireServerLock(siteDir: string, filename: string) {
+  const file = privateFile(siteDir, filename);
+  const lock = new DatabaseSync(privateFile(siteDir, file + ".lock"));
+  try {
+    lock.exec("PRAGMA busy_timeout = 0; BEGIN EXCLUSIVE");
+    return lock;
+  } catch (error) {
+    lock.close();
+    throw new Error("无法独占账号数据库", { cause: error });
+  }
+}
+
+// The caller creates the private data directory and supplies the actual sirv root.
+export function openAccountDatabase(siteDir: string,
+    filename = process.env.ACCOUNT_DB || resolve(process.env.RACE_DATA || "race-data", "accounts.sqlite")) {
+  const db = new DatabaseSync(privateFile(siteDir, filename));
   try {
     db.exec("PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 1000");
     if (db.prepare("PRAGMA journal_mode = WAL").get()?.journal_mode !== "wal") {

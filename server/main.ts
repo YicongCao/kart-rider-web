@@ -3,12 +3,10 @@ import { readdir, stat, unlink } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";
 import type { MultiplayerBuild } from "../src/online/protocol";
 import * as simulation from "../src/online/simulation";
-import { Accounts } from "./accounts";
-import { openAccountDatabase } from "./database";
 import { createDuelServer } from "./http";
 import { Rooms } from "./rooms";
 import { loadRuntime } from "./runtime";
-import { recoverBattles, writeReplay } from "./settlement";
+import { openBattleStore, writeReplay } from "./settlement";
 
 declare const DUEL_BUILD: MultiplayerBuild;
 const site = realpathSync(join(__dirname, "site"));
@@ -34,16 +32,14 @@ async function expire() {
 
 async function start() {
   const runtime = await loadRuntime(site, DUEL_BUILD, simulation as Partial<simulation.SimulationFactoryV2>);
-  const db = openAccountDatabase(site);
-  const accounts = new Accounts(db);
-  recoverBattles(db, accounts, data);
+  const { accounts, close } = openBattleStore(site, data);
   const rooms = new Rooms({ ...runtime, limit, accounts, save: archive => writeReplay(data, archive) });
   const server = createDuelServer(site, origin, rooms);
   const clean = () => expire().catch(() => console.error("清理过期赛果失败"));
   void clean();
   setInterval(clean, 3600_000).unref();
   process.on("SIGUSR2", () => { rooms.draining = true; });
-  server.on("close", () => db.close());
+  server.on("close", close);
   server.listen(port, host, () => console.log(`多人邀请赛 ${origin} · ${limit} rooms`));
 }
 
