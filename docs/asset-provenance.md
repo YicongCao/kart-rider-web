@@ -6,6 +6,19 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 
 计时赛和双人邀请赛共用 [HUD](../src/ui/hud.ts) 中的内联 SVG 和[触控样式](../src/ui/race-hud.css)。左右扇形键、圆形漂移键和复位键的位置参考用户提供的横屏示意图。箭头、滑移车辆和按键轮廓均为 Web 端自绘，未从截图或客户端提取贴图。版本 `v0.1.0` 的截图仍记录当时的方形按键。
 
+## 多人 V2 选图与选车
+
+`scripts/multiplayer-pack.ts` 使用已有 `public/assets/tracks.json`、各图路线和碰撞导出、GF3044 机关范围、`practiceLapRule` 与 `getSelectableKarts`。联机构建输出 `online-catalog.json`、按 SHA-256 命名的 TRK2 场景和 `mp-v2/karts.bin`。车辆顺序与放行目录一致，每辆 112 B。此次 20 张场景合计 4,229,040 B，1,424 车配置共 159,488 B。每图摘要和试车记录见 [场景校验表](../scripts/multiplayer-verified.json)，构建清单 `duel.json` 记录目录、配置和内核摘要。
+
+两辆缺少 KartSpec 参数的可选车依据 [handling.md](handling.md) 使用 `resolveKartTuning("cn-s7", id, meta)` 返回的 `fallback-default-tuning`。动力采用 P3563 S7 基线 `DEFAULT_TUNING`，车车碰撞半宽及半长采用 [GF3044 原模型支撑范围](../src/game/gf3044-support-geometry.ts) 中各自 ID 的数据。模型沿用本车 `kart_meta.json` 标记的原导出，构建经 `build-time-trial.mjs --online` 打包。
+
+| ID | 原包及目录 | 半宽 / 半长 (m) | kart.glb.gz 字节 | 压缩模型 SHA-256 |
+| --- | --- | --- | ---: | --- |
+| rudolf8 | DataPack2_00014.rho5 · kart_/rudolf8 | 0.595140 / 1.109023 | 47,237 | `4ade297954b2f7e66dee857fb95f1bb95ba7176727b19ac50d827a1a55819110` |
+| wolverine | DataPack2_00017.rho5 · kart_/wolverine | 0.980000 / 0.564000 | 1,707 | `c6062f1d3b60a5f924342fca20b5901b46b38f175d4d765f845d473b3af74348` |
+
+Chromium 159 经 `loadModel` 实测两辆分别有 7 个网格、3,795 个顶点和 6 个网格、21 个顶点。后者源文件 `kart.bin` 仅 756 B，外观完整性仍需对原客户端检查。全目录模型解码结果、配置来源与逐图发车记录见外层 `work/playtests/multiplayer-v2-20261215/catalog-expansion/vehicles.tsv`。
+
 ## 双人邀请赛
 
 `online` 构建复用 v0.1.0 的美术、音频、赛道和车辆导出物。未重新提取客户端原包。房间及结算布局为本项目新增。以下文件只用于联机构建，由 [build-online.mjs](../scripts/build-online.mjs) 写入 `dist-online/site/`，客户端和服务端分别对照 `duel.json` 校验。

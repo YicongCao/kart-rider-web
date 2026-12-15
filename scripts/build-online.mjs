@@ -38,6 +38,7 @@ if (!process.argv.includes("--pack-only")) {
 mkdirSync(join(output, "site/mp-v2"), { recursive: true });
 for (const [name, bytes] of pack.files) writeFileSync(join(output, "site", name), bytes);
 writeFileSync(join(output, "excluded.json"), JSON.stringify(pack.excluded, null, 2));
+writeFileSync(join(output, "reset-mapping.json"), JSON.stringify(pack.resets));
 console.log("Multiplayer tracks", catalog.tracks.length, "vehicles", catalog.vehicles.length);
 writeFileSync(`${output}/site/duel.wasm`, wasm);
 writeFileSync(`${output}/site/duel.bin`, scene);

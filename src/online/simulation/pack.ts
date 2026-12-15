@@ -80,7 +80,7 @@ export function decodeTrackScene(bytes: Uint8Array, hash: string): TrackScene {
   const mechanics = track + triangles * 64;
   const poses = mechanics + count * 64;
   if (u(0) !== TRACK_MAGIC || triangles < 1 || triangles > 65536 || points < 2 || points > 8192 ||
-      count > 2048 || laps < 1 || laps > 3 || gridEntries < 1 || gridEntries > 262144 ||
+      count > 2048 || laps < 1 || laps > 3 || gridEntries < 1 || gridEntries >= 376832 ||
       !(length > 0 && halfWidth > 0) || bytes.length !== poses + (points + 8) * 16) {
     throw Error("Invalid TRK2 header");
   }
