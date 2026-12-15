@@ -14,6 +14,14 @@ export interface Build {
   simulation: string;
 }
 
+export interface MultiplayerBuild extends Build {
+  buildId: string;
+  catalog: string;
+  tracks: string;
+  karts: string;
+  rules: string;
+}
+
 export function buildId(build: Build) {
   return [RULES, build.wasm, build.scene, build.simulation].join(":");
 }
