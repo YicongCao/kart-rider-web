@@ -9,7 +9,7 @@ const SLOPE_FILTER_TIME = 0.035;
 const LANDING_REACH = 0.16;
 // Minimum relative speed at which a crest clears ordinary wheel travel.
 const MIN_CREST_LAUNCH_SPEED = 2.5;
-const MAX_STEP_UP = 0.65;
+export const MAX_STEP_UP = 0.65;
 const FRONT_AXLE = 0.435;
 const REAR_AXLE = -0.497;
 const FRONT_HALF_TRACK = 0.460;

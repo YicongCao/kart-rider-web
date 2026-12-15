@@ -14,6 +14,8 @@ import { KartVehicle, type RouteSampler } from "../../src/game/vehicle";
 import type { TrackInfo } from "../../src/types";
 import { loadTrackUncached } from "./track";
 
+export { practiceLapRule } from "../../src/game/practice-records";
+
 function kernel(name: string, symbol: string) {
   const bytes = readFileSync(`experiments/gf3044-${name}/gf3044-${name}.wasm`);
   const instance = new WebAssembly.Instance(new WebAssembly.Module(bytes));

@@ -150,6 +150,13 @@ def publish_one(i, row, cache, assets, report, *, media=None, route_hold=None):
     if i in PARTS:
         source = un / ('track_' + (row.get('folder') or i)) / 'track.1s'
         reviewed = reviewed_scene(i, source, raw/'track.gltf')
+        report['reviewedRoads'] = {
+            'sourceBytes': source.stat().st_size,
+            'sourceSha256': sha256(source.read_bytes()).hexdigest(),
+            'triangles': sum(len(part.faces) for part in PARTS[i].values()),
+            'gltfBytes': len(reviewed),
+            'gltfSha256': sha256(reviewed).hexdigest(),
+        }
     for scene in scenes.values():
         for image in scene['images']:
             name=Path(image['uri']).name; install(cache/'textures'/name,assets/'tracks/textures'/name)

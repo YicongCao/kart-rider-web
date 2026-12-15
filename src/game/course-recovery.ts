@@ -1,5 +1,6 @@
 import type { RouteSample } from "../types";
 import type { Route } from "./route";
+import { MAX_STEP_UP, WHEEL_OFFSETS } from "./suspension";
 import type { TrackCollision } from "./track-collision";
 import type { VehicleState } from "./vehicle";
 
@@ -32,14 +33,28 @@ export function automaticRecoveryIndex(route: Route, collision: TrackCollision, 
   // The grid and the most recent transfer are boundaries of this race segment.
   for (let index = lastGround; index >= 0 && index !== route.warpIndex; index--) {
     const point = route.points[index];
-    if (collision.groundHeight(...point.p) === null) {
+    const floor = collision.groundHeight(...point.p);
+    if (floor === null) {
+      if (supportedDistance >= RECOVERY_RUN_UP) break;
       nextPoint = null;
       supportedDistance = 0;
       continue;
     }
     if (nextPoint) supportedDistance += Math.hypot(nextPoint.p[0] - point.p[0], nextPoint.p[2] - point.p[2]);
     earliest = index;
-    if (supportedDistance >= RECOVERY_RUN_UP) break;
+    if (supportedDistance >= RECOVERY_RUN_UP) {
+      // A centre hit at a stair edge can put the two axles on different
+      // decks. Continue backwards to a supported pose on the same run-up.
+      const yaw = Math.atan2(point.f[0], point.f[2]);
+      const sin = Math.sin(yaw), cos = Math.cos(yaw);
+      const supported = WHEEL_OFFSETS.every(([side, front]) => {
+        const x = point.p[0] + cos * side + sin * front;
+        const z = point.p[2] - sin * side + cos * front;
+        const height = collision.groundHeight(x, floor, z, floor + MAX_STEP_UP);
+        return height !== null && Math.abs(height - floor) <= MAX_STEP_UP;
+      });
+      if (supported) break;
+    }
     nextPoint = point;
   }
   return earliest;

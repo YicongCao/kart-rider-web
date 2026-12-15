@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
 
-const DRIVER_VERSION = "3.6.0";
+const DRIVER_VERSION = "3.7.0";
 const TRACE_LIMIT = 500;
 const HISTORY_LIMIT = 500;
 const RESET_EVENT_LIMIT = 200;
@@ -28,6 +28,8 @@ async function drive({
   const route = world.route;
   const collision = world.collision;
   const pressed = new Set();
+  const inputs = [];
+  let firstCollision;
   const trace = [];
   const history = [];
   const laps = [];
@@ -310,6 +312,7 @@ async function drive({
     if (down === pressed.has(code)) return;
     if (down) pressed.add(code);
     else pressed.delete(code);
+    inputs.push({ frame: frameNumber, time: round(game.vehicle.state.time), code, down });
     const event = new KeyboardEvent(down ? "keydown" : "keyup", {
       code, key: code, bubbles: true, cancelable: true,
     });
@@ -1016,6 +1019,8 @@ async function drive({
           expectedLaps: snapshot.totalLaps ?? null,
           time: snapshot.time ?? state.time,
           collisions: state.collisionCount ?? null,
+          firstCollision,
+          inputs,
           maxAirborne: round(maxAirborne, 3),
           maxSpeed: round(maxSpeed, 2),
           furthest: round(furthest, 2),
@@ -1047,7 +1052,7 @@ async function drive({
           const state = game.vehicle.state;
           const { x, y, z, speed: forward, lateralSpeed, yaw, time } = state;
           if (![x, y, z, forward, lateralSpeed, yaw, time].every(Number.isFinite)) {
-            finish("non-finite-state");
+            finish("non-finite-state", { lastPoint });
             return;
           }
           const speed = Math.hypot(forward, lateralSpeed);
@@ -1133,6 +1138,7 @@ async function drive({
           const driving = game.phase === "racing";
           let keys = driving ? controls(state) : null;
           const point = samplePoint(state, sample, keys);
+          if (point.collisions > 0) firstCollision ??= point;
           point.lapDistance = round(lapDistance, 2);
           if (driving) {
             observeJump(point, keys);
@@ -1303,14 +1309,12 @@ async function attempt(browser, options, track, cruise, screenshot) {
   const page = await context.newPage();
   page.setDefaultTimeout(20_000);
   const errors = [];
-  if (options.accelerated) page.on("console", message => {
+  page.on("console", message => {
     if (message.type() === "error") errors.push(message.text());
   });
-  const required = new Set([track.scene, track.sky, track.route]
-    .filter(Boolean).map(file => new URL("/assets/" + file, options.url).pathname));
   page.on("pageerror", error => errors.push(error.message));
   page.on("response", response => {
-    if (response.status() >= 400 && (options.accelerated || required.has(new URL(response.url()).pathname))) {
+    if (response.status() >= 400) {
       errors.push(response.status() + " " + response.url());
     }
   });
@@ -1362,7 +1366,12 @@ async function attempt(browser, options, track, cruise, screenshot) {
   let report;
   try {
     await page.goto(options.url, { waitUntil: "domcontentloaded" });
-    await page.locator('[data-screen="room"] [data-menu-action="tracks"]').click();
+    const single = page.getByRole("button", { name: "单人计时赛", exact: true });
+    const tracks = page.locator('[data-screen="room"] [data-menu-action="tracks"]:visible');
+    await single.or(tracks).first().waitFor({ state: "visible" });
+    const modePage = await single.isVisible();
+    if (modePage) await single.click();
+    await tracks.click();
     const picker = page.getByRole("dialog", { name: "选择赛道" });
     await picker.locator("[data-search]").fill(track.id);
     await picker.locator('[data-track-id=' + JSON.stringify(track.id) + ']').click();
@@ -1390,7 +1399,12 @@ async function attempt(browser, options, track, cruise, screenshot) {
       resetLoopCount: options.resetLoopCount,
       resetLoopWindow: options.resetLoopWindow,
     });
+    report.entry = modePage ? "single-player" : "room";
     if (report.finishExtra?.error) errors.push(report.finishExtra.error);
+    if (report.reason === "non-finite-state") errors.push(report.reason);
+    if (report.track !== track.id || report.kart !== "cotton1" || report.channel !== "cn-s7") {
+      errors.push(`Unexpected race: ${report.track} / ${report.kart} / ${report.channel}`);
+    }
     await Promise.race([
       Promise.allSettled([...pendingEvidence]),
       page.waitForTimeout(4000),
@@ -1406,6 +1420,7 @@ async function attempt(browser, options, track, cruise, screenshot) {
       await page.locator('[data-screen="room"] [data-menu-action="start"]')
         .waitFor({ state: "visible", timeout: 25_000 });
       report.returnedToRoom = true;
+      await page.screenshot({ path: screenshot.replace(/\.png$/, "-room.png"), timeout: 6000 });
     }
   } catch (error) {
     report ??= { reason: "entry-or-runtime-error" };
@@ -1596,8 +1611,7 @@ async function worker() {
         browser, options, track, cruise, file + "-" + cruise + ".png",
       );
       attempts.push(result);
-      if (["pass", "finished-with-reset", "finished-with-anomaly"].includes(result.status) ||
-          (!options.accelerated && result.status === "reset-loop")) break;
+      if (["pass", "finished-with-reset", "finished-with-anomaly"].includes(result.status)) break;
     }
     const priority = [
       "finished-with-anomaly", "finished-with-reset", "pass", "reset-loop", "needs-review",
@@ -1608,6 +1622,7 @@ async function worker() {
       id: track.id,
       name: track.name,
       theme: track.theme,
+      revision: options.revision,
       status,
       driverVersion: DRIVER_VERSION,
       driverSha256: options.driverSha256,
