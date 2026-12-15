@@ -58,3 +58,19 @@
   box-shadow: 0 2px 0 #082953;
 }
 .duel-menu button:hover, .duel-menu button:focus-visible { background: #ffe377; }
+.duel-name {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 4px 7px;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: white;
+  font: 700 clamp(11px, 1.7vh, 14px)/1.2 "KartRiderUI", sans-serif;
+  background: #092847ca;
+  border: 2px solid;
+  border-radius: 6px;
+}
+.duel-menu [hidden] { display: none; }

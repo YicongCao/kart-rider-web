@@ -13,7 +13,7 @@ import { GRID_SIGNALS, Hud } from "../ui/hud";
 import { MAX_SEATS, STEP_MS, type RemoteBody, type RaceSpec } from "./protocol";
 import type { RenderFrame } from "./timeline";
 import { formatTime } from "../util/format";
-import { teams } from "./ui";
+import { element, teams } from "./ui";
 import "./race.css";
 
 const characters = ["dao", "bazzi", "dizni", "ethi", "kephi", "marid", "mos", "uni"];
@@ -79,6 +79,8 @@ export class RaceView {
   readonly hud: Hud;
   private readonly karts = new Map<number, CarView>();
   private readonly markers: SVGCircleElement[];
+  private readonly labels: HTMLElement[];
+  private readonly projected = new Vector3();
   private targetLaps = 0;
   private followed = -1;
   private trackId = "";
@@ -111,6 +113,13 @@ export class RaceView {
     this.badge = document.createElement("div");
     this.badge.className = "duel-rival";
     root.querySelector(".race-hud")!.append(this.badge);
+    this.labels = Array.from({ length: MAX_SEATS }, (_, seat) => {
+      const label = element("span", "duel-name");
+      label.style.borderColor = teams[seat];
+      label.hidden = true;
+      this.badge.parentElement!.append(label);
+      return label;
+    });
     this.markers = Array.from({ length: MAX_SEATS }, (_, seat) => {
       const marker = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       marker.dataset.seat = String(seat);
@@ -157,6 +166,7 @@ export class RaceView {
   start(seat: number, spec: RaceSpec) {
     for (const marker of this.markers) marker.style.display = "none";
     this.targetLaps = spec.laps;
+    for (const label of this.labels) label.hidden = true;
     this.followed = -1;
     this.contactSeq = 0;
     this.watch(false);
@@ -238,6 +248,31 @@ export class RaceView {
     }
   }
 
+  private nameplates(remotes: RemoteBody[], names: Map<number, string>, target: number, elapsed: number) {
+    const { camera } = this.world;
+    camera.updateMatrixWorld();
+    const occupied: { x: number; y: number }[] = [];
+    const candidates = remotes.filter(body => body.seat !== target && !body.dnf && !body.finished)
+      .map(body => ({ body, distance: this.projected.set(body.x, body.y, body.z).distanceToSquared(camera.position) }))
+      .sort((a, b) => a.distance - b.distance);
+    const shown = new Set<number>();
+    for (const { body, distance } of candidates) {
+      if (distance > 65 ** 2 || elapsed < 1000) break;
+      const point = this.projected.set(body.x, body.y + 2.1, body.z).project(camera);
+      if (Math.abs(point.z) > 1 || Math.abs(point.x) > .58 || point.y < .05 || point.y > .78) continue;
+      const x = (point.x + 1) * innerWidth / 2;
+      const y = (1 - point.y) * innerHeight / 2;
+      if (occupied.some(other => Math.abs(x - other.x) < 160 && Math.abs(y - other.y) < 28)) continue;
+      const label = this.labels[body.seat];
+      const text = body.rank + "　" + names.get(body.seat);
+      if (label.textContent !== text) label.textContent = text;
+      label.style.transform = "translate(" + x + "px," + y + "px) translate(-50%, -100%)";
+      occupied.push({ x, y });
+      shown.add(body.seat);
+    }
+    this.labels.forEach((label, seat) => { label.hidden = !shown.has(seat); });
+  }
+
   render(frame: RenderFrame, at: number, names: Map<number, string>) {
     const { seat, elapsed, snapshot, local, remotes, follow, watching } = frame;
     const own = snapshot.local;
@@ -259,10 +294,12 @@ export class RaceView {
     const ground = collision!.groundHeight.bind(collision);
     const map = this.world.track!.minimapProjection;
     const body = remotes.find(remote => remote.seat === target);
-    let state = KartVehicle.raceCoreState(local);
+    const ownState = KartVehicle.raceCoreState(local);
+    let state = ownState;
+    const focus = body ?? ownState;
     for (const [index, view] of this.karts) {
       const remote = remotes.find(other => other.seat === index);
-      const sample = remote ? remoteState(remote, snapshot.step) : KartVehicle.raceCoreState(local);
+      const sample = remote ? remoteState(remote, snapshot.step) : ownState;
       const visible = remote ? !remote.dnf && !remote.finished : !watching;
       const reset = remote?.resetSeq ?? own.resetSeq;
       const snap = !delta || reset !== view.resetSeq;
@@ -282,8 +319,15 @@ export class RaceView {
         if (index === target) this.hud.setMinimap(x, y, sample.yaw);
         const marker = this.markers[index];
         marker.style.display = visible && index !== target ? "" : "none";
-        marker.setAttribute("cx", String(x));
-        marker.setAttribute("cy", String(y));
+        if (visible && index !== target) {
+          // Keep nearby markers outside the arrow and distant ones inside the cropped map.
+          const dx = (sample.x - focus.x) * map.scale;
+          const dy = (sample.z - focus.z) * map.scale;
+          const radius = Math.hypot(dx, dy);
+          const scale = radius ? Math.min(23, Math.max(10, radius)) / radius : 1;
+          marker.setAttribute("cx", String(x + dx * (scale - 1)));
+          marker.setAttribute("cy", String(y + dy * (scale - 1)));
+        }
       }
     }
     const pose = follow?.camera ?? local.camera;
@@ -294,6 +338,7 @@ export class RaceView {
       camera.fov = pose.fov;
       camera.updateProjectionMatrix();
     }
+    this.nameplates(remotes, names, target, elapsed);
     if (skidMarks && !watching) {
       const emit = skidMarkEmissionWanted({
         drifting: state.drifting, grounded: state.suspension?.grounded !== false,

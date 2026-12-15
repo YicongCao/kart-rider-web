@@ -1,5 +1,5 @@
 import { ROOM_CODE, MAX_SEATS, type Entry } from "./protocol";
-import { type Account } from "./account";
+import type { Account } from "./account";
 import { historyPage, scoreboard, type Score } from "./account-history";
 import { pick, type Catalog } from "./picker";
 import { button, detail, driver, element, show, teams } from "./ui";
@@ -94,7 +94,7 @@ function blocked(info: RoomInfo) {
 
 export class RoomUI {
   private active?: {
-    page: HTMLElement;
+    catalog?: Catalog;
     revision: number;
     seats: HTMLElement;
     action: HTMLButtonElement;
@@ -185,7 +185,12 @@ export class RoomUI {
     const title = element("h2", "");
     const name = element("span", "duel-track", this.trackName(info.trackId));
     name.title = name.textContent!;
-    title.append(name);
+    const icon = element("img", "duel-theme");
+    const theme = info.trackId.split("_")[0];
+    const art = /^(village|desert|factory|forest|gold|jurassic|mine|tomb|wkc)$/.test(theme) ? theme : "random";
+    icon.src = "/assets/ui/gf3044/menu/themes/" + art + ".png";
+    icon.alt = "";
+    title.append(icon, name);
     const map = element("div", "duel-map");
     if (track?.previewUrl) {
       const card = track.previewUrl.replace(/thumb\.png$/, "card.png");
@@ -209,11 +214,11 @@ export class RoomUI {
     footer.append(reason, retry, action);
     const page = show(this.root, "room", "多人对战", content, footer);
     page.querySelector("h1")!.append(element("span", "duel-count", info.players.length + "/" + MAX_SEATS));
-    return { page, seats, action, reason, retry, revision: info.revision };
+    return { catalog, seats, action, reason, retry, revision: info.revision };
   }
 
   room(info: RoomInfo, self: number, failed: string) {
-    if (this.active?.revision !== info.revision || (this.catalog && !this.active.page.querySelector('[data-duel-action="kart"]'))) {
+    if (this.active?.revision !== info.revision || this.active.catalog !== this.catalog) {
       this.error = "";
       this.active = this.waiting(info, self, location.origin + location.pathname + "?duel=" + info.code);
     }
@@ -236,14 +241,21 @@ export class RoomUI {
     action.textContent = host ? "开始比赛" : player.ready ? "取消准备" : "准备";
     action.onclick = () => {
       this.error = "";
+      action.setAttribute("aria-busy", "true");
+      action.disabled = true;
       if (host) this.actions.start();
       else this.actions.ready(!player.ready);
     };
+    action.removeAttribute("aria-busy");
     action.disabled = Boolean(failed || problem || !player.loaded || !player.connected || player.loadFailed);
   }
 
   message(text: string) {
     this.error = text;
+    if (this.active?.action.hasAttribute("aria-busy")) {
+      this.active.action.removeAttribute("aria-busy");
+      this.active.action.disabled = false;
+    }
     const reason = this.root.querySelector(".duel-reason");
     if (reason) reason.textContent = text;
   }

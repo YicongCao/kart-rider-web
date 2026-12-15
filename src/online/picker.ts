@@ -65,17 +65,29 @@ export function pick(page: HTMLElement, items: Item[], track: boolean, current: 
   }
   const selected = items.find(item => item.id === current);
   if (selected) choose(selected);
-  footer.append(preview, button("cancel", "取消", () => dialog.close()), button("confirm", "确定", () => {
+  const pageSize = 24;
+  let offset = 0;
+  const previous = button("prev", "上一页", () => renderPage(offset - pageSize));
+  const next = button("next", "下一页", () => renderPage(offset + pageSize));
+  footer.append(preview, previous, next, button("cancel", "取消", () => dialog.close()), button("confirm", "确定", () => {
     dialog.close();
     if (draft !== current) confirm(draft);
   }));
   function render() {
+    renderPage(0);
+  }
+  function renderPage(start: number) {
+    offset = start;
     options.replaceChildren();
     options.scrollTop = 0;
     const query = input.value.toLowerCase().replace(/\s/g, "");
-    for (const item of items) {
-      if (filters.some(({ select, field }) => select.value && select.value !== String(item[field]))) continue;
-      if (query && !matches(item, query)) continue;
+    const matchesFilter = items.filter(item =>
+      filters.every(({ select, field }) => !select.value || select.value === String(item[field])) &&
+      (!query || matches(item, query)));
+    previous.hidden = next.hidden = matchesFilter.length <= pageSize;
+    previous.disabled = offset === 0;
+    next.disabled = offset + pageSize >= matchesFilter.length;
+    for (const item of matchesFilter.slice(offset, offset + pageSize)) {
       const option = element("button", "");
       option.dataset.id = item.id;
       option.title = item.name + " · " + item.id;

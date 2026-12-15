@@ -4,7 +4,7 @@ import { RaceView } from "./race-view";
 import { RoomUI, type RoomInfo } from "./room-ui";
 import { createPredictor, type SimulationOptions } from "./simulation";
 import { Clock, maskFor, Timeline, type RenderFrame } from "./timeline";
-import { RECONNECT_MS, ROOM_CODE, unpackSnapshotV3, type ResponseMessage } from "./protocol";
+import { RECONNECT_MS, ROOM_CODE, unpackSnapshotV3, type SeatSnapshot, type ResponseMessage } from "./protocol";
 import { request, readAccount, ServiceError, type Account } from "./account";
 import type { Catalog } from "./picker";
 import { build, Resources, versionError } from "./resources";
@@ -81,7 +81,7 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
   let duplicateRetries = 0;
   let profileRequest = 0;
   let catalogRequest: Promise<Catalog> | undefined;
-  let pendingFrame: ArrayBuffer | undefined;
+  let pendingFrame: SeatSnapshot | undefined;
   let retryUntil = 0;
   let nextPing = 0;
   let lastMessage = 0;
@@ -160,8 +160,8 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
     send({ type: "leave" });
     socket?.close();
     socket = undefined;
-    if (activeCode) {
-      try { sessionStorage.removeItem(key(activeCode)); } catch {}
+    if (activeCode || token) {
+      try { sessionStorage.removeItem(key(activeCode || code)); } catch {}
       void refreshProfile();
     }
     activeCode = "";
@@ -217,7 +217,7 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
     timeline = new Timeline(predictor, seat, state.raceId, state.startsAt, clock);
     room.hide();
     view.start(seat, spec);
-    if (pendingFrame) timeline.accept(unpackSnapshotV3(pendingFrame));
+    if (pendingFrame) timeline.accept(pendingFrame);
     pendingFrame = undefined;
     syncInput();
   }
@@ -248,7 +248,7 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
       const snapshot = unpackSnapshotV3(event.data);
       if (snapshot.raceId !== info.raceId || snapshot.local.seat !== seat) return;
       if (!timeline) {
-        pendingFrame = event.data;
+        if (!pendingFrame || pendingFrame.step < snapshot.step) pendingFrame = snapshot;
         return;
       }
       timeline.accept(snapshot);

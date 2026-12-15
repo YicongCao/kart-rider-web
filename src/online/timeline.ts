@@ -144,9 +144,10 @@ export class Timeline {
       return body.resetSeq !== old.resetSeq || body.finished || body.dnf ||
         body.disconnected !== old.disconnected || body.protected !== old.protected ? body : old;
     });
-    const follow = sample.follow?.seat === snapshot.follow?.seat &&
-      (!snapshot.follow || remotes.includes(sample.remotes.find(body => body.seat === snapshot.follow!.seat)!))
-      ? sample.follow : snapshot.follow;
+    const target = remotes.findIndex(body => body.seat === snapshot.follow?.seat);
+    const canSmooth = target >= 0 && sample.follow?.seat === snapshot.follow?.seat &&
+      remotes[target] === sample.remotes[target];
+    const follow = canSmooth ? sample.follow : snapshot.follow;
     return { local: local.frame(), remotes, follow, elapsed, snapshot, confirmed, seat: this.seat, watching: this.watching };
   }
 }
