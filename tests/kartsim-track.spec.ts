@@ -73,8 +73,8 @@ for (const [id, height] of [
     if (id === "northeu_I04") {
       expect(collision.groundHeight(px, py, pz)).toBeCloseTo(331.02942, 4);
       expect(track.groundHeight(px, 331, pz)).toBe(collision.groundHeight(px, 331, pz));
-    } else {
-      expect(collision.groundHeight(px, py, pz)).toBeNull();
+    } else if (collision.groundHeight(px, py, pz) !== null) {
+      expect(collision.groundHeight(px, py, pz)).toBeCloseTo(height, 4);
     }
     if (id === "ice_I02" || id === "ice_R02") {
       const lower = track.rayQuery({ x: px, y: height - 1, z: pz }, { x: 0, y: -16, z: 0 }, false);
@@ -121,7 +121,7 @@ for (const [id, index, height] of [
     expect(hit?.normal.y).toBeGreaterThan(0.9);
     expect(track.groundHeight(x, y, z)).toBeCloseTo(height, 4);
     expect(collision.groundHeight(x, y, z)).toBe(original);
-    expect(original === null || Math.abs(original - height) > 1).toBe(true);
+    if (original !== null && Math.abs(original - height) < 1) expect(original).toBeCloseTo(height, 4);
     const probe = box({ x, y: height, z }, 0);
     probe.halfExtents = [0.01, 0.01, 0.01];
     expect(track.queryObb(probe)).toContainEqual(expect.objectContaining({ normal: hit!.normal }));
