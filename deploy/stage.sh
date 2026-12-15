@@ -1,5 +1,5 @@
 set -eu
-cd "$(dirname "$0")"
+# The installed template runs with the checked release as its working directory.
 release=$(pwd -P)
 revision=$(cat REVISION)
 port=${1:?Specify 14082 or 14083}
@@ -18,7 +18,8 @@ if ! test -d /srv/kart/races; then
   install -d -m 0700 -o 14082 -g 14082 /srv/kart/races
 fi
 test "$(stat -c '%u:%g:%a' /srv/kart/races)" = "14082:14082:700"
-docker run --detach --name "$name" --pull never --restart unless-stopped \
+# Prepare only. The publisher starts this container after the old writer exits.
+docker create --name "$name" --pull never --restart=no \
   --label "kart.revision=$revision" --user 14082:14082 --read-only \
   --cap-drop ALL --security-opt no-new-privileges --pids-limit 64 \
   --memory 512m --cpus 0.8 --log-opt max-size=5m --log-opt max-file=2 \
@@ -27,7 +28,6 @@ docker run --detach --name "$name" --pull never --restart unless-stopped \
   --mount "type=bind,src=/srv/kart/races,dst=/races" \
   --env HOST=0.0.0.0 --env PUBLIC_ORIGIN=https://kart.yicong.me \
   --env RACE_DATA=/races --env ROOM_LIMIT=5 "$image" node /game/server.cjs
-curl --fail --silent --show-error --retry 8 --retry-delay 1 --retry-connrefused "http://127.0.0.1:$port/api/health"
 set -C
 sed "s/@PORT@/$port/g;s/@REVISION@/$revision/g" kart.conf > "online-$port.conf"
 sed "s/@REVISION@/$revision/g" practice.conf > fallback.conf
