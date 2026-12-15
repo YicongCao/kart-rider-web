@@ -1,4 +1,5 @@
-import { Box3, Mesh, Raycaster, Vector3, type Camera, type Object3D } from "three";
+import { Vector3, type Camera, type Object3D } from "three";
+import { TrackOcclusion } from "./race-occlusion";
 import { MAX_SEATS, type RemoteBody, type SeatSnapshot } from "./protocol";
 import { element, teams } from "./ui";
 
@@ -41,8 +42,7 @@ export class RaceStandings {
   private readonly list = element("ol", "duel-standings");
   private readonly drivers = Array.from({ length: MAX_SEATS }, (_, seat) => makeDriver(seat));
   private readonly projected = new Vector3();
-  private readonly ray = new Raycaster();
-  private readonly solids: { mesh: Mesh; box: Box3 }[] = [];
+  private readonly occlusion = new TrackOcclusion();
   private readonly map: HTMLElement;
   private readonly obstacles: HTMLElement[];
   private bounds: Rect[] = [];
@@ -63,24 +63,7 @@ export class RaceStandings {
   }
 
   setTrack(root: Object3D) {
-    this.solids.length = 0;
-    root.traverseVisible(mesh => {
-      if (!(mesh instanceof Mesh) || ![mesh.material].flat().every(material =>
-        material.visible && material.depthWrite && !material.transparent && !material.alphaTest)) return;
-      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-      const box = mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld);
-      this.solids.push({ mesh, box });
-    });
-  }
-
-  private blocked(camera: Camera, point: Vector3) {
-    const { ray } = this.ray;
-    ray.origin.copy(camera.position);
-    ray.direction.subVectors(point, ray.origin);
-    this.ray.far = ray.direction.length() - .15;
-    ray.direction.normalize();
-    return this.solids.some(({ mesh, box }) =>
-      ray.intersectsBox(box) && this.ray.intersectObject(mesh, false).length > 0);
+    this.occlusion.setTrack(root);
   }
 
   reset() {
@@ -169,7 +152,8 @@ export class RaceStandings {
       const center = (point.x + 1) * innerWidth / 2;
       const bottom = (1 - point.y) * innerHeight / 2 - 8;
       // A low wall may hide the kart, or a bridge may hide just the head.
-      if (this.blocked(camera, tag) && this.blocked(camera, point.set(body.x, body.y + .55, body.z))) continue;
+      if (this.occlusion.blocked(camera.position, tag) &&
+          this.occlusion.blocked(camera.position, point.set(body.x, body.y + .55, body.z))) continue;
       const { label, width, height } = this.drivers[body.seat];
       // Try slight horizontal shifts before moving farther from the roof.
       // Keep the arrow over the projected point even near a screen edge.
