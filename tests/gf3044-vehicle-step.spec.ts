@@ -66,6 +66,7 @@ async function start(page: Page, query: string, controlled: boolean, fault = "")
     }
   }, fault);
   await page.goto(server.resolvedUrls!.local[0] + query);
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await expect(page.getByRole("heading", { name: "练习计时赛" })).toBeFocused();
   if (controlled) await page.evaluate(() => {
     const game = (window as any).__kartDebug.game;

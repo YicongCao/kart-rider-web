@@ -205,6 +205,7 @@ test("configured riders mount, animate, persist and release through the race run
     const quit = () => page.evaluate(() => (window as any).kartGame.quit());
 
     await page.goto(vite.resolvedUrls!.local[0]);
+    await page.getByRole("button", { name: "单人计时赛" }).click();
     await expect(choose("unavailable")).rejects.toThrow("unavailable");
     await expect(preview).toHaveAttribute("data-preview-state", "ready");
     await startToGrid();

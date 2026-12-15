@@ -122,6 +122,7 @@ test("Drive F5 writes finite views, falls back on corrupt outputs and resumes wi
     };
   });
   await page.goto(`${base}?${driveFlag}`);
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await observeChasePose(page);
   expect(evidence.requests).toEqual([]);
   await startF5(page);
@@ -158,6 +159,7 @@ test("invalid module preserves the current TS view on F5", async ({ page }) => {
     return route.fulfill({ status: 200, contentType: "application/wasm", body: "invalid module" });
   });
   await page.goto(`${base}?${driveFlag}`);
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await observeChasePose(page);
   await startF5(page);
   await checkWarmFallback(page);
@@ -171,6 +173,7 @@ test("an explicit Chase opt-in keeps ownership when Drive is also requested", as
   test.setTimeout(90_000);
   const evidence = browserEvidence(page);
   await page.goto(`${base}?${driveFlag}&gf3044WasmCamera=1`);
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await startF5(page);
   await page.waitForFunction(() => (window as any).kartGame.snapshot().cameraOwner === "chase-wasm");
   expect(await page.evaluate(() => (window as any).kartGame.gf3044DriveCameraStats())).toBeNull();

@@ -72,6 +72,7 @@ test.afterAll(async () => {
 
 async function openRoom(page: Page, query: string) {
   await page.goto(`${url}${query}`, { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await expect(page.locator('[data-screen="room"]')).toBeVisible();
   await expect(
     page.getByRole("button", { name: "开始 F5", exact: true }),

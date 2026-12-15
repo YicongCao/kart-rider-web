@@ -1,3 +1,6 @@
+import { loadKartCatalog } from "../game/kart-catalog";
+import { InventoryPortraits } from "../ui/inventory-portraits";
+import { kartBadge, kartFilterOptions, kartFilterValue, searchKarts } from "../ui/kart-labels";
 import { button, element } from "./ui";
 
 interface Item {
@@ -16,27 +19,27 @@ export interface Catalog {
   karts: Item[];
 }
 
-function matches(item: Item, query: string) {
-  const terms = [item.id, item.name, item.theme];
-  if (item.grade != null) terms.push("G" + item.grade, "分级" + item.grade, "等级" + item.grade);
-  if (item.type != null) terms.push("T" + item.type, "类型" + item.type);
-  return terms.join("").replace(/\s/g, "").toLowerCase().includes(query);
-}
-
 export function pick(page: HTMLElement, items: Item[], track: boolean, current: string, confirm: (id: string) => void) {
   const dialog = element("dialog", "duel-picker");
   const title = track ? "选择赛道" : "我的物品";
   dialog.setAttribute("aria-label", title);
-  const header = element("header", "");
-  header.append(element("h2", "", title));
+  const header = element("header", "duel-filters");
+  const portraits = track ? null : new InventoryPortraits();
+  const catalog = portraits ? loadKartCatalog().catch(() => null) : null;
   const filters: { select: HTMLSelectElement; field: "theme" | "grade" | "type" }[] = [];
   function filter(field: "theme" | "grade" | "type", label: string) {
     const select = element("select", "");
     select.setAttribute("aria-label", label);
     select.append(new Option("全部" + label, ""));
-    const values = new Set(items.map(item => item[field]));
-    for (const value of [...values].sort((a, b) => String(a).localeCompare(String(b), "zh", { numeric: true }))) {
-      if (value != null) select.append(new Option(field === "theme" ? String(value) : label + value, String(value)));
+    if (field === "theme") {
+      const themes = new Set(items.map(item => item.theme));
+      for (const theme of [...themes].sort((a, b) => String(a).localeCompare(String(b), "zh", { numeric: true }))) {
+        if (theme) select.append(new Option(theme, theme));
+      }
+    } else {
+      for (const option of kartFilterOptions(field, items.map(item => item[field]))) {
+        select.append(new Option(option.label, option.value));
+      }
     }
     select.onchange = render;
     filters.push({ select, field });
@@ -44,12 +47,12 @@ export function pick(page: HTMLElement, items: Item[], track: boolean, current: 
   }
   if (track) filter("theme", "主题");
   else {
-    filter("grade", "分级");
     filter("type", "类型");
+    filter("grade", "分级");
   }
   const input = element("input", "");
   input.type = "search";
-  input.placeholder = "名称 / ID";
+  input.placeholder = track ? "名称 / ID" : "名称 / ID / 分级 / 类型";
   input.setAttribute("aria-label", track ? "搜索赛道" : "搜索车辆");
   input.oninput = render;
   header.append(input);
@@ -60,19 +63,22 @@ export function pick(page: HTMLElement, items: Item[], track: boolean, current: 
   let draft = current;
   function choose(item: Item) {
     draft = item.id;
-    preview.textContent = item.name + (item.laps ? "　" + item.laps + " 圈" : "　" + item.id);
-    preview.title = preview.textContent;
+    const details = track ? (item.laps ? item.laps + " 圈" : "") : kartBadge(item.grade, item.type);
+    preview.textContent = [item.name, details].filter(Boolean).join("　");
+    preview.title = preview.textContent + " · " + item.id;
+    apply.disabled = false;
   }
   const selected = items.find(item => item.id === current);
-  if (selected) choose(selected);
-  const pageSize = 24;
+  const pageSize = track ? 24 : 12;
   let offset = 0;
   const previous = button("prev", "上一页", () => renderPage(offset - pageSize));
   const next = button("next", "下一页", () => renderPage(offset + pageSize));
-  footer.append(preview, previous, next, button("cancel", "取消", () => dialog.close()), button("confirm", "确定", () => {
+  const apply = button("confirm", "确定", () => {
     dialog.close();
     if (draft !== current) confirm(draft);
-  }));
+  });
+  if (selected) choose(selected);
+  footer.append(preview, previous, next, button("cancel", "取消", () => dialog.close()), apply);
   function render() {
     renderPage(0);
   }
@@ -81,9 +87,12 @@ export function pick(page: HTMLElement, items: Item[], track: boolean, current: 
     options.replaceChildren();
     options.scrollTop = 0;
     const query = input.value.toLowerCase().replace(/\s/g, "");
-    const matchesFilter = items.filter(item =>
-      filters.every(({ select, field }) => !select.value || select.value === String(item[field])) &&
-      (!query || matches(item, query)));
+    const filtered = items.filter(item =>
+      filters.every(({ select, field }) => !select.value ||
+        select.value === (field === "theme" ? item.theme : kartFilterValue(field, item[field]))));
+    const matchesFilter = track ? filtered.filter(item => [item.id, item.name, item.theme].some(
+      field => field?.replace(/\s/g, "").toLowerCase().includes(query))) : searchKarts(filtered, input.value);
+    apply.disabled = !matchesFilter.some(item => item.id === draft);
     previous.hidden = next.hidden = matchesFilter.length <= pageSize;
     previous.disabled = offset === 0;
     next.disabled = offset + pageSize >= matchesFilter.length;
@@ -92,15 +101,21 @@ export function pick(page: HTMLElement, items: Item[], track: boolean, current: 
       option.dataset.id = item.id;
       option.title = item.name + " · " + item.id;
       option.setAttribute("aria-pressed", String(item.id === draft));
-      if (item.previewUrl) {
+      option.append(element("span", "duel-option-name", item.name));
+      if (!track) {
+        option.dataset.kartId = item.id;
+        const portrait = element("span", "inventory-card-portrait");
+        portrait.setAttribute("aria-hidden", "true");
+        option.append(portrait);
+      } else if (item.previewUrl) {
         const image = element("img", "");
         image.alt = "";
         image.loading = "lazy";
         image.src = item.previewUrl;
         option.append(image);
       }
-      option.append(element("span", "", item.name));
-      if (!track) option.append(element("small", "", item.id));
+      const badge = track ? (item.laps ? item.laps + " 圈" : "") : kartBadge(item.grade, item.type);
+      option.append(element("small", "", badge));
       option.onclick = () => {
         options.querySelector("[aria-pressed=true]")?.setAttribute("aria-pressed", "false");
         option.setAttribute("aria-pressed", "true");
@@ -109,9 +124,17 @@ export function pick(page: HTMLElement, items: Item[], track: boolean, current: 
       options.append(option);
     }
     if (!options.childElementCount) options.append(element("p", "", "没有匹配项"));
+    // Only the server's allowed IDs have slots in this page. Use the local
+    // model index for the same animation metadata as the practice inventory.
+    if (catalog && portraits) void catalog.then(index => {
+      if (dialog.open && index) portraits.showPage(options, index.karts);
+    });
   }
-  dialog.append(header, options, footer);
-  dialog.onclose = () => dialog.remove();
+  dialog.append(element("h2", "", title), header, options, footer);
+  dialog.onclose = () => {
+    portraits?.hide();
+    dialog.remove();
+  };
   page.append(dialog);
   render();
   dialog.showModal();

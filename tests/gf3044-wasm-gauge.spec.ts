@@ -443,6 +443,7 @@ test("the real game entry honors ?gf3044WasmGauge=1 and calls the gauge kernel",
       `${vite.resolvedUrls!.local[0]}?gf3044WasmGauge=1`,
       { waitUntil: "domcontentloaded" },
     );
+    await page.getByRole("button", { name: "单人计时赛" }).click();
     await page.waitForFunction(
       () => Boolean((window as any).kartGame && (window as any).__kartDebug),
       null,

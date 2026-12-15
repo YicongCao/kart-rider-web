@@ -109,8 +109,8 @@ let legacyBase: string;
 test.beforeAll(async () => {
   vite = await startIsolatedViteServer("gf3044-debug-menu", { logLevel: "error" });
   legacyVite = await startIsolatedViteServer("gf3044-debug-legacy", { logLevel: "error", mode: "legacy-controls" });
-  base = vite.resolvedUrls!.local[0];
-  legacyBase = legacyVite.resolvedUrls!.local[0];
+  base = vite.resolvedUrls!.local[0] + "?trial=1";
+  legacyBase = legacyVite.resolvedUrls!.local[0] + "?trial=1";
 });
 test.afterAll(async () => {
   await vite?.close();
@@ -218,7 +218,7 @@ test("retired writers stay inert on old links, saved settings and a fresh F5", a
   test.setTimeout(90_000);
   const evidence = observe(page);
   await countWasmInstantiations(page);
-  await page.goto(`${base}?${legacyQuery}`);
+  await page.goto(`${base}&${legacyQuery}`);
   await waitForRoomPreview(page);
   await open(page).click();
   for (const key of legacyWriters) {
@@ -250,7 +250,7 @@ for (const failure of ["load", "step", "veto"] as const) {
         route.fulfill({ status: 200, contentType: "application/wasm", body: "invalid module" }));
     }
     const extra = failure === "veto" ? "&gf3044WasmPhysics=off" : "";
-    await page.goto(`${base}?gf3044WasmRaceCore=on&${legacyQuery}${extra}`);
+    await page.goto(`${base}&gf3044WasmRaceCore=on&${legacyQuery}${extra}`);
     const initial = await f5Drive(page);
     expect(initial).toMatchObject({ attitude: null, drive: null, wallTrial: false });
     if (failure === "step") {
@@ -295,7 +295,7 @@ for (const [mode, brokenWasm] of [["compute-only", false], ["compute-only", true
     }
     try {
       const flag = mode === "writer" ? "gf3044WasmAttitudeWriter" : "gf3044WasmAttitude";
-      await page.goto(`${mode === "writer" ? legacyBase : base}?${flag}=1`);
+      await page.goto(`${mode === "writer" ? legacyBase : base}&${flag}=1`);
       expect(evidence.requests).toEqual([]);
       await f5Drive(page);
       await page.waitForFunction((broken) => {
@@ -482,7 +482,7 @@ for (const width of [844, 600]) {
     const saved = () => page.evaluate(key => localStorage.getItem(key), GF3044_DEBUG_STORAGE_KEY);
     const expected = GF3044_DEBUG_FLAGS.map(({ key }) => [key, "1"]);
     try {
-      await page.goto(`${base}?foo=bar&gf3044Wasm=0#room`);
+      await page.goto(`${base}&foo=bar&gf3044Wasm=0#room`);
       await waitForRoomPreview(page);
       await open(page).tap();
       await segment(page, "gf3044WasmPhysics", "0").tap();
@@ -522,14 +522,14 @@ for (const width of [844, 600]) {
       expect(layout).toEqual({ stacked: width === 600, scrolls: width === 600, overflow: 0 });
 
       if (width === 600) {
-        await page.goto(`${base}?foo=bar#room`);
+        await page.goto(`${base}&foo=bar#room`);
         await waitForRoomPreview(page);
         await open(page).tap();
         for (const { key } of GF3044_DEBUG_FLAGS) await expect(radio(page, key, "1")).toBeChecked();
       }
       await Promise.all([page.waitForEvent("load"), reset.tap()]);
       await waitForRoomPreview(page);
-      expect(page.url()).toBe(`${base}?foo=bar#room`);
+      expect(page.url()).toBe(`${base}&foo=bar#room`);
       expect(await saved()).toBeNull();
       await open(page).tap();
       for (const { key } of GF3044_DEBUG_FLAGS) await expect(radio(page, key, "")).toBeChecked();
@@ -547,7 +547,7 @@ test("race core only replaces a saved mixed configuration and starts one instanc
   try {
     const evidence = observe(page);
     await countWasmInstantiations(page);
-    await page.goto(`${base}?tag=keep#room`);
+    await page.goto(`${base}&tag=keep#room`);
     await waitForRoomPreview(page);
     await page.evaluate(([key, value]) => localStorage.setItem(key, value),
       [GF3044_DEBUG_STORAGE_KEY, `${legacyQuery}&gf3044WasmPhysics=0&gf3044WasmFrameClock=1`]);
@@ -559,10 +559,10 @@ test("race core only replaces a saved mixed configuration and starts one instanc
     const only = dialog(page).getByRole("button", { name: "仅竞赛内核", exact: true });
     await expect(only).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: testInfo.outputPath("race-core-only-667x375.png") });
-    await Promise.all([page.waitForURL(`${base}?tag=keep&gf3044WasmRaceCore=1#room`), only.tap()]);
+    await Promise.all([page.waitForURL(`${base}&tag=keep&gf3044WasmRaceCore=1#room`), only.tap()]);
     await waitForRoomPreview(page);
     expect(await page.evaluate(key => localStorage.getItem(key), GF3044_DEBUG_STORAGE_KEY)).toBe("gf3044WasmRaceCore=1");
-    await page.goto(`${base}?tag=keep#room`);
+    await page.goto(`${base}&tag=keep#room`);
     await waitForRoomPreview(page);
     evidence.requests.length = 0;
     const runtime = await f5Drive(page);
@@ -590,7 +590,7 @@ test("race core and observers keep tristates, gates and overrides through sharin
       value: { writeText: async (value: string) => Object.assign(window, { __copiedDebug: value }) },
     });
   });
-  const original = `${base}?tag=keep#room`;
+  const original = `${base}&tag=keep#room`;
   await page.goto(original);
   await waitForRoomPreview(page);
   await open(page).click();
@@ -632,7 +632,7 @@ test("race core and observers keep tristates, gates and overrides through sharin
   await expect(dialog(page).getByRole("status")).toHaveText("已复制调试链接。");
   const copied = await page.evaluate(() => (window as any).__copiedDebug as string);
   const selected = Object.fromEntries(keys.map((key) => [key, "1"]));
-  expect(Object.fromEntries(new URL(copied).searchParams)).toEqual({ tag: "keep", ...selected });
+  expect(Object.fromEntries(new URL(copied).searchParams)).toEqual({ trial: "1", tag: "keep", ...selected });
   await Promise.all([page.waitForURL(copied), dialog(page).getByRole("button", { name: "应用并刷新" }).click()]);
   for (const href of [copied, original]) {
     if (href === original) await page.goto(original);
@@ -664,7 +664,7 @@ test("vehicle step alone runs on F5 from saved room settings", async ({ page }, 
   await waitForRoomPreview(page);
   await open(page).click();
   await segment(page, "gf3044WasmVehicleStep", "1").click();
-  await Promise.all([page.waitForURL(`${base}?gf3044WasmVehicleStep=1`),
+  await Promise.all([page.waitForURL(`${base}&gf3044WasmVehicleStep=1`),
     dialog(page).getByRole("button", { name: "应用并刷新" }).click()]);
   await waitForRoomPreview(page);
   await page.goto(base);
@@ -690,7 +690,7 @@ test("the legacy comparison server keeps selections through overrides, sharing a
       value: { writeText: async (value: string) => Object.assign(window, { __copiedDebug: value }) },
     });
   });
-  const original = `${legacyBase}?tag=keep#room`;
+  const original = `${legacyBase}&tag=keep#room`;
   await page.goto(original);
   await waitForRoomPreview(page);
   await open(page).click();
@@ -727,7 +727,7 @@ test("the legacy comparison server keeps selections through overrides, sharing a
   const url = new URL(copied);
   expect(url.hash).toBe("#room");
   expect(Object.fromEntries(url.searchParams)).toEqual({
-    tag: "keep", gf3044WasmPhysics: "0", gf3044WasmAttitudeWriter: "1", gf3044WasmDriveCamera: "1", gf3044WasmCamera: "1",
+    trial: "1", tag: "keep", gf3044WasmPhysics: "0", gf3044WasmAttitudeWriter: "1", gf3044WasmDriveCamera: "1", gf3044WasmCamera: "1",
   });
   await Promise.all([page.waitForURL(copied), dialog(page).getByRole("button", { name: "应用并刷新" }).click()]);
   await waitForRoomPreview(page);
@@ -741,7 +741,7 @@ test("the legacy comparison server keeps selections through overrides, sharing a
   await open(page).click();
   await expect(radio(page, "gf3044WasmAttitudeWriter", "1")).toBeChecked();
   await expect(radio(page, "gf3044WasmDriveCamera", "1")).toBeChecked();
-  await page.goto(`${legacyBase}?tag=keep&gf3044WasmDriveCamera=0#room`);
+  await page.goto(`${legacyBase}&tag=keep&gf3044WasmDriveCamera=0#room`);
   await waitForRoomPreview(page);
   await open(page).click();
   await expect(radio(page, "gf3044WasmAttitudeWriter", "")).toBeChecked();
@@ -766,7 +766,7 @@ test("camera and frame clock share, apply, reload, execute and reset together", 
     });
   });
   try {
-    await page.goto(`${base}?tag=keep#room`);
+    await page.goto(`${base}&tag=keep#room`);
     await waitForRoomPreview(page);
     await open(page).click();
     for (const key of ["gf3044WasmCamera", "gf3044WasmFrameClock", "gf3044WasmKernel"] as const) {
@@ -781,7 +781,7 @@ test("camera and frame clock share, apply, reload, execute and reset together", 
     const href = new URL(copied);
     expect(href.hash).toBe("#room");
     expect(Object.fromEntries(href.searchParams)).toEqual({
-      tag: "keep", gf3044WasmCamera: "1", gf3044WasmFrameClock: "1", gf3044WasmKernel: "1",
+      trial: "1", tag: "keep", gf3044WasmCamera: "1", gf3044WasmFrameClock: "1", gf3044WasmKernel: "1",
     });
     await Promise.all([
       page.waitForURL(copied),
@@ -808,12 +808,12 @@ test("camera and frame clock share, apply, reload, execute and reset together", 
     const enabled = [...new Set(evidence.requests)];
 
     // No debug URL parameter uses storage. An explicit external URL replaces the whole saved configuration.
-    const resetHref = `${base}?tag=keep#room`;
+    const resetHref = `${base}&tag=keep#room`;
     await page.goto(resetHref);
     await waitForRoomPreview(page);
     await open(page).click();
     await expect(radio(page, "gf3044WasmCamera", "1")).toBeChecked();
-    await page.goto(`${base}?tag=keep&gf3044WasmCamera=0#room`);
+    await page.goto(`${base}&tag=keep&gf3044WasmCamera=0#room`);
     await waitForRoomPreview(page);
     await open(page).click();
     await expect(radio(page, "gf3044WasmCamera", "0")).toBeChecked();

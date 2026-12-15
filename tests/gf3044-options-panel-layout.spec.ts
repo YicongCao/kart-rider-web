@@ -121,6 +121,7 @@ for (const viewport of [
     page.on("pageerror", (error) => pageErrors.push(error.message));
     try {
       await page.goto(server.resolvedUrls!.local[0], { waitUntil: "domcontentloaded" });
+      await page.getByRole("button", { name: "单人计时赛" }).click();
       const panel = page.locator(".trial-settings");
       await expect(panel).toBeVisible();
       await panel.scrollIntoViewIfNeeded();

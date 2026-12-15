@@ -215,4 +215,6 @@ No license is granted here to redistribute the converted game assets. Use them o
 
 ## GF3044 练习计时赛菜单
 
-计时赛入口、房间、选图、库存和装备界面用可访问的 HTML 控件与响应式样式。窗框、计时图标、按钮四态、主题图标、难度灯和卡框从 GF3044 原包导出为 62 张 PNG；练习房操作按钮四态、预览背景、任务板、纪录和设置底板沿用 `stage_00000.rho5/stage/timeAttackReady` 的 31 张原图。赛道卡图、缩略图由赛道目录提供；物品候选用国服模型和动作绘制卡片，装备组合用同一套车辆与车手模型采样中性驾驶姿势。原包条目与逐图 SHA-256 见[菜单来源清单](../public/assets/ui/gf3044/menu/manifest.json)与[练习房资源清单](../public/assets/ui/gf3044/practice-room/manifest.json)，实机证据与交互路径见[菜单流程](ui/gf3044-room-flow.md)。
+计时赛入口、房间、选图、库存和装备界面用可访问的 HTML 控件与响应式样式。窗框、计时图标、按钮四态、主题图标、难度灯和卡框从 GF3044 原包导出为 62 张 PNG；练习房预览背景、任务板、纪录和设置底板沿用 `stage_00000.rho5/stage/timeAttackReady` 的 31 张原图。赛道卡图、缩略图由赛道目录提供；物品候选用国服模型和动作绘制卡片，装备组合用同一套车辆与车手模型采样中性驾驶姿势。原包条目与逐图 SHA-256 见[菜单来源清单](../public/assets/ui/gf3044/menu/manifest.json)与[练习房资源清单](../public/assets/ui/gf3044/practice-room/manifest.json)，实机证据与交互路径见[菜单流程](ui/gf3044-room-flow.md)。
+
+2026-12-15 选模式和房间操作沿用庭院背景、国服窗框与库存卡片。入口、旗格按钮和操作图标是 Web 自绘。美工交接文件为外层 `work/playtests/experience-wave-20261215/design/{HANDOFF.md,icons.svg,design.css}`。项目内 [mode-icons.svg](../src/ui/mode-icons.svg) 收录本次使用的符号，按 24×24 操作图标和独立视图框入口图形渲染，已加命名空间并扩展双旗视图框。文件 3900 字节，SHA-256 为 `c59e4d0eb6d7c0732ee587697b33643d460121da00ae39205aca42786d8a6b09`。

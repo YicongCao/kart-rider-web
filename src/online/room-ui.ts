@@ -92,12 +92,17 @@ function blocked(info: RoomInfo) {
   return "";
 }
 
+type PendingAction = "revision" | "start" | "ready" | "unready";
+
 export class RoomUI {
   private active?: {
     catalog?: Catalog;
     revision: number;
     seats: HTMLElement;
     action: HTMLButtonElement;
+    pending?: PendingAction;
+    blocked: boolean;
+    selectors: HTMLButtonElement[];
     reason: HTMLElement;
     retry: HTMLButtonElement;
   };
@@ -112,7 +117,7 @@ export class RoomUI {
   private footer(inRoom = true) {
     const footer = element("footer", "duel-footer");
     footer.append(inRoom ? button("leave", "退出房间", this.actions.leave)
-      : button("practice", "返回练习", this.actions.practice));
+      : button("practice", "返回入口", this.actions.practice));
     return footer;
   }
 
@@ -160,7 +165,7 @@ export class RoomUI {
     if (error && (!code || ROOM_CODE.test(input.value))) {
       footer.append(button("retry", "重试", () => code ? form.requestSubmit() : this.actions.create()));
     }
-    show(this.root, "lobby", "多人对战", content, footer);
+    show(this.root, "lobby", "多人竞速赛", content, footer);
   }
 
   busy(message: string, inRoom = false, failed = false) {
@@ -169,7 +174,7 @@ export class RoomUI {
     status.setAttribute("role", failed ? "alert" : "status");
     const footer = this.footer(inRoom);
     if (failed) footer.append(button("retry", "重试", this.actions.retry));
-    show(this.root, "busy", "多人对战", status, footer);
+    show(this.root, "busy", "多人竞速赛", status, footer);
   }
 
   private waiting(info: RoomInfo, self: number, invite: string) {
@@ -205,16 +210,39 @@ export class RoomUI {
     reason.setAttribute("role", "status");
     const retry = button("retry", "重试", this.actions.retry);
     const footer = this.footer();
+    const selectors: HTMLButtonElement[] = [];
     if (catalog) {
-      if (host) course.append(button("track", "选择赛道", () =>
-        pick(page, catalog.tracks, true, info.trackId, this.actions.selectTrack)));
+      const select = (submit: (id: string) => void) => (id: string) => {
+        this.setPending("revision");
+        submit(id);
+      };
+      if (host) {
+        const trackButton = button("track", "选择赛道", () =>
+          pick(page, catalog.tracks, true, info.trackId, select(this.actions.selectTrack)));
+        selectors.push(trackButton);
+        course.append(trackButton);
+      }
       const kart = info.players.find(p => p.seat === self)!.kartId;
-      footer.append(button("kart", "我的物品", () => pick(page, catalog.karts, false, kart, this.actions.selectKart)));
+      const kartButton = button("kart", "我的物品", () =>
+        pick(page, catalog.karts, false, kart, select(this.actions.selectKart)));
+      selectors.push(kartButton);
+      footer.append(kartButton);
     }
     footer.append(reason, retry, action);
-    const page = show(this.root, "room", "多人对战", content, footer);
+    const page = show(this.root, "room", "多人竞速赛", content, footer);
     page.querySelector("h1")!.append(element("span", "duel-count", info.players.length + "/" + MAX_SEATS));
-    return { catalog, seats, action, reason, retry, revision: info.revision };
+    return { catalog, seats, action, reason, retry, revision: info.revision, blocked: true, selectors };
+  }
+
+  private setPending(pending?: PendingAction) {
+    if (!this.active) return;
+    const { action, selectors, blocked } = this.active;
+    this.active.pending = pending;
+    const busy = pending !== undefined;
+    if (busy) action.setAttribute("aria-busy", "true");
+    else action.removeAttribute("aria-busy");
+    action.disabled = busy || blocked;
+    for (const selector of selectors) selector.disabled = busy;
   }
 
   room(info: RoomInfo, self: number, failed: string) {
@@ -238,24 +266,24 @@ export class RoomUI {
     const problem = host ? blocked(info) : "";
     retry.hidden = !failed;
     reason.textContent = failed || this.error || problem;
-    action.textContent = host ? "开始比赛" : player.ready ? "取消准备" : "准备";
+    action.classList.toggle("race-start", host || !player.ready);
+    action.querySelector("span")!.textContent = host ? "开始比赛" : player.ready ? "取消准备" : "准备";
     action.onclick = () => {
       this.error = "";
-      action.setAttribute("aria-busy", "true");
-      action.disabled = true;
+      this.setPending(host ? "start" : player.ready ? "unready" : "ready");
       if (host) this.actions.start();
       else this.actions.ready(!player.ready);
     };
-    action.removeAttribute("aria-busy");
-    action.disabled = Boolean(failed || problem || !player.loaded || !player.connected || player.loadFailed);
+    this.active.blocked = Boolean(failed || problem || !player.loaded || !player.connected || player.loadFailed);
+    // Another seat's update can arrive before our own acknowledgement.
+    const pending = this.active.pending;
+    const acknowledged = pending === (player.ready ? "ready" : "unready");
+    this.setPending(acknowledged ? undefined : pending);
   }
 
   message(text: string) {
     this.error = text;
-    if (this.active?.action.hasAttribute("aria-busy")) {
-      this.active.action.removeAttribute("aria-busy");
-      this.active.action.disabled = false;
-    }
+    this.setPending();
     const reason = this.root.querySelector(".duel-reason");
     if (reason) reason.textContent = text;
   }
@@ -268,15 +296,15 @@ export class RoomUI {
     const copy = button("copy", "复制邀请", async () => {
       try {
         await navigator.clipboard.writeText(invite);
-        copy.textContent = "已复制";
-        window.setTimeout(() => { copy.textContent = "复制邀请"; }, 1800);
+        copy.lastChild!.textContent = "已复制";
+        window.setTimeout(() => { copy.lastChild!.textContent = "复制邀请"; }, 1800);
       } catch {
         if (!bar.isConnected) return;
         const link = element("input", "duel-link");
         link.readOnly = true;
         link.value = invite;
         link.setAttribute("aria-label", "邀请链接");
-        const close = button("copy", "返回", () => {
+        const close = button("close", "返回", () => {
           bar.replaceChildren(label, code, copy);
           copy.focus();
         });

@@ -941,6 +941,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
 
       await installSyntheticCatalogRoutes(page);
       await page.goto(vite.resolvedUrls!.local[0]);
+      await page.getByRole("button", { name: "单人计时赛" }).click();
       await page.waitForFunction(() => Boolean((window as any).kartGame));
 
       // 1. Open kart picker: verify exported-only and bounded pages.
@@ -1198,6 +1199,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
       const errors: string[] = [];
       page.on("pageerror", error => errors.push(error.message));
       await page.goto(vite.resolvedUrls!.local[0]);
+      await page.getByRole("button", { name: "单人计时赛" }).click();
       for (const id of ["cotton1", "cotton4", "cotton5", "cotton6", "cotton19", "megabox1", "bike1", "GstormXUN"]) {
         await page.locator('[data-menu-action="karts"]').first().click();
         await page.locator('[data-kart-search]').fill(id);
@@ -1399,6 +1401,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
       browser = await chromium.launch({ executablePath: chromeExecutable(), args: ["--ignore-gpu-blocklist"] });
       const page = await browser.newPage({ viewport: { width: 960, height: 720 } });
       await page.goto(vite.resolvedUrls!.local[0]);
+      await page.getByRole("button", { name: "单人计时赛" }).click();
       await page.waitForFunction(() => (window as any).kartGame?.karts().includes("cotton6"));
       const trace = await page.evaluate(async () => {
         await (window as any).kartGame.startTrack("village", "cotton6");
@@ -1521,6 +1524,7 @@ test.describe("Browser runtime: dynamic KartView, transform animation, menu pick
       page.on("pageerror", (error) => pageErrors.push(error.message));
 
       await page.goto(vite.resolvedUrls!.local[0]);
+      await page.getByRole("button", { name: "单人计时赛" }).click();
       await page.waitForFunction(() => Boolean((window as any).kartGame));
 
       for (const trackId of ["village", "forest", "desert", "ice"] as const) {

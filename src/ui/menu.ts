@@ -1,4 +1,7 @@
+import { returnToEntry } from "./entry";
 import "./menu.css";
+import { actionIcon } from "./action-art";
+import { kartBadge, kartFilterOptions, kartFilterValue, searchKarts } from "./kart-labels";
 import { isSelectableCharacter, readPersistedCharacterId, writePersistedCharacterId } from "../game/character-catalog";
 import type { CharacterModel } from "../game/character-model";
 import { isSelectableKart } from "../game/kart-catalog";
@@ -104,26 +107,6 @@ function normalizeQuery(value: string) {
 
 function displayName(entry: KartCatalogEntry | CharacterCatalogEntry) {
   return entry.displayName || entry.name || entry.id;
-}
-
-function kartMatches(kart: KartCatalogEntry, query: string, grade: string, type: string) {
-  if (grade !== "all" && grade !== String(kart.grade ?? "none")) return false;
-  if (type !== "all" && type !== String(kart.kartType ?? "none")) return false;
-  return [
-    kart.displayName, kart.name, kart.id,
-    ...(kart.grade === null ? [] : [`G${kart.grade}`, `分级${kart.grade}`]),
-    ...(kart.engineGrade === null ? [] : [`E${kart.engineGrade}`, `引擎${kart.engineGrade}`]),
-    ...(kart.kartType === null ? [] : [`T${kart.kartType}`, `类型${kart.kartType}`]),
-  ].some((field) => normalizeQuery(field).includes(query));
-}
-
-function filterOptions(values: Array<number | null>, label: string, unknown: string): GfComboboxOption[] {
-  const options: GfComboboxOption[] = [{ value: "all", label: `全部${label}` }];
-  for (const item of [...new Set(values)].filter((entry): entry is number => entry !== null).sort((a, b) => a - b)) {
-    options.push({ value: String(item), label: `${label} ${item}` });
-  }
-  if (values.includes(null)) options.push({ value: "none", label: unknown });
-  return options;
 }
 
 function themeIcon(trackId: string) {
@@ -333,7 +316,7 @@ export class Menu {
       if (apply?.disabled) return;
       this.closePicker(false);
       if (picker.kind === "tracks") {
-        this.setSelected(picker.draftId);
+        if (picker.draftId !== this.selectedId) this.setSelected(picker.draftId);
         this.focusAction("tracks");
       } else {
         this.commitEquipment(picker);
@@ -389,7 +372,7 @@ export class Menu {
     this.view.innerHTML = `<div class="trial-frame">
       <header class="trial-header">
         <h1 tabindex="-1" data-arrival>练习计时赛</h1>
-        ${import.meta.env.MODE === "online" ? '<a data-duel-entry href="?duel">多人对战</a>' : ""}
+        <button type="button" class="trial-back race-secondary" data-menu-action="entry">${actionIcon("entry")}返回入口</button>
         <div class="trial-tools">
           ${renderGfCombobox({
             id: "trial-speed-channel",
@@ -462,9 +445,9 @@ export class Menu {
         <div class="practice-setting practice-ghost"><span>我的幻影</span><strong>无纪录</strong></div>
       </section>
       <div class="trial-room-actions">
-        <button type="button" class="trial-start" data-menu-action="start" aria-label="开始 F5" aria-keyshortcuts="F5" ${kart ? "" : "disabled"}></button>
-        <button type="button" data-menu-action="karts" aria-label="我的物品"></button>
-        <button type="button" data-menu-action="tracks" aria-label="选择赛道，当前 ${escape(track.name)}"></button>
+        <button type="button" class="trial-start race-start" data-menu-action="start" aria-label="开始 F5" aria-keyshortcuts="F5" ${kart ? "" : "disabled"}><span>开始比赛 <small>F5</small></span></button>
+        <button type="button" class="race-secondary" data-menu-action="karts">${actionIcon("kart")}我的物品</button>
+        <button type="button" class="race-secondary" data-menu-action="tracks" aria-label="选择赛道，当前 ${escape(track.name)}">${actionIcon("track")}选择赛道</button>
       </div>
     </div>`;
   }
@@ -500,8 +483,8 @@ export class Menu {
         <button type="button" data-menu-action="${tracks ? "next-page" : "more-karts"}" aria-label="下一页">›</button>
       </div>
       <div class="trial-picker-actions">
-        <button type="button" data-menu-action="cancel">取消</button>
-        <button type="button" class="trial-primary" data-menu-action="apply">${tracks ? "确认" : "确定"}</button>
+        <button type="button" class="race-secondary" data-menu-action="cancel">${actionIcon("cancel")}取消</button>
+        <button type="button" class="race-secondary" data-menu-action="apply">${actionIcon("confirm")}${tracks ? "确认" : "确定"}</button>
       </div>
     </footer>`;
     dialog.addEventListener("cancel", (event) => {
@@ -606,7 +589,7 @@ export class Menu {
           ariaLabel: "按分级筛选",
           dataAttribute: "data-kart-grade",
           value: picker.grade,
-          options: filterOptions(this.karts.map((kart) => kart.grade), "分级", "未分级"),
+          options: [{ value: "all", label: "全部分级" }, ...kartFilterOptions("grade", this.karts.map(kart => kart.grade))],
           compact: true,
         })}
         ${renderGfCombobox({
@@ -614,7 +597,7 @@ export class Menu {
           ariaLabel: "按类型筛选",
           dataAttribute: "data-kart-type",
           value: picker.type,
-          options: filterOptions(this.karts.map((kart) => kart.kartType), "类型", "未分类"),
+          options: [{ value: "all", label: "全部类型" }, ...kartFilterOptions("type", this.karts.map(kart => kart.kartType))],
           compact: true,
         })}` : ""}
       <span class="gf-search-field">${SEARCH_ICON}<input ${isKartTab ? "data-kart-search" : "data-character-search"} type="search" value="${escape(view.query)}"
@@ -639,7 +622,10 @@ export class Menu {
     const isKartTab = !isTrackPicker && picker.tab === "karts";
     const query = normalizeQuery(view.query);
     const tracks = isTrackPicker ? this.matchTracks(picker) : [];
-    const karts = isKartTab ? this.karts.filter((entry) => kartMatches(entry, query, picker.grade, picker.type)) : [];
+    const karts = isKartTab ? searchKarts(this.karts.filter(kart =>
+      (picker.grade === "all" || picker.grade === kartFilterValue("grade", kart.grade)) &&
+      (picker.type === "all" || picker.type === kartFilterValue("type", kart.kartType))
+    ), view.query) : [];
     const characters = !isTrackPicker && !isKartTab ? this.characters.filter((entry) =>
       [entry.displayName, entry.name, entry.id].some((field) => normalizeQuery(field).includes(query)),
     ) : [];
@@ -664,11 +650,12 @@ export class Menu {
         <span class="inventory-card-portrait" aria-hidden="true"></span>
         <strong>${escape(displayName(item))}</strong>
         <small>${escape(item.id)}</small>
+        ${"kartType" in item ? `<span class="trial-kart-badge">${kartBadge(item.grade, item.kartType)}</span>` : ""}
       </button>`).join("");
       this.inventoryPortraits.showPage(results, items);
     }
     const empty = isTrackPicker && picker.theme === FAVORITES && !query ? "暂无星标赛道" :
-      isTrackPicker ? "没有匹配的赛道" : isKartTab ? "没有匹配的车辆" : "没有可用车手";
+      isTrackPicker || isKartTab ? "没有匹配项" : "没有可用车手";
     if (count === 0) results.innerHTML = `<p class="trial-empty" data-no-matches role="status">${empty}</p>`;
     const total = isTrackPicker ? this.tracks.length : isKartTab ? this.karts.length : this.characters.length;
     picker.dialog.querySelector(".trial-count")!.textContent = `${count} / ${total}`;
@@ -727,7 +714,8 @@ export class Menu {
     const kart = this.findKart(picker.draftKartId);
     const character = this.findCharacter(picker.draftCharacterId);
     const panel = picker.dialog.querySelector<HTMLElement>("[data-draft-preview]")!;
-    if (!panel.firstChild) panel.innerHTML = previewMarkup(kart, character);
+    if (!panel.firstChild) panel.innerHTML = previewMarkup(kart, character) + '<span class="trial-draft-badge"></span>';
+    panel.querySelector(".trial-draft-badge")!.textContent = kart ? kartBadge(kart.grade, kart.kartType) : "";
     panel.querySelector("[data-current-kart-name]")!.textContent = kart ? displayName(kart) : "未选择";
     panel.querySelector("[data-current-character-name]")!.textContent = character ? displayName(character) : "未选择";
     this.showPreview();
@@ -754,6 +742,10 @@ export class Menu {
     if (!button || !this.isInteractive() || this.wasmDebugDialog?.open) return;
     const picker = this.picker;
     if (picker && !picker.dialog.contains(button)) return;
+    if (button.dataset.menuAction === "entry") {
+      returnToEntry();
+      return;
+    }
     if (picker?.kind === "tracks") {
       if (button.dataset.theme !== undefined) {
         picker.theme = button.dataset.theme;

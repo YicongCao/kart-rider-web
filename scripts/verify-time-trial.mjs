@@ -72,11 +72,14 @@ if (address) {
       page.on("response", response => {
         if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
       });
+      page.on("websocket", socket => errors.push(socket.url()));
       page.on("request", request => {
+        if (new URL(request.url()).pathname.startsWith("/api/")) errors.push(request.url());
         if (request.url().startsWith("http") && !request.url().startsWith(base.href)) errors.push(request.url());
       });
       try {
         await page.goto(base.href + query, { waitUntil: "domcontentloaded" });
+        await page.getByRole("button", { name: "单人计时赛" }).click();
         await page.locator('[data-menu-action="start"]:enabled').waitFor();
         assert.deepEqual(await page.evaluate(() => fetch("./version.json").then(response => response.json())), version);
         if (!query) {

@@ -100,6 +100,7 @@ test("real browser key events produce discrete steering after repeated alternati
     });
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     await page.goto(vite.resolvedUrls!.local[0]);
+    await page.getByRole("button", { name: "单人计时赛" }).click();
     await page.waitForFunction(() => Boolean((window as any).kartGame));
     await page.evaluate(async () => {
       await (window as any).kartGame.startTrack("village");

@@ -359,6 +359,7 @@ test("practice room keyboard input drives the shadow one-for-one per substep", a
       `${vite.resolvedUrls!.local[0]}?gf3044Wasm=1&gf3044CoreShadow=1`,
       { waitUntil: "domcontentloaded" },
     );
+    await page.getByRole("button", { name: "单人计时赛" }).click();
     await page.waitForFunction(
       () => Boolean((window as any).kartGame && (window as any).__kartDebug),
       null,
@@ -576,6 +577,7 @@ test("practice room throttle press consumes the A39040-armed window", async ({},
       `${vite.resolvedUrls!.local[0]}?gf3044Wasm=1&gf3044CoreShadow=1`,
       { waitUntil: "domcontentloaded" },
     );
+    await page.getByRole("button", { name: "单人计时赛" }).click();
     await page.waitForFunction(
       () => Boolean((window as any).kartGame && (window as any).__kartDebug),
       null,

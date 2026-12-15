@@ -35,6 +35,7 @@ const card = (dialog: Locator, type: "kart" | "character", id: string) =>
 
 async function openRoom(page: Page) {
   await page.goto(url, { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await expect(page.locator('[data-equipment-preview][data-preview-state="ready"]')).toBeVisible();
 }
 

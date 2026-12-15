@@ -47,6 +47,7 @@ test.afterAll(async () => {
 
 async function startTrack(page: Page, trackId: string, kartId?: string): Promise<void> {
   await page.goto(url);
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await page.waitForFunction(() => Boolean((window as any).kartGame));
   await page.evaluate(({ id, kart }) =>
     (window as any).kartGame.startTrack(id, kart), { id: trackId, kart: kartId });

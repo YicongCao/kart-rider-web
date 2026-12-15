@@ -51,6 +51,7 @@ async function openRoom(page: Page, touch = false) {
     }));
   });
   await page.goto(url);
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await expect(page.locator(record).first()).toHaveText("01′46″41");
 }
 

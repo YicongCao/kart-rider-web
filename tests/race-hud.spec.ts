@@ -34,6 +34,7 @@ async function mustBox(locator: Locator): Promise<Box> {
 
 async function enterRace(page: Page, url: string, kartId: string, trackId: string) {
   await page.goto(url);
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await page.locator('[data-room-hud-era="late"]').click();
   await page.locator('[data-menu-action="karts"]').first().click();
   await page.locator("[data-kart-search]").fill(kartId);

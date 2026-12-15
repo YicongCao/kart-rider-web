@@ -224,6 +224,7 @@ async function enterRace(page: Page) {
   await page.goto(`${url}?gf3044Wasm=1&gf3044WasmCamera=1`, {
     waitUntil: "domcontentloaded",
   });
+  await page.getByRole("button", { name: "单人计时赛" }).click();
   await expect(page.locator('[data-screen="room"]')).toBeVisible();
   await page.locator('[data-menu-action="tracks"]').first().click();
   await page.locator('[data-track-id="village"]').click();
@@ -562,6 +563,7 @@ test("missing camera WASM falls back to the TS camera in the real F5 entry", asy
     await page.goto(`${url}?gf3044Wasm=1&gf3044WasmCamera=1`, {
       waitUntil: "domcontentloaded",
     });
+    await page.getByRole("button", { name: "单人计时赛" }).click();
     await expect(page.locator('[data-screen="room"]')).toBeVisible();
     await page.keyboard.press("F5");
     await page.waitForFunction(

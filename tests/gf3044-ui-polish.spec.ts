@@ -63,6 +63,7 @@ for (const viewport of [
     });
     try {
       await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
+      await page.getByRole("button", { name: "单人计时赛" }).click();
       await expect(page.locator('[data-screen="room"]')).toBeVisible();
       await expect(page.locator("select")).toHaveCount(0);
       await saveShot(page, `first-room-${viewport.width}x${viewport.height}`);
@@ -118,6 +119,7 @@ test("GF3044 comboboxes, mute/fullscreen tools, and equipment filters work via k
   page.on("pageerror", (error) => errors.push(error.message));
   try {
     await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "单人计时赛" }).click();
 
     const speed = page.getByRole("combobox", { name: "速度频道" });
     await expect(speed).toHaveAttribute("aria-haspopup", "listbox");
@@ -306,6 +308,7 @@ test("race HUD defaults minimap to outer-right, drops BGP watermark, and renders
       localStorage.setItem("kart-rider-remake.menu-hud-era.v1", "late");
     });
     await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "单人计时赛" }).click();
     await expect(page.locator('[data-menu-action="start"]')).toBeEnabled();
     await page.keyboard.press("F5");
 
@@ -431,6 +434,7 @@ test("844×390 landscape touch race keeps default outer-right minimap strictly i
       localStorage.setItem("kart-rider-remake.menu-kart.v1", "cotton6");
     });
     await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "单人计时赛" }).click();
     await expect(page.locator('[data-menu-action="start"]')).toBeEnabled();
     await page.locator('[data-menu-action="start"]').tap();
     await page.waitForFunction(() => (window as any).kartGame.snapshot().phase === "racing");
