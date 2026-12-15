@@ -48,6 +48,13 @@ interface SourceRange {
   overlay?: boolean; // Explicit ground ramp proxy sitting directly over a lower deck.
 }
 export type CourseCollisionRanges = Record<string, SourceRange[]>;
+export interface KartSimRoadSource {
+  mesh: number;
+  indexCount: number;
+  node: number;
+  ranges: number[][];
+  dust?: string;
+}
 const authored = sourceRanges as Record<string, CourseCollisionRanges>;
 
 function embeddedRanges(gltf: GLTF, trackId: string): CourseCollisionRanges | undefined {
@@ -320,32 +327,49 @@ export class TrackCollision {
     });
   }
 
-  /** Read a reviewed range without registering it in the shared collision grid. */
-  kartSimStartTriangles(meshId: number, first: number, count: number, indexCount: number) {
-    const faces: { a: Vector3; b: Vector3; c: Vector3; normal: Vector3 }[] = [];
+  /** Read the original static road ranges once, outside the shared collision grid. */
+  kartSimRoadTriangles(sources: KartSimRoadSource[]) {
+    const byMesh = new Map<number, KartSimRoadSource[]>();
+    for (const source of sources) {
+      const group = byMesh.get(source.mesh);
+      if (group) group.push(source);
+      else byMesh.set(source.mesh, [source]);
+    }
+    const faces: { a: Vector3; b: Vector3; c: Vector3; normal: Vector3; dust?: string }[] = [];
     const { scene, parser } = this.gltf;
     scene.traverse(mesh => {
-      if (!(mesh instanceof Mesh) || parser.associations.get(mesh)?.meshes !== meshId) return;
+      if (!(mesh instanceof Mesh)) return;
+      const meshId = parser.associations.get(mesh)?.meshes;
+      if (meshId === undefined) return;
+      const group = byMesh.get(meshId);
+      if (!group) return;
+      byMesh.delete(meshId);
       const positions = mesh.geometry.getAttribute("position");
       const indices = mesh.geometry.index;
-      if (faces.length || parser.json.meshes[meshId].primitives.length !== 1 ||
-          !positions || !indices || indices.count !== indexCount ||
-          first < 0 || first % 3 || count <= 0 || count % 3 || first + count > indexCount) {
-        throw new Error(`Invalid KartSim start range ${meshId}/${first}/${count}`);
+      if (parser.json.meshes[meshId].primitives.length !== 1 || !positions || !indices) {
+        throw new Error(`Invalid KartSim road mesh ${meshId}`);
       }
       const vertex = (i: number) => new Vector3()
         .fromBufferAttribute(positions, indices.getX(i))
         .applyMatrix4(mesh.matrixWorld);
-      for (let i = first; i < first + count; i += 3) {
-        const a = vertex(i), b = vertex(i + 1), c = vertex(i + 2);
-        const normal = Triangle.getNormal(a, b, c, new Vector3());
-        if (!(normal.y >= FLOOR_NORMAL_Y)) {
-          throw new Error(`Invalid KartSim start triangle ${meshId}/${i}`);
+      let end = 0;
+      for (const { node, indexCount, ranges, dust } of group) {
+        if (indices.count !== indexCount || !ranges.length) throw new Error(`Invalid KartSim road node ${node}`);
+        for (const [first, count] of ranges) {
+          if (first < end || first % 3 || count <= 0 || count % 3 || first + count > indexCount) {
+            throw new Error(`Invalid KartSim road range ${meshId}/${first}/${count}`);
+          }
+          end = first + count;
+          for (let i = first; i < end; i += 3) {
+            const a = vertex(i), b = vertex(i + 1), c = vertex(i + 2);
+            const normal = Triangle.getNormal(a, b, c, new Vector3());
+            if (!(normal.y >= FLOOR_NORMAL_Y)) throw new Error(`Invalid KartSim road triangle ${meshId}/${i}`);
+            faces.push({ a, b, c, normal, dust });
+          }
         }
-        faces.push({ a, b, c, normal });
       }
     });
-    if (!faces.length) throw new Error(`Missing KartSim start mesh ${meshId}`);
+    if (byMesh.size) throw new Error(`Missing KartSim road meshes ${[...byMesh.keys()]}`);
     return faces;
   }
 

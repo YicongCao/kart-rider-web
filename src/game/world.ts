@@ -30,6 +30,7 @@ import type { RouteData, TrackInfo } from "../types";
 import { loadModel } from "./load-model";
 import { Route } from "./route";
 import { TrackCollision } from "./track-collision";
+import type { createKartSimTrack } from "./kartsim-track";
 import { localRaceAsset } from "./local-race-assets";
 import { prepareTrackMaterial } from "./track-materials";
 import type { DirectionJumpProbe } from "./gf3044-direction-jump";
@@ -107,6 +108,9 @@ export class RaceWorld {
 
   route: Route | null = null;
   collision: TrackCollision | null = null;
+  kartSimTrack: ReturnType<typeof createKartSimTrack> | null = null;
+  readonly groundHeight = (x: number, y: number, z: number) =>
+    (this.kartSimTrack ?? this.collision)?.groundHeight(x, y, z) ?? null;
   directionJumpAt: DirectionJumpProbe | null = null;
   track: TrackInfo | null = null;
   skidMarks: SkidMarks | null = null;
@@ -360,7 +364,7 @@ export class RaceWorld {
     }
     this.skidMarks = new SkidMarks(
       this.trackRoot,
-      (x, y, z) => this.collision?.groundHeight(x, y, z) ?? null,
+      this.groundHeight,
       texture,
     );
   }
@@ -488,6 +492,7 @@ export class RaceWorld {
       this.skidMarks = null;
     }
     this.route = null;
+    this.kartSimTrack = null;
     this.collision = null;
     this.directionJumpAt = null;
   }

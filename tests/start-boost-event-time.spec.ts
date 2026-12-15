@@ -45,7 +45,7 @@ async function enterPractice(page: Page, touch: boolean, query = "") {
   await page.evaluate(() => {
     const debug = (window as any).__kartDebug;
     const game = debug.game;
-    const trace = (window as any).startBoostTrace = { events: [], releases: [], steps: [], ignition: [] };
+    let eventOrder = 0;
     const eventSample = (event: KeyboardEvent | PointerEvent) => ({
       at: event.timeStamp,
       callbackAt: performance.now(),
@@ -53,9 +53,16 @@ async function enterPractice(page: Page, touch: boolean, query = "") {
       device: event instanceof PointerEvent ? event.pointerType : "keyboard",
       pointerId: event instanceof PointerEvent ? event.pointerId : undefined,
       phase: game.phase,
-      order: trace.events.length + trace.releases.length,
+      order: eventOrder++,
       throttleBefore: game.input.snapshot().throttle,
     });
+    type InputSample = ReturnType<typeof eventSample> & { productAt?: number };
+    type StepSample = { simMs: number; wallAt: number };
+    const trace = {
+      events: [] as InputSample[], releases: [] as InputSample[],
+      steps: [] as StepSample[], ignition: [] as StepSample[],
+    };
+    (window as any).startBoostTrace = trace;
     window.addEventListener("pointerdown", (event) => {
       if ((event.target as Element)?.closest('[data-control="throttle"]')) {
         trace.events.push(eventSample(event));
@@ -107,6 +114,7 @@ async function enterPractice(page: Page, touch: boolean, query = "") {
     const resetRaceState = game.resetRaceState;
     game.resetRaceState = function (...args: unknown[]) {
       resetRaceState.apply(this, args);
+      eventOrder = 0;
       trace.events.length = trace.releases.length = trace.steps.length = trace.ignition.length = 0;
       watchVehicle();
     };

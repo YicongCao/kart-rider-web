@@ -988,8 +988,9 @@ export class Game {
     this.audio.setKartEngine(this.kartView.meta?.parameters?.EngineSound);
     const start = route.points[0];
     const yaw = Math.atan2(start.f[0], start.f[2]);
-    const kartSimTrack = useGf3044Vehicle ? null : createKartSimTrack(collision, track.id);
-    const startHeight = (kartSimTrack ?? collision).groundHeight(...start.p) ?? start.p[1];
+    if (!useGf3044Vehicle) this.world.kartSimTrack ??= createKartSimTrack(collision, track.id);
+    const { kartSimTrack } = this.world;
+    const startHeight = this.world.groundHeight(...start.p) ?? start.p[1];
     const position = { x: start.p[0], y: startHeight, z: start.p[2] };
     if (kartSimTrack) {
       this.vehicle = new KartSimVehicle(kartSimTrack, this.currentKart, this.kartView.meta, channel, position, yaw);
@@ -1134,7 +1135,7 @@ export class Game {
       delta,
       sample,
       steer,
-      this.world.collision?.groundHeight.bind(this.world.collision),
+      this.world.groundHeight,
       false,
       throttle,
     );
@@ -1345,7 +1346,7 @@ export class Game {
       treads = this.kartView.rearTreadWorldPositions(
         this.rearTreads,
         state,
-        this.world.collision.groundHeight.bind(this.world.collision),
+        this.world.groundHeight,
       )
         ? this.rearTreads
         : null;
@@ -1402,8 +1403,7 @@ export class Game {
       this.raceCoreWasActive = false;
       this.chaseCamera.reset(state.yaw, state.y, this.routeGrade.grade);
     }
-    const collision = this.world.collision;
-    const probeFloor = collision ? (x: number, y: number, z: number) => collision.groundHeight(x, y, z) : null;
+    const probeFloor = this.world.groundHeight;
     // Keep the fallback current while Drive owns the view. With both flags
     // set the existing Chase selector retains ownership.
     const chasePose = this.chaseCamera.step(
@@ -1486,7 +1486,7 @@ export class Game {
       anchorY + height + grade * (offsetX * forwardX + offsetZ * forwardZ),
       state.z + offsetZ,
     );
-    const cameraFloor = this.world.collision?.groundHeight(camera.position.x, anchorY, camera.position.z);
+    const cameraFloor = this.world.groundHeight(camera.position.x, anchorY, camera.position.z);
     if (cameraFloor != null) camera.position.y = Math.max(camera.position.y, cameraFloor + 0.45);
     this.cameraTarget.set(
       state.x + aheadX,
@@ -1606,7 +1606,7 @@ export class Game {
             delta,
             sample,
             coastSteer,
-            world.collision?.groundHeight.bind(world.collision),
+            world.groundHeight,
             false,
             false,
           );
@@ -1725,7 +1725,7 @@ export class Game {
     }
     const state = this.vehicle.state;
     let sample = route.query(state.x, state.z, this.routeHint, state.y);
-    const surface = this.vehicle instanceof KartSimVehicle ? this.vehicle.track : collision;
+    const surface = this.world.kartSimTrack ?? collision;
     if (automatic) {
       const index = automaticRecoveryIndex(route, surface, this.lastGroundedRouteIndex);
       const point = route.points[index];

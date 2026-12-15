@@ -104,6 +104,42 @@ for (const [id, height] of [
   });
 }
 
+// Original route samples beyond the grid where the shared grid has no road
+// or returns a different level. Heights come from the published node indices.
+for (const [id, index, height] of [
+  ["china_I04", 35, 19.98], ["ice_I02", 36, 13.96216], ["ice_R02", 35, 45.00772],
+  ["moonhill_I01", 156, 86.31357], ["moonhill_R01", 808, 74.77118],
+  ["northeu_I04", 74, 341.23730], ["world_I04", 131, 48.76367],
+] as const) {
+  test(`KartSim ${id} wheel, body and recovery queries agree beyond the grid`, async () => {
+    const { route, collision } = await loadTrack(id);
+    const [x, y, z] = route.pointAt(index).p;
+    const original = collision.groundHeight(x, y, z);
+    const track = createKartSimTrack(collision, id);
+    const hit = track.rayQuery({ x, y: height + 0.05, z }, down, false);
+    expect(hit?.point.y).toBeCloseTo(height, 4);
+    expect(hit?.normal.y).toBeGreaterThan(0.9);
+    expect(track.groundHeight(x, y, z)).toBeCloseTo(height, 4);
+    expect(collision.groundHeight(x, y, z)).toBe(original);
+    expect(original === null || Math.abs(original - height) > 1).toBe(true);
+    const probe = box({ x, y: height, z }, 0);
+    probe.halfExtents = [0.01, 0.01, 0.01];
+    expect(track.queryObb(probe)).toContainEqual(expect.objectContaining({ normal: hit!.normal }));
+  });
+}
+
+test("KartSim keeps the moonhill ramp above the lower lane and the gap above the reset plane", async () => {
+  const { collision } = await loadTrack("moonhill_I01");
+  const track = createKartSimTrack(collision, "moonhill_I01");
+  const lower = track.groundHeight(596, 102, -780);
+  const upper = track.groundHeight(596, 105, -780);
+  expect(lower).toBeCloseTo(101.703, 2);
+  expect(upper).toBeCloseTo(104.73, 1);
+  expect(track.groundHeight(596, 101, -750)).toBeNull();
+  const hit = track.rayQuery({ x: 596, y: 101, z: -750 }, { x: 0, y: -6, z: 0 }, false);
+  expect(hit?.roadDescriptor).toMatchObject({ road: { attributes: [{ name: "surface", value: "리셋" }] } });
+});
+
 test("KartSim wheel ray loses the canal bridge when node 148 is removed", async () => {
   const canal = await loadTrack("village_I04");
   const gap = await loadTrackUncached("village_I04", undefined, withoutNode("village_I04", 148));
