@@ -1,0 +1,160 @@
+/**
+ * The AL tuning record built from a kart spec (`jt0` in the release).
+ *
+ * The release copied only the speed-race fields. Item races also need the
+ * item slot capacity, the item, special (animal) and super booster times and
+ * the item start-boost and booster factors, so they are appended after the
+ * release fields. Speed and time-attack physics never read them.
+ */
+/** The spec columns read here; `VehicleSpec` from the physics catalog satisfies it. */
+export interface PhysicsParameterSpec {
+    mass: number;
+    draftMulAccelFactor: number;
+    draftTick: number;
+    chargerSystemBoosterUseCount: number;
+    chargerSystemUseTime: number;
+    dualBoosterTickMin: number;
+    dualBoosterTickMax: number;
+    dualMulAccelFactor: number;
+    dualTransLowSpeed: number;
+    airFriction: number;
+    dragFactor: number;
+    forwardAccel: number;
+    backwardAccel: number;
+    gripBrake: number;
+    slipBrake: number;
+    maxSteerDeg: number;
+    steerConstraint: number;
+    frontGripFactor: number;
+    rearGripFactor: number;
+    driftTrigFactor: number;
+    driftTrigTime: number;
+    driftSlipFactor: number;
+    driftEscapeForce: number;
+    cornerDrawFactor: number;
+    driftLeanFactor: number;
+    steerLeanFactor: number;
+    driftMaxGauge: number;
+    driftGaguePreservePercent: number;
+    wallCollGaugeCooldownTime: number;
+    wallCollGaugeMaxVelLoss: number;
+    chargeInstAccelGaugeByBoost: number;
+    chargeInstAccelGaugeByGrip: number;
+    chargeInstAccelGaugeByWall: number;
+    chargeInstAccelGaugeByBoostAdded: number;
+    chargeInstAccelGaugeByWallAdded: number;
+    instAccelFactor: number;
+    instAccelGaugeCooldownTime: number;
+    instAccelGaugeLength: number;
+    instAccelGaugeMinUsable: number;
+    instAccelGaugeMinVelBound: number;
+    instAccelGaugeMinVelLoss: number;
+    wallCollGaugeMinVelBound: number;
+    wallCollGaugeMinVelLoss: number;
+    normalBoosterTime: number;
+    teamBoosterTime: number;
+    startBoosterTimeSpeed: number;
+    startForwardAccelSpeed: number;
+    transAccelFactor: number;
+    boostAccelFactor: number;
+    driftBoostMulAccelFactor: number;
+    driftBoostTick: number;
+    useTransformBooster: number;
+    chargeBoostBySpeed: number;
+    chargeBoostBySpeedAdded: number;
+    driftGaugeFactor: number;
+    motorcycleType: number;
+    speedSlotCapacity: number;
+    itemSlotCapacity: number;
+    itemBoosterTime: number;
+    startBoosterTimeItem: number;
+    startForwardAccelItem: number;
+    boostAccelFactorOnlyItem: number;
+    useExtendedAfterBooster: number;
+    useExtendedAfterBoosterMore: number;
+    animalBoosterTime: number;
+    superBoosterTime: number;
+}
+export interface PhysicsParameterVisual {
+    autoChargeLowSpeed: number;
+    driftGaugeReset: boolean;
+    wheelPosition: number;
+}
+/** `jt0(spec, visual, engineGrade)`; the engine grade enables the charger (9) and dual booster (>6). */
+export declare function vehiclePhysicsParameters(spec: PhysicsParameterSpec, visual: PhysicsParameterVisual, engineGrade: number): {
+    draftMulAccelFactor: number;
+    draftTick: number;
+    chargerEnabled: boolean;
+    chargerSystemBoosterUseCount: number;
+    chargerSystemUseTime: number;
+    dualBoosterEnabled: boolean;
+    dualBoosterTickMin: number;
+    dualBoosterTickMax: number;
+    dualMulAccelFactor: number;
+    dualTransLowSpeed: number;
+    mass: number;
+    suspensionSpring: number;
+    suspensionPositiveDamping: number;
+    suspensionNegativeDamping: number;
+    airFriction: number;
+    dragFactor: number;
+    forwardAccel: number;
+    backwardAccel: number;
+    gripBrake: number;
+    slipBrake: number;
+    maxSteerDeg: number;
+    steerConstraint: number;
+    frontGripFactor: number;
+    rearGripFactor: number;
+    driftTrigFactor: number;
+    driftTrigTime: number;
+    driftSlipFactor: number;
+    driftEscapeForce: number;
+    cornerDrawFactor: number;
+    driftLeanFactor: number;
+    steerLeanFactor: number;
+    driftMaxGauge: number;
+    driftGaguePreservePercent: number;
+    wallCollGaugeCooldownTime: number;
+    wallCollGaugeMaxVelLoss: number;
+    chargeInstAccelGaugeByBoost: number;
+    chargeInstAccelGaugeByGrip: number;
+    chargeInstAccelGaugeByWall: number;
+    chargeInstAccelGaugeByBoostAdded: number;
+    chargeInstAccelGaugeByWallAdded: number;
+    instAccelFactor: number;
+    instAccelGaugeCooldownTime: number;
+    instAccelGaugeLength: number;
+    instAccelGaugeMinUsable: number;
+    instAccelGaugeMinVelBound: number;
+    instAccelGaugeMinVelLoss: number;
+    wallCollGaugeMinVelBound: number;
+    wallCollGaugeMinVelLoss: number;
+    normalBoosterTime: number;
+    teamBoosterTime: number;
+    startBoosterTimeSpeed: number;
+    startForwardAccelSpeed: number;
+    transAccelFactor: number;
+    boostAccelFactor: number;
+    driftBoostMulAccelFactor: number;
+    driftBoostTick: number;
+    useTransformBooster: boolean;
+    chargeBoostBySpeed: number;
+    chargeBoostBySpeedAdded: number;
+    driftGaugeFactor: number;
+    motorcycleType: boolean;
+    speedSlotCapacity: number;
+    autoChargeLowSpeed: number;
+    driftGaugeReset: boolean;
+    wheelPosition: number;
+    itemSlotCapacity: number;
+    itemBoosterTime: number;
+    startBoosterTimeItem: number;
+    startForwardAccelItem: number;
+    boostAccelFactorOnlyItem: number;
+    useExtendedAfterBooster: boolean;
+    useExtendedAfterBoosterMore: boolean;
+    animalBoosterTime: number;
+    superBoosterTime: number;
+};
+export type VehiclePhysicsParameters = ReturnType<typeof vehiclePhysicsParameters>;
