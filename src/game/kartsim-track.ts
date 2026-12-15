@@ -97,9 +97,8 @@ export function createKartSimTrack(collision: TrackCollision, trackId: string) {
   if (Object.hasOwn(roadSources, trackId)) {
     const faces = collision.kartSimRoadTriangles(roadSources[trackId]);
     const plain = roadDescriptor();
-    for (const { dust, ...face } of faces) {
-      const descriptor = dust ? roadDescriptor() : plain;
-      if (dust) descriptor.road.attributes.push({ name: "dust", value: dust });
+    for (const { attributes, ...face } of faces) {
+      const descriptor = attributes ? { road: { ...plain.road, attributes } } : plain;
       decks.add(descriptor);
       triangles.push({ ...face, roadDescriptor: descriptor, auxiliaryDirection: up });
     }

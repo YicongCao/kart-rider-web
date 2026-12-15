@@ -140,6 +140,48 @@ test("KartSim keeps the moonhill ramp above the lower lane and the gap above the
   expect(hit?.roadDescriptor).toMatchObject({ road: { attributes: [{ name: "surface", value: "리셋" }] } });
 });
 
+test("KartSim keeps the ice ramps above the flat deck and the open water between them", async () => {
+  const { collision } = await loadTrack("ice_R02");
+  const track = createKartSimTrack(collision, "ice_R02");
+  // Nodes 1942, 1947, 1971 and 1978 have plain road on the sloped top faces.
+  for (const [x, y, z] of [
+    [717, 52.70254, -720], [1176, 74.37262, -1280],
+    [823, 52.34517, -550], [911, 52.24550, -614],
+  ]) {
+    const hit = track.rayQuery({ x, y: y + 0.1, z }, down, false);
+    expect(hit?.point.y).toBeCloseTo(y, 4);
+    expect(hit?.roadDescriptor).toMatchObject({ road: { attributes: [] } });
+    expect(track.groundHeight(x, y, z)).toBeCloseTo(y, 4);
+  }
+  expect(track.groundHeight(911, 50, -614)).toBeCloseTo(49.88, 2);
+  expect(track.groundHeight(906, 50, -600)).toBeNull();
+});
+
+test("KartSim consumes the original jump attribute on ice_R02 node 1956", async () => {
+  const { collision } = await loadTrack("ice_R02");
+  const track = createKartSimTrack(collision, "ice_R02");
+  const position = { x: 1016, y: 74.76543, z: -1066 };
+  // Keep the same geometry and input, remove just the tag in the control run.
+  const plain = {
+    ...track,
+    rayQuery(...args: Parameters<typeof track.rayQuery>) {
+      const hit = track.rayQuery(...args);
+      return hit && { ...hit, roadDescriptor: { road: { name: "road", text: "", children: [], attributes: [] } } };
+    },
+  };
+  const drive = (surface: typeof track) => {
+    const car = new KartSimVehicle(surface, kart, meta, "cn-s7", position, Math.atan2(-0.5, 1));
+    for (let i = 0; i < 20; i++) car.step(0.01, { throttle: 1 });
+    expect(car.physics.wheels.hit.every(Boolean)).toBe(true);
+    return car;
+  };
+  const jump = drive(track);
+  expect(jump.physics.wheels.roadDescriptor).toMatchObject({
+    road: { attributes: [{ name: "surface", value: "점프" }] },
+  });
+  expect(jump.state.speed).toBeGreaterThan(drive(plain).state.speed);
+});
+
 test("KartSim wheel ray loses the canal bridge when node 148 is removed", async () => {
   const canal = await loadTrack("village_I04");
   const gap = await loadTrackUncached("village_I04", undefined, withoutNode("village_I04", 148));

@@ -48,7 +48,9 @@ python3 -m http.server 8080 --bind 127.0.0.1
 
 ## 从源码运行
 
-开发使用 TypeScript、Vite 和 Three.js。建议使用 Node.js 22.12 或更高版本。首次安装需要 Git 和 GitHub 访问权限，`npm ci` 会检出固定版本的 KartSim 并构建本地依赖 `@kartsim/physics`。
+开发使用 TypeScript、Vite 和 Three.js。建议使用 Node.js 22.12 或更高版本。
+
+首次安装需要 Git 和 GitHub 访问权限。`npm ci` 会检出固定版本的 KartSim 并构建本地依赖 `@kartsim/physics`。
 
 ```bash
 npm ci

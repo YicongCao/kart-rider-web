@@ -19,11 +19,16 @@ REVIEWED = {
     "china_I04": {1430, 1432, 1462, 1548, 1550, 1645, 1647, 1697},
     "ice_I02": {820, 899, 905},
     "ice_R02": {1845, 1848, 1851, 1854, 1857, 1860, 1863, 1866, 1869, 1872, 1879,
-                1882, 1885, 1889, 1912, 1914, 1932, 1936, 1949, 1976, 1994, 2021, 2907},
+                1882, 1885, 1889, 1912, 1914, 1932, 1936, 1942, 1947, 1949, 1956, 1971,
+                1976, 1978, 1994, 2021, 2907},
     "moonhill_I01": {241, 245, 298, 315, 444, 695, 992, 1004, 1007},
     "moonhill_R01": {683, 1769, 2085, 2185},
     "northeu_I04": {546, 558, 563, 704, 708, 714, 794, 805, 880},
     "world_I04": {3776, 3828, 3836, 4092, 4476, 4771, 4863, 5378, 5380, 5382},
+}
+ROAD_ATTRIBUTES = {
+    ("ice_R02", 1956): [{"name": "surface", "value": "점프"}],
+    ("moonhill_R01", 683): [{"name": "dust", "value": "citywaterspark"}],
 }
 TRANSPARENT = "33afa1a5493b3f326944a9dc3e44199449c91777ba06a684e9dc5e7c5b9c40c0"
 
@@ -51,8 +56,8 @@ def extract(track, source, sidecars):
         if node not in REVIEWED[track]:
             return
         pending.remove(node)
-        dust = [{"name": "dust", "value": "citywaterspark"}] if (track, node) == ("moonhill_R01", 683) else []
-        road = {"name": "road", "text": "", "children": [], "attributes": dust}
+        attributes = ROAD_ATTRIBUTES.get((track, node), [])
+        road = {"name": "road", "text": "", "children": [], "attributes": attributes}
         if (row["road"] != [road] or not static_path(path) or alpha_blended(path)
                 or movable or row["movableId"] is not None or "road" in material["name"].lower()):
             raise ValueError(f"Unexpected road source {track}/{node}")
@@ -72,8 +77,8 @@ def extract(track, source, sidecars):
         if not firsts:
             raise ValueError(f"No remaining road triangles {track}/{node}")
         result = dict(mesh=mesh, indexCount=count, node=node, ranges=merged_ranges([], firsts, set()))
-        if dust:
-            result["dust"] = dust[0]["value"]
+        if attributes:
+            result["attributes"] = row["road"][0]["attributes"]
         rows.append(result)
 
     evidence = export(source, folder / "track.gltf", visit_part=visit)
@@ -94,7 +99,7 @@ def main():
     for track in REVIEWED:
         source = args.unpacked / f"track_{track}" / "track.1s"
         rows = extract(track, source, sidecars)
-        lines = ",\n".join("    " + json.dumps(row) for row in rows)
+        lines = ",\n".join("    " + json.dumps(row, ensure_ascii=False) for row in rows)
         sections.append(f'  "{track}": [\n{lines}\n  ]')
     args.output.write_text("{\n" + ",\n".join(sections) + "\n}\n", encoding="utf-8")
 

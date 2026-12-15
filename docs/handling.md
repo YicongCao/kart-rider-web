@@ -14,7 +14,7 @@
 | 初级、L3、L2、L1、Pro | 国服复古 | 1、2、3、4、5 |
 | L3 | 韩服复古 | 2 |
 
-赛道将现有碰撞三角形及七图原包中的静态路面交给 `StaticTrackSurface`。道路描述用 `staticRoadIssue` 校验，车轮通过 `queryTrackRay` 取样，车身调用 `surface.queryObb`。复位面使用 `리셋`，集气面使用 `bcharge`，方向跳板保留原始 DJ 三元组，由 AL 解释。动态机关、rail 及缺失的面属性仍待逐图取证。[赛道适配](../src/game/kartsim-track.ts) · [路面来源与整场记录](playtests/kartsim-start-surfaces.md)
+赛道将现有碰撞三角形及七图原包中的静态路面交给 `StaticTrackSurface`。道路描述用 `staticRoadIssue` 校验，车轮通过 `queryTrackRay` 取样，车身调用 `surface.queryObb`。AL 消费复位面 `리셋`、集气面 `bcharge`、冰面跳板 `점프` 和保留原始顺序的 DJ 三元组。动态机关、rail 及缺失的面属性仍待逐图取证。[赛道适配](../src/game/kartsim-track.ts) · [路面来源与整场记录](playtests/kartsim-start-surfaces.md)
 
 在调试设置中恢复默认值，或打开 `?gf3044Debug=1` 可清除已保存实验对本次发车的影响。发车后 `kartGame.snapshot().physicsEngine` 应为 `kartsim`。显式 GF3044 车辆实验走 `gf3044`，其中 `?gf3044Wasm=0` 使用旧 TS 车辆，`?gf3044Wasm=1` 启用三核。单独启用 `?gf3044WasmCamera=1` 可与 KartSim 组合。双人邀请赛使用联机 RaceCore 和服务器快照。
 

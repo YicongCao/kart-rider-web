@@ -33,10 +33,15 @@
     {"mesh": 3, "indexCount": 2652, "node": 1914, "ranges": [[2202, 3], [2223, 36], [2262, 3], [2268, 3], [2274, 3], [2280, 3]]},
     {"mesh": 3, "indexCount": 2652, "node": 1936, "ranges": [[2367, 69]]},
     {"mesh": 25, "indexCount": 255, "node": 1885, "ranges": [[129, 18], [150, 30]]},
+    {"mesh": 29, "indexCount": 30, "node": 1956, "ranges": [[24, 6]], "attributes": [{"name": "surface", "value": "점프"}]},
     {"mesh": 30, "indexCount": 174, "node": 1912, "ranges": [[9, 6]]},
     {"mesh": 30, "indexCount": 174, "node": 1932, "ranges": [[27, 6]]},
+    {"mesh": 30, "indexCount": 174, "node": 1942, "ranges": [[45, 6]]},
+    {"mesh": 30, "indexCount": 174, "node": 1947, "ranges": [[63, 6]]},
     {"mesh": 30, "indexCount": 174, "node": 1949, "ranges": [[81, 6]]},
+    {"mesh": 30, "indexCount": 174, "node": 1971, "ranges": [[111, 6]]},
     {"mesh": 30, "indexCount": 174, "node": 1976, "ranges": [[129, 6]]},
+    {"mesh": 30, "indexCount": 174, "node": 1978, "ranges": [[147, 6]]},
     {"mesh": 30, "indexCount": 174, "node": 1994, "ranges": [[165, 6]]}
   ],
   "moonhill_I01": [
@@ -51,7 +56,7 @@
     {"mesh": 123, "indexCount": 384, "node": 1007, "ranges": [[0, 384]]}
   ],
   "moonhill_R01": [
-    {"mesh": 38, "indexCount": 18, "node": 683, "ranges": [[0, 18]], "dust": "citywaterspark"},
+    {"mesh": 38, "indexCount": 18, "node": 683, "ranges": [[0, 18]], "attributes": [{"name": "dust", "value": "citywaterspark"}]},
     {"mesh": 117, "indexCount": 438, "node": 2085, "ranges": [[240, 6]]},
     {"mesh": 117, "indexCount": 438, "node": 2185, "ranges": [[246, 3], [267, 12], [282, 3], [288, 3], [294, 3], [300, 3], [306, 3], [312, 3], [318, 3], [324, 3], [342, 3], [348, 3], [354, 3], [360, 3], [378, 3], [390, 3], [408, 9], [420, 3], [426, 12]]},
     {"mesh": 121, "indexCount": 18, "node": 1769, "ranges": [[0, 18]]}

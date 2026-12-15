@@ -53,7 +53,7 @@ export interface KartSimRoadSource {
   indexCount: number;
   node: number;
   ranges: number[][];
-  dust?: string;
+  attributes?: { name: string; value: string }[];
 }
 const authored = sourceRanges as Record<string, CourseCollisionRanges>;
 
@@ -335,7 +335,10 @@ export class TrackCollision {
       if (group) group.push(source);
       else byMesh.set(source.mesh, [source]);
     }
-    const faces: { a: Vector3; b: Vector3; c: Vector3; normal: Vector3; dust?: string }[] = [];
+    const faces: {
+      a: Vector3; b: Vector3; c: Vector3; normal: Vector3;
+      attributes?: KartSimRoadSource["attributes"];
+    }[] = [];
     const { scene, parser } = this.gltf;
     scene.traverse(mesh => {
       if (!(mesh instanceof Mesh)) return;
@@ -353,7 +356,7 @@ export class TrackCollision {
         .fromBufferAttribute(positions, indices.getX(i))
         .applyMatrix4(mesh.matrixWorld);
       let end = 0;
-      for (const { node, indexCount, ranges, dust } of group) {
+      for (const { node, indexCount, ranges, attributes } of group) {
         if (indices.count !== indexCount || !ranges.length) throw new Error(`Invalid KartSim road node ${node}`);
         for (const [first, count] of ranges) {
           if (first < end || first % 3 || count <= 0 || count % 3 || first + count > indexCount) {
@@ -364,7 +367,7 @@ export class TrackCollision {
             const a = vertex(i), b = vertex(i + 1), c = vertex(i + 2);
             const normal = Triangle.getNormal(a, b, c, new Vector3());
             if (!(normal.y >= FLOOR_NORMAL_Y)) throw new Error(`Invalid KartSim road triangle ${meshId}/${i}`);
-            faces.push({ a, b, c, normal, dust });
+            faces.push({ a, b, c, normal, attributes });
           }
         }
       }
