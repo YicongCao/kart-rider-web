@@ -7,10 +7,9 @@ import { createRaceSpec, type DriverState, type PackManifest } from "../src/onli
 import { RECONNECT_MS } from "../src/online/protocol";
 import { Accounts } from "../server/accounts";
 import { lockGrid, type Catalog } from "../server/catalog";
-import { openAccountDatabase } from "../server/database";
 import { Race, type WorldFactory } from "../server/race";
 import { Rooms, type Admission, type Peer, type Session } from "../server/rooms";
-import { recoverBattles, writeReplay, type Archive } from "../server/settlement";
+import { openBattleStore, writeReplay, type Archive } from "../server/settlement";
 import { createDuelServer } from "../server/http";
 import { once } from "node:events";
 import { WebSocket } from "ws";
@@ -33,6 +32,7 @@ const manifest: PackManifest = {
 let root: string;
 let site: string;
 let db: DatabaseSync;
+let closeStore: () => void;
 let accounts: Accounts;
 let rooms: Rooms;
 let saved: Archive[];
@@ -69,9 +69,7 @@ const scripted: WorldFactory = spec => {
 };
 
 function open() {
-  db = openAccountDatabase(site, join(root, "accounts.sqlite"));
-  accounts = new Accounts(db);
-  recoverBattles(db, accounts, root);
+  ({ db, accounts, close: closeStore } = openBattleStore(site, root, join(root, "accounts.sqlite")));
   rooms = new Rooms({ catalog, manifest, limit: 5, accounts,
     createRace: (spec, now) => new Race(spec, now, scripted),
     save: archive => { saved.push(archive); writeReplay(root, archive); },
@@ -91,7 +89,7 @@ test.beforeEach(() => {
 });
 
 test.afterEach(() => {
-  db.close();
+  closeStore();
   rmSync(root, { recursive: true });
 });
 
@@ -310,9 +308,32 @@ test("simulation failure, drain and interrupted startup award nothing", () => {
   fault = false;
   const pair = group();
   rooms.tick(launch(pair) + 10);
-  db.close();
+  closeStore();
   open();
   expect(accounts.getHistory(pair[0].account.id)[0]).toMatchObject({ status: "invalid", invalidReason: "restart" });
+});
+
+test("a second server cannot recover a live race, even with a complete pending replay", () => {
+  const pair = group();
+  const start = launch(pair);
+  rooms.tick(start);
+  const id = pair[0].account.id;
+  const contender = () => openBattleStore(site, root, join(root, "accounts.sqlite"));
+  expect(() => contender()).toThrow("无法独占账号数据库");
+  expect(accounts.getHistory(id)[0]).toMatchObject({ status: "pending", xpAwarded: 0 });
+
+  db.exec("PRAGMA query_only=ON");
+  rooms.tick(start + 200);
+  expect(saved).toHaveLength(1);
+  expect(() => contender()).toThrow("无法独占账号数据库");
+  expect(accounts.getHistory(id)[0]).toMatchObject({ status: "pending", xpAwarded: 0 });
+
+  closeStore();
+  open();
+  expect(accounts.getHistory(id)[0]).toMatchObject({ status: "finished", xpAwarded: 11 });
+  closeStore();
+  open();
+  expect(accounts.getProfile(id)?.experience).toBe(11);
 });
 
 test("SQLite failure pauses admission, retries the whole result, replay survives restart", () => {
@@ -333,7 +354,7 @@ test("SQLite failure pauses admission, retries the whole result, replay survives
   rooms.tick(launchAt);
   db.exec("PRAGMA query_only=ON");
   rooms.tick(launchAt + 200);
-  db.close();
+  closeStore();
   open();
   expect(accounts.getProfile(next[0].account.id)?.experience).toBe(11);
   expect(accounts.getHistory(next[0].account.id)).toHaveLength(1);
