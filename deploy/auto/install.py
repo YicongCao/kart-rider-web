@@ -7,9 +7,6 @@ import subprocess
 import tarfile
 from pathlib import Path
 
-from cv_ssh import remote
-
-
 HERE = Path(__file__).resolve().parent
 DEPLOY = HERE.parent
 KEYS = "repos/YicongCao/kart/keys"
@@ -76,9 +73,16 @@ def install():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        description="Manage automatic publishing on the registered Hong Kong host.",
+        epilog="Set PYTHONPATH to the infrastructure scripts directory containing cv_ssh. See deploy/auto/README.md.",
+    )
     parser.add_argument("action", choices=["prepare", "register", "install", "enable"])
     action = parser.parse_args().action
+    try:
+        from cv_ssh import remote
+    except ImportError as error:
+        parser.error(f"Cannot load the pinned SSH transport ({error}). {parser.epilog}")
     if action == "prepare":
         print(host("sh -s", (HERE / "prepare.sh").read_bytes(), timeout=900))
     elif action == "register":

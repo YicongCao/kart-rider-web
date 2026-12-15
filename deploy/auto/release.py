@@ -208,6 +208,9 @@ def deploy(prepare_only=False):
     if sha == read("delivered") == previous.name:
         print(f"Up to date {sha}", flush=True)
         return
+    if sha == previous.name and not read("delivered") and not (previous / ".automatic").exists():
+        print(f"Keeping existing manual baseline {sha} until main advances", flush=True)
+        return
     print(f"Deploying main {sha}", flush=True)
     release = RELEASES / sha
     if not release.exists():

@@ -1,6 +1,7 @@
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -55,6 +56,23 @@ class Deployment(unittest.TestCase):
         release.deploy()
         self.command.assert_not_called()
         self.head.assert_called_once_with(build.SOURCE, "main")
+
+    def test_installer_help_and_missing_transport(self):
+        command = [sys.executable, "-IS", str(Path(__file__).with_name("install.py"))]
+        help_text = subprocess.check_output([*command, "--help"], text=True)
+        self.assertIn("cv_ssh", help_text)
+        result = subprocess.run([*command, "prepare"], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("PYTHONPATH", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_manual_install_at_current_main_waits_for_new_commit(self):
+        (self.state / "delivered").unlink()
+        self.head.return_value = OLD
+        release.deploy()
+        self.command.assert_not_called()
+        self.assertFalse(release.read("delivered"))
+        self.assertFalse((self.previous / ".automatic").exists())
 
     def test_build_failure_never_publishes(self):
         with patch.object(release, "build", side_effect=RuntimeError("failed build")):

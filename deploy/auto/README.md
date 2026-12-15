@@ -32,6 +32,8 @@ python3 -B deploy/auto/install.py enable
 
 `prepare` 和 `register` 只在首次安装时需要。私钥在香港本地生成。`install` 校验部署文件、传输校验和与服务定义，保留状态并切换运维程序版本。后续更换运维程序时先停定时器，确认本轮已结束，再运行 `install` 和 `enable`。合入游戏源码不会自动更新主机特权程序。可在启用前于主机运行 `sudo python3 -Bu /srv/kart/auto/bin/release.py --prepare-only`，只构建和校验候选。
 
+若首次安装时香港站已手工发布了当前 `main`，原有两站作为接管基线保留，不写入 `delivered`。下一次 `main` 更新时才开始双站发布。缺少受控 SSH 模块时可直接执行 `python3 -B deploy/auto/install.py --help` 查看前置条件，日常轮询无需该模块。
+
 ## 核查与回退
 
 以下命令在香港主机运行。`state/active` 是已接入代理的联机版本，`state/previous` 是上一个版本，`state/pages` 是已确认的静态仓提交。`state/delivered` 记录最近两站均通过的源码提交。
