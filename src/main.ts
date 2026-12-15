@@ -31,9 +31,11 @@ if (!menuRoot || !gameUiRoot) {
 
 async function start(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTMLElement) {
   if (import.meta.env.MODE === "online") {
+    const { requireAccount } = await import("./online/account");
+    const account = await requireAccount(menu);
     if (new URLSearchParams(location.search).has("duel")) {
       const { startDuel } = await import("./online/client");
-      startDuel(canvas, menu, ui);
+      startDuel(canvas, menu, ui, account);
       return;
     }
     await import("./online/entry.css");

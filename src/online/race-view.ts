@@ -1,37 +1,98 @@
-import { Vector3 } from "three";
+import { Material, Mesh, Vector3 } from "three";
 import type { TrackInfo } from "../types";
 import { AudioManager } from "../game/audio";
 import { getSelectableCharacters, loadCharacterCatalog } from "../game/character-catalog";
 import { getSelectableKarts, loadKartCatalog } from "../game/kart-catalog";
 import { resolveKartTuning } from "../game/kart-tuning";
 import { KartView } from "../game/kart-view";
-import { KartVehicle } from "../game/vehicle";
+import { KartVehicle, type VehicleState } from "../game/vehicle";
 import { RaceWorld } from "../game/world";
 import { skidMarkEmissionWanted } from "../game/skid-marks";
 import type { Gf3044RaceFrame } from "../game/gf3044-race-core";
 import { GRID_SIGNALS, Hud } from "../ui/hud";
-import { DRIVERS, STEP_MS } from "./protocol";
+import { MAX_SEATS, STEP_MS, type RemoteBody, type RaceSpec } from "./protocol";
 import type { RenderFrame } from "./timeline";
+import { formatTime } from "../util/format";
+import { teams } from "./ui";
 import "./race.css";
+
+const characters = ["dao", "bazzi", "dizni", "ethi", "kephi", "marid", "mos", "uni"];
+
+function laps(steps: number[]) {
+  return steps.map((step, i) => (step - (steps[i - 1] ?? 0)) * STEP_MS);
+}
+
+// Only presentation data is reconstructed here. Prediction uses the original wire bodies.
+function remoteState(body: RemoteBody, step: number): VehicleState {
+  const { x, y, z, vx, vz, yaw, pitch, roll, verticalSpeed, grounded } = body;
+  const boostKind = body.boostKind === 1 ? "start" : body.boostKind === 3 ? "nitro" :
+    body.boostKind === 2 || body.boostKind === 4 ? "drift" : "none";
+  return {
+    x, y, z, yaw, roll, yawRate: body.yawRate, rollRate: 0,
+    suspension: { grounded, pitch, roll, verticalSpeed, travel: [], heave: 0, surfaceHeight: grounded ? y : null,
+      frontContact: 0, rearContact: 0 },
+    speed: vx * Math.sin(yaw) + vz * Math.cos(yaw),
+    lateralSpeed: vx * Math.cos(yaw) - vz * Math.sin(yaw),
+    planarSpeed: Math.hypot(vx, vz), worldSpeed: Math.hypot(vx, vz, verticalSpeed),
+    drifting: body.drifting, driftPose: body.driftPose,
+    driftPhase: body.driftPhase === 1 ? "trigger" : body.driftPhase === 2 ? "active" : "none",
+    boostKind, lastBoostKind: boostKind, boosting: body.boostRemaining > 0,
+    boostElapsed: body.boostElapsed, boostRemaining: body.boostRemaining,
+    gauge: body.gauge01, n2oCharges: body.n2o, lap: body.lap, time: step * STEP_MS / 1000,
+    boostCount: 0, miniBoostCount: 0, nitroCount: 0, collisionCount: 0, impactSpeed: 0,
+    progress: 0, lapProgress: 0, lateralOffset: 0,
+  };
+}
+
+class CarView extends KartView {
+  private originals = new Map<Material, { transparent: boolean; opacity: number; depthWrite: boolean }>();
+  resetSeq?: number;
+
+  ghost(enabled: boolean) {
+    if (enabled === !!this.originals.size) return;
+    if (enabled) {
+      this.root.traverse(node => {
+        if (!(node instanceof Mesh)) return;
+        for (const material of [node.material].flat()) {
+          if (this.originals.has(material)) continue;
+          const { transparent, opacity, depthWrite } = material;
+          this.originals.set(material, { transparent, opacity, depthWrite });
+          material.transparent = true;
+          material.depthWrite = false;
+          material.opacity *= .45;
+          material.needsUpdate = true;
+        }
+      });
+    } else {
+      for (const [material, values] of this.originals) {
+        Object.assign(material, values);
+        material.needsUpdate = true;
+      }
+      this.originals.clear();
+    }
+  }
+}
 
 export class RaceView {
   readonly world: RaceWorld;
   readonly audio = new AudioManager();
   readonly hud: Hud;
-  private readonly karts: KartView[];
+  private readonly karts = new Map<number, CarView>();
+  private readonly markers: SVGCircleElement[];
+  private targetLaps = 0;
+  private followed = -1;
+  private trackId = "";
+  private contactSeq = 0;
   private readonly badge: HTMLElement;
   private readonly place: HTMLElement;
-  private readonly rival: SVGCircleElement;
   private readonly treads = Array.from({ length: 4 }, () => new Vector3());
   private previous?: Gf3044RaceFrame;
   private beat = -1;
   private lastRender = 0;
   private watching = false;
-  private seat = 0;
 
   constructor(canvas: HTMLCanvasElement, root: HTMLElement, menu: () => void, reset: () => void) {
     this.world = new RaceWorld(canvas, false);
-    this.karts = [new KartView(this.world.scene), new KartView(this.world.scene)];
     this.hud = new Hud(root, {
       onPause: menu, onResume: menu, onQuit: menu, onRestart: menu, onCancelLoad: menu, onRetry: menu,
       onReset: reset,
@@ -50,61 +111,87 @@ export class RaceView {
     this.badge = document.createElement("div");
     this.badge.className = "duel-rival";
     root.querySelector(".race-hud")!.append(this.badge);
-    this.rival = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    this.rival.setAttribute("r", "4.5");
-    this.rival.setAttribute("fill", "#34e3ff");
-    this.rival.setAttribute("stroke", "#052258");
-    root.querySelector("[data-minimap-road]")!.append(this.rival);
+    this.markers = Array.from({ length: MAX_SEATS }, (_, seat) => {
+      const marker = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      marker.dataset.seat = String(seat);
+      marker.setAttribute("r", "3");
+      marker.setAttribute("fill", teams[seat]);
+      marker.setAttribute("stroke", "#fff");
+      root.querySelector("[data-minimap-road]")!.append(marker);
+      return marker;
+    });
     this.hud.hide();
   }
 
-  async load() {
-    const [tracks, catalog, characters] = await Promise.all([
+  async load(spec: RaceSpec) {
+    const [tracks, catalog, riders] = await Promise.all([
       fetch("/assets/tracks.json").then(response => response.json() as Promise<TrackInfo[]>),
-      loadKartCatalog(), loadCharacterCatalog(),
+      loadKartCatalog().then(getSelectableKarts), loadCharacterCatalog().then(getSelectableCharacters),
     ]);
-    const track = tracks.find(entry => entry.id === "village_I04");
-    const kart = getSelectableKarts(catalog).find(entry => entry.id === "cotton6");
-    const riders = getSelectableCharacters(characters);
-    if (!track || !kart) throw Error("对战资源不完整");
-    await Promise.all([
-      this.world.load(track, () => {}),
-      this.hud.prepareEra("early"),
-      ...this.karts.map((view, seat) => {
-        const rider = riders.find(entry => entry.id === ["dao", "bazzi"][seat]);
-        if (!rider) throw Error("车手资源不完整");
-        return view.load(kart, undefined, rider);
-      }),
-    ]);
+    const track = tracks.find(entry => entry.id === spec.trackId);
+    if (!track) throw Error("赛道资源不完整");
+    for (const [seat, view] of this.karts) {
+      view.ghost(false);
+      if (!spec.entries.some(entry => entry.seat === seat)) {
+        view.dispose();
+        this.karts.delete(seat);
+      }
+    }
+    const tasks = spec.entries.map(async ({ seat, kartId }) => {
+      const kart = catalog.find(entry => entry.id === kartId);
+      const rider = riders.find(entry => entry.id === characters[seat]);
+      if (!kart?.metaUrl || !rider) throw Error("车手资源不完整");
+      const view = this.karts.get(seat) ?? new CarView(this.world.scene);
+      this.karts.set(seat, view);
+      await view.load(kart, undefined, rider);
+      if (view.kart?.id !== kartId || !view.meta) throw Error("车辆资源不完整");
+    });
+    if (this.trackId !== track.id) {
+      this.trackId = "";
+      tasks.push(this.world.load(track, () => {}).then(() => { this.trackId = track.id; }));
+    }
+    const loaded = await Promise.allSettled([...tasks, this.hud.prepareEra("early")]);
+    for (const result of loaded) if (result.status === "rejected") throw result.reason;
   }
 
-  start(seat: number) {
-    this.seat = seat;
+  start(seat: number, spec: RaceSpec) {
+    for (const marker of this.markers) marker.style.display = "none";
+    this.targetLaps = spec.laps;
+    this.followed = -1;
+    this.contactSeq = 0;
     this.watch(false);
     this.lastRender = 0;
     this.beat = -1;
     this.previous = undefined;
-    const track = this.world.track!;
-    const meta = this.karts[seat].meta;
-    this.hud.show(track, {
-      kartId: "cotton6", targetLaps: 3, speedChannel: "cn-s7", hudEra: "early",
-      nitroCapacity: resolveKartTuning("cn-s7", "cotton6", meta).tuning.n2oCapacity,
+    this.follow(seat);
+    this.world.resize();
+    this.world.skidMarks?.clear();
+    for (const [index, view] of this.karts) {
+      view.resetSeq = undefined;
+      view.resetTrail();
+      view.setVisible(true);
+      view.setGroundTrailEnabled(index !== seat || this.world.skidMarks === null);
+    }
+    this.audio.playRace(this.world.track!.music);
+  }
+
+  private follow(seat: number) {
+    if (seat === this.followed) return;
+    this.followed = seat;
+    const view = this.karts.get(seat)!;
+    const meta = view.meta;
+    const kartId = view.kart!.id;
+    this.hud.show(this.world.track!, {
+      kartId, targetLaps: this.targetLaps, speedChannel: "cn-s7", hudEra: "early",
+      nitroCapacity: resolveKartTuning("cn-s7", kartId, meta).tuning.n2oCapacity,
       tachometerName: meta?.parameters?.TachometerName,
     });
     this.hud.setMuted(this.audio.isMuted());
     this.hud.setGridPreview(false);
     this.hud.setMapEnabled(true);
-    this.world.resize();
-    this.world.skidMarks?.clear();
-    for (const [index, view] of this.karts.entries()) {
-      view.resetTrail();
-      view.setVisible(true);
-      view.setGroundTrailEnabled(index !== seat || this.world.skidMarks === null);
-    }
     const portrait = this.hud.portraitCanvas;
-    if (portrait) this.karts[seat].drawPortrait(this.world.renderer, portrait);
+    if (portrait) view.drawPortrait(this.world.renderer, portrait);
     this.audio.setKartEngine(meta?.parameters?.EngineSound);
-    this.audio.playRace(track.music);
   }
 
   stop() {
@@ -117,12 +204,14 @@ export class RaceView {
     this.badge.closest(".race-hud")!.classList.toggle("duel-watching", enabled);
   }
 
-  private feedback({ confirmed, snapshot, seat }: RenderFrame) {
+  private feedback({ confirmed, snapshot }: RenderFrame) {
     const previous = this.previous;
+    const contact = this.contactSeq !== snapshot.local.contactSeq;
+    this.contactSeq = snapshot.local.contactSeq;
     this.previous = confirmed;
     if (!previous || previous.state.step === confirmed.state.step) return;
     const { state, race } = confirmed;
-    if (state.collisionCount > previous.state.collisionCount) {
+    if (contact || state.collisionCount > previous.state.collisionCount) {
       this.hud.flashImpact();
       this.audio.sfx(state.impactSpeed >= 10 ? "crash" : "collide");
     }
@@ -138,24 +227,23 @@ export class RaceView {
     }
     if (race.wrongWay && !previous.race.wrongWay) this.audio.sfx("wrongWay");
     if (race.lap <= previous.race.lap) return;
-    const laps = snapshot.drivers[seat].laps;
+    const times = laps(snapshot.local.lapSteps);
     if (race.finished) {
       this.audio.sfx("finish");
       return;
     }
-    this.hud.noticeLap(laps.length, laps.at(-1)!, laps.at(-1) === Math.min(...laps));
-    if (race.lap === 2) {
+    this.hud.noticeLap(times.length, times.at(-1)!, times.at(-1) === Math.min(...times));
+    if (race.lap === this.targetLaps - 1) {
       this.audio.sfx("finalLap");
     }
   }
 
-  render(frame: RenderFrame, at: number, connected: boolean) {
-    const { seat, frames, elapsed, snapshot } = frame;
-    const own = snapshot.drivers[seat];
-    const other = snapshot.drivers[1 - seat];
-    const follow = own.laps.length === 3 || own.dnf ? 1 - seat : seat;
-    const changing = this.watching !== (follow !== seat);
-    if (changing) this.watch(follow !== seat);
+  render(frame: RenderFrame, at: number, names: Map<number, string>) {
+    const { seat, elapsed, snapshot, local, remotes, follow, watching } = frame;
+    const own = snapshot.local;
+    const target = follow?.seat ?? seat;
+    this.follow(target);
+    if (this.watching !== watching) this.watch(watching);
     const delta = this.lastRender ? Math.min(0.1, Math.max(0, (at - this.lastRender) / 1000)) : 0;
     this.lastRender = at;
     const beat = elapsed > 1000 ? -1 : Math.min(3, Math.max(0, Math.ceil(-elapsed / 1000)));
@@ -169,16 +257,36 @@ export class RaceView {
     }
     const { route, camera, collision, skidMarks } = this.world;
     const ground = collision!.groundHeight.bind(collision);
-    const cars = frames.map((sample, index) => {
-      const state = KartVehicle.raceCoreState(sample);
-      const segment = route!.query(state.x, state.z, sample.race.routeIndex, state.y);
-      const view = this.karts[index];
-      view.setVisible(!snapshot.drivers[index].dnf);
-      view.update(state, delta, segment, -sample.state.steer, ground, !delta, !!sample.state.throttle);
-      return state;
-    });
-    const state = cars[follow];
-    const pose = frames[follow].camera;
+    const map = this.world.track!.minimapProjection;
+    const body = remotes.find(remote => remote.seat === target);
+    let state = KartVehicle.raceCoreState(local);
+    for (const [index, view] of this.karts) {
+      const remote = remotes.find(other => other.seat === index);
+      const sample = remote ? remoteState(remote, snapshot.step) : KartVehicle.raceCoreState(local);
+      const visible = remote ? !remote.dnf && !remote.finished : !watching;
+      const reset = remote?.resetSeq ?? own.resetSeq;
+      const snap = !delta || reset !== view.resetSeq;
+      view.resetSeq = reset;
+      if (snap) view.resetTrail();
+      view.setVisible(visible);
+      if (visible) {
+        const segment = route!.query(sample.x, sample.z, remote?.routeIndex ?? local.race.routeIndex, sample.y);
+        view.ghost(remote ? remote.protected || remote.disconnected : own.protected);
+        view.update(sample, delta, segment, -(remote?.steer ?? local.state.steer), ground, snap,
+          remote?.throttle ?? !!local.state.throttle);
+      }
+      if (index === target) state = sample;
+      if (map) {
+        const x = 128 + (sample.x - map.centerX) * map.scale;
+        const y = 128 + (sample.z + map.centerY) * map.scale;
+        if (index === target) this.hud.setMinimap(x, y, sample.yaw);
+        const marker = this.markers[index];
+        marker.style.display = visible && index !== target ? "" : "none";
+        marker.setAttribute("cx", String(x));
+        marker.setAttribute("cy", String(y));
+      }
+    }
+    const pose = follow?.camera ?? local.camera;
     camera.position.set(pose.x, pose.y, pose.z);
     camera.up.set(pose.upX, pose.upY, pose.upZ);
     camera.lookAt(pose.targetX, pose.targetY, pose.targetZ);
@@ -186,48 +294,38 @@ export class RaceView {
       camera.fov = pose.fov;
       camera.updateProjectionMatrix();
     }
-    if (skidMarks && !this.watching) {
+    if (skidMarks && !watching) {
       const emit = skidMarkEmissionWanted({
         drifting: state.drifting, grounded: state.suspension?.grounded !== false,
         planarSpeed: state.planarSpeed, lateralSpeed: state.lateralSpeed,
         forwardSpeed: state.speed, allowOnSurface: true,
       });
-      const valid = emit && this.karts[seat].rearTreadWorldPositions(this.treads, state, ground);
+      const valid = emit && this.karts.get(seat)!.rearTreadWorldPositions(this.treads, state, ground);
       skidMarks.tick(delta, !!valid, valid ? this.treads : null);
     }
     this.feedback(frame);
-    const driver = snapshot.drivers[follow];
-    this.hud.setWrongWay(frames[follow].race.wrongWay);
-    this.hud.setRaceCounts(state.collisionCount, state.nitroCount);
-    this.hud.setLap(Math.min(3, driver.laps.length + 1), 3);
+    const times = laps(follow?.lapSteps ?? own.lapSteps);
+    this.hud.setWrongWay(body?.wrongWay ?? local.race.wrongWay);
+    this.hud.setRaceCounts(follow?.collisionCount ?? state.collisionCount, follow?.nitroCount ?? state.nitroCount);
+    this.hud.setLap(Math.min(this.targetLaps, times.length + 1), this.targetLaps);
     this.hud.setTime(Math.max(0, Math.min(elapsed, snapshot.step * STEP_MS + 200)), elapsed >= 0);
-    this.hud.setBestLap(driver.laps.length ? Math.min(...driver.laps) : null);
-    this.hud.setSpeed(state.worldSpeed * 3.6);
+    this.hud.setBestLap(times.length ? Math.min(...times) : null);
+    this.hud.setSpeed((follow?.worldSpeed ?? state.worldSpeed) * 3.6);
     this.hud.setGauge(state.gauge, state.n2oCharges);
     this.hud.setDrift(state.drifting, state.gauge);
     this.hud.setBoost(state.boostKind === "start" || state.boostKind === "nitro", state.boostKind === "nitro");
-    const map = this.world.track!.minimapProjection;
-    if (map) {
-      const point = (index: number) => [
-        128 + (cars[index].x - map.centerX) * map.scale,
-        128 + (cars[index].z + map.centerY) * map.scale,
-      ];
-      const [mapX, mapY] = point(follow);
-      this.hud.setMinimap(mapX, mapY, state.yaw);
-      const [rivalX, rivalY] = point(1 - follow);
-      this.rival.setAttribute("cx", String(rivalX));
-      this.rival.setAttribute("cy", String(rivalY));
-      this.rival.style.display = snapshot.drivers[1 - follow].dnf ? "none" : "";
-    }
-    this.place.dataset.rank = String(own.rank);
-    this.place.setAttribute("aria-label", `第 ${own.rank} 名，共 2 位车手`);
+    const rank = body?.rank ?? own.rank;
+    const count = remotes.length + 1;
+    this.place.dataset.rank = String(rank);
+    this.place.style.setProperty("--rank-x", -78 * ((rank ?? 1) - 1) + "em");
+    this.place.setAttribute("aria-label", rank ? "第 " + rank + " 名，共 " + count + " 位车手" : "未完赛");
     const seconds = Math.ceil((snapshot.deadline - snapshot.step) * STEP_MS / 1000);
-    const label = other.dnf ? "未完赛" : other.laps.length === 3 ? "已完赛" :
-      connected ? `${other.laps.length + 1}/3 圈` : "掉线";
-    const text = `${this.watching ? "观赛" : `第 ${other.rank} 名`}  ${DRIVERS[1 - seat]}  ${label}` +
-      (seconds <= 30 ? `  ${seconds}s` : "");
+    const score = own.finishStep ? formatTime(own.finishStep * STEP_MS) : "DNF";
+    const label = follow ? "观赛　" + names.get(target) : "等待结算";
+    const text = watching ? score + "　" + label + "　" + seconds + "s"
+      : rank + "/" + count + (seconds <= 30 ? "　" + seconds + "s" : "");
     if (this.badge.textContent !== text) this.badge.textContent = text;
-    this.audio.update(delta, state.planarSpeed, !!frames[follow].state.throttle, state.drifting, state.boosting);
+    this.audio.update(delta, state.planarSpeed, body?.throttle ?? !!local.state.throttle, state.drifting, state.boosting);
     this.world.update(delta, elapsed >= 0);
     this.world.render();
   }

@@ -1,38 +1,19 @@
 import { InputController } from "../game/input";
 import { OrientationGate } from "../ui/orientation-gate";
 import { RaceView } from "./race-view";
-import { RoomUI } from "./room-ui";
-import { decodeScene, DuelSimulation } from "./simulation";
+import { RoomUI, type RoomInfo } from "./room-ui";
+import { createPredictor, type SimulationOptions } from "./simulation";
 import { Clock, maskFor, Timeline, type RenderFrame } from "./timeline";
-import {
-  buildId, RECONNECT_MS, ROOM_CODE, unpackSnapshot, type Build, type ResponseMessage, type RoomState,
-} from "./protocol";
+import { RECONNECT_MS, ROOM_CODE, unpackSnapshotV3, type ResponseMessage } from "./protocol";
+import { request, readAccount, ServiceError, type Account } from "./account";
+import type { Catalog } from "./picker";
+import { build, Resources, versionError } from "./resources";
 
-const manifest: Build = JSON.parse(import.meta.env.VITE_DUEL_BUILD);
-const build = buildId(manifest);
 const key = (code: string) => `kart.duel.${code}`;
 
-async function asset(url: string, hash: string) {
-  const response = await fetch(url);
-  if (!response.ok) throw Error("对战资源加载失败");
-  const buffer = await response.arrayBuffer();
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", buffer));
-  if (Array.from(digest, value => value.toString(16).padStart(2, "0")).join("") !== hash) {
-    throw Error("对战资源版本不符");
-  }
-  return buffer;
-}
-
-async function loadCars() {
-  const [wasm, bytes] = await Promise.all([
-    asset("./duel.wasm", manifest.wasm), asset("./duel.bin", manifest.scene),
-  ]);
-  const compiled = await WebAssembly.compile(wasm);
-  const scene = decodeScene(new Uint8Array(bytes));
-  return [0, 1].map(seat => new DuelSimulation(compiled, scene, seat));
-}
-
-export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTMLElement) {
+export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTMLElement, account: Account) {
+  const resources = new Resources();
+  const names = new Map<number, string>();
   const clock = new Clock();
   const view = new RaceView(canvas, ui, toggleMenu, resetCar);
   const input = new InputController((action, event) => {
@@ -53,15 +34,19 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
   });
   const room = new RoomUI(menu, {
     create: () => void connect(""),
-    join: code => void connect(code),
-    ready: ready => send({ type: "ready", ready }),
+    join: code => void join(code),
+    start: () => command("start"),
+    selectKart: kartId => command("selectKart", { kartId }),
+    selectTrack: trackId => command("selectTrack", { trackId }),
+    retry: () => { if (info) prepare(info); },
+    ready: ready => command("ready", { ready }),
     rematch: () => send({ type: "rematch", raceId: info?.raceId }),
     leave: () => leave(),
     practice: () => {
       leave();
       location.assign(location.pathname);
     },
-  });
+  }, account);
   const dialog = document.createElement("dialog");
   dialog.className = "duel-menu";
   dialog.innerHTML = `<h2>比赛计时继续</h2>
@@ -74,7 +59,10 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
     toggleMenu();
     resetCar();
   });
-  dialog.querySelector("[data-exit]")!.addEventListener("click", () => leave());
+  dialog.querySelector("[data-exit]")!.addEventListener("click", () => {
+    if (info?.phase === "racing" && !timeline?.watching && !confirm("退出后本局记为未完赛")) return;
+    leave();
+  });
   dialog.addEventListener("close", syncInput);
   let generation = 0;
   let seat = 0;
@@ -82,17 +70,28 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
   let portrait = false;
   let socket: WebSocket | undefined;
   let token = "";
-  let info: RoomState | undefined;
+  let info: RoomInfo | undefined;
   let timeline: Timeline | undefined;
   let latest: RenderFrame | undefined;
-  let cars: DuelSimulation[] | undefined;
-  let loading: Promise<DuelSimulation[]> | undefined;
+  let options: SimulationOptions | undefined;
+  let loading = Promise.resolve();
+  let preparation = 0;
+  let failure = "";
+  let activeCode = "";
+  let duplicateRetries = 0;
+  let profileRequest = 0;
+  let catalogRequest: Promise<Catalog> | undefined;
+  let pendingFrame: ArrayBuffer | undefined;
   let retryUntil = 0;
   let nextPing = 0;
   let lastMessage = 0;
 
   function send(payload: object) {
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(payload));
+  }
+
+  function command(type: string, args: object = {}) {
+    if (info) send({ type, revision: info.revision, specId: info.specId, ...args });
   }
 
   function sendInput(mask: number, at = performance.now()) {
@@ -105,7 +104,7 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
   }
 
   function resetCar() {
-    if (!timeline?.snapshot || document.hidden || dialog.open || portrait) return;
+    if (!timeline?.snapshot || timeline.watching || document.hidden || dialog.open || portrait) return;
     sendInput(held | 64);
     sendInput(held);
   }
@@ -113,96 +112,179 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
   function toggleMenu() {
     if (!timeline) return;
     if (dialog.open) dialog.close();
-    else dialog.showModal();
+    else {
+      dialog.querySelector<HTMLButtonElement>("[data-recover]")!.hidden = timeline.watching;
+      dialog.showModal();
+    }
     syncInput();
   }
 
   function stop() {
     timeline = undefined;
     latest = undefined;
+    pendingFrame = undefined;
     if (dialog.open) dialog.close();
     syncInput();
     view.stop();
   }
 
+  function catalog() {
+    catalogRequest ??= request<Catalog>("/api/catalog").then(data => {
+      if (data.build !== build.buildId) throw new ServiceError(versionError);
+      room.catalog = data;
+      return data;
+    }).catch(error => {
+      catalogRequest = undefined;
+      throw error;
+    });
+    return catalogRequest;
+  }
+
+  async function refreshProfile() {
+    const current = ++profileRequest;
+    try {
+      const updated = await readAccount();
+      if (!updated || current !== profileRequest || updated.nickname !== account.nickname) return;
+      Object.assign(account, updated);
+      const balance = menu.querySelector(".duel-profile strong");
+      if (balance) balance.textContent = "Lv." + account.level + "　经验 " + account.experience;
+      const reward = menu.querySelector(".duel-reward");
+      if (reward && info?.phase === "results") reward.textContent += "　累计 " + account.experience;
+    } catch { /* Keep the last confirmed balance until the next profile request. */ }
+  }
+
   function leave(error = "", code = "") {
     generation++;
+    preparation++;
     stop();
     send({ type: "leave" });
     socket?.close();
     socket = undefined;
-    if (info) {
-      try { sessionStorage.removeItem(key(info.code)); } catch {}
+    if (activeCode) {
+      try { sessionStorage.removeItem(key(activeCode)); } catch {}
+      void refreshProfile();
     }
+    activeCode = "";
     info = undefined;
+    options = undefined;
+    names.clear();
     token = "";
-    retryUntil = 0;
+    retryUntil = duplicateRetries = 0;
     history.replaceState(null, "", "?duel");
     room.lobby(code, error);
   }
 
-  function show(state: RoomState) {
-    info = state;
-    clock.seed(state.now);
-    if (state.phase === "racing") {
-      if (!cars || !state.players.some(player => player.seat === seat && player.loaded) ||
-          timeline?.raceId === state.raceId) return;
-      room.hide();
-      timeline = new Timeline(cars, seat, state.raceId, state.startsAt, clock);
-      view.start(seat);
-      syncInput();
-    } else {
-      if (timeline) stop();
-      if (state.phase === "results") room.results(state, seat);
-      else room.room(state, seat, `${location.origin}${location.pathname}?duel=${state.code}`);
-    }
+  function prepare(state: RoomInfo) {
+    const current = ++preparation;
+    options = undefined;
+    failure = "";
+    display(state);
+    // RaceWorld mutates one scene while loading. Serialize scene changes and
+    // skip superseded revisions before touching the renderer or acknowledging.
+    loading = loading.then(async () => {
+      if (current !== preparation) return;
+      await catalog();
+      if (current !== preparation) return;
+      if (info?.phase === "waiting") room.room(info, seat, "");
+      const loaded = await resources.load(state);
+      if (current !== preparation) return;
+      await view.load(loaded.spec);
+      if (current !== preparation || !info) return;
+      options = loaded;
+      display(info);
+      command("loaded", { build: build.buildId });
+    }).catch(error => {
+      if (current !== preparation || !info) return;
+      failure = error instanceof ServiceError ? error.message : "对战资源加载失败";
+      options = undefined;
+      command("loadFailed", { build: build.buildId });
+      display(info);
+    });
   }
 
-  async function welcome(message: Extract<ResponseMessage, { type: "welcome" }>, current: number) {
-    seat = message.seat;
-    token = message.token;
-    retryUntil = 0;
-    try { sessionStorage.setItem(key(message.code), token); } catch {}
-    history.replaceState(null, "", `?duel=${message.code}`);
-    nextPing = 0;
-    send({ type: "ping", sent: performance.now() });
-    try {
-      loading ??= Promise.all([loadCars(), view.load()]).then(([loaded]) => loaded);
-      const ready = await loading;
-      if (current !== generation) return;
-      cars = ready;
-      send({ type: "loaded", build });
-    } catch {
-      loading = undefined;
-      if (current === generation) leave("对战资源加载失败，请刷新后重试", message.code);
+  function display(state: RoomInfo) {
+    if (state.phase === "waiting") {
+      room.room(state, seat, failure);
+      return;
     }
+    if (!options || failure) {
+      room.busy(failure || "加载中", true, !!failure);
+      return;
+    }
+    if (timeline?.raceId === state.raceId) return;
+    const spec = { ...options.spec, raceId: state.raceId };
+    const predictor = createPredictor({ ...options, spec }, seat);
+    timeline = new Timeline(predictor, seat, state.raceId, state.startsAt, clock);
+    room.hide();
+    view.start(seat, spec);
+    if (pendingFrame) timeline.accept(unpackSnapshotV3(pendingFrame));
+    pendingFrame = undefined;
+    syncInput();
+  }
+
+  function show(state: RoomInfo) {
+    if (state.code !== activeCode || (info && state.revision < info.revision)) return;
+    const changed = !info || state.revision !== info.revision;
+    if (!changed && info && (info.specId !== state.specId || (info.raceId && info.raceId !== state.raceId) ||
+        (info.phase === "results" && state.phase !== "results") ||
+        (info.phase === "racing" && state.phase === "countdown"))) return;
+    if (changed || state.phase === "results" || state.settling) stop();
+    info = state;
+    clock.seed(state.now);
+    for (const player of state.players) names.set(player.seat, player.nickname);
+    if (state.phase === "results" || state.settling) {
+      preparation++;
+      room.results(state, seat);
+      if (!state.settling) void refreshProfile();
+    } else if (changed) prepare(state);
+    else display(state);
   }
 
   function receive(event: MessageEvent, current: number, code: string) {
     if (current !== generation) return;
     lastMessage = performance.now();
     if (event.data instanceof ArrayBuffer) {
-      if (!timeline) return;
-      const { snapshot, states } = unpackSnapshot(event.data);
-      timeline.accept(snapshot, states);
+      if (!info?.raceId || info.phase === "results" || info.settling) return;
+      const snapshot = unpackSnapshotV3(event.data);
+      if (snapshot.raceId !== info.raceId || snapshot.local.seat !== seat) return;
+      if (!timeline) {
+        pendingFrame = event.data;
+        return;
+      }
+      timeline.accept(snapshot);
+      if (timeline.watching) dialog.querySelector<HTMLButtonElement>("[data-recover]")!.hidden = true;
       syncInput();
       return;
     }
-    const message: ResponseMessage = JSON.parse(event.data);
+    const message: Exclude<ResponseMessage, { type: "room" }> | RoomInfo = JSON.parse(event.data);
     switch (message.type) {
-      case "welcome": void welcome(message, current); break;
+      case "welcome":
+        seat = message.seat;
+        token = message.token;
+        activeCode = message.code;
+        retryUntil = duplicateRetries = 0;
+        try { sessionStorage.setItem(key(activeCode), token); } catch {}
+        history.replaceState(null, "", "?duel=" + activeCode);
+        send({ type: "ping", sent: performance.now() });
+        nextPing = performance.now() + 1500;
+        break;
       case "room": show(message); break;
       case "pong": clock.pong(message.sent, message.now); break;
       case "error":
-        if (message.message === "该车位仍在线" && token) return;
-        leave(message.message, code);
+        if (token && message.message === "你已在此房间，请返回原标签页" && duplicateRetries++ < 2) {
+          socket?.close();
+        } else if (!info || message.message === "房间已到期") leave(message.message, code);
+        else room.message(message.message);
     }
   }
 
   function reconnect(code: string, current: number) {
     if (current !== generation) return;
     const attempt = ++generation;
+    preparation++;
     stop();
+    info = undefined;
+    options = undefined;
     socket = undefined;
     const now = performance.now();
     if (!retryUntil) retryUntil = now + RECONNECT_MS;
@@ -216,20 +298,19 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
     }, 800);
   }
 
+  function join(code: string) {
+    let saved = "";
+    try { saved = sessionStorage.getItem(key(code)) ?? ""; } catch {}
+    return connect(code, saved);
+  }
+
   async function connect(code: string, resume = "") {
     if (code && !ROOM_CODE.test(code)) return room.lobby(code, "房号无效");
     const current = ++generation;
     token = resume;
     room.busy(resume ? "正在重连" : code ? "正在加入房间" : "正在创建房间");
     try {
-      const response = await fetch("/api/ticket", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, resume, build }), signal: AbortSignal.timeout(5000),
-      });
-      if (generation !== current) return;
-      if (response.status === 409) return leave("版本已更新，请刷新页面", code);
-      if (!response.ok) throw Error("无法获取入场凭据");
-      const { ticket } = await response.json();
+      const { ticket } = await request<{ ticket: string }>("/api/ticket", { code, resume, build: build.buildId });
       if (generation !== current) return;
       const url = new URL("/race", location.href);
       url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
@@ -243,8 +324,10 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
         catch { leave("对战状态异常，请重新进入", code); }
       };
       connection.onclose = () => reconnect(info?.code ?? code, current);
-    } catch {
-      reconnect(code, current);
+    } catch (error) {
+      if (generation !== current) return;
+      if (error instanceof ServiceError) leave(error.message, code);
+      else reconnect(code, current);
     }
   }
 
@@ -254,12 +337,15 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
     try {
       input.discardTransitions();
       latest = timeline.sample(at);
-      if (latest) view.render(latest, at, !!info?.players.find(player => player.seat !== seat)?.connected);
+      if (latest) view.render(latest, at, names);
     } catch {
       leave("联机驾驶内核异常，请重新进入");
     }
   }
 
+  // The shared controller consumes arrows and Space even while blocked.
+  menu.addEventListener("keydown", event => event.stopPropagation());
+  dialog.addEventListener("keydown", event => event.stopPropagation());
   input.bindTouch(view.hud.touchRoot!);
   input.setBlocked(true);
   new OrientationGate({
@@ -287,12 +373,10 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
     }
     if (timeline && held) sendInput(held);
   }, 150);
-  const code = new URLSearchParams(location.search).get("duel")?.toUpperCase() ?? "";
-  if (code) {
-    let saved = "";
-    try { saved = sessionStorage.getItem(key(code)) ?? ""; } catch {}
-    void connect(code, saved);
-  } else room.lobby();
+  void catalog().catch(() => {}); // Admission retries a failed preload.
+  const code = new URLSearchParams(location.search).get("duel")?.trim().toUpperCase() ?? "";
+  if (code) void join(code);
+  else room.lobby();
   if (new URLSearchParams(location.search).has("observe")) {
     Object.assign(window, { duelTest: {
       read: () => ({ seat, info, latest, rtt: clock.rtt }), route: () => view.world.route,

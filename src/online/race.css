@@ -1,5 +1,5 @@
-.duel-race .race-hud[data-hud-era="early"] .race-place[data-rank="2"] {
-  background-position-x: -78em;
+.duel-race .race-hud[data-hud-era="early"] .race-place[data-rank] {
+  background-position-x: var(--rank-x);
 }
 .duel-race .race-hud:not([data-hud-era="early"]) .race-place[data-rank] {
   background: none;
@@ -13,7 +13,9 @@
 }
 .duel-race .race-hud:not([data-hud-era="early"]) .race-place :is(i, span),
 .duel-race .race-hud:not([data-hud-era="early"]) .race-place::after,
-.duel-race .duel-watching .touch-controls {
+.duel-race .duel-watching .touch-controls,
+.duel-race .duel-watching [data-hud-action="reset"],
+.duel-race:not(.hud-active) .race-actions {
   display: none;
 }
 .duel-rival {
@@ -23,7 +25,8 @@
   padding: 5px 10px;
   color: #f6fcff;
   font: 700 clamp(11px, 1.9vh, 16px)/1.2 "KartRiderUI", sans-serif;
-  white-space: pre;
+  white-space: pre-wrap;
+  max-width: 68vw;
   background: linear-gradient(90deg, #052647da, #07356199);
   border-left: 3px solid #60e5ff;
   border-radius: 3px 12px 12px 3px;
