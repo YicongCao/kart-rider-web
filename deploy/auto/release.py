@@ -39,8 +39,14 @@ def health(port):
 
 def check_build(info, release):
     manifest = json.loads((release / "online/site/duel.json").read_text())
-    suffix = ":" + ":".join(manifest[key] for key in ("wasm", "scene", "simulation"))
-    require(info["accepting"] is True and info["build"].endswith(suffix), "Backend build mismatch")
+    backend = info.get("build")
+    require(info.get("accepting") is True and isinstance(backend, str), "Backend build mismatch")
+    if "buildId" in manifest:
+        matches = backend == manifest["buildId"] and re.fullmatch(r"[0-9a-f]{64}", backend)
+    else:
+        suffix = ":" + ":".join(manifest[key] for key in ("wasm", "scene", "simulation"))
+        matches = backend.endswith(suffix)
+    require(matches, "Backend build mismatch")
 
 
 def verify_public(release, online):

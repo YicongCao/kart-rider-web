@@ -17,6 +17,12 @@
 4. Pages 确认发布后，香港站在房间清空时停止旧实例接房，复查无在途局，再调用 `select.sh` 切换回环代理。切换失败时恢复原指针和旧实例接房能力。旧实例停止后保留供回滚，后续更新可复用其端口。只清理带 `.automatic` 标记且已不再使用的更早版本。
 5. 两端都验明才写入 `state/delivered`。构建失败不会发布。两站独立更新，若 Pages 已生效而香港仍有房间，下一轮会接着切换。公网核验超时会重试，不会因网络超时强制回切正在使用的站点。手工切换和未知的 Pages 提交会阻止覆盖。
 
+## 联机版本核验
+
+香港站的固定模板 `stage.sh` 设置 `ROOM_LIMIT=5`，账号数据库和回放共用 `/races`。运维部应在首次打包 V2 候选前安装本版发布器。发布器会复用相同源码提交的发行目录，更新模板只影响新打包的候选。
+
+V2 的 `online/site` 包含 `online-catalog.json` 和 `mp-v2/`。候选启动、切换和公网核验均要求 `/api/health` 返回 `accepting: true`，且 `build` 与 `duel.json` 的 `buildId` 完全相同（64 位小写十六进制 SHA-256）。仅在清单缺少 `buildId` 时，按 V1 的 `:wasm:scene:simulation` 哈希后缀校验。旧实例的 `rooms` 和 `running` 都为零才可切换。
+
 ## 安装与更新
 
 从干净且经过审查的运维提交执行。开发机需要 Python 3.11 以上、已获目标仓管理权限的 `gh` 和已登记香港主机的 `cv_ssh` 模块。香港主机应已按[首次发布流程](../../docs/product/multiplayer.md#发布与回退)运行在线站点，具备 Python 3.11 以上、Git、Docker、本地 `node:26-bookworm-slim`、Nginx、systemd 和至少 6 GiB 空余空间。确认 `gh-pages` 只包含可整体替换的静态产物。

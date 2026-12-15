@@ -44,12 +44,64 @@ class Deployment(unittest.TestCase):
         self.health = self.enterContext(patch.object(release, "health", return_value=EMPTY))
         self.container = self.enterContext(patch.object(release, "container", return_value=(OLD, True)))
 
-    def make_target(self):
-        (self.target / "online/site").mkdir(parents=True)
+    def make_target(self, **fields):
+        (self.target / "online/site").mkdir(parents=True, exist_ok=True)
         (self.target / "online/site/duel.json").write_text(json.dumps({
-            "wasm": "wasm", "scene": "scene", "simulation": "simulation",
+            "wasm": "wasm", "scene": "scene", "simulation": "simulation", **fields,
         }))
         (self.target / ".automatic").write_text(NEW)
+
+    def test_v2_requires_exact_build_id_and_accepting_backend(self):
+        build_id = "a" * 64
+        self.make_target(buildId=build_id)
+        release.check_build(dict(EMPTY, build=build_id, rooms=5, running=5), self.target)
+        for info in (EMPTY, dict(EMPTY, build="b" * 64), dict(EMPTY, build="prefix:" + build_id),
+                     dict(EMPTY, build=build_id, accepting=False), {"accepting": True}):
+            with self.subTest(info=info), self.assertRaisesRegex(RuntimeError, "Backend build mismatch"):
+                release.check_build(info, self.target)
+
+    def test_invalid_build_id_never_falls_back_to_v1(self):
+        for value in (None, "", "a" * 63, "z" * 64, EMPTY["build"]):
+            with self.subTest(value=value):
+                self.make_target(buildId=value)
+                for backend in (value, EMPTY["build"]):
+                    with self.assertRaisesRegex(RuntimeError, "Backend build mismatch"):
+                        release.check_build(dict(EMPTY, build=backend), self.target)
+
+    def test_v1_requires_matching_suffix_and_accepting_backend(self):
+        self.make_target()
+        release.check_build(EMPTY, self.target)
+        for info in (dict(EMPTY, build="rules:wasm:scene:other"), dict(EMPTY, accepting=False)):
+            with self.assertRaisesRegex(RuntimeError, "Backend build mismatch"):
+                release.check_build(info, self.target)
+
+    def test_package_v2_with_installed_five_room_template(self):
+        practice = self.work / "dist-time-trial"
+        site = self.work / "dist-online/site"
+        for directory, mode in ((practice, "time-trial"), (site, "online")):
+            directory.mkdir(parents=True)
+            (directory / "index.html").touch()
+            (directory / "version.json").write_text(json.dumps({"mode": mode}))
+        (practice / ".nojekyll").touch()
+        (site.parent / "server.cjs").touch()
+        (site / "mp-v2").mkdir()
+        (site / "mp-v2/karts.bin").write_bytes(b"karts")
+        (site / "mp-v2/track.trk").write_bytes(b"track")
+        (site / "duel.wasm").write_bytes(b"wasm")
+        (site / "duel.bin").write_bytes(b"scene")
+        (site / "online-catalog.json").write_text(json.dumps({"buildId": "a" * 64}))
+        manifest = {"buildId": "a" * 64, "rules": "b" * 64, "simulation": "c" * 64,
+                    "wasm": build.digest(site / "duel.wasm"), "scene": build.digest(site / "duel.bin"),
+                    "catalog": build.digest(site / "online-catalog.json"),
+                    "karts": build.digest(site / "mp-v2/karts.bin"), "tracks": "d" * 64}
+        (site / "duel.json").write_text(json.dumps(manifest))
+        # The installer places build.py next to the reviewed templates.
+        with patch.object(build, "__file__", str(Path(__file__).resolve().parents[1] / "build.py")):
+            build.package(NEW, self.previous)
+        self.assertIn("--env ROOM_LIMIT=5 ", (self.target / "stage.sh").read_text())
+        for name in ("online-catalog.json", "mp-v2/karts.bin", "mp-v2/track.trk"):
+            self.assertEqual((self.target / "online/site" / name).read_bytes(), (site / name).read_bytes())
+        release.check_build(dict(EMPTY, build=manifest["buildId"]), self.target)
 
     def test_unchanged_main_is_read_only(self):
         self.head.return_value = OLD
@@ -97,8 +149,8 @@ class Deployment(unittest.TestCase):
 
     def test_active_room_and_lobby_prevent_cutover(self):
         self.make_target()
-        for running in (0, 1):
-            self.health.side_effect = [EMPTY, dict(EMPTY, rooms=1, running=running)]
+        for rooms, running in ((1, 0), (1, 1), (5, 0), (5, 5)):
+            self.health.side_effect = [EMPTY, dict(EMPTY, rooms=rooms, running=running)]
             self.assertFalse(release.switch(self.target, 14083))
         self.command.assert_not_called()
 
