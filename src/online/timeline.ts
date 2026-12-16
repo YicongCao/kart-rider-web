@@ -2,10 +2,11 @@ import type { Gf3044RaceFrame } from "../game/gf3044-race-core";
 import type { KartInput } from "../types";
 import {
   MAX_LEAD, SNAPSHOT_STEPS, STEP_MS,
-  type Edge, type Predictor, type RemoteBody, type SeatSnapshot,
+  type Edge, type FollowFrame, type Predictor, type RemoteBody, type SeatSnapshot,
 } from "./protocol";
 
 const MAX_INPUT_LEAD_MS = 100;
+const RACE_CORE_BOOST_FOV_DEGREES = 6;
 
 export function maskFor(keys: KartInput) {
   return Number(keys.throttle) | (Number(keys.brake) << 1) |
@@ -35,6 +36,18 @@ export class Clock {
   }
 
   now(at = performance.now()) { return at + this.offset; }
+}
+
+function chaseCamera(camera: FollowFrame["camera"], state: Pick<RemoteBody, "boostKind" | "boostRemaining">) {
+  if (state.boostKind !== 2 || state.boostRemaining <= 0) return camera;
+  return { ...camera, fov: camera.fov - RACE_CORE_BOOST_FOV_DEGREES };
+}
+
+function presentationSample(snapshot: SeatSnapshot) {
+  const { follow, remotes } = snapshot;
+  if (!follow) return snapshot;
+  const target = remotes.find(body => body.seat === follow.seat)!;
+  return { ...snapshot, follow: { ...follow, camera: chaseCamera(follow.camera, target) } };
 }
 
 function interpolate(from: RemoteBody, to: RemoteBody, amount: number) {
@@ -109,13 +122,14 @@ export class Timeline {
 
   accept(snapshot: SeatSnapshot) {
     if (snapshot.raceId !== this.raceId || snapshot.local.seat !== this.seat || !this.predictor.restore(snapshot)) return;
+    if (snapshot.follow?.seat !== this.snapshot?.follow?.seat) this.samples.length = 0;
     this.snapshot = snapshot;
     this.seq = Math.max(this.seq, snapshot.ack);
     this.applied = snapshot.ack;
     this.mask = snapshot.local.mask;
     while (this.pending.length && this.pending[0].seq <= snapshot.ack) this.pending.shift();
     this.confirmed = this.predictor.frame();
-    this.samples.push(snapshot);
+    this.samples.push(presentationSample(snapshot));
     if (this.samples.length > 6) this.samples.shift();
   }
 
@@ -145,7 +159,8 @@ export class Timeline {
     }
     const delayed = this.estimate(at) - Math.ceil((75 + this.clock.rtt * .5) / STEP_MS);
     const upper = this.samples.findIndex(sample => sample.step >= delayed);
-    const sample = upper < 0 ? snapshot : upper === 0 ? this.samples[0]
+    const latest = this.samples.at(-1)!;
+    const sample = upper < 0 ? latest : upper === 0 ? this.samples[0]
       : smooth(this.samples[upper - 1], this.samples[upper], delayed);
     // Transitions must take effect immediately, even when rendering delayed poses.
     const remotes = snapshot.remotes.map((body, i) => {
@@ -156,8 +171,10 @@ export class Timeline {
     const target = remotes.findIndex(body => body.seat === snapshot.follow?.seat);
     const canSmooth = target >= 0 && sample.follow?.seat === snapshot.follow?.seat &&
       remotes[target] === sample.remotes[target];
-    const follow = canSmooth ? sample.follow : snapshot.follow;
-    return { local: local.frame(), remotes, follow, elapsed, snapshot, confirmed, seat: this.seat, watching: this.watching };
+    const follow = canSmooth ? sample.follow : latest.follow;
+    const predicted = local.frame();
+    const camera = follow?.camera ?? chaseCamera(predicted.camera, predicted.state);
+    return { local: predicted, camera, remotes, follow, elapsed, snapshot, confirmed, seat: this.seat, watching: this.watching };
   }
 }
 
