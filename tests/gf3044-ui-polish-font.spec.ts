@@ -244,6 +244,11 @@ for (const viewport of [
         await expectBitmapPainted(page, inspect, selector, `room settings ${selector}`);
       }
       await saveShot(page, `room-hud-era-${viewport.width}x${viewport.height}`);
+      expect(await paintedFamilies(inspect, ".practice-engine > span")).toEqual(["GF3044 CN Small"]);
+      await page.getByRole("combobox", { name: "物理内核" }).tap();
+      const optionText = ".practice-engine .gf-combobox-option-text";
+      await expect(page.locator(optionText)).toHaveText(["TS", "WASM", "KartSim"]);
+      await expectBitmapPainted(page, inspect, optionText, "physics engine options");
     } finally {
       await page.close();
     }

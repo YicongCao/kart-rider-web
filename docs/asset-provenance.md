@@ -209,7 +209,7 @@ GF3044 国服实机帧、车参、HUD 资源条目与 Web 接入范围见[国服
 
 `public/assets/fonts/SourceHanSansCN-Bold.otf` is Source Han Sans CN Bold, distributed by Adobe under the SIL Open Font License 1.1.
 
-HUD 名称、地图计数和房卡纪录默认加载从原包重建的 12 px 位图字体，也可通过本地资产清单覆盖。原包条目、输出哈希和原机参考位置见 [12 px 小字发布契约](ui/gf3044-small-ui-font.md)。
+HUD 名称、地图计数、房卡纪录和练习房设置默认加载从原包重建的 12 px 位图字体，也可通过本地资产清单覆盖。物理内核选择器和返回入口按钮使用同一份 `nsimsun_9` 点阵，常规和粗体子集均已补齐「核」「入」「口」。原包条目、输出哈希和原机参考位置见 [12 px 小字发布契约](ui/gf3044-small-ui-font.md)。
 
 ## Rights
 

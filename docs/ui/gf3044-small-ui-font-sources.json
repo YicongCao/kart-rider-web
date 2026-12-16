@@ -35,16 +35,16 @@
     "exportedNativeFontFiles": [
       {
         "path": "public/assets/ui/gf3044/fonts/ui-bitmap-12.woff2",
-        "bytes": 35556,
-        "sha256": "9942f54c0375a36a9200d823aad356ead76c2f6d8e97ad3199e3a2b5929f6073"
+        "bytes": 35448,
+        "sha256": "80a1614ac1883fb926be66abf176ca01b07bda3d4c2703271a2663b8110709ae"
       },
       {
         "path": "public/assets/ui/gf3044/fonts/ui-bitmap-12-bold.woff2",
-        "bytes": 31508,
-        "sha256": "116a144c6cdfb59709f38348a59203166cd0897123407d9456b06fb9a17eefae"
+        "bytes": 31640,
+        "sha256": "2269c97f5e1b5bbb7617e1bc40bd459837866bd5604f66259767c7e1dc9e12e7"
       }
     ],
-    "subsetGlyphs": 1217,
+    "subsetGlyphs": 1220,
     "coverageAdditions": {
       "pauseAndLaunchCopy": "菜单重新开始退出继续确定取消",
       "uiPunctuation": "·×",
@@ -56,6 +56,10 @@
       "roomHudEraLabel": {
         "characters": "早",
         "reason": "room HUD style group label 早期 previously fell back to the system font because 早 was absent from both faces"
+      },
+      "roomEngineAndEntry": {
+        "characters": "入口核",
+        "reason": "cover the practice settings label 物理内核 and the room button 返回入口 in both bitmap faces"
       }
     },
     "exportedNativePngs": []
