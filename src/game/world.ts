@@ -32,7 +32,7 @@ import { Route } from "./route";
 import { TrackCollision } from "./track-collision";
 import type { createKartSimTrack } from "./kartsim-track";
 import { localRaceAsset } from "./local-race-assets";
-import { setModelOutlineViewport } from "./model-outline";
+import { modelOutlinesEnabled, setModelOutlineViewport } from "./model-outline";
 import { prepareTrackMaterial } from "./track-materials";
 import type { DirectionJumpProbe } from "./gf3044-direction-jump";
 import { SkidMarks, SKID_MARK_TEXTURE_URL } from "./skid-marks";
@@ -159,7 +159,8 @@ export class RaceWorld {
   });
   private boostScreen = new FullScreenQuad(this.boostBlur);
 
-  constructor(canvas: HTMLCanvasElement, private readonly useDirectionJump: boolean, stencil = false) {
+  constructor(canvas: HTMLCanvasElement, private readonly useDirectionJump: boolean, stencil = modelOutlinesEnabled()) {
+    this.boostFrame.stencilBuffer = stencil;
     this.renderer = new WebGLRenderer({
       canvas,
       stencil,

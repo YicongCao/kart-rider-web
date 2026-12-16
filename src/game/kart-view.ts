@@ -604,7 +604,7 @@ export class KartView {
       this.headlamps = this.buildHeadlamps(rekart, kartScene);
       this.headlampsLitValue = false;
 
-      let outlineCount = addModelOutlines(kartScene).length;
+      let outlineCount = addModelOutlines(kartScene, wheelNames).length;
       if (characterModel) {
         const rider = characterModel;
         characterModel = null;

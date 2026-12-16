@@ -1,23 +1,18 @@
 import {
+  DoubleSide,
   FrontSide,
+  InstancedBufferGeometry,
   LessDepth,
   Mesh,
   MeshBasicMaterial,
   type Material,
+  NotEqualStencilFunc,
   type Object3D,
+  ReplaceStencilOp,
   SkinnedMesh,
   Vector2,
 } from "three";
 
-/**
- * GF3044 draws a thin dark rim around its toon kart/rider meshes. The
- * measured rim at 960x720 and 1024x768 is 1-2 CSS px, so keep the first
- * implementation in screen space instead of inflating geometry in world
- * units. Rendering only visible front faces avoids the black patches a
- * back-face shell produces on single-sided hair cards. The pass applies only
- * to opaque model meshes; track geometry, exhaust effects and translucent
- * overlays keep their existing look.
- */
 export const MODEL_OUTLINE_WIDTH_CSS_PX = 1.5;
 
 const viewportResolution = new Vector2(1, 1);
@@ -34,10 +29,14 @@ export function modelOutlinesEnabled(): boolean {
 }
 
 class ModelOutlineMaterial extends MeshBasicMaterial {
-  constructor() {
+  constructor(private readonly kart = false) {
     super({
       color: 0x000000,
-      side: FrontSide,
+      side: kart ? DoubleSide : FrontSide,
+      forceSinglePass: true,
+      stencilWrite: kart,
+      stencilRef: 1,
+      stencilFunc: NotEqualStencilFunc,
       depthFunc: LessDepth,
       depthWrite: false,
       toneMapped: false,
@@ -60,7 +59,10 @@ class ModelOutlineMaterial extends MeshBasicMaterial {
       )
       .replace(
         "#include <project_vertex>",
-        `#ifndef USE_SKINNING
+        this.kart ? `#include <project_vertex>
+const vec2 offsets[4] = vec2[4](vec2(1, 0), vec2(-1, 0), vec2(0, 1), vec2(0, -1));
+gl_Position.xy += offsets[gl_InstanceID] * ( uOutlineWidth * 2.0 / uOutlineResolution ) * gl_Position.w;`
+        : `#ifndef USE_SKINNING
   #include <beginnormal_vertex>
   vec3 outlineNormal = normalize( normalMatrix * objectNormal );
 #else
@@ -73,7 +75,7 @@ gl_Position.xy += outlineNormal.xy * ( uOutlineWidth * 2.0 / uOutlineResolution 
   }
 
   override customProgramCacheKey() {
-    return "gf3044-model-outline-v2";
+    return this.kart ? "kart-silhouette" : "gf3044-model-outline-v2";
   }
 }
 
@@ -87,12 +89,50 @@ function isOpaqueModelMaterial(material: Material | undefined): boolean {
 function canOutline(mesh: Mesh): boolean {
   if (mesh.userData.outline === true || mesh.userData.role !== undefined) return false;
   if (/plate|shadow|flame|exhaust/i.test(mesh.name)) return false;
-  if (!mesh.geometry.getAttribute("normal")) return false;
-  const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-  return materials.length > 0 && materials.every(isOpaqueModelMaterial);
+  return !!mesh.geometry.getAttribute("position");
 }
 
-export function addModelOutlines(root: Object3D): Mesh[] {
+const wheelName = /^(?:extwheel|wheel|tire|tyre)(?:\d+|[_-].*)?$/i;
+
+function kartOutlineGeometry(mesh: Mesh, wheelNames: readonly string[]) {
+  const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+  for (const material of materials) {
+    if (!isOpaqueModelMaterial(material)) continue;
+    material.stencilWrite = true;
+    material.stencilRef = 1;
+    material.stencilZPass = ReplaceStencilOp;
+  }
+  for (let node: Object3D | null = mesh; node; node = node.parent) {
+    if (wheelNames.includes(node.name) || wheelName.test(node.name)) return;
+  }
+  const source = mesh.geometry;
+  const eligible = materials.map(material => isOpaqueModelMaterial(material) && !wheelName.test(material.name));
+  if (!eligible.some(Boolean)) return;
+  const geometry = new InstancedBufferGeometry();
+  geometry.instanceCount = 4;
+  geometry.attributes = source.attributes;
+  geometry.morphAttributes = source.morphAttributes;
+  geometry.morphTargetsRelative = source.morphTargetsRelative;
+  const { start, count } = source.drawRange;
+  if (Array.isArray(mesh.material)) {
+    const indices: number[] = [];
+    for (const group of source.groups) {
+      if (!eligible[group.materialIndex ?? 0]) continue;
+      const end = Math.min(group.start + group.count, start + count);
+      for (let index = Math.max(start, group.start); index < end; index++) {
+        indices.push(source.index?.getX(index) ?? index);
+      }
+    }
+    if (!indices.length) return;
+    geometry.setIndex(indices);
+  } else {
+    geometry.setIndex(source.index);
+    geometry.setDrawRange(start, count);
+  }
+  return geometry;
+}
+
+export function addModelOutlines(root: Object3D, kartWheelNames?: readonly string[]): Mesh[] {
   if (!modelOutlinesEnabled()) return [];
 
   const targets: Mesh[] = [];
@@ -101,11 +141,15 @@ export function addModelOutlines(root: Object3D): Mesh[] {
   });
 
   const outlines: Mesh[] = [];
-  const material = new ModelOutlineMaterial();
+  const material = new ModelOutlineMaterial(!!kartWheelNames);
   for (const mesh of targets) {
+    const geometry = kartWheelNames ? kartOutlineGeometry(mesh, kartWheelNames) : mesh.geometry;
+    if (!geometry) continue;
+    if (!kartWheelNames && (!geometry.getAttribute("normal") ||
+      ![mesh.material].flat().every(isOpaqueModelMaterial))) continue;
     let outline: Mesh;
     if (mesh instanceof SkinnedMesh) {
-      const skinned = new SkinnedMesh(mesh.geometry, material);
+      const skinned = new SkinnedMesh(geometry, material);
       skinned.bindMode = mesh.bindMode;
       skinned.bindMatrix.copy(mesh.bindMatrix);
       skinned.bindMatrixInverse.copy(mesh.bindMatrixInverse);
@@ -114,7 +158,7 @@ export function addModelOutlines(root: Object3D): Mesh[] {
       skinned.morphTargetInfluences = mesh.morphTargetInfluences;
       outline = skinned;
     } else {
-      outline = new Mesh(mesh.geometry, material);
+      outline = new Mesh(geometry, material);
     }
     outline.name = `${mesh.name || "mesh"}-outline`;
     outline.userData = { role: "model-outline", outline: true };
