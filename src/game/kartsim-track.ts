@@ -34,11 +34,22 @@ const deckRange = 4;
 const deckRays = [{ x: 0, y: -deckRange, z: 0 }, { x: 0, y: deckRange, z: 0 }];
 const roadSources: Record<string, KartSimRoadSource[]> = supplementalRoads;
 
+export type KartSimRoad = Pick<StaticTrackTriangle, "a" | "b" | "c" | "normal"> & {
+  attributes?: KartSimRoadSource["attributes"];
+};
+
+export function kartSimRoads(collision: TrackCollision, trackId: string): KartSimRoad[] {
+  return Object.hasOwn(roadSources, trackId) ? collision.kartSimRoadTriangles(roadSources[trackId]) : [];
+}
+
+type Geometry = Pick<CoreTrackGeometry, "count" | "vertices" | "normals" | "kinds">;
+type Mechanics = Geometry & Pick<CoreMechanicGeometry, "params">;
+
 function vector(values: Float32Array, offset: number): Vector3 {
   return { x: values[offset], y: values[offset + 1], z: values[offset + 2] };
 }
 
-function triangle(geometry: CoreTrackGeometry | CoreMechanicGeometry, index: number,
+function triangle(geometry: Geometry, index: number,
   descriptor: ReturnType<typeof roadDescriptor>): StaticTrackTriangle {
   // Both loaders already use (native X, native Z, -native Y). Keep the winding
   // and the authored wall normal for AL's incident-speed test.
@@ -57,7 +68,7 @@ function faceKey(vertices: Float32Array, index: number) {
   return vertices.subarray(index * 9, index * 9 + 9).join(",");
 }
 
-function mechanicFaces(geometry: CoreMechanicGeometry) {
+function mechanicFaces(geometry: Mechanics) {
   const faces = new Map<string, StaticTrackTriangle>();
   for (let i = 0; i < geometry.count; i++) {
     let descriptor;
@@ -79,9 +90,8 @@ function mechanicFaces(geometry: CoreMechanicGeometry) {
   return faces;
 }
 
-export function createKartSimTrack(collision: TrackCollision, trackId: string) {
-  const geometry = collision.coreGeometry();
-  const mechanics = mechanicFaces(collision.mechanicGeometry(trackId, true));
+export function createKartSimSurface(geometry: Geometry, triggers: Mechanics, roads: readonly KartSimRoad[]) {
+  const mechanics = mechanicFaces(triggers);
   const triangles: StaticTrackTriangle[] = [];
   const resets: StaticTrackTriangle[] = [];
   for (let i = 0; i < geometry.count; i++) {
@@ -94,10 +104,9 @@ export function createKartSimTrack(collision: TrackCollision, trackId: string) {
   // StaticTrackSurface returns descriptors by reference. Only the additional
   // authored decks can supply a new checkpoint height.
   const decks = new Set<unknown>();
-  if (Object.hasOwn(roadSources, trackId)) {
-    const faces = collision.kartSimRoadTriangles(roadSources[trackId]);
+  if (roads.length) {
     const plain = roadDescriptor();
-    for (const { attributes, ...face } of faces) {
+    for (const { attributes, ...face } of roads) {
       const descriptor = attributes ? { road: { ...plain.road, attributes } } : plain;
       decks.add(descriptor);
       triangles.push({ ...face, roadDescriptor: descriptor, auxiliaryDirection: up });
@@ -117,25 +126,35 @@ export function createKartSimTrack(collision: TrackCollision, trackId: string) {
     roadDescriptorIssue: staticRoadIssue,
   });
   const world = { surface };
+  const track = {
+    rayQuery(origin: Vector3, movement: Vector3, includeWalls: boolean): StaticTrackHit | undefined {
+      return queryTrackRay(world, origin, movement, includeWalls);
+    },
+    queryObb(box: CollisionBox) {
+      return surface.queryObb(box);
+    },
+  };
+  return { track, decks };
+}
+
+export function createKartSimTrack(collision: TrackCollision, trackId: string) {
+  const { track, decks } = createKartSimSurface(
+    collision.coreGeometry(), collision.mechanicGeometry(trackId, true), kartSimRoads(collision, trackId),
+  );
   return {
+    ...track,
     groundHeight(x: number, y: number, z: number): number | null {
       let height = collision.groundHeight(x, y, z);
       if (!decks.size) return height;
       // Cast from the requested level in both directions so an upper crossing
       // cannot occlude the closer lower deck. KartSim reuses the hit object.
       for (const movement of deckRays) {
-        const hit = queryTrackRay(world, { x, y, z }, movement, false);
+        const hit = track.rayQuery({ x, y, z }, movement, false);
         if (!hit || !decks.has(hit.roadDescriptor)) continue;
         const nearest = height === null ? deckRange : Math.abs(height - y);
         if (Math.abs(hit.point.y - y) < nearest) height = hit.point.y;
       }
       return height;
-    },
-    rayQuery(origin: Vector3, movement: Vector3, includeWalls: boolean): StaticTrackHit | undefined {
-      return queryTrackRay(world, origin, movement, includeWalls);
-    },
-    queryObb(box: CollisionBox) {
-      return surface.queryObb(box);
     },
   };
 }

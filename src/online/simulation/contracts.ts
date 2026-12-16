@@ -1,4 +1,6 @@
 import type { Gf3044RaceFrame } from "../../game/gf3044-race-core";
+import type { KartSimRoad } from "../../game/kartsim-track";
+import type { KartCatalogEntry, KartMeta } from "../../types";
 import type { Pose } from "./scene";
 
 export const MAX_SEATS = 8;
@@ -51,6 +53,7 @@ export interface TrackScene {
   route: Uint8Array;
   track: Uint8Array;
   mechanics: Uint8Array;
+  kartSimRoads: KartSimRoad[];
   starts: Pose[];
   resets: Pose[];
 }
@@ -58,6 +61,8 @@ export interface TrackScene {
 export interface KartConfig {
   hash: string;
   bytes: Uint8Array;
+  kart: Pick<KartCatalogEntry, "id" | "engineGrade">;
+  meta: Pick<KartMeta, "parameters"> | null;
 }
 
 export interface SimulationOptions {

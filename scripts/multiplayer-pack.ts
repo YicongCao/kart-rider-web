@@ -2,14 +2,17 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { gzipSync } from "node:zlib";
 import { bindGf3044RaceCore, validateGf3044RaceFrame, type Gf3044OnlineExports } from "../src/game/gf3044-race-core";
 import { GF3044_SUPPORT_GEOMETRY } from "../src/game/gf3044-support-geometry";
 import { getSelectableKarts, parseKartCatalog } from "../src/game/kart-catalog";
 import { resolveKartTuning } from "../src/game/kart-tuning";
+import { kartSimRoads } from "../src/game/kartsim-track";
+import type { TrackCollision } from "../src/game/track-collision";
 import { practiceLapRule } from "../src/game/practice-records";
 import { Route } from "../src/game/route";
 import type { TrackInfo } from "../src/types";
-import { MP_RULES, type PackManifest } from "../src/online/simulation/contracts";
+import { MP_RULES, type KartConfig, type PackManifest } from "../src/online/simulation/contracts";
 import { decodeTrackScene, hashJson, packBuildId, TRACK_MAGIC } from "../src/online/simulation/pack";
 import { configBytes, type Pose } from "../src/online/simulation/scene";
 import { loadTrackUncached } from "./support/track";
@@ -21,6 +24,13 @@ type ResetMapping = { index: number; from: number; side: number; reason: string 
 const readJson = (file: string) => JSON.parse(readFileSync(file, "utf8"));
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
+// Only maps with additional authored decks need a trailer. Keep the original
+// vertex precision and descriptor attributes, including native jump strings.
+export function packKartSimRoads(collision: TrackCollision, id: string) {
+  const roads = kartSimRoads(collision, id);
+  return roads.length ? Buffer.from("KSR1" + JSON.stringify(roads)) : Buffer.alloc(0);
+}
+
 export async function buildMultiplayerPack(wasm: Uint8Array, simulation: string) {
   const core = new WebAssembly.Instance(new WebAssembly.Module(new Uint8Array(wasm))).exports as Gf3044OnlineExports;
   const runtime = bindGf3044RaceCore(core);
@@ -30,6 +40,7 @@ export async function buildMultiplayerPack(wasm: Uint8Array, simulation: string)
   const vehicles: PackManifest["vehicles"] = [];
   const tracks: PackManifest["tracks"] = [];
   const configs: Buffer[] = [];
+  const bodies: Pick<KartConfig, "kart" | "meta">[] = [];
   const resets: Record<string, ResetMapping[]> = {};
   let maxWidth = 0, maxLength = 0;
   const catalog = parseKartCatalog(readJson("public/assets/karts/index.json"));
@@ -61,8 +72,11 @@ export async function buildMultiplayerPack(wasm: Uint8Array, simulation: string)
     vehicles.push({ id: kart.id, name: kart.displayName, hash: sha(config),
       modelUrl: kart.id === "cotton1" ? modelUrl : modelUrl.replace(/\.gltf$/, ".glb.gz") });
     configs.push(config);
+    bodies.push({ kart: { id: kart.id, engineGrade: kart.engineGrade }, meta: { parameters: meta.parameters } });
   }
-  const table = Buffer.concat(configs);
+  // Per-kart hashes still cover the 112-byte records used for contacts.
+  // The catalog's karts digest and buildId cover the entire table.
+  const table = Buffer.concat([...configs, gzipSync(JSON.stringify(bodies))]);
   files.set("mp-v2/karts.bin", table);
 
   async function packTrack(track: TrackInfo) {
@@ -218,7 +232,7 @@ export async function buildMultiplayerPack(wasm: Uint8Array, simulation: string)
     poses.forEach((pose, i) => pose.forEach((v, axis) => placement.writeFloatLE(v, i * 16 + axis * 4)));
     const bytes = Buffer.concat([header, region(core.gf3044RaceRouteOffset(), points * 32),
       region(core.gf3044RaceTrackOffset(), geometry.count * 64),
-      region(core.gf3044RaceMechanicOffset(), mechanics.count * 64), placement]);
+      region(core.gf3044RaceMechanicOffset(), mechanics.count * 64), placement, packKartSimRoads(collision, id)]);
     const hash = sha(bytes);
     decodeTrackScene(bytes, hash);
     // An eight-seat launch and a full race must be reproduced on these exact

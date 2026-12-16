@@ -60,14 +60,41 @@ export async function loadTrackScene(read: ReadAsset, m: PackManifest, id: strin
 
 export async function loadKartConfigs(read: ReadAsset, m: PackManifest) {
   const bytes = await checkedAsset(read, m.configUrl, m.karts);
-  if (bytes.length !== m.vehicles.length * configBytes) throw Error("Incorrect kart table size");
+  const offset = m.vehicles.length * configBytes;
+  if (bytes.length <= offset) throw Error("Incorrect kart table size");
+  const compressed = new Blob([new Uint8Array(bytes.subarray(offset))]);
+  const stream = compressed.stream().pipeThrough(new DecompressionStream("gzip"));
+  const bodies: Pick<KartConfig, "kart" | "meta">[] = await new Response(stream).json();
+  if (!Array.isArray(bodies) || bodies.length !== m.vehicles.length) throw Error("Incorrect kart body count");
   const configs = new Map<string, KartConfig>();
   for (const [index, kart] of m.vehicles.entries()) {
     const config = bytes.subarray(index * configBytes, (index + 1) * configBytes);
-    if (configs.has(kart.id) || config[0] !== 1) throw Error("Invalid kart entry");
-    configs.set(kart.id, { hash: kart.hash, bytes: config });
+    const body = bodies[index];
+    if (configs.has(kart.id) || config[0] !== 1 || body?.kart?.id !== kart.id ||
+        (body.kart.engineGrade !== null && !Number.isFinite(body.kart.engineGrade)) ||
+        !body.meta?.parameters || typeof body.meta.parameters !== "object" || Array.isArray(body.meta.parameters)) {
+      throw Error("Invalid kart entry");
+    }
+    Object.freeze(body.meta.parameters);
+    configs.set(kart.id, { hash: kart.hash, bytes: config, kart: Object.freeze(body.kart), meta: Object.freeze(body.meta) });
   }
   return configs;
+}
+
+export function decodeKartSimRoads(bytes: Uint8Array): TrackScene["kartSimRoads"] {
+  if (!bytes.length) return [];
+  const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  if (!text.startsWith("KSR1")) throw Error("Invalid TRK2 trailer");
+  const roads: TrackScene["kartSimRoads"] = JSON.parse(text.slice(4));
+  if (!Array.isArray(roads) || !roads.length) throw Error("Invalid KartSim road table");
+  for (const { a, b, c, normal, attributes } of roads) {
+    if (![a, b, c, normal].every(v => v && [v.x, v.y, v.z].every(Number.isFinite)) ||
+        (attributes !== undefined && (!Array.isArray(attributes) ||
+          !attributes.every(row => typeof row.name === "string" && typeof row.value === "string")))) {
+      throw Error("Invalid KartSim road triangle");
+    }
+  }
+  return roads;
 }
 
 export function decodeTrackScene(bytes: Uint8Array, hash: string): TrackScene {
@@ -79,12 +106,13 @@ export function decodeTrackScene(bytes: Uint8Array, hash: string): TrackScene {
   const track = 32 + points * 32;
   const mechanics = track + triangles * 64;
   const poses = mechanics + count * 64;
+  const end = poses + (points + 8) * 16;
   if (u(0) !== TRACK_MAGIC || triangles < 1 || triangles > 65536 || points < 2 || points > 8192 ||
       count > 2048 || laps < 1 || laps > 3 || gridEntries < 1 || gridEntries >= 376832 ||
-      !(length > 0 && halfWidth > 0) || bytes.length !== poses + (points + 8) * 16) {
+      !(length > 0 && halfWidth > 0) || bytes.length < end) {
     throw Error("Invalid TRK2 header");
   }
-  for (let i = 20; i < bytes.length; i += 4) {
+  for (let i = 20; i < end; i += 4) {
     if (i >= track && i < mechanics && (i - track) % 64 >= 48) {
       if ((i - track) % 64 === 52 && u(i) > 3) throw Error("Invalid track surface");
       continue;
@@ -102,6 +130,7 @@ export function decodeTrackScene(bytes: Uint8Array, hash: string): TrackScene {
   return { hash, triangles, points, length, halfWidth, laps, gridEntries,
     route: bytes.subarray(32, track), track: bytes.subarray(track, mechanics),
     mechanics: bytes.subarray(mechanics, poses),
+    kartSimRoads: decodeKartSimRoads(bytes.subarray(end)),
     starts: Array.from({ length: 8 }, (_, i) => pose(i)),
     resets: Array.from({ length: points }, (_, i) => pose(i + 8)) };
 }
