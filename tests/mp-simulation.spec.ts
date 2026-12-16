@@ -3,6 +3,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { build } from "esbuild";
 import { test, expect } from "playwright/test";
 import { buildMultiplayerPack, buildScene } from "../scripts/duel-scene";
+import { loadTrack } from "../scripts/support/track";
+import { createKartSimTrack } from "../src/game/kartsim-track";
+import { KartSimVehicle } from "../src/game/kartsim-vehicle";
 import { practiceLapRule } from "../src/game/practice-records";
 import type { Gf3044OnlineExports, Gf3044RaceFrame } from "../src/game/gf3044-race-core";
 import { GF3044_SUPPORT_GEOMETRY } from "../src/game/gf3044-support-geometry";
@@ -12,12 +15,12 @@ import { getSelectableKarts, parseKartCatalog } from "../src/game/kart-catalog";
 import { RaceCar } from "../src/online/simulation/car";
 import verified from "../scripts/multiplayer-verified.json" with { type: "json" };
 import {
-  createWorld, createPredictor, createRaceSpec, decodeScene, DuelSimulation, loadKartConfigs, loadTrackScene,
+  CP4_BYTES, createWorld, createPredictor, createRaceSpec, decodeScene, DuelSimulation, loadKartConfigs, loadTrackScene,
   readManifest, SeatInputs, encodeAppliedStep, decodeAppliedStep, encodeWorldCheckpoint, decodeWorldCheckpoint,
   type SimulationOptions, type World, type PackManifest,
 } from "../src/online/simulation";
-import { unpackSnapshotV3 } from "../src/online/protocol";
-import { Clock, Timeline } from "../src/online/timeline";
+import { unpackSeatSnapshot } from "../src/online/protocol";
+import { Clock, Timeline, maskFor } from "../src/online/timeline";
 
 const executablePath = [process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"]
@@ -73,12 +76,12 @@ test("catalog, verified scene sizes, eight grid starts, variable laps, kart hash
   console.log("pack", catalog.tracks.length, configs.size, catalog.tracks.reduce((n,t) => n + t.bytes, 0));
 });
 
-test("unchanged single-car and online non-contact paths match baseline per step", async () => {
+test("legacy single-car and online RaceCore paths match baseline per step", async () => {
   const old = process.env.MP_BASELINE_WASM ? new WebAssembly.Module(readFileSync(process.env.MP_BASELINE_WASM)) : compiled;
   const scene = decodeScene(await buildScene());
   const original = new DuelSimulation(old, scene, 0);
   const current = new DuelSimulation(compiled, scene, 0);
-  const world = createWorld(await options());
+  const world = createWorld({ ...await options(), engine: "race-core" });
   for (let step = 1; step <= 12000; step++) {
     const mask = step === 6200 ? 64 : step % 1000 < 650 ? 1 : step % 1000 < 875 ? 21 : 9;
     original.step(mask);
@@ -90,6 +93,94 @@ test("unchanged single-car and online non-contact paths match baseline per step"
     deepStrictEqual(cp.slice(0, 540), original.checkpoint());
   }
   console.log("checked 12000 x 540 B", process.env.MP_BASELINE_WASM ? "previous module" : "current module");
+});
+
+test("default online vehicle and prediction match practice through short and held drift", async () => {
+  const opts = await options([0, 1], "village_I04", ["cotton1"]);
+  const assets = await loadTrack(opts.spec.trackId, "public/assets");
+  const track = createKartSimTrack(assets.collision, opts.spec.trackId);
+  const config = configs.get("cotton1")!;
+  const [startX, startY, startZ, yaw] = opts.scene.starts[0];
+  for (const hold of [140, 700]) {
+    const practice = new KartSimVehicle(track, config.kart, config.meta, opts.spec.channel,
+      { x: startX, y: startY, z: startZ }, yaw);
+    practice.primeStartBoost();
+    const world = createWorld(opts);
+    let predictor = createPredictor(opts, 0, "client");
+    const release = 1800 + hold;
+    let decay = 0;
+    let gauge = 0;
+    for (let time = 0; time < release + 650; time += 2) {
+      if (time === release) predictor = createPredictor(opts, 0, "client");
+      if (time % 50 === 0 || time === release) {
+        predictor.restore(unpackSeatSnapshot(world.snapshotFor(0, clock)));
+      }
+      const steer = time < 1750 ? 0 : time < release ? -1 : time < release + 180 ? 1 : 0;
+      const throttle = time < release + 240 || time >= release + 320;
+      const drift = time >= 1800 && time < release;
+      const mask = maskFor({ throttle, brake: false, steer, drift, boost: false });
+      practice.step(0.002, { throttle: Number(throttle), steer: -steer, drift });
+      predictor.step(mask);
+      advance(world, [mask]);
+      const online = world.frame(0).state;
+      const trial = practice.state;
+      deepStrictEqual(predictor.frame(), world.frame(0), `prediction ${hold}/${time}`);
+      deepStrictEqual([online.x, online.y, online.z, online.yaw, online.gauge01, online.driftPhase,
+        online.miniBoostCount, online.n2o], [Math.fround(trial.x), Math.fround(trial.y), Math.fround(trial.z),
+        Math.fround(trial.yaw), Math.fround(trial.gauge), ["none", "trigger", "active", "decay"].indexOf(trial.driftPhase),
+        trial.miniBoostCount, trial.n2oCharges], `practice ${hold}/${time}`);
+      gauge = Math.max(gauge, online.gauge01);
+      if (time >= release && online.driftPhase === 3) decay += 2;
+    }
+    expect(world.driver(0).contactSeq).toBe(0);
+    expect(gauge).toBeGreaterThan(0);
+    if (hold === 140) expect(decay).toBeGreaterThan(0);
+    console.log("practice match", { hold, decay, gauge, mini: world.frame(0).state.miniBoostCount });
+  }
+});
+
+test("reconnecting between throttle edges keeps the KartSim mini boost window", async () => {
+  const opts = await options();
+  const world = createWorld(opts);
+  advance(world, [1], 601);
+  advance(world, [25], 181);
+  advance(world, [5], 273);
+  advance(world, [0], 15);
+  const predictor = createPredictor(opts, 0);
+  expect(predictor.restore(unpackSeatSnapshot(world.snapshotFor(0, clock)))).toBe(true);
+  expect(predictor.frame().state.miniBoostCount).toBe(0);
+  for (let tick = 0; tick < 40; tick++) {
+    predictor.step(1);
+    advance(world, [1]);
+    deepStrictEqual(predictor.frame(), world.frame(0));
+  }
+  expect(world.frame(0).state).toMatchObject({ miniBoostCount: 1, boostKind: 2, collisionCount: 0 });
+  expect(world.driver(0).contactSeq).toBe(0);
+});
+
+test("rejects damaged KartSim and mixed-engine restores without changing the live simulation", async () => {
+  const opts = await options();
+  const world = createWorld(opts);
+  const legacy = createWorld({ ...opts, engine: "race-core" });
+  const predictor = createPredictor(opts, 0);
+  const before = world.checkpoint();
+  const frame = predictor.frame();
+  const packet = unpackSeatSnapshot(world.snapshotFor(0, clock));
+  packet.checkpoint[CP4_BYTES - 1] ^= 1;
+  expect(() => predictor.restore(packet)).toThrow();
+  expect(() => predictor.restore(unpackSeatSnapshot(legacy.snapshotFor(0, clock)))).toThrow();
+  deepStrictEqual(predictor.frame(), frame);
+  const corrupt = world.checkpoint();
+  corrupt.cars[1].checkpoint[CP4_BYTES - 1] ^= 1;
+  expect(() => world.restore(corrupt)).toThrow();
+  const otherKart = createWorld(await options([0, 1], "village_I04", ["cotton1"]));
+  const otherTrack = createWorld(await options([0, 1], "forest_I04"));
+  expect(() => otherKart.restore(before)).toThrow();
+  expect(() => otherTrack.restore(before)).toThrow();
+  expect(() => world.restore(legacy.checkpoint())).toThrow();
+  expect(() => legacy.restore(before)).toThrow();
+  deepStrictEqual(world.checkpoint(), before);
+  expect(predictor.restore(unpackSeatSnapshot(world.snapshotFor(0, clock)))).toBe(true);
 });
 
 test("sparse seats, release, reconnect, duplicate snapshot and rollback", async () => {
@@ -104,7 +195,7 @@ test("sparse seats, release, reconnect, duplicate snapshot and rollback", async 
   expect(queue.advance(251)).toBe(0);
   expect(() => advance(world, [1])).toThrow();
   expect(() => advance(world, [0, 0, 12])).toThrow();
-  const sample = () => unpackSnapshotV3(world.snapshotFor(2, clock));
+  const sample = () => unpackSeatSnapshot(world.snapshotFor(2, clock));
   const start = sample();
   expect(predictor.restore(start)).toBe(true);
   for (let i = 0; i < 180; i++) predictor.step(1);
@@ -144,7 +235,7 @@ test("live client keeps moving between delayed snapshots without extending input
   const client = createPredictor(opts, 0, "client");
   const timeline = new Timeline(client, 0, raceId, 0, link);
   advance(world, [1], 375);
-  const packet = () => unpackSnapshotV3(world.snapshotFor(0, { ...clock, now: world.stepNumber * 2 }));
+  const packet = () => unpackSeatSnapshot(world.snapshotFor(0, { ...clock, now: world.stepNumber * 2 }));
   timeline.accept(packet());
   // The 750 ms and 800 ms snapshots arrive at 962 ms and 1012 ms.
   const first = timeline.sample(967)!.local.state;
@@ -165,7 +256,7 @@ test("live client keeps moving between delayed snapshots without extending input
   expect(new SeatInputs().enqueue({ seq: 1, step: 526, mask: 1 }, 400)).toBe(false);
 });
 
-test("eight cars drive into traffic, deterministic CP3 and input replay", async () => {
+test("eight cars drive into traffic, deterministic CP4 and input replay", async () => {
   const opts = await options(standard, "village_I04", ["cotton6", "cotton1", "saber6", "burst1"]);
   const world = createWorld(opts);
   const replay = createWorld(opts);
@@ -179,13 +270,15 @@ test("eight cars drive into traffic, deterministic CP3 and input replay", async 
     replay.step(decodeAppliedStep(encodeAppliedStep(applied)));
     if (step % 25 === 0) {
       const wire = world.snapshotFor(7, clock);
-      expect(wire.length).toBe(968);
-      const snap = unpackSnapshotV3(wire);
+      expect(wire.length).toBeLessThan(82 + CP4_BYTES + 48 * 7);
+      const snap = unpackSeatSnapshot(wire);
+      expect(snap.checkpoint[1]).toBe(4);
+      const cp = world.checkpoint();
+      deepStrictEqual(snap.checkpoint, cp.cars[7].checkpoint);
       predictor.restore(snap);
       deepStrictEqual(predictor.frame(), world.frame(7));
       for (let i = 0; i < 25; i++) predictor.step(1);
       expect(predictor.restore(snap)).toBe(false);
-      const cp = world.checkpoint();
       deepStrictEqual(cp, replay.checkpoint());
       contacts = cp.cars.reduce((n, c) => n + c.contactSeq, 0);
       if (step % 400 === 0) replay.restore(decodeWorldCheckpoint(encodeWorldCheckpoint(cp)));
@@ -264,7 +357,7 @@ test("three-car squeeze stays on the near side of a wall", () => {
   console.log("wall", result);
 });
 
-test("CP3 restores mechanic counters, simultaneous finish, spectator and frozen terminal seats", async () => {
+test("CP4 restores race counters, simultaneous finish, spectator and frozen terminal seats", async () => {
   const opts = await options([7, 2, 4]);
   const world = createWorld(opts);
   const cp = world.checkpoint();
@@ -296,7 +389,7 @@ test("CP3 restores mechanic counters, simultaneous finish, spectator and frozen 
   advance(world, []);
   for (const seat of [7, 2]) {
     expect(world.driver(seat)).toMatchObject({ rank: 1, finishStep: 4 });
-    expect(unpackSnapshotV3(world.snapshotFor(seat, clock)).follow?.seat).toBe(4);
+    expect(unpackSeatSnapshot(world.snapshotFor(seat, clock)).follow?.seat).toBe(4);
   }
   expect(world.driver(4).rank).toBe(3);
   expect(world.deadline).toBe(15004);
@@ -315,14 +408,15 @@ test("Node and Chromium replay identical eight-car state and wire hashes under i
   const sceneBytes = pack.files.get("mp-v2/" + opts.scene.hash + ".trk")!;
   const data = { source, wasm: bytes.toString("base64"), scene: Buffer.from(sceneBytes).toString("base64"),
     spec: opts.spec, vehicles: opts.spec.entries.map(e => ({
-      id: e.kartId, hash: e.kartHash, bytes: Buffer.from(configs.get(e.kartId)!.bytes).toString("base64"),
+      ...configs.get(e.kartId)!, id: e.kartId, bytes: Buffer.from(configs.get(e.kartId)!.bytes).toString("base64"),
     })) };
   async function replay(input: typeof data) {
     const api = await import(input.source) as typeof import("../src/online/simulation");
     const raw = (text: string) => Uint8Array.from(atob(text), c => c.charCodeAt(0));
     const world = api.createWorld({
       module: new WebAssembly.Module(raw(input.wasm)), scene: api.decodeTrackScene(raw(input.scene), input.spec.sceneHash),
-      spec: input.spec, configs: new Map(input.vehicles.map(v => [v.id, { hash: v.hash, bytes: raw(v.bytes) }])),
+      spec: input.spec, configs: new Map(input.vehicles.map(vehicle =>
+        [vehicle.id, { ...vehicle, bytes: raw(vehicle.bytes) }])),
     });
     let seed = 3471;
     const masks = new Uint8Array(8);
@@ -358,14 +452,10 @@ test("compressed eight-car queue stays ordered and separates without repeated fe
   const queue = solve(standard.map(i => ({ x: 0, z: i * 2, vz: i === 0 ? 100 : 0 })));
   for (let i = 1; i < queue.length; i++) expect(queue[i].z - queue[i - 1].z).toBeGreaterThan(1.999);
   const opts = await options();
-  const world = createWorld(opts);
   // Place both cars on the same straight, front car stationary.
-  const cp = world.checkpoint();
-  const first = new DataView(cp.cars[0].checkpoint.buffer);
-  const second = new DataView(cp.cars[1].checkpoint.buffer);
-  second.setFloat32(24, first.getFloat32(24, true) + 2.4, true);
-  second.setFloat32(32, first.getFloat32(32, true), true);
-  world.restore(cp);
+  const [startX, startY, startZ, yaw] = opts.scene.starts[0];
+  opts.scene.starts[1] = [startX + 2.4, startY, startZ, yaw];
+  const world = createWorld(opts);
   advance(world, [1, 0], 600);
   expect(world.driver(0).contactSeq).toBe(1);
   expect(world.driver(1).contactSeq).toBe(1);
@@ -400,11 +490,33 @@ test("S7 compatibility preserves original body dimensions and launches both mode
     expect(catalog.vehicles.find(k => k.id === id)?.modelUrl).toBe("./assets/karts/" + id + "/kart.glb.gz");
   }
   for (const roster of [mixed, mixed.slice().reverse(), ["wolverine"], ["rudolf8"]]) {
-    const world = createWorld(await options(standard, "village_I04", roster));
-    advance(world, standard.map(() => 1), 200);
+    const opts = await options(standard, "village_I04", roster);
+    const world = createWorld(opts);
+    const legacy = createWorld({ ...opts, engine: "race-core" });
+    advance(legacy, standard.map(() => 1), 200);
+    advance(world, standard.map(() => 1), 150);
+    for (const seat of standard) {
+      expect(legacy.driver(seat).contactSeq).toBe(0);
+      expect(world.driver(seat).contactSeq).toBe(0);
+    }
+    const gap = (front: number, rear: number) => {
+      const halfLength = (seat: number) => {
+        const bytes = configs.get(opts.spec.entries[seat].kartId)!.bytes;
+        return new DataView(bytes.buffer, bytes.byteOffset).getFloat32(88, true);
+      };
+      return world.frame(front).state.x - world.frame(rear).state.x - halfLength(front) - halfLength(rear);
+    };
+    expect(gap(1, 3)).toBeGreaterThan(0);
+    advance(world, standard.map(() => 1), 50);
     for (const seat of standard) {
       expect(world.frame(seat).state.forwardSpeed).toBeGreaterThan(0);
-      expect(world.driver(seat).contactSeq).toBe(0);
+      if (roster.length === 1) expect(world.driver(seat).contactSeq).toBe(0);
+    }
+    if (roster.length > 1) {
+      expect(world.driver(1).contacts & (1 << 3)).toBe(1 << 3);
+      expect(world.driver(3).contacts & (1 << 1)).toBe(1 << 1);
+      expect(gap(1, 3)).toBeCloseTo(0, 3);
+      expect(world.frame(1).state.vx).toBeCloseTo(world.frame(3).state.vx, 3);
     }
   }
 });
@@ -501,11 +613,12 @@ function trackRoute(id: string) {
     tracks.find(t => t.id === id)!.start);
 }
 
-test("verified TRK2 races complete all practice laps and replay CP3 during a live jump", async () => {
-  test.setTimeout(120000);
+async function verifyRaces(engine?: SimulationOptions["engine"]) {
   let replayed = false;
-  for (const [id, { speed, side, lapSteps }] of Object.entries(verified)) {
-    const opts = await options([0, 1], id);
+  for (const [id, witness] of Object.entries(verified)) {
+    const { speed, side } = witness;
+    const lapSteps = engine === "race-core" ? witness.raceCoreLapSteps : witness.lapSteps;
+    const opts = { ...await options([0, 1], id), engine };
     const route = trackRoute(id);
     const world = createWorld(opts);
     const masks = new Uint8Array(8);
@@ -523,7 +636,9 @@ test("verified TRK2 races complete all practice laps and replay CP3 during a liv
       } else if (!replay && opts.scene.mechanics.length && !world.frame(0).state.grounded) {
         const cp = world.checkpoint();
         const data = new DataView(cp.cars[0].checkpoint.buffer);
-        if (data.getUint32(544, true) && data.getFloat32(548, true) > 0) {
+        const jumping = engine === "race-core" ? data.getUint32(544, true) && data.getFloat32(548, true) > 0
+          : world.frame(0).state.verticalSpeed > 0;
+        if (jumping) {
           replay = createWorld(opts);
           replay.restore(decodeWorldCheckpoint(encodeWorldCheckpoint(cp)));
           replayUntil = step + 500;
@@ -533,10 +648,19 @@ test("verified TRK2 races complete all practice laps and replay CP3 during a liv
     expect(world.frame(0).state.resetCount, id).toBe(0);
     expect(world.frame(0).race.finished, id).toBe(true);
     deepStrictEqual(world.driver(0).lapSteps, lapSteps, id);
-    const jumps = new DataView(world.checkpoint().cars[0].checkpoint.buffer).getUint32(544, true);
-    console.log("finish", id, lapSteps, "jumps", jumps, "replayThrough", replayUntil);
+    console.log("finish", engine ?? "default", id, lapSteps, "replayThrough", replayUntil);
   }
   expect(replayed).toBe(true);
+}
+
+test("default KartSim races complete verified TRK2 laps and replay CP4 during a live jump", async () => {
+  test.setTimeout(120000);
+  await verifyRaces();
+});
+
+test("legacy RaceCore races match original lap steps and replay CP3 during a live jump", async () => {
+  test.setTimeout(120000);
+  await verifyRaces("race-core");
 });
 
 test("eight different karts finish on expanded tracks without a reset loop at mine_S03", async () => {

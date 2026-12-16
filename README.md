@@ -69,7 +69,7 @@ npm ci
 npm run dev
 ```
 
-从源码启动的单人计时赛默认使用 KartSim。发车后可在控制台用 `kartGame.snapshot().physicsEngine` 确认。要对照 GF3044 实验，可用 `?gf3044Wasm=1` 启用三核，或用 `?gf3044Wasm=0` 选择原 TypeScript 车辆。[依赖版本与驾驶验证](docs/handling.md)
+单人计时赛和多人竞速默认使用 KartSim 驾驶。多人服务端和本车预测共用同一内核，车车碰撞和计圈由联机 RaceCore 处理。单人发车后可在控制台用 `kartGame.snapshot().physicsEngine` 确认。单人实验可用 `?gf3044Wasm=1` 启用三核，或用 `?gf3044Wasm=0` 选择原 TypeScript 车辆。[依赖版本与驾驶验证](docs/handling.md)
 
 ```bash
 npm run build

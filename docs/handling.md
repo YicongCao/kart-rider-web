@@ -1,4 +1,4 @@
-# 单人计时赛车辆物理
+# 单人计时赛与多人竞速车辆物理
 
 ## KartSim 依赖
 
@@ -16,9 +16,17 @@
 
 赛道将现有碰撞三角形及七图原包中的静态路面交给 `StaticTrackSurface`。道路描述用 `staticRoadIssue` 校验，车轮通过 `queryTrackRay` 取样，车身调用 `surface.queryObb`。AL 消费复位面 `리셋`、集气面 `bcharge`、冰面跳板 `점프` 和保留原始顺序的 DJ 三元组。动态机关、rail 及缺失的面属性仍待逐图取证。[赛道适配](../src/game/kartsim-track.ts) · [路面来源与整场记录](playtests/kartsim-start-surfaces.md)
 
-在调试设置中恢复默认值，或打开 `?gf3044Debug=1` 可清除已保存实验对本次发车的影响。发车后 `kartGame.snapshot().physicsEngine` 应为 `kartsim`。显式 GF3044 车辆实验走 `gf3044`，其中 `?gf3044Wasm=0` 使用旧 TS 车辆，`?gf3044Wasm=1` 启用三核。单独启用 `?gf3044WasmCamera=1` 可与 KartSim 组合。双人邀请赛使用联机 RaceCore 和服务器快照。
+单人模式在调试设置中恢复默认值，或打开 `?gf3044Debug=1` 可清除已保存实验对本次发车的影响。发车后 `kartGame.snapshot().physicsEngine` 应为 `kartsim`。显式 GF3044 车辆实验走 `gf3044`，其中 `?gf3044Wasm=0` 使用旧 TS 车辆，`?gf3044Wasm=1` 启用三核。单独启用 `?gf3044WasmCamera=1` 可与 KartSim 组合。
 
 运行 `npx playwright test tests/kartsim-vehicle.spec.ts tests/kartsim-track.spec.ts --workers=1`。车辆用例独立打包同一提交的完整上游模块，以同车、同图、同输入逐帧核对车身、轮胎、公开状态、比赛统计及时间。该对照的参照物是 KartSim，GF3044 原生轨迹需另取实机记录。
+
+## 多人竞速
+
+服务端和浏览器本车预测都通过 [KartSimMotion](../src/online/simulation/kartsim-motion.ts) 驱动同一个版本的 `KartSimVehicle`。频道固定为 `cn-s7`，每步 2 ms。漂移松键后的衰减、集气、松油再按触发的小喷和氮气库存均由 AL 更新。赛道空间索引按 TRK2 场景共享。每步先更新车辆，再由联机 WASM 统一求解车车接触并回写车身，最后提交圈门和复位。比赛成绩以服务端为准。
+
+CP4 同时保存 RaceCore 赛事状态和 KartSim 驾驶状态。恢复时按场次和座位核对配置，继续处理尚未确认的按键。旧路径可在兼容测试中用 `SimulationOptions.engine` 指定 `"race-core"`，保留 CP3。单人调试开关不改变联机内核。[多人协议与目录](product/multiplayer.md)
+
+用 `npm run build:online` 生成车表与赛道，再运行 `npx playwright test tests/mp-simulation.spec.ts tests/kartsim-checkpoint.spec.ts tests/mp-wire.spec.ts --workers=1`。运河棉花糖 C1 的 140 ms 和 700 ms 两组输入逐步对照计时赛、服务器和本车预测。另用棉花糖 SR 在松油后重建预测器，验证下一次给油仍能触发小喷。上述对照使用相同起点和输入，排除其他车辆接触。
 
 ## GF3044 实验与 P3563 漂移、碰撞基线
 

@@ -6,14 +6,16 @@ import {
   quaternionFromMatrix,
   vehiclePhysicsParameters,
   vehicleVisualParameters,
+  type DrivingTrack,
   type Vector3,
 } from "@kartsim/physics";
 import type { KartCatalogEntry, KartMeta, RouteSample } from "../types";
 import { ORIGINAL_SUPPORT_DIMENSIONS } from "./contact-force";
 import { GF3044_SUPPORT_GEOMETRY } from "./gf3044-support-geometry";
-import type { createKartSimTrack } from "./kartsim-track";
+import { readKartSimCheckpoint, writeKartSimCheckpoint } from "./kartsim-checkpoint";
 import type { SpeedChannelId } from "./kart-tuning";
-import { DEFAULT_TUNING, FINISH_STOP_SPEED, type BoostKind, type PhysicsSnapshot, type VehicleInput, type VehicleState } from "./vehicle";
+import type { BoostKind, PhysicsSnapshot, VehicleInput, VehicleState } from "./vehicle";
+import { FINISH_STOP_SPEED, START_BOOST_WINDOW } from "./vehicle-timing";
 
 // KartSim numbers the two retro tables separately from the CN speed levels.
 const speedLevels = {
@@ -31,7 +33,10 @@ const speedLevels = {
   "kr-retro-l3": ["韩服复古", 2],
 } as const satisfies Record<SpeedChannelId, readonly [string, number]>;
 
-function createVehicle(kart: KartCatalogEntry, meta: KartMeta | null, channel: SpeedChannelId) {
+type Kart = Pick<KartCatalogEntry, "id" | "engineGrade">;
+type Meta = Pick<KartMeta, "parameters"> | null;
+
+function createVehicle(kart: Kart, meta: Meta, channel: SpeedChannelId) {
   const [version, speed] = speedLevels[channel];
   const attributes = Object.entries(meta?.parameters ?? {}).map(([name, value]) => ({ name, value: String(value) }));
   const document = { body: { attributes } };
@@ -86,9 +91,9 @@ export class KartSimVehicle {
   private lateralOffset = 0;
 
   constructor(
-    readonly track: ReturnType<typeof createKartSimTrack>,
-    kart: KartCatalogEntry,
-    meta: KartMeta | null,
+    readonly track: DrivingTrack,
+    kart: Kart,
+    meta: Meta,
     readonly channelId: SpeedChannelId,
     position: Vector3,
     yaw: number,
@@ -100,7 +105,7 @@ export class KartSimVehicle {
       supportDimensions: dimensions,
       vehicleHalfWidth: dimensions.halfWidth,
       vehicleHalfLength: dimensions.halfLength,
-      startBoostWindow: DEFAULT_TUNING.startBoostWindow,
+      startBoostWindow: START_BOOST_WINDOW,
       n2oCapacity: this.physics.tuning.speedSlotCapacity,
     };
     this.physics.reset(position.x, position.y, position.z, yaw);
@@ -110,6 +115,27 @@ export class KartSimVehicle {
 
   get stepRemainderSeconds() {
     return (this.clockMs - Math.trunc(this.clockMs)) / 1000;
+  }
+
+  private checkpointState() {
+    return {
+      startBoostConsumed: this.startBoostConsumed, boostHeld: this.boostHeld,
+      clockMs: this.clockMs, elapsedMs: this.elapsedMs,
+      currentBoost: this.currentBoost, lastBoost: this.lastBoost,
+      boostStartedMs: this.boostStartedMs, boosts: this.boosts, miniBoosts: this.miniBoosts,
+      impactSpeed: this.impactSpeed, progress: this.progress, lapProgress: this.lapProgress,
+      lap: this.lap, lateralOffset: this.lateralOffset,
+    };
+  }
+
+  checkpoint(): Uint8Array {
+    return writeKartSimCheckpoint(this.physics, this.input, this.checkpointState());
+  }
+
+  restore(bytes: Uint8Array): void {
+    const host = this.checkpointState();
+    readKartSimCheckpoint(bytes, this.physics, this.input, host);
+    Object.assign(this, host);
   }
 
   primeStartBoost() {

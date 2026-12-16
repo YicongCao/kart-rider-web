@@ -5,7 +5,7 @@ import { once } from "node:events";
 import { resolve } from "node:path";
 import sirv from "sirv";
 import { test, expect, type Page, type WebSocketRoute } from "playwright/test";
-import { packSnapshotV3, unpackSnapshotV3 } from "../src/online/simulation/wire";
+import { packSeatSnapshot, unpackSeatSnapshot, WIRE_VERSION } from "../src/online/simulation/wire";
 import { lockGrid, loadCatalog } from "../server/catalog";
 import { createWorld, loadKartConfigs, loadTrackScene, readManifest, type PackManifest } from "../src/online/simulation";
 
@@ -173,7 +173,7 @@ test.describe("packed multiplayer client", () => {
     await expect(action(page, "create")).toBeVisible();
   });
 
-  test("eight seats, stale resource response, retry, wire3, results and rematch", async ({ page }, testInfo) => {
+  test("eight seats, stale resource response, retry, wire4, results and rematch", async ({ page }, testInfo) => {
     test.setTimeout(75_000);
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
@@ -316,6 +316,7 @@ test.describe("packed multiplayer client", () => {
       configs: await loadKartConfigs(read, manifest), scene: await loadTrackScene(read, manifest, track.id) });
     send({ phase: "countdown", startsAt: 3200, raceId });
     const snapshot = world.snapshotFor(4, { ack: 0, now: 0, lastInputStep: 0 });
+    expect(snapshot[1]).toBe(WIRE_VERSION);
     peer!.send(Buffer.from(snapshot));
     await expect(page.locator(".duel-rival")).toBeHidden();
     await expect(page.locator("[data-minimap-road] circle:visible")).toHaveCount(7);
@@ -348,7 +349,7 @@ test.describe("packed multiplayer client", () => {
     }
     const next = (step: number, disconnected = 0, dnfBefore = 0) => {
       world.step({ step, masks: new Uint8Array(8), disconnected, dnfBefore });
-      return unpackSnapshotV3(world.snapshotFor(4, { ack: 0, now: step * 2, lastInputStep: 0 }));
+      return unpackSeatSnapshot(world.snapshotFor(4, { ack: 0, now: step * 2, lastInputStep: 0 }));
     };
     const changed = next(1, 1 << 3);
     // Two remote finishers share first place. A third retains their seat offline.
@@ -358,14 +359,14 @@ test.describe("packed multiplayer client", () => {
       } else driver.rank = [3, 4, 1, 6, 5, 7, 1, 8][driver.seat];
     }
     changed.local.rank = 5;
-    peer!.send(Buffer.from(packSnapshotV3(changed)));
+    peer!.send(Buffer.from(packSeatSnapshot(changed)));
     await expect(rows.nth(0)).toHaveAttribute("data-seat", "2");
     await expect(rows.nth(1)).toHaveAttribute("data-seat", "6");
     await expect(rows.nth(1)).toContainText("完赛");
     await expect(page.locator('.duel-standing[data-seat="3"]')).toContainText("离线");
     await expect(page.locator('.duel-name[data-seat="2"]')).toBeHidden();
     const watching = next(2, 0, 1 << 4);
-    peer!.send(Buffer.from(packSnapshotV3(watching)));
+    peer!.send(Buffer.from(packSeatSnapshot(watching)));
     await expect(self).toContainText("DNF");
     await expect(rows.last()).toHaveAttribute("data-self", "");
     await expect(page.locator('.duel-standing[data-seat="3"]')).not.toContainText("离线");

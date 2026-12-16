@@ -1,5 +1,5 @@
 import { MAX_LEAD, STEP_MS, type Edge } from "../protocol";
-import { CP3_BYTES, validMask, type AppliedStep, type WorldCheckpoint } from "./contracts";
+import { checkpointSize, validMask, type AppliedStep, type WorldCheckpoint } from "./contracts";
 
 // One queue per occupied seat, bound to a race by the calling session. Persist
 // AppliedStep (effective input), not these network arrival timestamps.
@@ -66,9 +66,10 @@ export function decodeAppliedStep(bytes: Uint8Array): AppliedStep {
 }
 
 export function encodeWorldCheckpoint(cp: WorldCheckpoint) {
-  // Canonical field order, physical grid order. The CP3 payloads stay binary.
+  const version = cp.cars[0]?.checkpoint[1];
+  const size = checkpointSize(version);
   const header = new TextEncoder().encode(JSON.stringify({
-    version: 3, buildId: cp.buildId, specId: cp.specId, raceId: cp.raceId,
+    version, buildId: cp.buildId, specId: cp.specId, raceId: cp.raceId,
     step: cp.step, deadline: cp.deadline,
     cars: cp.cars.map(d => ({
       seat: d.seat, mask: d.mask, rank: d.rank, lapSteps: d.lapSteps, finishStep: d.finishStep,
@@ -78,12 +79,12 @@ export function encodeWorldCheckpoint(cp: WorldCheckpoint) {
     })),
   }));
   if (header.length > 65535 || cp.cars.length < 2 || cp.cars.length > 8) throw Error("Invalid checkpoint header");
-  const bytes = new Uint8Array(2 + header.length + cp.cars.length * CP3_BYTES);
+  const bytes = new Uint8Array(2 + header.length + cp.cars.length * size);
   new DataView(bytes.buffer).setUint16(0, header.length, true);
   bytes.set(header, 2);
   cp.cars.forEach(({ checkpoint }, grid) => {
-    if (checkpoint.length !== CP3_BYTES) throw Error("Invalid CP3 size");
-    bytes.set(checkpoint, 2 + header.length + grid * CP3_BYTES);
+    if (checkpoint.length !== size || checkpoint[1] !== version) throw Error("Invalid checkpoint layout");
+    bytes.set(checkpoint, 2 + header.length + grid * size);
   });
   return bytes;
 }
@@ -92,11 +93,13 @@ export function decodeWorldCheckpoint(bytes: Uint8Array): WorldCheckpoint {
   const offset = 2 + new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint16(0, true);
   const { version, buildId, specId, raceId, step, deadline, cars } =
     JSON.parse(new TextDecoder().decode(bytes.subarray(2, offset)));
-  if (version !== 3 || !Array.isArray(cars) || cars.length < 2 || cars.length > 8 ||
-      offset + CP3_BYTES * cars.length !== bytes.length) throw Error("Invalid checkpoint layout");
+  const size = checkpointSize(version);
+  if (!Array.isArray(cars) || cars.length < 2 || cars.length > 8 ||
+      offset + size * cars.length !== bytes.length) throw Error("Invalid checkpoint layout");
   for (const [i, car] of cars.entries()) {
-    const begin = offset + i * CP3_BYTES;
-    car.checkpoint = new Uint8Array(bytes.subarray(begin, begin + CP3_BYTES));
+    const begin = offset + i * size;
+    if (bytes[begin + 1] !== version) throw Error("Invalid checkpoint version");
+    car.checkpoint = new Uint8Array(bytes.subarray(begin, begin + size));
   }
   return { buildId, specId, raceId, step, deadline, cars };
 }

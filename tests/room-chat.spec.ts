@@ -10,7 +10,7 @@ import { Rooms } from "../server/rooms";
 import { loadRuntime } from "../server/runtime";
 import { openBattleStore } from "../server/settlement";
 import { createWorld } from "../src/online/simulation";
-import { unpackSnapshotV3 } from "../src/online/protocol";
+import { CP3_BYTES, CP4_BYTES, unpackSeatSnapshot } from "../src/online/protocol";
 
 const executablePath = [process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"]
@@ -79,7 +79,7 @@ test("two seated clients chat, scroll, reconnect and start on desktop and landsc
   const sizes = new Set<number>();
   host.on("websocket", socket => socket.on("framereceived", ({ payload }) => {
     if (typeof payload === "string") return;
-    const snapshot = unpackSnapshotV3(new Uint8Array(payload));
+    const snapshot = unpackSeatSnapshot(new Uint8Array(payload));
     sizes.add(snapshot.checkpoint.length);
     sizes.add(payload.length);
   }));
@@ -215,7 +215,8 @@ test("two seated clients chat, scroll, reconnect and start on desktop and landsc
     await expect(rows(host).last()).toHaveText("02弯道高手：" + "🏁".repeat(80));
     await expect(action(host, "start")).toBeEnabled();
     await action(host, "start").click();
-    await expect.poll(() => [...sizes]).toEqual([552, 680]);
+    await expect.poll(() => sizes.has(CP4_BYTES)).toBe(true);
+    expect([...sizes].some(length => length > 82 + CP3_BYTES + 48 && length < CP4_BYTES)).toBe(true);
     await expect(host.locator(".race-hud")).toBeVisible();
     await expect(guest.locator(".duel-chat")).toBeHidden();
     expect(await guest.evaluate(() => document.activeElement?.tagName)).not.toBe("INPUT");

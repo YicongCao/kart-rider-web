@@ -37,7 +37,8 @@ function remoteState(body: RemoteBody, step: number): VehicleState {
     lateralSpeed: vx * Math.cos(yaw) - vz * Math.sin(yaw),
     planarSpeed: Math.hypot(vx, vz), worldSpeed: Math.hypot(vx, vz, verticalSpeed),
     drifting: body.drifting, driftPose: body.driftPose,
-    driftPhase: body.driftPhase === 1 ? "trigger" : body.driftPhase === 2 ? "active" : "none",
+    driftPhase: body.driftPhase === 1 ? "trigger" : body.driftPhase === 2 ? "active" :
+      body.driftPhase === 3 ? "decay" : "none",
     boostKind, lastBoostKind: boostKind, boosting: body.boostRemaining > 0,
     boostElapsed: body.boostElapsed, boostRemaining: body.boostRemaining,
     gauge: body.gauge01, n2oCharges: body.n2o, lap: body.lap, time: step * STEP_MS / 1000,

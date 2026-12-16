@@ -1,12 +1,13 @@
 import type { Gf3044OnlineExports, Gf3044RaceFrame } from "../../game/gf3044-race-core";
 import { FINISH_GRACE_STEPS, MAX_LEAD, MAX_STEPS, STEP_MS } from "../protocol";
 import { RaceCar } from "./car";
+import { createOnlineVehicle, KartSimMotion } from "./kartsim-motion";
 import {
   checkEntries, MAX_SEATS, PROTECTION_STEPS, validMask,
   type AppliedStep, type ConfirmedClock, type DriverState, type Entry, type Predictor,
   type RemoteBody, type SeatSnapshot, type SimulationOptions, type World, type WorldCheckpoint,
 } from "./contracts";
-import { packSnapshotV3 } from "./wire";
+import { packSeatSnapshot } from "./wire";
 
 const BODY_WORDS = 16;
 const GHOST = 13, CONTACTS = 14, OVERLAP = 15;
@@ -46,15 +47,18 @@ class Driver {
   readonly core: Gf3044OnlineExports;
   readonly body: Float32Array;
   readonly scratch: Float32Array;
+  private readonly motion?: KartSimMotion;
   frame: Gf3044RaceFrame;
   state: DriverState;
 
   constructor(options: SimulationOptions, readonly entry: Participant) {
     const { seat, grid, config } = entry;
-    this.car = new RaceCar(options.module, { ...options.scene, config }, seat, grid);
+    const vehicle = options.engine === "race-core" ? undefined : createOnlineVehicle(options, entry);
+    this.car = new RaceCar(options.module, { ...options.scene, config }, seat, grid, vehicle);
     this.core = this.car.core as Gf3044OnlineExports;
     this.scratch = new Float32Array(this.core.memory.buffer, this.core.gf3044RaceOnlineOffset(), MAX_SEATS * BODY_WORDS);
     this.body = this.scratch.subarray(0, BODY_WORDS);
+    if (vehicle) this.motion = new KartSimMotion(vehicle, this.core, this.body, entry);
     this.frame = this.car.frame();
     this.state = {
       seat, rank: grid + 1, mask: 0, lapSteps: [], finishStep: null, dnfStep: null,
@@ -89,6 +93,7 @@ class Driver {
     const d = this.state;
     if (terminal(d)) return;
     d.mask = disconnected ? 0 : mask;
+    if (!d.disconnected && disconnected) this.car.kartSim?.resetFrameAccumulator();
     if (d.disconnected && !disconnected) this.protect(step, false);
     d.disconnected = disconnected;
     if (disconnected) {
@@ -100,7 +105,8 @@ class Driver {
       return;
     }
     if (this.car.applyReset(mask)) this.protect(step, true);
-    requireValid(this.core.gf3044RaceOnlineBegin(mask) === 0, "begin");
+    if (this.motion) this.motion.begin(step, mask);
+    else requireValid(this.core.gf3044RaceOnlineBegin(mask) === 0, "begin");
     this.body[GHOST] = Number(d.protected || this.frame.race.wrongWay);
     for (const e of gridOrder) if (d.contacts & (1 << e.seat)) this.body[CONTACTS] |= 1 << e.grid;
   }
@@ -109,7 +115,8 @@ class Driver {
     const d = this.state;
     if (terminal(d) || d.disconnected) return;
     const previous = this.frame;
-    requireValid(this.core.gf3044RaceOnlineEnd() === 0, "commit");
+    if (this.motion) this.motion.end(d.mask);
+    else requireValid(this.core.gf3044RaceOnlineEnd() === 0, "commit");
     this.frame = this.car.frame();
     const { state, race } = this.frame;
     requireValid(state.step === step && (race.lap === d.lapSteps.length || race.lap === d.lapSteps.length + 1), "clock");
@@ -267,7 +274,7 @@ class RaceWorld implements World {
       collisionCount: target.frame.state.collisionCount, nitroCount: target.frame.state.nitroCount,
       worldSpeed: target.frame.state.worldSpeed,
     };
-    return packSnapshotV3({ ...clock, raceId: this.options.spec.raceId, step: this.current,
+    return packSeatSnapshot({ ...clock, raceId: this.options.spec.raceId, step: this.current,
       deadline: this.cutoff, local: own.state, checkpoint: own.car.checkpoint(),
       remotes: other.map(c => c.remote()), follow });
   }

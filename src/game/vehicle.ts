@@ -1,5 +1,6 @@
 import { NativeAttitudeRuntime } from "./gf3044-native-attitude";
 import { NativeSupportRuntime } from "./gf3044-native-support";
+import { FINISH_STOP_SPEED, START_BOOST_WINDOW } from "./vehicle-timing";
 /**
  * Deterministic fixed-step kart simulator.
  *
@@ -120,7 +121,7 @@ const FLIGHT_TILT_FREQUENCY = 10;
 const FLIGHT_YAW_FREQUENCY = 5;
 const LANDING_YAW_DAMPING = 5;
 /** Planar speed below which post-finish coasting comes to a full park (m/s). */
-export const FINISH_STOP_SPEED = 0.4;
+export { FINISH_STOP_SPEED };
 const WORLD_UP: Vec3 = { x: 0, y: 1, z: 0 };
 const NO_FORCE: Vec3 = { x: 0, y: 0, z: 0 };
 const GF3044_REVERSE_SPEED = 0.5;
@@ -396,7 +397,7 @@ export const DEFAULT_TUNING: VehicleTuning = {
   miniBoostWindow: 0.5,
   // Existing countdown/start calibration.
   startBoostDuration: 0.5,
-  startBoostWindow: 0.1,
+  startBoostWindow: START_BOOST_WINDOW,
   wallRestitution: 0.5,
   // Cotton1 ReKart.rootBounds, with the model's -Y axis pointing forward.
   vehicleHalfWidth: 0.80756,
@@ -997,7 +998,7 @@ export class KartVehicle {
       s.boostKind === 2 || s.boostKind === 4 ? "drift" :
       s.boostKind === 3 ? "nitro" : "none";
     const driftPhase: DriftPhase = s.driftPhase === 1 ? "trigger" :
-      s.driftPhase === 2 ? "active" : "none";
+      s.driftPhase === 2 ? "active" : s.driftPhase === 3 ? "decay" : "none";
     return {
       x: s.x,
       y: s.y,

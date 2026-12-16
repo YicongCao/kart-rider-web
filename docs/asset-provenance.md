@@ -8,9 +8,13 @@ The browser build uses assets converted from a local KartRider 1.0 installation 
 
 ## 多人 V2 选图与选车
 
-`scripts/multiplayer-pack.ts` 使用已有 `public/assets/tracks.json`、各图路线和碰撞导出、GF3044 机关范围、`practiceLapRule` 与 `getSelectableKarts`。联机构建输出 `online-catalog.json`、按 SHA-256 命名的 TRK2 场景和 `mp-v2/karts.bin`。车辆顺序与放行目录一致，每辆 112 B。此次 20 张场景合计 4,229,040 B，1,424 车配置共 159,488 B。每图摘要和试车记录见 [场景校验表](../scripts/multiplayer-verified.json)，构建清单 `duel.json` 记录目录、配置和内核摘要。
+`scripts/multiplayer-pack.ts` 使用已有 `public/assets/tracks.json`、各图路线和碰撞导出、GF3044 机关范围、`practiceLapRule` 与 `getSelectableKarts`。联机构建输出 `online-catalog.json`、按 SHA-256 命名的 TRK2 场景和 `mp-v2/karts.bin`。每图摘要和试车记录见 [场景校验表](../scripts/multiplayer-verified.json)，构建清单 `duel.json` 记录目录、配置和内核摘要。
 
-两辆缺少 KartSpec 参数的可选车依据 [handling.md](handling.md) 使用 `resolveKartTuning("cn-s7", id, meta)` 返回的 `fallback-default-tuning`。动力采用 P3563 S7 基线 `DEFAULT_TUNING`，车车碰撞半宽及半长采用 [GF3044 原模型支撑范围](../src/game/gf3044-support-geometry.ts) 中各自 ID 的数据。模型沿用本车 `kart_meta.json` 标记的原导出，构建经 `build-time-trial.mjs --online` 打包。
+2026-12-16 的 20 张联机场景共 4,229,040 B。KartSim 从 TRK2 的 64 B 记录读取顶点、原始法线、碰撞类别和机关参数，使用计时赛的 `createKartSimSurface` 建立路面。七张含 [附加道路](../src/game/kartsim-road-ranges.json) 的图均在放行目录外。仅有附加道路时，打包器在复位表后追加 `KSR1` 和 UTF-8 JSON，保存顶点、法线与原始属性。整图摘要包含该段，仍须通过场景校验表。
+
+`mp-v2/karts.bin` 按放行顺序先写入 1,424 条 112 B 记录，共 159,488 B，单车摘要覆盖该车记录。随后写入 65,958 B 的 gzip JSON，逐车保存 `public/assets/karts/index.json` 的 `id`、`engineGrade` 和对应 `kart_meta.json` 的 `parameters`。Node 26.13.1 构建的整表共 225,446 B，SHA-256 为 `60edbee2b8da20ce3902b85afa1de556478c2f2f47f96ff6793c748e434f38d8`。目录的 `karts` 保存整表摘要并参与 `buildId` 计算。对照用例见 [mp-kartsim-pack.spec.ts](../tests/mp-kartsim-pack.spec.ts)。
+
+以下两辆缺少 KartSpec 参数的可选车在 KartSim 中沿用计时赛的空 `parameters` 对象。旧内核的 112 B 记录依据 [handling.md](handling.md) 使用 `resolveKartTuning("cn-s7", id, meta)` 返回的 `fallback-default-tuning`。旧内核动力采用 P3563 S7 基线 `DEFAULT_TUNING`，车车碰撞半宽及半长采用 [GF3044 原模型支撑范围](../src/game/gf3044-support-geometry.ts) 中各自 ID 的数据。模型沿用本车 `kart_meta.json` 标记的原导出，构建经 `build-time-trial.mjs --online` 打包。
 
 | ID | 原包及目录 | 半宽 / 半长 (m) | kart.glb.gz 字节 | 压缩模型 SHA-256 |
 | --- | --- | --- | ---: | --- |

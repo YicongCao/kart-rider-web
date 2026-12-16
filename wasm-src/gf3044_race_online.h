@@ -73,13 +73,26 @@ int online_end(void) {
   return 0;
 }
 
-/* Freeze disconnected cars while keeping the race clock and lap timer aligned. */
-EXPORT("gf3044RaceOnlineHold")
-int online_hold(void) {
+static int online_advance_clock(void) {
   if (online_data()->pending) return -1;
   gf3044_race_session *s = core_session();
   s->vehicle.step = (int)++s->substeps;
   s->vehicle.time = (float)(s->substeps * CORE_STEP_MS / 1000.0);
+  return 0;
+}
+
+/* Freeze disconnected cars while keeping the race clock and lap timer aligned. */
+EXPORT("gf3044RaceOnlineHold")
+int online_hold(void) {
+  return online_advance_clock();
+}
+
+EXPORT("gf3044RaceOnlineKartSimCommit")
+int online_kartsim_commit(int reset_requested) {
+  if (online_advance_clock() != 0) return -1;
+  gf3044_race_session *session = core_session();
+  float yaw = session->vehicle.yaw;
+  core_commit_race(session, (float)(CORE_STEP_MS / 1000.0), core_sin(yaw), core_cos(yaw), reset_requested);
   return 0;
 }
 

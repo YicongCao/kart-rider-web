@@ -1,15 +1,15 @@
 # 多人对战 V2
 
-2026-12-15 · 本文按整合提交 `7830429ab3e46384d6674cbe87008ad27211756d` 核对。香港站实际可用的目录和版本分别见该站的 `/api/catalog` 和 `/api/health`。
+2026-12-16 · 本文描述默认使用 KartSim 的联机构建。香港站实际可用的目录和版本分别见该站的 `/api/catalog` 和 `/api/health`。
 
 | 入口 | 功能 | 数据保存位置 |
 | --- | --- | --- |
-| [GitHub Pages](https://yicongcao.github.io/kart/) 和 [v0.1.0 静态包](../../README.md#v010-静态版) | 直接进单人练习房。即使带 `?duel` 也只运行计时赛，无账号、房间 API 或 WebSocket | 当前浏览器，按站点隔离 |
-| [香港站](https://kart.yicong.me/) 和[多人大厅](https://kart.yicong.me/?duel) | 先确认身份，再进入练习房、大厅或邀请的房间 | 单人纪录仍在浏览器。服务器 SQLite 保存账号、战绩和 XP，另存私有回放 |
+| [GitHub Pages](https://yicongcao.github.io/kart/) 和 [v0.1.0 静态包](../../README.md#v010-静态版) | 单人计时赛留在静态站，无账号、房间 API 或 WebSocket。当前 Pages 点击多人竞速或打开 `?duel` 时转到香港站 | 当前浏览器，按站点隔离 |
+| [香港站](https://kart.yicong.me/) 和[多人大厅](https://kart.yicong.me/?duel) | 进入多人大厅或邀请房间时确认身份，单人练习无需账号 | 单人纪录仍在浏览器。服务器 SQLite 保存账号、战绩和 XP，另存私有回放 |
 
 ## 从邀请到结算
 
-1. **首次进入**时设置昵称。在练习房点「多人对战」，或直接打开好友的邀请链接。大厅可查看等级、经验和「对战记录」。
+1. 在模式页点「多人竞速赛」，或直接打开好友的邀请链接。**首次进入多人模式**时设置昵称。大厅可查看等级、经验和「对战记录」。
 2. **建房与加入**。房主点「创建房间」后点「复制邀请」。好友打开 `/?duel=六位房号`，也可在大厅输入 6 位房号并点「加入房间」。同一账号同时只能控制一个房间的一个车位，同一浏览器配置文件的标签页共享账号。
 3. **选图与选车**。默认城镇运河、棉花糖 SR。房主点「选择赛道」，可按主题、名称或 ID 查找。每位车手点「我的物品」选自己的车，允许同款。速度为标准档 `cn-s7`，圈数随赛道确定。改图、换车或增减车手后，全员重新加载确认并准备。
 4. **发车**。房内有 2–8 人、全员在线并加载完成后，客人点「准备」，房主点「开始比赛」同时确认自己准备。倒数 3.2 秒内有人离开或断线会取消发车。实际发车才记入数据库。
@@ -23,7 +23,7 @@
 
 等待、加载、准备后和正式结算时，已入座的在线车手可用 Enter、发送按钮或八条快捷消息发言。快捷消息保留草稿，准备状态由准备按钮控制。横屏高度 ≤720 或宽度 ≤950 时点标题栏「聊天」打开抽屉，Esc 可收起。倒数起至结算写入结束暂停聊天，正式结算与再赛默认收起。
 
-客户端通过当前连接发送 `{type:"chat", code, text}`。服务端把换行转为空格、去首尾空白，拒绝空白、控制字符和超过 80 个 Unicode 码点的文本。同房同账号每次成功发送至少间隔 1 秒，滚动 10 秒最多 5 条。错误只回给发送者，携带 `scope:"chat"`。广播增加房内递增 `id`、发送时的 `seat`（0–7）、`nickname` 和 `system:false`。本人也等广播确认后显示。加入、刷新和成功重连时，服务端发送 `{type:"chat:history", code, messages}`。房间内存保留最近 50 条，换图、换车和再赛共用，房间销毁即释放。SQLite、回放和 wire3 快照均排除聊天内容。
+客户端通过当前连接发送 `{type:"chat", code, text}`。服务端把换行转为空格、去首尾空白，拒绝空白、控制字符和超过 80 个 Unicode 码点的文本。同房同账号每次成功发送至少间隔 1 秒，滚动 10 秒最多 5 条。错误只回给发送者，携带 `scope:"chat"`。广播增加房内递增 `id`、发送时的 `seat`（0–7）、`nickname` 和 `system:false`。本人也等广播确认后显示。加入、刷新和成功重连时，服务端发送 `{type:"chat:history", code, messages}`。房间内存保留最近 50 条，换图、换车和再赛共用，房间销毁即释放。SQLite、回放和 比赛快照均排除聊天内容。
 
 验收用例见 [会话与房间边界](../../tests/duel-server.spec.ts) 和 [双房浏览器测试](../../tests/room-chat.spec.ts)。本地取证目录为外层 `work/playtests/experience-wave-20261215/developer-chat/`。
 
@@ -51,7 +51,7 @@ flowchart TB
     subgraph HK["香港宿主机"]
         Tunnel <--> Proxy["Nginx · 联机站静态文件与反向代理"]
         Proxy <-->|"/api/ 与 /race"| Node["Node.js · 账号与权威房间服务"]
-        Node <-->|"2 ms 步进与 20 Hz 快照"| Sim["WASM Simulation · 每车一个实例，房间统一求解碰撞"]
+        Node <-->|"2 ms 步进与 20 Hz 快照"| Sim["KartSim 车辆物理 · WASM 车车碰撞与计圈"]
         Node <--> DB[("SQLite · 账号、战绩、XP")]
         Node <--> Replay["私有 JSON 回放"]
     end
@@ -62,13 +62,15 @@ flowchart TB
 
 1. **接入**。香港站由 [Nginx](../../deploy/kart.conf) 提供页面和资源，同源转发 HTTPS API 与 WSS。浏览器读取 `/api/catalog`，携账号 Cookie、房号、重连凭据和构建 ID 请求 `POST /api/ticket`。在 `/race` 的首条 `hello` 消息交付绑定会话的单次票据，有效期 10 秒。[浏览器入口](../../src/online/client.ts) · [服务端入口](../../server/main.ts)
 2. **锁定配置**。房间按 `revision` 与 `specId` 核对加载回执。赛道、圈数、席位、起跑位和车型来自服务端配置。浏览器和服务器校验同一构建的清单、TRK2 场景、车参和 WASM 摘要。每次开赛分配独立的 `raceId`。[资源加载](../../src/online/resources.ts) · [服务端运行时](../../server/runtime.ts)
-3. **权威模拟**。浏览器发送比赛 ID、递增序号、目标步和按键位掩码，由连接决定车位。服务器丢弃旧局、重复或超出当前步前后 125 步的输入，500 ms 无续报自动松键。每房运行一个模拟世界，每车独立运行 RaceCore WASM。每 **2 ms** 先推进各车，再集中求解车车碰撞，最后提交各车状态与圈门结果。复位和恢复连接后有 500 步保护，仍重叠时可延长至分离。[比赛时钟](../../server/race.ts) · [世界步进与碰撞](../../src/online/simulation/world.ts)
-4. **预测与校正**。服务器每 25 步按席发送一次 wire3 快照，即 **20 Hz**。客户端收到新快照后用 CP3 检查点恢复本车，移除已确认输入，重放其余输入。普通预测器最多领先快照 125 步。联机浏览器显式启用客户端模式，按半程 RTT、100 ms 输入提前量上限和两个快照间隔计算重放预算，限制在 125–200 步（250–400 ms）内。实际目标仍受比赛截止步和输入提前量约束。服务端继续按前后 125 步校验输入。其他车辆按快照插值，短期碰撞预测最多外推 25 步。名次、圈时和结算由服务器确认。[客户端时间线](../../src/online/timeline.ts) · [快照协议](../../src/online/simulation/wire.ts)
+3. **权威模拟**。浏览器发送比赛 ID、递增序号、目标步和按键位掩码，由连接决定车位。服务器丢弃旧局、重复或超出当前步前后 125 步的输入，500 ms 无续报自动松键。每房运行一个模拟世界，每 **2 ms** 由 KartSim 推进每辆车的驾驶、漂移、集气及赛道碰撞。RaceCore WASM 集中求解车车接触，修正位置和速度后提交圈门、复位和完赛结果。复位和恢复连接后有 500 步保护，仍重叠时可延长至分离。[比赛时钟](../../server/race.ts) · [世界步进与碰撞](../../src/online/simulation/world.ts)
+4. **预测与校正**。服务器每 25 步按席发送一次 wire4 快照，即 **20 Hz**。客户端收到新快照后用 CP4 检查点恢复本车的赛事和 KartSim 状态，移除已确认输入，以相同的车辆内核重放其余输入。普通预测器最多领先快照 125 步。联机浏览器显式启用客户端模式，按半程 RTT、100 ms 输入提前量上限和两个快照间隔计算重放预算，限制在 125–200 步（250–400 ms）内。实际目标仍受比赛截止步和输入提前量约束。服务端继续按前后 125 步校验输入。其他车辆按快照插值，短期碰撞预测最多外推 25 步。名次、圈时和结算由服务器确认。[客户端时间线](../../src/online/timeline.ts) · [快照协议](../../src/online/simulation/wire.ts)
 5. **持久化**。发车写入待结算名单，结束时先原子写入含比赛配置、实际生效输入、事件和结果的私有回放，再用 SQLite 事务结算全员。写入失败时暂停新房和新加入，重试结算。单实例启动时用完整匹配的回放补结算，其余中断局标为无效。房间运行状态只驻内存。启动及每小时清理超过 7 天的回放 JSON，历史战绩另存 SQLite。[回放与恢复](../../server/settlement.ts)
+
+CP4 共 1576 字节，由 552 字节赛事状态和 1024 字节 [KartSim 检查点](../../src/game/kartsim-checkpoint.ts) 组成。wire4 在 80 字节头部之后写入 2 字节长度，只省略检查点尾部连续的零。接收端先恢复固定长度，再校验和解码。每个对手占 48 字节，跟随观赛另加 64 字节。兼容测试保留 RaceCore 驾驶和 wire3 / CP3，不能把两种检查点混用于同一局。服务端和客户端按构建 ID 匹配，个人的调试选项无法改变房间物理。
 
 ## 联机目录
 
-本次构建开放 **20/186 张地图、1424/1424 辆可选车**。两圈赛道为 `village`、`mine_S03`、`village_R08`、`wkc_R03` 和 `wkc_R09`，其余 15 张跑三圈。放行要求覆盖八车起跑、复位与规定圈数试车。打包时核对赛道 ID、场景 SHA-256 和试车圈数。[打包器](../../scripts/multiplayer-pack.ts) · [逐图摘要与圈门步号](../../scripts/multiplayer-verified.json)
+本次构建开放 **20/186 张地图、1424/1424 辆可选车**。两圈赛道为 `village`、`mine_S03`、`village_R08`、`wkc_R03` 和 `wkc_R09`，其余 15 张跑三圈。放行要求覆盖八车起跑、复位与规定圈数试车。打包时核对赛道 ID、场景 SHA-256 和试车圈数。`lapSteps` 记录默认 KartSim 的过线步，`raceCoreLapSteps` 保留原 RaceCore 对照。[打包器](../../scripts/multiplayer-pack.ts) · [逐图摘要与圈门步号](../../scripts/multiplayer-verified.json)
 
 按 `catalog-expansion/tracks.tsv` 与构建生成的 `dist-online/excluded.json` 核对，余下 **166 张**暂未开放。复位失败项按地图去重，一张图可同时涉及支撑、墙面和内核检查。
 
@@ -82,7 +84,9 @@ flowchart TB
 | 传送 | 1 | `warp`，涉及 `ice` |
 | 机关导出不完整 | 2 | `mechanic-incomplete`，涉及 `beach_I03`、`desert_I01` |
 
-1424 辆车均有 20 张图的发车记录。其中 1422 辆采用频道和车型参数，`rudolf8`、`wolverine` 缺少 KartSpec，动力回退至默认 S7 参数，碰撞尺寸各自取自车型数据。`wolverine` 的源模型仅 21 个顶点，外观完整性仍待原客户端核验。[车辆来源与模型检查](../asset-provenance.md#多人-v2-选图与选车)
+原 RaceCore 的试车记录覆盖 1424 辆车在 20 张图上的发车。其中 1422 辆采用频道和车型参数，`rudolf8`、`wolverine` 缺少 KartSpec，动力回退至默认 S7 参数，碰撞尺寸各自取自车型数据。`wolverine` 的源模型仅 21 个顶点，外观完整性仍待原客户端核验。[车辆来源与模型检查](../asset-provenance.md#多人-v2-选图与选车)
+
+KartSim 按单人规则读取车型等级和原始参数，缺项走上游默认值。车表保留每车 112 字节的接触参数与单车摘要，后接 gzip 压缩的 KartSim 参数。整表摘要覆盖两部分，构建 ID 还包含模拟程序、WASM、场景与规则的摘要。车轮和车身使用按场景共享的静态路面索引。当前未开放动态轨道。
 
 ## 本地构建与复验
 
@@ -97,7 +101,8 @@ node scripts/verify-time-trial.mjs
 npm run build:online
 npx playwright test tests/mp-client.spec.ts tests/duel-accounts.spec.ts \
   tests/duel-server.spec.ts tests/duel-simulation.spec.ts \
-  tests/mp-wire.spec.ts tests/mp-simulation.spec.ts --workers=1 --reporter=line
+  tests/mp-wire.spec.ts tests/mp-simulation.spec.ts \
+  tests/mp-kartsim-pack.spec.ts tests/kartsim-checkpoint.spec.ts --workers=1 --reporter=line
 npm run start:online
 ```
 
@@ -108,6 +113,15 @@ npm run start:online
 **弱网脚本的已知失败**。运行 `npm run test:online -- --jitter` 可复现。[旧脚本](../../scripts/test-online.mjs)在注册前用旧构建 ID 请求票据，预期 409，V2 先检查账号并返回 401。脚本在注入网络扰动前退出，`--full` 和 `--touch` 也共用这段前置检查。V2 端到端弱网验证仍待补齐。
 
 ### 本地证据与待验范围
+
+2026-12-16 的本地验证保存在外层工作区 `work/playtests/mp-kartsim-20261216/integration/`。结果只覆盖所列输入和环境。
+
+| 证据 | 已核对的结果 |
+| --- | --- |
+| `gate.log` | 计时赛与多人 140 ms、700 ms 漂移逐步对照，松油后恢复再触发小喷。两种内核各自复跑 20 张图的圈门记录 |
+| `catalog-runtime.log` | 1424 辆车按八席分组轮换赛道，每车跑 1200 步、恢复五份快照。7120 份快照中位长度 1291 字节，P95 为 1339 字节 |
+| `mixed-routes.log` | 20 张图各跑八辆不同的车，160 辆次完赛。`mine_S03` 的棉花糖 C1 复位四次后完赛 |
+| `final-race.log` | 两个独立 Chrome 客户端走本地服务完成城镇运河三圈，成绩 149936 和 151986 ms，双方结算一致，再赛和新建房间通过 |
 
 2026-12-15 的证据保存在外层工作区 `work/playtests/multiplayer-v2-20261215/`。以下路径相对该目录，实装画面取自 `client/`。
 

@@ -1,11 +1,22 @@
 import type { Gf3044RaceFrame } from "../../game/gf3044-race-core";
+import { KARTSIM_CHECKPOINT_BYTES } from "../../game/kartsim-checkpoint";
+import type { KartSimRoad } from "../../game/kartsim-track";
+import type { KartCatalogEntry, KartMeta } from "../../types";
 import type { Pose } from "./scene";
 
 export const MAX_SEATS = 8;
 export const COUNTDOWN_MS = 3200;
 export const PROTECTION_STEPS = 500;
 export const CP3_BYTES = 552;
-export const MP_RULES = "mp-v2/cn-s7/2ms/trk2/cp3/wire3";
+export const CP4_BYTES = CP3_BYTES + KARTSIM_CHECKPOINT_BYTES;
+export const MP_RULES = "mp-v2/kartsim/cn-s7/2ms/trk2/cp4/wire4";
+
+export function checkpointSize(version: number) {
+  if (version === 4) return CP4_BYTES;
+  if (version === 3) return CP3_BYTES;
+  throw Error("Invalid multiplayer checkpoint version");
+}
+
 export type Seat = number;
 
 export interface Entry {
@@ -51,6 +62,7 @@ export interface TrackScene {
   route: Uint8Array;
   track: Uint8Array;
   mechanics: Uint8Array;
+  kartSimRoads: KartSimRoad[];
   starts: Pose[];
   resets: Pose[];
 }
@@ -58,9 +70,12 @@ export interface TrackScene {
 export interface KartConfig {
   hash: string;
   bytes: Uint8Array;
+  kart: Pick<KartCatalogEntry, "id" | "engineGrade">;
+  meta: Pick<KartMeta, "parameters"> | null;
 }
 
 export interface SimulationOptions {
+  engine?: "kartsim" | "race-core";
   module: WebAssembly.Module;
   spec: RaceSpec;
   scene: TrackScene;

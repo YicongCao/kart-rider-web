@@ -8,7 +8,7 @@ import { RoomChat } from "./chat-ui";
 import { createPredictor, type SimulationOptions } from "./simulation";
 import { Clock, maskFor, Timeline, type RenderFrame } from "./timeline";
 import {
-  CHAT_HISTORY, RECONNECT_MS, ROOM_CODE, unpackSnapshotV3, validChat,
+  CHAT_HISTORY, RECONNECT_MS, ROOM_CODE, unpackSeatSnapshot, validChat,
   type ChatRequest, type SeatSnapshot, type ResponseMessage,
 } from "./protocol";
 import { request, readAccount, ServiceError, type Account } from "./account";
@@ -272,7 +272,7 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
     lastMessage = performance.now();
     if (event.data instanceof ArrayBuffer) {
       if (!info?.raceId || info.phase === "results" || info.settling) return;
-      const snapshot = unpackSnapshotV3(event.data);
+      const snapshot = unpackSeatSnapshot(event.data);
       if (snapshot.raceId !== info.raceId || snapshot.local.seat !== seat) return;
       if (!timeline) {
         if (!pendingFrame || pendingFrame.step < snapshot.step) pendingFrame = snapshot;

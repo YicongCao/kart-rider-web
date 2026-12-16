@@ -1350,6 +1350,8 @@ static void core_step_motion(gf3044_race_session *s, float throttle, float brake
   next->cy = cy;
 }
 
+static void core_commit_race(gf3044_race_session *session, float dt, float sy, float cy, int reset_requested);
+
 static void core_step_commit(gf3044_race_session *s, const core_continuation *next) {
   gf3044_race_vehicle *v = &s->vehicle;
   gf3044_race_config *cfg = &s->cfg;
@@ -1442,6 +1444,13 @@ static void core_step_commit(gf3044_race_session *s, const core_continuation *ne
   v->angvel_y = v->yaw_rate;
   v->angvel_z = 0.0f;
 
+  core_commit_race(s, dt, sy, cy, 0);
+  v->drift_steer = s->drift.steer;
+}
+
+static void core_commit_race(gf3044_race_session *s, float dt, float sy, float cy, int reset_requested) {
+  gf3044_race_vehicle *v = &s->vehicle;
+
   /* ---- route, laps and finish ---------------------------------------- */
   if (s->route_points >= 2u) {
     core_route_sample route;
@@ -1477,7 +1486,7 @@ static void core_step_commit(gf3044_race_session *s, const core_continuation *ne
         } else {
           s->race.off_course = 0.0f;
         }
-        if (s->race.off_course > 3.0f || v->y < route.y - 25.0f ||
+        if (reset_requested || s->race.off_course > 3.0f || v->y < route.y - 25.0f ||
             core_reset_plane_query(s, v->x, v->y, v->z)) {
           core_respawn(s, route.index, 1);
         } else {
@@ -1523,7 +1532,6 @@ static void core_step_commit(gf3044_race_session *s, const core_continuation *ne
   }
 
   core_update_camera(s, dt, 0);
-  v->drift_steer = s->drift.steer;
 }
 
 /* --------------------------------------------------------------- exports */

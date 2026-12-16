@@ -3,7 +3,8 @@ import {
   type Gf3044OnlineExports, type Gf3044RaceCoreExports, type Gf3044RaceCoreRuntime, type Gf3044RaceFrame,
 } from "../../game/gf3044-race-core";
 import type { decodeScene } from "./scene";
-import { CP3_BYTES, type TrackScene } from "./contracts";
+import { CP3_BYTES, CP4_BYTES, type TrackScene } from "./contracts";
+import type { KartSimVehicle } from "../../game/kartsim-vehicle";
 
 type CarScene = ReturnType<typeof decodeScene> | (TrackScene & { config: Uint8Array });
 
@@ -28,9 +29,9 @@ export class RaceCar {
   private resetHeld = false;
 
   constructor(module: WebAssembly.Module, private readonly scene: CarScene,
-    private readonly seat: number, private readonly grid = seat) {
+    private readonly seat: number, private readonly grid = seat, readonly kartSim?: KartSimVehicle) {
     const online = "mechanics" in scene;
-    this.version = online ? 3 : 2;
+    this.version = kartSim ? 4 : online ? 3 : 2;
     this.laps = online ? scene.laps : 3;
     if (!Number.isInteger(seat) || seat < 0 || seat >= scene.starts.length || !scene.starts[grid]) {
       throw new RangeError("Invalid duel seat");
@@ -87,6 +88,7 @@ export class RaceCar {
         ? this.scene.starts[this.grid]
         : this.scene.resets[race.routeIndex];
       if (!race.finished && this.core.gf3044RaceSetPose(...pose) !== 0) throw new Error("RaceCore reset failed");
+      if (!race.finished) this.kartSim?.resetPose(...pose);
     }
     this.resetHeld = reset;
     return pressed;
@@ -115,26 +117,32 @@ export class RaceCar {
     return frame;
   }
 
+  private get checkpointSize() {
+    return this.kartSim ? CP4_BYTES : this.version === 3 ? CP3_BYTES : checkpointBytes;
+  }
+
   checkpoint(): Uint8Array {
-    const bytes = new Uint8Array(this.version === 3 ? CP3_BYTES : checkpointBytes);
+    const bytes = new Uint8Array(this.checkpointSize);
     bytes.set([0x44, this.version, this.seat, Number(this.resetHeld)]);
     bytes.set(this.session.subarray(sessionV1.substeps, sessionV1.substeps + 4), 4);
     bytes.set(this.session.subarray(sessionV1.lastCollisionStep, sessionV1.lastCollisionStep + 4), 8);
     bytes.set(this.session.subarray(sessionV1.vehicle, sessionV1.eventHead), 12);
-    if (this.version === 3) bytes.set(this.session.subarray(680, 692), checkpointBytes);
+    if (this.version >= 3) bytes.set(this.session.subarray(680, 692), checkpointBytes);
+    if (this.kartSim) bytes.set(this.kartSim.checkpoint(), CP3_BYTES);
     return bytes;
   }
 
   restore(bytes: Uint8Array): void {
-    if (bytes.length !== (this.version === 3 ? CP3_BYTES : checkpointBytes) ||
+    if (bytes.length !== this.checkpointSize ||
         bytes[0] !== 0x44 || bytes[1] !== this.version ||
         bytes[2] !== this.seat || bytes[3] > 1) throw new Error("Invalid duel checkpoint");
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     if (view.getUint32(4, true) !== view.getUint32(16, true)) throw new Error("Invalid checkpoint step");
-    if (this.version === 3) {
+    if (this.version >= 3) {
       const cooldown = view.getFloat32(548, true);
       if (!(cooldown >= 0 && cooldown <= Math.fround(0.3))) throw Error("Invalid mechanic cooldown");
-      this.session.set(bytes.subarray(checkpointBytes), 680);
+      this.kartSim?.restore(bytes.subarray(CP3_BYTES));
+      this.session.set(bytes.subarray(checkpointBytes, CP3_BYTES), 680);
       this.session.fill(0, sessionV1.eventHead, 676);
     }
     this.resetHeld = bytes[3] === 1;

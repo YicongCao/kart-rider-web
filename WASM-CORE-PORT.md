@@ -236,7 +236,7 @@ trace 对照，禁止只靠猜几何或手工加一块隐形地面。
 
 ## 6. 比赛入口与移植进度
 
-2026-12-15 物理重构分支的练习房默认以 KartSim `AL` 驾驶。单人开发、普通生产及静态计时赛共用这个入口。显式 GF3044 物理实验仍可选择原来的 TS、WASM 分核或 RaceCore。双人邀请赛继续使用服务端与浏览器共享的 RaceCore。[入口与对照方法](docs/handling.md)
+2026-12-15 物理重构分支的练习房默认以 KartSim `AL` 驾驶。单人开发、普通生产及静态计时赛共用这个入口。显式 GF3044 物理实验仍可选择原来的 TS、WASM 分核或 RaceCore。多人竞速的服务端与浏览器本车预测同样使用 KartSim，联机 RaceCore 负责车车接触与赛事判定。[入口与对照方法](docs/handling.md)
 
 2026-12-11 的主线状态见[内核和玩家反馈交接](docs/playtests/2026-12-11-integration.md)。其中列出可在比赛中执行的 WASM、仍由 TS 负责的部分、未放行的候选及工作树恢复提交。
 
@@ -267,6 +267,13 @@ Web 已呈现跨圈胎痕、仪表、车灯和提示音。[共享核心第二段
 ## 7. 进度日志
 
 每完成一项，在这里追加一行；`[x]` 必须有可复现证据或独立验收。
+
+### 2026-12-16 · 多人竞速默认使用 KartSim
+
+- [x] trace (Web) · 默认同用计时赛的 `KartSimVehicle` 和 `cn-s7`。联机每 2 ms 更新一次，WASM 通过 `gf3044RaceOnlineKartSimCommit` 提交圈门、复位及完赛，保留旧 RaceCore 驾驶对照。运行 `node wasm-src/build-race-core.mjs`，产物 SHA-256 为 `706286df0bce15e840b5cd7290d2de3c7f07390d4224b0c1482b98435bd8259b`。
+- [x] trace (Web) · `tests/mp-simulation.spec.ts` 对照棉花糖 C1 短按 140 ms 与长按 700 ms，逐步核对单人、联机权威状态和本车预测。松键后的衰减与集气一致。棉花糖 SR 在松油后从 CP4 恢复，下一次加速触发小喷。默认和兼容路径分别完成 20 图圈门复核及起跳中回滚。
+- [x] trace (Web) · 本地双浏览器在城镇运河完成三圈并结算。外层证据为 `work/playtests/mp-kartsim-20261216/integration/{gate,final-race,pack-final}.log`。[驾驶复验](docs/handling.md) · [目录与线协议](docs/product/multiplayer.md)
+- [ ] GF3044 原生车车接触逐步对照、动态 rail、实体手机及公网八人长赛仍待验证。
 
 ### 2026-12-15 · 单人赛道支撑与自动复位
 

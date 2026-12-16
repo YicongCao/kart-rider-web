@@ -20,6 +20,7 @@ export interface Gf3044OnlineExports extends Gf3044RaceCoreExports {
   gf3044RaceOnlineSolve(count: number): number;
   gf3044RaceOnlineEnd(): number;
   gf3044RaceOnlineHold(): number;
+  gf3044RaceOnlineKartSimCommit(resetRequested: number): number;
 }
 
 export interface Gf3044RaceCoreExports extends WebAssembly.Exports {
@@ -283,6 +284,8 @@ const V = {
   wheelTravel: 176, steer: 192, throttle: 196, brake: 200, driftPose: 204,
   boostElapsed: 208,
 } as const;
+
+export { V as raceVehicleOffsets };
 
 const C = {
   x: 0, y: 4, z: 8,

@@ -1,6 +1,6 @@
-import { CP3_BYTES, validMask, type FollowFrame, type RemoteBody, type SeatSnapshot } from "./contracts";
+import { checkpointSize, CP3_BYTES, validMask, type FollowFrame, type RemoteBody, type SeatSnapshot } from "./contracts";
 
-export const WIRE_VERSION = 3;
+export const WIRE_VERSION = 4;
 const HEADER = 80;
 const REMOTE = 48;
 const FOLLOW = 64;
@@ -9,7 +9,7 @@ const flags = ["finished", "dnf", "protected", "grounded", "drifting", "driftPos
 const angle = 32767 / Math.PI;
 
 function check(ok: boolean) {
-  if (!ok) throw Error("Invalid wire3 snapshot");
+  if (!ok) throw Error("Invalid multiplayer snapshot");
 }
 
 function quantize(x: number, scale: number, low = -32767, high = 32767) {
@@ -68,17 +68,24 @@ function seatsOf(local: number, bitmap: number) {
   return seats;
 }
 
-export function packSnapshotV3(s: SeatSnapshot): Uint8Array {
+export function packSeatSnapshot(s: SeatSnapshot): Uint8Array {
   const d = s.local;
   const id = s.raceId.replaceAll("-", "");
   const seats = s.remotes.reduce((bits, r) => bits | (1 << r.seat), 1 << d.seat);
   const order = seatsOf(d.seat, seats);
+  const version = s.checkpoint[1];
+  const size = checkpointSize(version);
   check(/^[a-f0-9]{32}$/i.test(id) && order.length === s.remotes.length &&
-    s.checkpoint.length === CP3_BYTES && d.lapSteps.length <= 3 && validMask(d.mask) &&
+    s.checkpoint.length === size && s.checkpoint[0] === 0x44 && s.checkpoint[2] === d.seat &&
+    d.lapSteps.length <= 3 && validMask(d.mask) &&
     Number.isInteger(s.ack) && s.ack >= 0 && s.ack <= 0xffffffff);
-  const bytes = new Uint8Array(HEADER + CP3_BYTES + REMOTE * order.length + (s.follow ? FOLLOW : 0));
+  let used = size;
+  while (used > CP3_BYTES && s.checkpoint[used - 1] === 0) used--;
+  const start = version === 4 ? HEADER + 2 : HEADER;
+  const bytes = new Uint8Array(start + used + REMOTE * order.length + (s.follow ? FOLLOW : 0));
   const v = new DataView(bytes.buffer);
-  bytes.set([0x53, WIRE_VERSION, d.seat, seats]);
+  if (version === 4) v.setUint16(HEADER, used, true);
+  bytes.set([0x53, version, d.seat, seats]);
   for (let i = 0; i < 16; i++) bytes[4 + i] = parseInt(id.slice(i * 2, i * 2 + 2), 16);
   v.setUint32(20, s.step, true);
   v.setUint32(24, s.deadline, true);
@@ -97,8 +104,8 @@ export function packSnapshotV3(s: SeatSnapshot): Uint8Array {
   v.setUint32(68, d.contactSeq, true);
   v.setUint32(72, d.finishStep ?? 0, true);
   v.setUint32(76, d.dnfStep ?? 0, true);
-  bytes.set(s.checkpoint, HEADER);
-  let p = HEADER + CP3_BYTES;
+  bytes.set(s.checkpoint.subarray(0, used), start);
+  let p = start + used;
   for (const seat of order) {
     const remote = s.remotes.find(r => r.seat === seat);
     if (!remote) throw Error("Missing remote seat");
@@ -117,15 +124,19 @@ export function packSnapshotV3(s: SeatSnapshot): Uint8Array {
   return bytes;
 }
 
-export function unpackSnapshotV3(input: ArrayBuffer | Uint8Array): SeatSnapshot {
+export function unpackSeatSnapshot(input: ArrayBuffer | Uint8Array): SeatSnapshot {
   const b = new Uint8Array(input);
   const v = new DataView(b.buffer);
   const u = (i: number) => v.getUint32(i, true);
   const seat = b[2];
   const order = seatsOf(seat, b[3]);
   const hasFollow = b[60] !== 255;
-  check(b[0] === 0x53 && b[1] === WIRE_VERSION &&
-    b.length === HEADER + CP3_BYTES + REMOTE * order.length + (hasFollow ? FOLLOW : 0));
+  const size = checkpointSize(b[1]);
+  const start = b[1] === 4 ? HEADER + 2 : HEADER;
+  check(b[0] === 0x53 && b.length >= start);
+  const used = b[1] === 4 ? v.getUint16(HEADER, true) : size;
+  check(used >= CP3_BYTES && used <= size && (used === CP3_BYTES || b[start + used - 1] !== 0) &&
+    b.length === start + used + REMOTE * order.length + (hasFollow ? FOLLOW : 0));
   const hex = Array.from(b.subarray(4, 20), n => n.toString(16).padStart(2, "0")).join("");
   const raceId = hex.replace(/^(........)(....)(....)(....)(............)$/, "$1-$2-$3-$4-$5");
   const step = u(20), deadline = u(24), now = v.getFloat64(28, true);
@@ -138,10 +149,11 @@ export function unpackSnapshotV3(input: ArrayBuffer | Uint8Array): SeatSnapshot 
     contacts: b[61], resetSeq: v.getUint16(62, true), protectedUntil: u(64), contactSeq: u(68),
     finishStep, dnfStep,
   };
-  const checkpoint = b.slice(HEADER, HEADER + CP3_BYTES);
-  check(checkpoint[0] === 0x44 && checkpoint[1] === 3 && checkpoint[2] === seat &&
-    checkpoint[3] <= 1 && u(HEADER + 4) === u(HEADER + 16) && u(HEADER + 4) <= step);
-  let p = HEADER + CP3_BYTES;
+  const checkpoint = new Uint8Array(size);
+  checkpoint.set(b.subarray(start, start + used));
+  check(checkpoint[0] === 0x44 && checkpoint[1] === b[1] && checkpoint[2] === seat &&
+    checkpoint[3] <= 1 && u(start + 4) === u(start + 16) && u(start + 4) <= step);
+  let p = start + used;
   const remotes = order.map(index => {
     const remote = readRemote(v, p);
     check(remote.seat === index);
@@ -161,3 +173,5 @@ export function unpackSnapshotV3(input: ArrayBuffer | Uint8Array): SeatSnapshot 
   }
   return { raceId, step, deadline, now, ack: u(36), lastInputStep: u(56), local, checkpoint, remotes, follow };
 }
+
+export { packSeatSnapshot as packSnapshotV3, unpackSeatSnapshot as unpackSnapshotV3 };
