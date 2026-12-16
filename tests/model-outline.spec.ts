@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import {
   Bone,
   BoxGeometry,
@@ -14,6 +14,9 @@ import {
   Uint16BufferAttribute,
 } from "three";
 import { expect, test } from "playwright/test";
+import { buildMultiplayerPack } from "../scripts/duel-scene";
+import { createRaceSpec, createWorld, loadKartConfigs, loadTrackScene } from "../src/online/simulation";
+import { unpackSeatSnapshot } from "../src/online/protocol";
 import { startIsolatedViteServer } from "./support/isolated-vite";
 import {
   addModelOutlines,
@@ -105,6 +108,33 @@ test("skinned outline shares the skeleton and bind matrices", () => {
   expect(skinned.bindMatrixInverse.equals(mesh.bindMatrixInverse)).toBe(true);
 });
 
+test("kart shells omit wheel subtrees and only use opaque body groups in a merged mesh", () => {
+  const root = new Object3D();
+  const body = new MeshBasicMaterial();
+  const tire = new MeshBasicMaterial();
+  tire.name = "tire";
+  const glass = new MeshBasicMaterial({ transparent: true });
+  const geometry = new BoxGeometry();
+  geometry.deleteAttribute("normal");
+  geometry.setDrawRange(6, 24);
+  const merged = new Mesh(geometry, [body, tire, body, glass, body, body]);
+  root.add(merged);
+  for (const name of ["wheel0", "extwheel1", "front_roller"]) {
+    const mount = new Mesh(geometry, body);
+    mount.name = name;
+    const child = new Object3D();
+    child.add(new Mesh(geometry, body));
+    mount.add(child);
+    root.add(mount);
+  }
+  const shells = addModelOutlines(root, ["front_roller"]);
+  expect(shells.map(shell => shell.parent === merged)).toEqual([true]);
+  const indices = geometry.index!.array;
+  expect([...shells[0].geometry.index!.array]).toEqual([...indices.slice(12, 18), ...indices.slice(24, 30)]);
+  expect(geometry.index!.count).toBe(36);
+  expect(glass.stencilWrite).toBe(false);
+});
+
 test("query kill switch disables the pass", () => {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, "location");
   Object.defineProperty(globalThis, "location", {
@@ -124,6 +154,48 @@ test("query kill switch disables the pass", () => {
 
 test.use({ launchOptions: { executablePath: chromeExecutable(), args: ["--enable-unsafe-swiftshader"] } });
 
+function measureBody() {
+  const { world, kartView } = window.__kartDebug;
+  const rider = new Set<Object3D>();
+  kartView.rider?.traverse(node => rider.add(node));
+  const shells: Mesh[] = [];
+  const wheelShells: string[] = [];
+  kartView.root.traverse(node => {
+    if (!node.userData.outline || rider.has(node)) return;
+    for (let parent = node.parent; parent; parent = parent.parent) {
+      if (/^(?:ext)?wheel\d+$/i.test(parent.name)) wheelShells.push(parent.name);
+    }
+    shells.push(node as Mesh);
+  });
+  const context = world.renderer.getContext();
+  const { width, height } = world.renderer.domElement;
+  const capture = () => {
+    world.render();
+    const pixels = new Uint8Array(width * height * 4);
+    context.readPixels(0, 0, width, height, context.RGBA, context.UNSIGNED_BYTE, pixels);
+    return pixels;
+  };
+  const full = capture();
+  for (const shell of shells) shell.visible = false;
+  const hidden = capture();
+  for (const shell of shells) shell.visible = true;
+  world.render();
+  let darkened = 0;
+  let lower = 0;
+  let interior = 0;
+  for (let offset = 0; offset < full.length; offset += 4) {
+    const change = hidden[offset] + hidden[offset + 1] + hidden[offset + 2]
+      - full[offset] - full[offset + 1] - full[offset + 2];
+    if (change < 36) continue;
+    const column = (offset / 4) % width;
+    const row = height - 1 - Math.floor(offset / 4 / width);
+    darkened++;
+    if (row > height * 0.62) lower++;
+    if (Math.abs(column - width / 2) < 45 && row > 479 && row < 514) interior++;
+  }
+  return { darkened, lower, interior, wheelShells };
+}
+
 test("F5 races outline the animated rider and kart across equipment, reload and opt-out", async ({ browser }, testInfo) => {
   test.setTimeout(150_000);
   const vite = await startIsolatedViteServer("race-model-outline");
@@ -134,6 +206,7 @@ test("F5 races outline the animated rider and kart across equipment, reload and 
       [1280, 800, "cotton6", "bongyeom", true],
       [1280, 800, "cotton6", "bongyeom", false],
       [960, 720, "cotton1", "dao", true],
+      [1024, 768, "hover3", "dao", true],
       [844, 390, "saber6", "rachi", true],
       [667, 375, "cotton1", "dao", true],
     ] as const) {
@@ -179,7 +252,12 @@ test("F5 races outline the animated rider and kart across equipment, reload and 
         return { count: shells.length, reported: kartView.rigInfo?.outlineCount, riderShells, shared, calls, base };
       });
       const stats = await measure();
-      console.log({ width, kart, rider, enabled, ...stats });
+      const body = await page.evaluate(measureBody);
+      console.log({ width, kart, rider, enabled, ...stats, body });
+      expect(body.wheelShells).toEqual([]);
+      if (enabled) expect(body.darkened).toBeGreaterThan(50);
+      else expect(body.darkened).toBe(0);
+      if (enabled && kart === "cotton6") expect(body.lower).toBeGreaterThan(250);
       expect(stats.reported).toBe(stats.count);
       expect(stats.shared).toBe(enabled);
       if (enabled) {
@@ -213,6 +291,70 @@ test("F5 races outline the animated rider and kart across equipment, reload and 
     }
     expect(errors).toEqual([]);
   } finally {
+    await vite.close();
+  }
+});
+
+test("multiplayer race camera keeps the lower rim on both karts and releases it on swap", async ({ page }, testInfo) => {
+  test.setTimeout(90_000);
+  const vite = await startIsolatedViteServer("online-model-outline");
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+  page.on("response", response => { if (response.status() >= 400) errors.push(response.url()); });
+  try {
+    const bytes = readFileSync("experiments/gf3044-race-core/gf3044-race-core.wasm");
+    const pack = await buildMultiplayerPack(bytes, "outline");
+    const read = async (path: string) => pack.files.get(path.replace(/^\.\//, ""))!;
+    const spec = await createRaceSpec(pack.manifest, "12345678-aaaa-4bbc-aabb-0123456789ab", "village_I04",
+      [0, 1].map(seat => ({ seat, grid: seat, kartId: "cotton6" })));
+    const simulation = createWorld({
+      spec, module: new WebAssembly.Module(bytes),
+      configs: await loadKartConfigs(read, pack.manifest),
+      scene: await loadTrackScene(read, pack.manifest, spec.trackId),
+    });
+    const local = simulation.frame(0);
+    const snapshot = unpackSeatSnapshot(simulation.snapshotFor(0, { ack: 0, now: 0, lastInputStep: 0 }));
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto(vite.resolvedUrls!.local[0]);
+    await page.evaluate(async ({ spec, local, snapshot }) => {
+      const { RaceView } = await import("/src/online/race-view.ts");
+      document.querySelector("#menu-root")!.replaceChildren();
+      const view = new RaceView(document.querySelector("#game-canvas"), document.querySelector("#game-ui"),
+        () => {}, () => {});
+      await view.load(spec);
+      view.start(0, spec);
+      view.render({ seat: 0, local, camera: local.camera, confirmed: local, snapshot, remotes: snapshot.remotes,
+        elapsed: 0, watching: false }, performance.now(), new Map());
+      window.__kartDebug = { world: view.world, kartView: view.karts.get(0), view };
+    }, { spec, local, snapshot });
+    const host = await page.evaluate(measureBody);
+    await page.screenshot({ path: testInfo.outputPath("online-rim.png") });
+    await page.evaluate(() => {
+      const debug = window.__kartDebug;
+      debug.kartView = debug.view.karts.get(1);
+    });
+    const guest = await page.evaluate(measureBody);
+    console.log({ host, guest });
+    for (const sample of [host, guest]) {
+      expect(sample.wheelShells).toEqual([]);
+      expect(sample.lower).toBeGreaterThan(100);
+    }
+    expect(host.interior).toBe(0);
+    const released = await page.evaluate(async spec => {
+      const { view, kartView } = window.__kartDebug;
+      const shell = kartView.root.getObjectByName("seat-outline");
+      const counts = { geometry: 0, material: 0 };
+      shell.geometry.addEventListener("dispose", () => counts.geometry++);
+      shell.material.addEventListener("dispose", () => counts.material++);
+      await view.load({ ...spec, entries: [{ ...spec.entries[1], kartId: "hover3" }] });
+      view.stop();
+      return { ...counts, seats: view.karts.size, replaced: shell !== kartView.root.getObjectByName("seat-outline") };
+    }, spec);
+    expect(released).toEqual({ geometry: 1, material: 1, seats: 1, replaced: true });
+    expect(errors).toEqual([]);
+  } finally {
+    await page.close();
     await vite.close();
   }
 });
