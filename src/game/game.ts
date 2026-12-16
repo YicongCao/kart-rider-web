@@ -73,6 +73,7 @@ import { skidMarkEmissionWanted, type SkidMarkInspect } from "./skid-marks";
 import { Menu } from "../ui/menu";
 import { GRID_SIGNALS, Hud, type RaceResult } from "../ui/hud";
 import { DEFAULT_HUD_ERA, type HudEra } from "../ui/hud-era";
+import { WrongWayWarning } from "../ui/wrong-way-warning";
 import { Gf3044VehicleStep } from "./gf3044-vehicle-step";
 import {
   GF3044_RACE_EVENT_TYPE,
@@ -286,7 +287,7 @@ export class Game {
   private readonly rearTreads = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
   private lapArmed = false;
   private bestLap = Number.POSITIVE_INFINITY;
-  private wrongWay = false;
+  private readonly wrongWay: WrongWayWarning;
   private previousBoostCount = 0;
   private previousNitroEarned = 0;
   private previousCollisionCount = 0;
@@ -347,6 +348,7 @@ export class Game {
       onToggleMute: () => this.toggleMute(),
       onFullscreen: () => void this.toggleFullscreen(),
     });
+    this.wrongWay = new WrongWayWarning(this.hud, this.audio);
     window.addEventListener("keydown", this.onTransitionKey, true);
     menuRoot.addEventListener("click", this.onRoomInteract, true);
     menuRoot.addEventListener("change", this.clearLoadError, true);
@@ -639,6 +641,7 @@ export class Game {
    * the manual pause phase, which the orientation branch owns.
    */
   private resetRacingClock(resetStats = false, releaseInput = false) {
+    this.wrongWay.reset();
     this.frameClock?.reset();
     this.vehicle?.resetFrameAccumulator();
     if (releaseInput) {
@@ -1011,7 +1014,6 @@ export class Game {
     this.previousNitroEarned = 0;
     this.previousCollisionCount = 0;
     this.routeForward = [start.f[0], start.f[1], start.f[2]];
-    this.wrongWay = false;
     this.hud.show(track, {
       kartId: this.currentKart?.id ?? null,
       nitroCapacity: this.vehicle.tuning.n2oCapacity,
@@ -1100,6 +1102,7 @@ export class Game {
     const position: Vec3 = [state.x, state.y, state.z];
     const warp = route.data.warp;
     if (warp && route.crossesWarp(this.lastRacePosition, position)) {
+      this.wrongWay.reset();
       this.vehicle.resetPose(...warp.to, warp.yaw, groundSpeed(state));
       state = this.vehicle.state;
       this.routeHint = route.warpIndex + 1;
@@ -1160,16 +1163,6 @@ export class Game {
     this.updateMinimap(state);
 
     if (coreRace) this.routeForward = [...coreRace.forward] as Vec3;
-    const forwardDot =
-      Math.sin(state.yaw) * this.routeForward[0] + Math.cos(state.yaw) * this.routeForward[2];
-    const isWrong = coreRace
-      ? coreRace.wrongWay
-      : forwardDot < -0.35 && Math.abs(state.speed) > 3;
-    if (isWrong !== this.wrongWay) {
-      this.wrongWay = isWrong;
-      this.hud.setWrongWay(isWrong);
-      if (isWrong) this.audio.sfx("wrongWay");
-    }
 
     if (state.boostCount > this.previousBoostCount) {
       if (state.lastBoostKind === "start") {
@@ -1198,8 +1191,20 @@ export class Game {
     if (committedRace) {
       if (coreRace) this.consumeRaceCoreEvents();
       this.syncCoreRace(timeMs, committedRace);
-      if (coreRace || this.phase !== "racing") return;
+      if (this.phase !== "racing") return;
     }
+
+    if (state.velocity && this.phase === "racing") {
+      const pitch = state.suspension?.pitch ?? 0;
+      this.wrongWay.update(timeMs, this.routeForward, {
+        yaw: state.yaw, pitch: coreRace ? -pitch : pitch,
+        vx: state.velocity.x, vz: state.velocity.z,
+        vy: coreRace && state.suspension ? state.suspension.verticalSpeed : state.velocity.y,
+      });
+    } else {
+      this.wrongWay.reset();
+    }
+    if (coreRace) return;
 
     const progressDelta = sample.s - this.previousProgress;
     const halfLap = route.length * 0.5;
@@ -1250,6 +1255,7 @@ export class Game {
     if (!this.vehicle?.raceCoreActive || !this.raceCore) return;
     for (const event of this.raceCore.drainEvents()) {
       if (event.type === GF3044_RACE_EVENT_TYPE.reset) {
+        this.wrongWay.reset();
         this.world.skidMarks?.tick(0, false, null);
         this.audio.sfx("reset");
         this.hud.flashReset();
@@ -1512,6 +1518,7 @@ export class Game {
       bestLapMs = Math.round(bestLapMs);
     }
     this.phase = "finished";
+    this.wrongWay.reset();
     this.input.releaseAll();
     this.kartView.setHeadlamps(false);
     this.audio.sfx("finish");
@@ -1746,6 +1753,7 @@ export class Game {
     }
     const yaw = Math.atan2(sample.forward[0], sample.forward[2]);
     const height = resetHeight ?? sample.y;
+    this.wrongWay.reset();
     this.vehicle.resetPose(sample.x, height, sample.z, yaw);
     this.lastRacePosition = [sample.x, height, sample.z];
     this.offCourseSeconds = 0;

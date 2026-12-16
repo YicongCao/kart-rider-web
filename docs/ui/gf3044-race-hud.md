@@ -12,7 +12,7 @@
 | 圈数、时钟、名次 | `timeInfo.bml` 给出计时栏和中文字贴图。`rankBoard.bml`、`ranklist_mySpot.bml` 给出单车名次。`16` 显示 `1/2`，`28` 显示 `1/3`。 | 赛中圈数、时间与名次由各自的原版数字和标签图集绘制，DOM 另保留读屏用的当前值。起步显示第一圈，分母取比赛传入的目标圈数。 |
 | 迷你导航 | `stage/timeAttack/mq_window@cn.bml` 定义 180×180 导航、外侧右方的对齐和下方统计条。`47`、`48` 与 `49-native-m-cycle.jpg` 核实了 `M` 的三个位置。 | 开赛后，`M` 或移动小地图按钮让导航与计数栏一起循环移位。道路投影与右上角的圈数和计时位置保持固定。暂停和倒数时按 `M` 保持地图与声音状态。`Alt+M` 或声音按钮切换静音。 |
 | F5 起跑与末圈 | `12`–`15`、`27` 显示右下赛道卡，刀锋 V1 仪表仍在中央。已有起跑、末圈、冲线切片的来源是 `s_03@cn.png` 与 `2d_1S_통합@cn.png`。 | 起跑预览用现有赛道卡图和难度数据，倒数及开始提示走原有事件链。末圈与冲线继续走现有比赛提示接口。 |
-| 逆行与复位 | `stage/speedIndiGame/action.bml` 把 `wrongway` 列为 layer 2；`stage/common/action/wrongway.1s` 引用 128×128 `restricted area` 纹理，透明度在 0–433 ms 全亮、1000 ms 归零并循环。`sound_fx_etc.rho` 提供 `wrongway.flac` 与 `reset.flac`。 | 逆行显示原禁止通行标志，按原 1 秒曲线脉冲，进入时播放一次提示音，退出立即隐藏。手动 `R` 与自动复位播放 `reset.flac`，并触发不超过 0.46 秒的冷白闪屏和一次轻微 HUD 闪烁；减少动态效果时只保留声音。 |
+| 逆行与复位 | `stage/speedIndiGame/action.bml` 把 `wrongway` 列为 layer 2；`stage/common/action/wrongway.1s` 引用 128×128 `restricted area` 纹理，透明度在 0–433 ms 全亮、1000 ms 归零并循环。`sound_fx_etc.rho` 提供 `wrongway.flac` 与 `reset.flac`。 | 持续逆行 1 秒后显示禁止通行标志并播放一次提示音，标志按原 1 秒曲线脉冲。回正持续 300 ms 后隐藏。手动 `R` 与自动复位播放 `reset.flac`，并触发不超过 0.46 秒的冷白闪屏和一次轻微 HUD 闪烁；减少动态效果时只保留声音。 |
 
 随包的 45 张 PNG 取自 GF3044 国服的 stage、gui、item 三个 RHO5 包。发布清单记录原条目、SHA-256 和裁剪矩形。图集用 CSS 背景定位逐字排版，触屏单独给驾驶按键预留空间。玩家名和小地图计数仍用文字显示。[发布清单](../../public/assets/ui/gf3044/hud/manifest.json)
 
@@ -21,6 +21,10 @@
 实机用标准 S7 练习、棉花糖 SR 静止在同一地点，六次按下并松开 `M` 跑完两轮。`49-native-m-cycle.jpg` 从已经切到外侧右中的画面开始。Web 从内侧右 `(592,224)` 开始，依次移到内侧左 `(252,224)`、外侧右中 `(827,294)`，再回到内侧右。坐标为 1024×768 下地图窗口左上角，三个位置共用 180×180。其他窗口按比例移动，并给触屏与下方仪表留出空间。窄屏竖版的排名栏位于地图区域上方。
 
 ## 与场景和练习房的接口
+
+逆行声画采用本项目的提示策略，阈值参考 KartSim `6c631c8c` 的 `client/src/ui/wrong-way-warning.ts` 和同名测试，GF3044 原生触发条件仍待取证。旧判定只看单帧车头方向和车身纵向速度绝对值，横滑和倒车时容易误报。现在要求车头与赛道正向夹角至少 120°，且世界速度在赛道反向的分量至少 20 km/h，两项连续满足 1 秒才提示。任一条件连续失效 300 ms 后解除。
+
+单人三种内核使用比赛时钟和当前路线方向，联机本车按确认帧同步图标与声音，观战只显示所跟车辆的图标。暂停、复位、传送、重开、换车观战和比赛结束清除提示及计时。联机碰撞保护仍由服务端的逆行状态决定。[告警实现](../../src/ui/wrong-way-warning.ts) · [判定测试](../../tests/wrong-way-warning.spec.ts) · [比赛入口回归](../../tests/gf3044-hud-wrongway-reset.spec.ts)
 
 正常发车和重开共用 `Hud.show(track, session)`。比赛初始化传入 HUD 风格、`kartId`、`nitroCapacity`、`targetLaps`、车辆的 `TachometerName` 和所选速档。早期统一使用银色指针表。后期保留复古韩服 L3（`kr-retro-l3`）的韩服指针盘，国服按车辆元数据选择专用仪表、V1 或经典位图。`InputController` 派发 `M`，`Game` 在比赛进行且页面可见时调用 `Hud.toggleMap()`，地图按钮共用同一移动逻辑。发车倒数期间地图按钮禁用。
 

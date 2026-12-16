@@ -1,5 +1,5 @@
 import { Box3, Material, Mesh, NotEqualStencilFunc, ReplaceStencilOp, SkinnedMesh, Vector3 } from "three";
-import type { TrackInfo } from "../types";
+import type { TrackInfo, Vec3 } from "../types";
 import { AudioManager } from "../game/audio";
 import { getSelectableCharacters, loadCharacterCatalog } from "../game/character-catalog";
 import { getSelectableKarts, loadKartCatalog } from "../game/kart-catalog";
@@ -12,6 +12,7 @@ import { skidMarkEmissionWanted } from "../game/skid-marks";
 import type { Gf3044RaceFrame } from "../game/gf3044-race-core";
 import { GRID_SIGNALS, Hud } from "../ui/hud";
 import { readHudEra } from "../ui/hud-era";
+import { WrongWayWarning } from "../ui/wrong-way-warning";
 import { MAX_SEATS, STEP_MS, type RemoteBody, type RaceSpec } from "./protocol";
 import type { RenderFrame } from "./timeline";
 import { formatTime } from "../util/format";
@@ -112,6 +113,7 @@ export class RaceView {
   readonly world: RaceWorld;
   readonly audio = new AudioManager();
   readonly hud: Hud;
+  private readonly wrongWay: WrongWayWarning;
   private readonly hudEra = readHudEra();
   private readonly karts = new Map<number, CarView>();
   private readonly markers: SVGCircleElement[];
@@ -139,6 +141,7 @@ export class RaceView {
         else void document.documentElement.requestFullscreen?.().catch(() => {});
       },
     });
+    this.wrongWay = new WrongWayWarning(this.hud, this.audio);
     this.hud.mount();
     root.classList.add("duel-race");
     const pause = root.querySelector<HTMLButtonElement>('[data-hud-action="pause"]')!;
@@ -222,6 +225,7 @@ export class RaceView {
 
   private follow(seat: number) {
     if (seat === this.followed) return;
+    this.wrongWay.reset();
     this.followed = seat;
     const view = this.karts.get(seat)!;
     const meta = view.meta;
@@ -240,6 +244,7 @@ export class RaceView {
   }
 
   stop() {
+    this.wrongWay.reset();
     this.standings.reset();
     this.badge.textContent = "";
     this.hud.hide();
@@ -272,7 +277,6 @@ export class RaceView {
     if (state.n2o + state.nitroCount > previous.state.n2o + previous.state.nitroCount) {
       this.hud.showNitroAcquired(state.n2o);
     }
-    if (race.wrongWay && !previous.race.wrongWay) this.audio.sfx("wrongWay");
     if (race.lap <= previous.race.lap) return;
     const times = laps(snapshot.local.lapSteps);
     if (race.finished) {
@@ -283,6 +287,19 @@ export class RaceView {
     if (race.lap === this.targetLaps - 1) {
       this.audio.sfx("finalLap");
     }
+  }
+
+  private updateWrongWay({ confirmed, snapshot, watching }: RenderFrame, body?: RemoteBody, forward?: Vec3) {
+    if (snapshot.step <= 0 || snapshot.step >= snapshot.deadline) return this.wrongWay.reset();
+    if (watching) {
+      if (!body || !forward || body.finished || body.dnf || body.disconnected) return this.wrongWay.reset();
+      this.wrongWay.update(snapshot.step * STEP_MS, forward, {
+        yaw: body.yaw, pitch: body.pitch, vx: body.vx, vy: body.verticalSpeed, vz: body.vz,
+      }, false);
+      return;
+    }
+    if (snapshot.local.disconnected || confirmed.race.finished) return this.wrongWay.reset();
+    this.wrongWay.update(confirmed.state.step * STEP_MS, confirmed.race.forward, confirmed.state);
   }
 
   render(frame: RenderFrame, at: number, names: Map<number, string>) {
@@ -308,6 +325,7 @@ export class RaceView {
     const body = remotes.find(remote => remote.seat === target);
     const ownState = KartVehicle.raceCoreState(local);
     let state = ownState;
+    let followedForward: Vec3 | undefined;
     const focus = body ?? ownState;
     for (const [index, view] of this.karts) {
       const remote = remotes.find(other => other.seat === index);
@@ -315,11 +333,13 @@ export class RaceView {
       const visible = remote ? !remote.dnf && !remote.finished : !watching;
       const reset = remote?.resetSeq ?? own.resetSeq;
       const snap = !delta || reset !== view.resetSeq;
+      if (index === target && reset !== view.resetSeq) this.wrongWay.reset();
       view.resetSeq = reset;
       if (snap) view.resetTrail();
       view.setVisible(visible);
       if (visible) {
         const segment = route!.query(sample.x, sample.z, remote?.routeIndex ?? local.race.routeIndex, sample.y);
+        if (index === target && remote) followedForward = segment.forward;
         view.ghost(remote ? remote.protected || remote.disconnected : own.protected);
         view.update(sample, delta, segment, -(remote?.steer ?? local.state.steer), ground, snap,
           remote?.throttle ?? !!local.state.throttle);
@@ -362,7 +382,7 @@ export class RaceView {
     }
     this.feedback(frame);
     const times = laps(follow?.lapSteps ?? own.lapSteps);
-    this.hud.setWrongWay(body?.wrongWay ?? local.race.wrongWay);
+    this.updateWrongWay(frame, body, followedForward);
     this.hud.setRaceCounts(follow?.collisionCount ?? state.collisionCount, follow?.nitroCount ?? state.nitroCount);
     this.hud.setLap(Math.min(this.targetLaps, times.length + 1), this.targetLaps);
     this.hud.setTime(Math.max(0, Math.min(elapsed, snapshot.step * STEP_MS + 200)), elapsed >= 0);
