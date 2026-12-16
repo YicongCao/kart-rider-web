@@ -318,9 +318,16 @@ test.describe("packed multiplayer client", () => {
     expect(sent).toContainEqual(expect.objectContaining({ type: "selectKart", revision: 2, kartId: "saber6" }));
     const world = createWorld({ spec: { ...grid, raceId }, module: new WebAssembly.Module(await read("duel.wasm")),
       configs: await loadKartConfigs(read, manifest), scene: await loadTrackScene(read, manifest, track.id) });
-    send({ phase: "countdown", startsAt: 3200, raceId });
+    send({ phase: "grid", raceId });
     const snapshot = world.snapshotFor(4, { ack: 0, now: 0, lastInputStep: 0 });
     expect(snapshot[1]).toBe(WIRE_VERSION);
+    peer!.send(Buffer.from(snapshot));
+    await expect.poll(() => sent.filter(message => message.type === "gridReady")).toEqual([
+      { type: "gridReady", revision: 2, raceId, specId: grid.specId, build: catalog.build },
+    ]);
+    await expect(page.locator("[data-countdown-layer]")).toBeHidden();
+    send({ phase: "countdown", startsAt: 3200, raceId });
+    send({ phase: "grid", raceId });
     peer!.send(Buffer.from(snapshot));
     await expect(page.locator(".duel-rival")).toBeHidden();
     await expect(page.locator(".duel-race .race-hud")).toHaveAttribute("data-hud-era", "late");
@@ -339,6 +346,7 @@ test.describe("packed multiplayer client", () => {
     const labels = page.locator(".duel-name:visible");
     await expect(labels).toHaveCount(0);
     await expect(labels.first()).toBeVisible({ timeout: 10000 });
+    expect(sent.filter(message => message.type === "gridReady")).toHaveLength(1);
     await expect(page.locator('.duel-name[data-seat="4"]')).toBeHidden();
     const session = await page.context().newCDPSession(page);
     for (const [width, height] of [[1280, 800], [844, 390], [667, 375]]) {

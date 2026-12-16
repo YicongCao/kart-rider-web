@@ -81,7 +81,7 @@ class Racer {
 }
 
 export class Race {
-  readonly startsAt: number;
+  private startTime = Infinity;
   private readonly world: RaceWorld;
   private dnfBefore = 0;
   private readonly drivers: Racer[];
@@ -91,10 +91,16 @@ export class Race {
   private maxBacklog = 0;
   step = 0;
 
-  constructor(readonly spec: RaceSpec, now: number, createWorld: WorldFactory) {
-    this.startsAt = now + COUNTDOWN_MS;
+  constructor(readonly spec: RaceSpec, now: number | undefined, createWorld: WorldFactory) {
+    if (now !== undefined) this.startCountdown(now);
     this.world = createWorld(spec);
     this.drivers = spec.entries.map(entry => new Racer(entry.seat));
+  }
+
+  get startsAt() { return this.startTime; }
+
+  startCountdown(now: number) {
+    if (this.startTime === Infinity) this.startTime = now + COUNTDOWN_MS;
   }
 
   get done() { return this.drivers.every(driver => driver.done); }
@@ -170,6 +176,6 @@ export class Race {
   }
 }
 
-export type RaceEngine = Pick<Race, "spec" | "startsAt" | "done" | "tick" | "presence" |
+export type RaceEngine = Pick<Race, "spec" | "startsAt" | "startCountdown" | "done" | "tick" | "presence" |
   "input" | "snapshotFor" | "results" | "journal">;
-export type RaceFactory = (spec: RaceSpec, now: number) => RaceEngine;
+export type RaceFactory = (spec: RaceSpec, now?: number) => RaceEngine;

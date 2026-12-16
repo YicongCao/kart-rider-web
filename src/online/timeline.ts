@@ -77,7 +77,7 @@ export class Timeline {
     private readonly predictor: Predictor,
     readonly seat: number,
     readonly raceId: string,
-    readonly startsAt: number,
+    public startsAt: number,
     private readonly clock: Clock,
   ) {}
 
@@ -97,7 +97,7 @@ export class Timeline {
 
   edge(mask: number, at: number): Edge | undefined {
     const current = this.snapshot;
-    if (!current || this.watching) return;
+    if (!current || this.startsAt === Infinity || this.watching) return;
     if (!current.step && this.clock.now(at) < this.startsAt) this.pending.length = 0;
     const last = this.pending.at(-1);
     const step = Math.max(1, current.step + 1, this.target(at), last ? last.step + 1 : 0);

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { createRaceSpec, type DriverState, type PackManifest } from "../src/online/simulation";
-import { RECONNECT_MS, type ChatMessage } from "../src/online/protocol";
+import { COUNTDOWN_MS, GRID_HOLD_MS, GRID_TIMEOUT_MS, RECONNECT_MS, type ChatMessage } from "../src/online/protocol";
 import { Accounts } from "../server/accounts";
 import { lockGrid, type Catalog } from "../server/catalog";
 import { Race, type WorldFactory } from "../server/race";
@@ -137,6 +137,10 @@ class Client implements Peer {
   act(type: string, now = 0, data = {}) {
     this.session.receive({ type, revision: this.state.revision, specId: this.state.specId, ...data }, now);
   }
+
+  gridReady(now: number, data = {}) {
+    this.act("gridReady", now, { raceId: this.state.raceId, build: catalog.build, ...data });
+  }
 }
 
 function group(size = 2) {
@@ -149,14 +153,106 @@ function group(size = 2) {
   return clients;
 }
 
-function launch(clients: Client[], now = 0) {
+function enterGrid(clients: Client[], now = 0) {
   const [host, ...guests] = clients;
   for (const player of clients) player.act("loaded", now, { build: catalog.build });
   for (const guest of guests) guest.act("ready", now, { ready: true });
   host.act("start", now);
+  expect(host.state.phase).toBe("grid");
+  expect(host.state.startsAt).toBe(0);
+  return host.state.raceId;
+}
+
+function launch(clients: Client[], now = 0) {
+  const [host] = clients;
+  enterGrid(clients, now);
+  for (const player of clients) player.gridReady(now);
+  rooms.tick(now + GRID_HOLD_MS);
   expect(host.state.phase).toBe("countdown");
   return host.state.startsAt;
 }
+
+test("last visible grid acknowledgement gates the entire countdown and the first driving step", () => {
+  const pair = group();
+  const [host, guest] = pair;
+  const raceId = enterGrid(pair);
+  expect(rooms.running).toBe(1);
+  expect(host.snapshots).toHaveLength(1);
+  expect(guest.snapshots).toHaveLength(1);
+  host.gridReady(10);
+  host.gridReady(20, { seat: guest.seat });
+  guest.gridReady(30, { revision: host.state.revision - 1 });
+  guest.gridReady(40, { raceId: "old" });
+  guest.gridReady(50, { specId: undefined });
+  guest.gridReady(60, { build: "old" });
+  guest.act("loaded", 70, { build: catalog.build });
+  host.act("chat", 80, { text: "正在入场" });
+  expect(host.errors.pop()).toContain("无法发送");
+  host.session.receive({ type: "input", raceId, seq: 10, step: 1, mask: 2 }, 100);
+  rooms.tick(6000);
+  expect(host.state.phase).toBe("grid");
+  expect(masks).toEqual([]);
+  expect(accounts.getHistory(host.account.id)).toEqual([]);
+  guest.gridReady(6100);
+  guest.gridReady(6600);
+  rooms.tick(7099);
+  expect(guest.state.phase).toBe("grid");
+  rooms.tick(7100);
+  const start = 7100 + 3200;
+  for (const player of pair) expect(player.state).toMatchObject({ phase: "countdown", raceId, startsAt: start });
+  host.gridReady(7200);
+  host.session.receive({ type: "input", raceId, seq: 1, step: 1, mask: 1 }, 7300);
+  rooms.tick(start - 1);
+  expect(masks).toEqual([]);
+  expect(accounts.getHistory(host.account.id)).toEqual([]);
+  rooms.tick(start);
+  expect(host.state.phase).toBe("racing");
+  expect(masks).toEqual([]);
+  rooms.tick(start + 2);
+  expect(masks).toEqual([1]);
+});
+
+test("grid failure, timeout, disconnect and replacement invalidate pending acknowledgements", () => {
+  const pair = group();
+  const [host, guest] = pair;
+  const failed = enterGrid(pair);
+  const { revision, code } = host.state;
+  host.gridReady(1);
+  guest.act("gridFailed", 2, { raceId: failed, build: catalog.build });
+  expect(host.state).toMatchObject({ phase: "waiting", revision: revision + 1, raceId: "" });
+  expect(host.errors.pop()).toContain("加载失败");
+  expect(host.state.players.every(player => !player.ready && !player.loaded)).toBe(true);
+  const expired = enterGrid(pair, 10);
+  guest.gridReady(11);
+  host.gridReady(12, { raceId: failed });
+  host.act("gridFailed", 13, { raceId: failed, build: catalog.build });
+  const deadline = 10 + GRID_TIMEOUT_MS;
+  rooms.tick(deadline - 1);
+  expect(host.state.phase).toBe("grid");
+  host.gridReady(deadline);
+  expect(host.state.phase).toBe("waiting");
+  expect(host.errors.pop()).toContain("超时");
+  expect(rooms.running).toBe(0);
+  const canceled = enterGrid(pair, deadline + 1);
+  expect(canceled).not.toBe(expired);
+  host.gridReady(deadline + 2);
+  guest.gridReady(deadline + 3);
+  guest.session.disconnect(deadline + 4);
+  expect(host.state.phase).toBe("waiting");
+  const replacement = new Client();
+  expect(replacement.enter(code, deadline + 5, guest.token, guest.account)).toBe("ok");
+  const fresh = enterGrid([host, replacement], deadline + 6);
+  host.gridReady(deadline + 7);
+  guest.gridReady(deadline + 8, { raceId: fresh, revision: host.state.revision });
+  replacement.gridReady(deadline + 9, { raceId: canceled });
+  rooms.tick(deadline + 2000);
+  expect(host.state.phase).toBe("grid");
+  replacement.gridReady(deadline + 30000);
+  rooms.tick(deadline + 31000);
+  expect(host.state.phase).toBe("countdown");
+  expect(accounts.getHistory(host.account.id)).toEqual([]);
+  expect(saved).toEqual([]);
+});
 
 test("chat uses the current seat, normalizes Unicode and rejects cross-room and late sends", () => {
   const [host, guest] = group();
@@ -241,7 +337,7 @@ test("chat closes during countdown and racing, returns for results, stays out of
   const [host, guest] = group();
   host.act("chat", 0, { text: "赛前留言" });
   const start = launch([host, guest]);
-  host.act("chat", 1, { text: "倒数留言" });
+  host.act("chat", start - 1, { text: "倒数留言" });
   guest.act("chat", start, { text: "比赛留言" });
   expect(host.state.phase).toBe("racing");
   expect(host.errors).toHaveLength(1);
@@ -341,9 +437,9 @@ test("host starts only after guests load and ready, countdown cancellation never
   expect(accounts.getHistory(host.account.id)).toEqual([]);
   const replacement = new Client();
   replacement.enter(code, start, guest.token, guest.account);
-  launch([host, replacement], start);
+  const restart = launch([host, replacement], start);
   expect(host.state.raceId).not.toBe(raceId);
-  replacement.act("leave", start + 1);
+  replacement.act("leave", restart - 1);
   expect(host.state.phase).toBe("waiting");
   expect(saved).toHaveLength(0);
 });
@@ -640,7 +736,15 @@ test("HTTP cookies, single-use tickets, WS capacity, resume, SQLite results and 
     }
     await expect.poll(() => host.state.players.every(row => row.loaded && (!row.seat || row.ready))).toBe(true);
     host.send("start");
+    await expect.poll(() => players.every(player => player.state.phase === "grid")).toBe(true);
+    for (const player of players) {
+      player.send("gridReady", { raceId: host.state.raceId, build: catalog.build });
+      player.send("ping", { sent: now });
+    }
+    await expect.poll(() => players.every(player => player.messages.some(message => message.type === "pong"))).toBe(true);
+    now += GRID_HOLD_MS;
     await expect.poll(() => host.state.phase).toBe("countdown");
+    expect(host.state.startsAt).toBe(now + COUNTDOWN_MS);
     now = host.state.startsAt + 200;
     await expect.poll(() => host.state.phase).toBe("results");
     expect(host.state.results).toHaveLength(8);

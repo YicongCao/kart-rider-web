@@ -1,4 +1,4 @@
-import { ROOM_CODE, MAX_SEATS, type Entry } from "./protocol";
+import { ROOM_CODE, MAX_SEATS, type Entry, type RoomPhase } from "./protocol";
 import type { Account } from "./account";
 import { historyPage, scoreboard, type Score } from "./account-history";
 import { pick, type Catalog } from "./picker";
@@ -27,7 +27,7 @@ export interface RoomInfo {
   build: string;
   entries: Entry[];
   speed: "cn-s7";
-  phase: "waiting" | "countdown" | "racing" | "results";
+  phase: RoomPhase;
   raceId: string;
   startsAt: number;
   now: number;

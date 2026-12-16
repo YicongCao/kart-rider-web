@@ -94,6 +94,7 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
   let profileRequest = 0;
   let catalogRequest: Promise<Catalog> | undefined;
   let pendingFrame: SeatSnapshot | undefined;
+  let gridFrame: "waiting" | "rendered" | undefined;
   let retryUntil = 0;
   let nextPing = 0;
   let lastMessage = 0;
@@ -112,7 +113,9 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
   }
 
   function syncInput() {
-    input.setBlocked(!timeline?.snapshot || portrait || document.hidden || dialog.open);
+    const blocked = !timeline?.snapshot || portrait || document.hidden || dialog.open;
+    if (blocked && gridFrame === "rendered") gridFrame = "waiting";
+    input.setBlocked(blocked);
   }
 
   function resetCar() {
@@ -135,9 +138,18 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
     timeline = undefined;
     latest = undefined;
     pendingFrame = undefined;
+    gridFrame = undefined;
     if (dialog.open) dialog.close();
     syncInput();
     view.stop();
+  }
+
+  function failStart() {
+    if (info?.phase !== "grid" && info?.phase !== "countdown") return false;
+    command("gridFailed", { raceId: info.raceId, build: build.buildId });
+    stop();
+    room.busy("比赛加载失败", true);
+    return true;
   }
 
   function catalog() {
@@ -214,6 +226,7 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
       command("loaded", { build: build.buildId });
     }).catch(error => {
       if (current !== preparation || !info) return;
+      if (failStart()) return;
       failure = error instanceof ServiceError ? error.message : "对战资源加载失败";
       options = undefined;
       command("loadFailed", { build: build.buildId });
@@ -230,12 +243,27 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
       room.busy(failure || "加载中", true, !!failure);
       return;
     }
-    if (timeline?.raceId === state.raceId) return;
+    if (timeline?.raceId === state.raceId) {
+      if (timeline.startsAt === Infinity && state.phase !== "grid") {
+        timeline.startsAt = state.startsAt;
+        if (held) sendInput(held);
+      }
+      return;
+    }
     const spec = { ...options.spec, raceId: state.raceId };
     const predictor = createPredictor({ ...options, spec }, seat, "client");
-    timeline = new Timeline(predictor, seat, state.raceId, state.startsAt, clock);
+    const startsAt = state.phase === "grid" ? Infinity : state.startsAt;
+    timeline = new Timeline(predictor, seat, state.raceId, startsAt, clock);
     room.hide();
     view.start(seat, spec);
+    if (state.phase === "grid") {
+      const current = timeline;
+      void view.prepareGrid().then(() => {
+        if (current === timeline && info?.phase === "grid") gridFrame = "waiting";
+      }).catch(() => {
+        if (current === timeline) failStart();
+      });
+    }
     if (pendingFrame) timeline.accept(pendingFrame);
     pendingFrame = undefined;
     syncInput();
@@ -246,7 +274,8 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
     const changed = !info || state.revision !== info.revision;
     if (!changed && info && (info.specId !== state.specId || (info.raceId && info.raceId !== state.raceId) ||
         (info.phase === "results" && state.phase !== "results") ||
-        (info.phase === "racing" && state.phase === "countdown"))) return;
+        (info.phase === "racing" && state.phase === "countdown") ||
+        (state.phase === "grid" && info.phase !== "waiting" && info.phase !== "grid"))) return;
     const enteringRoom = !info && state.phase === "waiting";
     if (!enteringRoom && state.phase !== info?.phase) chat.collapse();
     if (changed || state.phase === "results" || state.settling) stop();
@@ -359,7 +388,7 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
       connection.onopen = () => connection.send(JSON.stringify({ type: "hello", ticket }));
       connection.onmessage = event => {
         try { receive(event, current, code); }
-        catch { leave("对战状态异常，请重新进入", code); }
+        catch { if (!failStart()) leave("对战状态异常，请重新进入", code); }
       };
       connection.onclose = () => reconnect(info?.code ?? code, current);
     } catch (error) {
@@ -375,9 +404,18 @@ export function startDuel(canvas: HTMLCanvasElement, menu: HTMLElement, ui: HTML
     try {
       input.discardTransitions();
       latest = timeline.sample(at);
-      if (latest) view.render(latest, at, names);
+      if (!latest) return;
+      view.render(latest, at, names);
+      if (gridFrame && info?.phase === "grid") {
+        if (dialog.open || !view.gridVisible()) gridFrame = "waiting";
+        else if (gridFrame === "waiting") gridFrame = "rendered";
+        else {
+          gridFrame = undefined;
+          command("gridReady", { raceId: info.raceId, build: build.buildId });
+        }
+      }
     } catch {
-      leave("联机驾驶内核异常，请重新进入");
+      if (!failStart()) leave("联机驾驶内核异常，请重新进入");
     }
   }
 

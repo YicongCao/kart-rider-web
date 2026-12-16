@@ -1,7 +1,7 @@
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import {
-  CHAT_HISTORY, parseChat, MAX_SEATS, RECONNECT_MS, ROOM_CODE,
-  type ChatHistory, type ChatMessage, type PackManifest,
+  CHAT_HISTORY, GRID_HOLD_MS, GRID_TIMEOUT_MS, parseChat, MAX_SEATS, RECONNECT_MS, ROOM_CODE,
+  type ChatHistory, type ChatMessage, type PackManifest, type RoomPhase,
 } from "../src/online/protocol";
 import type { Accounts, BattleStart } from "./accounts";
 import { lockGrid, type Catalog, type Track } from "./catalog";
@@ -97,7 +97,6 @@ export class Rooms {
   }
 }
 
-type Phase = "waiting" | "countdown" | "racing" | "results";
 type Standing = Archive["results"][number] & {
   nickname: string; kartId: string; xpAwarded: number; status: "finished" | "dnf";
 };
@@ -110,7 +109,9 @@ class Room {
   private host = -1;
   private idleUntil: number;
   private revision = 0;
-  private phase: Phase = "waiting";
+  private phase: RoomPhase = "waiting";
+  private readonly pendingSeats = new Set<number>();
+  private gridUntil = 0;
   private track: Track;
   private grid!: ReturnType<typeof lockGrid>;
   private engine?: RaceEngine;
@@ -127,7 +128,8 @@ class Room {
     this.track = config.catalog.tracks.find(row => row.id === "village_I04") ?? config.catalog.tracks[0];
   }
 
-  get running() { return this.phase === "countdown" || this.phase === "racing"; }
+  private get starting() { return this.phase === "grid" || this.phase === "countdown"; }
+  get running() { return this.starting || this.phase === "racing"; }
   get blocked() { return !!this.pending; }
 
   member(accountId: string) {
@@ -158,7 +160,8 @@ class Room {
         seat: slot.seat, nickname: slot.nickname, kartId: slot.kartId, connected: !!slot.peer,
         ready: slot.ready, loaded: slot.loaded, loadFailed: slot.loadFailed,
       })),
-      raceId: this.engine?.spec.raceId ?? this.start?.raceId ?? "", startsAt: this.engine?.startsAt ?? 0,
+      raceId: this.engine?.spec.raceId ?? this.start?.raceId ?? "",
+      startsAt: this.phase === "grid" ? 0 : this.engine?.startsAt ?? 0,
       results: this.results, invalid: this.invalid, settling: this.blocked,
     });
   }
@@ -208,7 +211,7 @@ class Room {
         slot.peer = null;
         slot.loaded = slot.ready = slot.loadFailed = false;
         slot.expires = time + RECONNECT_MS;
-        if (this.phase === "countdown") this.cancel();
+        if (this.starting) this.cancel();
         this.engine?.presence(slot.seat, "offline");
         if (!this.expire(time)) this.announce(time);
       },
@@ -252,7 +255,7 @@ class Room {
       return;
     }
     if (data.type === "input") {
-      if (this.engine && data.raceId === this.engine.spec.raceId && Object.keys(data).length === 5 &&
+      if (this.phase !== "grid" && this.engine && data.raceId === this.engine.spec.raceId && Object.keys(data).length === 5 &&
           typeof data.step === "number" && typeof data.seq === "number" && typeof data.mask === "number") {
         this.engine.input(slot.seat, { step: data.step, seq: data.seq, mask: data.mask }, now);
       }
@@ -270,6 +273,16 @@ class Room {
       return;
     }
     if (data.revision !== this.revision || (data.specId !== undefined && data.specId !== this.grid.specId)) return;
+    if (data.type === "gridReady" || data.type === "gridFailed") {
+      if (!this.starting || !this.engine || data.raceId !== this.engine.spec.raceId ||
+          data.specId !== this.grid.specId || data.build !== this.config.catalog.build) return;
+      if (data.type === "gridFailed") {
+        this.abortStart(now, "比赛加载失败，请重试");
+      } else if (this.phase === "grid" && this.pendingSeats.delete(slot.seat) && !this.pendingSeats.size) {
+        this.gridUntil = now + GRID_HOLD_MS;
+      }
+      return;
+    }
     if (data.type === "loaded" || data.type === "loadFailed") {
       if (data.build !== this.config.catalog.build) return "版本已更新，请刷新页面";
       if (this.phase !== "waiting") {
@@ -307,16 +320,18 @@ class Room {
       if (slots.some(row => !row.loaded)) return "还有车手未加载完成";
       if (slots.some(row => row !== slot && !row.ready)) return "还有车手未准备";
       try {
-        this.engine = this.config.createRace({ ...this.grid, raceId: randomUUID() }, now);
+        this.engine = this.config.createRace({ ...this.grid, raceId: randomUUID() });
       } catch {
         return "比赛加载失败，请重试";
       }
       this.roster = slots.map(({ seat, kartId, accountId, nickname }) => ({ seat, kartId, accountId, nickname }));
-      this.phase = "countdown";
+      this.phase = "grid";
+      this.gridUntil = now + GRID_TIMEOUT_MS;
+      for (const player of slots) this.pendingSeats.add(player.seat);
       slot.ready = true;
     } else return;
     this.announce(now);
-    if (this.phase === "countdown") {
+    if (this.phase === "grid") {
       for (const player of this.slots.values()) this.snapshot(player, now);
     }
   }
@@ -332,8 +347,15 @@ class Room {
 
   private cancel() {
     this.engine = undefined;
+    this.pendingSeats.clear();
     this.phase = "waiting";
     this.reset();
+  }
+
+  private abortStart(now: number, message: string) {
+    this.cancel();
+    this.announce(now);
+    this.broadcast({ type: "error", message });
   }
 
   private remove(slot: Slot, now: number, reason: "left" | "disconnect") {
@@ -341,7 +363,7 @@ class Room {
     this.slots.delete(slot.seat);
     if (!this.slots.size) this.chat.length = 0;
     if (slot.seat === this.host) this.host = this.ordered().find(row => row.peer)?.seat ?? -1;
-    if (this.phase === "countdown") this.cancel();
+    if (this.starting) this.cancel();
     else if (this.phase === "waiting") this.reset();
     else if (this.engine) {
       this.engine.presence(slot.seat, reason);
@@ -368,6 +390,15 @@ class Room {
   tick(now: number) {
     if (this.expire(now)) return;
     if (this.pending && now >= this.retryAt) this.commit(now);
+    if (this.engine && this.phase === "grid" && now >= this.gridUntil) {
+      if (this.pendingSeats.size) {
+        this.abortStart(now, "入场超时，请重新准备");
+        return;
+      }
+      this.engine.startCountdown(now);
+      this.phase = "countdown";
+      this.announce(now);
+    }
     if (this.engine && this.phase === "countdown" && now >= this.engine.startsAt) {
       const { spec, startsAt } = this.engine;
       this.start = {
@@ -406,9 +437,7 @@ class Room {
   private finish(now: number, invalid: boolean) {
     if (!this.engine) return;
     if (!this.start) {
-      this.cancel();
-      this.broadcast({ type: "error", message: "比赛加载失败，请重试" });
-      this.announce(now);
+      this.abortStart(now, "比赛加载失败，请重试");
       return;
     }
     this.pending = {

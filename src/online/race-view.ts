@@ -13,7 +13,7 @@ import type { Gf3044RaceFrame } from "../game/gf3044-race-core";
 import { GRID_SIGNALS, Hud } from "../ui/hud";
 import { readHudEra } from "../ui/hud-era";
 import { WrongWayWarning } from "../ui/wrong-way-warning";
-import { MAX_SEATS, STEP_MS, type RemoteBody, type RaceSpec } from "./protocol";
+import { COUNTDOWN_MS, MAX_SEATS, STEP_MS, type RemoteBody, type RaceSpec } from "./protocol";
 import type { RenderFrame } from "./timeline";
 import { formatTime } from "../util/format";
 import { nickname, RaceStandings } from "./race-standings";
@@ -21,6 +21,18 @@ import { teams } from "./ui";
 import "./race.css";
 
 const characters = ["dao", "bazzi", "dizni", "ethi", "kephi", "marid", "mos", "uni"];
+
+function elementVisible(element: HTMLElement) {
+  if (!element.offsetWidth || !element.offsetHeight) return false;
+  if (typeof element.checkVisibility === "function") {
+    return element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+  }
+  for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+    const style = getComputedStyle(node);
+    if (style.visibility !== "visible" || style.opacity === "0") return false;
+  }
+  return true;
+}
 
 function laps(steps: number[]) {
   return steps.map((step, i) => (step - (steps[i - 1] ?? 0)) * STEP_MS);
@@ -126,11 +138,11 @@ export class RaceView {
   private readonly place: HTMLElement;
   private readonly treads = Array.from({ length: 4 }, () => new Vector3());
   private previous?: Gf3044RaceFrame;
-  private beat = -1;
+  private beat: number = GRID_SIGNALS.length;
   private lastRender = 0;
   private watching = false;
 
-  constructor(canvas: HTMLCanvasElement, root: HTMLElement, menu: () => void, reset: () => void) {
+  constructor(canvas: HTMLCanvasElement, private readonly root: HTMLElement, menu: () => void, reset: () => void) {
     this.world = new RaceWorld(canvas, false, modelOutlinesEnabled());
     this.hud = new Hud(root, {
       onPause: menu, onResume: menu, onQuit: menu, onRestart: menu, onCancelLoad: menu, onRetry: menu,
@@ -209,7 +221,7 @@ export class RaceView {
     this.contactSeq = 0;
     this.watch(false);
     this.lastRender = 0;
-    this.beat = -1;
+    this.beat = GRID_SIGNALS.length;
     this.previous = undefined;
     this.follow(seat);
     this.world.resize();
@@ -221,6 +233,19 @@ export class RaceView {
       view.setGroundTrailEnabled(index !== seat || this.world.skidMarks === null);
     }
     this.audio.playRace(this.world.track!.music);
+  }
+
+  async prepareGrid() {
+    const signals = [...this.root.querySelectorAll<HTMLImageElement>("[data-signal]")];
+    const minimap = new Image();
+    minimap.src = `/assets/${this.world.track!.minimap}`;
+    await Promise.all([...signals, minimap].map(image => image.decode()));
+  }
+
+  gridVisible() {
+    const renderer = this.world.renderer;
+    if (renderer.getContext().isContextLost()) throw Error("比赛画面加载失败");
+    return elementVisible(renderer.domElement) && elementVisible(this.place);
   }
 
   private follow(seat: number) {
@@ -311,7 +336,7 @@ export class RaceView {
     const delta = this.lastRender ? Math.min(0.1, Math.max(0, (at - this.lastRender) / 1000)) : 0;
     this.lastRender = at;
     const beat = elapsed >= 1000 ? -1 : Math.min(3, Math.max(0, Math.ceil(-elapsed / 1000)));
-    if (beat !== this.beat) {
+    if (elapsed >= -COUNTDOWN_MS && beat < this.beat) {
       if (beat < 0) this.hud.hideCountdown();
       else {
         this.hud.showCountdown(GRID_SIGNALS[beat]);
