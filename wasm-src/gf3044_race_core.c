@@ -1444,7 +1444,9 @@ static void core_step_commit(gf3044_race_session *s, const core_continuation *ne
   v->angvel_y = v->yaw_rate;
   v->angvel_z = 0.0f;
 
-  core_commit_race(s, dt, sy, cy, 0);
+  int reset_requested = s->route_points >= 2u && !s->race.finished &&
+                        core_reset_plane_query(s, v->x, v->y, v->z);
+  core_commit_race(s, dt, sy, cy, reset_requested);
   v->drift_steer = s->drift.steer;
 }
 
@@ -1486,8 +1488,7 @@ static void core_commit_race(gf3044_race_session *s, float dt, float sy, float c
         } else {
           s->race.off_course = 0.0f;
         }
-        if (reset_requested || s->race.off_course > 3.0f || v->y < route.y - 25.0f ||
-            core_reset_plane_query(s, v->x, v->y, v->z)) {
+        if (reset_requested || s->race.off_course > 3.0f || v->y < route.y - 25.0f) {
           core_respawn(s, route.index, 1);
         } else {
           if (delta > half) s->race.lap_armed = 0;

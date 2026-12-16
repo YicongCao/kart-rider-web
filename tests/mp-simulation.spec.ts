@@ -545,6 +545,35 @@ test("mixed grid, release, repeated reset and recovery on every admitted track",
   }
 });
 
+test("mine_S03 uses KartSim wheel contact to distinguish the deck from the reset surface", async () => {
+  const id = "mine_S03";
+  const opts = await options([0, 1], id, ["cotton1"]);
+  const track = createKartSimTrack((await loadTrack(id, "public/assets")).collision, id);
+  const config = configs.get("cotton1")!;
+  const cases = [
+    { pose: [586.7831420898438, 54.97441482543945, -964.627685546875, 1.60385794127946], reset: false },
+    { pose: [558.7123616536459, 46.85521952311198, -932.9283447265625, 0], reset: true },
+  ] as const;
+  for (const { pose, reset } of cases) {
+    const [startX, startY, startZ, yaw] = pose;
+    const practice = new KartSimVehicle(track, config.kart, config.meta, opts.spec.channel,
+      { x: startX, y: startY, z: startZ }, yaw);
+    practice.step(0.002, {});
+    expect(practice.consumeResetRequest()).toBe(reset);
+    const starts = opts.scene.starts.slice();
+    starts[0] = [...pose];
+    const settings = { ...opts, scene: { ...opts.scene, starts } };
+    const world = createWorld(settings);
+    const predictor = createPredictor(settings, 0, "client");
+    predictor.restore(unpackSeatSnapshot(world.snapshotFor(0, clock)));
+    advance(world, []);
+    predictor.step(0);
+    expect(world.driver(0).resetSeq).toBe(Number(reset));
+    expect(world.frame(0).state.resetCount).toBe(Number(reset));
+    deepStrictEqual(predictor.frame(), world.frame(0));
+  }
+});
+
 test("mapped manual resets stay on deck and automatic recovery reads the same TRK2 table", async () => {
   let mapped = 0;
   for (const [id, mappings] of Object.entries(pack.resets)) {
@@ -680,6 +709,7 @@ test("eight different karts finish on expanded tracks without a reset loop at mi
       const label = id + "/" + mixed[seat];
       expect(world.driver(seat).finishStep, label).not.toBeNull();
       expect(world.driver(seat).lapSteps, label).toHaveLength(practiceLapRule(id).laps);
+      expect(world.driver(seat).resetSeq, label).toBe(0);
     }
     console.log("mixed", id, standard.map(seat => [world.driver(seat).finishStep, world.driver(seat).resetSeq]));
   }

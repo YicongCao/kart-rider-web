@@ -22,7 +22,7 @@
 
 ## 多人竞速
 
-服务端和浏览器本车预测都通过 [KartSimMotion](../src/online/simulation/kartsim-motion.ts) 驱动同一个版本的 `KartSimVehicle`。频道固定为 `cn-s7`，每步 2 ms。漂移松键后的衰减、集气、松油再按触发的小喷和氮气库存均由 AL 更新。赛道空间索引按 TRK2 场景共享。每步先更新车辆，再由联机 WASM 统一求解车车接触并回写车身，最后提交圈门和复位。比赛成绩以服务端为准。
+服务端和浏览器本车预测都通过 [KartSimMotion](../src/online/simulation/kartsim-motion.ts) 驱动同一个版本的 `KartSimVehicle`。频道固定为 `cn-s7`，每步 2 ms。漂移松键后的衰减、集气、松油再按触发的小喷和氮气库存均由 AL 更新。赛道空间索引按 TRK2 场景共享。每步先更新车辆，再由联机 WASM 统一求解车车接触并回写车身，最后提交圈门和复位。比赛成绩以服务端为准。复位面由 KartSim 按轮胎接触判断，避免 RaceCore 再按车身高度命中下层复位面。联机保留越界和坠落保护。
 
 CP4 同时保存 RaceCore 赛事状态和 KartSim 驾驶状态。恢复时按场次和座位核对配置，继续处理尚未确认的按键。旧路径可在兼容测试中用 `SimulationOptions.engine` 指定 `"race-core"`，保留 CP3。单人调试开关不改变联机内核。[多人协议与目录](product/multiplayer.md)
 

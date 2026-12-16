@@ -270,9 +270,10 @@ Web 已呈现跨圈胎痕、仪表、车灯和提示音。[共享核心第二段
 
 ### 2026-12-16 · 多人竞速默认使用 KartSim
 
-- [x] trace (Web) · 默认同用计时赛的 `KartSimVehicle` 和 `cn-s7`。联机每 2 ms 更新一次，WASM 通过 `gf3044RaceOnlineKartSimCommit` 提交圈门、复位及完赛，保留旧 RaceCore 驾驶对照。运行 `node wasm-src/build-race-core.mjs`，产物 SHA-256 为 `706286df0bce15e840b5cd7290d2de3c7f07390d4224b0c1482b98435bd8259b`。
+- [x] trace (Web) · 默认同用计时赛的 `KartSimVehicle` 和 `cn-s7`。联机每 2 ms 更新一次，WASM 通过 `gf3044RaceOnlineKartSimCommit` 提交圈门、复位及完赛，保留旧 RaceCore 驾驶对照。运行 `node wasm-src/build-race-core.mjs`，产物 SHA-256 为 `a3fbafc36710eae7093632104ac21d21678aac0efb9bc0ab25969f70498a5af4`。
 - [x] trace (Web) · `tests/mp-simulation.spec.ts` 对照棉花糖 C1 短按 140 ms 与长按 700 ms，逐步核对单人、联机权威状态和本车预测。松键后的衰减与集气一致。棉花糖 SR 在松油后从 CP4 恢复，下一次加速触发小喷。默认和兼容路径分别完成 20 图圈门复核及起跳中回滚。
-- [x] trace (Web) · 本地双浏览器在城镇运河完成三圈并结算。外层证据为 `work/playtests/mp-kartsim-20261216/integration/{gate,final-race,pack-final}.log`。[驾驶复验](docs/handling.md) · [目录与线协议](docs/product/multiplayer.md)
+- [x] trace (Web) · `mine_S03` 混合八车的棉花糖 C1 曾在约 868–886 m 复位四次。首个位置的车轮命中正常道路，原 RaceCore 的车身高度查询却触发下层复位面。KartSim 路径改由车辆报告复位面接触，保留越界和坠落保护。八车复跑零复位，真实复位面仍生效。回归见 `tests/mp-simulation.spec.ts` 和外层 `work/playtests/mp-kartsim-20261216/integration/{mine-hits,mine-before,mine-fixed}.log`。
+- [x] trace (Web) · 首版联机包的本地双浏览器在城镇运河完成三圈并结算。外层证据为 `work/playtests/mp-kartsim-20261216/integration/{gate,final-race,pack-final}.log`。[驾驶复验](docs/handling.md) · [目录与线协议](docs/product/multiplayer.md)
 - [ ] GF3044 原生车车接触逐步对照、动态 rail、实体手机及公网八人长赛仍待验证。
 
 ### 2026-12-15 · 单人赛道支撑与自动复位
