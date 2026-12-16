@@ -388,7 +388,7 @@ export class RaceView {
         }
       }
     }
-    const pose = follow?.camera ?? local.camera;
+    const pose = frame.camera;
     camera.position.set(pose.x, pose.y, pose.z);
     camera.up.set(pose.upX, pose.upY, pose.upZ);
     camera.lookAt(pose.targetX, pose.targetY, pose.targetZ);

@@ -131,7 +131,7 @@ test("online wrong-way feedback uses confirmed motion and follows each spectator
       const follow = target ? { seat: target, camera, lapSteps: [] } : undefined;
       const snapshot = { step, deadline: 10_000, remotes, follow,
         local: { seat: 0, lapSteps: [], resetSeq, finishStep: target ? 1 : null, dnfStep: null } };
-      view.render({ seat: 0, local, confirmed, snapshot, remotes, follow, watching: !!target, elapsed: 8_000 },
+      view.render({ seat: 0, local, camera, confirmed, snapshot, remotes, follow, watching: !!target, elapsed: 8_000 },
         performance.now(), new Map());
       return visible();
     };
