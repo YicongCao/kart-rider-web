@@ -72,7 +72,7 @@ import { surfaceAllowsSkidMarks, trackSurface } from "./track-surface";
 import { skidMarkEmissionWanted, type SkidMarkInspect } from "./skid-marks";
 import { Menu } from "../ui/menu";
 import { GRID_SIGNALS, Hud, type RaceResult } from "../ui/hud";
-import type { HudEra } from "../ui/hud-era";
+import { DEFAULT_HUD_ERA, type HudEra } from "../ui/hud-era";
 import { Gf3044VehicleStep } from "./gf3044-vehicle-step";
 import {
   GF3044_RACE_EVENT_TYPE,
@@ -260,7 +260,7 @@ export class Game {
   private selectedKartId = "";
   private selectedCharacterId = "";
   private selectedSpeedChannelId: SpeedChannelId = DEFAULT_SPEED_CHANNEL_ID;
-  private selectedHudEra: HudEra = "early";
+  private selectedHudEra: HudEra = DEFAULT_HUD_ERA;
   private selectedEngine: PracticeEngine = "kartsim";
   private currentTrack: TrackInfo | null = null;
   private currentKart: KartCatalogEntry | null = null;

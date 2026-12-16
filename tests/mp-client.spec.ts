@@ -323,6 +323,12 @@ test.describe("packed multiplayer client", () => {
     expect(snapshot[1]).toBe(WIRE_VERSION);
     peer!.send(Buffer.from(snapshot));
     await expect(page.locator(".duel-rival")).toBeHidden();
+    await expect(page.locator(".duel-race .race-hud")).toHaveAttribute("data-hud-era", "late");
+    await expect(page.locator(".duel-race .race-driver")).toBeHidden();
+    const place = page.locator(".duel-race .race-place");
+    await expect(place).toHaveAttribute("aria-label", "第 5 名，共 8 位车手");
+    await expect(place).toHaveCSS("--rank", "5");
+    await expect(place).toHaveCSS("--racers", "8");
     await expect(page.locator("[data-minimap-road] circle:visible")).toHaveCount(7);
     const rows = page.locator(".duel-standing");
     await expect(page.locator(".duel-standing[data-self] .duel-self")).toBeVisible();
@@ -338,6 +344,7 @@ test.describe("packed multiplayer client", () => {
     for (const [width, height] of [[1280, 800], [844, 390], [667, 375]]) {
       await session.send("Emulation.setTouchEmulationEnabled", { enabled: width < 1000 });
       await page.setViewportSize({ width, height });
+      await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
       await expect.poll(() => page.evaluate(() => {
         const rect = (node: Element) => node.getBoundingClientRect();
         const list = rect(document.querySelector(".duel-standings")!);
@@ -345,7 +352,9 @@ test.describe("packed multiplayer client", () => {
           a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
         const hud = document.querySelectorAll(".race-place, .race-portrait, .race-slots, .race-map, .race-actions, .touch-controls");
         const tags = [...document.querySelectorAll(".duel-name")].filter(node => getComputedStyle(node).visibility === "visible").map(rect);
-        return ![...hud].some(node => overlaps(list, rect(node))) && tags.length > 0 &&
+        const rank = rect(document.querySelector(".race-place")!);
+        return !overlaps(rank, rect(document.querySelector(".race-slots")!)) &&
+          ![...hud].some(node => overlaps(list, rect(node))) && tags.length > 0 &&
           tags.every((tag, i) => tag.left >= 0 && tag.right <= innerWidth && tag.top >= 0 &&
             !overlaps(tag, list) && !tags.slice(i + 1).some(other => overlaps(tag, other)));
       })).toBe(true);
@@ -375,6 +384,8 @@ test.describe("packed multiplayer client", () => {
     await expect(rows.last()).toHaveAttribute("data-self", "");
     await expect(page.locator('.duel-standing[data-seat="3"]')).not.toContainText("离线");
     await expect(page.locator(".duel-standing[data-follow]")).toHaveAttribute("data-seat", String(watching.follow!.seat));
+    const followed = watching.remotes.find(driver => driver.seat === watching.follow!.seat)!;
+    await expect(place).toHaveCSS("--rank", String(followed.rank));
     await expect(page.locator(`.duel-name[data-seat="${watching.follow!.seat}"]`)).toBeHidden();
     const results = players.map(player => ({ ...player, rank: player.seat < 2 ? 1 : null,
       timeMs: player.seat < 2 ? 150000 : null, gapMs: 0, bestLapMs: 50000, dnfReason: "timeout", xpAwarded: 2 }));

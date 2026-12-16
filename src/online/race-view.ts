@@ -11,6 +11,7 @@ import { RaceWorld } from "../game/world";
 import { skidMarkEmissionWanted } from "../game/skid-marks";
 import type { Gf3044RaceFrame } from "../game/gf3044-race-core";
 import { GRID_SIGNALS, Hud } from "../ui/hud";
+import { readHudEra } from "../ui/hud-era";
 import { MAX_SEATS, STEP_MS, type RemoteBody, type RaceSpec } from "./protocol";
 import type { RenderFrame } from "./timeline";
 import { formatTime } from "../util/format";
@@ -111,6 +112,7 @@ export class RaceView {
   readonly world: RaceWorld;
   readonly audio = new AudioManager();
   readonly hud: Hud;
+  private readonly hudEra = readHudEra();
   private readonly karts = new Map<number, CarView>();
   private readonly markers: SVGCircleElement[];
   private readonly standings: RaceStandings;
@@ -191,7 +193,7 @@ export class RaceView {
         this.trackId = track.id;
       }));
     }
-    const loaded = await Promise.allSettled([...tasks, this.hud.prepareEra("early")]);
+    const loaded = await Promise.allSettled([...tasks, this.hud.prepareEra(this.hudEra)]);
     for (const result of loaded) if (result.status === "rejected") throw result.reason;
   }
 
@@ -225,7 +227,7 @@ export class RaceView {
     const meta = view.meta;
     const kartId = view.kart!.id;
     this.hud.show(this.world.track!, {
-      kartId, targetLaps: this.targetLaps, speedChannel: "cn-s7", hudEra: "early",
+      kartId, targetLaps: this.targetLaps, speedChannel: "cn-s7", hudEra: this.hudEra,
       nitroCapacity: resolveKartTuning("cn-s7", kartId, meta).tuning.n2oCapacity,
       tachometerName: meta?.parameters?.TachometerName,
     });
@@ -372,7 +374,8 @@ export class RaceView {
     const rank = snapshot.remotes.find(remote => remote.seat === target)?.rank ?? own.rank;
     const count = remotes.length + 1;
     this.place.dataset.rank = String(rank ?? "—");
-    this.place.style.setProperty("--rank-x", -78 * ((rank ?? 1) - 1) + "em");
+    this.place.style.setProperty("--rank", String(rank ?? 1));
+    this.place.style.setProperty("--racers", String(count));
     this.place.setAttribute("aria-label", rank ? "第 " + rank + " 名，共 " + count + " 位车手" : "未完赛");
     const seconds = Math.ceil((snapshot.deadline - snapshot.step) * STEP_MS / 1000);
     const score = own.finishStep ? formatTime(own.finishStep * STEP_MS) : "DNF";

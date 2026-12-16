@@ -63,22 +63,28 @@ function opaquePixels(portrait: Locator) {
       .filter((value, index) => index % 4 === 3 && value > 0).length);
 }
 
-test("HUD 风格 defaults to early and persists late across reloads", async ({ browser }) => {
+test("HUD 风格 defaults to late and preserves explicit preferences across reloads", async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   const early = page.locator('[data-room-hud-era="early"]');
   const late = page.locator('[data-room-hud-era="late"]');
   await openRoom(page);
+  await expect(early).toHaveAttribute("aria-pressed", "false");
+  await expect(late).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate((eraKey) => localStorage.getItem(eraKey), eraKey)).toBeNull();
+  await early.click();
+  expect(await page.evaluate(key => localStorage.getItem(key), eraKey)).toBe("early");
+  await page.reload();
   await expect(early).toHaveAttribute("aria-pressed", "true");
   await expect(late).toHaveAttribute("aria-pressed", "false");
-  expect(await page.evaluate((eraKey) => localStorage.getItem(eraKey), eraKey)).toBeNull();
   await late.click();
   await expect(late).toHaveAttribute("aria-pressed", "true");
   await expect(early).toHaveAttribute("aria-pressed", "false");
   expect(await page.evaluate((eraKey) => localStorage.getItem(eraKey), eraKey)).toBe("late");
   await page.reload();
-  await expect(page.locator('[data-room-hud-era="late"]')).toHaveAttribute("aria-pressed", "true");
-  await page.locator('[data-room-hud-era="early"]').click();
-  expect(await page.evaluate((eraKey) => localStorage.getItem(eraKey), eraKey)).toBe("early");
+  await expect(late).toHaveAttribute("aria-pressed", "true");
+  await page.evaluate(key => localStorage.setItem(key, "invalid"), eraKey);
+  await page.reload();
+  await expect(late).toHaveAttribute("aria-pressed", "true");
 });
 
 test("early era uses the selected rider, analog dial and compact timing on the default channel", async ({ browser }) => {
@@ -89,6 +95,7 @@ test("early era uses the selected rider, analog dial and compact timing on the d
     if (request.url().includes("/assets/ui/gf3044/hud-late/")) lateRequests.push(request.url());
   });
   await openRoom(page);
+  await pickEra(page, "early");
   await startRace(page);
   const hud = page.locator(".race-hud");
   await expect(hud).toHaveAttribute("data-instrument", "retro");
@@ -212,7 +219,7 @@ for (const era of ["early", "late"] as const) {
   });
 }
 
-test("late era preserves the original classic instruments and skips both alternative sheets", async ({ browser }) => {
+test("default late era preserves the original classic instruments and skips both alternative sheets", async ({ browser }) => {
   test.setTimeout(120_000);
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   const requested: string[] = [];
@@ -220,7 +227,6 @@ test("late era preserves the original classic instruments and skips both alterna
     if (/\/gf3044\/hud-(early|late)\//.test(request.url())) requested.push(new URL(request.url()).pathname);
   });
   await openRoom(page);
-  await pickEra(page, "late");
   await startRace(page);
   const hud = page.locator(".race-hud");
   await expect(hud).toHaveAttribute("data-hud-era", "late");
@@ -245,6 +251,7 @@ test("changing riders and switching back to early replaces the late V1 instrumen
     await page.keyboard.press("Escape");
     await page.locator('[data-modal-action="quit"]').click();
   };
+  await pickEra(page, "early");
   await startRace(page);
   const firstRider = await portrait.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
   await returnToRoom();
@@ -294,6 +301,7 @@ test("early and late eras differ in key selectors and screenshots", async ({ bro
   test.setTimeout(120_000);
   const earlyPage = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   await openRoom(earlyPage);
+  await pickEra(earlyPage, "early");
   await startRace(earlyPage);
   await expect(earlyPage.locator(".race-hud")).toHaveAttribute("data-instrument", "retro");
   const earlyDigit = await earlyPage.locator(".race-place").evaluate((element) => {

@@ -101,6 +101,7 @@ test("room starts use GF3044 lap counts and return with the correct PB and vehic
 
       await page.goto(vite.resolvedUrls!.local[0]);
       await page.getByRole("button", { name: "单人计时赛" }).click();
+      await page.locator('[data-room-hud-era="early"]').click();
       if (id !== "village") await chooseTrack(page, id);
       if (channel !== "cn-s7") {
         await page.getByRole("combobox", { name: "速度频道" }).click();

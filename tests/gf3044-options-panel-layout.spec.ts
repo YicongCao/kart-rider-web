@@ -154,9 +154,9 @@ for (const viewport of [
       expect(speed.buttons.map((button) => button.text)).toEqual(["标准", "无限"]);
       expect(era.buttons.map((button) => button.text)).toEqual(["早期", "后期"]);
       expect(speed.buttons.map((button) => button.pressed)).toEqual(["true", "false"]);
-      expect(era.buttons.map((button) => button.pressed)).toEqual(["true", "false"]);
+      expect(era.buttons.map((button) => button.pressed)).toEqual(["false", "true"]);
       expect(speed.buttons[0].background).toContain("option-left-2.png");
-      expect(era.buttons[0].background).toContain("option-left-2.png");
+      expect(era.buttons[1].background).toContain("option-right-2.png");
       for (const row of initial.rows.slice(3)) {
         expect(row.controlBackground).toContain("option-left-1.png");
         expect(row.controlBackground).toContain("option-right-1.png");
@@ -169,7 +169,7 @@ for (const viewport of [
       await expect(engine).toHaveText("KartSim");
       expect(await engine.locator(".gf-combobox-label").evaluate(label => label.scrollWidth <= label.clientWidth)).toBe(true);
       if (viewport.touch) expect(initial.rows[2].control.height).toBeGreaterThanOrEqual(44);
-      await capture(page, testInfo, `${viewport.width}x${viewport.height}-standard-early`);
+      await capture(page, testInfo, `${viewport.width}x${viewport.height}-standard-late`);
 
       const toggle = async (selector: string) =>
         viewport.touch ? page.locator(selector).tap() : page.locator(selector).click();
@@ -179,30 +179,30 @@ for (const viewport of [
       await expect(engines).toBeInViewport({ ratio: 1 });
       await toggle('[data-option-value="wasm"]');
       await toggle('[data-room-speed="cn-s4"]');
-      await toggle('[data-room-hud-era="late"]');
+      await toggle('[data-room-hud-era="early"]');
       await expect(page.locator('[data-room-speed="cn-s4"]')).toHaveAttribute("aria-pressed", "true");
       await expect(page.locator('[data-room-speed="cn-s7"]')).toHaveAttribute("aria-pressed", "false");
-      await expect(page.locator('[data-room-hud-era="late"]')).toHaveAttribute("aria-pressed", "true");
-      await expect(page.locator('[data-room-hud-era="early"]')).toHaveAttribute("aria-pressed", "false");
+      await expect(page.locator('[data-room-hud-era="late"]')).toHaveAttribute("aria-pressed", "false");
+      await expect(page.locator('[data-room-hud-era="early"]')).toHaveAttribute("aria-pressed", "true");
       await expect(page.locator('[data-room-speed="cn-s4"]')).toHaveCSS(
         "background-image",
         /option-right-2\.png/,
       );
-      await expect(page.locator('[data-room-hud-era="late"]')).toHaveCSS(
+      await expect(page.locator('[data-room-hud-era="early"]')).toHaveCSS(
         "background-image",
-        /option-right-2\.png/,
+        /option-left-2\.png/,
       );
 
       const changed = await readLayout(page);
       await expect(engine).toHaveText("WASM");
       expect(changed.rows[0].buttons.map((button) => button.pressed)).toEqual(["false", "true"]);
-      expect(changed.rows[1].buttons.map((button) => button.pressed)).toEqual(["false", "true"]);
+      expect(changed.rows[1].buttons.map((button) => button.pressed)).toEqual(["true", "false"]);
       for (const row of changed.rows.slice(3)) {
         expect(row.control.width).toBeCloseTo(changed.rows[0].control.width, 1);
         expect(row.control.height).toBeCloseTo(changed.rows[0].control.height, 1);
       }
 
-      await capture(page, testInfo, `${viewport.width}x${viewport.height}-infinite-late`);
+      await capture(page, testInfo, `${viewport.width}x${viewport.height}-infinite-early`);
       expect(pageErrors).toEqual([]);
     } finally {
       await page.close();

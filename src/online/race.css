@@ -1,18 +1,24 @@
 .duel-race .race-hud[data-hud-era="early"] .race-place[data-rank] {
-  background-position-x: var(--rank-x);
+  background-position-x: calc((1 - var(--rank)) * 78em);
 }
-.duel-race .race-hud:not([data-hud-era="early"]) .race-place[data-rank] {
-  background: none;
-  color: #ffe684;
-  text-shadow: 0 2px 2px #132746;
+.duel-race .race-hud[data-hud-era="late"] .race-standing {
+  top: auto;
+  bottom: calc(65% + 8px);
+  width: 125em;
+  height: 46em;
 }
-.duel-race .race-hud:not([data-hud-era="early"]) .race-place[data-rank]::before {
-  content: attr(data-rank);
-  font: 900 36px/1 "KartRiderUI", sans-serif;
-  background: none;
+.duel-race .race-hud[data-hud-era="late"] .race-place[data-rank]::before {
+  background-position-x: calc(-43em * var(--rank));
 }
-.duel-race .race-hud:not([data-hud-era="early"]) .race-place :is(i, span),
-.duel-race .race-hud:not([data-hud-era="early"]) .race-place::after,
+.duel-race .race-hud[data-hud-era="late"] .race-place[data-rank]::after {
+  background-position-x: calc((1 - min(4, var(--rank))) * 27em);
+}
+.duel-race .race-hud[data-hud-era="late"] .race-place[data-rank] i {
+  background-position-x: calc(-20em * var(--racers));
+}
+.duel-race .race-driver,
+.duel-race .race-place[data-rank="—"] i,
+.duel-race .race-place[data-rank="—"]::after,
 .duel-race .duel-watching .touch-controls,
 .duel-race .duel-watching [data-hud-action="reset"],
 .duel-race:not(.hud-active) .race-actions {
@@ -63,12 +69,14 @@
 .duel-menu button:hover, .duel-menu button:focus-visible { background: #ffe377; }
 .duel-menu [hidden] { display: none; }
 
-.duel-race .race-hud[data-hud-era="early"] .race-place[data-rank="—"] {
+.duel-race .race-hud .race-place[data-rank="—"] {
   background: none;
 }
-.duel-race .race-hud[data-hud-era="early"] .race-place[data-rank="—"]::before {
+.duel-race .race-hud .race-place[data-rank="—"]::before {
   display: block;
+  position: static;
   content: "—";
+  background: none;
   color: #ffed70;
   font: 900 6vh/1 sans-serif;
 }
@@ -157,6 +165,11 @@
 }
 .duel-name[data-offline] { opacity: .55; }
 @media (max-height: 720px), (max-width: 950px) {
+  .duel-race .race-hud[data-hud-era="late"] .race-standing {
+    top: max(22em, env(safe-area-inset-top));
+    bottom: auto;
+    left: calc(max(30em, env(safe-area-inset-left)) + 208em);
+  }
   .duel-race .race-hud[data-hud-era="early"] .race-portrait {
     top: 0;
     left: 86em;

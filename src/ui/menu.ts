@@ -11,7 +11,7 @@ import type { CharacterCatalogEntry, KartCatalogEntry, TrackInfo, TrackRecord } 
 import { createGf3044DebugDialog } from "./gf3044-debug-dialog";
 import { EquipmentPreview } from "./equipment-preview";
 import { GfComboboxController, renderGfCombobox, type GfComboboxOption } from "./gf-combobox";
-import { HUD_ERA_STORAGE_KEY, isHudEra, type HudEra } from "./hud-era";
+import { HUD_ERA_STORAGE_KEY, isHudEra, readHudEra, type HudEra } from "./hud-era";
 import { InventoryPortraits } from "./inventory-portraits";
 
 interface MenuActions {
@@ -166,7 +166,7 @@ export class Menu {
   private selectedKartId: string;
   private selectedCharacterId = "";
   private channel: SpeedChannelId = DEFAULT_SPEED_CHANNEL_ID;
-  private hudEra: HudEra = "early";
+  private hudEra = readHudEra();
   private engine: PracticeEngine;
   private readonly engineOverride: PracticeEngine | null;
   private shown = false;
@@ -193,8 +193,6 @@ export class Menu {
       ?? this.findKart("cotton1")?.id ?? this.karts[0]?.id ?? "";
     const channel = readSetting(CHANNEL_STORAGE_KEY);
     if (isRoomChannel(channel)) this.channel = channel;
-    const hudEra = readSetting(HUD_ERA_STORAGE_KEY);
-    if (isHudEra(hudEra)) this.hudEra = hudEra;
     const engine = readSetting(ENGINE_STORAGE_KEY);
     this.engineOverride = practiceEngineOverride(gf3044DebugQuery);
     this.engine = this.engineOverride ?? (isPracticeEngine(engine) ? engine : "kartsim");

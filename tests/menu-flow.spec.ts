@@ -357,10 +357,12 @@ test("practice engine selection stays usable when browser storage is blocked", a
   });
   await openRoom(page);
   await selectCombobox(page, "物理内核", "ts");
-  await page.locator('[data-room-hud-era="late"]').click();
+  await expect(page.locator('[data-room-hud-era="late"]')).toHaveAttribute("aria-pressed", "true");
+  await page.locator('[data-room-hud-era="early"]').click();
   await expect(page.getByRole("combobox", { name: "物理内核" })).toHaveText("TS");
   await page.keyboard.press("F5");
   await page.waitForFunction(() => (window as any).kartGame?.snapshot().phase === "racing");
+  await expect(page.locator(".race-hud")).toHaveAttribute("data-hud-era", "early");
   expect(await page.evaluate(() => (window as any).kartGame.snapshot().physicsEngine)).toBe("gf3044");
   expect(await page.evaluate(() => (window as any).kartGame.gf3044RaceCoreStats())).toBeNull();
 });
