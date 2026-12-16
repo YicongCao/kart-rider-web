@@ -37,6 +37,18 @@ export const GF3044_DEBUG_FLAGS = GF3044_DEBUG_GROUPS.flatMap(({ flags }) => [..
 
 export type Gf3044DebugFlag = typeof GF3044_DEBUG_FLAGS[number]["key"];
 export type Gf3044DebugMode = "" | "1" | "0";
+export type PracticeEngine = "ts" | "wasm" | "kartsim";
+
+export function isPracticeEngine(value: string | null): value is PracticeEngine {
+  return value === "ts" || value === "wasm" || value === "kartsim";
+}
+
+export function practiceEngineOverride(query: URLSearchParams): PracticeEngine | null {
+  if (GF3044_DEBUG_FLAGS.some(({ key }) => key !== "gf3044WasmCamera" && query.has(key))) {
+    return resolveGf3044DebugRuntime(query).gf3044WasmRaceCore ? "wasm" : "ts";
+  }
+  return query.has(DEFAULT_LINK_MARKER) ? "kartsim" : null;
+}
 
 export const GF3044_LEGACY_WRITERS: ReadonlySet<Gf3044DebugFlag> = new Set([
   "gf3044WasmAttitudeWriter", "gf3044WasmDriveCamera", "gf3044WallCountersteer",

@@ -20,7 +20,7 @@ import { loadCharacterModel } from "./character-model";
 import { ChaseCamera, type RouteGradeSample } from "./chase-camera";
 import { DriveCameraWriter } from "./gf3044-drive-camera";
 import { InputController, type GameAction } from "./input";
-import { GF3044_DEBUG_FLAGS, readGf3044DebugQuery, resolveGf3044DebugRuntime } from "./gf3044-debug-settings";
+import { readGf3044DebugQuery, resolveGf3044DebugRuntime, type PracticeEngine } from "./gf3044-debug-settings";
 import { Gf3044SceneRayRuntime } from "./gf3044-scene-ray";
 import { resetGf3044CoreShadowRuntimeStats } from "./gf3044-core-shadow";
 import {
@@ -82,11 +82,7 @@ import {
 } from "./gf3044-race-core";
 
 const gf3044DebugQuery = readGf3044DebugQuery();
-// Keep explicit GF3044 experiments (including the kill switches) on their own vehicle.
-const useGf3044Vehicle = GF3044_DEBUG_FLAGS.some(({ key }) =>
-  key !== "gf3044WasmCamera" && gf3044DebugQuery.has(key));
 const {
-  gf3044WasmRaceCore: GF3044_WASM_RACE_CORE_QUERY,
   gf3044WasmVehicleStep: GF3044_VEHICLE_STEP_QUERY,
   gf3044WasmSceneRay: GF3044_SCENE_RAY_QUERY,
   gf3044WasmSupport: GF3044_NATIVE_SUPPORT_QUERY,
@@ -155,6 +151,7 @@ interface RaceSelection {
   characterId: string;
   channel: SpeedChannelId;
   hudEra: HudEra;
+  engine: PracticeEngine;
 }
 
 interface FrameClockStats {
@@ -264,6 +261,7 @@ export class Game {
   private selectedCharacterId = "";
   private selectedSpeedChannelId: SpeedChannelId = DEFAULT_SPEED_CHANNEL_ID;
   private selectedHudEra: HudEra = "early";
+  private selectedEngine: PracticeEngine = "kartsim";
   private currentTrack: TrackInfo | null = null;
   private currentKart: KartCatalogEntry | null = null;
   private currentTuning: ResolvedKartTuning | Pick<KartSimVehicle, "source" | "channelId" | "tuning"> | null = null;
@@ -596,7 +594,7 @@ export class Game {
    * core to the vehicle. Any failure leaves the TypeScript kernel in charge.
    */
   private attachRaceCore(): void {
-    if (!GF3044_WASM_RACE_CORE_QUERY || !this.raceCore || !(this.vehicle instanceof KartVehicle)) return;
+    if (!this.raceCore || !(this.vehicle instanceof KartVehicle)) return;
     const { route, collision } = this.world;
     if (!route || !collision) {
       this.raceCore = null;
@@ -682,7 +680,7 @@ export class Game {
   }
 
   private async startRace(selection: RaceSelection) {
-    const { trackId, kartId, characterId, channel, hudEra } = selection;
+    const { trackId, kartId, characterId, channel, hudEra, engine } = selection;
     const track = this.tracks.find((candidate) => candidate.id === trackId);
     if (!track) return;
     const kart = this.karts.find((candidate) => candidate.id === kartId);
@@ -751,7 +749,7 @@ export class Game {
       this.currentTrack = track;
       this.currentKart = kart;
       await this.hud.prepareEra(hudEra);
-      if (GF3044_WASM_RACE_CORE_QUERY) {
+      if (engine === "wasm") {
         await this.prepareRaceCore();
       }
       if (GF3044_WASM_TRACK_MECHANICS_QUERY && this.world.directionJumpAt) {
@@ -760,6 +758,7 @@ export class Game {
           .catch(() => {});
       }
       if (generation !== this.raceGeneration) return;
+      this.selectedEngine = engine;
       this.resetRaceState(track, channel);
       this.world.update(0);
       this.world.render();
@@ -791,6 +790,7 @@ export class Game {
       characterId: this.selectedCharacterId || this.menu.getSelectedCharacterId(),
       channel: this.selectedSpeedChannelId,
       hudEra: this.selectedHudEra,
+      engine: this.menu.getPhysicsEngine(),
     };
   }
 
@@ -988,7 +988,8 @@ export class Game {
     this.audio.setKartEngine(this.kartView.meta?.parameters?.EngineSound);
     const start = route.points[0];
     const yaw = Math.atan2(start.f[0], start.f[2]);
-    if (!useGf3044Vehicle) this.world.kartSimTrack ??= createKartSimTrack(collision, track.id);
+    if (this.selectedEngine === "kartsim") this.world.kartSimTrack ??= createKartSimTrack(collision, track.id);
+    else this.world.kartSimTrack = null;
     const { kartSimTrack } = this.world;
     const startHeight = this.world.groundHeight(...start.p) ?? start.p[1];
     const position = { x: start.p[0], y: startHeight, z: start.p[2] };
@@ -1002,7 +1003,7 @@ export class Game {
     this.finishPlayback = null;
     this.lapRule = practiceLapRule(track.id);
     this.raceCoreWasActive = false;
-    this.attachRaceCore();
+    if (this.selectedEngine === "wasm") this.attachRaceCore();
     this.lapStartTime = 0;
     this.currentLap = 0;
     this.bestLap = Number.POSITIVE_INFINITY;

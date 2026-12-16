@@ -236,7 +236,7 @@ trace 对照，禁止只靠猜几何或手工加一块隐形地面。
 
 ## 6. 比赛入口与移植进度
 
-2026-12-15 物理重构分支的练习房默认以 KartSim `AL` 驾驶。单人开发、普通生产及静态计时赛共用这个入口。显式 GF3044 物理实验仍可选择原来的 TS、WASM 分核或 RaceCore。多人竞速的服务端与浏览器本车预测同样使用 KartSim，联机 RaceCore 负责车车接触与赛事判定。[入口与对照方法](docs/handling.md)
+练习房「设置 → 物理内核」提供 TS、WASM（RaceCore）和 KartSim，默认使用 KartSim `AL`。单人开发、普通生产及静态计时赛共用这个入口。GF3044 分项实验仍可从调试面板进入。多人竞速的服务端与浏览器本车预测统一使用 KartSim，联机 RaceCore 负责车车接触与赛事判定。[入口与对照方法](docs/handling.md)
 
 2026-12-11 的主线状态见[内核和玩家反馈交接](docs/playtests/2026-12-11-integration.md)。其中列出可在比赛中执行的 WASM、仍由 TS 负责的部分、未放行的候选及工作树恢复提交。
 
@@ -267,6 +267,11 @@ Web 已呈现跨圈胎痕、仪表、车灯和提示音。[共享核心第二段
 ## 7. 进度日志
 
 每完成一项，在这里追加一行；`[x]` 必须有可复现证据或独立验收。
+
+### 2026-12-16 · 练习房物理内核选择
+
+- [x] trace (Web) · 同一赛道按 KartSim、WASM、TS、KartSim 顺序发车，核对车辆类型、赛道路面、相机和 RaceCore 子步。覆盖暂停重开、偏好保存、存储不可用和调试开关优先级。见 `tests/menu-flow.spec.ts` 及 `tests/gf3044-options-panel-layout.spec.ts`。
+- [x] trace (Web) · 从设置选择三种内核，经正常入口用棉花糖 C1、标准速度在城镇运河各跑三圈。实时驾驶 TS 148.994 秒、WASM 149.206 秒、KartSim 149.094 秒，均零碰撞、零复位并显示成绩后回房。WASM 场共 74,647 个 RaceCore 子步。外层证据在 `work/playtests/physics-selector-20261216/realtime/`。此项验证发车选择，不覆盖原生逐步一致性和全赛道完赛。
 
 ### 2026-12-16 · 多人竞速默认使用 KartSim
 

@@ -69,7 +69,7 @@ npm ci
 npm run dev
 ```
 
-单人计时赛和多人竞速默认使用 KartSim 驾驶。多人服务端和本车预测共用同一内核，车车碰撞和计圈由联机 RaceCore 处理。单人发车后可在控制台用 `kartGame.snapshot().physicsEngine` 确认。单人实验可用 `?gf3044Wasm=1` 启用三核，或用 `?gf3044Wasm=0` 选择原 TypeScript 车辆。[依赖版本与驾驶验证](docs/handling.md)
+在「单人计时赛 → 设置 → 物理内核」选择 TS、WASM 或 KartSim。默认使用 KartSim，浏览器会记住选择，下次发车生效。若显示「调试配置」，点击它并选择「恢复默认」即可回到普通设置。多人竞速统一使用 KartSim，车车碰撞和计圈由联机 RaceCore 处理。[内核选择与驾驶验证](docs/handling.md)
 
 ```bash
 npm run build

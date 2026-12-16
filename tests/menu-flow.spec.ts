@@ -263,6 +263,108 @@ test("equipment drafts share a preview and commit together with keyboard focus r
   }
 });
 
+test("practice engine selection drives the same track across restarts, switches and reloads", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+  page.on("response", response => { if (response.status() >= 400) errors.push(response.url()); });
+  await page.addInitScript(key => localStorage.setItem(key, "village_I04"), trackKey);
+  await openRoom(page);
+  const engine = page.getByRole("combobox", { name: "物理内核" });
+  const pause = page.locator("[data-pause-overlay]");
+  const drive = async (choice: string, restart = false) => {
+    if (restart) await pause.locator('[data-modal-action="restart"]').click();
+    else {
+      await expect(engine).toHaveAttribute("data-value", choice);
+      await page.keyboard.press("F5");
+    }
+    await page.waitForFunction(() => (window as any).kartGame?.snapshot().phase === "racing");
+    await page.keyboard.down("ArrowUp");
+    await page.waitForFunction(() => (window as any).kartGame.snapshot().speedKmh > 35);
+    await page.keyboard.up("ArrowUp");
+    const state = await page.evaluate(() => {
+      const game = (window as any).kartGame;
+      const snapshot = game.snapshot();
+      return {
+        track: snapshot.track, vehicle: snapshot.physicsEngine, camera: snapshot.cameraOwner,
+        surface: Boolean((window as any).__kartDebug.world.kartSimTrack),
+        substeps: game.gf3044RaceCoreStats()?.substeps ?? 0,
+      };
+    });
+    expect(state).toMatchObject({
+      track: "village_I04", vehicle: choice === "kartsim" ? "kartsim" : "gf3044",
+      surface: choice === "kartsim", camera: choice === "wasm" ? "race-core-wasm" : "chase-ts",
+    });
+    if (choice === "wasm") expect(state.substeps).toBeGreaterThan(0);
+    else expect(state.substeps).toBe(0);
+    await page.keyboard.press("Escape");
+    await expect(pause).toBeVisible();
+  };
+  const quit = async () => {
+    await pause.locator('[data-modal-action="quit"]').click();
+    await expect(engine).toBeVisible();
+  };
+  await drive("kartsim");
+  await quit();
+  await engine.press("ArrowUp");
+  await engine.press("ArrowUp");
+  await engine.press("Enter");
+  await drive("wasm");
+  await drive("wasm", true);
+  await quit();
+  await selectCombobox(page, "物理内核", "ts");
+  await drive("ts");
+  await quit();
+  await page.reload();
+  await expect(engine).toHaveText("TS");
+  await selectCombobox(page, "物理内核", "kartsim");
+  await drive("kartsim");
+  await quit();
+  expect(errors).toEqual([]);
+});
+
+test("practice engine preference respects diagnostic links and survives invalid storage", async ({ page }) => {
+  const key = "kart-rider-remake.menu-physics-engine.v1";
+  await page.goto(url);
+  await page.evaluate(key => localStorage.setItem(key, "invalid"), key);
+  await page.getByRole("button", { name: "单人计时赛" }).click();
+  const engine = page.getByRole("combobox", { name: "物理内核" });
+  await expect(engine).toHaveText("KartSim");
+  await selectCombobox(page, "物理内核", "wasm");
+  await page.getByRole("button", { name: "WASM 调试" }).click();
+  await expect(page.locator('[data-debug-effective="gf3044WasmRaceCore"]')).toHaveText("开启");
+  await page.keyboard.press("Escape");
+  await page.goto(url + "?trial=1&gf3044WasmRaceCore=1&gf3044WasmPhysics=0");
+  await page.getByRole("button", { name: "调试配置" }).click();
+  await expect(page.getByRole("dialog", { name: "WASM 调试" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "调试配置" })).toBeFocused();
+  await page.keyboard.press("F5");
+  await page.waitForFunction(() => (window as any).kartGame?.snapshot().phase === "racing");
+  expect(await page.evaluate(() => (window as any).kartGame.gf3044RaceCoreStats())).toBeNull();
+  await page.goto(url + "?trial=1&gf3044ModelOutline=0");
+  await expect(engine).toHaveText("WASM");
+  await engine.press("Home");
+  await engine.press("Escape");
+  await expect(engine).toHaveText("WASM");
+  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe("wasm");
+});
+
+test("practice engine selection stays usable when browser storage is blocked", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", { get() { throw new DOMException("Blocked", "SecurityError"); } });
+  });
+  await openRoom(page);
+  await selectCombobox(page, "物理内核", "ts");
+  await page.locator('[data-room-hud-era="late"]').click();
+  await expect(page.getByRole("combobox", { name: "物理内核" })).toHaveText("TS");
+  await page.keyboard.press("F5");
+  await page.waitForFunction(() => (window as any).kartGame?.snapshot().phase === "racing");
+  expect(await page.evaluate(() => (window as any).kartGame.snapshot().physicsEngine)).toBe("gf3044");
+  expect(await page.evaluate(() => (window as any).kartGame.gf3044RaceCoreStats())).toBeNull();
+});
+
 test("track paging and F5 mount the selected canal equipment across restart, return and kart change", async ({ browser }, testInfo) => {
   test.setTimeout(90_000);
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });

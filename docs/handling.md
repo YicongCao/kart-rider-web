@@ -1,8 +1,20 @@
 # 单人计时赛与多人竞速车辆物理
 
+## 单人内核选择
+
+练习房「设置 → 物理内核」决定下一次发车使用的内核。重新开始和加载失败后的重试沿用该局选择。浏览器按站点保存 `kart-rider-remake.menu-physics-engine.v1`。首次进入或值无效时使用 KartSim，禁用存储时当前页面仍可切换。切换不改变速度频道、HUD 风格和计时纪录的分组。
+
+| 选择 | 驾驶路径 | 发车后确认方式 |
+| --- | --- | --- |
+| TS | 原 TypeScript 车辆 | `kartGame.snapshot().physicsEngine` 为 `gf3044`，`kartGame.gf3044RaceCoreStats()` 为 `null` |
+| WASM | 单实例 [RaceCore](gf3044-race-core.md) | 车辆类型为 `gf3044`，行驶时 `kartGame.gf3044RaceCoreStats().substeps` 递增。加载失败时沿用 TS 回退 |
+| KartSim | 与多人竞速共用的 `KartSimVehicle` | `kartGame.snapshot().physicsEngine` 为 `kartsim` |
+
+显式 GF3044 车辆调试链接或已保存的车辆实验优先。此时点击「调试配置 → 恢复默认」可清除实验并恢复练习房选择。`?gf3044Debug=1` 以默认 KartSim 打开，保留个人偏好。`?gf3044Wasm=0` 选择 TS，`?gf3044WasmRaceCore=1` 请求完整竞赛内核，`?gf3044Wasm=1` 仅开启横向力、纵向驱动和集气三项实验。独立相机开关 `?gf3044WasmCamera=1` 不改变车辆选择。
+
 ## KartSim 依赖
 
-普通练习房的发车和重新开始都创建 `KartSimVehicle`。它将键盘和触控边沿交给上游 `DrivingInputAccumulator`，由 `AL.update` 按绝对毫秒时间拆步，执行悬架、轮胎、车身、漂移、集气和碰撞。宿主读取车身和轮胎状态，继续管理倒计时、圈门、检查点、完赛演出、相机和 HUD。[车辆适配](../src/game/kartsim-vehicle.ts) · [发车入口](../src/game/game.ts)
+选择 KartSim 时，发车和重新开始都创建 `KartSimVehicle`。它将键盘和触控边沿交给上游 `DrivingInputAccumulator`，由 `AL.update` 按绝对毫秒时间拆步，执行悬架、轮胎、车身、漂移、集气和碰撞。宿主读取车身和轮胎状态，继续管理倒计时、圈门、检查点、完赛演出、相机和 HUD。[车辆适配](../src/game/kartsim-vehicle.ts) · [发车入口](../src/game/game.ts)
 
 根目录的 `npm ci` 会执行 `prepare`。本地包 `@kartsim/physics` 从 `kbl13350/KartSim` 稀疏检出 `client/src`，固定提交为 `6c631c8ca1c8ad5986823602b1b5da181052a9e4`。上游客户端位于子目录，物理入口由本仓库提供。构建器直接打包 `generated/driving.js` 中的 `AL` 和上游物理模块，在 `vehicle.js`、`formats.js`、`library.js` 中选择所需声明，避免初始化整套客户端。后续构建校验检出版本和源码状态。使用 `--ignore-scripts` 安装时需另行执行 `npm run prepare`。[版本](../packages/kartsim-physics/package.json) · [构建器](../packages/kartsim-physics/build.mjs) · [导出接口](../packages/kartsim-physics/index.ts)
 
@@ -15,8 +27,6 @@
 | L3 | 韩服复古 | 2 |
 
 赛道将现有碰撞三角形及七图原包中的静态路面交给 `StaticTrackSurface`。道路描述用 `staticRoadIssue` 校验，车轮通过 `queryTrackRay` 取样，车身调用 `surface.queryObb`。AL 消费复位面 `리셋`、集气面 `bcharge`、冰面跳板 `점프` 和保留原始顺序的 DJ 三元组。动态机关、rail 及缺失的面属性仍待逐图取证。[赛道适配](../src/game/kartsim-track.ts) · [路面来源与整场记录](playtests/kartsim-start-surfaces.md)
-
-单人模式在调试设置中恢复默认值，或打开 `?gf3044Debug=1` 可清除已保存实验对本次发车的影响。发车后 `kartGame.snapshot().physicsEngine` 应为 `kartsim`。显式 GF3044 车辆实验走 `gf3044`，其中 `?gf3044Wasm=0` 使用旧 TS 车辆，`?gf3044Wasm=1` 启用三核。单独启用 `?gf3044WasmCamera=1` 可与 KartSim 组合。
 
 运行 `npx playwright test tests/kartsim-vehicle.spec.ts tests/kartsim-track.spec.ts --workers=1`。车辆用例独立打包同一提交的完整上游模块，以同车、同图、同输入逐帧核对车身、轮胎、公开状态、比赛统计及时间。该对照的参照物是 KartSim，GF3044 原生轨迹需另取实机记录。
 

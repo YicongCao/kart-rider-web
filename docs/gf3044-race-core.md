@@ -1,7 +1,7 @@
 # GF3044 单写者竞赛内核
 
-状态：可选纵切，2026-12-14。默认路径仍是 TypeScript；显式
-`?gf3044WasmRaceCore=1` 时由一份 WASM 会话接管比赛模拟，并接入作者静态
+2026-12-16，练习房默认使用 KartSim。选择「物理内核 → WASM」或通过
+`?gf3044WasmRaceCore=1` 请求后，由一份 WASM 会话接管比赛模拟，并接入作者静态
 `bcharge` 加速带和方向跳板触发器。
 
 ## 所有权
@@ -28,12 +28,13 @@
 ## 入口与回退
 
 ```text
-普通 F5                              -> TypeScript 内核
-?gf3044WasmRaceCore=1                -> 单例 WASM 竞赛内核
-?gf3044WasmRaceCore=1 且模块加载失败 -> TypeScript 内核
+首次进入普通练习房                   -> KartSim
+选择 TS                              -> TypeScript 内核
+选择 WASM 或 ?gf3044WasmRaceCore=1   -> 单例 WASM 竞赛内核
+竞赛内核模块加载失败                 -> TypeScript 内核
 ```
 
-装载器位于 `src/game/gf3044-race-core-browser.ts`。只有显式开关会请求
+装载器位于 `src/game/gf3044-race-core-browser.ts`。只有选择 WASM 或调试开关启用竞赛内核才会请求
 `gf3044-race-core.wasm`；默认入口不请求、不实例化、不执行。模块没有 imports，
 运行时没有 `libm` 依赖。
 

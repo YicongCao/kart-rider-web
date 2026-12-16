@@ -203,7 +203,11 @@ test.describe("packed multiplayer client", () => {
     });
     let failure = true;
     await page.route("**/saber6/kart.glb.gz", route => failure ? route.fulfill({ body: "invalid" }) : route.continue());
+    await page.goto(host.url + "/?trial=1");
+    await page.getByRole("combobox", { name: "物理内核" }).click();
+    await page.getByRole("option", { name: "TS", exact: true }).click();
     await page.goto(host.url + "/?duel=" + code);
+    await expect(page.getByRole("combobox", { name: "物理内核" })).toHaveCount(0);
     await expect(action(page, "retry")).toBeVisible({ timeout: 20000 });
     expect(sent).toContainEqual(expect.objectContaining({ type: "loadFailed", revision: 1 }));
     failure = false;

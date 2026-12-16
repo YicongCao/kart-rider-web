@@ -5,6 +5,7 @@ import { kartBadge, kartFilterOptions, kartFilterValue, searchKarts } from "./ka
 import { isSelectableCharacter, readPersistedCharacterId, writePersistedCharacterId } from "../game/character-catalog";
 import type { CharacterModel } from "../game/character-model";
 import { isSelectableKart } from "../game/kart-catalog";
+import { isPracticeEngine, practiceEngineOverride, type PracticeEngine } from "../game/gf3044-debug-settings";
 import { DEFAULT_SPEED_CHANNEL_ID, raceRecordKey, type SpeedChannelId } from "../game/kart-tuning";
 import type { CharacterCatalogEntry, KartCatalogEntry, TrackInfo, TrackRecord } from "../types";
 import { createGf3044DebugDialog } from "./gf3044-debug-dialog";
@@ -49,6 +50,7 @@ type Picker = TrackPicker | EquipmentPicker;
 const TRACK_STORAGE_KEY = "kart-rider-remake.menu-track.v1";
 const KART_STORAGE_KEY = "kart-rider-remake.menu-kart.v1";
 const CHANNEL_STORAGE_KEY = "kart-rider-remake.menu-channel.v1";
+const ENGINE_STORAGE_KEY = "kart-rider-remake.menu-physics-engine.v1";
 const FAVORITES_STORAGE_KEY = "kart-rider-remake.menu-track-favorites.v1";
 const FAVORITES = "favorites";
 const TRACK_PAGE_SIZE = 10;
@@ -165,6 +167,8 @@ export class Menu {
   private selectedCharacterId = "";
   private channel: SpeedChannelId = DEFAULT_SPEED_CHANNEL_ID;
   private hudEra: HudEra = "early";
+  private engine: PracticeEngine;
+  private readonly engineOverride: PracticeEngine | null;
   private shown = false;
   private muted = false;
   private view: HTMLElement | null = null;
@@ -191,6 +195,9 @@ export class Menu {
     if (isRoomChannel(channel)) this.channel = channel;
     const hudEra = readSetting(HUD_ERA_STORAGE_KEY);
     if (isHudEra(hudEra)) this.hudEra = hudEra;
+    const engine = readSetting(ENGINE_STORAGE_KEY);
+    this.engineOverride = practiceEngineOverride(gf3044DebugQuery);
+    this.engine = this.engineOverride ?? (isPracticeEngine(engine) ? engine : "kartsim");
     try {
       const saved: unknown = JSON.parse(readSetting(FAVORITES_STORAGE_KEY) ?? "[]");
       if (Array.isArray(saved)) {
@@ -239,6 +246,10 @@ export class Menu {
 
   getSelectedKartId() {
     return this.selectedKartId;
+  }
+
+  getPhysicsEngine() {
+    return this.engine;
   }
 
   getSelectedCharacterId() {
@@ -441,6 +452,23 @@ export class Menu {
             <button type="button" data-room-hud-era="late" aria-pressed="${this.hudEra === "late"}">后期</button>
           </div>
         </div>
+        <div class="practice-setting practice-engine">
+          <span>物理内核</span>
+          ${this.engineOverride
+            ? '<button class="gf-tool-btn" type="button" data-menu-action="wasm-debug" aria-haspopup="dialog">调试配置</button>'
+            : renderGfCombobox({
+              id: "trial-physics-engine",
+              ariaLabel: "物理内核",
+              dataAttribute: "data-physics-engine",
+              value: this.engine,
+              options: [
+                { value: "ts", label: "TS" },
+                { value: "wasm", label: "WASM" },
+                { value: "kartsim", label: "KartSim" },
+              ],
+              compact: true,
+            })}
+        </div>
         <div class="practice-setting practice-booster"><span>加速模式</span><strong>个人赛</strong></div>
         <div class="practice-setting practice-ghost"><span>我的幻影</span><strong>无纪录</strong></div>
       </section>
@@ -452,16 +480,21 @@ export class Menu {
     </div>`;
   }
 
-  private openWasmDebugDialog() {
+  private openWasmDebugDialog(opener: HTMLButtonElement) {
     if (this.wasmDebugDialog || this.picker) return;
     this.comboboxes?.close(false);
-    const dialog = createGf3044DebugDialog(this.gf3044DebugQuery);
+    const query = new URLSearchParams(this.gf3044DebugQuery);
+    if (!this.engineOverride) {
+      if (this.engine === "ts") query.set("gf3044Wasm", "0");
+      if (this.engine === "wasm") query.set("gf3044WasmRaceCore", "1");
+    }
+    const dialog = createGf3044DebugDialog(query);
     this.wasmDebugDialog = dialog;
     this.root.append(dialog);
     dialog.addEventListener("close", () => {
       this.wasmDebugDialog = null;
       dialog.remove();
-      if (this.isInteractive()) this.focusAction("wasm-debug");
+      if (this.isInteractive()) opener.focus({ preventScroll: true });
     }, { once: true });
     dialog.showModal();
   }
@@ -815,7 +848,7 @@ export class Menu {
     else if (action === "karts") this.openEquipment(button);
     else if (action === "cancel") this.closePicker();
     else if (action === "apply" || action === "start") this.confirm();
-    else if (action === "wasm-debug") this.openWasmDebugDialog();
+    else if (action === "wasm-debug") this.openWasmDebugDialog(button);
     else if (action === "mute") this.setMuted(this.actions.onToggleMute());
     else if (action === "fullscreen") this.actions.onFullscreen();
     else if (picker && (action === "previous-page" || action === "next-page" || action === "more-karts")) {
@@ -847,6 +880,9 @@ export class Menu {
       saveSetting(CHANNEL_STORAGE_KEY, this.channel);
       this.render();
       this.view?.querySelector<HTMLElement>("[data-speed-channel]")?.focus({ preventScroll: true });
+    } else if (trigger.matches("[data-physics-engine]") && isPracticeEngine(value)) {
+      this.engine = value;
+      saveSetting(ENGINE_STORAGE_KEY, value);
     } else if (this.picker?.kind === "equipment" && trigger.matches("[data-kart-grade], [data-kart-type]")) {
       if (trigger.matches("[data-kart-grade]")) this.picker.grade = value;
       else this.picker.type = value;

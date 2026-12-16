@@ -1,9 +1,8 @@
 /**
  * Lazy browser loader for the single-owner race core.
  *
- * The module is fetched only when `?gf3044WasmRaceCore=1` is present. A
- * failed fetch leaves the TypeScript kernel in charge and retries on the
- * next race launch.
+ * Fetch on WASM selection or an explicit RaceCore debug request.
+ * A failed fetch leaves TypeScript in charge and retries on the next launch.
  */
 import raceCoreWasmUrl from "../../experiments/gf3044-race-core/gf3044-race-core.wasm?url";
 import {

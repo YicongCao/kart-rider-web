@@ -5,11 +5,6 @@ import { expect, test } from "playwright/test";
 import type { ViteDevServer } from "vite";
 import { startIsolatedViteServer } from "./support/isolated-vite";
 
-// The practice-room setup panel keeps the original painted frame and title,
-// but the bitmap body only has three slots. The live room has four rows, so
-// the composited result must draw each row's own slot without cross-row
-// overlap at desktop and both landscape touch sizes.
-
 const chrome = [
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -57,7 +52,7 @@ async function readLayout(page: Page) {
         backgroundColor: mask.backgroundColor,
       },
       rows: Array.from(panel.querySelectorAll(".practice-setting"), (row) => {
-        const control = row.querySelector(".practice-switch, strong")!;
+        const control = row.querySelector(".practice-switch, .gf-combobox-trigger, strong")!;
         const rowStyle = getComputedStyle(row);
         return {
           box: box(row),
@@ -107,10 +102,11 @@ async function capture(page: Page, testInfo: TestInfo, name: string) {
 
 for (const viewport of [
   { width: 1024, height: 768, touch: false },
+  { width: 701, height: 505, touch: false },
   { width: 844, height: 390, touch: true },
   { width: 667, height: 375, touch: true },
 ]) {
-  test(`practice-room settings render four aligned rows at ${viewport.width}×${viewport.height}`, async ({ browser }, testInfo) => {
+  test(`practice-room settings render five aligned rows at ${viewport.width}×${viewport.height}`, async ({ browser }, testInfo) => {
     test.setTimeout(120_000);
     const page = await browser.newPage({
       viewport: { width: viewport.width, height: viewport.height },
@@ -127,12 +123,12 @@ for (const viewport of [
       await panel.scrollIntoViewIfNeeded();
 
       const initial = await readLayout(page);
-      expect(initial.rows).toHaveLength(4);
+      expect(initial.rows).toHaveLength(5);
       expect(initial.title.bottom).toBeLessThanOrEqual(initial.panel.bottom);
       expect(initial.rows[0].box.y).toBeCloseTo(initial.title.bottom, 1);
       // options-panel.png paints three slot rows at these relative Y ranges
       // (56..79, 109..132 and 162..185 of 196); the live mask must cover all
-      // of them so they cannot cut across the four DOM rows.
+      // of them so they cannot cut across the DOM rows.
       expect(initial.mask.backgroundColor).toBe("rgb(196, 206, 214)");
       expect(parseFloat(initial.mask.top)).toBeGreaterThanOrEqual(initial.panel.height * 32 / 196 - 1);
       expect(parseFloat(initial.mask.top)).toBeLessThanOrEqual(initial.panel.height * 56 / 196 + 1);
@@ -146,7 +142,9 @@ for (const viewport of [
         expectWithin(row.box, initial.panel, `row ${index}`);
         expectWithin(row.title, row.box, `row ${index} title`);
         expectWithin(row.control, row.box, `row ${index} control`);
-        expect(row.title.bottom, `row ${index} title/control overlap`).toBeLessThanOrEqual(row.control.y + 0.5);
+        expect(row.title.right, `row ${index} title/control overlap`).toBeLessThanOrEqual(row.control.x + 0.5);
+        expect(row.control.x).toBeCloseTo(initial.rows[0].control.x, 1);
+        expect(row.control.width).toBeCloseTo(initial.rows[0].control.width, 1);
         if (index > 0) {
           expect(row.box.y, `row ${index} overlaps previous row`).toBeGreaterThanOrEqual(initial.rows[index - 1].box.bottom - 0.5);
         }
@@ -159,20 +157,27 @@ for (const viewport of [
       expect(era.buttons.map((button) => button.pressed)).toEqual(["true", "false"]);
       expect(speed.buttons[0].background).toContain("option-left-2.png");
       expect(era.buttons[0].background).toContain("option-left-2.png");
-      expect(initial.rows[2].controlBackground).toContain("option-left-1.png");
-      expect(initial.rows[2].controlBackground).toContain("option-right-1.png");
-      expect(initial.rows[3].controlBackground).toContain("option-left-1.png");
-      expect(initial.rows[3].controlBackground).toContain("option-right-1.png");
-      for (const row of [initial.rows[0], initial.rows[2], initial.rows[3]]) {
-        expect(row.iconBackground).toContain("-icon.png");
-        // `auto` keeps the 71×52 source ratio; stretching both axes would
-        // squash the round speed/ghost icons into ellipses.
-        expect(row.iconSize).toBe("auto 96.3%");
+      for (const row of initial.rows.slice(3)) {
+        expect(row.controlBackground).toContain("option-left-1.png");
+        expect(row.controlBackground).toContain("option-right-1.png");
       }
+      for (const row of [initial.rows[0], initial.rows[3], initial.rows[4]]) {
+        expect(row.iconBackground).toContain("-icon.png");
+        expect(row.iconSize).toBe("auto 65%");
+      }
+      const engine = panel.getByRole("combobox", { name: "物理内核" });
+      await expect(engine).toHaveText("KartSim");
+      expect(await engine.locator(".gf-combobox-label").evaluate(label => label.scrollWidth <= label.clientWidth)).toBe(true);
+      if (viewport.touch) expect(initial.rows[2].control.height).toBeGreaterThanOrEqual(44);
       await capture(page, testInfo, `${viewport.width}x${viewport.height}-standard-early`);
 
       const toggle = async (selector: string) =>
         viewport.touch ? page.locator(selector).tap() : page.locator(selector).click();
+      await toggle("[data-physics-engine]");
+      const engines = panel.getByRole("listbox", { name: "物理内核" });
+      await expect(engines.getByRole("option")).toHaveText(["TS", "WASM", "KartSim"]);
+      await expect(engines).toBeInViewport({ ratio: 1 });
+      await toggle('[data-option-value="wasm"]');
       await toggle('[data-room-speed="cn-s4"]');
       await toggle('[data-room-hud-era="late"]');
       await expect(page.locator('[data-room-speed="cn-s4"]')).toHaveAttribute("aria-pressed", "true");
@@ -189,13 +194,13 @@ for (const viewport of [
       );
 
       const changed = await readLayout(page);
+      await expect(engine).toHaveText("WASM");
       expect(changed.rows[0].buttons.map((button) => button.pressed)).toEqual(["false", "true"]);
       expect(changed.rows[1].buttons.map((button) => button.pressed)).toEqual(["false", "true"]);
-      // The non-button values share the exact slot geometry of the two switches.
-      expect(changed.rows[2].control.width).toBeCloseTo(changed.rows[0].control.width, 1);
-      expect(changed.rows[2].control.height).toBeCloseTo(changed.rows[0].control.height, 1);
-      expect(changed.rows[3].control.width).toBeCloseTo(changed.rows[0].control.width, 1);
-      expect(changed.rows[3].control.height).toBeCloseTo(changed.rows[0].control.height, 1);
+      for (const row of changed.rows.slice(3)) {
+        expect(row.control.width).toBeCloseTo(changed.rows[0].control.width, 1);
+        expect(row.control.height).toBeCloseTo(changed.rows[0].control.height, 1);
+      }
 
       await capture(page, testInfo, `${viewport.width}x${viewport.height}-infinite-late`);
       expect(pageErrors).toEqual([]);
